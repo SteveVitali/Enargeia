@@ -39,7 +39,7 @@ from .catalog import (
     SESSION,
     require_transition,
 )
-from .context import SecurityContext, _mint
+from .context import SecurityContext, _mint, is_minted
 from .opaque import DigestKey, digests_equal, new_identifier, new_secret, well_formed_secret
 
 # Account actions that strictly advance the affected tenant and principal generations.
@@ -448,6 +448,7 @@ class IdentityAuthority:
         if not 0 <= overlap_seconds <= LIMITS.api_key_overlap_max_seconds:
             raise _refuse("invalid_request", 400)
         with self._lock:
+            self._owner_step_up(context, now)
             old = self._own_credential(context, credential_id, API_KEY)
             if old.state != "active" or now >= old.expires_at:
                 raise _refuse("not_found", 404)  # a revoked/expired key is never revived
@@ -503,6 +504,8 @@ class IdentityAuthority:
         """
         now = _utc(now)
         with self._lock:
+            if not is_minted(context):
+                raise _refuse()
             action_key = (context.principal_id, idempotency_key)
             prior = self._actions.get(action_key)
             if prior is not None:

@@ -569,3 +569,28 @@ def test_garbage_codes_never_reach_the_password_hasher(authority: IdentityAuthor
             assert refused(fn, "A" * 43, "a long synthetic password", "rk", T0).code == (
                 "invalid_code"
             )
+
+
+def test_hand_built_context_cannot_read_back_an_action_record(
+    authority: IdentityAuthority, owner: Owner
+) -> None:
+    import dataclasses
+
+    from engine.foundation.fund03 import SecurityContext
+
+    reauth = authority.authenticate_session(owner.reauth_session, T0)
+    key = authority.issue_api_key(reauth, frozenset({"data.read"}), T0)
+    args = {"expected_auth_generation": reauth.auth_generation,
+            "expected_principal_generation": reauth.principal_generation}  # fmt: skip
+    authority.apply_account_action(
+        reauth,
+        "revoke_key",
+        idempotency_key="v1",
+        now=T0,
+        target_credential_id=key.metadata["credential_id"],
+        **args,
+    )
+    names = [f.name for f in dataclasses.fields(reauth) if f.init]
+    forged = SecurityContext(**{n: getattr(reauth, n) for n in names})
+    assert refused(authority.apply_account_action, forged, "revoke_key", idempotency_key="v1",
+                   now=T0, **args).code == "unauthenticated"  # fmt: skip
