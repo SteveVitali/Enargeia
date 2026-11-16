@@ -1,6 +1,6 @@
 # Enargeia research and canonical specification program
 
-> Current phase (2026-11-16T08:47:21Z): **v0.9.1 adopted; decomposition handoff completed.** Read docs/build/planning/v09/HANDOFF.md and state.json, then docs/tickets/00_MANIFEST.md. Research stays DONE. Build NOT_STARTED, next SETUP; separate build authorization required. No source/held/external action is authorized.
+> Current phase (2026-11-16T17:05:12Z): **v0.9.1 build AUTHORIZED and IN_PROGRESS.** Build checkout and read boundary: docs/build/planning/v09/SETUP.md; live state: docs/build/LEDGER.md; chain: docs/tickets/00_MANIFEST.md. Research, design and decomposition stay DONE. Code and isolated testing only; no source/held/external/paid/deploy/publish/merge action is authorized.
 
 
 Canonical repository: `/Users/stevenvitali/Enargeia`.
@@ -131,3 +131,41 @@ Founder answered ER-01/ER-02 and directed proceeding with the second-phase meta-
 ## v0.9 assigned-build recovery
 
 For a separately authorized assigned v0.9 implementation ticket, follow docs/build/planning/v09/worker-context.md after this file and full current DEFERRALS. This bounded current-build exception replaces historical research-recovery loops for that assignment only. Complete manifest global rules and own/dependency/requirement rows remain mandatory current reads. No source/held/external gate is waived. Decomposition does not authorize implementation.
+
+## 2026-11-16T17:05:12Z — v0.9.1 build authorized; SETUP complete
+
+The operator authorized SETUP and implementation of the accepted v0.9.1 plan (verbatim:
+`docs/build/planning/v09/build-authorization-2026-11-16.md`). This supersedes the planning-only and
+no-implementation instructions above for the build phase only. Build workers recover in this order:
+this file → `docs/build/planning/v09/SETUP.md` → `docs/build/planning/v09/worker-context.md` → full
+`docs/tickets/DEFERRALS.md` → the ledger head → their ticket.
+
+The build runs in a fresh clone of published `origin/main` (no held files or held metadata). Inside such
+a clone, ordinary engineering reads (`git status`, `rg`, `ls`, tests, validators, CI) are allowed; the
+no-enumeration rule at the top of this file stays absolute for the original `/Users/stevenvitali/Enargeia`
+checkout, which build work never touches. The build grants code and isolated testing only: no source
+acquisition, held data, permission renewal, paid services or model calls, deployment, publication,
+production mutation, messaging beyond the GitHub PR workflow, or merging (mergePolicy OPERATOR). Human
+appointments, truth labels, budgets, observations and gate answers are never inferred.
+
+## Engineering commands (build code; added by FUND01.1)
+
+Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed. Decisions: `docs/adr/ADR-001-*`.
+
+- Setup: `make setup` (= `uv sync --locked`). Add a dependency only with `uv add` and commit `uv.lock`.
+  uv 0.12.6 cannot download CPython 3.13.18: install that exact interpreter first (CI: setup-python).
+- Test: `make test` (= `uv run pytest`). PostgreSQL tests (`@pytest.mark.pg`) start a throwaway
+  `postgis/postgis:18-3.6` container (pinned digest in `tests/conftest.py`, linux/amd64, random
+  loopback port, removed at session end) or use `ENARGEIA_TEST_PG_DSN` (CI service). Without
+  Docker they FAIL, never skip; run the offline subset explicitly with `make test-offline`.
+- Lint: `make lint` (ruff check + ruff format --check + mypy strict on `engine/`); fix with `make format`.
+- CI: `.github/workflows/ci.yml` runs setup, lint, test against a PG18 service, then the pinned
+  build-memory validator (tree + history). Same image digest as the harness; keep them equal.
+- Layout: code in `engine/<area>/<ticket_pkg>/` (e.g. `engine/foundation/fund01_1/`); tests mirror
+  it under `tests/<area>/<ticket_pkg>/`. Shared fixtures (`pg_cluster`: throwaway databases and
+  roles) live in `tests/conftest.py`; per-ticket fixtures in that ticket's `conftest.py`.
+- DB tests: act as a NOSUPERUSER NOBYPASSRLS role via `pg_cluster.connect(db, role=...)` (set at
+  connection start, so it survives rollback; superusers bypass RLS) and roll back; never rely on
+  committed state from another test.
+- The J1 base SQL is canonical: `engine/foundation/fund01_1/sql/` is byte-pinned (SHA-256 in
+  `artifact.py`). Never edit it; FUND01.2 consumes it via `load_base()` / `assembly_binding()`.

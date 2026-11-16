@@ -1,0 +1,41 @@
+[project]
+name = "enargeia-engine"
+version = "0.0.0"
+description = "Enargeia knowledge engine (v0.9.1 build)."
+requires-python = "==3.13.*"
+# psycopg 3.3.8 is the canonical spec's candidate pin (v0.9.1, J1 section 7); see ADR-001.
+dependencies = ["psycopg==3.3.8"]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "psycopg-binary==3.3.8",
+    "pytest==9.2.0",
+    "ruff==0.17.5",
+]
+
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "--strict-markers", "-ra"]
+markers = ["pg: needs the isolated PostgreSQL 18 test server (see tests/conftest.py)"]
+xfail_strict = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["engine"]

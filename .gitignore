@@ -54,3 +54,9 @@
 /docs/research/C11_artifacts/independent_review/private/
 /docs/research/C11_artifacts/coordinator/private/
 /docs/research/D2_artifacts/private/cbp2023/
+# Python toolchain (uv)
+/.venv/
+__pycache__/
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
