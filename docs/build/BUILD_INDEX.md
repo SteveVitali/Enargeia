@@ -13,3 +13,4 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 105 | FUND01.1 | ticket | stevenvitali/enargeia-v09-fund01.1 | #3 | stevenvitali/enargeia-v09 | 2026-11-16 | ADR-001, ADR-002 | D-FUND01.1-1, D-FUND01.1-2 → none | fixture-only | runs/FUND01.1.md#evidence | claude-code/claude-opus-5-5 |
 | 106 | FUND01.2 | ticket | stevenvitali/enargeia-v09-fund01.2 | #4 | stevenvitali/enargeia-v09-fund01.1 | 2026-11-16 | ADR-003, ADR-004 | D-FUND01.2-1 → none (D-FUND01.1-2 verified, flip pending) | fixture-only | runs/FUND01.2.md#evidence | claude-code/claude-opus-5-5 |
+| 107 | FUND02.1 | ticket | stevenvitali/enargeia-v09-fund02.1 | #5 | stevenvitali/enargeia-v09-fund01.2 | 2026-11-16 | ADR-005, ADR-006 | D-FUND02.1-1, D-FUND02.1-2 → none (D-FUND01.1-2 flip still blocked same-day) | fixture-only | runs/FUND02.1.md#evidence | claude-code/claude-opus-5-5 |
