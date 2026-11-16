@@ -116,3 +116,9 @@ authorization's sizing clause):
 - Operator question (not blocking): ADR-003 reads AC1's "run full installation and rollback" as
   transactional rollback only, with no post-commit uninstall (dropping schemas is a custodian decision
   under G5). The operator may confirm or direct otherwise.
+
+## 2026-11-16T19:04:45Z — switch deferred (decision B5)
+
+The operator chose to run a few more tickets on the Claude Code / Opus 5.5 drive first (LEDGER GATE DECISIONS
+B5). The procedure above still applies at the actual switch; that boundary refreshes the state table
+(ledger keys, open PRs, CI line) in a new dated section here rather than editing the one above.
