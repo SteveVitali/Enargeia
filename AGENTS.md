@@ -179,7 +179,8 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
 - The storage schema (FUND02.1, ADR-005): `engine.foundation.fund02_1.install(conn)` adds the exact
   platform overlay (`platform_contract`) then D201 (`engine_p2`) after J1, once; PostGIS 3.6 in
   `public` is an administrator prerequisite (created between the two migrations; never by an
-  installer). Its D201 SQL changes three `g2_contract` constraints, so on a storage database
+  installer). Its D201 SQL changes three `g2_contract` constraints and the installer adds one
+  `g2_contract.schema_catalog` row, so on a storage database
   FUND01.2's verifier fails by design: call `fund02_1.require_complete_installation(conn)` (it also
   proves J1). Tests use the shared `storage_db` fixture or `storage_factory`. Both SQL files are
   byte-pinned; `platform_contract.check_page_tokens` is a known canonical defect (D-FUND02.1-2).

@@ -126,6 +126,9 @@ def test_evidence_binds_the_exact_artifacts_and_prerequisites(storage_db: Any) -
         ({"j1_definition_sha256": "0" * 64}, "j1_definition_sha256"),
         ({"deferred_body_checks": []}, "deferred_body_checks"),
         ({"artifacts": []}, "artifacts do not match"),
+        ({"server_version_num": 170005}, "is not PostgreSQL 18"),
+        ({"postgis_version": "3.5.2"}, "is not the supported minor"),
+        ({"migration_lock_key": 1}, "singleton migration lock"),
     ],
 )
 def test_rehearsal_or_foreign_evidence_is_rejected(
@@ -254,6 +257,19 @@ def test_superuser_and_bypassrls_roles_are_refused(
         assert storage_objects(conn) == EMPTY
 
 
+def test_an_owner_role_with_members_is_refused(
+    pg_cluster: Any, target: Any, target_conn: Conn
+) -> None:
+    """A member would inherit owner access to every table (engine_p2 has no RLS)."""
+    grant = sql.SQL("GRANT {} TO {}").format(
+        sql.Identifier(target.migrator), sql.Identifier(target.probe)
+    )
+    pg_cluster._admin.execute(grant)
+    with pytest.raises(StorageInstallationRefusedError, match="members of the owner role"):
+        install(target_conn)
+    assert storage_objects(target_conn) == EMPTY
+
+
 def test_a_role_that_does_not_own_j1_is_refused(pg_cluster: Any, target: Any) -> None:
     with (
         pg_cluster.connect(target.name, role=target.probe) as conn,
@@ -282,6 +298,16 @@ def test_default_privileges_that_would_grant_runtime_access_are_refused(
         ("CREATE TABLE public.stray (x int)", "relation:public.stray"),
         ("CREATE FUNCTION public.stray() RETURNS int LANGUAGE sql AS 'SELECT 1'", "function:"),
         ("CREATE EXTENSION pg_trgm SCHEMA public", "unsupported extensions present"),
+        (
+            "CREATE OPERATOR public.=== (LEFTARG = int4, RIGHTARG = int4, FUNCTION = int4eq)",
+            "operator:public.===",
+        ),
+        (
+            "CREATE COLLATION public.ci (provider = icu, locale = 'und-u-ks-level2',"
+            " deterministic = false)",
+            "collation:public.ci",
+        ),
+        ("CREATE TEXT SEARCH CONFIGURATION public.tsx (COPY = simple)", "text_search:public.tsx"),
     ],
 )
 def test_stray_objects_outside_j1_are_refused(
@@ -413,6 +439,26 @@ def test_concurrent_installers_serialize_and_exactly_one_wins(
         "StorageEvidence",
         "StorageInstallationRefusedError",
     ]
+    (refusal,) = [r for r in results if isinstance(r, StorageInstallationRefusedError)]
+    assert "outside J1 that no extension owns" in str(refusal)
+    with pg_cluster.connect(target.name, role=target.migrator) as conn:
+        assert require_complete_installation(conn).complete
+
+
+def test_changed_artifact_bytes_are_refused_before_any_sql(
+    target_conn: Conn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = artifacts_module._read
+
+    def changed(identity: Any) -> bytes:
+        data = real(identity)
+        return data.replace(b"CHECK(", b"CHECK (", 1) if identity.name == "d201_schema" else data
+
+    monkeypatch.setattr(artifacts_module, "_read", changed)
+    with pytest.raises(SuccessorIntegrityError, match="d201_schema bytes changed"):
+        install(target_conn)
+    assert target_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    assert_exactly_j1(target_conn)
 
 
 # --- verification detects drift (tampered inside a rolled-back transaction) --------------
@@ -440,15 +486,43 @@ def test_concurrent_installers_serialize_and_exactly_one_wins(
         ("ALTER TABLE engine_p2.release_scope DISABLE TRIGGER release_known", "is disabled"),
         ("ALTER TABLE engine_p2.repair_run DISABLE TRIGGER ALL", "RI_ConstraintTrigger"),
         ("ALTER TABLE g2_contract.commit_point DISABLE TRIGGER ALL", "commit_point.RI_"),
+        ('GRANT "{owner}" TO "{probe}"', "members of the owner role"),
+        ('ALTER ROLE "{owner}" BYPASSRLS', "SUPERUSER or BYPASSRLS"),
+        (
+            "CREATE RULE drop_writes AS ON INSERT TO engine_p2.release_scope DO INSTEAD NOTHING",
+            "undeclared rule drop_writes",
+        ),
+        (
+            "CREATE RULE drop_updates AS ON UPDATE TO platform_contract.publication"
+            " DO INSTEAD NOTHING",
+            "undeclared rule drop_updates",
+        ),
+        (
+            "ALTER TABLE engine_p2.entity_type ALTER COLUMN owner_module TYPE engine_p2.id"
+            ' COLLATE "C"',
+            "undeclared collation on engine_p2.entity_type.owner_module",
+        ),
+        ("ALTER TABLE engine_p2.generation SET (fillfactor = 50)", "undeclared relation options"),
+        ("ALTER TABLE engine_p2.generation REPLICA IDENTITY FULL", "undeclared replica identity"),
+        (
+            "CREATE STATISTICS engine_p2.st ON generation_id, state FROM engine_p2.generation",
+            "undeclared extended statistics st",
+        ),
+        (
+            "ALTER TABLE engine_p2.generation ALTER COLUMN query_compiler SET STORAGE EXTERNAL",
+            "undeclared storage on engine_p2.generation.query_compiler",
+        ),
+        ("ALTER TABLE g2_contract.tenant SET (fillfactor = 70)", "undeclared relation options"),
     ],
 )
 def test_verification_detects_drift(
     admin_conn: Conn, storage_db: Any, tamper: str, match: str
 ) -> None:
-    admin_conn.execute(tamper.format(probe=storage_db.probe).encode())
+    names = {"probe": storage_db.probe, "owner": storage_db.migrator}
+    admin_conn.execute(tamper.format(**names).encode())
     report = verify_installation(admin_conn)
     assert not report.complete
-    assert any(match.format(probe=storage_db.probe) in p for p in report.problems), report.problems
+    assert any(match.format(**names) in p for p in report.problems), report.problems
     with pytest.raises(StorageVerificationError):
         require_complete_installation(admin_conn)
 

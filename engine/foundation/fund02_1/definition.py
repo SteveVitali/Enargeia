@@ -8,8 +8,10 @@ deparse, role names never enter the snapshot):
 * ``J1_DELTA``: the only changes the D201 SQL (and its registration row) make inside the J1
   schemas, as ``key -> (before, after)`` (``before`` ``None`` = added). Reverting exactly these
   keys in a live J1 snapshot must reproduce FUND01.2's pinned ``INTEGRATED_DEFINITION_SHA256``:
-  every other J1 column, type, PK/FK/unique/check constraint, index, trigger, RLS flag, policy,
-  function, privilege and catalog row is byte-identical to the complete integrated installation.
+  every other J1 column, type, PK/FK/unique/check constraint, index, user trigger, RLS flag,
+  policy, function, privilege and catalog row in that snapshot is byte-identical to the complete
+  integrated installation. (Outside the snapshot, J1 tables referenced by the new foreign keys
+  gain PostgreSQL's internal RI triggers, so referenced J1 rows become delete/update-restricted.)
 
 Deparse output is PostgreSQL-major specific (18 here, as in ADR-003). See ADR-005.
 """
@@ -21,9 +23,10 @@ from engine.foundation.fund01_2 import INTEGRATED_DEFINITION_SHA256, definition_
 from .artifacts import NEW_SCHEMAS
 
 # Name resolution while executing each artifact. The overlay needs nothing beyond pg_catalog;
-# D201 names PostGIS's ``geometry`` type unqualified, so the PostGIS schema follows pg_catalog
-# (built-ins always win; every D201 object is schema-qualified and verification compares the
-# realized objects with the declared ones).
+# D201 names PostGIS's ``geometry`` type unqualified, so the PostGIS schema follows pg_catalog.
+# pg_catalog is searched first, but an exact-match ``public`` operator on a J1 domain type could
+# still be chosen, so the preflight refuses any non-extension object in ``public`` (operators,
+# collations, casts, text-search objects included) and the pinned digests catch any deparse drift.
 OVERLAY_SEARCH_PATH = "pg_catalog, pg_temp"
 D201_SEARCH_PATH = "pg_catalog, public, pg_temp"
 

@@ -164,6 +164,8 @@ def require_complete_installation(conn: psycopg.Connection[Any]) -> Installation
 
     Consumers call this before relying on the integrated schema. It proves structure only:
     current actor/remedy/root/G5 authority and every runtime guard still govern each use.
+    On a database that also holds the FUND02.1 storage schema this fails by design (D201 adds
+    declared J1 constraints and a catalog row): call ``fund02_1.require_complete_installation``.
     """
     report = verify_installation(conn)
     if not report.complete:
@@ -384,7 +386,8 @@ def _verify(conn: psycopg.Connection[Any], manifest: InstallationManifest) -> In
     if major != INTEGRATED.postgres_major:
         problems.append(f"PostgreSQL {major} is not {INTEGRATED.postgres_major}")
     with safe_search_path(conn):
-        # Objects in other schemas (a later ticket's additive schema) do not affect J1.
+        # Objects in other schemas are not inventoried here; an additive schema that alters J1
+        # (FUND02.1's D201) is verified by its own installer (ADR-005).
         objects = _within_j1_schemas(catalog_objects(conn))
         declared = declared_objects(manifest.statements)
         if objects != declared:

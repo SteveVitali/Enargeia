@@ -146,8 +146,10 @@ class StoragePreflightFacts:
     superuser: bool
     bypass_rls: bool
     owns_j1: bool
+    owner_members: int  # roles granted membership in the migration (owner) role
     default_acl_entries: int
     j1_problems: tuple[str, ...]
+    j1_definition_sha256: str  # measured by FUND01.2's verifier before any SQL ran
     postgis_version: str | None
     postgis_schema: str | None
     postgis_usable: bool
@@ -164,6 +166,8 @@ def dry_run(conn: Conn) -> StorageEvidence:
     """Install and verify in a transaction that is always rolled back (migration rehearsal)."""
     evidence = _run(conn, commit=False)  # already rolled back
     try:
+        # Under the migration lock, so a concurrent installer cannot commit between the checks.
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
         leftover = _within(catalog_objects(conn), NEW_SCHEMAS)
         j1 = verify_j1_installation(conn)
     finally:
@@ -234,6 +238,17 @@ def verify_installation_evidence(evidence: Mapping[str, Any]) -> None:
         normalized = json.loads(json.dumps(found[key]))  # tuples and lists compare equal
         if normalized != json.loads(json.dumps(value)):
             raise ValueError(f"evidence {key} does not match the current installation definition")
+    try:
+        version_num, postgis = evidence["server_version_num"], evidence["postgis_version"]
+        lock_key = evidence["migration_lock_key"]
+    except KeyError as exc:
+        raise ValueError(f"malformed storage installation evidence: missing {exc}") from exc
+    if not isinstance(version_num, int) or version_num // 10000 != INTEGRATED.postgres_major:
+        raise ValueError(f"evidence server version {version_num} is not PostgreSQL 18")
+    if not str(postgis).startswith(f"{POSTGIS_SUPPORTED_MINOR}."):
+        raise ValueError(f"evidence PostGIS {postgis} is not the supported minor")
+    if lock_key != MIGRATION_LOCK_KEY:
+        raise ValueError("evidence migration lock key is not the singleton migration lock")
 
 
 # --- internals ---------------------------------------------------------------------------
@@ -287,7 +302,7 @@ def _install_in_transaction(
         )
     return StorageEvidence(
         artifacts=tuple(a.record() for a in artifacts),
-        j1_definition_sha256=INTEGRATED_DEFINITION_SHA256,
+        j1_definition_sha256=facts.j1_definition_sha256,
         j1_source_sha256=INTEGRATED.sha256,
         catalog_registration=asdict(D201_HANDLE_REGISTRATION),
         deferred_body_checks=tuple(asdict(c) for c in DEFERRED_BODY_CHECKS),
@@ -315,6 +330,11 @@ def preflight_problems(facts: StoragePreflightFacts) -> list[str]:
         problems.append(f"migration role {facts.role} must be NOSUPERUSER NOBYPASSRLS")
     if not facts.owns_j1:
         problems.append(f"migration role {facts.role} does not own the J1 installation")
+    if facts.owner_members:
+        problems.append(
+            f"{facts.owner_members} roles are members of the owner role {facts.role} and would "
+            "inherit owner access to every installed table"
+        )
     if facts.j1_problems:
         problems.append(
             "the complete integrated J1 installation (FUND01.2) is required first: "
@@ -355,12 +375,13 @@ def _preflight(conn: Conn) -> StoragePreflightFacts:
         " current_setting('server_version_num')::int, now()::text, r.rolsuper, r.rolbypassrls,"
         " (SELECT count(*) FROM pg_default_acl),"
         " (SELECT count(*) = 2 AND bool_and(nspowner = r.oid) FROM pg_namespace"
-        "   WHERE nspname = ANY(%s))"
+        "   WHERE nspname = ANY(%s)),"
+        " (SELECT count(*) FROM pg_auth_members m WHERE m.roleid = r.oid)"
         " FROM pg_roles r WHERE r.rolname = current_user",
         (list(J1_SCHEMAS),),
     ).fetchone()
     assert row is not None
-    database, role, version, version_num, started, superuser, bypass, acls, owns_j1 = row
+    (database, role, version, version_num, started, superuser, bypass, acls, owns_j1, members) = row
     j1 = verify_j1_installation(conn)  # savepoint inside this transaction
     ext = conn.execute(
         "SELECT e.extversion, n.nspname FROM pg_extension e"
@@ -384,8 +405,10 @@ def _preflight(conn: Conn) -> StoragePreflightFacts:
         superuser=superuser,
         bypass_rls=bypass,
         owns_j1=bool(owns_j1),
+        owner_members=members,
         default_acl_entries=acls,
         j1_problems=j1.problems,
+        j1_definition_sha256=j1.definition_sha256,
         postgis_version=ext[0] if ext else None,
         postgis_schema=ext[1] if ext else None,
         postgis_usable=usable,
@@ -427,6 +450,38 @@ UNION ALL SELECT 'type:'||n.nspname||'.'||t.typname FROM pg_type t
   WHERE t.typtype IN ('b','d','e','r','m') AND t.typelem = 0
   AND NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_type'::regclass AND objid=t.oid)
 UNION ALL SELECT 'event_trigger:'||evtname FROM pg_event_trigger
+UNION ALL SELECT 'operator:'||o.oid::regoperator::text FROM pg_operator o
+  JOIN user_ns n ON n.oid=o.oprnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_operator'::regclass AND objid=o.oid)
+UNION ALL SELECT 'collation:'||n.nspname||'.'||x.collname FROM pg_collation x
+  JOIN user_ns n ON n.oid=x.collnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_collation'::regclass AND objid=x.oid)
+UNION ALL SELECT 'conversion:'||n.nspname||'.'||x.conname FROM pg_conversion x
+  JOIN user_ns n ON n.oid=x.connamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_conversion'::regclass AND objid=x.oid)
+UNION ALL SELECT 'opclass:'||n.nspname||'.'||x.opcname FROM pg_opclass x
+  JOIN user_ns n ON n.oid=x.opcnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_opclass'::regclass AND objid=x.oid)
+UNION ALL SELECT 'opfamily:'||n.nspname||'.'||x.opfname FROM pg_opfamily x
+  JOIN user_ns n ON n.oid=x.opfnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_opfamily'::regclass AND objid=x.oid)
+UNION ALL SELECT 'text_search:'||n.nspname||'.'||x.cfgname FROM pg_ts_config x
+  JOIN user_ns n ON n.oid=x.cfgnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_ts_config'::regclass AND objid=x.oid)
+UNION ALL SELECT 'text_search:'||n.nspname||'.'||x.dictname FROM pg_ts_dict x
+  JOIN user_ns n ON n.oid=x.dictnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_ts_dict'::regclass AND objid=x.oid)
+UNION ALL SELECT 'text_search:'||n.nspname||'.'||x.prsname FROM pg_ts_parser x
+  JOIN user_ns n ON n.oid=x.prsnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_ts_parser'::regclass AND objid=x.oid)
+UNION ALL SELECT 'text_search:'||n.nspname||'.'||x.tmplname FROM pg_ts_template x
+  JOIN user_ns n ON n.oid=x.tmplnamespace
+  WHERE NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_ts_template'::regclass AND objid=x.oid)
+UNION ALL SELECT 'statistics:'||n.nspname||'.'||x.stxname FROM pg_statistic_ext x
+  JOIN user_ns n ON n.oid=x.stxnamespace
+UNION ALL SELECT 'cast:'||x.castsource::regtype::text||'->'||x.casttarget::regtype::text
+  FROM pg_cast x WHERE x.oid >= 16384
+  AND NOT EXISTS (SELECT 1 FROM ext WHERE classid='pg_cast'::regclass AND objid=x.oid)
 ORDER BY 1
 """
 
@@ -479,6 +534,7 @@ def _verify(conn: Conn, artifacts: tuple[SuccessorArtifact, ...]) -> Installatio
         definition = installed_definition(conn, NEW_SCHEMAS)
         problems += _privilege_problems(conn, definition)
         problems += _disabled_trigger_problems(conn)
+        problems += _undeclared_property_problems(conn)
         problems += _postgis_problems(conn)
     digest = definition_digest(definition)
     if digest != STORAGE_DEFINITION_SHA256:
@@ -562,6 +618,19 @@ def _privilege_problems(conn: Conn, definition: dict[str, str]) -> list[str]:
     ).fetchall()
     if len(owners) != 1:
         problems.append(f"J1 and storage objects have {len(owners)} owners, expected one")
+    for (owner,) in owners:
+        row = conn.execute(
+            "SELECT r.rolname, r.rolsuper, r.rolbypassrls,"
+            " (SELECT count(*) FROM pg_auth_members m WHERE m.roleid = r.oid)"
+            " FROM pg_roles r WHERE r.oid = %s",
+            (owner,),
+        ).fetchone()
+        assert row is not None
+        name, superuser, bypass, members = row
+        if superuser or bypass:
+            problems.append(f"owner role {name} is SUPERUSER or BYPASSRLS (RLS no longer binds it)")
+        if members:
+            problems.append(f"{members} roles are members of the owner role {name}")
     (default_acls,) = conn.execute("SELECT count(*) FROM pg_default_acl").fetchone() or (0,)
     if default_acls:
         problems.append(f"{default_acls} default privilege entries exist")
@@ -577,6 +646,38 @@ def _disabled_trigger_problems(conn: Conn) -> list[str]:
         ([*J1_SCHEMAS, *NEW_SCHEMAS],),
     ).fetchall()
     return [f"trigger {r[0]} is disabled" for r in rows]
+
+
+# Properties neither SQL artifact (nor J1) declares anywhere, which the definition snapshot does not
+# deparse: rewrite rules, non-default column collations or storage, relation options, persistence,
+# replica identity and extended statistics (view options are in the snapshot). Each must be absent.
+_UNDECLARED_PROPERTIES = """
+WITH rel AS (SELECT c.oid, c.oid::regclass::text AS name, c.relkind, c.relreplident,
+    c.relpersistence, c.reloptions FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname = ANY(%(s)s) AND c.relkind IN ('r','p','v','m'))
+SELECT 'rule '||r.rulename||' on '||rel.name FROM pg_rewrite r JOIN rel ON rel.oid=r.ev_class
+  WHERE r.rulename <> '_RETURN'
+UNION ALL SELECT 'relation options on '||name FROM rel
+  WHERE relkind IN ('r','p') AND reloptions IS NOT NULL
+UNION ALL SELECT 'persistence '||relpersistence::text||' on '||name FROM rel
+  WHERE relkind IN ('r','p') AND relpersistence <> 'p'
+UNION ALL SELECT 'replica identity '||relreplident::text||' on '||name FROM rel
+  WHERE relkind IN ('r','p') AND relreplident <> 'd'
+UNION ALL SELECT 'collation on '||rel.name||'.'||a.attname FROM pg_attribute a
+  JOIN rel ON rel.oid=a.attrelid JOIN pg_type t ON t.oid=a.atttypid
+  WHERE a.attnum > 0 AND NOT a.attisdropped AND a.attcollation <> t.typcollation
+UNION ALL SELECT 'storage on '||rel.name||'.'||a.attname FROM pg_attribute a
+  JOIN rel ON rel.oid=a.attrelid JOIN pg_type t ON t.oid=a.atttypid
+  WHERE a.attnum > 0 AND NOT a.attisdropped AND a.attstorage <> t.typstorage
+UNION ALL SELECT 'extended statistics '||s.stxname FROM pg_statistic_ext s
+  JOIN rel ON rel.oid=s.stxrelid
+ORDER BY 1
+"""
+
+
+def _undeclared_property_problems(conn: Conn) -> list[str]:
+    rows = conn.execute(_UNDECLARED_PROPERTIES, {"s": [*J1_SCHEMAS, *NEW_SCHEMAS]}).fetchall()
+    return [f"undeclared {r[0]}" for r in rows]
 
 
 def _postgis_problems(conn: Conn) -> list[str]:

@@ -362,12 +362,13 @@ def test_inherited_evidence_immutability_guards_new_platform_records(admin_conn:
 
 def test_the_deferred_page_token_guard_fails_closed(admin_conn: Conn) -> None:
     """The one uncompilable canonical body (ADR-005): every page_result insert is refused."""
-    with pytest.raises(errors.SyntaxError):
+    with pytest.raises(errors.SyntaxError) as raised:
         admin_conn.execute(
             "INSERT INTO platform_contract.page_result VALUES"
             " ('t', 's', %s, %s, %s, 0, 0, 'effect')",
             (D64, D64, D64),
         )
+    assert "check_page_tokens" in (raised.value.diag.context or "")
 
 
 def test_installation_writes_no_admission_control_or_runtime_record(admin_conn: Conn) -> None:
