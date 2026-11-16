@@ -1,0 +1,38 @@
+{
+  "unit": "O208",
+  "accepted_at": "2026-11-16T05:35:59Z",
+  "status": "accepted-design; exact founder adoption pending",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+    "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef"
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+    "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b"
+  },
+  "requirements": {
+    "path": "docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+    "sha256": "89e1d89a0b938db774e3a8493c829321aef87a801153cb89325c4ef1bcbca71a",
+    "literal_union": 226,
+    "preserved": 223
+  },
+  "independent_review": {
+    "path": "docs/design/engine-phase2/O208-recheck.md",
+    "sha256": "2f09eb1202d6c13d6e6aef072c3613f5a3e1b67bb493cacd74c2e59fa925803d",
+    "status": "PASS; R1/R2 closed, no unresolved substantive findings; documentary/static/synthetic scope only"
+  },
+  "qualified_static": {
+    "path": "docs/design/engine-phase2/O208-final-static-checks.json",
+    "sha256": "bb8cefa18db6c2f0057c9db08b06d1b804a853937e0e742559dcbe325633e132"
+  },
+  "qualified_composition": {
+    "path": "docs/design/engine-phase2/O208-composition-check.json",
+    "sha256": "5c5180e74eefbc6ab15ecaabb7d98c29db9e88b6268e6611bc2c550badc1444e"
+  },
+  "remaining": [
+    "Actual ER05/O204 exact revised-packet adoption",
+    "Accepted O205 successor/decomposition handoff",
+    "Actual source/runtime/independent truth/human/currentness/quality/cost/generalization/operating/commercial gates at their triggers"
+  ],
+  "authority": "Design acceptance only. No source use/renewal, held access, paid model calls, implementation, publication or external act."
+}

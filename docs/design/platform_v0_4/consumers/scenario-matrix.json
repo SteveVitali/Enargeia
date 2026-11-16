@@ -1,0 +1,703 @@
+{
+  "platform_applications": [
+    {
+      "name": "first-use-two-profiles",
+      "operations": [
+        "listProfiles",
+        "listCoverage",
+        "createDiscovery"
+      ],
+      "consumers": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "setup": "Select both synthetic profiles, supported criteria, no native ID.",
+      "expected": "Return both profile groups with exact distinct native/domain meanings; no Toronto-only routing or reference prerequisite.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "unsupported-record-area",
+      "operations": [
+        "createDiscovery"
+      ],
+      "consumers": [
+        "H2",
+        "H3"
+      ],
+      "setup": "Request record-area predicate unavailable in one profile.",
+      "expected": "Reject typed unsupported_filter or explicitly exclude that profile according to request; never silently report combined complete coverage.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "coverage-geography",
+      "operations": [
+        "listCoverage",
+        "createDiscovery",
+        "readCase"
+      ],
+      "consumers": [
+        "H2",
+        "H3"
+      ],
+      "setup": "Authority area exists but project/site location unknown.",
+      "expected": "Render different roles; authority-area match does not assert record location.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "partial-empty",
+      "operations": [
+        "createDiscovery"
+      ],
+      "consumers": [
+        "H2",
+        "H3"
+      ],
+      "setup": "One declared partition missing and zero selected rows.",
+      "expected": "Qualified partial/unknown empty_reason and unknown denominator; no no-activity/closure inference.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "complete-empty",
+      "operations": [
+        "createDiscovery"
+      ],
+      "consumers": [
+        "H2",
+        "H3"
+      ],
+      "setup": "Complete declared permitted frame has no matches.",
+      "expected": "No matches only within that frozen frame, not universal absence.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "baseline-backfill",
+      "operations": [
+        "createDiscovery",
+        "readEvent"
+      ],
+      "consumers": [
+        "H1",
+        "H3"
+      ],
+      "setup": "Old source-effective event first observed during baseline.",
+      "expected": "Baseline/backfill explicitly labelled; observation clock not new occurrence/opportunity.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "permit-revision",
+      "operations": [
+        "readCase",
+        "readEvent",
+        "readEvidence"
+      ],
+      "consumers": [
+        "H3",
+        "H4"
+      ],
+      "setup": "Permit administrative status/revision changed.",
+      "expected": "Evidence-supported administrative interpretation only; no physical progress/buying window.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "licence-renewal",
+      "operations": [
+        "readCase",
+        "readEvent",
+        "readEvidence"
+      ],
+      "consumers": [
+        "H3",
+        "H4"
+      ],
+      "setup": "New licence term/transaction at same site.",
+      "expected": "Distinct licence keys/term/holder uncertainty; no opening or permit-field coercion.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "evidence-conflict",
+      "operations": [
+        "readCase",
+        "readEvidence"
+      ],
+      "consumers": [
+        "H3"
+      ],
+      "setup": "Same displayed identifier with conflicting native record versions.",
+      "expected": "Separate exact evidence rows and explicit unknown/conflict; no array-order/value join.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "stable-paging",
+      "operations": [
+        "readDiscoveryPage"
+      ],
+      "consumers": [
+        "H3",
+        "H4"
+      ],
+      "setup": "Immutable baseline and change windows, including an empty declared scope, two same-profile publications and an earlier unchanged case alongside a later update.",
+      "expected": "Separate per-scope vector from many publication memberships. Complete baseline before changes; distinct new session ID with exact predecessor checkpoint; atomic complete groups and durable terminal completion; old replay remains old immutable window.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "partial-body",
+      "operations": [
+        "readDiscoveryPage",
+        "readChanges"
+      ],
+      "consumers": [
+        "H3",
+        "H4"
+      ],
+      "setup": "Disconnect halfway through response.",
+      "expected": "No checkpoint/window-completion advance or partial success; replay exact committed cursor under current guards; no change-window request before baseline completion.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "oversize-group",
+      "operations": [
+        "readDiscoveryPage"
+      ],
+      "consumers": [
+        "H3",
+        "H4"
+      ],
+      "setup": "Single complete group exceeds response bound.",
+      "expected": "413; no truncation, orphan reference or checkpoint skip.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "query-change",
+      "operations": [
+        "createFilter",
+        "replaceFilter",
+        "createDiscovery"
+      ],
+      "consumers": [
+        "H3"
+      ],
+      "setup": "Save criteria then change class or geography.",
+      "expected": "Compare revision, preserve old query history, invalidate filter-bound sessions; fresh baseline explicitly shown.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "filter-list-delete",
+      "operations": [
+        "listFilters",
+        "deleteFilter"
+      ],
+      "consumers": [
+        "H3"
+      ],
+      "setup": "List stable paginated private filters then delete current revision.",
+      "expected": "No read insertion; exact tenant/revision deletion; associated sessions invalidate, required correction remains.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "attention-absent",
+      "operations": [
+        "readAttention",
+        "writeAttention"
+      ],
+      "consumers": [
+        "H3"
+      ],
+      "setup": "Discovered case has no native reference or existing preference.",
+      "expected": "Null + opaque absence ETag; explicit save succeeds only current exact case/publication, no implicit watch row.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "attention-conflict",
+      "operations": [
+        "writeAttention",
+        "deleteAttention"
+      ],
+      "consumers": [
+        "H3"
+      ],
+      "setup": "Case/publication/ETag changed between read and mutation.",
+      "expected": "409 after current checks even for completed retry; no stale success, forced save or shared truth change.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "unknown-mutation",
+      "operations": [
+        "createFilter",
+        "writeAttention",
+        "deleteAttention"
+      ],
+      "consumers": [
+        "H3",
+        "H5"
+      ],
+      "setup": "Mutation committed but acknowledgement lost.",
+      "expected": "Outcome unknown; retain same key and fingerprint; current reauthorization before reconciliation, no duplicate side effect.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "correction-outside-filter",
+      "operations": [
+        "readChanges"
+      ],
+      "consumers": [
+        "H3",
+        "H4",
+        "H5"
+      ],
+      "setup": "Previously delivered case now excluded/archived/outside replaced filter.",
+      "expected": "Required permitted correction still routes by actual delivery membership; attention/quota/cancel cannot erase duty.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "split-successor",
+      "operations": [
+        "readCase",
+        "readChanges",
+        "readAttention"
+      ],
+      "consumers": [
+        "H3",
+        "H5"
+      ],
+      "setup": "One prior case resolves to multiple permitted successors.",
+      "expected": "Explicit identity/successors and new publication; old reviewed state does not automatically transfer.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "policy-vector-drift",
+      "operations": [
+        "readDiscoveryPage",
+        "readChanges",
+        "downloadExport"
+      ],
+      "consumers": [
+        "H3",
+        "H4",
+        "H5"
+      ],
+      "setup": "One constituent policy epoch changes but another remains high.",
+      "expected": "Whole vector comparison detects change, no MAX shortcut; reset or safe unavailable without stale payload/count.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "policy-republication",
+      "operations": [
+        "readCase",
+        "readEvent"
+      ],
+      "consumers": [
+        "H3",
+        "I1"
+      ],
+      "setup": "Same semantic version has newly permitted publication projection.",
+      "expected": "Same semantic identity but exact new storage/body/publication projection; follow ProjectedRef via event/evidence version path plus projection_id/projection_version, verify wrapper equality; old pinned output never silently replaced by latest.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "export-two-profiles",
+      "operations": [
+        "createExport",
+        "readExport",
+        "downloadExport"
+      ],
+      "consumers": [
+        "H4"
+      ],
+      "setup": "Export full committed two-profile checkpoint.",
+      "expected": "Eight CSV tables plus mandatory closed lossless-public.json, nine files maximum; exact registered selectors/digests, all clock/unknown/limitations/supersession/assertion/evidence relations round-trip. Prefix every text cell with apostrophe and remove exactly one on inverse; preserve original prefixes, whitespace and null/empty distinctions.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "export-interruption",
+      "operations": [
+        "downloadExport",
+        "readExport"
+      ],
+      "consumers": [
+        "H4",
+        "H5"
+      ],
+      "setup": "Connection fails or policy withdraws mid-stream.",
+      "expected": "Partial archive unusable; prior complete copy unchanged; no confirmed receipt or unchecked range resume.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "concealed-access",
+      "operations": [
+        "readCase",
+        "readEvent",
+        "readEvidence",
+        "readAttention"
+      ],
+      "consumers": [
+        "H3",
+        "H5"
+      ],
+      "setup": "Wrong tenant/nonexistent object/revoked authority.",
+      "expected": "No subject/count/existence leak. Wrong exact semantic version/projection cannot fall back to latest. Every owner-session request including public GET requires Origin+CSRF; API-key alternative is separate and cannot mutate preferences.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "accessible-complete-process",
+      "operations": [
+        "createDiscovery",
+        "readCase",
+        "readEvidence",
+        "writeAttention",
+        "createExport"
+      ],
+      "consumers": [
+        "H6",
+        "H7"
+      ],
+      "setup": "Use keyboard/AT/narrow view through criteria error, evidence, save and export.",
+      "expected": "Recorded actual focus/order/names/reflow and all failures; no universal AT claim from static tokens.",
+      "minimum_target_layer": "human",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "operator-exhausted-correction",
+      "operations": [
+        "readChanges",
+        "readExport"
+      ],
+      "consumers": [
+        "H5",
+        "H7"
+      ],
+      "setup": "Required correction has exhausted original budget; authority becomes unavailable.",
+      "expected": "Duty remains assigned with next readout; no new root/spend/notice override; actual operator decision separately authorized.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "gold-output-leakage",
+      "operations": [],
+      "consumers": [
+        "I1",
+        "I2"
+      ],
+      "setup": "Candidate output or private exclusion is offered as gold.",
+      "expected": "Reject truth assignment; independent rubric/rater/cutoffs and exact snapshot lineage remain.",
+      "minimum_target_layer": "fixture",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "late-label-readout",
+      "operations": [],
+      "consumers": [
+        "I1",
+        "I4"
+      ],
+      "setup": "Late corrected label/followup arrives after locked report.",
+      "expected": "Append new label/followup/report and current decision; old locked frame/manifests remain exact.",
+      "minimum_target_layer": "fixture",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "lost-opportunities",
+      "operations": [],
+      "consumers": [
+        "I1",
+        "I3"
+      ],
+      "setup": "Failures/abstentions/assisted/abandoned outcomes omitted from result-only sample.",
+      "expected": "Reject denominator; every assigned unit survives with explicit disposition/missingness and full cost/work.",
+      "minimum_target_layer": "fixture",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "wrong-manifest-type",
+      "operations": [],
+      "consumers": [
+        "I1",
+        "I4"
+      ],
+      "setup": "Arbitrary J1 document or another-frame platform manifest substituted into readout.",
+      "expected": "Exact seven-type catalog and composite joins reject; no existence-only document validation.",
+      "minimum_target_layer": "fixture",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "no-policy-descriptive",
+      "operations": [],
+      "consumers": [
+        "I1",
+        "I3"
+      ],
+      "setup": "No new buyer loss/yield/work threshold adopted.",
+      "expected": "Permit descriptive structural readout after exact nullable-policy correction; no adopted policy or quality/launch pass fabricated.",
+      "minimum_target_layer": "fixture",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "human-live-public-commercial",
+      "operations": [],
+      "consumers": [
+        "H2",
+        "H7",
+        "I3",
+        "I4"
+      ],
+      "setup": "Synthetic or agent task result offered as human/source/public/paid evidence.",
+      "expected": "Reject layer promotion; retain original human/source/public/commercial start and outcome gates.",
+      "minimum_target_layer": "fixture",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    },
+    {
+      "name": "portability-regression",
+      "operations": [
+        "createDiscovery",
+        "readCase",
+        "readEvidence",
+        "readChanges",
+        "writeAttention",
+        "createExport"
+      ],
+      "consumers": [
+        "H1",
+        "H3",
+        "H4",
+        "I4"
+      ],
+      "setup": "Add licence profile through same persistent pipeline then rerun permit profile.",
+      "expected": "Both profiles use shared consumers without per-jurisdiction UI fork; correction/withdrawal one profile cannot corrupt independently lawful other profile.",
+      "minimum_target_layer": "mounted",
+      "current_evidence": "design_only_unexecuted",
+      "profile_matrix": [
+        "synthetic-permit@0.1",
+        "synthetic-licence@0.1",
+        "combined_where_applicable"
+      ],
+      "evidence_record": "Exact input/output/gold/task/query/profile snapshots, actual test/build/actor/role, failures and current decision; retain original evidence-tier distinctions."
+    }
+  ],
+  "layers": [
+    "fixture",
+    "mounted",
+    "human",
+    "live_source",
+    "public",
+    "commercial"
+  ],
+  "all_layers_current": "unpassed; this packet supplies design only",
+  "no_new_requirement_ids": true,
+  "r6_evaluation_cases": "evaluation-insertion-fixtures.json: exact positive platform and legacy insertion/dispatch paths, plus wrong type, mixed frames, unregistered/digest mismatch, missing binding and prohibited null-policy promotion."
+}

@@ -1,0 +1,384 @@
+{
+  "status": "PASS",
+  "checks": 94,
+  "failed": [],
+  "detail": [
+    {
+      "name": "seven exact catalog entries",
+      "pass": true
+    },
+    {
+      "name": "catalog artifact digest Platform.Task",
+      "pass": true
+    },
+    {
+      "name": "catalog selector resolves Platform.Task",
+      "pass": true
+    },
+    {
+      "name": "literal dual SQL registration Platform.Task",
+      "pass": true
+    },
+    {
+      "name": "catalog artifact digest Platform.Snapshot",
+      "pass": true
+    },
+    {
+      "name": "catalog selector resolves Platform.Snapshot",
+      "pass": true
+    },
+    {
+      "name": "literal dual SQL registration Platform.Snapshot",
+      "pass": true
+    },
+    {
+      "name": "catalog artifact digest Platform.EvaluationUnit",
+      "pass": true
+    },
+    {
+      "name": "catalog selector resolves Platform.EvaluationUnit",
+      "pass": true
+    },
+    {
+      "name": "literal dual SQL registration Platform.EvaluationUnit",
+      "pass": true
+    },
+    {
+      "name": "catalog artifact digest Platform.EvaluationLabel",
+      "pass": true
+    },
+    {
+      "name": "catalog selector resolves Platform.EvaluationLabel",
+      "pass": true
+    },
+    {
+      "name": "literal dual SQL registration Platform.EvaluationLabel",
+      "pass": true
+    },
+    {
+      "name": "catalog artifact digest Platform.Followup",
+      "pass": true
+    },
+    {
+      "name": "catalog selector resolves Platform.Followup",
+      "pass": true
+    },
+    {
+      "name": "literal dual SQL registration Platform.Followup",
+      "pass": true
+    },
+    {
+      "name": "catalog artifact digest Platform.LabelManifest",
+      "pass": true
+    },
+    {
+      "name": "catalog selector resolves Platform.LabelManifest",
+      "pass": true
+    },
+    {
+      "name": "literal dual SQL registration Platform.LabelManifest",
+      "pass": true
+    },
+    {
+      "name": "catalog artifact digest Platform.ReadoutBinding",
+      "pass": true
+    },
+    {
+      "name": "catalog selector resolves Platform.ReadoutBinding",
+      "pass": true
+    },
+    {
+      "name": "literal dual SQL registration Platform.ReadoutBinding",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body task-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body unit-doc-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body input-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body gold-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body output-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body label-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body followup-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body manifest-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body binding-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body charter-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body frame-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body readout-1",
+      "pass": true
+    },
+    {
+      "name": "closed fixture body decision-1",
+      "pass": true
+    },
+    {
+      "name": "normalized query fingerprint",
+      "pass": true
+    },
+    {
+      "name": "dispatch complete-descriptive-platform",
+      "pass": true
+    },
+    {
+      "name": "dispatch wrong-type",
+      "pass": true
+    },
+    {
+      "name": "dispatch mixed-frame",
+      "pass": true
+    },
+    {
+      "name": "dispatch mixed-unit-frame",
+      "pass": true
+    },
+    {
+      "name": "dispatch mixed-snapshot-frame",
+      "pass": true
+    },
+    {
+      "name": "dispatch unregistered",
+      "pass": true
+    },
+    {
+      "name": "dispatch wrong-schema-digest",
+      "pass": true
+    },
+    {
+      "name": "dispatch missing-platform-binding",
+      "pass": true
+    },
+    {
+      "name": "dispatch null-quality-promotion",
+      "pass": true
+    },
+    {
+      "name": "dispatch null-launch-promotion",
+      "pass": true
+    },
+    {
+      "name": "dispatch null-scale-promotion",
+      "pass": true
+    },
+    {
+      "name": "dispatch legacy-null-policy",
+      "pass": true
+    },
+    {
+      "name": "dispatch legacy-platform-binding",
+      "pass": true
+    },
+    {
+      "name": "dispatch body-row-policy-mismatch",
+      "pass": true
+    },
+    {
+      "name": "dispatch legacy-policy-backed",
+      "pass": true
+    },
+    {
+      "name": "declared replacement DROP TRIGGER type_evaluation_readout_label_manifest_id",
+      "pass": true
+    },
+    {
+      "name": "declared replacement exact original manifest FK not uniquely found",
+      "pass": true
+    },
+    {
+      "name": "declared replacement evaluation_readout_discriminated_manifest_fk",
+      "pass": true
+    },
+    {
+      "name": "declared replacement REFERENCES j1_contract.label_manifest(manifest_id,charter_id,frame_id)",
+      "pass": true
+    },
+    {
+      "name": "declared replacement REFERENCES platform_contract.label_manifest(manifest_id,charter_id,frame_id)",
+      "pass": true
+    },
+    {
+      "name": "declared replacement complete_readout_dispatch",
+      "pass": true
+    },
+    {
+      "name": "declared replacement evaluation_document_catalog",
+      "pass": true
+    },
+    {
+      "name": "exact projection continuation /platform/v0.1/events/event-update-permit/versions/1",
+      "pass": true
+    },
+    {
+      "name": "exact projection continuation /platform/v0.1/events/event-update-permit/versions/2",
+      "pass": true
+    },
+    {
+      "name": "exact projection continuation /platform/v0.1/evidence/evidence-permit/versions/1",
+      "pass": true
+    },
+    {
+      "name": "exact projection continuation /platform/v0.1/evidence/evidence-permit/versions/2",
+      "pass": true
+    },
+    {
+      "name": "immutable window fictional-two-profile-updates-window",
+      "pass": true
+    },
+    {
+      "name": "immutable window fictional-two-profile-corrections-window",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 0",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 1",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 2",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 3",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 4",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 5",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 6",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 7",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 8",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 9",
+      "pass": true
+    },
+    {
+      "name": "injective CSV roundtrip 10",
+      "pass": true
+    },
+    {
+      "name": "closed lossless companion example",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters listProfiles",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters listCoverage",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters createDiscovery",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters readDiscoveryPage",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters readChanges",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters readCase",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters readEvent",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters readEvidence",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters createExport",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters readExport",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters downloadExport",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters listFilters",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters createFilter",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters replaceFilter",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters deleteFilter",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters readAttention",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters writeAttention",
+      "pass": true
+    },
+    {
+      "name": "exact wire parameters deleteAttention",
+      "pass": true
+    }
+  ],
+  "scope": "Deterministic selected JSON-keyword checks on13 fixture document bodies, literal7 dual-catalog digest/selector registrations,15 dispatch predicate cases and declared SQL replacement markers. Also checks derived exact projection/window commands, injective CSV witnesses, closed lossless companion and18 exact parameter maps. Not PostgreSQL parsing/application/trigger/FK execution, full schema-standard validation, mounted or empirical evidence."
+}

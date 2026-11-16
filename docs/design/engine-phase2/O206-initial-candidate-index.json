@@ -1,0 +1,72 @@
+{
+  "frozen_at": "2026-11-15T22:02:41Z",
+  "candidate_root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate",
+  "files": [
+    {
+      "path": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "sha256": "c8d17a5bb82dbde454c24775394d8e514e8e14da038d696573ea2f8fd992a890"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-contracts.json",
+      "sha256": "a970bbe8bfb5a790ee6ca2c43933f0225fd09e547a831cc27c5b36fec49f26e5"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-fixtures.json",
+      "sha256": "52d562fcd7f6e0988ea4a6097f1d7422cc611b7ed127f71d5c4cc453014cbf22"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-requirements.json",
+      "sha256": "d6924ebe5098c6c745ed0ff67ad95aaf30384a4c97fa5fc9bd70e340b8e5a028"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-inputs.json",
+      "sha256": "9214e68844234575ef97b557129044a2dfc034532a5aa3cecef0e1201e42cdec"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-check.py",
+      "sha256": "245edb6313c0257821c3d4b890bad6407bdfe2359dfd271532383fad90200c6c"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-check-result.json",
+      "sha256": "88e5efb4897282bcb0412c126b19869b6770e03cb5924d3eaf317260481b074e"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-handoff.json",
+      "sha256": "587bcf17c960b721e243dc449e985a370f09c1bd16e910ad0921f8ddf8840c9b"
+    },
+    {
+      "path": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-inputs.json",
+      "sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-field-handoff.json",
+      "sha256": "53cf3a6cda817d20f090da350f2578a1bae16d061f7944ac3fe297d729d6d688"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-root-schema-addendum.json",
+      "sha256": "838f8d18bc3ad267f106a9e608228d781f6b6ad3d7bd31a43eae6e98a4e5e369"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.7.json",
+      "sha256": "5f8a2d6acd5a9f350688d2b57eb157b51e9d9050860323f9e6c6509a5c33d901"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+      "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06"
+    },
+    {
+      "path": "docs/design/engine-phase2/O206-synthesis-map.json",
+      "sha256": "127c307366c2e08936c75b06cbe6a9d05dbecde8ccfdc804aeed4c860a92a96e"
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.7.json",
+      "sha256": "28c1b91b36119471d8677ff1f69d6369603f7321f31cf1b475ab3e0c6d531c5b"
+    }
+  ],
+  "base_packet_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+  "status": "Ready for root static checks then one integrated independent review"
+}

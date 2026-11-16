@@ -1,0 +1,19 @@
+{
+  "requirements": 226,
+  "active": 162,
+  "deferred": 64,
+  "definitions": 195,
+  "active_packet_count": 51,
+  "duplicate_packet_ids": [],
+  "errors": [],
+  "conserved": {
+    "preserved_observations": 9,
+    "preserved_rc_duties": 4,
+    "preserved_source_holds": 11,
+    "preserved_packet_acceptance_duties": 6,
+    "preserved_original_outline_trace": 552,
+    "preserved_tail": 9,
+    "preserved_changed_applicability": 5
+  },
+  "scope": "Exact equality every full body/layer/applicability/boundary and all64 deferred objects, including compound legs; accepted upstream source-body assurance reused, not rereviewed."
+}

@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-11-15T20:19:41Z",
+  "scope": "Exact two frozen named-file identities only; reuse accepted design assurance without repeated audits",
+  "checks": [
+    {
+      "path": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "expected": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "actual": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "pass": true
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index.json",
+      "expected": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "actual": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "pass": true
+    }
+  ]
+}

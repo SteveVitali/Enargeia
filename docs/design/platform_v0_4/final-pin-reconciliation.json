@@ -1,0 +1,22 @@
+{
+  "core_inventory_sha256": "d9a0fbf402f633fbeb2d21c10f77a2a9dc1f0e2b2a4393a4397e6e199e150127",
+  "changes": [
+    {
+      "component": "enargeia-platform-storage-20261112",
+      "input_sha256_before": "f0639b80507e3cef8657bd5634558877af1478569b0ba9ad3908434bceb9b49d",
+      "input_sha256_after": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "inventory_before": "c801838d7bc7f5da1af56b30f38be765b57a6ae3558d2ac76a2a7a8a450eb3a9",
+      "inventory_after": "9bb278d361b72419addaeba03d3644f63bdfea07610555ea8155b1b3f27305c7",
+      "substantive_files_changed": []
+    },
+    {
+      "component": "enargeia-platform-consumers-20261112",
+      "input_sha256_before": "40e1603db019d89241d0ebebaacbf9cf0c3ec07afe2547947926d5f9a0e88fc4",
+      "input_sha256_after": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "inventory_before": "ba4f933b423034ada9b2503c8abbd6b4855898eb64737a3b40d456515fc8a022",
+      "inventory_after": "982c1c206c8479fa3d140335fba7ab92612a7014e8a5b91fcc958280ce471e63",
+      "substantive_files_changed": []
+    }
+  ],
+  "scope": "Exact input identity reconciliation; no extra review or substantive changes to storage/consumer contracts."
+}

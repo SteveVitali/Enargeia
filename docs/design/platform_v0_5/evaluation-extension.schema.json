@@ -1,0 +1,1103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:evaluation-extension:0.1",
+  "title": "Exact policy, B3 timing and profile-build evidence bridges; design only",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "PositiveInt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "PolicyRef": {
+      "$ref": "urn:enargeia:product-policy:0.1#/$defs/PolicyRef"
+    },
+    "ArtifactRef": {
+      "$ref": "urn:enargeia:product-policy:0.1#/$defs/ArtifactRef"
+    },
+    "BuyerJob": {
+      "$ref": "urn:enargeia:product-policy:0.1#/$defs/BuyerJob"
+    },
+    "DocumentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "record_type": {
+          "enum": [
+            "J1.ThresholdPolicy",
+            "J1.AdoptionDecision",
+            "J1.EvaluationCharter",
+            "J1.EvaluationFrame",
+            "J1.LockedReadout",
+            "J1.WorkEntry",
+            "J1.CashEntry",
+            "J1.MetricWindow",
+            "J1.IndependentBudget",
+            "J1.RelianceDecision"
+          ]
+        },
+        "body_sha256": {
+          "$ref": "#/$defs/Hex64"
+        }
+      },
+      "required": [
+        "document_id",
+        "record_type",
+        "body_sha256"
+      ]
+    },
+    "ThresholdPreimage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "const": "ETB-1"
+        },
+        "product_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "loss_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "yield_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "work_budget_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "uncertainty_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "buyer_job": {
+          "$ref": "#/$defs/BuyerJob"
+        },
+        "production_profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "scope_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DocumentRef"
+            },
+            {
+              "properties": {
+                "record_type": {
+                  "const": "J1.EvaluationCharter"
+                }
+              }
+            }
+          ]
+        },
+        "frame_ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DocumentRef"
+            },
+            {
+              "properties": {
+                "record_type": {
+                  "const": "J1.EvaluationFrame"
+                }
+              }
+            }
+          ]
+        },
+        "frame_scope_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "method_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "product_adoption_ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DocumentRef"
+            },
+            {
+              "properties": {
+                "record_type": {
+                  "const": "J1.AdoptionDecision"
+                }
+              }
+            }
+          ]
+        },
+        "threshold_policy_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "threshold_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "threshold_owner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "threshold_expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "codec",
+        "product_policy_ref",
+        "loss_policy_ref",
+        "yield_policy_ref",
+        "work_budget_ref",
+        "uncertainty_policy_ref",
+        "buyer_job",
+        "production_profile_refs",
+        "scope_ref",
+        "charter_ref",
+        "frame_ref",
+        "frame_scope_ref",
+        "method_ref",
+        "product_adoption_ref",
+        "threshold_policy_id",
+        "threshold_revision",
+        "threshold_owner_id",
+        "threshold_expires_at"
+      ]
+    },
+    "ProductThresholdBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "binding_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "preimage": {
+          "$ref": "#/$defs/ThresholdPreimage"
+        },
+        "limits_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "threshold_ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DocumentRef"
+            },
+            {
+              "properties": {
+                "record_type": {
+                  "const": "J1.ThresholdPolicy"
+                }
+              }
+            }
+          ]
+        },
+        "threshold_adoption_ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DocumentRef"
+            },
+            {
+              "properties": {
+                "record_type": {
+                  "const": "J1.AdoptionDecision"
+                }
+              }
+            }
+          ]
+        },
+        "frozen_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "binding_id",
+        "preimage",
+        "limits_digest",
+        "threshold_ref",
+        "threshold_adoption_ref",
+        "frozen_at"
+      ]
+    },
+    "ClockInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upper": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lower_closed": {
+          "type": "boolean"
+        },
+        "upper_closed": {
+          "type": "boolean"
+        },
+        "epistemic_type": {
+          "enum": [
+            "source_asserted",
+            "instrumented",
+            "bounded_by_capture",
+            "reported",
+            "estimated",
+            "unknown"
+          ]
+        },
+        "native_value": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timezone_basis": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "precision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "missing_reason": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "lower_closed",
+        "upper_closed",
+        "epistemic_type",
+        "native_value",
+        "timezone_basis",
+        "precision",
+        "evidence_refs",
+        "missing_reason"
+      ]
+    },
+    "ActionDelay": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lower_seconds": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upper_seconds": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lower_closed": {
+          "type": "boolean"
+        },
+        "upper_closed": {
+          "type": "boolean"
+        },
+        "unit": {
+          "const": "seconds"
+        },
+        "epistemic_type": {
+          "enum": [
+            "instrumented",
+            "reported",
+            "estimated",
+            "unknown"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "missing_reason": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "lower_seconds",
+        "upper_seconds",
+        "lower_closed",
+        "upper_closed",
+        "unit",
+        "epistemic_type",
+        "evidence_refs",
+        "missing_reason"
+      ]
+    },
+    "ArmTimingRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timing_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "arm_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "buyer_purchasing_unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "output_version_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "yield_policy_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PolicyRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timing_contract": {
+          "$ref": "urn:enargeia:product-policy:0.1#/$defs/TimingContract"
+        },
+        "supported_availability": {
+          "$ref": "#/$defs/ClockInterval"
+        },
+        "recipient_receipt": {
+          "$ref": "#/$defs/ClockInterval"
+        },
+        "action_start": {
+          "$ref": "#/$defs/ClockInterval"
+        },
+        "deadline": {
+          "$ref": "#/$defs/ClockInterval"
+        },
+        "required_action_delay": {
+          "$ref": "#/$defs/ActionDelay"
+        },
+        "frozen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "deadline_inclusivity": {
+          "enum": [
+            "inclusive",
+            "exclusive"
+          ]
+        }
+      },
+      "required": [
+        "timing_id",
+        "charter_id",
+        "frame_id",
+        "unit_id",
+        "arm_id",
+        "job_id",
+        "buyer_purchasing_unit_id",
+        "output_version_id",
+        "yield_policy_ref",
+        "timing_contract",
+        "supported_availability",
+        "recipient_receipt",
+        "action_start",
+        "deadline",
+        "required_action_delay",
+        "frozen_at",
+        "deadline_inclusivity"
+      ]
+    },
+    "SequenceAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sequence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "sequence_id",
+        "ordinal"
+      ]
+    },
+    "ProfileBuildPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "build_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "owner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "platform_family_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "semantic_domain_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "source_order": {
+          "$ref": "#/$defs/SequenceAssignment"
+        },
+        "platform_order": {
+          "$ref": "#/$defs/SequenceAssignment"
+        },
+        "domain_order": {
+          "$ref": "#/$defs/SequenceAssignment"
+        },
+        "planned_profile_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "buyer_job_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comparison_plan_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "assigned_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "build_id",
+        "owner_id",
+        "source_id",
+        "platform_family_id",
+        "semantic_domain_id",
+        "source_order",
+        "platform_order",
+        "domain_order",
+        "planned_profile_ref",
+        "buyer_job_ref",
+        "comparison_plan_ref",
+        "assigned_at"
+      ]
+    },
+    "AccountingMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/DocumentRef"
+        },
+        "allocation_view_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "allocation_scope_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "ref",
+        "allocation_view_id",
+        "allocation_scope_id"
+      ]
+    },
+    "ReuseReadouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quality": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/DocumentRef"
+                },
+                {
+                  "properties": {
+                    "record_type": {
+                      "const": "J1.LockedReadout"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nondegradation": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/DocumentRef"
+                },
+                {
+                  "properties": {
+                    "record_type": {
+                      "const": "J1.LockedReadout"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "increment": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/DocumentRef"
+                },
+                {
+                  "properties": {
+                    "record_type": {
+                      "const": "J1.LockedReadout"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maintenance": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/DocumentRef"
+                },
+                {
+                  "properties": {
+                    "record_type": {
+                      "const": "J1.MetricWindow"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retained_contribution": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/DocumentRef"
+                },
+                {
+                  "properties": {
+                    "record_type": {
+                      "const": "J1.LockedReadout"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "quality",
+        "nondegradation",
+        "increment",
+        "maintenance",
+        "retained_contribution"
+      ]
+    },
+    "ProfileBuildRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "build_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "prior_record_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "in_progress",
+            "succeeded",
+            "failed",
+            "withdrawn",
+            "inconclusive"
+          ]
+        },
+        "profile_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new_artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "reused_artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "work_members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorkMember"
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "cash_members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CashMember"
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "metric_refs": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/DocumentRef"
+              },
+              {
+                "properties": {
+                  "record_type": {
+                    "const": "J1.MetricWindow"
+                  }
+                }
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "independent_budget_refs": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/DocumentRef"
+              },
+              {
+                "properties": {
+                  "record_type": {
+                    "const": "J1.IndependentBudget"
+                  }
+                }
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "readouts": {
+          "$ref": "#/$defs/ReuseReadouts"
+        },
+        "actual_observation_cutoff": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "frozen_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "record_id",
+        "build_id",
+        "revision",
+        "prior_record_id",
+        "status",
+        "profile_ref",
+        "new_artifact_refs",
+        "reused_artifact_refs",
+        "work_members",
+        "cash_members",
+        "metric_refs",
+        "independent_budget_refs",
+        "readouts",
+        "actual_observation_cutoff",
+        "unknown_fields",
+        "frozen_at"
+      ]
+    },
+    "ReadoutPolicyContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "readout_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "context": {
+          "enum": [
+            "noncommercial_threshold",
+            "product_policy"
+          ]
+        },
+        "binding_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "context_id",
+        "readout_id",
+        "context",
+        "binding_id",
+        "scope_ref"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "context": {
+                "const": "product_policy"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "binding_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "binding_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "WorkMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DocumentRef"
+            },
+            {
+              "properties": {
+                "record_type": {
+                  "const": "J1.WorkEntry"
+                }
+              }
+            }
+          ]
+        },
+        "allocation_view_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "allocation_scope_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "ref",
+        "allocation_view_id",
+        "allocation_scope_id"
+      ]
+    },
+    "CashMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DocumentRef"
+            },
+            {
+              "properties": {
+                "record_type": {
+                  "const": "J1.CashEntry"
+                }
+              }
+            }
+          ]
+        },
+        "allocation_view_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "allocation_scope_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "ref",
+        "allocation_view_id",
+        "allocation_scope_id"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ProductThresholdBinding"
+    },
+    {
+      "$ref": "#/$defs/ArmTimingRecord"
+    },
+    {
+      "$ref": "#/$defs/ProfileBuildPlan"
+    },
+    {
+      "$ref": "#/$defs/ProfileBuildRecord"
+    },
+    {
+      "$ref": "#/$defs/ReadoutPolicyContext"
+    }
+  ]
+}

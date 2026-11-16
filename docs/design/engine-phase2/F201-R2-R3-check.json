@@ -1,0 +1,54 @@
+{
+  "schema": "enargeia.phase2.F201.R2-R3.static-check/1",
+  "checks": [
+    "HTTP-denied exact Problem shape PASS",
+    "HTTP-absent exact Problem shape PASS",
+    "HTTP-authority-unknown exact Problem shape PASS",
+    "HTTP-missing-delivery exact Problem shape PASS",
+    "F201-P-semantic-low EconomicScenario/CostReadout shapes, denominator and branch arithmetic PASS",
+    "F201-P-semantic-mid EconomicScenario/CostReadout shapes, denominator and branch arithmetic PASS",
+    "F201-P-semantic-high EconomicScenario/CostReadout shapes, denominator and branch arithmetic PASS",
+    "F201-G-semantic-low EconomicScenario/CostReadout shapes, denominator and branch arithmetic PASS",
+    "F201-G-semantic-mid EconomicScenario/CostReadout shapes, denominator and branch arithmetic PASS",
+    "F201-G-semantic-high EconomicScenario/CostReadout shapes, denominator and branch arithmetic PASS",
+    "C07 exact 2->3 identity tuples preserve both Q01 revisions PASS",
+    "5 complete D201 QueryOutcome isolated envelope examples validate against offline owner F1/F2/F3 imports; current policy semantics separately guarded"
+  ],
+  "schema_expectations": 21,
+  "schema_pin": {
+    "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-contracts.json",
+    "sha256": "ffe8992151144c5d7af08ec72793fdb478f990b325673ca23c6c9cf32c5e845e"
+  },
+  "validator": "existing isolated jsonschema4.25.1, offline Registry retrieve denied; no installation",
+  "limits": "Local21schema expectations/arithmetic/static checks only. QueryOutcome envelope examples use exact accepted D201 control-binding content only for shape; no transplantation into Q11, authorization inference or owner handlers/API/runtime/source execution.",
+  "additional_schema_pins": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "ffe8992151144c5d7af08ec72793fdb478f990b325673ca23c6c9cf32c5e845e"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/type_system/schema",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    }
+  ],
+  "C07_residual_reconciliation": {
+    "file": "F201-narrow-residual-check.json",
+    "sha256": "e25ffdc4261ad720c053e24303a0058a306f045eba9b8856030c1c12d3204159",
+    "meaning": "Prior before2/after3 assertion still holds. Concrete third native tuple now exercises declared grain/key reuse rather than fresh revision; static check supplements prior envelope/economic shape validation."
+  }
+}

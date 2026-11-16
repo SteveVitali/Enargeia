@@ -1,0 +1,575 @@
+{
+  "schema": "enargeia.phase2.inputs/1",
+  "unit": "D201",
+  "generated_at": "2026-11-13T00:40:04.558302+00:00",
+  "author": "/root/phase2_platform_design",
+  "canonical_root": "/Users/stevenvitali/Enargeia",
+  "scratch_root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31",
+  "status": "R3-C1 typed console-channel correction frozen; actual affected checks and narrow recheck pending",
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "bytes": 15364,
+      "selectors_read": "exact complete bootstrap",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "188bcd01d5be7b23c34f6047168bdaf6e8f22463af0cc115e7d0be120f17b861",
+      "bytes": 6197,
+      "selectors_read": "current state and D201 authorization",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "4e77a4e3f75b93995c3dcb96338cbfb9f5456de317d9e80d21e21390fa2a5f40",
+      "bytes": 13525,
+      "selectors_read": "unit dependencies/research/completion/source bounds; current root amendments may postdate initial read",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "bytes": 20405,
+      "selectors_read": "D201 and upstream/downstream contracts",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "bytes": 10312,
+      "selectors_read": "verbatim founder intent",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/planning/ENGINE_ASSESSMENT.md",
+      "sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "bytes": 29940,
+      "selectors_read": "product mismatch, hypotheses and physical architecture research brief",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "bytes": 91437,
+      "selectors_read": "sections1–5,7–10,requirements; Q01–17/C01–14/J01/seven modes/P-G scenarios",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "bytes": 43711,
+      "selectors_read": "query records and declared logical fixture contract; no execution",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "bytes": 28030,
+      "selectors_read": "complete comparative recommendation/matrix/reuse/limitations/duties",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/planning/resynthesis/input-index.json",
+      "sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "bytes": 432588,
+      "selectors_read": "only locator entries F2,F3,F6,G2,G3,G4,G5,G6,J1; no captured-source paths followed",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/platform_v0_5/packet-index.json",
+      "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "bytes": 197126,
+      "selectors_read": "normative source identity/precedence and physical/security/query companion locators",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+      "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "bytes": 747680,
+      "selectors_read": "headings; sections10,17,18 physical/control/correction/persistence; original appendices not rereviewed",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "bytes": 255278,
+      "selectors_read": "/design_schema/$defs/PolicyBinding; F2 root schema import exact identity; not whole source history",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "bytes": 140133,
+      "selectors_read": "/semantic_invariants,/query_algorithm,/temporal_match_rules,/lifecycle_contracts,/new_requirements; /design_schema/$defs/QueryResult,PolicyGateFailure,QueryOutcome; correction reread: SourceRecordHandle,PublicationRecord,/import_usage,/semantic_invariants0-2",
+      "evidence_class": "local design/documentary; not runtime/source observation",
+      "correction_observed_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "bytes": 131718,
+      "selectors_read": "/operation_bridge,/semantic_invariants,/propagation_matrix; inherited P01–P12",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "bytes": 309489,
+      "selectors_read": "/transaction_failure_table,/compatibility and selected physical invariants",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "bytes": 207066,
+      "selectors_read": "/role_qualifiers,/semantic_invariants",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "bytes": 202798,
+      "selectors_read": "/semantic_invariants,/g2_persistence_bridge and selected states/budget/guard locators",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "bytes": 216699,
+      "selectors_read": "/control_protocol,/deployment,/gates; full live-context/current-frontier restrictions preserved",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "bytes": 110100,
+      "selectors_read": "/operational_contract,/control_demand",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "bytes": 471518,
+      "selectors_read": "/storage_semantics,/sql,/seams; selected schema/projection locator keys",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_schema.sql",
+      "sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "bytes": 174118,
+      "selectors_read": "table declarations and lines1–122,603–650 (base domains/control/commit/native/lease/job/budget identity); correction reread: lines1-125 and600-640: exact schema_catalog owner/validated_record/native_occurrence/commit/job/root keys",
+      "evidence_class": "local design/documentary; not runtime/source observation",
+      "correction_observed_sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "bytes": 84755,
+      "selectors_read": "table declarations and lines51–101; case/event record lane not repurposed",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "bytes": 6866,
+      "selectors_read": "finding/status/note conventions; phase2 scoped protocol supersedes historical runners",
+      "evidence_class": "local design/documentary; not runtime/source observation"
+    },
+    {
+      "path": "docs/planning/engine-phase2/C201-C202-acceptance.json",
+      "sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "bytes": 13210,
+      "selectors_read": "accepted_at/status + exact installed source/schema identities; limits",
+      "evidence_class": "root acceptance record; design contribution not founder ratification"
+    },
+    {
+      "path": "docs/design/engine-phase2/06_discovery_acquisition.md",
+      "sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "bytes": 94457,
+      "selectors_read": "accepted native bootstrap/adapter/extract-store bridge §§R2 successor/acceptance correction, typed packet seam; earlier unchanged candidate selectors recorded in initial provisional manifest",
+      "evidence_class": "accepted dependency design"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "bytes": 203507,
+      "selectors_read": "NativePreservationProfile,NativeObservationV2,NativeAcceptedBatchV2,NativeAcceptancePolicyBinding,NativeIntakeAdapterRecord,NativeAcceptedBatchRef,Ref,Digest; exact owner imports",
+      "evidence_class": "accepted dependency design"
+    },
+    {
+      "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "bytes": 110375,
+      "selectors_read": "accepted executable ABI/AssertionProposalV2/ref/codec/current-policy separation/fixture limits and earlier seam sections",
+      "evidence_class": "accepted dependency design"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "bytes": 704653,
+      "selectors_read": "SemanticProgram,ActivationBinding,DependencyManifest,ExecutionRequest,NativeSubjectBinding,AssertionProposalV2,ValuePayload,ArtifactRef,C201Ref and exact x_review_journey emission/request fixture",
+      "evidence_class": "accepted dependency design"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202.md",
+      "sha256": "bb4e4b6101b2d865231477cea77ea5081801add4def05153e8aac68484908e7d",
+      "bytes": 110773,
+      "selectors_read": "Affected R1 native bridge, R2 participant/allocation/group/vector and RepairRun/Transition, R4 exact effect fingerprint/current authority and new correction schema/semantic fixtures; prior unchanged method sections reused",
+      "evidence_class": "corrected coordinated peer candidate; root affected standards PASS; substantive recheck pending"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-contracts.json",
+      "sha256": "ff3b6185d68be89c0b0f2381a3814020b8905da71bec746b1488011008fbf92e",
+      "bytes": 81200,
+      "selectors_read": "Affected R1 native bridge, R2 participant/allocation/group/vector and RepairRun/Transition, R4 exact effect fingerprint/current authority and new correction schema/semantic fixtures; prior unchanged method sections reused",
+      "evidence_class": "corrected coordinated peer candidate; root affected standards PASS; substantive recheck pending"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-fixtures.json",
+      "sha256": "7d149223544b222d644f066a8d34aee6dea0179743a3b8eb52c9e0bdb57b283f",
+      "bytes": 283471,
+      "selectors_read": "Affected R1 native bridge, R2 participant/allocation/group/vector and RepairRun/Transition, R4 exact effect fingerprint/current authority and new correction schema/semantic fixtures; prior unchanged method sections reused",
+      "evidence_class": "corrected coordinated peer candidate; root affected standards PASS; substantive recheck pending"
+    },
+    {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "bytes": 202444,
+      "selectors_read": "/design_schema/$defs/DeliveryRecord exact tenant/publication/operation/clock requirements",
+      "evidence_class": "local original/accepted design or actual review/structural-check record; not source/runtime proof"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "bytes": 65179,
+      "selectors_read": "/type_system/schema/$defs/UseScope/properties/act only plus top-level locator keys; /type_system/schema/$defs/UseScope/properties/channels exact enum reread for R3-C1 typed channel correction",
+      "evidence_class": "local original/accepted design or actual review/structural-check record; not source/runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review.md",
+      "sha256": "0f87c02710982225a83b9121f55056fad990ef6331b9c4846c10479d765c72fd",
+      "bytes": 28118,
+      "selectors_read": "complete grouped review and four decisive anchors/closure conditions",
+      "evidence_class": "local original/accepted design or actual review/structural-check record; not source/runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review.json",
+      "sha256": "832e81fd38533164b01f60c8b51447b0fc3009d16e87fef35cf3faa667861c95",
+      "bytes": 33609,
+      "selectors_read": "exact review companion identity; prose report read completely",
+      "evidence_class": "local original/accepted design or actual review/structural-check record; not source/runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-correction-standards-check.json",
+      "sha256": "8dda8f5b73932bcaf1b92453f0f396fcac0dce7d719a2c724ad761e30aa93d6d",
+      "bytes": 17640,
+      "selectors_read": "exact input hashes and actual56schema/109SQL/14preimage results with evidence limits",
+      "evidence_class": "local original/accepted design or actual review/structural-check record; not source/runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/snapshot-manifest.json",
+      "sha256": "026ffa5b6972f556f5c8e5cc8b2dc3182a227e5d05b029af827278d3e7e3eecc",
+      "bytes": 3381,
+      "selectors_read": "exact preserved reviewed baseline manifest identity; root created",
+      "evidence_class": "local original/accepted design or actual review/structural-check record; not source/runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-recheck.md",
+      "sha256": "c9e0af3af707c02f29e7915bce387378621c314484b7df222ad342037a5f977d",
+      "bytes": 7962,
+      "selectors_read": "complete residual recheck report; companion and preserved baseline identities",
+      "evidence_class": "same independent reviewer affected recheck / root preserved baseline; no runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-recheck.json",
+      "sha256": "1903bab71a3062d6d2e55538f0e8f9d1890628a223d50a7910112264293c9de0",
+      "bytes": 12942,
+      "selectors_read": "complete residual recheck report; companion and preserved baseline identities",
+      "evidence_class": "same independent reviewer affected recheck / root preserved baseline; no runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-correction-baseline/snapshot-manifest.json",
+      "sha256": "2db542c713f49be216ea16559ddd5f521092ea4df3e587c5bfdc45bd14b0ebf8",
+      "bytes": 4822,
+      "selectors_read": "complete residual recheck report; companion and preserved baseline identities",
+      "evidence_class": "same independent reviewer affected recheck / root preserved baseline; no runtime proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-channel-correction-standards-check.json",
+      "sha256": "7a8b5fc97082c8ec65e8aca0742db4d647340bebf07ac1a37d3905c65c54c1c5",
+      "bytes": 10091,
+      "selectors_read": "Actual FAIL for invalid shared_admin F1 enum in superseded correction; preimage integrity alone passed",
+      "evidence_class": "actual failed standards check; superseded candidate not promoted"
+    }
+  ],
+  "primary_web_pages": [
+    {
+      "id": "F01",
+      "url": "https://www.postgresql.org/docs/18/transaction-iso.html",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "PostgreSQL18 stable transactional snapshots/serializable retry and nontransactional sequences",
+      "limitations_counterevidence": "Does not establish blob atomicity, external policy currentness or measured throughput",
+      "design_implication": "Transactional counters and exact current gates",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F02",
+      "url": "https://www.postgresql.org/docs/18/ddl-partitioning.html",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Partitioned unique/primary keys must include partition keys",
+      "limitations_counterevidence": "No global identity uniqueness or billion-row capacity from partitioning alone",
+      "design_implication": "Separate identity directory and measured physical layout",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F03a",
+      "url": "https://postgis.net/documentation/faq/spatial-indexes/",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "GiST and index-aware spatial predicates",
+      "limitations_counterevidence": "Indexing does not prove geometry accuracy/CRS meaning",
+      "design_implication": "PostGIS pilot spatial projection",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F03b",
+      "url": "https://www.postgresql.org/docs/18/textsearch-indexes.html",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "GIN text search and rechecks",
+      "limitations_counterevidence": "Language/rights/semantic validity separate",
+      "design_implication": "Versioned text projection",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F04a",
+      "url": "https://duckdb.org/docs/2.0/connect/concurrency",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Embedded single-process writes plus current Quack and PostgreSQL-catalog DuckLake multi-process alternatives",
+      "limitations_counterevidence": "Not universal single-writer; no Enargeia correctness/capacity proof",
+      "design_implication": "Isolated analytical process; serious DuckLake comparison",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F04b",
+      "url": "https://duckdb.org/docs/2.0/data/parquet/overview",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Parquet projection/filter pushdown and explicit file reads",
+      "limitations_counterevidence": "No completeness from directory globs or unverified stats",
+      "design_implication": "Exact manifest analytical scans",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F05a",
+      "url": "https://iceberg.apache.org/docs/latest/reliability/",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Per-table atomic metadata swaps and optimistic commit retry",
+      "limitations_counterevidence": "No cross-store knowledge release atomicity",
+      "design_implication": "PG release vector pins exact table snapshots",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F05b",
+      "url": "https://iceberg.apache.org/docs/latest/evolution/",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Stable column IDs and schema/partition evolution",
+      "limitations_counterevidence": "Semantic changes not validated by physical rename",
+      "design_implication": "Separate semantic versions and compatibility",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F06",
+      "url": "https://trino.io/docs/current/connector/iceberg.html",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Inspected Trino484 connector: JDBC catalog, v2 row deletes, snapshots/maintenance; v3 experimental",
+      "limitations_counterevidence": "Exact runtime/reader/writer/storage/delete interoperability untested; row delete not all-copy erasure",
+      "design_implication": "Growth v2/Parquet/JDBC catalog with conformance gate",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F07a",
+      "url": "https://docs.delta.io/concurrency-control/",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Snapshot/OCC guarantees and conflicting operations",
+      "limitations_counterevidence": "Store support and update/delete conflicts require exact deployment proof",
+      "design_implication": "Competent Delta/Spark alternative",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F07b",
+      "url": "https://docs.delta.io/versioning/",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Table feature/protocol changes constrain older readers/writers",
+      "limitations_counterevidence": "Feature enabling is not automatically forward compatible",
+      "design_implication": "Compatibility matrix before activation",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F08a",
+      "url": "https://ducklake.select/docs/stable/specification/introduction",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Inspected format1.1 transactional SQL catalog and Parquet; explicit catalog migration",
+      "limitations_counterevidence": "No direct application control transaction integration proven",
+      "design_implication": "Strong simpler catalog alternative, automatic migration disabled until reviewed",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F08b",
+      "url": "https://ducklake.select/docs/stable/duckdb/advanced_features/transactions",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Data+DDL multi-change ACID/snapshot isolation; one committed transaction one snapshot",
+      "limitations_counterevidence": "External policy still separate; no measured operations/capacity",
+      "design_implication": "Compare multi-table coherent projection simplification",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F09",
+      "url": "https://neo4j.com/docs/operations-manual/current/database-internals/transaction-management/",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Graph/index/schema ACID transactions and large-transaction memory constraints",
+      "limitations_counterevidence": "No temporal/business/permission semantics from graph engine alone",
+      "design_implication": "Derived graph only after traversal workload discriminator",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    },
+    {
+      "id": "F10",
+      "url": "https://github.com/pgvector/pgvector",
+      "retrieved_date": "2026-11-12",
+      "observation_type": "documented statement",
+      "status": "VERIFIED as current primary documentation; operating suitability/performance UNVERIFIED",
+      "claim": "Exact/ANN retrieval and post-index filter/tenant recall limitations",
+      "limitations_counterevidence": "ANN cannot establish exhaustive membership or identity",
+      "design_implication": "Optional bounded assistance projection, no canonical truth authority",
+      "outline_delta": "EXTENDS D201 physical/query/control architecture; corrects unexamined baseline/default choices",
+      "capture": "web tool read; no local full-page capture or hash fabricated"
+    }
+  ],
+  "unique_primary_page_count": 15,
+  "maximum_authorized_primary_pages": 20,
+  "restrictions": {
+    "canonical_writes": false,
+    "repository_enumeration": false,
+    "held_files_or_metadata": false,
+    "source_dataset_or_api_acquisition": false,
+    "provider_accounts_or_paid_calls": false,
+    "installs_or_runtime_build_benchmarks": false,
+    "external_messages_or_publication": false
+  },
+  "checks": {
+    "author": "Bounded schema/DDL/fixture authoring and exact hashing; finite designed-preimage renderer only, not production codec/application execution",
+    "root_reported": "PASS 24 D201+32 D202 actual JSONSchema expectations,109 pglast SQL statements,14 declared UTF8/hex/SHA integrity agreements; exact record pinned. No DB/FK/type/concurrency/profile-semantic/runtime proof. Historical corrected baseline only: current R3-C1 fixture changes await affected root check; schema/SQL unchanged. Subsequent first channel correction FAILED retained F1 channel typing; current console correction awaits new check, and does not claim that failed result as passed.",
+    "independent_substantive_review": "Same reviewer closed R1/R2/R4 and R3 owner design; R3-C1 positive serve-channel correction and explicit mismatch negative await narrow affected recheck",
+    "native_human_commercial_proof": "unperformed; original source/OBS/RC/CAP/GATE/REC/DOC and J01 gates retained"
+  },
+  "requirements": [
+    {
+      "id": "REQ-P2-ARCH-0001",
+      "status": "proposed_unratified"
+    },
+    {
+      "id": "REQ-P2-ARCH-0002",
+      "status": "proposed_unratified"
+    },
+    {
+      "id": "REQ-P2-ARCH-0003",
+      "status": "proposed_unratified"
+    }
+  ],
+  "unused_reserved_range": "REQ-P2-ARCH-0004..0120",
+  "output_hashes": {
+    "D201.md": "47aacce0ee6983f56c89ee67e18db510d15a71d7ace1f0fde4069b54829d5065",
+    "D201-schema.sql": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+    "D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+    "D201-fixtures.json": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+    "D201-corrections.md": "182c278e48d5dfc9be0e5fd6ed37158ea3ce15f48b24dda1329883fca7d2b751"
+  },
+  "accepted_dependencies": {
+    "C201_C202_accepted_at": "2026-11-12T23:26:38Z",
+    "C201_contracts_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+    "C202_contracts_sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+    "D202": "coordinated candidate group; no acceptance inferred"
+  },
+  "preserved_initial_provisional": {
+    "D201-initial-provisional.md": "de52974698bb92dc17c1dba29726a04af161116fcb78e972d80f70055d007b4b",
+    "D201-initial-provisional-schema.sql": "6dcdbb8011d65d21371a97e9e3cd5ce6c77d1686507ea691000e5f648c2fdc1f",
+    "D201-initial-provisional-contracts.json": "bc0d25b4d9b17c9203355700a647f9aa66220bced01ade89a571faa6c2a126d2",
+    "D201-initial-provisional-inputs.json": "39bd38859704f25b04ced44090c057e2a87d1b630e78ea86a7521f9da023b2a9"
+  },
+  "fixture_authoring_recipe": {
+    "path": "D201-fixture-authoring.py",
+    "sha256": "555519d30dd491743595ff7f03f9ddc8cedc56a8088e5ed4622b49beff152318",
+    "role": "static JSON fixture composition/hash authoring, not application/runtime implementation"
+  },
+  "correction_authoring_recipes": [
+    {
+      "path": "D201-correction-authoring.py",
+      "sha256": "cb8daec8da184be24ba00a56b1b216c5d878d315176612c162ec94556b811b90",
+      "role": "static design composition; not runtime implementation"
+    },
+    {
+      "path": "D201-correction-sql-authoring.py",
+      "sha256": "0961c9ad17425899a165d085fe414525f25160c67080117256d98c590ec97918",
+      "role": "static design composition; not runtime implementation"
+    },
+    {
+      "path": "D201-correction-fixtures-authoring.py",
+      "sha256": "261cdc14f0b15ec8fec5bf28c80de7f4a99527a3f3806efaf48db947e66582c7",
+      "role": "static design composition; not runtime implementation"
+    }
+  ],
+  "correction_review": {
+    "findings": [
+      "DCORE-R1",
+      "DCORE-R2",
+      "DCORE-R3",
+      "DCORE-R4"
+    ],
+    "accepted_C_bytes_changed": false,
+    "new_primary_pages": 0,
+    "root_pair_manifest_owns_peer_input_hashes": true,
+    "residual": "R3-C1 corrected delivery channel enum, normative exact-match rule, synthetic serve grant to retained F1 console; delivery/receipt/dependent references and release-record vector rehashed, internal_design mismatch negative retained",
+    "peer_pin_disposition": "Existing D202 pins are historical inputs; final D202 substantive hashes and both manifests are bound externally by root pair reconciliation, with no recursive input hash cycle."
+  }
+}

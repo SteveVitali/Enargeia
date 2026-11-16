@@ -1,0 +1,184 @@
+{
+  "schema": "enargeia.b202.opportunity-inputs/1",
+  "author": "/root/b202_data_opportunities",
+  "unit": "B202",
+  "created_at": "2026-11-15T20:14:38Z",
+  "local_read_window_start": "2026-11-15T20:06:58Z",
+  "documentary_checkpoint": "2026-11-15T20:10:02Z",
+  "timestamp_method": "Actual date -u shell observations; individual web-call instants were not separately recorded. All substantive web reads occurred within the stated window.",
+  "output": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-opportunities.md",
+  "canonical_write": false,
+  "independent_review_status": "pending root synthesis and separately assigned integrated reviewer; no self-certification",
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "scope": "Full exact file, first successful repository read; current phase2 instructions and restrictions"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "48fbbb2656d4665e227115a4561bf2f7f3bd152acf4ecdb518e91052ff9447b1",
+      "scope": "B202 row; initial full-file read output was truncated at orchestration aggregation, followed by exact B202 targeted read"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "4f74bf83632e674d126d68a7ee84fb81123354259efc7d1321e811a72fdcab87",
+      "scope": "Latest 2026-11-15T20:06:17Z B202 amendment, targeted read after aggregated output truncation"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "scope": "Full founder engine-vision text, separately read after aggregate truncation"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "scope": "Sections 1, 3 including 3.1-3.3, 9; surrounding 2/4 and 10 restrictions were also returned/read. Repeated targeted section 1 and 9 reads resolved earlier truncation. No claim of fresh whole-register audit."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "scope": "Full exact file"
+    }
+  ],
+  "web_method": {
+    "tool": "web__run via functions.exec",
+    "distinct_primary_page_targets_opened": 10,
+    "substantive_page_bodies_read": 9,
+    "one_catalog_body_empty": true,
+    "searches": "Navigation queries for primary documentation; nonprimary search results not relied upon.",
+    "datasets_downloaded": 0,
+    "api_payload_calls": 0,
+    "current_source_rows_acquired": 0,
+    "document_examples": "Some technical docs automatically return embedded illustrative record examples. They were not treated as live rows, extracted as a dataset or used for entity/relation labels.",
+    "web_source_sha256": null,
+    "hash_limit": "No web-body hash claimed; web rendering is tool-mediated and no source-body file was captured. Local input hashes were actually computed with shasum -a 256."
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "NYC Building Energy and Water Data Disclosure for Local Law 84 2023 to Present",
+      "url": "https://data.cityofnewyork.us/Environment/NYC-Building-Energy-and-Water-Data-Disclosure-for-/5zyy-y8am",
+      "access_date_utc": "2026-11-15",
+      "scope": "Official catalog search-indexed About description: EPA property ID, multiple BBLs/BINs; direct page open returned only a heading/no substantive body",
+      "status": "PARTIALLY VERIFIED",
+      "observation_type": "official catalog indexed excerpt; not full body",
+      "limits": "No rows, current schema, annual record grain or revision uniqueness inspected. Indexed catalog description may lag current reporting instructions. No alternative route retried."
+    },
+    {
+      "id": "S02",
+      "title": "NYC DOB Local Law 84 Benchmarking",
+      "url": "https://www.nyc.gov/site/buildings/codes/ll84-benchmarking-law.page",
+      "access_date_utc": "2026-11-15",
+      "scope": "Annual reporting description; Covered Buildings; Benchmarking Requirements; individual BIN compliance versus BBL covered-list identifiers and change from prior lot-level practice",
+      "status": "VERIFIED documentary semantics only",
+      "limits": "No underlying laws, covered-building file, actual report, exemption adjudication or effective-date migration codebook acquired; not legal compliance advice"
+    },
+    {
+      "id": "S03",
+      "title": "Planning application decision specification",
+      "url": "https://digital-land.github.io/specification/specification/planning-application-decision/",
+      "access_date_utc": "2026-11-15",
+      "scope": "Draft/status/no-obligation notice; application/log/document field tables and reference/date/organisation relationships",
+      "status": "VERIFIED draft semantics; actual publisher availability UNVERIFIED",
+      "limits": "Draft dated 13 February 2025 in displayed document; not evidence of a current mandatory standard or deployed source population; no documents or application records fetched"
+    },
+    {
+      "id": "S04",
+      "title": "EIA-860 detailed data documentation",
+      "url": "https://www.eia.gov/electricity/data/eia860/",
+      "access_date_utc": "2026-11-15",
+      "scope": "Survey scope and published file descriptions: utility, plant, generators, ownership, environmental associations; warning that retired tab is not comprehensive",
+      "status": "VERIFIED catalog description; exact keys PARTIALLY VERIFIED",
+      "limits": "No ZIP, spreadsheet, layout file or actual asset record fetched; exact key names/persistence and cross-source site links remain unverified"
+    },
+    {
+      "id": "S05",
+      "title": "Alternative Fuel Stations All Stations API documentation",
+      "url": "https://developer.nlr.gov/docs/transportation/alt-fuel-stations-v1/all/",
+      "access_date_utc": "2026-11-15",
+      "scope": "Field documentation: station/network IDs, facility type, status/access/restricted access, open/expected/update/last-confirmed dates, nested charging units/port counts, related stations; documentation-defined date exceptions",
+      "status": "VERIFIED documentary schema semantics",
+      "limits": "No API call/key/account; sample response text is illustrative documentation, not live observed data; no current network coverage, latency, rights or rate-limit proof"
+    },
+    {
+      "id": "S06",
+      "title": "OC4IDS schema reference v0.9.5 as displayed",
+      "url": "https://standard.open-contracting.org/infrastructure/latest/en/reference/schema/",
+      "access_date_utc": "2026-11-15",
+      "scope": "Project identity/update/budget/party fields; contractingProcesses multiplicity and change scope",
+      "status": "VERIFIED standard semantics",
+      "limits": "No actual publisher dataset or procurement/document acquired; latest URL not immutable version pin; no current implementation/coverage claim"
+    },
+    {
+      "id": "S07",
+      "title": "GTFS Schedule Reference",
+      "url": "https://gtfs.org/documentation/schedule/reference/",
+      "access_date_utc": "2026-11-15",
+      "scope": "Stops, trips, stop_times primary key, service calendars/exceptions, over-24-hour service-day convention and feed metadata",
+      "status": "VERIFIED standard semantics",
+      "limits": "No agency feed, ZIP, realtime feed, routing execution, accessibility path truth or agency reuse terms inspected"
+    },
+    {
+      "id": "S08",
+      "title": "GLEIF Level 2 Relationship Record CDF Format 2.1",
+      "url": "https://www.gleif.org/en/lei-data/access-and-use-lei-data/level-2-data-relationship-record-rr-cdf-2-1-format",
+      "access_date_utc": "2026-11-15",
+      "scope": "Format applicability, endpoints, directional relationship types, accounting/relationship/document periods and reporting/validation metadata",
+      "status": "VERIFIED documentary schema semantics",
+      "limits": "No legal-entity records, parent records, crosswalks or downloads; no target-population LEI coverage or property/operator match demonstrated"
+    },
+    {
+      "id": "S09",
+      "title": "FCC Fixed Broadband Availability Data Overview",
+      "url": "https://help.bdc.fcc.gov/hc/en-us/articles/5290946484763-Fixed-Broadband-Availability-Data-Overview",
+      "access_date_utc": "2026-11-15",
+      "scope": "Location-list/polygon alternatives and reported availability/standard-installation meaning",
+      "status": "VERIFIED reporting semantics",
+      "limits": "No Fabric, coverage payload, provider record, filing or licensing terms read; no source-use entitlement or actual measured service inferred"
+    },
+    {
+      "id": "S10",
+      "title": "FCC How to Format Fixed Broadband Availability Polygons",
+      "url": "https://help.bdc.fcc.gov/hc/en-us/articles/5291395792283-How-to-Format-Fixed-Broadband-Availability-Polygons",
+      "access_date_utc": "2026-11-15",
+      "scope": "Provider/brand/technology/rate/latency/business-residential attributes; unique attribute-combination and permitted overlap semantics",
+      "status": "VERIFIED submission-schema semantics",
+      "limits": "Submission schema does not establish public distribution availability in the same form; no current geometry or location join tested"
+    }
+  ],
+  "navigation_only_qualifications": [
+    {
+      "url": "https://help.bdc.fcc.gov/hc/en-us/articles/7682769466395-Broadband-Data-Collection-BDC-FAQs",
+      "scope": "Search excerpt flagged Fabric location-ID/licensing dependency; not opened as an eleventh primary page and not relied upon for a terms conclusion",
+      "disposition": "Prompt for a later exact-rights feasibility check only"
+    }
+  ],
+  "root_attributed_inputs": [
+    {
+      "url": "https://docs.overturemaps.org/guides/places/",
+      "scope": "Root message: definition, matching-confidence and known-quality sections",
+      "worker_independent_read": false
+    },
+    {
+      "url": "https://docs.overturemaps.org/gers/",
+      "scope": "Root message: system, identity and use sections",
+      "worker_independent_read": false
+    },
+    {
+      "url": "https://www.epa.gov/frs/frs-description",
+      "scope": "Root message: FRS data and attempted site matching",
+      "worker_independent_read": false
+    },
+    {
+      "url": "https://www.energy.gov/cmei/buildings/buildingsync",
+      "scope": "Root message: audit schema overview; no actual public row availability demonstrated",
+      "worker_independent_read": false
+    }
+  ],
+  "candidate_ids": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"],
+  "portfolio_ids": ["P1", "P2", "P3"],
+  "rights_quality_identity_maintenance_market": "All actual target-source use rights, current rows, independently supported joins, maintenance economics and commercial demand remain unverified; documentary semantics are not activation evidence.",
+  "preserved": ["H1-H8", "Full J01 actual discovery/profile/population/cross-domain relation/correction/admin", "original112/552/OBS/RC/C16/full CAP-GATE-REC-DOC tail under existing owners", "all exact held/denied/source gates"],
+  "actions_not_performed": ["repository enumeration", "held metadata/content inspection", "source payload acquisition", "permission renewal", "accounts", "payments", "provider/model calls", "product execution", "installation", "messages outside assigned agent coordination", "publication", "deployment", "canonical writes", "ontology/source adoption"]
+}

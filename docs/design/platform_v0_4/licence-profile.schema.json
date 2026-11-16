@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:profile:synthetic-licence:0.1",
+  "$comment": "Candidate typed design; synthetic only; not deployed, not source admission.",
+  "$defs": {
+    "NativeKey": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "synthetic_licence_v1"
+        },
+        "record_kind": {
+          "type": "string",
+          "enum": [
+            "application",
+            "licence_term"
+          ]
+        },
+        "application_number": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "licence_number": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "term_key": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        }
+      },
+      "required": [
+        "kind",
+        "record_kind",
+        "application_number",
+        "licence_number",
+        "term_key"
+      ],
+      "additionalProperties": false
+    },
+    "NativeRecord": {
+      "type": "object",
+      "properties": {
+        "profile_kind": {
+          "const": "synthetic_licence_v1"
+        },
+        "key": {
+          "$ref": "urn:enargeia:profile:synthetic-licence:0.1#/$defs/NativeKey"
+        },
+        "native_status": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "business_key": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "linked_application": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "term_start": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "term_end": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "administrative_cause": {
+          "type": "string",
+          "enum": [
+            "issue",
+            "renewal",
+            "conversion",
+            "correction",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "profile_kind",
+        "key",
+        "native_status",
+        "business_key",
+        "linked_application",
+        "term_start",
+        "term_end",
+        "administrative_cause"
+      ],
+      "additionalProperties": false
+    },
+    "DomainCase": {
+      "type": "object",
+      "properties": {
+        "profile_kind": {
+          "const": "synthetic_licence_v1"
+        },
+        "application_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "licence_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "term_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "application_link_state": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "business_identity_state": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "episode_continuity": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "uncertain",
+            "unknown"
+          ]
+        },
+        "administrative_cause": {
+          "type": "string",
+          "enum": [
+            "issue",
+            "renewal",
+            "conversion",
+            "correction",
+            "unknown"
+          ]
+        },
+        "opening_state": {
+          "const": "not_established"
+        }
+      },
+      "required": [
+        "profile_kind",
+        "application_ref",
+        "licence_ref",
+        "term_ref",
+        "application_link_state",
+        "business_identity_state",
+        "episode_continuity",
+        "administrative_cause",
+        "opening_state"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

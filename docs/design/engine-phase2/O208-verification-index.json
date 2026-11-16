@@ -1,0 +1,1942 @@
+{
+  "schema": "enargeia.phase2.O208.verification-index/1",
+  "created_at": "2026-11-16T05:36:50Z",
+  "status": "Reviewed design amendment accepted; exact founder adoption pending",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+    "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef"
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+    "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b"
+  },
+  "final_review": {
+    "path": "docs/design/engine-phase2/O208-recheck.md",
+    "sha256": "2f09eb1202d6c13d6e6aef072c3613f5a3e1b67bb493cacd74c2e59fa925803d",
+    "status": "PASS; R1/R2 closed, no unresolved substantive findings; documentary/static/synthetic scope only"
+  },
+  "files": [
+    {
+      "path": "docs/design/platform_v0_5/packet-index.json",
+      "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H2_artifacts/P01_contract.json",
+      "sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H3_artifacts/P01_contract.json",
+      "sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H4_artifacts/P01_contract.json",
+      "sha256": "1ac7a0f2661b8bd7888416cda0f9a65f9a49379d07611e84261e3669c49219d8",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H5_artifacts/P01_contract.json",
+      "sha256": "a3ad3f14fba9de2442e89183f80f51c4f667e8049d32679836d69cc6515ed2a0",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H6_artifacts/P01_contract.json",
+      "sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_contract.json",
+      "sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I2_artifacts/P01_contract.json",
+      "sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I4_artifacts/P01_contract.json",
+      "sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_schema.sql",
+      "sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_openapi.json",
+      "sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/J2_artifacts/P01_contract.json",
+      "sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/J3_artifacts/P01_contract.json",
+      "sha256": "920718972fdd3b0c132405fac6705c3bf67efddd74dc788c24037c29534c9b3e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+      "sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I4_composed-verification-and-launch-readiness.md",
+      "sha256": "2c245e14941cc3994a364a4f88cf8346b8a503cce1e28244386318b6815d8053",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B2_artifacts/matched_task_protocol.md",
+      "sha256": "0c4aa8079d7c8bfc89c755c02b747f2bf07b66321ad1fcfc2b652ac9be6e6420",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "sha256": "ddbbcce6ee4fd09fbab57f4334c8be2b04351f24b86ab15013377f9cc7472fe2",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "sha256": "bcff5d708ec81614c9bf8f58ed0f6617b14495fdbfae4c1fb046c827d8395d52",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/operating_protocol.md",
+      "sha256": "c3826107e7ba1ac32cc1aa027875a842e65cbe1a8e766d9ed7eea7b9579b8fd5",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_template.json",
+      "sha256": "be0886702b6fa603e7a1402075a6999bc91993f1a21268f4321aa27669d10660",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/metrics.md",
+      "sha256": "550d00e5948e1ac7c908d474d712c9cc753acebd3fd32e7379d963047ab7a26b",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/label_template.json",
+      "sha256": "6808681b4f6c53090387c97825739cecf8fd3015f61528919fe516962dad8f7d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B1_artifacts/assessment_contract.md",
+      "sha256": "e6bbea40fdef449d5d10fb643d260e7b7485a0118295513143203b07b783d08d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "sha256": "c3bf31f07cdf19566877e48ec4b24f366af0c2613738f16a2b7e234265711862",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B1_access_rights_framework.md",
+      "sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B2_market_comparison_protocol.md",
+      "sha256": "eaf5d14d6e7725beef586655d7db4bb5e773cde754618248f80bdac4a187fc6f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_temporal_evaluation_protocol.md",
+      "sha256": "ae27b8696d7bd627e89efb7f4e8e00a017e80ddc9b6aa5aa3889381bb6103497",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C1_florida_food_lifecycle.md",
+      "sha256": "50b4842d14f28b5445c22234cc380db66d632ebf08aaac89569fe0ac7d4dd490",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C2_florida_plan_review_inspections.md",
+      "sha256": "2f526a8ccd4b2ab09b0933699f0c86635d4a720c0cb25bd9858aa4c8983e4541",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C3_florida_local_options.md",
+      "sha256": "02e8b92e14cb22bf598a8490d6607a1388e146963320e8bba7e048903c868b5f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C4_chicago_licenses_inspections.md",
+      "sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C5_chicago_permits.md",
+      "sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C6_seattle_austin_permits.md",
+      "sha256": "7e42cf3c805379e156fe40e0a64f92f825a1bbc2a7d53a771c61f950f7434314",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C8_contractor_ca_wa.md",
+      "sha256": "48d7d9f844b81bea19934df867e5e1facf0aee1a6bb072019c08d3dc53aa874f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C11_nonprofit_institutional_sources.md",
+      "sha256": "b145dbd3c478c27d391f753404dcacb4c50e608364b1c5242e90d97ea80fa84e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/D5_institutional_market.md",
+      "sha256": "d2d9bd77f94078ae4362a6cb0cb0989623c48e55fd6100a20f8b51c043184ac7",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/D2_commercial_construction_market.md",
+      "sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/D3_contractor_market.md",
+      "sha256": "3f97e92d31f09fc6e49e1537cbc266f97b7b8f502ec3dab260ea536d45a5135d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C9_ucc_texas_comparator.md",
+      "sha256": "906e35a679f240ac566b686d2543f0bbe71358b7af03cf91d0582e2b7b201636",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C10_government_intent_sources.md",
+      "sha256": "50db4e44cd4fb772686da1164d614ee64cfb3460aeca2386ce23034f36aa7398",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F2_source-contracts-and-reproducible-acquisition.md",
+      "sha256": "7ee8a7e5b05a48273b2c78d1734d9b443b9aaed14e14b258d3df7e10302846e2",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F3_typed-identities-and-temporal-model.md",
+      "sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F4_normalization-and-resolution-contracts.md",
+      "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md",
+      "sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/G5_infrastructure-reliability-and-recovery.md",
+      "sha256": "4e60ef85731cff49abb9e3ec8c2478d9004d70d942b60ee30e536ccfcf5495ae",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C1_artifacts/requirements_proposed.json",
+      "sha256": "b4d410da0900f84e121dbb1370b5e714ea308e310de7d1bdf11f31efb75935ea",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C5_artifacts/requirements.json",
+      "sha256": "4f260ff180b13f431ab8279495adbf2213622e15ee70a2284d8e6774f4471759",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/A4_artifacts/source_probe_template.md",
+      "sha256": "4af0bc4238bbb19fb8e061d58ca1e9c6015e2b49909a343fb84ba1db9b9da8d8",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B2_artifacts/matched_case_record.json",
+      "sha256": "526a4d107295ebe9bff3607c755e84307fa963636188b85582287808f7559439",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/case_extension_template.json",
+      "sha256": "9cd1a4b7749e3c2d81e2294f8e7d1dd0ce1b42c743b08bb8d05ee750722437dc",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/work_log_template.json",
+      "sha256": "fc75d7abfb9c5aba159e189e72db4a4f6880b299e94898b81bf32b025ac786e4",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+      "sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H2_discovery-purchase-and-activation.md",
+      "sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H3_case-work-queue-evidence-and-updates.md",
+      "sha256": "0d0e5ff830e625db0c6cfa175ecf90003657eeb2a49a633eb896a5f55b659dea",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+      "sha256": "cf46041c88c59dcffb081b9b5cc3e7574f2de3222caf4d7cbaa4906219686d58",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+      "sha256": "18d3aaca2f9ff47922b36d0703a827e752f9cea6cbc0c5ce3e866859ef5f47ba",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/I2_counterexamples-and-cross-system-test-matrix.md",
+      "sha256": "caf4dc21579bfe51ac830a354bedc042a0656a19a43970b525dab872daad59ae",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B1_artifacts/requirements.json",
+      "sha256": "b101045b176badb2cfd705d6b2e8c9da58b46867ea96fdd4c1a88de1f2582f0e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C2_artifacts/requirements_proposed.json",
+      "sha256": "96bea9b5040929f870df7610ba0021fbbc319d99bba15ef11d7e834df5809354",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C4_artifacts/register_proposals/requirement_details.json",
+      "sha256": "931d025f2acc0af1ee52c2a0233761fdeb2f74bc80f5315dbb32b68d1f1908e0",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C4_artifacts/register_proposals/requirement-map.csv",
+      "sha256": "45b53f5fe041d593f84ce4a760efa69f7e390fcff7d00c7cd2747df33ecbc875",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C6_artifacts/requirements.json",
+      "sha256": "8b59c40773a3ca1a9766c186d62911862c0a9aa7e256d9660c2a3129a46bcdca",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/C6_artifacts/register_proposals/requirement-map.csv",
+      "sha256": "209cdf6dd03ff3407f60c48553a2dc7f407b6570002d86796e8a621920d3f75f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/H4_exports-digests-and-developer-experience.md",
+      "sha256": "0f36085fdcee68d3e579dc45c6a4a8c48d927e2881da33be932d45f47f030998",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/core.schema.json",
+      "sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/permit-profile.schema.json",
+      "sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/licence-profile.schema.json",
+      "sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform.openapi.json",
+      "sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/operations.json",
+      "sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/export-contract.json",
+      "sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/authority-joins.json",
+      "sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/predecessor-pins.json",
+      "sha256": "31c22035ae28a664faf98f470214a644a3c4025d592420eddf1c8690f8144670",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/protocol.md",
+      "sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic.schema.json",
+      "sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic-contract.json",
+      "sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/schema-registrations.json",
+      "sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/transactions.md",
+      "sha256": "d3cb01864590315e43836b775b7ee7ec317e28b53e0eb99c5ca5220a404d8dab",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/inputs.json",
+      "sha256": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/schema-bindings.json",
+      "sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/consumer-contract.md",
+      "sha256": "5e6575073354db5e454a7613abf578611004db73393c8ce122eaebda9f896418",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/interactions.json",
+      "sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/operator-duties.json",
+      "sha256": "1a22de1548c4dbb8d960ffce6c683349c4e9360aca68a8b61edbd46e58bc0b79",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/visual-tokens.json",
+      "sha256": "41b6a9c2d2fa4799b156dfbbd4abc83d490256b069d626ca25b6cde1c7d0b467",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation.schema.json",
+      "sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation_overlay.sql",
+      "sha256": "9ea264b95b69adf209d4bd8742ccffd5e0c05c274c52cc2f34c803ad5eb40b2d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-binding.md",
+      "sha256": "f229b5919e9f4af7517423a33f822e05fe12e99e9c3f2085650b08b2dc3e0384",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/scenario-matrix.json",
+      "sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/legacy-evaluation-preservation.json",
+      "sha256": "5f2c694ac4e7cfeb6dbeedeaeee91b060863205747fc238f9197af35028e91ff",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/predecessor-bindings.json",
+      "sha256": "774126903798499be6b6fbd52438d9b273acb39863dfabbdf0d20b1776f9442c",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/inputs.json",
+      "sha256": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-catalog.json",
+      "sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-repair.md",
+      "sha256": "b3fe4e28e018e83ab1fb716babd8c86515c10b386de4d63b9439be38d9afd29e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-impact.json",
+      "sha256": "35b1e3ec33d02d6a5eb185f1544b1fd06ada4ab085ea5ab75f506111b1b2f265",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform-security.schema.json",
+      "sha256": "4916e651791354891705bc96181546f28ea69dc56fcf096e0858f31af4c01987",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_4/permission-bindings.json",
+      "sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.4_draft.md",
+      "sha256": "d14b0bf570380553f0cfc515d42e60618010bab3d445f87451eb19f8f8d18994",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/product-policy.schema.json",
+      "sha256": "b44a96f0573210cba68fb8db82cc7a81c04573c46c3994b3b2d76ae876b097e9",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/policy-validation.md",
+      "sha256": "ddeeaf7cf295191d0ca359141d7f4f9f8dd9526dcb536c2bdd13058d120906be",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation.schema.json",
+      "sha256": "37aefb39eda8beb6bcb956d41fc69f83e312255f1a0f81f6a8e0558a88b11737",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation.sql",
+      "sha256": "86eb5104bbcc6abef3b210907db3ab23e2ad7196cee58f05163743a6ed4be769",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/account.openapi.json",
+      "sha256": "a2805b84ccaf455d3ab96194441b306a559a16d96e3d28b39f7827b9f2e314d1",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/account-operations.json",
+      "sha256": "334dae65f32731de598159234ee710039f206025a19020d637c0f050b87d1f44",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/requirement-contracts.json",
+      "sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/obligation-contracts.json",
+      "sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation-protocol.md",
+      "sha256": "3555ae4e2b04fe710fa4b65ded3e5a426a90f8a569449c7f4c1d66a6db239523",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-security.md",
+      "sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.schema.json",
+      "sha256": "ed7cc988dbff069122a820a7987ffd67e3d70ff9cc8adbd988c53883ee72ff7c",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.sql",
+      "sha256": "f37166a3c9f893befd35d3fd7529de383590b1779f3e8416920273a88838a9f1",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.md",
+      "sha256": "7e7397638f31dcca441e9bf9b68fe1f342f76e36984dafa860c921a9bf7b2775",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.schema.json",
+      "sha256": "b9a0917653bba3973cccaf210b165c3556c40ed85f01094f840665f43dfb1ef7",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.openapi.json",
+      "sha256": "d9c8ff9448da521d46e8ae38fd07ef87845d1811aceb7a85de7a506f98df59d7",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery-operations.json",
+      "sha256": "ea4228a7be3dc54f9ab15e15d6cb298b85b7b732e0d0c31aaa3c5ae12683ad08",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.sql",
+      "sha256": "53a25489070aec16589fd10d46f1acdf9de08c8ffbba524780576af04cc52095",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery-protocol.md",
+      "sha256": "bff6917eb32da5cf625a1e09569f5b3e2ba17b8df573c336942d023acd146f33",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+      "sha256": "2d8977bb73d49e1cf09bb285dedd248c4606ca870ab986e6a081af4ef9914f68",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/platform_v0_5/service.openapi.json",
+      "sha256": "8fd8fae8b4a5ad0cd0c5cb7c0e96f5ba288b41c3dea677d73bb0c02b101be62f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/06_discovery_acquisition.md",
+      "sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/08_data_platform.md",
+      "sha256": "9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/09_resolution_maintenance.md",
+      "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/10_admin_api.md",
+      "sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-route-successors.json",
+      "sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-requirements.json",
+      "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-extension.md",
+      "sha256": "a78eff1f142d5822e891ad3eb043e09574e371f0dabaac8e539db43b210bc8d9",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-fixtures.json",
+      "sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-oracles.json",
+      "sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-economics.json",
+      "sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "sha256": "c62204b0b1441c1b98ac5b007dd7f29e6c28421ee07bf99dcf34803861e55a4e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-contracts.json",
+      "sha256": "88039bdd302c1756e2c254c2220cc83b49e0a5162f31eeb6c9c550c6fe3879ea",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-fixtures.json",
+      "sha256": "5c9ed07c39abd9b43e3ebdbfb0dd6ef837b69ef04e694d10a26a2186b8fe6c3b",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-requirements.json",
+      "sha256": "d6924ebe5098c6c745ed0ff67ad95aaf30384a4c97fa5fc9bd70e340b8e5a028",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-check.py",
+      "sha256": "976ed930a0a03d4c10f80bbc7226dd3744fc649430d383a062effebbd5a4925f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-contract.json",
+      "sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-fixtures.json",
+      "sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-check.py",
+      "sha256": "8c4e4c8e30ac1cdf50ff5bda7f02d15fd5d741d5e3b04a74f047b250555d5370",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "d150cc018c04c549c1de42a1ad60a1a774a989b5e1e087311245374ce61b6544",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-repair.json",
+      "sha256": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "a0e7feb52c3dd71a5d60d59d67df6e477b7f99ae22a04b6b535f15c3f9f7de57",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "b57ecd4c602f06d32c0dd3ad28f54f097797a1837bb83b38ab9485c3bcac5571",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-check.py",
+      "sha256": "874d43d786d8d474a8d0b90726180165a4623c8b4a70814fdbd80a2fd457e1ac",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-requirements.json",
+      "sha256": "17a15358223927fc907544ecb455f1034a57a19242fdb8213e3f8a05160ff62f",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/planning/engine-phase2/comparative-acceptance.json",
+      "sha256": "f57c58fc1d489fd3e5c564500ff445dc9eb3c7a5f10d6fd80529b7223fa6a06f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/B201-acceptance.json",
+      "sha256": "242d8afb0759204b08ddc1c4092a628ff4feca271adb5077e9b613aecc1453de",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/C201-C202-acceptance.json",
+      "sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/D201-D202-acceptance.json",
+      "sha256": "dcef95082975ac7c3a498751644f57e442f8c125d2904c5aad8badca82991f8a",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/E201-acceptance.json",
+      "sha256": "ab96663fa0b9dc0e65cf01e9c35d84ac31a9c48b7d917122da35a8309aa7de59",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/E201-F201-acceptance.json",
+      "sha256": "db2326cbb9e174e8944b8789b8b0e28477d4c4c5f43b2f1b1abd8c5c6890249e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/F201-acceptance.json",
+      "sha256": "162b5affab25e0700af2c8a454514e335709f08d3cb730f59e463a10c9422b05",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+      "sha256": "89e1d89a0b938db774e3a8493c829321aef87a801153cb89325c4ef1bcbca71a",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "245b1cd5e28964b3a48175bba096b94f32450c9aae8b7d6dc21d9a249af2a157",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-inputs.json",
+      "sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O206-synthesis-map.json",
+      "sha256": "842f2cf1be28f2ab6d870b8f053ade14bed1094534b0bfc65f9ac8f9dd642601",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "eff6f778e08755e5c0437f7610eb9cb23f725a1f9d4679b76fc8de27947d070e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-synthesis-map.json",
+      "sha256": "05cd1e27983ed7fcfd811ffca3cd3021ceee67a0daf423ef10fcb5749b8c934d",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-final-handoff.json",
+      "sha256": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-inherited-packet-identity-check.json",
+      "sha256": "2213f1d57b91beec3f3eca28a2e03ac6c95cca6d869515fa84688fe6f247f5d9",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-accepted-core-schema-dependencies.json",
+      "sha256": "474f37f441b1373d10a04f3e41969f6a472db4e834d46d51db5b849f3e550615",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-SQL-composition-grammar-check.json",
+      "sha256": "2d6fbe5d9ce8f1d54b30dd13c9045ce96d414bf0092c1231450ca25a0c75310f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-openapi-structure-check.json",
+      "sha256": "dfc8217c090548e8cc86d80d064065e4e2ec5bdd0652e3ce0a74501a97429a0b",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-E201-study-schema-dependencies.json",
+      "sha256": "853af39990a2fc6adbc84e71f7c856dad1f74106873c1b7bf9ab80e91d1a0370",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-permission-check.json",
+      "sha256": "465e1838ea09914d9e1bfbba90a6bd29b51a3a8af00d2beeffeed15a1df68310",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-R1-check.json",
+      "sha256": "083c15600c1578c5c753254b5a2e332563ce949eee81ea0137eb99c354c01140",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-R2-R3-check.json",
+      "sha256": "12604bc5e23f98a23b977642ec7b899ab8968b33e337e6698839e006d77e9c44",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-narrow-residual-check.json",
+      "sha256": "e25ffdc4261ad720c053e24303a0058a306f045eba9b8856030c1c12d3204159",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-documentary-relocations.json",
+      "sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/12_integrated_review.md",
+      "sha256": "c1605a8a143640611f27a6e0a5db0923b45efba4baa52b8487e9fd80a38af063",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-review.json",
+      "sha256": "640c0ebf1340cc7fdc4341204c04d5cdcbf8ccce0b90857c15610aeb9737ad79",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-review-inputs.json",
+      "sha256": "01927cd36c742ef3ddf1a922c86725ab28acc21e42837d78ec96399148bcba4d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/snapshot-manifest.json",
+      "sha256": "1e82466fb664d36427caf4a8bc20a42382e69cc8de0b36fc76e764a96c95d778",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-inputs.json",
+      "sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-field-handoff.json",
+      "sha256": "53cf3a6cda817d20f090da350f2578a1bae16d061f7944ac3fe297d729d6d688",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-root-schema-addendum.json",
+      "sha256": "838f8d18bc3ad267f106a9e608228d781f6b6ad3d7bd31a43eae6e98a4e5e369",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-inputs.json",
+      "sha256": "301f8f2dd391512698a66b7f65e7c5d0499ce546ae5680704ae0bbdec1ed1d9f",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-check.py",
+      "sha256": "688bb751dbf3b2cbcba4b984be2b0a62c92334e0105f99673cdd66a45d534808",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-check-result.json",
+      "sha256": "0dadb1eca9d7e00fbbd75cd782913b387a89be6cb69c7e20d2844847152637f2",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-handoff.json",
+      "sha256": "2476f858a56ded7fb1cbc149aaa1901f8eefcf1ec345aaba017702ef8f2ad2d7",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-corrections.md",
+      "sha256": "9588dd13f38d0c0e3d0a6a30d8a4dfe1e683fcf66c349a722e8bfc546f448baa",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-check.py",
+      "sha256": "36263156b0d4c6fe13efb54a420c0a1c29755223c1b5588793a10a10c0eac4c5",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-validation.json",
+      "sha256": "0aed53d87fbcca9b62ca03e5483be46053eead66d80abd93576704d2ec901af9",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "e5e5c8ac431ba9ad56d4c96c6bd00c7079f8ea5e11321d55fec1742e27c177a7",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "04ace946c6f9a22af547ffc6a3825d7b02875736ee067c21c9096c3c17382b1d",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-corrections.md",
+      "sha256": "9087d6b4be7268eb843b5ffb6905ecbc07d39a4f6c970ab8c198ad6de0558b49",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-oracle.py",
+      "sha256": "eeedd77d9e245d5ca21b4d24b4874e77a80e307d7ae5ff1b4907b3bcfe99388a",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-repair.md",
+      "sha256": "c1c188a8d7739fcca46038b0e39a64bfac6f08dfe72a8f4a2fadb506a07ab860",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-oracle-probe.json",
+      "sha256": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-amendment.json",
+      "sha256": "3a03e19fa8a92fb663178b920ac376bea54d76d3246b1b88b4a993c9fcb2d79e",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validation.json",
+      "sha256": "3cc48737e64254e90734a422f27a4bc15c6e6202fc73c32524bb02bff46a1099",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-corrections.md",
+      "sha256": "c6f146fe20f9508be66f6a2209cd806246506fac347ccba5d499ebb1f3525c59",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-conservation.json",
+      "sha256": "17e86d6ec311cc7c1d56e02fa74df7dd1fd0e70533d4abc8b8384583b82c3aa2",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-author-handoff.json",
+      "sha256": "5973acf818f2084220363761d23667353727ddf9d19bac5bc71292a01595fa57",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index.json",
+      "sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.7.json",
+      "sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b",
+      "role": "Current packet registered artifact at its declared scope"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "d141bd54c4d810084bfa29d5fd9ecc8f8867b932047aa93660428bd6118a796f",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.7.json",
+      "sha256": "5f8a2d6acd5a9f350688d2b57eb157b51e9d9050860323f9e6c6509a5c33d901",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+      "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-baseline-identity-check.json",
+      "sha256": "55d2ea1e62d074f65e129400feb0c115846c1b7910837c0e5e3ff284dff20227",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-candidate-index.json",
+      "sha256": "31b306daf4a47f7a62b42a40cbd1315a059154f7fe17fa00fe6cd195507aad3f",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-final-static-checks.json",
+      "sha256": "d420b90095eb8586aa3c3a930d7d2d9ca0c0e93578e939520d75a5e421f2c690",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-composition-check.json",
+      "sha256": "6d3c2ec5c667bccc4ca45f3c85c694dd7b764ba4da44eef2f0d3c7a3d7968578",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review-criteria.md",
+      "sha256": "88ac307defc407edb1bde93c6e1182cf9e3a895ddf78fb7ef71a2d4609726ed9",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review.md",
+      "sha256": "05d95adcd3c10268c6084de3bae458583b835e4fc7ff017b3e6703993de9ecaa",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review-inputs.json",
+      "sha256": "43ab1bf7ff8b9115afa72752187950010fa83ac375c20b1ee13da7ccc42cf03c",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review-probes.json",
+      "sha256": "ce856ab13a2ab238059808a87f1f90d4590c892f84391229d5e17b037338e88f",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck.md",
+      "sha256": "95786f772352ec26e1ebee7e0c41a01dcb3219d82fe5a926cfd718b92dcde9a9",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-inputs.json",
+      "sha256": "a6031fafa4befba7bcc9981aae0ab67a74c7ceefcfd5468a037e545034884899",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-1.md",
+      "sha256": "c5b95ab1a02dde50212b7981a16cc006142a8b73c9dd7c5ae9ca6d48da1ac3ca",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-1-inputs.json",
+      "sha256": "29fc50c08a8a37b3bd90e4950fedffc951c798598146c88355a81123b1cc9661",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-1-probes.json",
+      "sha256": "157f3cdb6b52d28c8b743fc22f434d49f163ad7b3110d1ba1e32bede66a9afb6",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-initial-candidate-index.json",
+      "sha256": "e3cabaa0e9ce0977abccc512848c549275ed356bb5592a6fe9562ad42a2cb126",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-initial-final-static-checks.json",
+      "sha256": "89112e817a84723dc0edbdabfdc88c84874a843039b1a69bfe08fc48734b4f0e",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-initial-composition-check.json",
+      "sha256": "0d3806b08dfc43a504896d6ef02e023c433210cb4b57610a9f124c77106acb51",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-first-correction-candidate-index.json",
+      "sha256": "fcf188fec7a50b45cae5adeef1928b6158dbafa45e50d46d5932d65e9db9317c",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-first-correction-final-static-checks.json",
+      "sha256": "365b21ea467ca82ada2820dc00faae65bf1ce4b062927e131b0958579e126fb5",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-first-correction-composition-check.json",
+      "sha256": "00dcb691662063b33a87a3a99d4e162fcaed86cffce509c347d4817e8c21ccac",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-probes.json",
+      "sha256": "a2bfb35697ccc963960fa6469281d9492101e463663ad2e0e7cfc350eec57167",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-2.md",
+      "sha256": "a564826097ed27eeaf5da16916d46b95d68aa6a673a16f50c579191399454592",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-2-inputs.json",
+      "sha256": "39c8724202f630549dc6439e724fa83e4ddb9d023c2257fb5dee30bae6dca366",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-2-probes.json",
+      "sha256": "c48fc04ca02d42450ce870e8b4e4c3969df7aae0cd7eac87edc826752043726d",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-second-correction-candidate-index.json",
+      "sha256": "4a9f324acdba44b32f19155091d1c801aeaa075d50fe800f579db7fc6be4dfef",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-second-correction-final-static-checks.json",
+      "sha256": "7f3368c12e547156654c5b2992ed52bff86af7e51873dc52b20f67d2110369eb",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-second-correction-composition-check.json",
+      "sha256": "373ab5a5a973b49deada7128627574624d51a7935d3399f78beba267acb41e0f",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/snapshot-manifest.json",
+      "sha256": "82ce97a86806f8ca76f39d3cf035ffb01922e0e6ddd8587f5f989a1943ae2337",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "6d2a8fd0da7d4fbe982293e594b9565888ea334362635ce6513695de7ceaa7bc",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "320d3ca557cfa95a9bc7bec0ad7203ba0c93c870a3d15962fed9e5e4dfa647d9",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "3520e9659cf681dfaca21c5997c463f1c1d731735ae334a7308610af02132d81",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "28c6cbbb89318b365266374313187f6b4fff4268fe6df436c10da8bcf8b88624",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-check.py",
+      "sha256": "10a7139fb6db4b5c3dc8708bd1ab38a6babd463574c92295d01483cee1068ac8",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-validation.json",
+      "sha256": "8a7d56ddd9589137253f396c22c6329137eaba7a1835c41278a04efa7a552078",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "847c5a36e1367a513d9c3ec4cf09a47efc392cd98a296efdb40eaf3b53ab3bc2",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "f4e1243f36e5b2aa8b268fc25d80e566af6c0bae4ecdea43af3875362f84802a",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "74c4a2ff3a81126e1431e77d47cfaaea41a8d02e13099639234c193c65f19adb",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "9074cdd98011d6c3666588baed354e6ec6b97739f1aef7bb227c58760e4f38d6",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "a61a17cdebd5f71aca1429172d8924833f0844d601ad31fc15997aeebe674858",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "17daaa195b7b71e0c6dfbc46ce7ad478c12eb4f052c3a4b95d5f5fc7b01d0ce2",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/snapshot-manifest.json",
+      "sha256": "5642f7d8b7d93033797256f6d83f3c26f7a37e62beebb0c3b0f403c8db85e9a7",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "749e3aef051f0edefccfcf7bb1b9e3289e6926c0e7bc63cf612209aa459b5a93",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "37797ff9a0463fefd727a3858a25ef3b12468156c4a08de4faadbb3d34a062c4",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "5f2036563742e0a006fb05ebfd57c87651f631cbf388ceddd103db80dc851133",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-check.py",
+      "sha256": "3412e972c2603c64f48d767912145568f5c94d42c6134e91d0e556ee5e96368c",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-validation.json",
+      "sha256": "60c58a49ce3e046d6d1886357c0fe0547def7c6f324377be83d01fa7d1c80310",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "e056e9bfac639c3f666f4b74fdafb2923f32a71b36c23b5cfecf511fd9ae030c",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-corrections.md",
+      "sha256": "961bb862c61c148f3c7b4ce0c592dcf1f51acdd59435a1edd271c37b266d4cc1",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "b18fa3c8d3d075e1ebef6c70166923d4e5e58b86a439fdf52769c60f22aee884",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "5f2d4c45c5f73f1fee41c66fb446edf269ee84ef20df53d0e6577dffa5ccbeea",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "17637dd1aa41e2f7804f803c381a184d8c513858414fcff7259e31a4f75460b9",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "0cf305fa7854807ab5065c215bcd8faceebeb65f59eee2d6cf2c765d29bec32f",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "f322b8322baf5b5120a8292857ccae32dd37f6fc530f2a962e0ad3562d5ee874",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/snapshot-manifest.json",
+      "sha256": "8e00275f5839e2fb2dea288baaced0ec24452f6ddeff9db668d00ffd9e725e5b",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "220a5d141cbc0f700e32c017547a879832e3556ae396a69d57834c793295eff6",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "46b1919bdcdc249eb74ce2e67fae71507b8963f59f8f3e437a84a59ff0aa6993",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-check.py",
+      "sha256": "34ce2dcec5d18724d9765ab1866e8f360a1095aff48ae72a69dd0e4791a9760c",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-validation.json",
+      "sha256": "4532a729f60368b0b4e4429f3db70b8fd37d1fcb39bf5bbdcc975ebb40c378d3",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "c5a0b43929908f89d86506217e6f64069fd129cc426791e749ef54c14c73f3ca",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-corrections.md",
+      "sha256": "1e93f096f823ca7f84f8049d28f46271ffbf511d926dcdaa5e734c3c08c0912f",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "a97b01d7c5c85adc12138d60f571f0a4838a67c35e8152e4d62676dc0e1785c9",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "7d3169f931b303e6390df92a5f5c3251c5b3e96bab266c6dcb23492901c89912",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "770dbfa7032f640064b5e2acc160dcaac4cc84bb17df732b22a0d6693bf46d5f",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "cab0ff2746b8f69dbc76b17fc3073387b40fc16c306bac0777486db1bdc294e4",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "ec06292209789b31c6c0e2c66d7961ce1e35378c14254e0a6c3a2050b809b7cd",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "sha256": "fcee4e4cef8e07277e059d8e26d18a964fe44dd6ef7b38f80f300504c17ee609",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "c34f46619f95d9e79a30830eeae703352a53e10f4e2f42a27a6cb6d3a8bec843",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "b87ef850c9c3a4fe830540156cfdc4c2b400b70c76b06b0a7b2e4bfd71eb0b84",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/design/engine-phase2/14_founder_adoption.md",
+      "sha256": "02a7452ebe945f4b7b636c71663bc66ad8d56fea9d5574e99dfd5d7300fa5f21",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "sha256": "d8dee1a2744cdc1d91f878721e84b581925491831972ed679e815e2e1c7fbafb",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/planning/REVIEW_INDEX.md",
+      "sha256": "84af9d552361b6615cb453b27f8eb88d297c44b4d107a7be15026aef6b6ac793",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "2c0f42742d49ac49eafa4745f1dfcee42567dd20ca2c63172ab30a3cb1e96025",
+      "role": "Final current documentary handoff or its qualified validation"
+    },
+    {
+      "path": "docs/planning/engine-phase2/O207-acceptance.json",
+      "sha256": "2a278c572f0a4dabae7e7d929b22e42698f6f147e27cb3814081573c3637fd55",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/planning/engine-phase2/O207-planning-validation.json",
+      "sha256": "16ed131b642b43ef73acbb11979b9de87623abefb6998b578056f6ca520074c2",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/planning/engine-phase2/O207-validation-inputs.json",
+      "sha256": "699e6f783e3a34183e6530ae6b1a7bf4a2a96c6af8f49b8f424f5648cc737a57",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-installation.json",
+      "sha256": "a51ddf7f33b225eb1cf753094d62fac1ca0144f113f5eac37fdf1b830fb76141",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-verification-handoff.md",
+      "sha256": "3b8987afd20c79bbae00b795a9593fd90254135435e46424685c865edbf836f3",
+      "role": "Preserved earlier assurance or historical/planning record; current documentary identity only"
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+      "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-review-criteria.md",
+      "sha256": "ec54815ca07b25b05349e12ab2a58278a6f49107ec1fa34166d95855699d4859",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-review-criteria-inputs.json",
+      "sha256": "94eeac545bdb3bdaa8ba593b1c047a27834752af0ca99184bf0004d0167caed9",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-review.md",
+      "sha256": "c41877050c7969de0794dcb12ddbfe167ef1ef5a5a6963acf2533daf29e5a2bf",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-review-inputs.json",
+      "sha256": "50d444e78be01bf634e8ffdc91f06b857d9bf285fde0ea17d4e0088a2566273e",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-review-probe.py",
+      "sha256": "ee7d54ee1137c7f65469317d9b58f41ef7fbc839c9e6e39e520978d7dfe7a584",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-review-probes.json",
+      "sha256": "e8bbcdd6ae245c167b0f6edd42ebfb4f8f619d88d1e88164fb41e5178db0f499",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-recheck.md",
+      "sha256": "2f09eb1202d6c13d6e6aef072c3613f5a3e1b67bb493cacd74c2e59fa925803d",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-recheck-inputs.json",
+      "sha256": "392d010552205ca1c9bf35d45dfaafa09b5ff1d72fa6ad1525253566b6cff0c8",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-recheck-probe.py",
+      "sha256": "eb454b9873b3b533c9e46a4443e209323d66f25fe22b6a3bd9045d4656f96832",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-recheck-probes.json",
+      "sha256": "bf80524463dba767555c222ef2cf2b0ef774d0eb2456b5dcacfaf0878f9746ad",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-baseline-reconciliation.json",
+      "sha256": "15381f1dea70ff8f57db023708118d2a5f0767196fe55cd04ffe18e10d009b28",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-final-static-checks.json",
+      "sha256": "bb8cefa18db6c2f0057c9db08b06d1b804a853937e0e742559dcbe325633e132",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-composition-check.json",
+      "sha256": "5c5180e74eefbc6ab15ecaabb7d98c29db9e88b6268e6611bc2c550badc1444e",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validator-environment.json",
+      "sha256": "343385a11bb48d910548fc3abe687251a65dc3fad3824bf5773a06d634dc224a",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-candidate-index.json",
+      "sha256": "7cb77132cd24e0ca3f0f0b66f2059a9695b99e52a01091296542cfe229edc349",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-package_o208.py",
+      "sha256": "b97e6c9e5adbe8b75f03d84c653694a168eb59acce7f4dd631caf9339807fe74",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-verify_o208.py",
+      "sha256": "bbdca08e7a94d875f1e77659480e6551d6109ebeb2e727ff21309c204ceca629",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validate_planning_o208.py",
+      "sha256": "8c48871464b7e2058927399f3f94c01ad7cf5595c4375dc60ce6a61e8ab30306",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "8a3823ff1980c1e7b728bb02ca9640405266bb0f2cd658cd08b0748e9698702b",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "7dd2a2e18535c20e2c24c1a1fb78adbedd9bf3ba00d7801b8235bbf7296138c3",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "f0cd1b64e823f99feb3114e672e655a26683262ff6089d0a32306da33010802e",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "a888a7189277f6e2aa4fa63bfe64ea3f04a9f889d8f061c7ce4d9fcffed7071c",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-check.py",
+      "sha256": "ef76110a64fe54fc59c260df3cf2857549a1255c68ef3380671d5d3c34d04629",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-requirements.json",
+      "sha256": "17a15358223927fc907544ecb455f1034a57a19242fdb8213e3f8a05160ff62f",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-canonical-amendment.json",
+      "sha256": "dc5fc83c513d061e68d01ee2f18ba0df29b5ea667a02038f68a811102da8852e",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-validation.json",
+      "sha256": "5137916a20a17ef19be6706d2bab4358a32bff5f1f643fb66f428e83050f959c",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-canonical-conservation.json",
+      "sha256": "c4e3980df3a1d00cf6d59805c7e675dd16196d1442366448d95be487a9cf570c",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-author-handoff.json",
+      "sha256": "249afb144a30b1dc8befe21ac834a16bf13bd4b6b26f3411b1aa2bf32f30f443",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/2_canonical_design_spec_v0.9_draft.md",
+      "sha256": "a05c7f694ce274b5601f4b7f94729d6f283539c5f8f97c7e53ca70db0d77a5ab",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+      "sha256": "99654b1a8b32bd3d89ef61b8236f6826152e47ec2fd0f14bd06202b89b7e71e4",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-synthesis-map.json",
+      "sha256": "c135d49bffa3b656d8043a1cfd3aebf8e2068184fa9dd7ecf7af39ccdba05d91",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/packet-index-v0.9.json",
+      "sha256": "5c8d03d98d61e6a8847dd4ba8f5d44e4624a2c6bff116cd0543ed3819513f641",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/O208-candidate-index.json",
+      "sha256": "b2cc2668dc433c4ef066efb4c2ea3ebe22dff2cce42d7ff870c4f3c1389520cb",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/O208-final-static-checks.json",
+      "sha256": "6ae772683d9457daad16a7244c8140f8494988c8bebc3d28deecce901256c8e8",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O208-initial-candidate/O208-composition-check.json",
+      "sha256": "def9524c3e02675affe67fe62228dcc5ba073ab0520be48fd0bd58e1fb865704",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-review-history.json",
+      "sha256": "eb0352afb133b2cc4ddc27ff8934aa001cbecc7e00eb6305acbfe1469eef00ad",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/planning/engine-phase2/O208-acceptance.json",
+      "sha256": "ac883a8c1941f9bf9d1c35c9de18e495e21ec3355c1edabaab825a6313118e79",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-installation.json",
+      "sha256": "d37c16412ea4950edb28f3d8a377985d92a1f53decca1b5720c32dd8e7cf9a4e",
+      "role": "O208 installed candidate/review/check artifact or explicitly historical rejected input"
+    },
+    {
+      "path": "docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md",
+      "sha256": "115789924bb8ae0e3197454bc349ebac1c888bdb451435862f08e6f22458e921",
+      "role": "Current planning/navigation; no empirical or adoption proof"
+    },
+    {
+      "path": "docs/planning/engine-phase2/O208-planning-validation.json",
+      "sha256": "1f95b477749c6c6b304a44923ea7cd722a04839900fc6fa522844c3779debec5",
+      "role": "Final current documentary handoff or its qualified validation"
+    },
+    {
+      "path": "docs/planning/engine-phase2/O208-validation-inputs.json",
+      "sha256": "ee05bda9cf81e66604b6613ab7de83175c2439167311fd871c6438b0637f9412",
+      "role": "Final current documentary handoff or its qualified validation"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "sha256": "d4035daccf36e3c5369594027a521544c09860fedb0d2f8527437bd9cc5963aa",
+      "role": "Final current documentary handoff or its qualified validation"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-verification-index.json",
+      "sha256": "7bc9b859e9e0b36115d4424065d5def640de0483e303ba62866359d9f6ab3236",
+      "role": "Final current documentary handoff or its qualified validation"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-final-reconciliation.json",
+      "sha256": "7342c1f1d26aefed510283af2460d7ff87e9180f9e1fcf9f161b7421c513296a",
+      "role": "Final installed-file and finite navigation reconciliation"
+    }
+  ],
+  "qualification": "Exact named current/historical documentary identities; roles preserve normative, audit, historical and planning distinctions. No self-hash cycle. Historical review inputs do not supersede the current packet.",
+  "source_boundary": "No held/raw/source access, permission renewal, paid model call, implementation or external action"
+}

@@ -1,0 +1,851 @@
+{
+  "synthetic_only": true,
+  "assurance": "Typed document bodies plus complete declared insertion order and bounded relational predicate cases; no PostgreSQL execution/grammar/schema-engine proof.",
+  "prerequisites": [
+    "Existing typed synthetic tenant/current principal/use/retention/owner records",
+    "Exact normalized query_version row whose payload equals PlatformEvaluationUnit.query; no successful session assumed",
+    "Existing J1 schema registrations/typed body validations and row projections continue"
+  ],
+  "documents": [
+    {
+      "document_id": "task-1",
+      "record_type": "Platform.Task",
+      "body": {
+        "task_ref": {
+          "id": "fixture-discovery-task",
+          "version": "1"
+        },
+        "application": "descriptive pre-result failure",
+        "goal": "Attempt supported two-profile discovery without native ID",
+        "allowed_claims": [],
+        "material_errors": [
+          "Treat failed discovery as complete empty"
+        ],
+        "success_rubric": [
+          "Preserve failed-no-output and unknown truth"
+        ],
+        "actor_class": "synthetic_agent",
+        "assigned_window": {
+          "state": "known",
+          "value": "fixture",
+          "precision": "date",
+          "timezone": null,
+          "basis": "source_effective"
+        },
+        "alternative_method_ref": null,
+        "role": "discovery"
+      }
+    },
+    {
+      "document_id": "unit-doc-1",
+      "record_type": "Platform.EvaluationUnit",
+      "body": {
+        "unit_id": "unit-1",
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "task_ref": {
+          "id": "fixture-discovery-task",
+          "version": "1"
+        },
+        "tenant_id": "tenant-1",
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "query_version": "0.1",
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "query": {
+          "profile_queries": [
+            {
+              "profile_ref": {
+                "id": "synthetic-licence",
+                "version": "0.1"
+              },
+              "coverage_refs": [
+                {
+                  "id": "coverage-licence",
+                  "version": "1"
+                }
+              ],
+              "activity_classes": [
+                "licence_activity_observed"
+              ],
+              "geography": {
+                "kind": "coverage_authority",
+                "area_id": "fictional-authority"
+              }
+            },
+            {
+              "profile_ref": {
+                "id": "synthetic-permit",
+                "version": "0.1"
+              },
+              "coverage_refs": [
+                {
+                  "id": "coverage-permit",
+                  "version": "1"
+                }
+              ],
+              "activity_classes": [
+                "permit_activity_observed"
+              ],
+              "geography": {
+                "kind": "coverage_authority",
+                "area_id": "fictional-authority"
+              }
+            }
+          ],
+          "observed_since": null,
+          "observed_until": null,
+          "include_baseline": true,
+          "sort": "scope_sequence_then_profile_id_then_case_public_id",
+          "unsupported_filter_policy": "reject",
+          "incomplete_coverage_policy": "return_qualified"
+        },
+        "session_id": null,
+        "session_snapshot_ref": null,
+        "profile_refs": [
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          }
+        ],
+        "input_snapshot_id": "input-1",
+        "gold_snapshot_id": "gold-1",
+        "output_snapshot_id": "output-1",
+        "independent_budget_id": null,
+        "eligibility": "unknown",
+        "inclusion_probability": null,
+        "dependence_cluster": "fixture",
+        "family_id": "fixture",
+        "analytic_role": "purposive_challenge",
+        "study_timing": "retrospective",
+        "evidence_tier": "synthetic",
+        "decision_cutoff": "2030-01-03T10:00:00Z",
+        "source_evidence_cutoff": "2030-01-03T10:00:00Z",
+        "followup_plan_ref": "fixture",
+        "opportunity_disposition": "failed_no_output",
+        "eligibility_truth": "unavailable",
+        "semantic_truth": "unavailable",
+        "buyer_relevance": "unresolved",
+        "layer": "fixture"
+      }
+    },
+    {
+      "document_id": "input-1",
+      "record_type": "Platform.Snapshot",
+      "body": {
+        "snapshot_id": "input-1",
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "unit_id": "unit-1",
+        "phase": "input",
+        "as_of": {
+          "state": "known",
+          "value": "fixture",
+          "precision": "date",
+          "timezone": null,
+          "basis": "source_effective"
+        },
+        "records": [],
+        "manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "availability": "unavailable",
+        "missing_reason": "Synthetic failed attempt; no source/gold/output record fabricated.",
+        "retention_evaluation_storage_id": "fixture-use-evaluation",
+        "publication_refs": []
+      }
+    },
+    {
+      "document_id": "gold-1",
+      "record_type": "Platform.Snapshot",
+      "body": {
+        "snapshot_id": "gold-1",
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "unit_id": "unit-1",
+        "phase": "gold",
+        "as_of": {
+          "state": "known",
+          "value": "fixture",
+          "precision": "date",
+          "timezone": null,
+          "basis": "source_effective"
+        },
+        "records": [],
+        "manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "availability": "unavailable",
+        "missing_reason": "Synthetic failed attempt; no source/gold/output record fabricated.",
+        "retention_evaluation_storage_id": "fixture-use-evaluation",
+        "publication_refs": []
+      }
+    },
+    {
+      "document_id": "output-1",
+      "record_type": "Platform.Snapshot",
+      "body": {
+        "snapshot_id": "output-1",
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "unit_id": "unit-1",
+        "phase": "output",
+        "as_of": {
+          "state": "known",
+          "value": "fixture",
+          "precision": "date",
+          "timezone": null,
+          "basis": "source_effective"
+        },
+        "records": [],
+        "manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "availability": "not_produced",
+        "missing_reason": "Synthetic failed attempt; no source/gold/output record fabricated.",
+        "retention_evaluation_storage_id": "fixture-use-evaluation",
+        "publication_refs": []
+      }
+    },
+    {
+      "document_id": "label-1",
+      "record_type": "Platform.EvaluationLabel",
+      "body": {
+        "label_id": "label-1",
+        "charter_id": "charter-1",
+        "unit_id": "unit-1",
+        "dimension": "semantic_truth",
+        "rater_id": "synthetic-reviewer",
+        "round": 0,
+        "evidence_refs": [],
+        "output_version_ref": "output-1",
+        "prior_label_ids": [],
+        "human_evidence_ref": null,
+        "created_at": "2030-01-03T10:00:00Z",
+        "truth_verdict": "unavailable",
+        "materiality_score": "unresolved",
+        "scoring_basis_ref": "fixture",
+        "uncertainty_reason": "No output or admitted source evidence",
+        "source_evidence_cutoff": "2030-01-03T10:00:00Z",
+        "truth_unit_ref": "unit-1",
+        "contrary_evidence_refs": [],
+        "input_snapshot_id": "input-1",
+        "gold_snapshot_id": "gold-1",
+        "output_snapshot_id": "output-1",
+        "task_ref": {
+          "id": "fixture-discovery-task",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "document_id": "followup-1",
+      "record_type": "Platform.Followup",
+      "body": {
+        "followup_id": "followup-1",
+        "charter_id": "charter-1",
+        "unit_id": "unit-1",
+        "revision": 0,
+        "prior_followup_id": null,
+        "state": "unavailable",
+        "observed_at": "2030-01-03T10:00:00Z",
+        "evidence_cutoff": "2030-01-03T10:00:00Z",
+        "evidence_refs": []
+      }
+    },
+    {
+      "document_id": "manifest-1",
+      "record_type": "Platform.LabelManifest",
+      "body": {
+        "manifest_id": "manifest-1",
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "label_ids": [
+          "label-1"
+        ],
+        "digest": "6008ec9f85d8b84fe669797ac069ccde5e06d333df72767e9b8148260a1e0749",
+        "frozen_at": "2030-01-03T10:00:00Z"
+      }
+    },
+    {
+      "document_id": "binding-1",
+      "record_type": "Platform.ReadoutBinding",
+      "body": {
+        "readout_id": "readout-1",
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "platform_manifest_id": "manifest-1",
+        "unit_ids": [
+          "unit-1"
+        ],
+        "input_manifest_sha256": "af1ebc81968cef3ab20ba0fa2da1ce5edbb9be9ad7cfa4c273602193c32aa3b0",
+        "gold_manifest_sha256": "893a9c9575f1562b9696e6ab83f49d4cb981d0c9a41b9f5ba0cbac063caa0613",
+        "output_manifest_sha256": "5a92f16b863960672d7f9eacec23003381f858d3d45e538546cb872bb677fa71",
+        "task_refs": [
+          {
+            "id": "fixture-discovery-task",
+            "version": "1"
+          }
+        ],
+        "profile_refs": [
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          }
+        ],
+        "query_fingerprints": [
+          "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4"
+        ],
+        "followup_ids": [
+          "followup-1"
+        ],
+        "layer": "fixture",
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "current_decision_ids": [
+          "decision-1"
+        ]
+      }
+    },
+    {
+      "document_id": "charter-1",
+      "record_type": "J1.EvaluationCharter",
+      "body": {
+        "study_id": "study-platform-fixture",
+        "charter_version": "1",
+        "scope_ref": "fixture-two-profiles",
+        "estimand": "fixture",
+        "frame_version": "fixture",
+        "split_version": "fixture",
+        "rubric_version": "fixture",
+        "threshold_ref": null,
+        "alpha": 0.5,
+        "readout_plan_ref": "fixture",
+        "root_ledger_id": null,
+        "authorization_ref": null,
+        "t0": null,
+        "actor_ids": [],
+        "state": "planned"
+      }
+    },
+    {
+      "document_id": "frame-1",
+      "record_type": "J1.EvaluationFrame",
+      "body": {
+        "frame_id": "frame-1",
+        "charter_id": "charter-1",
+        "source_manifest_refs": [],
+        "eligibility_rule_ref": "fixture",
+        "universe_digest": "38b8d67c84f501233c990037f8f0fa3332938ecb3e652e35688432ac45995477",
+        "split_plan_ref": "fixture",
+        "dependence_rule_ref": "fixture",
+        "inclusion_rule_ref": "fixture",
+        "missingness_rule_ref": "fixture",
+        "frozen_at": "2030-01-03T10:00:00Z"
+      }
+    },
+    {
+      "document_id": "readout-1",
+      "record_type": "J1.LockedReadout",
+      "body": {
+        "readout_id": "readout-1",
+        "study_id": "study-platform-fixture",
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "label_manifest_id": "manifest-1",
+        "input_digest": "af1ebc81968cef3ab20ba0fa2da1ce5edbb9be9ad7cfa4c273602193c32aa3b0",
+        "population_digest": "38b8d67c84f501233c990037f8f0fa3332938ecb3e652e35688432ac45995477",
+        "cutoff": "2030-01-03T10:00:00Z",
+        "method_ref": "fixture",
+        "weights_ref": "fixture",
+        "dependence_ref": "fixture",
+        "opportunities": 1,
+        "material_errors": 0,
+        "useful": 0,
+        "unknown": 1,
+        "censored": 0,
+        "work_seconds": 0,
+        "cash_ref": null,
+        "assistance_ref": "fixture",
+        "uncertainty_ref": "fixture",
+        "failed_components": [],
+        "allowed_claim": "One synthetic failed attempt; no empirical quality claim.",
+        "policy_ref": null,
+        "supersedes": null,
+        "frozen_at": "2030-01-03T10:00:00Z",
+        "released_supported": 0,
+        "released_material_errors": 0,
+        "released_unresolved": 0,
+        "assigned_opportunities": 1,
+        "safe_abstentions": 0,
+        "failed_no_output": 1,
+        "usefulness_unresolved": 1,
+        "analytic_role": "purposive_challenge",
+        "frame_mode": "purposive_challenge",
+        "bounds_method_ref": "fixture",
+        "followup_ids": [
+          "followup-1"
+        ]
+      }
+    },
+    {
+      "document_id": "decision-1",
+      "record_type": "J1.RelianceDecision",
+      "body": {
+        "decision_id": "decision-1",
+        "readout_id": "readout-1",
+        "stage": "D-QUALITY",
+        "scope_ref": "fixture",
+        "recipient_ref": "fixture",
+        "current_evaluation_storage_id": "fixture-current-use",
+        "owner_id": "fixture-owner",
+        "owner_generation": 0,
+        "threshold_ref": null,
+        "outcome": "hold",
+        "expires_at": "2030-01-03T10:00:00Z"
+      }
+    }
+  ],
+  "insertion_path": [
+    "Apply exact J1 schema, platform overlay, then evaluation overlay including7 catalog rows in BOTH catalogs and discriminated FK/trigger replacement.",
+    "In authorized synthetic tenant transaction: use admitted fixture F1.UseEvaluation/F6.RetentionDisposition rows, principal and query_version. These are explicit prerequisite fixtures, never new authority.",
+    "Insert13 complete j1.document envelopes shown in documents, using registered type URI and digest, current tenant/policy/retention; insert9 platform evaluation_document catalog projections.",
+    "Insert j1.evaluation_charter(charter-1), j1.evaluation_frame(frame-1,charter-1), platform.evaluation_task(fixture-discovery-task,1,task-1).",
+    "Insert platform.evaluation_unit(charter-1,frame-1,unit-1,unit-doc-1) with all exact query/task/snapshot fields; input/gold/output snapshot FKs are deferred.",
+    "Insert three platform.evaluation_snapshot rows from input/gold/output documents. No snapshot members because this explicit failed attempt produced no records.",
+    "Insert platform.evaluation_label(label-1) with same-unit3snapshot IDs, then platform.evaluation_followup(followup-1) with same unit/frame.",
+    "Insert platform.label_manifest(manifest-1,charter-1,frame-1), one label_manifest_member(label-1,unit-1,semantic_truth), and evaluation_manifest_authority(manifest-1,charter-1,frame-1,platform,NULL,manifest-1).",
+    "Insert j1.evaluation_readout(readout-1,charter-1,frame-1,manifest-1,policy_id=NULL); BEFORE discriminator resolves exact platform manifest authority. Legacy FK has been replaced by discriminated FK.",
+    "Insert platform.evaluation_readout_binding(readout-1,binding-1,charter-1,frame-1,manifest-1), evaluation_readout_unit(unit-1) and evaluation_readout_followup(followup-1).",
+    "Insert j1.reliance_decision(decision-1,readout-1,D-QUALITY,hold) using current typed use evaluation and actual owner; no null-policy allow.",
+    "COMMIT: deferred snapshot, same-frame manifest/binding/unit/followup, exact nullable-policy and complete-dispatch guards all see coherent rows. This is a design insertion trace, not an executed transaction."
+  ],
+  "dispatch_cases": [
+    {
+      "name": "complete-descriptive-platform",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": true
+    },
+    {
+      "name": "wrong-type",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "J1.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "mixed-frame",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-other",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "mixed-unit-frame",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-other",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "mixed-snapshot-frame",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-other",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "unregistered",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": false,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "wrong-schema-digest",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": false,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "missing-platform-binding",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": false,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "null-quality-promotion",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "allow"
+      },
+      "expected": false
+    },
+    {
+      "name": "null-launch-promotion",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-LAUNCH",
+        "decision": "allow"
+      },
+      "expected": false
+    },
+    {
+      "name": "null-scale-promotion",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-SCALE",
+        "decision": "allow"
+      },
+      "expected": false
+    },
+    {
+      "name": "legacy-null-policy",
+      "state": {
+        "namespace": "legacy",
+        "manifest_type": "J1.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": false,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": null,
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "legacy-platform-binding",
+      "state": {
+        "namespace": "legacy",
+        "manifest_type": "J1.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": "policy-1",
+        "body_policy_ref": "policy-1",
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "body-row-policy-mismatch",
+      "state": {
+        "namespace": "platform",
+        "manifest_type": "Platform.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": true,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": null,
+        "body_policy_ref": "policy-1",
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": false
+    },
+    {
+      "name": "legacy-policy-backed",
+      "state": {
+        "namespace": "legacy",
+        "manifest_type": "J1.LabelManifest",
+        "registered": true,
+        "catalog_digest_matches": true,
+        "charter_id": "charter-1",
+        "frame_id": "frame-1",
+        "manifest_charter": "charter-1",
+        "manifest_frame": "frame-1",
+        "binding_present": false,
+        "binding_charter": "charter-1",
+        "binding_frame": "frame-1",
+        "member_frame": "frame-1",
+        "snapshot_frame": "frame-1",
+        "policy_id": "policy-1",
+        "body_policy_ref": "policy-1",
+        "threshold_disposition": "not_adopted_descriptive_only",
+        "stage": "D-QUALITY",
+        "decision": "hold"
+      },
+      "expected": true
+    }
+  ],
+  "query_prerequisite": {
+    "tenant_id": "tenant-1",
+    "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+    "query_version": "0.1",
+    "schema_id": "urn:enargeia:platform:0.1",
+    "schema_version": "0.1",
+    "normalized_query": {
+      "profile_queries": [
+        {
+          "profile_ref": {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          },
+          "coverage_refs": [
+            {
+              "id": "coverage-licence",
+              "version": "1"
+            }
+          ],
+          "activity_classes": [
+            "licence_activity_observed"
+          ],
+          "geography": {
+            "kind": "coverage_authority",
+            "area_id": "fictional-authority"
+          }
+        },
+        {
+          "profile_ref": {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          "coverage_refs": [
+            {
+              "id": "coverage-permit",
+              "version": "1"
+            }
+          ],
+          "activity_classes": [
+            "permit_activity_observed"
+          ],
+          "geography": {
+            "kind": "coverage_authority",
+            "area_id": "fictional-authority"
+          }
+        }
+      ],
+      "observed_since": null,
+      "observed_until": null,
+      "include_baseline": true,
+      "sort": "scope_sequence_then_profile_id_then_case_public_id",
+      "unsupported_filter_policy": "reject",
+      "incomplete_coverage_policy": "return_qualified"
+    },
+    "hash_rule": "UTF8 sorted object keys, no extra whitespace; profile scopes sorted by id/version."
+  },
+  "fixture_digest_rules": {
+    "encoding": "UTF8 canonical sorted object keys/no whitespace, arrays retain prescribed sorted order.",
+    "snapshot_manifest": "SHA256 of exact ordered records array",
+    "phase_manifest": "SHA256 of ordered objects {snapshot_id,manifest_sha256}",
+    "population": "SHA256 of ordered unit IDs",
+    "label_manifest": "SHA256 of ordered complete label bodies; immutable original label values."
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "status": "candidate_only_frozen_after_grouped_R6_correction",
+  "created_at": "2026-11-12T04:42:08Z",
+  "root": "/tmp/enargeia-platform-consumers-20261112",
+  "intended_installed_prefix": "docs/design/platform_v0_4/consumers/",
+  "artifact_count": 20,
+  "artifacts": [
+    {
+      "path": "consumer-contract.md",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/consumer-contract.md",
+      "sha256": "5e6575073354db5e454a7613abf578611004db73393c8ce122eaebda9f896418",
+      "bytes": 14545
+    },
+    {
+      "path": "interactions.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/interactions.json",
+      "sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247",
+      "bytes": 37898
+    },
+    {
+      "path": "operator-duties.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/operator-duties.json",
+      "sha256": "1a22de1548c4dbb8d960ffce6c683349c4e9360aca68a8b61edbd46e58bc0b79",
+      "bytes": 45128
+    },
+    {
+      "path": "visual-tokens.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/visual-tokens.json",
+      "sha256": "41b6a9c2d2fa4799b156dfbbd4abc83d490256b069d626ca25b6cde1c7d0b467",
+      "bytes": 996
+    },
+    {
+      "path": "evaluation.schema.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/evaluation.schema.json",
+      "sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0",
+      "bytes": 23110
+    },
+    {
+      "path": "evaluation_overlay.sql",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/evaluation_overlay.sql",
+      "sha256": "9ea264b95b69adf209d4bd8742ccffd5e0c05c274c52cc2f34c803ad5eb40b2d",
+      "bytes": 30958
+    },
+    {
+      "path": "evaluation-binding.md",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/evaluation-binding.md",
+      "sha256": "f229b5919e9f4af7517423a33f822e05fe12e99e9c3f2085650b08b2dc3e0384",
+      "bytes": 13281
+    },
+    {
+      "path": "scenario-matrix.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/scenario-matrix.json",
+      "sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c",
+      "bytes": 27763
+    },
+    {
+      "path": "legacy-evaluation-preservation.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/legacy-evaluation-preservation.json",
+      "sha256": "5f2c694ac4e7cfeb6dbeedeaeee91b060863205747fc238f9197af35028e91ff",
+      "bytes": 39029
+    },
+    {
+      "path": "predecessor-bindings.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/predecessor-bindings.json",
+      "sha256": "774126903798499be6b6fbd52438d9b273acb39863dfabbdf0d20b1776f9442c",
+      "bytes": 4765
+    },
+    {
+      "path": "inputs.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/inputs.json",
+      "sha256": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "bytes": 6652
+    },
+    {
+      "path": "validate_design.py",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/validate_design.py",
+      "sha256": "d6a482ea7343478b53569a66d53b0fc1b943879bf341a16b197ceeb6dfc8ab06",
+      "bytes": 4726
+    },
+    {
+      "path": "static-validation.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/static-validation.json",
+      "sha256": "75cc131e3cc89913073623669a58a6e9ca601cb8333f25bb8c1e741be42a74b8",
+      "bytes": 12655
+    },
+    {
+      "path": "evaluation-catalog.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/evaluation-catalog.json",
+      "sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798",
+      "bytes": 2587
+    },
+    {
+      "path": "evaluation-insertion-fixtures.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/evaluation-insertion-fixtures.json",
+      "sha256": "88807198321cfafdd28fe9684d1b33db1269f4c2f5bf74d4b257bec609fb213d",
+      "bytes": 29039
+    },
+    {
+      "path": "consumer-continuation-fixtures.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/consumer-continuation-fixtures.json",
+      "sha256": "fb0130af1525036e8ddcdb22b2a7ccc433ca1ba184d0a598e4654effea2d1e91",
+      "bytes": 8231
+    },
+    {
+      "path": "r6_static_checks.py",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/r6_static_checks.py",
+      "sha256": "ba0124ffaa682bfc4a5d2f0c43453a272b0f7fdc818d966aa9412b11872c8353",
+      "bytes": 7716
+    },
+    {
+      "path": "r6-static-validation.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/r6-static-validation.json",
+      "sha256": "b6473c6c1f47c7df55afc3c00df82f8b17f0939ef642fdaa14799c2c3f4ac8ec",
+      "bytes": 8905
+    },
+    {
+      "path": "inventory.pre-R6.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/inventory.pre-R6.json",
+      "sha256": "ade403e8fc0f3b43c6345d8b7e3d104512c8f8c3254410357ad610fa4279dffe",
+      "bytes": 5074
+    },
+    {
+      "path": "changed-files-R6.json",
+      "intended_installed_path": "docs/design/platform_v0_4/consumers/changed-files-R6.json",
+      "sha256": "1dd84e2e9d77f2bab85f26303683c1941f2c1ecabe808ebde89e265f94ac031a",
+      "bytes": 3562
+    }
+  ],
+  "summary": {
+    "operation_bindings": 18,
+    "manual_duties_preserved": 28,
+    "new_platform_scenario_applications": 33,
+    "original_counterexamples": 24,
+    "original_scenarios": 48,
+    "original_decision_stages": 6,
+    "closed_evaluation_record_types": 7
+  },
+  "validation": {
+    "status": "PASS",
+    "structural_checks": 135,
+    "affected_checks": 94,
+    "qualification": "Limited structural and selected-keyword/model/fixture checks only; no SQL parse/execution, full standards engine, mounted or empirical evidence."
+  },
+  "prior_inventory_sha256": "ade403e8fc0f3b43c6345d8b7e3d104512c8f8c3254410357ad610fa4279dffe",
+  "new_requirements": [],
+  "new_tickets": [],
+  "canonical_writes": false,
+  "production_implementation": false,
+  "source_permissions_renewed": false,
+  "unresolved_integration": [],
+  "readiness": "Frozen for affected-only independent review; no ratification/implementation authority.",
+  "excluded_drafting_helpers": [
+    "build_evaluation.py",
+    "build_matrix.py",
+    "repair_r6.py",
+    "make_r6_fixtures.py"
+  ],
+  "hash_rule": "Inventory excludes itself; exact artifacts hashed as bytes.",
+  "root_final_pin_reconciliation": {
+    "previous_inventory_sha256": "ba4f933b423034ada9b2503c8abbd6b4855898eb64737a3b40d456515fc8a022",
+    "changed_artifacts": [
+      "inputs.json"
+    ],
+    "reason": "Final R4 export/navigation input identity only; accepted unchanged substantive assurance reused."
+  }
+}

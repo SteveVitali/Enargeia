@@ -1,0 +1,291 @@
+{
+  "status": "candidate_only_not_canonical",
+  "version": "0.1.0",
+  "created_at": "2026-11-12T04:44:59.279621+00:00",
+  "root": "/tmp/enargeia-platform-contracts-20261112",
+  "installed_subpacket_proposal": "docs/design/platform_v0_4/",
+  "artifact_count": 32,
+  "artifacts": [
+    {
+      "path": "core.schema.json",
+      "intended_installed_path": "docs/design/platform_v0_4/core.schema.json",
+      "role": "normative closed core/request/response schema",
+      "bytes": 72492,
+      "sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "normative": true
+    },
+    {
+      "path": "permit-profile.schema.json",
+      "intended_installed_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+      "role": "normative synthetic native/domain schema",
+      "bytes": 4750,
+      "sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "normative": true
+    },
+    {
+      "path": "licence-profile.schema.json",
+      "intended_installed_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+      "role": "normative synthetic native/domain schema",
+      "bytes": 4222,
+      "sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "normative": true
+    },
+    {
+      "path": "platform.openapi.json",
+      "intended_installed_path": "docs/design/platform_v0_4/platform.openapi.json",
+      "role": "normative exact operation wire",
+      "bytes": 77697,
+      "sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "normative": true
+    },
+    {
+      "path": "operations.json",
+      "intended_installed_path": "docs/design/platform_v0_4/operations.json",
+      "role": "normative operation/auth/permission/semantic matrix",
+      "bytes": 8113,
+      "sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "normative": true
+    },
+    {
+      "path": "export-contract.json",
+      "intended_installed_path": "docs/design/platform_v0_4/export-contract.json",
+      "role": "normative CSV/export rules",
+      "bytes": 6483,
+      "sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "normative": true
+    },
+    {
+      "path": "csv-row.schema.json",
+      "intended_installed_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "role": "normative closed CSV row shapes",
+      "bytes": 14441,
+      "sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "normative": true
+    },
+    {
+      "path": "authority-joins.json",
+      "intended_installed_path": "docs/design/platform_v0_4/authority-joins.json",
+      "role": "normative producer/consumer/current-authority seams; storage integration pending",
+      "bytes": 8030,
+      "sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "normative": true
+    },
+    {
+      "path": "predecessor-pins.json",
+      "intended_installed_path": "docs/design/platform_v0_4/predecessor-pins.json",
+      "role": "normative unchanged predecessor authority and exact successor precedence",
+      "bytes": 8792,
+      "sha256": "31c22035ae28a664faf98f470214a644a3c4025d592420eddf1c8690f8144670",
+      "normative": true
+    },
+    {
+      "path": "protocol.md",
+      "intended_installed_path": "docs/design/platform_v0_4/protocol.md",
+      "role": "normative cross-record invariants and operation semantics",
+      "bytes": 18618,
+      "sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "normative": true
+    },
+    {
+      "path": "fixtures.json",
+      "intended_installed_path": "docs/design/platform_v0_4/fixtures.json",
+      "role": "synthetic positive/negative/journey acceptance examples",
+      "bytes": 510531,
+      "sha256": "87a5863a200f92c6baab1b2c52d130772fd5c398f3f61bb4cd2cba549b5049f7",
+      "normative": false
+    },
+    {
+      "path": "fixture-export-manifest.json",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-export-manifest.json",
+      "role": "synthetic complete8-file manifest",
+      "bytes": 3789,
+      "sha256": "fde844a3669e6630d8d8b8d4cdeac2bbdf84512874fa6748f73b860c43a0794d",
+      "normative": false
+    },
+    {
+      "path": "fixture-csv-rows.json",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-csv-rows.json",
+      "role": "synthetic export row values",
+      "bytes": 145644,
+      "sha256": "09697b626e4542ef937db753f11162419cc5e0f61102fbcb6f1ae7f6af55427e",
+      "normative": false
+    },
+    {
+      "path": "validate_design.py",
+      "intended_installed_path": "docs/design/platform_v0_4/validate_design.py",
+      "role": "static design subset checker; not production implementation",
+      "bytes": 18931,
+      "sha256": "dbacad3ef4a858a29787c435c428d9cf63fdc93107752ff58c34ddae020bed35",
+      "normative": false
+    },
+    {
+      "path": "static-validation.json",
+      "intended_installed_path": "docs/design/platform_v0_4/static-validation.json",
+      "role": "observed limited static check report",
+      "bytes": 213363,
+      "sha256": "e73e2ebc59eee4b5b2d4d60409a1ce6be92248957805fba4806a86cebefff67e",
+      "normative": false
+    },
+    {
+      "path": "fixture-cases.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-cases.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 2080,
+      "sha256": "1915ba33a8ba70f94f9bf466570367acb9c39d018a4fdedc9ca2d7f9b8c052d1",
+      "normative": false
+    },
+    {
+      "path": "fixture-events.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-events.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 2810,
+      "sha256": "731deae74c716eb5d2a7622efc0fdacaf78f9cf08dd8867d005aa22af2ae3620",
+      "normative": false
+    },
+    {
+      "path": "fixture-evidence.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-evidence.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 29229,
+      "sha256": "ff6563e686785c2a99bd60a600278f35d88c03494d0f3013528cb3cdc6e367f3",
+      "normative": false
+    },
+    {
+      "path": "fixture-permit_profile.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-permit_profile.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 1802,
+      "sha256": "63c5eca2c97fcdda3cee1ac349af0c014d239285c4450c34210939b9cf71ec63",
+      "normative": false
+    },
+    {
+      "path": "fixture-licence_profile.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-licence_profile.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 967,
+      "sha256": "f52ed7029c997f67504d711daba82e3879ccb7380aaa77d33b5b84d9588c54e8",
+      "normative": false
+    },
+    {
+      "path": "fixture-coverage.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-coverage.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 745,
+      "sha256": "114df5a086415967dd8a69ea09bff8be353ba9d4ea2c9c425da8f4b79962970a",
+      "normative": false
+    },
+    {
+      "path": "fixture-links.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-links.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 16223,
+      "sha256": "5830806f28839d3b95dba22d2d86976f03afe6aee202d1d28bac2b62b1ec4e47",
+      "normative": false
+    },
+    {
+      "path": "fixture-assertions.csv",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-assertions.csv",
+      "role": "synthetic fixed-schema CSV example",
+      "bytes": 3474,
+      "sha256": "77dce70ea1870ea4a91eb983d94f560d158aef27978e8dd6783d81d0d54bb71c",
+      "normative": false
+    },
+    {
+      "path": "semantic.schema.json",
+      "intended_installed_path": "docs/design/platform_v0_4/semantic.schema.json",
+      "role": "normative closed semantic mapping/predicate/rule schemas",
+      "bytes": 14440,
+      "sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "normative": true
+    },
+    {
+      "path": "semantic-contract.json",
+      "intended_installed_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "role": "normative finite synthetic predicates/mappings/F5-compatible rules/materiality/activity-family/profile bindings",
+      "bytes": 51616,
+      "sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "normative": true
+    },
+    {
+      "path": "schema-registrations.json",
+      "intended_installed_path": "docs/design/platform_v0_4/schema-registrations.json",
+      "role": "normative exact schema selector/digest and rule/profile registration handoff",
+      "bytes": 14398,
+      "sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "normative": true
+    },
+    {
+      "path": "correction-witnesses.json",
+      "intended_installed_path": "docs/design/platform_v0_4/correction-witnesses.json",
+      "role": "synthetic positive/negative R1-R4 next-command and semantic witnesses",
+      "bytes": 79093,
+      "sha256": "6e27a5cb704ef3777a63dd40bc5de8fb884ba5079c6178d5354e914492bc07f2",
+      "normative": false
+    },
+    {
+      "path": "fixture-lossless-public.json",
+      "intended_installed_path": "docs/design/platform_v0_4/fixture-lossless-public.json",
+      "role": "synthetic closed lossless permitted-public export companion",
+      "bytes": 113063,
+      "sha256": "3678c9dfe7d26dc52288513749d29f94e385d723ed60c76fe68d50f9dea4c084",
+      "normative": false
+    },
+    {
+      "path": "csv-roundtrip-fixtures.json",
+      "intended_installed_path": "docs/design/platform_v0_4/csv-roundtrip-fixtures.json",
+      "role": "synthetic injective lexical and clock/state roundtrip witnesses",
+      "bytes": 1665,
+      "sha256": "09c47f453aa6314ca9d4c4218034eadd4a0383f9148b5e521e74239a89395226",
+      "normative": false
+    },
+    {
+      "path": "changed-files-R1-R4.json",
+      "intended_installed_path": "docs/design/platform_v0_4/changed-files-R1-R4.json",
+      "role": "affected correction identity report",
+      "bytes": 6731,
+      "sha256": "a1451b92817d6cda09746f18b799f31d79c5a64558af096aa537e1bb8858ee11",
+      "normative": false
+    },
+    {
+      "path": "navigation-regeneration.json",
+      "intended_installed_path": "docs/design/platform_v0_4/navigation-regeneration.json",
+      "role": "affected navigation regeneration evidence",
+      "bytes": 838,
+      "sha256": "bc4247092670d7ac0f5f90e70ea1be42014362c6d77802aac81b35cc75b87d94",
+      "normative": false
+    },
+    {
+      "path": "changed-files-R4-navigation.json",
+      "intended_installed_path": "docs/design/platform_v0_4/changed-files-R4-navigation.json",
+      "role": "affected navigation correction identity report",
+      "bytes": 4219,
+      "sha256": "eee0a7951d30fd9b3cb54d0c7b706d96c28bcf6ec9a83f3510bae8e6d7d88be3",
+      "normative": false
+    }
+  ],
+  "operation_count": 18,
+  "static_validation": {
+    "status": "PASS",
+    "checks": 1426,
+    "failed_checks": [],
+    "assurance": "deterministic emitted-subset structural/ref/example/CSV/selected-semantic checks only; not standards-engine/runtime/SQL/source/human validation"
+  },
+  "unresolved": [
+    "Affected R1-R6 integration review and exact root installation/ratification",
+    "Later implementation/standards-engine/SQL/runtime/native-source/human/public/economic evidence at proper gates"
+  ],
+  "source_permissions_renewed": false,
+  "new_requirements": [],
+  "drafting_helpers_excluded": [
+    "author_design.py",
+    "finalize_design.py",
+    "complete_fixtures.py",
+    "correct_r1_r4.py",
+    "finish_r1_r4.py",
+    "regenerate_navigation.py"
+  ],
+  "read_rule": "Exact named files/definition selectors only; static report and fixture histories are not mandatory bulk context. This index does not hash itself.",
+  "correction_status": "Affected R4 complete navigation correction authored/static PASS; affected review pending",
+  "prior_inventory": "inventory.pre-R4-navigation.json",
+  "changed_file_manifest": "changed-files-R4-navigation.json"
+}

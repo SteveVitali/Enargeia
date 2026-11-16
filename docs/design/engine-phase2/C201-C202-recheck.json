@@ -1,0 +1,249 @@
+{
+  "schema": "enargeia.phase2.C201-C202.affected-recheck/1",
+  "reviewer": "/root/phase2_acquisition_semantic_review",
+  "recorded_at": "2026-11-12T22:59:49.026800+00:00",
+  "scope": "Affected C201 R2/R3 only; original coherent review preserved; no new broad audit or documentary research.",
+  "original_review": "C201-C202-review.md and C201-C202-review.json unchanged",
+  "inputs": [
+    {
+      "file": "C201.md",
+      "sha256": "b8feb01738d6010bc21415afed2e7910d2db1c1f6bbd671f0d3068e2c5a30642"
+    },
+    {
+      "file": "C201-contracts.json",
+      "sha256": "0adc3d6884194bf787a53d156295dcd5ddad1ee8dab60dc62f9087a7fb0dddf1"
+    },
+    {
+      "file": "C201-inputs.json",
+      "sha256": "a7d192c8b19256bde022eb7d61cd993cd6af220168634712e018bc1849cea3e4"
+    }
+  ],
+  "checks": [
+    {
+      "id": "R2-producer-design",
+      "status": "substantive_bridge_sufficient_subject_to_residual_and_C202_composition",
+      "details": "Explicit NativeObservationV2/NativeAcceptedBatchV2 successor removes canonical mapping dependency without editing F2/J1. NativePreservationProfile preserves native cells, keys, clocks and admitted policy only. Legacy NativeIntakeAdapterRecord retains old mapping lineage without canonical activation; mapping-only replay and parser re-extraction are separate. NativeBatchReady and receipt imports identify C201.NativeAcceptedBatchV2. D201 registration and D202 successor consumption remain explicit."
+    },
+    {
+      "id": "R2-inherited-copy",
+      "status": "PASS_static_definition_equality",
+      "details": "Compared all ten F2_-prefixed schema definitions with exact original F2 /design_schema/$defs after only local-reference prefix renaming; all equal. Inspected new V2 field delta and old F4/J1 exact-shape constraints already established in original review. This is structural document comparison, not runtime validation."
+    },
+    {
+      "id": "R3",
+      "status": "closed_at_design_level",
+      "details": "GeometryObservation distinguishes known/unknown/not_observed with evidence/reason and nullability; missing page cannot claim synthetic geometry. Unlocated page selector cannot resolve exact. ExtractionRun separates planned/scheduled from actual start/finish and evidence; planned cannot fabricate a start, running/partial/completed require started, completed requires finish. Root reports thirteen schema expectations pass; semantic provenance/chronology checks remain unexecuted."
+    }
+  ],
+  "residuals": [
+    {
+      "finding_id": "R2",
+      "priority": 1,
+      "affected_units": [
+        "C201",
+        "C202"
+      ],
+      "anchor": "C201-contracts.json /x_review_correction_instances R2-native-only-unresolved and R2-reextraction-retains-capture-clock /instance/policy_binding",
+      "problem": "Positive native examples contain gate_act=native_intake_accept but embedded f1_evaluation.request_scope.act=extract. Inherited exact F2 f1_bridge and semantic invariant require gate_act=request_scope.act for the actual authorized act. These schema-valid examples cannot pass their current-use semantic guard.",
+      "closure": "Correct example policy binding to the actual extraction act and separately identify acceptance authorization where applicable, or supply a consistent exact acceptance evaluation; do not redefine inherited equality away. Carry the corrected binding into C202 composed positive journey and add a mismatch rejection case if not already present.",
+      "boundary": "No actual permission or runtime claim follows from synthetic corrected examples."
+    }
+  ],
+  "remaining_package_state": {
+    "R1": "Await corrected C202 executable/activation ABI and populated journey.",
+    "R2": "OPEN: producer positive-binding residual plus actual C202 successor consumption not yet checked.",
+    "R3": "Closed at C201 design level; no operational proof claimed.",
+    "combined_acceptance": "not_yet_ready"
+  },
+  "standards_assurance": {
+    "reported_by": "root",
+    "report": "C201-correction-schema-check.json: 13 expectations PASS",
+    "reviewer_rerun": false,
+    "limit": "No semantic/current-authority/runtime proof from schema passes."
+  },
+  "assurance_limits": [
+    "No new source/primary documentary checks, held/private data or repository discovery.",
+    "Only affected candidate definitions, correction text and populated examples inspected.",
+    "Original complete review is preserved; no whole-package closure before corrected C202 inspection."
+  ],
+  "affected_rechecks": [
+    {
+      "recorded_at": "2026-11-12T23:13:23.869521+00:00",
+      "scope": "Final combined affected R1/R2 candidate check; R3 prior assurance reused, no new source/upstream audit.",
+      "inputs": [
+        {
+          "file": "C201.md",
+          "sha256": "79c5439ad22fe4d21a566699d5791aeeecfc46c0e61c38c6cf7bdc412c2c0fbc"
+        },
+        {
+          "file": "C201-contracts.json",
+          "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+        },
+        {
+          "file": "C201-inputs.json",
+          "sha256": "648a312c804480a519c755cb75faab9ce416b78f4ca722648227efc5864e6216"
+        },
+        {
+          "file": "C202.md",
+          "sha256": "8c3799731a4fa842125e5da8a228f6a60b59956f8b474204ad48e539aa950f0d"
+        },
+        {
+          "file": "C202-contracts.json",
+          "sha256": "559fa7c2626a4f1b5c0fddac3eaea88da8f6a0df5fd1fb9dc860c2dc2eb4b7b1"
+        },
+        {
+          "file": "C202-inputs.json",
+          "sha256": "d8fff4bf4c5a8d1f41844e1c5d0f9614a17a709ed218a405171f5fc07f4c7b49"
+        }
+      ],
+      "closed_findings": [
+        {
+          "id": "R2",
+          "status": "closed_at_design_level",
+          "basis": "C201 NativeObservationV2 positives now bind extract/extract; 13:00 re-extraction has fresh evaluation and same original12:00 observation. Separate NativeAcceptancePolicyBinding binds store/store. C202 directly imports C201 V2 definitions/unversioned batch owner, consumes native-batch-v2-1/native-v2-1 and uses separate derive/derive evaluation. Metadata/native preservation never confers canonical activation; remapping preserves source observation and needs new semantic chain."
+        },
+        {
+          "id": "R3",
+          "status": "closed_at_design_level_prior_assurance_reused"
+        }
+      ],
+      "R1_progress": "Logical contract deficiency substantially corrected: interpreted SemanticProgram is sole executable; concrete proposal/rule/join/task/model/manifest/compile/evaluation/replay/promotion/activation/execution/output ABI exists. C202 owns AssertionProposalV2 and exact F3/F4 bridge; D201 physical and D202 operator/canonical responsibilities are explicit without a future import cycle. Populated partial mapping and scoped relation outputs preserve unknown validity and no entity merge. Ten negative mutation expectations distinguish semantic enforcement from schema checks.",
+      "static_inspection": {
+        "artifact_hashes": "All161 local artifact bodies recompute to recorded digests under the declared fixture codec.",
+        "existing_typed_refs": "Inspected program/manifest/profiles/activation typed references to present artifact bodies match exact kind/schema/id/version/digest.",
+        "unresolved_typed_ref": "synthetic_fixture remains a required ArtifactRef in positive view/manifest dependencies; no corresponding artifact body in journey.",
+        "not_claimed": "No standards-validator rerun, interpreter, state machine, authority broker or mutation guard was executed."
+      },
+      "residuals": [
+        {
+          "finding_id": "R1",
+          "sub_id": "positive_journey_coherence",
+          "priority": 1,
+          "affected_units": [
+            "C202"
+          ],
+          "title": "Make the claimed positive journey satisfy its own immutable evidence/current-use/time guards",
+          "anchors": [
+            "C202-contracts.json /x_review_journey/native_ready_packet and complementary_packet",
+            "/x_review_journey/artifacts view-permit-0007, view-licence-L001, dependency-closure-1, permit-profile-1, licence-profile-1",
+            "/x_review_journey/expected_emission/proposals support locators"
+          ],
+          "concrete_failures": [
+            {
+              "path": "expected_emission.proposals[0].support[0].locator_ref versus proposals[1].support[0].locator_ref",
+              "detail": "Both identify kind=evidence_locator, id=native-v2-1-locator, version=1; their digests are 8960bf84dc37f767d33a86aff87a63bd218a865d843b7b49715535d3367a83c0 and b38250c450b0a4856ec360cf6bba866c087cefa13773a0eb34efc9456f4bdf8d. One immutable identity cannot resolve to both. The selectors are status versus record_id, so give distinct locator identities or pin one representation/locator digest consistently with an explicit selector model."
+            },
+            {
+              "path": "native_ready_packet.envelope.recorded_at and complementary_packet.envelope.recorded_at",
+              "detail": "Both are2026-11-12T00:00:00Z, before the12:00 source capture and12:01 native batch acceptance they announce. They fail the preserved actual chronology even in a synthetic expected journey."
+            },
+            {
+              "path": "native_ready_packet/view-permit-0007 and complementary packet/view-licence-L001 evidence, current_use, schema/projection/coverage/receipt dependencies",
+              "detail": "These still contain synthetic_fixture generic/zero-digest placeholders, empty admitted evidence arrays and no populated matching authority records. DependencyManifest asserts closure_complete=true while requiring unresolved synthetic_fixture. Profiles then claim documented status/join meaning using codebook refs absent from their admitted view/parent packet; the licence profile even retains the status-P evidence selector for its cross-reference claim. Thus intake/reference/evidence guards would reject before the otherwise populated program/activation chain. Explicit synthetic status does not repair an internally inconsistent expected positive."
+            }
+          ],
+          "closure_criteria": [
+            "Repair this same finite positive fixture, not the architecture: distinct immutable locator bindings, chronological packet times and populated synthetic producer/consumer evidence/coverage/admission/receipt bindings matching the actual sample and codebook/cross-reference claims.",
+            "Close required positive reference paths against concrete synthetic bodies or an explicitly typed fixture registry snapshot containing them; do not resolve a required guard through a generic descriptor/zero digest or assume access from a documented claim. Retain the production rejection of synthetic evidence.",
+            "Recompute affected digests/manifest/program/downstream binding closure and inspect the positive exact joins plus negative mutation expectations. No live source/model/human/runtime implementation is requested."
+          ]
+        }
+      ],
+      "root_reported_checks": {
+        "structural": "C20115 expectations and3 exact-act joins; C202178 structural expectations PASS. These are attributed narrow checks, not full semantic/runtime proof.",
+        "input_reconciliation": "Root reports24+31listedinputs reconciled; substantive intent/design/B201/A204/inherited/current companion identities match. Only root-owned mutable ledger/execution and sole dated validator META appendix changed; prior META bytes reproduced. Not independently rerun."
+      },
+      "remaining_package_state": {
+        "R1": "OPEN only for positive_journey_coherence residual above; new logical ABI definitions accepted as substantive repair subject to coherent witness.",
+        "R2": "closed_at_design_level",
+        "R3": "closed_at_design_level",
+        "combined_acceptance": "not_yet_ready"
+      },
+      "assurance_limits": [
+        "No new documentary pages or accepted upstream re-audit.",
+        "Synthetic examples remain design expectations, never actual admission/review/source relation/evaluation/runtime evidence.",
+        "Original substantive review and earlier affected result remain preserved."
+      ]
+    },
+    {
+      "recorded_at": "2026-11-12T23:24:14.751528+00:00",
+      "scope": "Narrow final R1 positive-journey coherence recheck only, including typed manifest-reference union and compile/invocation time separation. Previously accepted logical ABI and closed R2/R3 reused.",
+      "inputs": [
+        {
+          "file": "C202.md",
+          "sha256": "abeaffa5f57fbbd956b01c0b141c61aee82bd18ebbe461d5c60dfb46e72d8854"
+        },
+        {
+          "file": "C202-contracts.json",
+          "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786"
+        },
+        {
+          "file": "C202-inputs.json",
+          "sha256": "21a6ef7741a58e1f55eff8821affc992521bfad90c135ee196a6d41c6c5b474b"
+        }
+      ],
+      "disposition": "R1_closed_at_design_level; R2_R3_prior_design_closure_retained; no_remaining_grouped_design_findings",
+      "decisive_checks": [
+        {
+          "residual": "immutable_locator_identity",
+          "result": "Closed. Status and record_id support have distinct native-v2-1-locator-status and native-v2-1-locator-record_id records. Full reference walk resolves each immutable identity to one body digest; expected emission locator selectors/batch/observation/representation agree."
+        },
+        {
+          "residual": "packet_event_chronology",
+          "result": "Closed. Capture12:00, interpretation12:00:40, acceptance12:01, packet12:02 and receipt12:03 precede profile/review/compile/fixture activation/emission. All are explicitly designed synthetic events, not invented observations represented as real events."
+        },
+        {
+          "residual": "admitted_evidence_reference_closure",
+          "result": "Closed. Concrete scenario registry supplies codebooks, capture bodies, schemas/streams/coverage/retention/projection/field policies, distinct exact-use evaluations, native batches/store sidecars and receipts. Each documented profile claim is present in its own packet/view, resolves to nonempty corresponding codebook content and a resource-scoped derive binding. Licence relation uses /content/definitions/related_permit_id; status uses /content/definitions/status-P. Required full-journey synthetic_fixture placeholders are removed; original ten schema-only cases remain separately labelled."
+        },
+        {
+          "residual": "typed_manifest_adjustment",
+          "result": "Acceptable. DependencyManifest.entries.requires explicitly accepts C202 ArtifactRef or original imported C201Ref without losing structured digest algorithm/hex/subject or inventing schema_version. Typed owner resolution remains required. This is a narrow lossless reference seam repair, not new architecture."
+        },
+        {
+          "residual": "temporal_dependency_adjustment",
+          "result": "Acceptable. The12:15 execution-use evaluation is current invocation/commit authority, not a future prerequisite of12:12 compilation. Precompile evidence/review dependencies remain pinned; downstream binding still checks current controls."
+        }
+      ],
+      "reviewer_observed_static_check": {
+        "method": "Inspected then executed saved python3 standard-library validate_journey recipe against final exact C202-contracts.json; deterministic fixture-document consistency only.",
+        "result": {
+          "versioned_ref_occurrences": 696,
+          "distinct_identities": 129,
+          "local_artifacts": 66,
+          "external_registry_records": 63,
+          "status": "PASS"
+        },
+        "covered": "Local/registry body hashes, versioned reference identity/type/version/digest closure, packet/view/receipt fingerprint equality, admitted claim evidence membership and JSON-pointer content, selected exact-use act/resource/epoch/validity, designed chronology, same interpreted program/activation and output locators.",
+        "limits": "Not production interpreter/state-machine/broker execution, independent factual entailment, authentic current authority, independent source/human observations or empirical quality. Recipe lexical time comparisons are sufficient only for these fixed uniform UTC fixture timestamps, not a general temporal validation implementation."
+      },
+      "root_reported_structural_check": {
+        "report": "C201-C202-final-schema-check.json",
+        "expected_instances": 83,
+        "status": "PASS reported by root for final b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786 schema",
+        "reviewer_standards_rerun": false,
+        "limit": "No semantic/runtime proof inferred."
+      },
+      "author_mutation_assurance": "Seven reported fixture mutations were rejected. Author explicitly states immutable-integrity failure may precede the intended downstream semantic guard; accepted only at that documentary-consistency scope, not as seven independently exercised application protections. Reviewer did not rerun all mutations.",
+      "remaining_package_state": {
+        "R1": "closed_at_design_level",
+        "R2": "closed_at_design_level_prior_assurance_reused",
+        "R3": "closed_at_design_level_prior_assurance_reused",
+        "combined_design_review": "no_remaining_findings; ready for root acceptance at design scope only",
+        "actual_integrated_J01": "unpassed; actual admitted source/profile review/supported association/correction/admin and independent evaluation evidence remain at named gates"
+      },
+      "limits": [
+        "No new source pages or upstream/component re-audit.",
+        "No application, source/model/provider call, human adjudication, deployment or commercial proof.",
+        "Original review and prior affected findings/results remain intact; this appended result supersedes only the latest R1 positive-journey residual."
+      ]
+    }
+  ],
+  "latest_disposition": {
+    "R1": "closed_at_design_level",
+    "R2": "closed_at_design_level_prior_assurance_reused",
+    "R3": "closed_at_design_level_prior_assurance_reused",
+    "combined_design_review": "no_remaining_findings; ready for root acceptance at design scope only",
+    "actual_integrated_J01": "unpassed; actual admitted source/profile review/supported association/correction/admin and independent evaluation evidence remain at named gates"
+  }
+}

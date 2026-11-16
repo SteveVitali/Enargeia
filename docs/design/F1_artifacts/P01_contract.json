@@ -1,0 +1,2153 @@
+{
+  "work": "F1-P01",
+  "contract_version": "1.0.0",
+  "status": "proposed design for independent review; not executable permission",
+  "prepared_at": "2026-11-11T05:56:47.415630+00:00",
+  "primary": "docs/design/F1_selected-source-admission-and-intended-use.md",
+  "authority": "Q3 exact clauses1–8; B1 and current EXECUTION_PROTOCOL",
+  "evidence": [
+    {
+      "id": "EV-TO-ASSESS",
+      "path": "docs/research/C17_artifacts/P01_source_evidence.json",
+      "selector": "native_assessments[id=B1-TO-01]",
+      "observed_at": "2026-11-10T21:49:47.135615Z",
+      "class": "documented executed internal-use assessment",
+      "recheck_by": "2026-12-10T00:00:00Z",
+      "limitation": "Closed attended acquisition; exact existing minimized internal reliance only; earlier material triggers; storage/readers/backups unknown."
+    },
+    {
+      "id": "EV-TO-OGL",
+      "path": "docs/research/C17_artifacts/P01_source_evidence.json",
+      "selector": "acts[id=A01]",
+      "observed_at": "2026-11-10T21:45:03.691820Z",
+      "url": "https://open.toronto.ca/open-data-licence/",
+      "class": "tool-excerpt record, no original bytes retained",
+      "content": "OGL Toronto v1 commercial copying/adaptation with attribution; personal information/third-party rights excluded.",
+      "limitation": "Not full original licence text or fresh F1 source/legal clearance."
+    },
+    {
+      "id": "EV-TO-SEM",
+      "path": "docs/research/C17_toronto_sf_permit_sources.md",
+      "selector": "F2/F3/F5",
+      "observed_interval": [
+        "2026-11-10T21:50:02.450453Z",
+        "2026-11-10T21:53:15.530488Z"
+      ],
+      "limitation": "Diagnostic profiles/revision cases; no full history/transfer/physical completion/recurring changes."
+    },
+    {
+      "id": "EV-Q3",
+      "path": "docs/planning/DECISIONS.md",
+      "selector": "Q-3 actual ruling",
+      "observed_at": "2026-11-11T05:43:51.186294Z",
+      "limitation": "Design scope only, no source/private/customer/external/build act."
+    },
+    {
+      "id": "EV-B1",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Admission method; fields/states; REQ-POL-0001..0010",
+      "limitation": "Framework/refinement, not universal licence; current execution protocol replaces retired reread ceremony."
+    },
+    {
+      "id": "EV-D8",
+      "path": "docs/research/D8_normalized_data_market.md",
+      "selector": "P05 and P04.1..6",
+      "limitation": "Selected reference-sync job and exact internal/customer distinction; no customer portfolio or commercial result."
+    }
+  ],
+  "type_system": {
+    "dialect": "JSON Schema 2020-12 definitions; contract semantic invariants also required",
+    "all_declared_properties_required": true,
+    "unknown_rule": "KnownValue.value null requires named unknown_owner; known value requires unknown_owner null. Material unknown blocks affected use.",
+    "time_rule": "Actual UTC date-time; source-native dates retain separate role/precision/timezone; no fabricated expiry/effective time.",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$defs": {
+        "KnownValue": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "unknown_owner": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "unknown_owner"
+          ],
+          "additionalProperties": false
+        },
+        "VersionRef": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "EvidenceRef": {
+          "type": "object",
+          "properties": {
+            "path_or_url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "selector": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capture_class": {
+              "type": "string",
+              "enum": [
+                "original_bytes",
+                "field_projection",
+                "tool_excerpt",
+                "researcher_summary",
+                "operator_decision",
+                "design_inference"
+              ]
+            },
+            "observed_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "effective_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "hash": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "hash_subject": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "path_or_url",
+            "selector",
+            "capture_class",
+            "observed_at",
+            "effective_at",
+            "hash",
+            "hash_subject",
+            "limitations"
+          ],
+          "additionalProperties": false
+        },
+        "UseScope": {
+          "type": "object",
+          "properties": {
+            "resource_versions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "field_policy_versions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "actors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "act": {
+              "type": "string",
+              "enum": [
+                "access_document",
+                "acquire_once",
+                "acquire_recurring",
+                "store",
+                "extract",
+                "derive",
+                "serve",
+                "download",
+                "embed",
+                "resell",
+                "import_tenant_reference",
+                "process_external",
+                "notify_service",
+                "notify_correction",
+                "release_public"
+              ]
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "internal_design",
+                  "internal_research",
+                  "pull_api",
+                  "console",
+                  "json_download",
+                  "csv_download",
+                  "customer_embedded",
+                  "docs_preview",
+                  "service_notice",
+                  "correction_notice",
+                  "webhook_deferred",
+                  "digest_deferred",
+                  "public_release"
+                ]
+              },
+              "minItems": 1
+            },
+            "recipients": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "source_jurisdictions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "actor_nexus": {
+              "$ref": "#/$defs/KnownValue"
+            },
+            "recipient_jurisdictions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/KnownValue"
+              },
+              "minItems": 1
+            },
+            "processors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/KnownValue"
+              },
+              "minItems": 1
+            },
+            "storage_locations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/KnownValue"
+              },
+              "minItems": 1
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "valid_until": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "resource_versions",
+            "field_policy_versions",
+            "actors",
+            "act",
+            "purpose",
+            "channels",
+            "recipients",
+            "source_jurisdictions",
+            "actor_nexus",
+            "recipient_jurisdictions",
+            "processors",
+            "storage_locations",
+            "valid_from",
+            "valid_until"
+          ],
+          "additionalProperties": false
+        },
+        "Condition": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "predicate": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EvidenceRef"
+              },
+              "minItems": 0
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "satisfied",
+                "unsatisfied",
+                "unknown"
+              ]
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "before_act": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "predicate",
+            "evidence_refs",
+            "state",
+            "owner",
+            "before_act"
+          ],
+          "additionalProperties": false
+        },
+        "DimensionDecision": {
+          "type": "object",
+          "properties": {
+            "dimension": {
+              "type": "string",
+              "enum": [
+                "ordinary_access",
+                "automated_bulk",
+                "accounts_fees_agreements",
+                "raw_storage_cache_backup",
+                "extraction_normalization",
+                "derivative_events_aggregates",
+                "excerpt_media",
+                "row_subset_redistribution",
+                "embedding_reusable_copies_resale",
+                "contact_personal",
+                "attribution_branding_currentness",
+                "suppression_deletion_withdrawal",
+                "external_processing_release"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "allowed_for_defined_use",
+                "conditional",
+                "withheld",
+                "unknown",
+                "not_applicable"
+              ]
+            },
+            "allowed_scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "basis_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EvidenceRef"
+              },
+              "minItems": 0
+            },
+            "interpretation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "counterevidence": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "minItems": 0
+            },
+            "blocked_act": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "review_by": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "hard_expires_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "triggers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "dimension",
+            "status",
+            "allowed_scope",
+            "basis_refs",
+            "interpretation",
+            "counterevidence",
+            "conditions",
+            "blocked_act",
+            "owner",
+            "review_by",
+            "hard_expires_at",
+            "triggers"
+          ],
+          "additionalProperties": false
+        },
+        "SourceResource": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "issuer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "institution": {
+              "type": "string",
+              "minLength": 1
+            },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 1
+            },
+            "host": {
+              "type": "string",
+              "minLength": 1
+            },
+            "platform": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dataset_namespace": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resource_native_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "provenance_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EvidenceRef"
+              },
+              "minItems": 1
+            },
+            "native_schema_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "grain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "coverage_limits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "lifecycle": {
+              "type": "string",
+              "enum": [
+                "discovered",
+                "provenance_checked",
+                "access_reviewed",
+                "rights_reviewed",
+                "sampled",
+                "qualified",
+                "active",
+                "quarantined",
+                "suspended",
+                "retired"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "issuer",
+            "institution",
+            "jurisdiction",
+            "host",
+            "platform",
+            "dataset_namespace",
+            "resource_native_id",
+            "aliases",
+            "provenance_refs",
+            "native_schema_ref",
+            "grain",
+            "coverage_limits",
+            "lifecycle"
+          ],
+          "additionalProperties": false
+        },
+        "AdmissionDecision": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "supersedes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VersionRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scope": {
+              "$ref": "#/$defs/UseScope"
+            },
+            "route": {
+              "type": "string",
+              "enum": [
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "dimensions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DimensionDecision"
+              },
+              "minItems": 13
+            },
+            "assessor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewer": {
+              "$ref": "#/$defs/KnownValue"
+            },
+            "accountable_operator": {
+              "type": "string",
+              "minLength": 1
+            },
+            "authority_reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assessed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "review_by": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "hard_expires_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "record_state": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "effective",
+                "superseded",
+                "suspended",
+                "retired"
+              ]
+            },
+            "prohibited_uses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "retention_policy_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unresolved_use_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "supersedes",
+            "scope",
+            "route",
+            "dimensions",
+            "assessor",
+            "reviewer",
+            "accountable_operator",
+            "authority_reference",
+            "assessed_at",
+            "review_by",
+            "hard_expires_at",
+            "record_state",
+            "prohibited_uses",
+            "retention_policy_ref",
+            "unresolved_use_ids"
+          ],
+          "additionalProperties": false
+        },
+        "FieldPolicy": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resource_versions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "native_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "data_class": {
+              "type": "string",
+              "enum": [
+                "native_factual_linkable",
+                "derived_factual_linkable",
+                "personal_restricted",
+                "tenant_private_reference",
+                "first_party_service",
+                "excluded_unclassified"
+              ]
+            },
+            "necessity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retain_rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "extraction_transform_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "output_projection_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "decision_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "attribution_notice_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "excluded_purposes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "retention_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "correction_route": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "resource_versions",
+            "native_fields",
+            "data_class",
+            "necessity",
+            "retain_rule",
+            "extraction_transform_ref",
+            "output_projection_ref",
+            "decision_refs",
+            "attribution_notice_refs",
+            "excluded_purposes",
+            "retention_ref",
+            "correction_route"
+          ],
+          "additionalProperties": false
+        },
+        "LifecycleTransition": {
+          "type": "object",
+          "properties": {
+            "resource_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "use_scope_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "from_state": {
+              "type": "string",
+              "minLength": 1
+            },
+            "to_state": {
+              "type": "string",
+              "minLength": 1
+            },
+            "actor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "delegated_role": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EvidenceRef"
+              },
+              "minItems": 1
+            },
+            "decision_versions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "resource_ref",
+            "use_scope_ref",
+            "from_state",
+            "to_state",
+            "actor",
+            "delegated_role",
+            "at",
+            "evidence_refs",
+            "decision_versions",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "UseEvaluation": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "request_scope": {
+              "$ref": "#/$defs/UseScope"
+            },
+            "input_lineage_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "policy_epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "evaluated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "valid_until": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "result": {
+              "type": "string",
+              "enum": [
+                "permit",
+                "deny",
+                "needs_review"
+              ]
+            },
+            "decision_versions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 0
+            },
+            "allowed_projection_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required_notice_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "reason_codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "recheck_at_publish": {
+              "const": true
+            }
+          },
+          "required": [
+            "id",
+            "request_scope",
+            "input_lineage_refs",
+            "policy_epoch",
+            "evaluated_at",
+            "valid_until",
+            "result",
+            "decision_versions",
+            "allowed_projection_ref",
+            "required_notice_refs",
+            "reason_codes",
+            "recheck_at_publish"
+          ],
+          "additionalProperties": false
+        },
+        "ExceptionCase": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "$ref": "#/$defs/UseScope"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "open",
+                "narrowed",
+                "resolved",
+                "rejected",
+                "expired"
+              ]
+            },
+            "question": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EvidenceRef"
+              },
+              "minItems": 0
+            },
+            "blocked_operation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "narrower_route": {
+              "type": "string",
+              "minLength": 1
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required_decider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "review_by": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "resolution_decision_ref": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VersionRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "scope",
+            "state",
+            "question",
+            "evidence_refs",
+            "blocked_operation",
+            "narrower_route",
+            "owner",
+            "required_decider",
+            "review_by",
+            "resolution_decision_ref"
+          ],
+          "additionalProperties": false
+        },
+        "CorrectionDirective": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "policy_versions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "affected_lineage_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "stop",
+                  "restrict",
+                  "correct",
+                  "delete",
+                  "recompute",
+                  "replace",
+                  "notify"
+                ]
+              },
+              "minItems": 1
+            },
+            "basis_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EvidenceRef"
+              },
+              "minItems": 1
+            },
+            "issued_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "due_at": {
+              "$ref": "#/$defs/KnownValue"
+            },
+            "controlled_copy_scope": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "tombstone_policy_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "notice_policy_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "in_progress",
+                "completed_with_limits",
+                "failed",
+                "requires_decision"
+              ]
+            },
+            "uncontrolled_copy_limits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "id",
+            "policy_versions",
+            "affected_lineage_refs",
+            "actions",
+            "basis_refs",
+            "issued_at",
+            "due_at",
+            "controlled_copy_scope",
+            "tombstone_policy_ref",
+            "notice_policy_ref",
+            "owner",
+            "state",
+            "uncontrolled_copy_limits"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SourceResource"
+        },
+        {
+          "$ref": "#/$defs/AdmissionDecision"
+        },
+        {
+          "$ref": "#/$defs/FieldPolicy"
+        },
+        {
+          "$ref": "#/$defs/LifecycleTransition"
+        },
+        {
+          "$ref": "#/$defs/UseEvaluation"
+        },
+        {
+          "$ref": "#/$defs/ExceptionCase"
+        },
+        {
+          "$ref": "#/$defs/CorrectionDirective"
+        }
+      ]
+    },
+    "schema_usage": "Extract this schema object as the schema document; refs resolve within it. Semantic invariants remain mandatory."
+  },
+  "semantic_invariants": [
+    "These are proposed record schemas, not completed admission record instances or implementation.",
+    "AdmissionDecision.dimensions contains exactly one of all13 dimension names; no omissions/duplicates.",
+    "All references resolve immutable versions. Decision scope matches actual actor/act/fields/purpose/channel/recipient/jurisdiction/time; no wildcard inherited permission.",
+    "Every allowed dimension has affirmative basis; not_applicable requires explicit reason; conditional permit requires every condition satisfied with evidence.",
+    "Unknown, withheld, missing material scope, failed trigger review or expired validity cannot permit affected operation.",
+    "All used inputs constrain output. Independent lawful replacement requires rebuilding actual lineage. Unknown unrelated dimensions do not block independently allowed acts.",
+    "Hard expiry and review deadline are distinct. Effective validity ends at the earlier required boundary unless a supported new version resolves review; null hard expiry is not indefinite validity.",
+    "Publication/serving rechecks policy epoch; restrictive changes invalidate affected cached grants and queued release. Expanding rights is prospective, not backdated.",
+    "Retained policy/evaluation history and hashes remain subject to actual privacy/retention/tombstone basis; append-only does not defeat erasure.",
+    "Unlisted fields are withheld, not automatically admitted. Optional omission is explicit; required-field loss blocks promised output.",
+    "State transition authority cannot broaden per-use permission. Discovery/collector roles do not self-admit.",
+    "Customer watchlists stay tenant-private even where native IDs are public; no ownership/identity inference.",
+    "Service/correction notice policy is separate from withdrawn data payload; no marketing/contact enrichment inheritance.",
+    "Source/permission/quality/customer/engineering readiness are separate. No layer passes from document/schema presence."
+  ],
+  "resources": [
+    {
+      "alias": "TO_ACTIVE",
+      "native_id": "6d0229af-bc54-46de-9c2b-26759b01dd05",
+      "research_lifecycle": "sampled",
+      "operational_active": false,
+      "fields": [
+        "_id",
+        "PERMIT_NUM",
+        "REVISION_NUM",
+        "PERMIT_TYPE",
+        "STATUS",
+        "APPLICATION_DATE",
+        "ISSUED_DATE",
+        "COMPLETED_DATE",
+        "STRUCTURE_TYPE",
+        "WORK",
+        "CURRENT_USE",
+        "PROPOSED_USE",
+        "GEO_ID",
+        "WARD_GRID",
+        "EST_CONST_COST",
+        "DWELLING_UNITS_CREATED",
+        "DWELLING_UNITS_LOST",
+        "ASSEMBLY",
+        "INSTITUTIONAL",
+        "RESIDENTIAL",
+        "BUSINESS_AND_PERSONAL_SERVICES",
+        "MERCANTILE",
+        "INDUSTRIAL",
+        "INTERIOR_ALTERATIONS",
+        "DEMOLITION"
+      ],
+      "scope": "Active current resource;450 distinct diagnostic projections, not census"
+    },
+    {
+      "alias": "TO_CLEARED_2017",
+      "native_id": "a96c0ba4-3026-402b-b09d-5b1268b8f810",
+      "research_lifecycle": "sampled",
+      "operational_active": false,
+      "fields": [
+        "_id",
+        "PERMIT_NUM",
+        "REVISION_NUM",
+        "PERMIT_TYPE",
+        "STATUS",
+        "APPLICATION_DATE",
+        "ISSUED_DATE",
+        "COMPLETED_DATE",
+        "STRUCTURE_TYPE",
+        "WORK",
+        "CURRENT_USE",
+        "PROPOSED_USE",
+        "GEO_ID",
+        "WARD_GRID",
+        "EST_CONST_COST",
+        "DWELLING_UNITS_CREATED",
+        "DWELLING_UNITS_LOST",
+        "ASSEMBLY",
+        "INSTITUTIONAL",
+        "RESIDENTIAL",
+        "BUSINESS_AND_PERSONAL_SERVICES",
+        "MERCANTILE",
+        "INDUSTRIAL",
+        "INTERIOR_ALTERATIONS",
+        "DEMOLITION"
+      ],
+      "scope": "Cleared2017+ current resource;450 distinct diagnostic projections, not census"
+    },
+    {
+      "alias": "TO_HISTORICAL_PREFIX",
+      "native_id": "c647bdae-0127-425e-86e6-2d88ff0e2adf",
+      "research_lifecycle": "sampled",
+      "operational_active": false,
+      "fields": [
+        "PERMIT_NUM",
+        "REVISION_NUM",
+        "PERMIT_TYPE",
+        "STATUS",
+        "APPLICATION_DATE",
+        "ISSUED_DATE",
+        "COMPLETED_DATE",
+        "STRUCTURE_TYPE",
+        "WORK",
+        "CURRENT_USE",
+        "PROPOSED_USE",
+        "GEO_ID",
+        "WARD_GRID",
+        "EST_CONST_COST",
+        "DWELLING_UNITS_CREATED",
+        "DWELLING_UNITS_LOST",
+        "ASSEMBLY",
+        "INSTITUTIONAL",
+        "RESIDENTIAL",
+        "BUSINESS_AND_PERSONAL_SERVICES",
+        "MERCANTILE",
+        "INDUSTRIAL",
+        "INTERIOR_ALTERATIONS",
+        "DEMOLITION"
+      ],
+      "scope": "Only first1500 complete historical2000–2016 records; no whole-file population/absence/history claim"
+    }
+  ],
+  "field_groups": {
+    "identity_state": [
+      "_id",
+      "PERMIT_NUM",
+      "REVISION_NUM",
+      "PERMIT_TYPE",
+      "STATUS",
+      "APPLICATION_DATE",
+      "ISSUED_DATE",
+      "COMPLETED_DATE"
+    ],
+    "classification": [
+      "STRUCTURE_TYPE",
+      "WORK",
+      "CURRENT_USE",
+      "PROPOSED_USE"
+    ],
+    "linked_geography": [
+      "GEO_ID",
+      "WARD_GRID"
+    ],
+    "quantities": [
+      "EST_CONST_COST",
+      "DWELLING_UNITS_CREATED",
+      "DWELLING_UNITS_LOST",
+      "ASSEMBLY",
+      "INSTITUTIONAL",
+      "RESIDENTIAL",
+      "BUSINESS_AND_PERSONAL_SERVICES",
+      "MERCANTILE",
+      "INDUSTRIAL",
+      "INTERIOR_ALTERATIONS",
+      "DEMOLITION"
+    ]
+  },
+  "field_policy_landing": "primary §2: includes excluded_native/generated_evidence/tenant_reference/service_account and exact output scope",
+  "current_internal_use": {
+    "evidence_ref": "EV-TO-ASSESS",
+    "status": "allowed_for_defined_use",
+    "actors": "existing named root/author/reviewer local/model environment; US personal research actor",
+    "retention_recheck_by": "2026-12-10T00:00:00Z",
+    "earlier_triggers": [
+      "purpose",
+      "source",
+      "field",
+      "host",
+      "terms",
+      "correction",
+      "suppression",
+      "complaint"
+    ],
+    "no_new_acquisition": true,
+    "customer_or_recurrence_admission": false
+  },
+  "use_decisions": [
+    {
+      "id": "M01",
+      "status": "allowed_for_defined_use",
+      "unresolved": [],
+      "evidence_refs": [
+        "EV-TO-ASSESS"
+      ],
+      "scope": "Existing minimized local internal design",
+      "full_route": "primary §4 row M01"
+    },
+    {
+      "id": "M02",
+      "status": "withheld",
+      "unresolved": [
+        "U02"
+      ],
+      "evidence_refs": [
+        "EV-TO-ASSESS"
+      ],
+      "scope": "Recurring active/cleared acquisition/storage",
+      "full_route": "primary §4 row M02"
+    },
+    {
+      "id": "M03",
+      "status": "withheld",
+      "unresolved": [
+        "U02"
+      ],
+      "evidence_refs": [
+        "EV-TO-ASSESS",
+        "EV-TO-SEM"
+      ],
+      "scope": "Live historical reference/backfill",
+      "full_route": "primary §4 row M03"
+    },
+    {
+      "id": "M04",
+      "status": "withheld",
+      "unresolved": [
+        "U01"
+      ],
+      "evidence_refs": [
+        "EV-TO-OGL",
+        "EV-TO-ASSESS"
+      ],
+      "scope": "API and console native baseline",
+      "full_route": "primary §4 row M04"
+    },
+    {
+      "id": "M05",
+      "status": "withheld",
+      "unresolved": [
+        "U01",
+        "U02"
+      ],
+      "evidence_refs": [
+        "EV-TO-SEM",
+        "EV-D8"
+      ],
+      "scope": "Cursor/change/exception/reset",
+      "full_route": "primary §4 row M05"
+    },
+    {
+      "id": "M06",
+      "status": "withheld",
+      "unresolved": [
+        "U01"
+      ],
+      "evidence_refs": [
+        "EV-TO-ASSESS",
+        "EV-Q3"
+      ],
+      "scope": "Fixed JSON/CSV customer copies",
+      "full_route": "primary §4 row M06"
+    },
+    {
+      "id": "M07",
+      "status": "withheld",
+      "unresolved": [
+        "U01"
+      ],
+      "evidence_refs": [
+        "EV-TO-ASSESS"
+      ],
+      "scope": "Customer evidence/chronology/links",
+      "full_route": "primary §4 row M07"
+    },
+    {
+      "id": "M08",
+      "status": "conditional",
+      "unresolved": [
+        "U05"
+      ],
+      "evidence_refs": [
+        "EV-Q3",
+        "EV-B1"
+      ],
+      "scope": "Docs/preview internally designable; public release withheld",
+      "full_route": "primary §4 row M08"
+    },
+    {
+      "id": "M09",
+      "status": "withheld",
+      "unresolved": [
+        "U03"
+      ],
+      "evidence_refs": [
+        "EV-Q3",
+        "EV-D8"
+      ],
+      "scope": "Tenant-private native-reference import/match",
+      "full_route": "primary §4 row M09"
+    },
+    {
+      "id": "M10",
+      "status": "withheld",
+      "unresolved": [
+        "U01"
+      ],
+      "evidence_refs": [
+        "EV-TO-ASSESS",
+        "EV-D8"
+      ],
+      "scope": "Customer embedded application result",
+      "full_route": "primary §4 row M10"
+    },
+    {
+      "id": "M11",
+      "status": "conditional",
+      "unresolved": [
+        "U04"
+      ],
+      "evidence_refs": [
+        "EV-Q3"
+      ],
+      "scope": "Required service notices; actual sending withheld",
+      "full_route": "primary §4 row M11"
+    },
+    {
+      "id": "M12",
+      "status": "conditional",
+      "unresolved": [
+        "U01",
+        "U04"
+      ],
+      "evidence_refs": [
+        "EV-Q3",
+        "EV-B1"
+      ],
+      "scope": "Required correction notices; actual sending withheld",
+      "full_route": "primary §4 row M12"
+    },
+    {
+      "id": "M13",
+      "status": "withheld",
+      "unresolved": [],
+      "evidence_refs": [
+        "EV-Q3"
+      ],
+      "scope": "Excluded initial resale/public mirror; revised scope required",
+      "full_route": "primary §4 row M13"
+    },
+    {
+      "id": "M14",
+      "status": "withheld",
+      "unresolved": [
+        "U01",
+        "U04"
+      ],
+      "evidence_refs": [
+        "EV-Q3"
+      ],
+      "scope": "Deferred webhooks/content digests; revised channel scope required",
+      "full_route": "primary §4 row M14"
+    },
+    {
+      "id": "M15",
+      "status": "withheld",
+      "unresolved": [
+        "U05"
+      ],
+      "evidence_refs": [
+        "EV-TO-ASSESS",
+        "EV-B1"
+      ],
+      "scope": "New processors/vectorization/enrichment/release",
+      "full_route": "primary §4 row M15"
+    },
+    {
+      "id": "M16",
+      "status": "withheld",
+      "unresolved": [
+        "U06"
+      ],
+      "evidence_refs": [
+        "EV-Q3",
+        "EV-B1"
+      ],
+      "scope": "Excluded contacts/eligibility/physical predictions; revised scope required",
+      "full_route": "primary §4 row M16"
+    }
+  ],
+  "unresolved_uses": [
+    {
+      "id": "U01",
+      "full_definition": "primary §7 row U01",
+      "owner": "F1/B1/C17 source owner",
+      "before": "customer serving/preview/embedding/copy",
+      "landing": "F6/H2/H3/H4 admission/offer/rendering",
+      "external_review": "Only targeted unresolved consequential instrument/legal application; no universal advice gate."
+    },
+    {
+      "id": "U02",
+      "full_definition": "primary §7 row U02",
+      "owner": "F1/F2/G3/G5",
+      "before": "recurrence or expanded historical act",
+      "landing": "F2 source contract and G5 operation",
+      "external_review": "Only targeted unresolved consequential instrument/legal application; no universal advice gate."
+    },
+    {
+      "id": "U03",
+      "full_definition": "primary §7 row U03",
+      "owner": "G3/H2/H4 with F1/F3",
+      "before": "actual tenant import",
+      "landing": "G3 private-data lifecycle and H4 watchlist",
+      "external_review": "Only targeted unresolved consequential instrument/legal application; no universal advice gate."
+    },
+    {
+      "id": "U04",
+      "full_definition": "primary §7 row U04",
+      "owner": "G3/H2/H3/H4/G5 with F6",
+      "before": "actual service/correction send",
+      "landing": "H2/H4/G5 notice and delivery audit",
+      "external_review": "Only targeted unresolved consequential instrument/legal application; no universal advice gate."
+    },
+    {
+      "id": "U05",
+      "full_definition": "primary §7 row U05",
+      "owner": "G3/G7/H2/H4",
+      "before": "new processor/publication",
+      "landing": "G3 processor and G7 release inventory",
+      "external_review": "Only targeted unresolved consequential instrument/legal application; no universal advice gate."
+    },
+    {
+      "id": "U06",
+      "full_definition": "primary §7 row U06",
+      "owner": "F1/B1/operator",
+      "before": "affected personal-data commerce/expansion",
+      "landing": "F1 exact applicability decision; existing OBS-A1-03",
+      "external_review": "Only targeted unresolved consequential instrument/legal application; no universal advice gate."
+    }
+  ],
+  "lifecycle_contract": "primary §5 transition table; actor/time/evidence/scope/history required; operational active false for all selected resources now",
+  "failure_recovery_contract": "primary §6; F6 lineage/correction and G5 restore barrier; no false empty result or customer recall",
+  "acceptance_contract": "primary §8; all product layers unpassed, full I2 T01–T24 remains",
+  "original_duties": {
+    "conservation_rule": "Each selector resolves the COMPLETE original object including owners, compound conditions, evidence, readout and gates. F1 routes add only the contribution/remainder; no original duty/status is overwritten.",
+    "a2": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "selector_key": "id",
+      "routes": [
+        {
+          "route": "resource_contract",
+          "ids": [
+            "OL-A2-0029",
+            "OL-A2-0266",
+            "OL-A2-0376"
+          ],
+          "landing": "§§2/3/6",
+          "remainder": "F2 exact endpoint/access/schema/universe/key/completeness/replay/drift/cost/owner; actual source and runtime proof still required."
+        },
+        {
+          "route": "corporate",
+          "ids": [
+            "OL-A2-0067"
+          ],
+          "landing": "§9",
+          "remainder": "No universal parent dependency; accepted C13 limits remain; C16 current-round exclusion/uncompleted original ABN and full D8 application return before positive reliance."
+        },
+        {
+          "route": "reference_layer",
+          "ids": [
+            "OL-A2-0094"
+          ],
+          "landing": "§9",
+          "remainder": "Overture/theme-specific rights and release mappings required if added; no opening inference or current admission."
+        },
+        {
+          "route": "agent_states",
+          "ids": [
+            "OL-A2-0175",
+            "OL-A2-0218",
+            "OL-A2-0374"
+          ],
+          "landing": "§§3/5/8",
+          "remainder": "G4/I2 enforce invalid transitions/delegation/history; discovery cannot self-admit. Later executed tests owed."
+        },
+        {
+          "route": "design_depth",
+          "ids": [
+            "OL-A2-0206"
+          ],
+          "landing": "§§2–8",
+          "remainder": "All subsystem design legs specified; G/J/O composition, actual implementation and acceptance remain."
+        },
+        {
+          "route": "field_use",
+          "ids": [
+            "OL-A2-0219",
+            "OL-A2-0262",
+            "OL-A2-0362",
+            "OL-A2-0365",
+            "OL-A2-0366",
+            "OL-A2-0368"
+          ],
+          "landing": "§§2–4/7/8",
+          "remainder": "U01 exact customer/source decisions and F6 all-lineage output enforcement; no actual product/source permission from design."
+        },
+        {
+          "route": "rights_access_gate",
+          "ids": [
+            "OL-A2-0248",
+            "OL-A2-0382"
+          ],
+          "landing": "§§4/5/7/8",
+          "remainder": "U01/U02 before live collection/serving; Phase0/G0 and F2/I4 live access remain unpassed."
+        },
+        {
+          "route": "refresh",
+          "ids": [
+            "OL-A2-0279",
+            "OL-A2-0375"
+          ],
+          "landing": "§5",
+          "remainder": "Owner/earlier trigger/finite validity; G1/G3/G5 dependency/security and actual refresh operation still required."
+        },
+        {
+          "route": "copies",
+          "ids": [
+            "OL-A2-0339",
+            "OL-A2-0419"
+          ],
+          "landing": "M06/M10/M13; §§3/8",
+          "remainder": "Exact reusable-copy/embedding/resale policy and full G6 economics; customer subscription cannot create upstream rights."
+        },
+        {
+          "route": "automation",
+          "ids": [
+            "OL-A2-0363"
+          ],
+          "landing": "M02/M03; §§5/8",
+          "remainder": "F2 exact transport/auth/rate/field envelope, no recurrence or denied-route bypass."
+        },
+        {
+          "route": "retention",
+          "ids": [
+            "OL-A2-0364",
+            "OL-A2-0367"
+          ],
+          "landing": "§§3–5/8",
+          "remainder": "F6 controlled-store/backup/tombstone/notification implementation and actual lawful evidence still owed; no impossible recall."
+        },
+        {
+          "route": "personal",
+          "ids": [
+            "OL-A2-0369"
+          ],
+          "landing": "§§2/3/7",
+          "remainder": "Minimize linked/personal/derived fields; G3/F6 cross-surface and tenant tests; actual field-purpose admission remains."
+        },
+        {
+          "route": "washington",
+          "ids": [
+            "OL-A2-0370"
+          ],
+          "landing": "U06; §9",
+          "remainder": "Exact Washington source/list/purpose and Q9 holds preserved; neither universal ban nor inherited Toronto permission; no new WA analysis."
+        },
+        {
+          "route": "california",
+          "ids": [
+            "OL-A2-0371"
+          ],
+          "landing": "U06; §9",
+          "remainder": "Actual actor/business/recipient/public-personal-derived applicability before affected commerce; no B2B exemption or automatic DROP applicability."
+        },
+        {
+          "route": "dbpr",
+          "ids": [
+            "OL-A2-0400"
+          ],
+          "landing": "§9",
+          "remainder": "Unselected DBPR category boundary remains; separate authority admission before expansion, never all-food coverage."
+        },
+        {
+          "route": "seed_rights",
+          "ids": [
+            "OL-A2-0466"
+          ],
+          "landing": "§§1/9",
+          "remainder": "Bundle/local possession no third-party rights; G7 release/data/code distinctions and refreshed exact reliance remain."
+        }
+      ]
+    },
+    "packet_acceptance": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "selector_key": "duty_id",
+      "routes": [
+        {
+          "id": "AC-A2-01",
+          "selector": "duty_id=AC-A2-01",
+          "landing": "intro/§§4/9",
+          "remainder": "Selected vs deferred/rejected buyer/product/internal/growth scope remains E4/J/O responsibility."
+        },
+        {
+          "id": "AC-A2-02",
+          "selector": "duty_id=AC-A2-02",
+          "landing": "§§1–8",
+          "remainder": "Exact evidence class and unknown gates; later live/native field/key/quality/stack/price proof not supplied."
+        },
+        {
+          "id": "AC-A2-03",
+          "selector": "duty_id=AC-A2-03",
+          "landing": "§9",
+          "remainder": "Original deep alternatives/materiality exceptions and J2 cross-domain stress survive; no re-ranking."
+        },
+        {
+          "id": "AC-A2-04",
+          "selector": "duty_id=AC-A2-04",
+          "landing": "§6",
+          "remainder": "G6 monthly source/product/company cash recurring/one-offs/no double count and separate founder time; no observed economics."
+        },
+        {
+          "id": "AC-A2-05",
+          "selector": "duty_id=AC-A2-05",
+          "landing": "intro/§§4/6",
+          "remainder": "Standard purchase/support and active founder participation; H/G6 measure support/weekly tails without invented cap."
+        },
+        {
+          "id": "AC-A2-06",
+          "selector": "duty_id=AC-A2-06",
+          "landing": "§§7/8",
+          "remainder": "Separate specification, source/runtime, buyer, launch and reuse verdicts; original owner/evidence/readout retained."
+        }
+      ]
+    },
+    "observations": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "selector_key": "obligation_id",
+      "status": "all9 open, no new obligations or changed original owners/evidence/readouts",
+      "routes": [
+        {
+          "id": "OBS-A1-01",
+          "selector": "obligation_id=OBS-A1-01",
+          "f1_contribution": "§9 preserves original claim-specific duty; no F1 closure or new evidence."
+        },
+        {
+          "id": "OBS-A1-02",
+          "selector": "obligation_id=OBS-A1-02",
+          "f1_contribution": "§9 preserves original claim-specific duty; no F1 closure or new evidence."
+        },
+        {
+          "id": "OBS-A1-03",
+          "selector": "obligation_id=OBS-A1-03",
+          "f1_contribution": "§§1/2/4/7 exact selected-use contribution; U01–U06 remain unresolved."
+        },
+        {
+          "id": "OBS-A1-04",
+          "selector": "obligation_id=OBS-A1-04",
+          "f1_contribution": "§§1/4/6 distinguish observed baselines from unproved change/cadence/work."
+        },
+        {
+          "id": "OBS-A1-05",
+          "selector": "obligation_id=OBS-A1-05",
+          "f1_contribution": "§9 preserves original claim-specific duty; no F1 closure or new evidence."
+        },
+        {
+          "id": "OBS-A1-06",
+          "selector": "obligation_id=OBS-A1-06",
+          "f1_contribution": "§9 preserves original claim-specific duty; no F1 closure or new evidence."
+        },
+        {
+          "id": "OBS-A2-01",
+          "selector": "obligation_id=OBS-A2-01",
+          "f1_contribution": "§§6/8 prospective composed policy/tenant/correction/restore proofs, unexecuted."
+        },
+        {
+          "id": "OBS-A2-02",
+          "selector": "obligation_id=OBS-A2-02",
+          "f1_contribution": "§§8/9 preserve E2 actual reuse/economics requirements, no claimed passage."
+        },
+        {
+          "id": "OBS-A3-05",
+          "selector": "obligation_id=OBS-A3-05",
+          "f1_contribution": "§9 corporate supply/linkage scope retained; not a Toronto prerequisite."
+        }
+      ]
+    },
+    "formal_trace": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "row_key": "first column exact ID",
+      "ids": [
+        "OL-SEC-05",
+        "OL-SEC-08",
+        "OL-SEC-09",
+        "OL-SEC-10",
+        "OL-SEC-13",
+        "OL-SEC-14",
+        "OL-SEC-15",
+        "OL-SEC-19",
+        "OL-SEC-20",
+        "OL-SEC-21",
+        "OL-SEC-22",
+        "OL-SEC-25",
+        "OL-APP-C",
+        "OL-APP-D",
+        "OL-USER-01",
+        "OL-A2-0029",
+        "OL-A2-0067",
+        "OL-A2-0094",
+        "OL-A2-0175",
+        "OL-A2-0206",
+        "OL-A2-0218",
+        "OL-A2-0219",
+        "OL-A2-0248",
+        "OL-A2-0262",
+        "OL-A2-0266",
+        "OL-A2-0279",
+        "OL-A2-0339",
+        "OL-A2-0362",
+        "OL-A2-0363",
+        "OL-A2-0364",
+        "OL-A2-0365",
+        "OL-A2-0366",
+        "OL-A2-0367",
+        "OL-A2-0368",
+        "OL-A2-0369",
+        "OL-A2-0370",
+        "OL-A2-0371",
+        "OL-A2-0374",
+        "OL-A2-0375",
+        "OL-A2-0376",
+        "OL-A2-0382",
+        "OL-A2-0400",
+        "OL-A2-0419",
+        "OL-A2-0466"
+      ],
+      "routes": {
+        "A2_rows": "same-id complete original object and focused a2 route above",
+        "OL-SEC-05": "M06/M10/M13 and flat-plan limits; H2/G6 later pricing/economics",
+        "OL-SEC-08": "§§2–5/7 policy and restrictions",
+        "OL-SEC-09": "§§2/3 separate registry/resources",
+        "OL-SEC-10": "§§2/9 bounded coverage, original DBPR remainder",
+        "OL-SEC-13": "§§3/6 F2 acquisition/manifest interface",
+        "OL-SEC-14": "§§2/3/9 native normalization, optional corporate scope",
+        "OL-SEC-15": "§§2/3 tenant/native identity, optional reference-layer release",
+        "OL-SEC-19": "§§3/5/6 delegation, no self-admission",
+        "OL-SEC-20": "M15/§9 data/code/supplier output rights",
+        "OL-SEC-21": "§§6–8 separate Phase0/source/runtime/program gates",
+        "OL-SEC-22": "§§3/5/8 W01/W02 design and later actual tests",
+        "OL-SEC-25": "§§7/8 owned actual rights/observation gaps",
+        "OL-APP-C": "§5 finite trigger/owner review",
+        "OL-APP-D": "§1 exact dated evidence selectors, no source freshness claim",
+        "OL-USER-01": "§§2–9 full subsystem depth and retained Q4/Q5/O6"
+      }
+    },
+    "rc": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "selector": "Explicit remaining consolidation duties; exact RC-1..RC-4 rows",
+      "routes": {
+        "RC-1": "Root/affected author/reviewer disposition material novel legacy finding before relying; none newly adopted here.",
+        "RC-2": "Exact C17 assessment/A01 and accepted primaries used at their admitted scope; inaccessible/full-original/held paths not reconstructed. New live-use locator/authority remains U01/U02.",
+        "RC-3": "Preserve13 proposed requirements; no new IDs; root/O1/O2 explicit normative destination/disposition before canonical validation.",
+        "RC-4": "Complete29A2/6AC/9OBS definitions govern; current protocol replaces routine ceremony only, not compound duties."
+      }
+    }
+  },
+  "requirement_refinements": [
+    {
+      "id": "REQ-POL-0001",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original_definition": "docs/research/E2_growth_generalization_requirements.md#req-growth-0001",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original_definition": "docs/research/E2_growth_generalization_requirements.md#req-growth-0002",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original_definition": "docs/research/E2_growth_generalization_requirements.md#req-growth-0003",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "f1_landing": "primary §8",
+      "disposition": "refinement proposed; no adoption or layer passage; RC3/O1/O2/O5 remain"
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-SRCADM-0001..0099",
+  "surviving_holds": "All ACTIVE_WORK exact source/private/metadata/retention holds; Q9/Q11/Q15/Q16/Q17 repairs at original reliance; Q12/C11eleven/D2P31 untouched; C16 round exclusion uncompleted with original ABN/full-app return gate; Philadelphia unresolved Q20unsent. No hold waived.",
+  "resource_use": {
+    "new_source_acts": 0,
+    "native_requests": 0,
+    "external_actions": 0,
+    "subagents": 0,
+    "actual_tokens_cash_active_compute": "unknown",
+    "elapsed_allocated_role_accounting": "root existing F1-P01 execution record, including setup/review"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "registrations": [
+    {
+      "record_type": "Platform.Task",
+      "schema_uri": "urn:enargeia:platform-evaluation:0.1#/$defs/Task",
+      "schema_artifact": "evaluation.schema.json",
+      "schema_selector": "/$defs/Task",
+      "schema_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    },
+    {
+      "record_type": "Platform.Snapshot",
+      "schema_uri": "urn:enargeia:platform-evaluation:0.1#/$defs/Snapshot",
+      "schema_artifact": "evaluation.schema.json",
+      "schema_selector": "/$defs/Snapshot",
+      "schema_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    },
+    {
+      "record_type": "Platform.EvaluationUnit",
+      "schema_uri": "urn:enargeia:platform-evaluation:0.1#/$defs/PlatformEvaluationUnit",
+      "schema_artifact": "evaluation.schema.json",
+      "schema_selector": "/$defs/PlatformEvaluationUnit",
+      "schema_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    },
+    {
+      "record_type": "Platform.EvaluationLabel",
+      "schema_uri": "urn:enargeia:platform-evaluation:0.1#/$defs/PlatformEvaluationLabel",
+      "schema_artifact": "evaluation.schema.json",
+      "schema_selector": "/$defs/PlatformEvaluationLabel",
+      "schema_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    },
+    {
+      "record_type": "Platform.Followup",
+      "schema_uri": "urn:enargeia:platform-evaluation:0.1#/$defs/PlatformFollowup",
+      "schema_artifact": "evaluation.schema.json",
+      "schema_selector": "/$defs/PlatformFollowup",
+      "schema_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    },
+    {
+      "record_type": "Platform.LabelManifest",
+      "schema_uri": "urn:enargeia:platform-evaluation:0.1#/$defs/PlatformLabelManifest",
+      "schema_artifact": "evaluation.schema.json",
+      "schema_selector": "/$defs/PlatformLabelManifest",
+      "schema_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    },
+    {
+      "record_type": "Platform.ReadoutBinding",
+      "schema_uri": "urn:enargeia:platform-evaluation:0.1#/$defs/ReadoutBinding",
+      "schema_artifact": "evaluation.schema.json",
+      "schema_selector": "/$defs/ReadoutBinding",
+      "schema_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    }
+  ],
+  "digest_basis": "SHA256 of complete exact UTF8 schema artifact; selector is part of URI; no remote resolution.",
+  "sql_catalogs": [
+    "j1_contract.schema_catalog",
+    "platform_contract.evaluation_document_type"
+  ]
+}

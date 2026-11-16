@@ -1,0 +1,485 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "J1 internal owner-session console",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://console.invalid",
+      "description": "Design placeholder, not deployed"
+    }
+  ],
+  "paths": {
+    "/console/subscription": {
+      "post": {
+        "operationId": "createSubscription",
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Current permitted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:J1:1.0.0#/$defs/PurchaseView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authority": [
+          "subscription.create",
+          "account_service",
+          "session",
+          "recent_auth300s",
+          "CSRF"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:J1:1.0.0#/$defs/PurchaseRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        ]
+      }
+    },
+    "/console/preferences": {
+      "get": {
+        "operationId": "readCasePreference",
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current permitted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:J1:1.0.0#/$defs/PreferenceView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authority": [
+          "preferences.read",
+          "ordinary_content",
+          "session"
+        ],
+        "parameters": [
+          {
+            "name": "reference_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "case_public_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "setCasePreference",
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current permitted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:J1:1.0.0#/$defs/PreferenceView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authority": [
+          "preferences.write",
+          "ordinary_content",
+          "session",
+          "CSRF"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:J1:1.0.0#/$defs/PreferenceRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "OwnerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid",
+        "description": "G3 current owner session; no API-key substitution"
+      }
+    }
+  },
+  "x-public-api": {
+    "path": "docs/design/G2_artifacts/P01_openapi.json",
+    "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+    "disposition": "unchanged authoritative public API"
+  },
+  "x-response-headers": {
+    "Cache-Control": "private, no-store",
+    "Vary": "Cookie",
+    "X-Contract-Version": "J1/1.0.0",
+    "X-Request-ID": "safe correlation only"
+  },
+  "x-limits": "16KiB request; ID<=256; key16..128; no client tenant/policy authority"
+}

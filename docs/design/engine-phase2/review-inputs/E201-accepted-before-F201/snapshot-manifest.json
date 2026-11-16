@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-13T02:30:53Z",
+  "basis": "Exact accepted canonical E contribution before F201 study extension; old E201-acceptance.json remains immutable historical record",
+  "prior_acceptance_sha256": "ab96663fa0b9dc0e65cf01e9c35d84ac31a9c48b7d917122da35a8309aa7de59",
+  "files": [
+    {
+      "previous_installed": "docs/design/engine-phase2/10_admin_api.md",
+      "previous_sha256": "c8921861a51a7f0fafe7254d771d7a988b280a1a80b41a907d116939928a0678",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/10_admin_api.md"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-inputs.json",
+      "previous_sha256": "1a39fe2c7bfb4ef5b0c4b1f6c9c3aa5d32a50dcf5c438106bee8e1602deec4b0",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-inputs.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-capabilities.json",
+      "previous_sha256": "d2470e29312ddebc47a8ea27c804be66ceb3f4a97c289726f8ae6baf81b2db92",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-capabilities.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-openapi.json",
+      "previous_sha256": "993244c317a1a73c202c1c695cfe2d4264e2470a16ef00bea028be4ca6e2574b",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-openapi.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-contracts.json",
+      "previous_sha256": "ffe8992151144c5d7af08ec72793fdb478f990b325673ca23c6c9cf32c5e845e",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-contracts.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-route-successors.json",
+      "previous_sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-route-successors.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-journeys.json",
+      "previous_sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-journeys.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "previous_sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-backend-fixture-state.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-requirements.json",
+      "previous_sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-requirements.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-dcore-validation.json",
+      "previous_sha256": "9bac323fafe43be8258311e9bee1da2c038ecdc57fc37343eb4a400d57609459",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-dcore-validation.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-dcore-checks.json",
+      "previous_sha256": "2d1431dc693af4ab79dca0e02c22a70fe6324f84040c23a14112c789c4f2b7ef",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-dcore-checks.json"
+    }
+  ]
+}

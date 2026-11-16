@@ -1,0 +1,58 @@
+{
+  "ticket": "OPS02",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 3385,
+    "DEFERRALS": 1835,
+    "worker_context": 698,
+    "current_manifest_global": 3022,
+    "current_ledger": 1458,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "current_own_dependency_requirement_rows": 341,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/OPS02/contracts.json",
+      "sha256": "de3c92a028497d6c51c18b213d84e263f68ea73ff829833621588ca59f1cec20",
+      "bytes": 123151,
+      "tokens": 32696
+    },
+    {
+      "path": "docs/build/planning/v09/packets/OPS02/prose.md",
+      "sha256": "30205e87affae1e03718ede6f4fd963c78c57d53a337f2391732d8d6ee3c5e30",
+      "bytes": 16231,
+      "tokens": 3270
+    },
+    {
+      "path": "docs/build/planning/v09/packets/OPS02/requirements-owner.json",
+      "sha256": "44c37da131f08309d99243f3dff9313c182906a09555feed233ade6bd1146e23",
+      "bytes": 7779,
+      "tokens": 1763
+    }
+  ],
+  "companion_tokens": 37729,
+  "ticket_initial_and_reread": 4092,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500
+  },
+  "complete_companion_reread_reserve": 3773,
+  "unknown_tokenizer_margin": 5603,
+  "full_run_estimate": 106906,
+  "independent_reviewer_estimate": 86930,
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow. Original instruction/layers and all mandatory inputs counted, not initial-read only."
+}

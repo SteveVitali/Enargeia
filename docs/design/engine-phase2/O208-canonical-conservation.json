@@ -1,0 +1,32 @@
+{
+  "schema": "O208-canonical-conservation/1",
+  "at": "2026-11-16T05:29:37Z",
+  "baseline": {
+    "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+    "sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc"
+  },
+  "operation_count": 20,
+  "each_old_unique": true,
+  "protected_segments": [
+    {
+      "subject": "section20",
+      "bytes": 5950,
+      "sha256": "201ddb988ce642e23dcd9900b5b78351c0c868ba061c7c2d8e080bd2a5e56f0f",
+      "preserved_byte_identically": true
+    },
+    {
+      "subject": "section21",
+      "bytes": 5011,
+      "sha256": "464a9d89597910e4aeb48acf88c06661f278174575e1b2f1ca3185a2ba0f5cd7",
+      "preserved_byte_identically": true
+    },
+    {
+      "subject": "original_appendix_A",
+      "bytes": 103273,
+      "sha256": "11ee382c53c231e7e62971d753e8a6e954abc810534cdabc84b8b31675db656b",
+      "preserved_byte_identically": true
+    }
+  ],
+  "no_canonical_written": true,
+  "root_remaining": "Metadata/version, active packet refs, A.5 with three new complete rows, counts and exact v0.9 packaging/review are root-owned."
+}

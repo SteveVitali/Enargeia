@@ -1,0 +1,385 @@
+{
+  "at": "2026-11-12T04:48:13Z",
+  "status": "PASS",
+  "packet_index_sha256": "3fbef6278a8b5fcc323bcb44a324ad5cb095c426b7a2b9a3d8c01ba511f09c98",
+  "review_sha256": "c5c193cc80dff411797462c410b24c2b7896bd3bdcc6eb0c6ed78ed61785d5a1",
+  "installed_exact_artifacts": [
+    {
+      "path": "docs/design/platform_v0_4/core.schema.json",
+      "sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/permit-profile.schema.json",
+      "sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/licence-profile.schema.json",
+      "sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform.openapi.json",
+      "sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/operations.json",
+      "sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/export-contract.json",
+      "sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/authority-joins.json",
+      "sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/predecessor-pins.json",
+      "sha256": "31c22035ae28a664faf98f470214a644a3c4025d592420eddf1c8690f8144670",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/protocol.md",
+      "sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixtures.json",
+      "sha256": "87a5863a200f92c6baab1b2c52d130772fd5c398f3f61bb4cd2cba549b5049f7",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-export-manifest.json",
+      "sha256": "fde844a3669e6630d8d8b8d4cdeac2bbdf84512874fa6748f73b860c43a0794d",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-csv-rows.json",
+      "sha256": "09697b626e4542ef937db753f11162419cc5e0f61102fbcb6f1ae7f6af55427e",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/validate_design.py",
+      "sha256": "dbacad3ef4a858a29787c435c428d9cf63fdc93107752ff58c34ddae020bed35",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/static-validation.json",
+      "sha256": "e73e2ebc59eee4b5b2d4d60409a1ce6be92248957805fba4806a86cebefff67e",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-cases.csv",
+      "sha256": "1915ba33a8ba70f94f9bf466570367acb9c39d018a4fdedc9ca2d7f9b8c052d1",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-events.csv",
+      "sha256": "731deae74c716eb5d2a7622efc0fdacaf78f9cf08dd8867d005aa22af2ae3620",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-evidence.csv",
+      "sha256": "ff6563e686785c2a99bd60a600278f35d88c03494d0f3013528cb3cdc6e367f3",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-permit_profile.csv",
+      "sha256": "63c5eca2c97fcdda3cee1ac349af0c014d239285c4450c34210939b9cf71ec63",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-licence_profile.csv",
+      "sha256": "f52ed7029c997f67504d711daba82e3879ccb7380aaa77d33b5b84d9588c54e8",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-coverage.csv",
+      "sha256": "114df5a086415967dd8a69ea09bff8be353ba9d4ea2c9c425da8f4b79962970a",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-links.csv",
+      "sha256": "5830806f28839d3b95dba22d2d86976f03afe6aee202d1d28bac2b62b1ec4e47",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-assertions.csv",
+      "sha256": "77dce70ea1870ea4a91eb983d94f560d158aef27978e8dd6783d81d0d54bb71c",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic.schema.json",
+      "sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic-contract.json",
+      "sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/schema-registrations.json",
+      "sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/correction-witnesses.json",
+      "sha256": "6e27a5cb704ef3777a63dd40bc5de8fb884ba5079c6178d5354e914492bc07f2",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/fixture-lossless-public.json",
+      "sha256": "3678c9dfe7d26dc52288513749d29f94e385d723ed60c76fe68d50f9dea4c084",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/csv-roundtrip-fixtures.json",
+      "sha256": "09c47f453aa6314ca9d4c4218034eadd4a0383f9148b5e521e74239a89395226",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/changed-files-R1-R4.json",
+      "sha256": "a1451b92817d6cda09746f18b799f31d79c5a64558af096aa537e1bb8858ee11",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/navigation-regeneration.json",
+      "sha256": "bc4247092670d7ac0f5f90e70ea1be42014362c6d77802aac81b35cc75b87d94",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/changed-files-R4-navigation.json",
+      "sha256": "eee0a7951d30fd9b3cb54d0c7b706d96c28bcf6ec9a83f3510bae8e6d7d88be3",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/inventory.json",
+      "sha256": "d9a0fbf402f633fbeb2d21c10f77a2a9dc1f0e2b2a4393a4397e6e199e150127",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/README.md",
+      "sha256": "8e753f84aeb18677ff1d4fb40d8316cac18a7b48bd380319081aed6a7c8329ac",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/transactions.md",
+      "sha256": "d3cb01864590315e43836b775b7ee7ec317e28b53e0eb99c5ca5220a404d8dab",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/inputs.json",
+      "sha256": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/schema-bindings.json",
+      "sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/check_design.py",
+      "sha256": "3241178a407195bff1cd137e0cf7828d5526c0b7a3a9913d152ec4b875e328a6",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/static-checks.json",
+      "sha256": "223a8f47a89b7203884010ec4832f189913dfda00a054fd94eb71ab0dc8bc0af",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/check_corrections.py",
+      "sha256": "0e6f3802f0a697eef43875c585656581b76e9473749d16eb89f5d4a40c1ec34d",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/correction-checks.json",
+      "sha256": "abd1e06b38424f008afc123f3ad7a0cf9b69912f384e824a27f65c0275008282",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/changed-files-R2-R4-R5.json",
+      "sha256": "ab2e0f633e38ee908b05d7c078f48d1a211f858f7d7ebe0466fba3771b065371",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/inventory.json",
+      "sha256": "9bb278d361b72419addaeba03d3644f63bdfea07610555ea8155b1b3f27305c7",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/consumer-contract.md",
+      "sha256": "5e6575073354db5e454a7613abf578611004db73393c8ce122eaebda9f896418",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/interactions.json",
+      "sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/operator-duties.json",
+      "sha256": "1a22de1548c4dbb8d960ffce6c683349c4e9360aca68a8b61edbd46e58bc0b79",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/visual-tokens.json",
+      "sha256": "41b6a9c2d2fa4799b156dfbbd4abc83d490256b069d626ca25b6cde1c7d0b467",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation.schema.json",
+      "sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation_overlay.sql",
+      "sha256": "9ea264b95b69adf209d4bd8742ccffd5e0c05c274c52cc2f34c803ad5eb40b2d",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-binding.md",
+      "sha256": "f229b5919e9f4af7517423a33f822e05fe12e99e9c3f2085650b08b2dc3e0384",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/scenario-matrix.json",
+      "sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/legacy-evaluation-preservation.json",
+      "sha256": "5f2c694ac4e7cfeb6dbeedeaeee91b060863205747fc238f9197af35028e91ff",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/predecessor-bindings.json",
+      "sha256": "774126903798499be6b6fbd52438d9b273acb39863dfabbdf0d20b1776f9442c",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/inputs.json",
+      "sha256": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/validate_design.py",
+      "sha256": "d6a482ea7343478b53569a66d53b0fc1b943879bf341a16b197ceeb6dfc8ab06",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/static-validation.json",
+      "sha256": "75cc131e3cc89913073623669a58a6e9ca601cb8333f25bb8c1e741be42a74b8",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-catalog.json",
+      "sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-insertion-fixtures.json",
+      "sha256": "88807198321cfafdd28fe9684d1b33db1269f4c2f5bf74d4b257bec609fb213d",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/consumer-continuation-fixtures.json",
+      "sha256": "fb0130af1525036e8ddcdb22b2a7ccc433ca1ba184d0a598e4654effea2d1e91",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/r6_static_checks.py",
+      "sha256": "ba0124ffaa682bfc4a5d2f0c43453a272b0f7fdc818d966aa9412b11872c8353",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/r6-static-validation.json",
+      "sha256": "b6473c6c1f47c7df55afc3c00df82f8b17f0939ef642fdaa14799c2c3f4ac8ec",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/changed-files-R6.json",
+      "sha256": "1dd84e2e9d77f2bab85f26303683c1941f2c1ecabe808ebde89e265f94ac031a",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/inventory.json",
+      "sha256": "982c1c206c8479fa3d140335fba7ab92612a7014e8a5b91fcc958280ce471e63",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-repair.md",
+      "sha256": "b3fe4e28e018e83ab1fb716babd8c86515c10b386de4d63b9439be38d9afd29e",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-impact.json",
+      "sha256": "35b1e3ec33d02d6a5eb185f1544b1fd06ada4ab085ea5ab75f506111b1b2f265",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-review.md",
+      "sha256": "ec565588007d4dd146784061e1c995b87673019b527f841a63cc15814af24ba1",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform-security.schema.json",
+      "sha256": "4916e651791354891705bc96181546f28ea69dc56fcf096e0858f31af4c01987",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/permission-bindings.json",
+      "sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/permission-static-checks.json",
+      "sha256": "db48e474d0420babecc51c0c24a1727cbbc7322f7bb9e4b755a1af8671ae1db0",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/permission-correction.json",
+      "sha256": "d374741db2d0924cb2c196e8729f9051ed694dcc1c1f772ddad131c12335fc60",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/baseline-conservation.json",
+      "sha256": "aaf6ef7f9b713f243faaa3f3af4467c0a58b442d62c049fece98be7ec9c74288",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/review-guide.md",
+      "sha256": "931584530d0cc5d310475bdeac197c3524815c5577da95e4b7c23f8fbfeeea80",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/design/platform_v0_4/final-pin-reconciliation.json",
+      "sha256": "ea6a448a5ff1f6ecf75a352d41d6d9fd6412aa56041297321b7d303acb32cf96",
+      "matches_reviewed": true
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.4_draft.md",
+      "sha256": "d14b0bf570380553f0cfc515d42e60618010bab3d445f87451eb19f8f8d18994",
+      "matches_reviewed": true
+    }
+  ],
+  "old_canonical_unchanged": true,
+  "qualification": "Exact installation only; metadata handoff/recovery annotations are subsequent and not claimed to be independently reviewed substantive changes."
+}

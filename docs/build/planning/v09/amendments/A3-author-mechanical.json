@@ -1,0 +1,67 @@
+{
+  "schema": "enargeia.A3-author-mechanical/1",
+  "checks": {
+    "approved_proposal_hash_exact": true,
+    "approved_wording_verbatim": true,
+    "canonical_embedded_v09_byte_identical": true,
+    "O205_archive_byte_identical": true,
+    "whole_wrapper_hash_exact": true,
+    "current_candidate_equals_A4": true,
+    "current_candidate_equals_record149": true,
+    "current_candidate_equals_D201_example13": true,
+    "current_generation_matches": true,
+    "current_vector_matches": true,
+    "ordered_receipts_match": true,
+    "exact_four_consumed_fields": true,
+    "full_A_sequence_preserved": true,
+    "literal_ID_set_unchanged": true,
+    "literal_ID_count_226": true,
+    "prompt_exact_scoped_replacement_replay": true,
+    "unmodified_O205_parser_successor_set_equal": true,
+    "new_package_exact_pins_resolve": true
+  },
+  "all_pass": true,
+  "check_layer": "Documentary exact byte/hash/equality checks only; no runtime/schema-conformance execution, no independent review",
+  "actual_parser": {
+    "script": "o205-parser.sh",
+    "script_sha256": "6bb50e2abaec9adaa055dec1082b7cd8d30cbc2c957635d0a15ec67af5f17a7f",
+    "provenance": "Unmodified projected installed spec_req_ids function used for O205; no installed skill reread",
+    "exit": 0,
+    "successor_literal_set_count": 226,
+    "equals_frozen_v09_literal_set": true,
+    "output_sha256": "9027136a7d7579f7a703be19db89716c6135aabfeba96cfdbca5b51158029b5b"
+  },
+  "canonical_delta_bytes": 2220,
+  "prompt_delta_bytes": 2003,
+  "canonical_changed_original_body_bytes": 0,
+  "originals_modified": false,
+  "source_hashes": [
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "1fed11a3220b9638192e9303ba08b436f1adab0b1d3cb399342e1117b8dfd5e3",
+      "bytes": 962944
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "bytes": 542782
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "bytes": 1331342
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "bytes": 98721
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "bytes": 1287137
+    }
+  ],
+  "fresh_independent_review": "required_pending",
+  "resolved_exact_pin_occurrences": 29
+}

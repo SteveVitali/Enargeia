@@ -1,0 +1,349 @@
+{
+  "schema_registrations": [
+    {
+      "schema_id": "urn:enargeia:platform:0.1",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/core.schema.json",
+      "selector": "/$defs",
+      "artifact_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "selected_sha256": "a8ece15e118b828ac4c8756f2b75f496804bd1cbea545ac0862f11ebbd6c3991"
+    },
+    {
+      "schema_id": "urn:enargeia:profile:synthetic-permit:0.1",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+      "selector": "/$defs",
+      "artifact_sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "selected_sha256": "8ad09f0b8db0dc01f3feb3f31f9aab640051f3b8c4a4357188338d0d93e9d2ef"
+    },
+    {
+      "schema_id": "urn:enargeia:profile:synthetic-licence:0.1",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+      "selector": "/$defs",
+      "artifact_sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "selected_sha256": "d2e1d9736b2bf4e7005147d832614737e7c6f15ccb248aac756c0c01ce96ca50"
+    },
+    {
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/semantic.schema.json",
+      "selector": "/$defs",
+      "artifact_sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "selected_sha256": "32fe6bdd7f5ab75cbb1528e46410dd00b5cc50258571d037b1dc6614404c945e"
+    },
+    {
+      "schema_id": "urn:enargeia:platform:0.1#/$defs/PublicBundle",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/core.schema.json",
+      "selector": "/$defs/PublicBundle",
+      "artifact_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "selected_sha256": "cf6110a5563368db30541c5cf53facb40fcf6c44c8c188bd3b698a8aed6a0785"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#cases.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/cases.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "8686452eb2ddaa191a53ff449b18a23078c257413c4bcc6571307b506b2c5110"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#events.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/events.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "4ff71dfd6a7c0ed71b91a8049beae39718773653629df04c540555529f430a28"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#evidence.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/evidence.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "0f4842a12ddec4859f5489787103883bc273259c124f71ed687619839281dbb4"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#permit_profile.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/permit_profile.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "e19a01c8acc5dc5cfaf1e1481060cac6abdde70e54df91fb0fdac618f8e42403"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#licence_profile.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/licence_profile.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "4b57768fb3cf2d657ff3db992508fe38db368365973a7e63e4afa9b5e0bc043c"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#coverage.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/coverage.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "8f2f881836a89a43ca1224164ea19988237f0bad3dce0217d141e6037d417875"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#links.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/links.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "98953b7d603b95eb77a73d2ce77e418898481faa39e82c285ac0c09f4b04f7b1"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#assertions.csv",
+      "schema_version": "0.1",
+      "artifact_path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "selector": "/$defs/assertions.csv",
+      "artifact_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "selected_sha256": "411349094c90c8631c8a922054991ae9d2a1806f1071c57d0fa4ee80efa3ba34"
+    }
+  ],
+  "profile_bindings": [
+    {
+      "profile_ref": {
+        "id": "synthetic-permit",
+        "version": "0.1"
+      },
+      "mapping_profile_ref": {
+        "id": "synthetic.permit.mapping",
+        "version": "0.1"
+      },
+      "event_rule_refs": [
+        {
+          "id": "synthetic.permit.rule.baseline",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.permit.rule.update",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.permit.rule.correction",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.permit.rule.backfill",
+          "version": "0.1"
+        }
+      ],
+      "materiality_ref": {
+        "id": "synthetic.permit.materiality",
+        "version": "0.1"
+      },
+      "activity_family_ref": {
+        "id": "synthetic.permit.activity-family",
+        "version": "0.1"
+      },
+      "semantic_contract_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "semantic_contract_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "mapping_selector": "/mapping_profiles/0",
+      "materiality_selector": "/materiality/0",
+      "activity_family_selector": "/activity_families/0"
+    },
+    {
+      "profile_ref": {
+        "id": "synthetic-licence",
+        "version": "0.1"
+      },
+      "mapping_profile_ref": {
+        "id": "synthetic.licence.mapping",
+        "version": "0.1"
+      },
+      "event_rule_refs": [
+        {
+          "id": "synthetic.licence.rule.baseline",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.update",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.correction",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.backfill",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.new-application",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.renewal",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.conversion",
+          "version": "0.1"
+        }
+      ],
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "activity_family_ref": {
+        "id": "synthetic.licence.activity-family",
+        "version": "0.1"
+      },
+      "semantic_contract_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "semantic_contract_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "mapping_selector": "/mapping_profiles/1",
+      "materiality_selector": "/materiality/1",
+      "activity_family_selector": "/activity_families/1"
+    }
+  ],
+  "event_rules": [
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.baseline",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/0",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.update",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/1",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.correction",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/2",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.backfill",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/3",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.baseline",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/4",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.update",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/5",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.correction",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/6",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.backfill",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/7",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.new-application",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/8",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.renewal",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/9",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.conversion",
+        "version": "0.1"
+      },
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "selector": "/$defs/EventRule",
+      "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+      "instance_selector": "/event_rules/10",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "F5_compatibility": "same property/contract semantics; local VersionRef/ContractSelector resolution, no old rule identity reuse"
+    }
+  ]
+}

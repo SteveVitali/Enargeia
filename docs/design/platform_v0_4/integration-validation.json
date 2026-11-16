@@ -1,0 +1,465 @@
+{
+  "status": "PASS",
+  "checks": 91,
+  "issues": [],
+  "results": [
+    {
+      "check": "hash:docs/design/platform_v0_4/core.schema.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unique-schema-uri:urn:enargeia:platform:0.1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/permit-profile.schema.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unique-schema-uri:urn:enargeia:profile:synthetic-permit:0.1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/licence-profile.schema.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unique-schema-uri:urn:enargeia:profile:synthetic-licence:0.1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/platform.openapi.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/operations.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/export-contract.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/csv-row.schema.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unique-schema-uri:urn:enargeia:csv:0.1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/authority-joins.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/predecessor-pins.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/protocol.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixtures.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-export-manifest.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-csv-rows.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/validate_design.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/static-validation.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-cases.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-events.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-evidence.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-permit_profile.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-licence_profile.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-coverage.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-links.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-assertions.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/semantic.schema.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unique-schema-uri:urn:enargeia:semantic:0.1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/semantic-contract.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/schema-registrations.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/correction-witnesses.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/fixture-lossless-public.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/csv-roundtrip-fixtures.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/changed-files-R1-R4.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/navigation-regeneration.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/changed-files-R4-navigation.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/inventory.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/README.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/transactions.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/inputs.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/schema-bindings.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/check_design.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/static-checks.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/check_corrections.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/correction-checks.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/changed-files-R2-R4-R5.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/storage/inventory.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/consumer-contract.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/interactions.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/operator-duties.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/visual-tokens.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/evaluation.schema.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unique-schema-uri:urn:enargeia:platform-evaluation:0.1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/evaluation_overlay.sql",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/evaluation-binding.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/scenario-matrix.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/legacy-evaluation-preservation.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/predecessor-bindings.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/inputs.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/validate_design.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/static-validation.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/evaluation-catalog.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/evaluation-insertion-fixtures.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/consumer-continuation-fixtures.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/r6_static_checks.py",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/r6-static-validation.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/changed-files-R6.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/consumers/inventory.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/scope-repair.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/scope-impact.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/scope-review.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/platform-security.schema.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unique-schema-uri:urn:enargeia:platform-security:0.1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/permission-bindings.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/permission-static-checks.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/permission-correction.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/baseline-conservation.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/review-guide.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/design/platform_v0_4/final-pin-reconciliation.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hash:docs/2_canonical_design_spec_v0.4_draft.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "new-normative-ref-closure",
+      "passed": true,
+      "detail": {
+        "resolved_refs": 433
+      }
+    },
+    {
+      "check": "old-canonical-unchanged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "original-appendices-byte-identical",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "original-112-requirement-anchor-identity",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "original-112-full-landings-preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "all59-impact-rows-retained",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no-new-requirement-reservations",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no-new-tickets",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "narrative-local-link-closure",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "assurance": "Exact bytes, JSON parse, declared schema reference/selector closure and structural conservation only; not a standards-engine, SQL grammar/runtime, mounted/source/human/public/economic pass. Baseline98 pins checked separately and unchanged accepted upstream assurance reused."
+}

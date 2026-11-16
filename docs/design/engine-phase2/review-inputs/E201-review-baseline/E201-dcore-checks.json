@@ -1,0 +1,123 @@
+{
+  "at": "2026-11-13T00:47:14.286633+00:00",
+  "status": "affected static contracts/fixtures only; no owner semantics, concurrency, runtime, browser, source or human proof",
+  "checks": [
+    {
+      "id": "unique-operations",
+      "pass": true,
+      "detail": 474
+    },
+    {
+      "id": "path-parameters",
+      "pass": true,
+      "detail": "Exact path parameters and unique operation identity; not official OpenAPI validation"
+    },
+    {
+      "id": "producer-and-operation-denominator",
+      "pass": true,
+      "detail": {
+        "producer_rows": 79,
+        "capabilities": 84,
+        "operations": 474
+      }
+    },
+    {
+      "id": "fixture-body-hashes",
+      "pass": true,
+      "detail": 219
+    },
+    {
+      "id": "exact-E201-fixture-refs",
+      "pass": true,
+      "detail": {
+        "occurrences": 201,
+        "unresolved": []
+      }
+    },
+    {
+      "id": "exact-owner-request-A0",
+      "pass": true,
+      "detail": "Exact whole producer fixture, not selected matching fields"
+    },
+    {
+      "id": "exact-owner-request-A1",
+      "pass": true,
+      "detail": "Exact whole producer fixture, not selected matching fields"
+    },
+    {
+      "id": "exact-owner-request-A2",
+      "pass": true,
+      "detail": "Exact whole producer fixture, not selected matching fields"
+    },
+    {
+      "id": "exact-owner-request-A5",
+      "pass": true,
+      "detail": "Exact whole producer fixture, not selected matching fields"
+    },
+    {
+      "id": "publication-owner-manifest",
+      "pass": true,
+      "detail": "Exact current attempt with typed console grant"
+    },
+    {
+      "id": "distinct-physical-bootstrap",
+      "pass": true,
+      "detail": "Original C202 execution-1/cut0 not mutated or used as physical bootstrap"
+    },
+    {
+      "id": "retained-D1-bytes",
+      "pass": true,
+      "detail": "P2 current by fixture precondition; byte equality only, no transport execution"
+    },
+    {
+      "id": "exact-D-current-use-fields",
+      "pass": true,
+      "detail": "String equality of declared test bindings, not current live authorization evaluation"
+    },
+    {
+      "id": "producer-snapshot-hashes",
+      "pass": true,
+      "detail": "D201/D202 exact fixtures"
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "sources": [
+    {
+      "file": "E201-contracts.json",
+      "sha256": "7473468cd9a892b95a08d8ea9973184f775c3260c86cf5dab9bfec454941ad1a"
+    },
+    {
+      "file": "E201-openapi.json",
+      "sha256": "a0501f7ff495b554a8d61ae16544b03ff82769afe946bbafe1829d3859a220ee"
+    },
+    {
+      "file": "E201-capabilities.json",
+      "sha256": "7f309cac8ddce26796fd5e0954a5bca33a36235dbd1f3b13ecffd9123831c89f"
+    },
+    {
+      "file": "E201-journeys.json",
+      "sha256": "f7f8d5a9c6aee22d13a99473ce86967da71f99117f21d7fde3ec0a8ebc64794a"
+    },
+    {
+      "file": "E201-backend-fixture-state.json",
+      "sha256": "71bee77c2956e4e02eda12d9b824078138574caefb2bdae1d32e4165b60b5ac2"
+    },
+    {
+      "file": "D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "file": "D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523"
+    },
+    {
+      "file": "D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae"
+    },
+    {
+      "file": "D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf"
+    }
+  ]
+}

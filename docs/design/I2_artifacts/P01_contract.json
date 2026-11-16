@@ -1,0 +1,5353 @@
+{
+  "work": "I2-P01",
+  "status": "candidate after one grouped repair; awaiting affected-only independent recheck and root acceptance",
+  "contract_version": "I2-P01.design.2",
+  "primary": "docs/design/I2_counterexamples-and-cross-system-test-matrix.md",
+  "candidate_primary_sha256": "45e237561bf019d83985d0361df332a2f487e6ea7f3806f2c392409d0a396bd2",
+  "primary_frozen_at": "2026-11-11T18:38:14.182278+00:00",
+  "original_contract": {
+    "file": "R001",
+    "selector": "unit id I2; full questions/deliverables/acceptance/dependencies"
+  },
+  "hash_convention": "Each exact admitted file is hashed once in files. Selectors point to original full definitions, owners, conditions, closure evidence and layers; applications do not replace them. Hashes/ID counts are navigation and structural checks, not substantive coverage, current-use authority, archival completeness or executed acceptance.",
+  "original_duties": {
+    "A2": [
+      {
+        "id": "OL-A2-0004",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0004]"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C06"
+        ],
+        "application": "Keep organization/site/operator/term distinctions through actual writer and customer meaning; future native relationships remain gated."
+      },
+      {
+        "id": "OL-A2-0007",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0007]"
+        },
+        "I2": [
+          "C03",
+          "C17"
+        ],
+        "application": "Retain permit grain and unresolved project assignment across resource revisions and joins."
+      },
+      {
+        "id": "OL-A2-0008",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0008]"
+        },
+        "I2": [
+          "C03",
+          "C06",
+          "C36"
+        ],
+        "application": "SF role expansion cannot multiply declared values; currency/basis and unknown project totals survive diagnostics and later output."
+      },
+      {
+        "id": "OL-A2-0009",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0009]"
+        },
+        "I2": [
+          "C02",
+          "C03"
+        ],
+        "application": "Preserve opaque issuer/resource/epoch/key strings including zeros at writer and channels."
+      },
+      {
+        "id": "OL-A2-0013",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0013]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Geometry type/precision/distance units remain source-scoped; initial geography output withheld, future geocode not unit proof."
+      },
+      {
+        "id": "OL-A2-0014",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0014]"
+        },
+        "I2": [
+          "C05",
+          "C06"
+        ],
+        "application": "Unit/parcel/site constraints reject address shortcuts; ZIP/nearest parcel/missing unit never substitutes for identity."
+      },
+      {
+        "id": "OL-A2-0021",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0021]"
+        },
+        "I2": [
+          "C04",
+          "C17"
+        ],
+        "application": "Unknown/null and source date precision remain visible; commit visibility intervals are a separate clock."
+      },
+      {
+        "id": "OL-A2-0024",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0024]"
+        },
+        "I2": [
+          "C04",
+          "C09"
+        ],
+        "application": "Query actual ordinal/visibility-bound histories and separate append-only closure links; uncertain as-of gives history_unavailable."
+      },
+      {
+        "id": "OL-A2-0025",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0025]"
+        },
+        "I2": [
+          "C04",
+          "C08",
+          "C43"
+        ],
+        "application": "Old-first-observed/backfill keeps actual observation clock and cannot claim historical early delivery."
+      },
+      {
+        "id": "OL-A2-0026",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0026]"
+        },
+        "I2": [
+          "C05",
+          "C09",
+          "C21"
+        ],
+        "application": "Atomic merge reversal/split preserves origin anchors, linked history and cause-aware stable corrections."
+      },
+      {
+        "id": "OL-A2-0027",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0027]"
+        },
+        "I2": [
+          "C10",
+          "C33",
+          "C34"
+        ],
+        "application": "Controlled-copy erasure, allowed tombstone/no-residual variants and replay limitations survive restore."
+      },
+      {
+        "id": "OL-A2-0028",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0028]"
+        },
+        "I2": [
+          "C12",
+          "C17",
+          "C18"
+        ],
+        "application": "Actual evidence/export gateway cannot redirect or reveal guessed private raw objects."
+      },
+      {
+        "id": "OL-A2-0032",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0032]"
+        },
+        "I2": [
+          "C01",
+          "C02"
+        ],
+        "application": "200/loginHTML and malformed payload fail actual acquisition, leaving qualified last-good state."
+      },
+      {
+        "id": "OL-A2-0034",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0034]"
+        },
+        "I2": [
+          "C01",
+          "C07",
+          "C09"
+        ],
+        "application": "Distinct fetch audit and semantic effect key; parser failure withholds publication and permitted recovery preserves input provenance."
+      },
+      {
+        "id": "OL-A2-0035",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0035]"
+        },
+        "I2": [
+          "C02",
+          "C07"
+        ],
+        "application": "System-only replacement mutation plus separately actual deployed source capability/currentness evidence."
+      },
+      {
+        "id": "OL-A2-0037",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0037]"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "C07"
+        ],
+        "application": "Declared complete frame/stable keys and fiscal/header/truncation contract changes before absence inference."
+      },
+      {
+        "id": "OL-A2-0038",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0038]"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "C48"
+        ],
+        "application": "Actual admitted source cursor/rate behavior remains source study; no customer cursor substitutes."
+      },
+      {
+        "id": "OL-A2-0039",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0039]"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "C07"
+        ],
+        "application": "Mutable sweeps retain snapshot uncertainty even with matching totals and metadata."
+      },
+      {
+        "id": "OL-A2-0041",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0041]"
+        },
+        "I2": [
+          "C01",
+          "C07",
+          "C15"
+        ],
+        "application": "Partial acquisition/traversal cannot produce disappearance or completed-baseline readout."
+      },
+      {
+        "id": "OL-A2-0042",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0042]"
+        },
+        "I2": [
+          "C07",
+          "C08",
+          "C17"
+        ],
+        "application": "Scoped not-observed, repeated absence and explicit supported transition remain distinct case/evidence states."
+      },
+      {
+        "id": "OL-A2-0043",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0043]"
+        },
+        "I2": [
+          "C06",
+          "C07",
+          "C08"
+        ],
+        "application": "Missing row/view/failure never becomes generic closure, revocation, repayment or cancellation."
+      },
+      {
+        "id": "OL-A2-0044",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0044]"
+        },
+        "I2": [
+          "C02",
+          "C14"
+        ],
+        "application": "Actual bounded hostile-content/archive/encoding parser and network sandbox, not prompt instruction only."
+      },
+      {
+        "id": "OL-A2-0045",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0045]"
+        },
+        "I2": [
+          "C02",
+          "C04"
+        ],
+        "application": "Malformed/shifted date/header/footnote cases quarantine or retain unknown; native strings never coerced."
+      },
+      {
+        "id": "OL-A2-0046",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0046]"
+        },
+        "I2": [
+          "C02",
+          "C07"
+        ],
+        "application": "Semantic fingerprint includes meaningful fields/mapping version and excludes irrelevant ordering/wrappers."
+      },
+      {
+        "id": "OL-A2-0049",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0049]"
+        },
+        "I2": [
+          "C02",
+          "C03",
+          "C08"
+        ],
+        "application": "Syntax conversion, sourced semantic assertion and inferred claim remain separate provenance and test oracles."
+      },
+      {
+        "id": "OL-A2-0053",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0053]"
+        },
+        "I2": [
+          "C03",
+          "C04",
+          "C06",
+          "C17"
+        ],
+        "application": "Source stage branches/regressions/resource conflicts retained, without inferred latest physical state."
+      },
+      {
+        "id": "OL-A2-0055",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0055]"
+        },
+        "I2": [
+          "C03",
+          "C06",
+          "C36"
+        ],
+        "application": "Declared estimate/fee/final-cost scopes stay separate; no output or economics sums unsupported values."
+      },
+      {
+        "id": "OL-A2-0056",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0056]"
+        },
+        "I2": [
+          "C03",
+          "C06"
+        ],
+        "application": "Reuse/revision/role/duplicate valuation/unknown tenant counterexamples preserve native family grain and gated stronger meanings."
+      },
+      {
+        "id": "OL-A2-0058",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0058]"
+        },
+        "I2": [
+          "C06",
+          "C08"
+        ],
+        "application": "Original T05/T06 licensing term/transaction/holder/location identity requires future native study, not permit rewrite."
+      },
+      {
+        "id": "OL-A2-0059",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0059]"
+        },
+        "I2": [
+          "C04",
+          "C06",
+          "C17"
+        ],
+        "application": "Conflicting dated claims remain scoped; expiry/status cannot imply closure."
+      },
+      {
+        "id": "OL-A2-0060",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0060]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Original T07 plan-review category/status and source-study gate retained; no new-operation from dataset title."
+      },
+      {
+        "id": "OL-A2-0061",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0061]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Original callback visit identity and source/time-specific severity meanings remain gated; no universal risk score."
+      },
+      {
+        "id": "OL-A2-0062",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0062]"
+        },
+        "I2": [
+          "C06",
+          "C08"
+        ],
+        "application": "Original temporary restriction/clearance versus permanent closure preserved without reputation/health inference."
+      },
+      {
+        "id": "OL-A2-0064",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0064]"
+        },
+        "I2": [
+          "C06",
+          "C48"
+        ],
+        "application": "Future contractor master/excluded population/contact meanings require original C8 study and Q9 repair before reliance."
+      },
+      {
+        "id": "OL-A2-0065",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0065]"
+        },
+        "I2": [
+          "C03",
+          "C06",
+          "C46"
+        ],
+        "application": "Native permit role association never establishes work/revenue or cross-state equivalence; exact D3 requirement retained."
+      },
+      {
+        "id": "OL-A2-0066",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0066]"
+        },
+        "I2": [
+          "C05",
+          "C06"
+        ],
+        "application": "Corporate/agent address not operating site/link proof; OBS-A3-05 remains actual source duty."
+      },
+      {
+        "id": "OL-A2-0068",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0068]"
+        },
+        "I2": [
+          "C05",
+          "C06"
+        ],
+        "application": "Ownership scope/type/date/role remains evidence-bound; contact/signature not beneficial ownership."
+      },
+      {
+        "id": "OL-A2-0069",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0069]"
+        },
+        "I2": [
+          "C05",
+          "C06"
+        ],
+        "application": "Typed parcel/building/address/unit and temporal split/merge not collapsed into site equivalence."
+      },
+      {
+        "id": "OL-A2-0072",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0072]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Original T20 UCC literal action/lapse meanings and source repair gates survive; no maturity/assets inference."
+      },
+      {
+        "id": "OL-A2-0078",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0078]"
+        },
+        "I2": [
+          "C01",
+          "C07"
+        ],
+        "application": "Repeated same bytes can create distinct observed fetch audit but one content object under permission."
+      },
+      {
+        "id": "OL-A2-0079",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0079]"
+        },
+        "I2": [
+          "C07",
+          "C08"
+        ],
+        "application": "Semantic version idempotency does not create a new fact/event from repeated native row."
+      },
+      {
+        "id": "OL-A2-0080",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0080]"
+        },
+        "I2": [
+          "C03",
+          "C06",
+          "C07"
+        ],
+        "application": "Source-native revision/renewal reconciliation before semantic event; future licensing original golden proof remains."
+      },
+      {
+        "id": "OL-A2-0082",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0082]"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C08"
+        ],
+        "application": "Case grouping uses supported relationship/time/scope; not universal string similarity."
+      },
+      {
+        "id": "OL-A2-0083",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0083]"
+        },
+        "I2": [
+          "C08",
+          "C19",
+          "C21"
+        ],
+        "application": "Materiality and delivered version history separate alert burden from sync state and money."
+      },
+      {
+        "id": "OL-A2-0084",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0084]"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C48"
+        ],
+        "application": "Cross-source exact equality and temporal reuse need actual native evidence before supported link."
+      },
+      {
+        "id": "OL-A2-0085",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0085]"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C42"
+        ],
+        "application": "Typed exact-link authority/uniqueness and unknown candidates; real blocking/link quality still independently measured."
+      },
+      {
+        "id": "OL-A2-0093",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0093]"
+        },
+        "I2": [
+          "C02",
+          "C06"
+        ],
+        "application": "Parsing/geocoding success cannot establish real business existence; preserve quality/provenance and current source gate."
+      },
+      {
+        "id": "OL-A2-0095",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0095]"
+        },
+        "I2": [
+          "C05",
+          "C42"
+        ],
+        "application": "Whole-cluster bridge constraints plus actual target-domain pair/cluster contamination/calibration with independent labels, uncertainty and abstention."
+      },
+      {
+        "id": "OL-A2-0096",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0096]"
+        },
+        "I2": [
+          "C03",
+          "C05"
+        ],
+        "application": "Cannot-link predicates scoped to entity type and supported identifier transitions, not unknown-as-contradiction."
+      },
+      {
+        "id": "OL-A2-0097",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0097]"
+        },
+        "I2": [
+          "C05",
+          "C06"
+        ],
+        "application": "Simultaneous distinct units/branches block weak-edge transitive merge; original T03/T04/T14 remain."
+      },
+      {
+        "id": "OL-A2-0098",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0098]"
+        },
+        "I2": [
+          "C05",
+          "C06"
+        ],
+        "application": "Transfer changes typed relationship/episode; site continuity may remain supported or uncertain."
+      },
+      {
+        "id": "OL-A2-0099",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0099]"
+        },
+        "I2": [
+          "C05",
+          "C37",
+          "C42"
+        ],
+        "application": "Inconsistent history/weak growth quarantined with actual bounded human review and empirical calibration separate."
+      },
+      {
+        "id": "OL-A2-0105",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0105]"
+        },
+        "I2": [
+          "C05",
+          "C09",
+          "C21"
+        ],
+        "application": "Correction recomputes cluster/case/event/dependent deliveries atomically, not only screen wording."
+      },
+      {
+        "id": "OL-A2-0108",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0108]"
+        },
+        "I2": [
+          "C04",
+          "C06",
+          "C08"
+        ],
+        "application": "Permit issuance/source completion cannot become official opening/construction start without separate supported meaning."
+      },
+      {
+        "id": "OL-A2-0111",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0111]"
+        },
+        "I2": [
+          "C08",
+          "C17"
+        ],
+        "application": "Case workflow state never represents physical permanent closure."
+      },
+      {
+        "id": "OL-A2-0112",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0112]"
+        },
+        "I2": [
+          "C08",
+          "C09",
+          "C42"
+        ],
+        "application": "Rule/profile/identity/exclusion/evidence/materiality version joins govern actual acceptance and evaluation."
+      },
+      {
+        "id": "OL-A2-0113",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0113]"
+        },
+        "I2": [
+          "C06",
+          "C08",
+          "C48"
+        ],
+        "application": "Future example rule source field requirements verified before meaning; unknown never defaults to new/opening forecast."
+      },
+      {
+        "id": "OL-A2-0116",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0116]"
+        },
+        "I2": [
+          "C07",
+          "C08"
+        ],
+        "application": "Product-specific material assertion diff; wrapper/representation changes do not alert."
+      },
+      {
+        "id": "OL-A2-0118",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0118]"
+        },
+        "I2": [
+          "C08",
+          "C19",
+          "C21",
+          "C22"
+        ],
+        "application": "Tenant/event-version/channel transport history separate from acceptance/publication and backfill."
+      },
+      {
+        "id": "OL-A2-0119",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0119]"
+        },
+        "I2": [
+          "C05",
+          "C08",
+          "C21"
+        ],
+        "application": "Stable same-claim corrections/retractions with explicit reasons; distinct successor events only for distinct supported claims."
+      },
+      {
+        "id": "OL-A2-0133",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0133]"
+        },
+        "I2": [
+          "C42",
+          "C43"
+        ],
+        "application": "Representative independent holdouts separate from known difficult/synthetic challenges; actual labels/rater disagreements required."
+      },
+      {
+        "id": "OL-A2-0135",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0135]"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "C09"
+        ],
+        "application": "Missing partitions/schema drift/key collisions prevent coherent accepted batch."
+      },
+      {
+        "id": "OL-A2-0136",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0136]"
+        },
+        "I2": [
+          "C08",
+          "C10",
+          "C17"
+        ],
+        "application": "Every visible event joins exact evidence/mapping/rule/clock/policy; row-specific evidence not parallel-array zip."
+      },
+      {
+        "id": "OL-A2-0139",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0139]"
+        },
+        "I2": [
+          "C18",
+          "C21",
+          "C22"
+        ],
+        "application": "Actual API/fixedCSV/notice correction paths with independent authority and downloaded-copy limits."
+      },
+      {
+        "id": "OL-A2-0140",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0140]"
+        },
+        "I2": [
+          "C01",
+          "C07"
+        ],
+        "application": "Source failure gives qualified stale/partial state, never closure/revocation event."
+      },
+      {
+        "id": "OL-A2-0142",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0142]"
+        },
+        "I2": [
+          "C04",
+          "C43",
+          "C44"
+        ],
+        "application": "Actual delivery-time frozen evidence versus later label/readout, with original repeated-observation gate still open."
+      },
+      {
+        "id": "OL-A2-0145",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0145]"
+        },
+        "I2": [
+          "C44"
+        ],
+        "application": "Right censoring, left truncation, competing outcomes and coverage loss distinct from negative outcome."
+      },
+      {
+        "id": "OL-A2-0155",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0155]"
+        },
+        "I2": [
+          "C09",
+          "C11",
+          "C28"
+        ],
+        "application": "Private staged bundle/anchors and coherent acceptance/publication manifests under at-least-once execution."
+      },
+      {
+        "id": "OL-A2-0156",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0156]"
+        },
+        "I2": [
+          "C19",
+          "C22",
+          "C35"
+        ],
+        "application": "DB intent→actual handoff→all-consumer usage/effect reconciliation includes unknown transport."
+      },
+      {
+        "id": "OL-A2-0157",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0157]"
+        },
+        "I2": [
+          "C14",
+          "C28",
+          "C30"
+        ],
+        "application": "Untrusted content cannot grant tool/network/private-data/deployment authority at actual executor."
+      },
+      {
+        "id": "OL-A2-0158",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0158]"
+        },
+        "I2": [
+          "C14"
+        ],
+        "application": "Admitted exact host/path, all-address DNS/public peer pinning, redirects0, bounded parsing and no customer URL SSRF."
+      },
+      {
+        "id": "OL-A2-0160",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0160]"
+        },
+        "I2": [
+          "C12",
+          "C15",
+          "C20",
+          "C27"
+        ],
+        "application": "Shared facts, references/preferences/usage/billing/analytics use actual tenant-bound keys and routes."
+      },
+      {
+        "id": "OL-A2-0161",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0161]"
+        },
+        "I2": [
+          "C12"
+        ],
+        "application": "Test actual pool/role/owner bypass boundaries; characterize compromised trusted gateway GUC privilege honestly."
+      },
+      {
+        "id": "OL-A2-0162",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0162]"
+        },
+        "I2": [
+          "C12",
+          "C17",
+          "C18"
+        ],
+        "application": "Serving role cannot traverse raw/credentials/history or another tenant through guessed identifiers."
+      },
+      {
+        "id": "OL-A2-0165",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0165]"
+        },
+        "I2": [
+          "C15",
+          "C16"
+        ],
+        "application": "Input-index baseline differs from publication high-water; moving data/gaps/current policy cause precise resume/reset."
+      },
+      {
+        "id": "OL-A2-0166",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0166]"
+        },
+        "I2": [
+          "C16",
+          "C18",
+          "C39"
+        ],
+        "application": "Gateway/expiry/token and safe machine errors with qualified stale/unsupported/reset state across routes."
+      },
+      {
+        "id": "OL-A2-0167",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0167]"
+        },
+        "I2": [
+          "C47"
+        ],
+        "application": "Original signed webhook/digest transport/dedup/failure-isolation obligation is explicitly scope-gated, not fulfilled by notices."
+      },
+      {
+        "id": "OL-A2-0168",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0168]"
+        },
+        "I2": [
+          "C19",
+          "C24",
+          "C25",
+          "C35",
+          "C36"
+        ],
+        "application": "Immutable local economic unit/all consumer pins and actual provider account/environment/invoice reconciliation."
+      },
+      {
+        "id": "OL-A2-0183",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0183]"
+        },
+        "I2": [
+          "C02",
+          "C07",
+          "C30",
+          "C37"
+        ],
+        "application": "Drift quarantine/last-good stale then exact approved replay counts/keys/distributions/events before release."
+      },
+      {
+        "id": "OL-A2-0206",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0206]"
+        },
+        "I2": [
+          "section3",
+          "section8"
+        ],
+        "application": "Concrete subsystem responsibilities/interfaces/storage/state/authority/failure/resource/build placement land in named J1 seams and C01–C48."
+      },
+      {
+        "id": "OL-A2-0207",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0207]"
+        },
+        "I2": [
+          "C10",
+          "C18",
+          "C21",
+          "C22"
+        ],
+        "application": "Downloaded exports unrecalled; use feasible current suppression/correction/reset/notice and explicit copy limits."
+      },
+      {
+        "id": "OL-A2-0218",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0218]"
+        },
+        "I2": [
+          "C48"
+        ],
+        "application": "Historical W01 seed becomes actual admission invalid-transition/history tests, not a ticket or accepted source."
+      },
+      {
+        "id": "OL-A2-0219",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0219]"
+        },
+        "I2": [
+          "C10",
+          "C17",
+          "C18",
+          "C38",
+          "C48"
+        ],
+        "application": "Historical W02 tests restricted fields/derivatives/unresolved source across actual surfaces plus exact current rights."
+      },
+      {
+        "id": "OL-A2-0221",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0221]"
+        },
+        "I2": [
+          "C01",
+          "C09",
+          "C12"
+        ],
+        "application": "Historical W04 tests actual raw/manifests partial/retry/crash/contentdedup/private authorization under current retention."
+      },
+      {
+        "id": "OL-A2-0222",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0222]"
+        },
+        "I2": [
+          "C02",
+          "C03",
+          "section6"
+        ],
+        "application": "Historical W05 requires permitted native golden plus distinct synthetic parser/drift/zero-preservation tests on actual code."
+      },
+      {
+        "id": "OL-A2-0223",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0223]"
+        },
+        "I2": [
+          "C01",
+          "C07"
+        ],
+        "application": "Historical W06 reorder/volatile/fiscal/partial scenarios plus real source universe/key proof before comparison."
+      },
+      {
+        "id": "OL-A2-0224",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0224]"
+        },
+        "I2": [
+          "C04",
+          "C05",
+          "C06"
+        ],
+        "application": "Historical W07 typed site/operator/license/term and actual temporal queries; native distinctions remain gated where outside scope."
+      },
+      {
+        "id": "OL-A2-0225",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0225]"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C42"
+        ],
+        "application": "Historical W08 namespace/unit constraints AND empirical independent known-link blocking recall/candidate explosion by stratum."
+      },
+      {
+        "id": "OL-A2-0226",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0226]"
+        },
+        "I2": [
+          "C05",
+          "C09",
+          "C21"
+        ],
+        "application": "Historical W09 actual reversible reassignment preserves history, stable event correction and downstream traces."
+      },
+      {
+        "id": "OL-A2-0227",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0227]"
+        },
+        "I2": [
+          "C08",
+          "C21",
+          "C42",
+          "C43"
+        ],
+        "application": "Historical W10 invariants plus actual case truth/materiality/duplicate/retraction/support quality, and separate forecast follow-up."
+      },
+      {
+        "id": "OL-A2-0229",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0229]"
+        },
+        "I2": [
+          "C15",
+          "C16",
+          "C17",
+          "C41"
+        ],
+        "application": "Historical W12 actual filtered bounded query/cursor/stale coverage paths and mounted performance."
+      },
+      {
+        "id": "OL-A2-0231",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0231]"
+        },
+        "I2": [
+          "C12",
+          "C19",
+          "C23",
+          "C24",
+          "C25",
+          "C26"
+        ],
+        "application": "Historical W14 tenant isolation, duplicate unit/money, refund/cancel and actual provider staging/live; simulation not demand."
+      },
+      {
+        "id": "OL-A2-0232",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0232]"
+        },
+        "I2": [
+          "C22",
+          "C47"
+        ],
+        "application": "Historical W15 retains original deferred signed channel proof; current necessary service notices independently tested."
+      },
+      {
+        "id": "OL-A2-0242",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0242]"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C06"
+        ],
+        "application": "ADR05 extends typed identities, not universal company-at-address merging; proposal not founder ratification."
+      },
+      {
+        "id": "OL-A2-0249",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0249]"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "C07",
+          "C42"
+        ],
+        "application": "Original G1 gate needs repeated actual complete/replayable source semantics, unadopted/unpassed until its own evidence."
+      },
+      {
+        "id": "OL-A2-0250",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0250]"
+        },
+        "I2": [
+          "C05",
+          "C08",
+          "C42"
+        ],
+        "application": "Original G2 gate retains target-domain blocking/pair/cluster/case quality, ambiguity/calibration/uncertainty, not merely fixture safety."
+      },
+      {
+        "id": "OL-A2-0267",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0267]"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "C14",
+          "C37"
+        ],
+        "application": "Unsupported/error paths explicit; no silent empty success or browser access-model fallback."
+      },
+      {
+        "id": "OL-A2-0273",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0273]"
+        },
+        "I2": [
+          "section5",
+          "section6",
+          "C42"
+        ],
+        "application": "Exact original T cases, separately permitted golden/synthetic challenge/actual representative evidence lanes."
+      },
+      {
+        "id": "OL-A2-0277",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0277]"
+        },
+        "I2": [
+          "section5",
+          "section8"
+        ],
+        "application": "All original T01–T24 retained verbatim with concrete cross-system or exact gated proof route; none marked executed."
+      },
+      {
+        "id": "OL-A2-0320",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0320]"
+        },
+        "I2": [
+          "C04",
+          "C06",
+          "C08"
+        ],
+        "application": "Observed historical license/addition versus new publication/activity remains original domain meaning, not selected permit rewrite."
+      },
+      {
+        "id": "OL-A2-0321",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0321]"
+        },
+        "I2": [
+          "C05",
+          "C06"
+        ],
+        "application": "Administrative ownership label scope cannot become beneficial ownership."
+      },
+      {
+        "id": "OL-A2-0322",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0322]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Exact plan category/status plus future source gate; no stronger opening meaning."
+      },
+      {
+        "id": "OL-A2-0324",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0324]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Inspection chronology corroboration separated from deferred regulatory-risk scoring under explicit Q3 scope."
+      },
+      {
+        "id": "OL-A2-0326",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0326]"
+        },
+        "I2": [
+          "C12",
+          "C20",
+          "C27"
+        ],
+        "application": "Selected private references/attention and later fixed account matching never become shared enrichment."
+      },
+      {
+        "id": "OL-A2-0338",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0338]"
+        },
+        "I2": [
+          "C19",
+          "C21",
+          "C24",
+          "C35"
+        ],
+        "application": "Delivered retry and required correction/retraction do not add duplicate economic charge."
+      },
+      {
+        "id": "OL-A2-0372",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0372]"
+        },
+        "I2": [
+          "C10",
+          "C17",
+          "C18",
+          "C21",
+          "C38"
+        ],
+        "application": "All contributing value/control lineage carries current use/redistribution/attribution/retention/suppression through every surface."
+      },
+      {
+        "id": "OL-A2-0373",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0373]"
+        },
+        "I2": [
+          "C10"
+        ],
+        "application": "Alternate support must actually rebuild dependent result; replacement citation alone cannot wash restricted lineage."
+      },
+      {
+        "id": "OL-A2-0374",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0374]"
+        },
+        "I2": [
+          "C48"
+        ],
+        "application": "Exact admission states and policy-governed promotion/current delegation; automated self-admission denied."
+      },
+      {
+        "id": "OL-A2-0399",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0399]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Original inspection/callback/status chronology requires actual C2 study before business-transition meaning."
+      },
+      {
+        "id": "OL-A2-0424",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0424]"
+        },
+        "I2": [
+          "C01",
+          "C07",
+          "C09",
+          "C29",
+          "C36"
+        ],
+        "application": "Phase1 actual native/manifests/replay/quarantine/idempotency plus real multicycle cost/work before broader build claims."
+      },
+      {
+        "id": "OL-A2-0425",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0425]"
+        },
+        "I2": [
+          "C05",
+          "C08",
+          "C21",
+          "C42",
+          "C45"
+        ],
+        "application": "Phase2 typed identity/correction invariants and actual heldout quality, duplicate audit, reconstructability and useful yield."
+      },
+      {
+        "id": "OL-A2-0446",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0446]"
+        },
+        "I2": [
+          "C06"
+        ],
+        "application": "Original T21 representative secured party/underlying lender uncertainty and UCC native depth gate retained."
+      },
+      {
+        "id": "OL-A2-0457",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0457]"
+        },
+        "I2": [
+          "C06",
+          "C44"
+        ],
+        "application": "Unobserved technology/insurance/finance/equipment/web presence is unknown observability, not confirmed absence."
+      },
+      {
+        "id": "OL-A2-0467",
+        "original": {
+          "file": "R005",
+          "selector": "[id=OL-A2-0467]"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "section6"
+        ],
+        "application": "Actual profile retrieval/encoding/distributions/duplicate overlap preserved; source/golden proof not replaced by synthetic challenge."
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-04",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-04"
+        },
+        "I2": [
+          "C20",
+          "C23",
+          "C27",
+          "C39",
+          "C40",
+          "C45"
+        ]
+      },
+      {
+        "id": "OL-SEC-05",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-05"
+        },
+        "I2": [
+          "C19",
+          "C23",
+          "C24",
+          "C36",
+          "C45"
+        ]
+      },
+      {
+        "id": "OL-SEC-08",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-08"
+        },
+        "I2": [
+          "C10",
+          "C12",
+          "C14",
+          "C38",
+          "C48"
+        ]
+      },
+      {
+        "id": "OL-SEC-10",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-10"
+        },
+        "I2": [
+          "C01",
+          "C03",
+          "C06",
+          "C48",
+          "section7"
+        ]
+      },
+      {
+        "id": "OL-SEC-11",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-11"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C06"
+        ]
+      },
+      {
+        "id": "OL-SEC-12",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-12"
+        },
+        "I2": [
+          "C04",
+          "C09",
+          "C10",
+          "C17",
+          "C43"
+        ]
+      },
+      {
+        "id": "OL-SEC-13",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-13"
+        },
+        "I2": [
+          "C01",
+          "C02",
+          "C07",
+          "C28",
+          "C29"
+        ]
+      },
+      {
+        "id": "OL-SEC-14",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-14"
+        },
+        "I2": [
+          "C02",
+          "C03",
+          "C06",
+          "C42"
+        ]
+      },
+      {
+        "id": "OL-SEC-15",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-15"
+        },
+        "I2": [
+          "C03",
+          "C05",
+          "C20",
+          "C42"
+        ]
+      },
+      {
+        "id": "OL-SEC-16",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-16"
+        },
+        "I2": [
+          "C08",
+          "C21",
+          "C22",
+          "C42"
+        ]
+      },
+      {
+        "id": "OL-SEC-17",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-17"
+        },
+        "I2": [
+          "C42",
+          "C43",
+          "C44",
+          "C45"
+        ]
+      },
+      {
+        "id": "OL-SEC-18",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-18"
+        },
+        "I2": [
+          "C09",
+          "C11",
+          "C12",
+          "C14",
+          "C28",
+          "C31",
+          "C33"
+        ]
+      },
+      {
+        "id": "OL-SEC-19",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-19"
+        },
+        "I2": [
+          "C28",
+          "C29",
+          "C30",
+          "C36",
+          "C38",
+          "C46"
+        ]
+      },
+      {
+        "id": "OL-SEC-21",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-21"
+        },
+        "I2": [
+          "section2",
+          "section7",
+          "section8",
+          "C45",
+          "C46"
+        ]
+      },
+      {
+        "id": "OL-SEC-22",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-22"
+        },
+        "I2": [
+          "section3",
+          "section4",
+          "section8"
+        ]
+      },
+      {
+        "id": "OL-SEC-23",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-23"
+        },
+        "I2": [
+          "C29",
+          "C34",
+          "C37",
+          "C45",
+          "C48"
+        ]
+      },
+      {
+        "id": "OL-SEC-24",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-24"
+        },
+        "I2": [
+          "C06",
+          "C23",
+          "C38",
+          "C45",
+          "C46",
+          "section7"
+        ],
+        "requirement_route": "mapped_market_requirements[id=REQ-MKT-0001]"
+      },
+      {
+        "id": "OL-SEC-26",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-SEC-26"
+        },
+        "I2": [
+          "section5",
+          "section6",
+          "section7",
+          "section8"
+        ]
+      },
+      {
+        "id": "OL-APP-B",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-APP-B"
+        },
+        "I2": [
+          "section5"
+        ]
+      },
+      {
+        "id": "OL-T01",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T01"
+        },
+        "I2": [
+          "section5/T01"
+        ]
+      },
+      {
+        "id": "OL-T02",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T02"
+        },
+        "I2": [
+          "section5/T02"
+        ]
+      },
+      {
+        "id": "OL-T03",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T03"
+        },
+        "I2": [
+          "section5/T03"
+        ]
+      },
+      {
+        "id": "OL-T04",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T04"
+        },
+        "I2": [
+          "section5/T04"
+        ]
+      },
+      {
+        "id": "OL-T05",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T05"
+        },
+        "I2": [
+          "section5/T05"
+        ]
+      },
+      {
+        "id": "OL-T06",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T06"
+        },
+        "I2": [
+          "section5/T06"
+        ]
+      },
+      {
+        "id": "OL-T07",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T07"
+        },
+        "I2": [
+          "section5/T07"
+        ]
+      },
+      {
+        "id": "OL-T08",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T08"
+        },
+        "I2": [
+          "section5/T08"
+        ]
+      },
+      {
+        "id": "OL-T09",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T09"
+        },
+        "I2": [
+          "section5/T09"
+        ]
+      },
+      {
+        "id": "OL-T10",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T10"
+        },
+        "I2": [
+          "section5/T10"
+        ]
+      },
+      {
+        "id": "OL-T11",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T11"
+        },
+        "I2": [
+          "section5/T11"
+        ]
+      },
+      {
+        "id": "OL-T12",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T12"
+        },
+        "I2": [
+          "section5/T12"
+        ]
+      },
+      {
+        "id": "OL-T13",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T13"
+        },
+        "I2": [
+          "section5/T13"
+        ]
+      },
+      {
+        "id": "OL-T14",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T14"
+        },
+        "I2": [
+          "section5/T14"
+        ]
+      },
+      {
+        "id": "OL-T15",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T15"
+        },
+        "I2": [
+          "section5/T15"
+        ]
+      },
+      {
+        "id": "OL-T16",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T16"
+        },
+        "I2": [
+          "section5/T16"
+        ]
+      },
+      {
+        "id": "OL-T17",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T17"
+        },
+        "I2": [
+          "section5/T17"
+        ]
+      },
+      {
+        "id": "OL-T18",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T18"
+        },
+        "I2": [
+          "section5/T18"
+        ]
+      },
+      {
+        "id": "OL-T19",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T19"
+        },
+        "I2": [
+          "section5/T19"
+        ]
+      },
+      {
+        "id": "OL-T20",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T20"
+        },
+        "I2": [
+          "section5/T20"
+        ]
+      },
+      {
+        "id": "OL-T21",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T21"
+        },
+        "I2": [
+          "section5/T21"
+        ]
+      },
+      {
+        "id": "OL-T22",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T22"
+        },
+        "I2": [
+          "section5/T22"
+        ]
+      },
+      {
+        "id": "OL-T23",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T23"
+        },
+        "I2": [
+          "section5/T23"
+        ]
+      },
+      {
+        "id": "OL-T24",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-T24"
+        },
+        "I2": [
+          "section5/T24"
+        ]
+      },
+      {
+        "id": "OL-HANDOFF-07",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-HANDOFF-07"
+        },
+        "I2": [
+          "C06",
+          "C08",
+          "section5"
+        ]
+      },
+      {
+        "id": "OL-USER-01",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-USER-01"
+        },
+        "I2": [
+          "section2",
+          "section3",
+          "section8"
+        ]
+      },
+      {
+        "id": "OL-A2-0004",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0004"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0004]"
+      },
+      {
+        "id": "OL-A2-0007",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0007"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0007]"
+      },
+      {
+        "id": "OL-A2-0008",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0008"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0008]"
+      },
+      {
+        "id": "OL-A2-0009",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0009"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0009]"
+      },
+      {
+        "id": "OL-A2-0013",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0013"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0013]"
+      },
+      {
+        "id": "OL-A2-0014",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0014"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0014]"
+      },
+      {
+        "id": "OL-A2-0021",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0021"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0021]"
+      },
+      {
+        "id": "OL-A2-0024",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0024"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0024]"
+      },
+      {
+        "id": "OL-A2-0025",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0025"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0025]"
+      },
+      {
+        "id": "OL-A2-0026",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0026"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0026]"
+      },
+      {
+        "id": "OL-A2-0027",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0027"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0027]"
+      },
+      {
+        "id": "OL-A2-0028",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0028"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0028]"
+      },
+      {
+        "id": "OL-A2-0032",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0032"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0032]"
+      },
+      {
+        "id": "OL-A2-0034",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0034"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0034]"
+      },
+      {
+        "id": "OL-A2-0035",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0035"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0035]"
+      },
+      {
+        "id": "OL-A2-0037",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0037"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0037]"
+      },
+      {
+        "id": "OL-A2-0038",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0038"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0038]"
+      },
+      {
+        "id": "OL-A2-0039",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0039"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0039]"
+      },
+      {
+        "id": "OL-A2-0041",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0041"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0041]"
+      },
+      {
+        "id": "OL-A2-0042",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0042"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0042]"
+      },
+      {
+        "id": "OL-A2-0043",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0043"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0043]"
+      },
+      {
+        "id": "OL-A2-0044",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0044"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0044]"
+      },
+      {
+        "id": "OL-A2-0045",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0045"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0045]"
+      },
+      {
+        "id": "OL-A2-0046",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0046"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0046]"
+      },
+      {
+        "id": "OL-A2-0049",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0049"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0049]"
+      },
+      {
+        "id": "OL-A2-0053",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0053"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0053]"
+      },
+      {
+        "id": "OL-A2-0055",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0055"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0055]"
+      },
+      {
+        "id": "OL-A2-0056",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0056"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0056]"
+      },
+      {
+        "id": "OL-A2-0058",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0058"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0058]"
+      },
+      {
+        "id": "OL-A2-0059",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0059"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0059]"
+      },
+      {
+        "id": "OL-A2-0060",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0060"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0060]"
+      },
+      {
+        "id": "OL-A2-0061",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0061"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0061]"
+      },
+      {
+        "id": "OL-A2-0062",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0062"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0062]"
+      },
+      {
+        "id": "OL-A2-0064",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0064"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0064]"
+      },
+      {
+        "id": "OL-A2-0065",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0065"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0065]"
+      },
+      {
+        "id": "OL-A2-0066",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0066"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0066]"
+      },
+      {
+        "id": "OL-A2-0068",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0068"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0068]"
+      },
+      {
+        "id": "OL-A2-0069",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0069"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0069]"
+      },
+      {
+        "id": "OL-A2-0072",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0072"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0072]"
+      },
+      {
+        "id": "OL-A2-0078",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0078"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0078]"
+      },
+      {
+        "id": "OL-A2-0079",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0079"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0079]"
+      },
+      {
+        "id": "OL-A2-0080",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0080"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0080]"
+      },
+      {
+        "id": "OL-A2-0082",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0082"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0082]"
+      },
+      {
+        "id": "OL-A2-0083",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0083"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0083]"
+      },
+      {
+        "id": "OL-A2-0084",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0084"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0084]"
+      },
+      {
+        "id": "OL-A2-0085",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0085"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0085]"
+      },
+      {
+        "id": "OL-A2-0093",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0093"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0093]"
+      },
+      {
+        "id": "OL-A2-0095",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0095"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0095]"
+      },
+      {
+        "id": "OL-A2-0096",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0096"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0096]"
+      },
+      {
+        "id": "OL-A2-0097",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0097"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0097]"
+      },
+      {
+        "id": "OL-A2-0098",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0098"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0098]"
+      },
+      {
+        "id": "OL-A2-0099",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0099"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0099]"
+      },
+      {
+        "id": "OL-A2-0105",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0105"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0105]"
+      },
+      {
+        "id": "OL-A2-0108",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0108"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0108]"
+      },
+      {
+        "id": "OL-A2-0111",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0111"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0111]"
+      },
+      {
+        "id": "OL-A2-0112",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0112"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0112]"
+      },
+      {
+        "id": "OL-A2-0113",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0113"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0113]"
+      },
+      {
+        "id": "OL-A2-0116",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0116"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0116]"
+      },
+      {
+        "id": "OL-A2-0118",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0118"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0118]"
+      },
+      {
+        "id": "OL-A2-0119",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0119"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0119]"
+      },
+      {
+        "id": "OL-A2-0133",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0133"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0133]"
+      },
+      {
+        "id": "OL-A2-0135",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0135"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0135]"
+      },
+      {
+        "id": "OL-A2-0136",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0136"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0136]"
+      },
+      {
+        "id": "OL-A2-0139",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0139"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0139]"
+      },
+      {
+        "id": "OL-A2-0140",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0140"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0140]"
+      },
+      {
+        "id": "OL-A2-0142",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0142"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0142]"
+      },
+      {
+        "id": "OL-A2-0145",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0145"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0145]"
+      },
+      {
+        "id": "OL-A2-0155",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0155"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0155]"
+      },
+      {
+        "id": "OL-A2-0156",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0156"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0156]"
+      },
+      {
+        "id": "OL-A2-0157",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0157"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0157]"
+      },
+      {
+        "id": "OL-A2-0158",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0158"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0158]"
+      },
+      {
+        "id": "OL-A2-0160",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0160"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0160]"
+      },
+      {
+        "id": "OL-A2-0161",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0161"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0161]"
+      },
+      {
+        "id": "OL-A2-0162",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0162"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0162]"
+      },
+      {
+        "id": "OL-A2-0165",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0165"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0165]"
+      },
+      {
+        "id": "OL-A2-0166",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0166"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0166]"
+      },
+      {
+        "id": "OL-A2-0167",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0167"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0167]"
+      },
+      {
+        "id": "OL-A2-0168",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0168"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0168]"
+      },
+      {
+        "id": "OL-A2-0183",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0183"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0183]"
+      },
+      {
+        "id": "OL-A2-0206",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0206"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0206]"
+      },
+      {
+        "id": "OL-A2-0207",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0207"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0207]"
+      },
+      {
+        "id": "OL-A2-0218",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0218"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0218]"
+      },
+      {
+        "id": "OL-A2-0219",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0219"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0219]"
+      },
+      {
+        "id": "OL-A2-0221",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0221"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0221]"
+      },
+      {
+        "id": "OL-A2-0222",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0222"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0222]"
+      },
+      {
+        "id": "OL-A2-0223",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0223"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0223]"
+      },
+      {
+        "id": "OL-A2-0224",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0224"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0224]"
+      },
+      {
+        "id": "OL-A2-0225",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0225"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0225]"
+      },
+      {
+        "id": "OL-A2-0226",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0226"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0226]"
+      },
+      {
+        "id": "OL-A2-0227",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0227"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0227]"
+      },
+      {
+        "id": "OL-A2-0229",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0229"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0229]"
+      },
+      {
+        "id": "OL-A2-0231",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0231"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0231]"
+      },
+      {
+        "id": "OL-A2-0232",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0232"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0232]"
+      },
+      {
+        "id": "OL-A2-0242",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0242"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0242]"
+      },
+      {
+        "id": "OL-A2-0249",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0249"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0249]"
+      },
+      {
+        "id": "OL-A2-0250",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0250"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0250]"
+      },
+      {
+        "id": "OL-A2-0267",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0267"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0267]"
+      },
+      {
+        "id": "OL-A2-0273",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0273"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0273]"
+      },
+      {
+        "id": "OL-A2-0277",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0277"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0277]"
+      },
+      {
+        "id": "OL-A2-0320",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0320"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0320]"
+      },
+      {
+        "id": "OL-A2-0321",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0321"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0321]"
+      },
+      {
+        "id": "OL-A2-0322",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0322"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0322]"
+      },
+      {
+        "id": "OL-A2-0324",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0324"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0324]"
+      },
+      {
+        "id": "OL-A2-0326",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0326"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0326]"
+      },
+      {
+        "id": "OL-A2-0338",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0338"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0338]"
+      },
+      {
+        "id": "OL-A2-0372",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0372"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0372]"
+      },
+      {
+        "id": "OL-A2-0373",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0373"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0373]"
+      },
+      {
+        "id": "OL-A2-0374",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0374"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0374]"
+      },
+      {
+        "id": "OL-A2-0399",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0399"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0399]"
+      },
+      {
+        "id": "OL-A2-0424",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0424"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0424]"
+      },
+      {
+        "id": "OL-A2-0425",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0425"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0425]"
+      },
+      {
+        "id": "OL-A2-0446",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0446"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0446]"
+      },
+      {
+        "id": "OL-A2-0457",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0457"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0457]"
+      },
+      {
+        "id": "OL-A2-0467",
+        "original": {
+          "file": "R008",
+          "selector": "table row first cell OL-A2-0467"
+        },
+        "I2_application_ref": "original_duties.A2[id=OL-A2-0467]"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "AC-A2-01",
+        "original": {
+          "file": "R006",
+          "selector": "[duty_id=AC-A2-01]"
+        },
+        "I2": [
+          "section7/AC-A2-01"
+        ]
+      },
+      {
+        "id": "AC-A2-02",
+        "original": {
+          "file": "R006",
+          "selector": "[duty_id=AC-A2-02]"
+        },
+        "I2": [
+          "section7/AC-A2-02"
+        ]
+      },
+      {
+        "id": "AC-A2-03",
+        "original": {
+          "file": "R006",
+          "selector": "[duty_id=AC-A2-03]"
+        },
+        "I2": [
+          "section7/AC-A2-03"
+        ]
+      },
+      {
+        "id": "AC-A2-04",
+        "original": {
+          "file": "R006",
+          "selector": "[duty_id=AC-A2-04]"
+        },
+        "I2": [
+          "section7/AC-A2-04"
+        ]
+      },
+      {
+        "id": "AC-A2-05",
+        "original": {
+          "file": "R006",
+          "selector": "[duty_id=AC-A2-05]"
+        },
+        "I2": [
+          "section7/AC-A2-05"
+        ]
+      },
+      {
+        "id": "AC-A2-06",
+        "original": {
+          "file": "R006",
+          "selector": "[duty_id=AC-A2-06]"
+        },
+        "I2": [
+          "section7/AC-A2-06"
+        ]
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A1-01"
+        },
+        "I2": [
+          "section7/OBS-A1-01"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A1-02",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A1-02"
+        },
+        "I2": [
+          "section7/OBS-A1-02"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A1-03",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A1-03"
+        },
+        "I2": [
+          "section7/OBS-A1-03"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A1-04",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A1-04"
+        },
+        "I2": [
+          "section7/OBS-A1-04"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A1-05",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A1-05"
+        },
+        "I2": [
+          "section7/OBS-A1-05"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A1-06",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A1-06"
+        },
+        "I2": [
+          "section7/OBS-A1-06"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A2-01",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A2-01"
+        },
+        "I2": [
+          "section7/OBS-A2-01"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A2-02",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A2-02"
+        },
+        "I2": [
+          "section7/OBS-A2-02"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      },
+      {
+        "id": "OBS-A3-05",
+        "original": {
+          "file": "R007",
+          "selector": "row obligation_id=OBS-A3-05"
+        },
+        "I2": [
+          "section7/OBS-A3-05"
+        ],
+        "status": "open; original owner/evidence/earliest_readout/blocks unchanged"
+      }
+    ],
+    "reconciliation": [
+      {
+        "id": "RC1",
+        "original": {
+          "file": "R009",
+          "selector": "RC1"
+        },
+        "I2": [
+          "section7"
+        ],
+        "status": "required at actual reliance; unchanged"
+      },
+      {
+        "id": "RC2",
+        "original": {
+          "file": "R009",
+          "selector": "RC2"
+        },
+        "I2": [
+          "section7"
+        ],
+        "status": "required at actual reliance; unchanged"
+      },
+      {
+        "id": "RC3",
+        "original": {
+          "file": "R009",
+          "selector": "RC3"
+        },
+        "I2": [
+          "section7"
+        ],
+        "status": "required at actual reliance; unchanged"
+      },
+      {
+        "id": "RC4",
+        "original": {
+          "file": "R009",
+          "selector": "RC4"
+        },
+        "I2": [
+          "section7"
+        ],
+        "status": "required at actual reliance; unchanged"
+      }
+    ]
+  },
+  "counterexamples": [
+    {
+      "id": "T01",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T01"
+      },
+      "I2": "section5/T01",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T02",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T02"
+      },
+      "I2": "section5/T02",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T03",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T03"
+      },
+      "I2": "section5/T03",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T04",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T04"
+      },
+      "I2": "section5/T04",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T05",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T05"
+      },
+      "I2": "section5/T05",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T06",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T06"
+      },
+      "I2": "section5/T06",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T07",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T07"
+      },
+      "I2": "section5/T07",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T08",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T08"
+      },
+      "I2": "section5/T08",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T09",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T09"
+      },
+      "I2": "section5/T09",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T10",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T10"
+      },
+      "I2": "section5/T10",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T11",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T11"
+      },
+      "I2": "section5/T11",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T12",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T12"
+      },
+      "I2": "section5/T12",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T13",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T13"
+      },
+      "I2": "section5/T13",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T14",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T14"
+      },
+      "I2": "section5/T14",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T15",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T15"
+      },
+      "I2": "section5/T15",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T16",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T16"
+      },
+      "I2": "section5/T16",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T17",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T17"
+      },
+      "I2": "section5/T17",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T18",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T18"
+      },
+      "I2": "section5/T18",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T19",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T19"
+      },
+      "I2": "section5/T19",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T20",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T20"
+      },
+      "I2": "section5/T20",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T21",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T21"
+      },
+      "I2": "section5/T21",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T22",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T22"
+      },
+      "I2": "section5/T22",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T23",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T23"
+      },
+      "I2": "section5/T23",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T24",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T24"
+      },
+      "I2": "section5/T24",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    }
+  ],
+  "scenario_index": [
+    {
+      "id": "C01",
+      "primary_selector": "section4 / C01",
+      "owner_path": "F2 → parser/G4 → TX-A → coverage"
+    },
+    {
+      "id": "C02",
+      "primary_selector": "section4 / C02",
+      "owner_path": "F2/F4 adapter → typed writer → H3 evidence"
+    },
+    {
+      "id": "C03",
+      "primary_selector": "section4 / C03",
+      "owner_path": "F3 native occurrence → F4 lookup → F5 case → API/UI/CSV"
+    },
+    {
+      "id": "C04",
+      "primary_selector": "section4 / C04",
+      "owner_path": "F3/G2 time query → getCase/getEvidence/H3/H4"
+    },
+    {
+      "id": "C05",
+      "primary_selector": "section4 / C05",
+      "owner_path": "F4 resolution proposal → F3/F5 overlay → TX-A → correction"
+    },
+    {
+      "id": "C06",
+      "primary_selector": "section4 / C06",
+      "owner_path": "F3/F4/F5 future-domain adapter → selected admission/output gate"
+    },
+    {
+      "id": "C07",
+      "primary_selector": "section4 / C07",
+      "owner_path": "F2/F4 semantic fingerprint → F5 rules → TX-A/TX-P"
+    },
+    {
+      "id": "C08",
+      "primary_selector": "section4 / C08",
+      "owner_path": "F5 R01–R05 → G2 → customer channels"
+    },
+    {
+      "id": "C09",
+      "primary_selector": "section4 / C09",
+      "owner_path": "G2 validated writer/TX-A with G4/G5 → persistent heads"
+    },
+    {
+      "id": "C10",
+      "primary_selector": "section4 / C10",
+      "owner_path": "F6 lineage/retention → TX-C/TX-A/TX-P/gateway/cleanup"
+    },
+    {
+      "id": "C11",
+      "primary_selector": "section4 / C11",
+      "owner_path": "G2 TX-P publisher → operations/order → getChanges"
+    },
+    {
+      "id": "C12",
+      "primary_selector": "section4 / C12",
+      "owner_path": "G3 authenticate/authorize → pooled G2 RLS → each HTTP/console handler"
+    },
+    {
+      "id": "C13",
+      "primary_selector": "section4 / C13",
+      "owner_path": "G3 account/session/recovery → G2 current release"
+    },
+    {
+      "id": "C14",
+      "primary_selector": "section4 / C14",
+      "owner_path": "G3 admitted fetch/parser/agent executor → G4"
+    },
+    {
+      "id": "C15",
+      "primary_selector": "section4 / C15",
+      "owner_path": "createReference/createBaseline/getBaselinePage → snapshot/cursor → H3/H4"
+    },
+    {
+      "id": "C16",
+      "primary_selector": "section4 / C16",
+      "owner_path": "getChanges → publication groups/private selection → checkpoint"
+    },
+    {
+      "id": "C17",
+      "primary_selector": "section4 / C17",
+      "owner_path": "getCase/getEvidence → H3 row rendering → JSON/CSV"
+    },
+    {
+      "id": "C18",
+      "primary_selector": "section4 / C18",
+      "owner_path": "createExport/getExport/downloadExport → fixed CSV gateway"
+    },
+    {
+      "id": "C19",
+      "primary_selector": "section4 / C19",
+      "owner_path": "TX-R/request_effect → usage_period/item/consumer → getUsage"
+    },
+    {
+      "id": "C20",
+      "primary_selector": "section4 / C20",
+      "owner_path": "H3 readCasePreference/setCasePreference → private registry/head/publication → UI"
+    },
+    {
+      "id": "C21",
+      "primary_selector": "section4 / C21",
+      "owner_path": "F5/F6 correction → TX-P → getChanges/getCase/getEvidence/export/H3"
+    },
+    {
+      "id": "C22",
+      "primary_selector": "section4 / C22",
+      "owner_path": "F6/G3 NoticeReleaseCheck → G4 service-notice worker → actual recipient/transport"
+    },
+    {
+      "id": "C23",
+      "primary_selector": "section4 / C23",
+      "owner_path": "H1/H2/E4/G6 real preview/nonexclusive offer → owner assent → subscription.create"
+    },
+    {
+      "id": "C24",
+      "primary_selector": "section4 / C24",
+      "owner_path": "actual provider webhook/reconciler → H2/G2 subscription/receipt"
+    },
+    {
+      "id": "C25",
+      "primary_selector": "section4 / C25",
+      "owner_path": "H2-S3 refund/dispute handler → invoice/current balance → provider/outbox"
+    },
+    {
+      "id": "C26",
+      "primary_selector": "section4 / C26",
+      "owner_path": "cancelSubscription/account/privacy → provider/G4/current gates"
+    },
+    {
+      "id": "C27",
+      "primary_selector": "section4 / C27",
+      "owner_path": "H2-S4 event producer → I3 funnel/G6"
+    },
+    {
+      "id": "C28",
+      "primary_selector": "section4 / C28",
+      "owner_path": "G4 claim/reclaim/accept/publish executor → G2/G5"
+    },
+    {
+      "id": "C29",
+      "primary_selector": "section4 / C29",
+      "owner_path": "G4 root reservation → child/tool/transport/paid call → G6/H5"
+    },
+    {
+      "id": "C30",
+      "primary_selector": "section4 / C30",
+      "owner_path": "G4 proposal/reviewer/deployer → actual ReleaseDecision"
+    },
+    {
+      "id": "C31",
+      "primary_selector": "section4 / C31",
+      "owner_path": "G5 fixed controller → ControlIntent/PG locks/external CAS/TX-C"
+    },
+    {
+      "id": "C32",
+      "primary_selector": "section4 / C32",
+      "owner_path": "G5 release check → G3 bounded gateway/TX-A/TX-P/claim"
+    },
+    {
+      "id": "C33",
+      "primary_selector": "section4 / C33",
+      "owner_path": "G5 selective restore controller → original primary/frontier → candidate"
+    },
+    {
+      "id": "C34",
+      "primary_selector": "section4 / C34",
+      "owner_path": "G5 RB7 reset → customer baseline/operator → G6 alternative comparison"
+    },
+    {
+      "id": "C35",
+      "primary_selector": "section4 / C35",
+      "owner_path": "G5 external effect witness → G4 actual sender → provider/HTTP/notice"
+    },
+    {
+      "id": "C36",
+      "primary_selector": "section4 / C36",
+      "owner_path": "G6 actual meter/import → EconomicInput/CashEntry/WorkEntry/window → H5/I3"
+    },
+    {
+      "id": "C37",
+      "primary_selector": "section4 / C37",
+      "owner_path": "H5 operator action → true lifecycle/G4/G5/F6/H2/G7"
+    },
+    {
+      "id": "C38",
+      "primary_selector": "section4 / C38",
+      "owner_path": "G7 build/release entrypoint → public artifact/H1 preview"
+    },
+    {
+      "id": "C39",
+      "primary_selector": "section4 / C39",
+      "owner_path": "H2/H3/H4/H6 routes/actions → actual state → all dependent views"
+    },
+    {
+      "id": "C40",
+      "primary_selector": "section4 / C40",
+      "owner_path": "H6/H7 actual human/AT tasks → study records"
+    },
+    {
+      "id": "C41",
+      "primary_selector": "section4 / C41",
+      "owner_path": "H6 resource/performance → actual mounted routes/G5/G6"
+    },
+    {
+      "id": "C42",
+      "primary_selector": "section4 / C42",
+      "owner_path": "I1 actual charter/frame/label/readout entrypoint → quality decision"
+    },
+    {
+      "id": "C43",
+      "primary_selector": "section4 / C43",
+      "owner_path": "B3/I1 feature/split/readout → I3 claim"
+    },
+    {
+      "id": "C44",
+      "primary_selector": "section4 / C44",
+      "owner_path": "B3/I1 follow-up/readout → I3 quality/renewal/forecast"
+    },
+    {
+      "id": "C45",
+      "primary_selector": "section4 / C45",
+      "owner_path": "I3/G6 actual task/TCO/claim entrypoint → six decision tuples"
+    },
+    {
+      "id": "C46",
+      "primary_selector": "section4 / C46",
+      "owner_path": "E2/J2/G6/I3 extension/reuse decision → actual source/product/company records"
+    },
+    {
+      "id": "C47",
+      "primary_selector": "section4 / C47",
+      "owner_path": "deferred H4 webhook/digest adapter → customer transport/dedup"
+    },
+    {
+      "id": "C48",
+      "primary_selector": "section4 / C48",
+      "owner_path": "F1 admission transition/decision → F2 job/G2 publication/G7 reuse"
+    }
+  ],
+  "scenario_status": "Every C row planned/unpassed at every applicable product layer. Original requirement layer sets below govern; scenario route shorthand does not alter them. Reference model/prototype results reused only at primary section6 limits.",
+  "additive_seams": [
+    {
+      "id": "validated_writer",
+      "owner": "F1/F2/F3/F4/F5/F6 → G2; G3 role",
+      "primary_selector": "section3 table / F1/F2/F3/F4/F5/F6 → G2 validated writer; G3 role owner",
+      "tests": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "G4_lifecycle_sidecars",
+      "owner": "G4 → G2/G5",
+      "primary_selector": "section3 table / G4 JobSpec/LeaseScope/CancellationScope/StagingAttempt/OutboxBinding → G2 transactions/G5 effects",
+      "tests": [
+        "C09",
+        "C11",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C35"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "G5_current_control_recovery",
+      "owner": "G5 → all release/effect paths",
+      "primary_selector": "section3 table / G5 control/witness/recovery protocol → every claim/accept/publish/release/effect",
+      "tests": [
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "H1-S1",
+      "owner": "H1/G7/F1 → H2",
+      "primary_selector": "section3 table / H1-S1/G7 → H2 public coverage/preview",
+      "tests": [
+        "C23",
+        "C38"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "H2-S1/S2",
+      "owner": "H2/G3 → G2/G4",
+      "primary_selector": "section3 table / H2-S1 immutable offer → H2-S2 subscription.create → G2/G3/G4",
+      "tests": [
+        "C23",
+        "C24"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "H2-S3",
+      "owner": "H2/G3/H5 → G2/G6",
+      "primary_selector": "section3 table / H2-S3 invoice/refund/dispute → G2 provider effects/G6",
+      "tests": [
+        "C24",
+        "C25",
+        "C26",
+        "C35",
+        "C36"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "H2-S4",
+      "owner": "H2/F1/G3 → I3/G6",
+      "primary_selector": "section3 table / H2-S4 analytics → I3/G6",
+      "tests": [
+        "C27",
+        "C42",
+        "C45"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "H1-S2/H3-S1",
+      "owner": "H3/G3 → G2/F5",
+      "primary_selector": "section3 table / H1-S2/H3-S1 private attention → G3/G2/F5/H3",
+      "tests": [
+        "C20",
+        "C39"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "H4_existing_closed_channels",
+      "owner": "H4 → G2/G3/F5",
+      "primary_selector": "section3 table / H4 → G2/G3/F5",
+      "tests": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C21",
+        "C22",
+        "C39"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "H5/G6_actual_meter_overlay",
+      "owner": "H5/G6 → lifecycles/I3",
+      "primary_selector": "section3 table / H5 operator overlay/G6 meters → authoritative lifecycles/I3",
+      "tests": [
+        "C29",
+        "C36",
+        "C37",
+        "C45"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "G7_exact_build_release",
+      "owner": "G7 → public artifact",
+      "primary_selector": "section3 table / G7 release authorization → actual public build/publication",
+      "tests": [
+        "C30",
+        "C38"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    },
+    {
+      "id": "I1_frozen_research_readout",
+      "owner": "I1/B3 → I3/G6/claim",
+      "primary_selector": "section3 table / I1 research sidecar → actual metric/readout/claim entrypoint; I3/G6 consumers",
+      "tests": [
+        "C42",
+        "C43",
+        "C44",
+        "C45"
+      ],
+      "status": "concrete accepted design handoff; pending J1 adoption/implementation, not existing G2 DDL/OpenAPI enforcement"
+    }
+  ],
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C48"
+      ],
+      "application": "Current per-resource/field/act/purpose authority at real producer/consumer; unrelated allowed acts remain independent."
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I2": [
+        "C10",
+        "C17",
+        "C18",
+        "C21",
+        "C38"
+      ],
+      "application": "Complete value/control/processor lineage across all actual selected surfaces and derivatives."
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0003"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I2": [
+        "C28",
+        "C31",
+        "C48"
+      ],
+      "application": "Authorized state transitions/delegation and current owner/history/expiry, including completed paths."
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0004"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I2": [
+        "C10",
+        "C14",
+        "C17",
+        "C18",
+        "C27"
+      ],
+      "application": "Classify/minimize hidden personal/restricted fields before any surface or processor; initial contact/eligibility scope disabled."
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0005"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C10",
+        "C21",
+        "C33",
+        "C34"
+      ],
+      "application": "Actual erasure/copy disposition, independent correction and no-tombstone restore limitations."
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0006"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "I2": [
+        "C17",
+        "C18",
+        "C22",
+        "C38"
+      ],
+      "application": "Required source/licence/date/nonendorsement/evidence notices under exact field/output policy, including actual public layer."
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0007"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I2": [
+        "C10",
+        "C31",
+        "C32",
+        "C48"
+      ],
+      "application": "Policy withdrawal/expiry installs barrier before propagation, preserves history and requires exact resumed-use review."
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0008"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C02",
+        "C14",
+        "C48"
+      ],
+      "application": "Exact admitted transport/rate/resource and challenge stop; no access-model-changing fallback."
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0009"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "I2": [
+        "C18",
+        "C21",
+        "C23",
+        "C26",
+        "C48"
+      ],
+      "application": "Customer download/embedding/resale terms never exceed upstream permission; actual agreement/decision H leg remains."
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original": {
+        "file": "R045",
+        "selector": "Spec requirements emitted / REQ-POL-0010"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "I2": [
+        "C30",
+        "C38"
+      ],
+      "application": "Separate code/dependency and data/fixture rights; exact public artifact and actual required release/permission decision."
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "original": {
+        "file": "R046",
+        "selector": "[req_id=REQ-TIME-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C04",
+        "C17"
+      ],
+      "application": "Original distinct source/observation/inference precision plus G2 separately qualified commit/publication visibility."
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "original": {
+        "file": "R046",
+        "selector": "[req_id=REQ-TIME-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C04",
+        "C10",
+        "C21",
+        "C43"
+      ],
+      "application": "Original permitted input/output/identity/rule and real delivery view retained or explicit replay limitation; late evidence append."
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "original": {
+        "file": "R046",
+        "selector": "[req_id=REQ-TIME-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C07",
+        "C08"
+      ],
+      "application": "Backfill/migration/reuse/partial disappearance not new economic event; actual multicycle semantics still needed."
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "original": {
+        "file": "R046",
+        "selector": "[req_id=REQ-TIME-0004]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I2": [
+        "C04",
+        "C17",
+        "C22",
+        "C40",
+        "C43",
+        "C45"
+      ],
+      "application": "Actual channel availability/receipt and human deadline/action, collector versus delivered headroom; exact public timing claim gate."
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original": {
+        "file": "R047",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C03",
+        "C10",
+        "C46"
+      ],
+      "application": "Native/source-semantic isolation with actual unrelated-output/correction/reversal/retention tests across source additions."
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original": {
+        "file": "R047",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C36",
+        "C45",
+        "C46"
+      ],
+      "application": "Actual increment/no-addition counterfactual, independent budget/receipt union, paid-month work/cash and buyer benefit; no invented staging layer."
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original": {
+        "file": "R047",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0003"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C36",
+        "C46"
+      ],
+      "application": "Separate real first/second/third platform and domain reuse, quality/nondegradation/incidents/weekly work/useful retained contribution."
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "original": {
+        "file": "R048",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C02",
+        "C09",
+        "C14",
+        "C28",
+        "C48"
+      ],
+      "application": "Immutable declared plans, every partition/attempt/counter and admitted provenance/object identities; private staging and current-policy, lease-fenced atomic acceptance. Actual acquisition/fence/crash/retry paths preserve one effect and cannot accept a missing required partition."
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "original": {
+        "file": "R048",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C07",
+        "C09"
+      ],
+      "application": "Versioned native parsing and scoped dedup preserve resource/epoch/key/grain, type/value/missingness/precision and schema/profile/parser lineage, with separate object/projection/semantic identities. Actual parser and writer quarantine drift/collisions or enforce supported narrower acceptance; permitted replay/impact review, no coerced ID/date, last-row-wins or mapping-only false event."
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "original": {
+        "file": "R048",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C07",
+        "C15",
+        "C16",
+        "C17",
+        "C33",
+        "C34"
+      ],
+      "application": "Independent transport, declared-frame, snapshot-consistency, semantic-universe, comparison and retained-replay verdicts retain bounds/denominators/evidence. Actual baseline/cursor/evidence consumers enforce permitted claims; partial/prefix/filtered/mutable sweeps cannot prove absence/history/original bytes. Resource/fiscal/migration changes and recovery require supported comparison or explicit rebaseline/reset with replay limits."
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original": {
+        "file": "R049",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C03",
+        "C05",
+        "C06"
+      ],
+      "application": "Typed scoped native/entity/public/private identities, no global row/address/permit/project equivalence."
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "original": {
+        "file": "R049",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C05",
+        "C09",
+        "C21"
+      ],
+      "application": "Reversible resolution and original public anchor/history plus atomic cause-aware case/event correction."
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "original": {
+        "file": "R049",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C04",
+        "C09",
+        "C17"
+      ],
+      "application": "Valid/knowledge/publication/delivery histories with actual visibility bounds and unavailable as-of rather than fabrication."
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "original": {
+        "file": "R050",
+        "selector": "/new_requirements[req_id=REQ-NORM-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C02",
+        "C03",
+        "C04",
+        "C06"
+      ],
+      "application": "Syntax versus source-semantic mapping and original native null/lexical/date/role meaning survive output."
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "original": {
+        "file": "R050",
+        "selector": "/new_requirements[req_id=REQ-NORM-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C03",
+        "C05",
+        "C06"
+      ],
+      "application": "Typed constraints, candidate boundedness/abstention and wholecluster incompatible branches; initial automatic world matching disabled."
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "original": {
+        "file": "R050",
+        "selector": "/new_requirements[req_id=REQ-NORM-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C05",
+        "C42",
+        "C43"
+      ],
+      "application": "Independent human relation labels, actual heldout blocking/pair/cluster quality and calibrated uncertainty/abstention; not replaced by QUALITY0001."
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "original": {
+        "file": "R051",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C08",
+        "C17",
+        "C20"
+      ],
+      "application": "Independent source/case/event/materiality/attention/sync states; no unsupported world event or preference truth."
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "original": {
+        "file": "R051",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C05",
+        "C08",
+        "C09",
+        "C21"
+      ],
+      "application": "Cause-aware same-claim correction versus distinct successor, original semantic family and coherent staged/accepted publication."
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "original": {
+        "file": "R051",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C15",
+        "C16",
+        "C19",
+        "C21",
+        "C22"
+      ],
+      "application": "Delivery/cursor/private attention/economic unit kept distinct across retries, correction and partial traversal."
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "original": {
+        "file": "R021",
+        "selector": "Spec requirements emitted / REQ-SEC-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C12",
+        "C13",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "application": "Actual account/tenant/purpose/credential/membership/generation/current-policy enforcement, honest trusted-gateway boundary."
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "original": {
+        "file": "R021",
+        "selector": "Spec requirements emitted / REQ-SEC-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C14",
+        "C28",
+        "C30",
+        "C38"
+      ],
+      "application": "Actual constrained fetch/parser/agent authority, secret/raw protection and exact reviewed release."
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "original": {
+        "file": "R022",
+        "selector": "Spec requirements emitted / REQ-JOB-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C09",
+        "C11",
+        "C28",
+        "C29",
+        "C35"
+      ],
+      "application": "Immutable job/effect plus current scope lease/fence/cancel, lifetime reserved budgets, bounded retries and unknown reconciliation."
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "original": {
+        "file": "R022",
+        "selector": "Spec requirements emitted / REQ-JOB-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C30",
+        "C37",
+        "C38"
+      ],
+      "application": "Independent current exact semantic/policy approvals bind repaired/deployed artifact; actual required H decision preserved."
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "original": {
+        "file": "R052",
+        "selector": "/new_requirements[req_id=REQ-OPS-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35"
+      ],
+      "application": "Current externally fenced controls, preattempt denial, same original-session frontier and reset-only lost tail; actual restore/recovery H decisions."
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "original": {
+        "file": "R052",
+        "selector": "/new_requirements[req_id=REQ-OPS-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C31",
+        "C33",
+        "C34",
+        "C36",
+        "C37",
+        "C41"
+      ],
+      "application": "Actual measured incident/service/recovery objectives, conditional time bounds, staffing/work/cost and required operator proof."
+    },
+    {
+      "id": "REQ-UX-0500",
+      "original": {
+        "file": "R037",
+        "selector": "Spec requirements emitted / REQ-UX-0500"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "I2": [
+        "C17",
+        "C20",
+        "C39",
+        "C40"
+      ],
+      "application": "Actual uncertainty/failure/correction interaction and representative real human/AT accessibility evidence; no L layer added."
+    },
+    {
+      "id": "REQ-UX-0501",
+      "original": {
+        "file": "R037",
+        "selector": "Spec requirements emitted / REQ-UX-0501"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C15",
+        "C16",
+        "C18",
+        "C32",
+        "C39",
+        "C41"
+      ],
+      "application": "Actual mounted bounded resources/performance by route/state/load; local prototype timing not live evidence."
+    },
+    {
+      "id": "REQ-QUALITY-0001",
+      "original": {
+        "file": "R031",
+        "selector": "Spec requirements emitted / REQ-QUALITY-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C42",
+        "C43",
+        "C44",
+        "C45",
+        "C46"
+      ],
+      "application": "Exact actual charter/frame/independent labels/locked readout-to-decision/current-authority binding; all original E/F/S/L/H, thresholds proposed/unachieved."
+    }
+  ],
+  "all_original_requirement_status": "All38 proposed; all original applicable layers unpassed. RC3/O1/O2 adoption, exact-version Q5/O5 and accepted O6 remain. No human/public/live requirement is discharged by author/reviewer/model evidence.",
+  "mapped_source_study_requirements": [
+    {
+      "id": "REQ-FLIFE-0001",
+      "original": {
+        "file": "R054",
+        "selector": "/rows[req_id=REQ-FLIFE-0001]"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-FLIFE-0001"
+      },
+      "focused_registered_layers": [
+        "fixture-verified"
+      ],
+      "I2": [
+        "C02",
+        "C03",
+        "C06"
+      ],
+      "application": "Full native namespace/prefix and unresolved cross-format holder/site/term correspondence; actual collision/multiplicity resolver proof.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof.",
+      "layer_interpretation": "Original acceptance_layer_proposal remains fixture-verified; also retain original all_native_layers with all six statuses unpassed, public not authorized and human conditional where buyer/legal/operator action applies. Neither fixture-only completion nor unconditional six-layer expansion."
+    },
+    {
+      "id": "REQ-FLIFE-0003",
+      "original": {
+        "file": "R054",
+        "selector": "/rows[req_id=REQ-FLIFE-0003]"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-FLIFE-0003"
+      },
+      "focused_registered_layers": [
+        "fixture-verified"
+      ],
+      "I2": [
+        "C01",
+        "C02",
+        "C07"
+      ],
+      "application": "Actual malformed/mismapped/fiscal comparability examples plus distinct synthetic truncation/rollover; no longitudinal pass.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof.",
+      "layer_interpretation": "Original acceptance_layer_proposal remains fixture-verified; also retain original all_native_layers with all six statuses unpassed, public not authorized and human conditional where buyer/legal/operator action applies. Neither fixture-only completion nor unconditional six-layer expansion."
+    },
+    {
+      "id": "REQ-FLFOOD-0001",
+      "original": {
+        "file": "R055",
+        "selector": "#spec-requirements-emitted / REQ-FLFOOD-0001"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-FLFOOD-0001"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I2": [
+        "C06"
+      ],
+      "application": "Original independent plan status/work/rank/transaction/date; no unsupported opening/purchase-opportunity.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-FLFOOD-0002",
+      "original": {
+        "file": "R055",
+        "selector": "#spec-requirements-emitted / REQ-FLFOOD-0002"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-FLFOOD-0002"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I2": [
+        "C03",
+        "C06"
+      ],
+      "application": "Source-scoped IDs and evidence-linked correspondence preserve ambiguous/multiple/unmatched.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-FLFOOD-0003",
+      "original": {
+        "file": "R055",
+        "selector": "#spec-requirements-emitted / REQ-FLFOOD-0003"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-FLFOOD-0003"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I2": [
+        "C06",
+        "C08"
+      ],
+      "application": "Inspection purpose/visit chain/disposition/temporary restriction/reopening separate from business transitions.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-FLFOOD-0004",
+      "original": {
+        "file": "R055",
+        "selector": "#spec-requirements-emitted / REQ-FLFOOD-0004"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-FLFOOD-0004"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I2": [
+        "C01",
+        "C02",
+        "C04"
+      ],
+      "application": "Malformed/schema/date anomalies quarantine before joins/claims, permitted originals and full denominators retained.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-CHI-0003",
+      "original": {
+        "file": "R056",
+        "selector": "#f4--application-and-date-meanings-explain-much-of-the-apparent-activity / REQ-CHI-0003"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-CHI-0003"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C04",
+        "C06"
+      ],
+      "application": "Application-specific status/reason/date intervals with unknown business transition.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-CHI-0004",
+      "original": {
+        "file": "R056",
+        "selector": "#f8--deployed-system-fields-work-but-their-clocks-do-not-establish-business-events / REQ-CHI-0004"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-CHI-0004"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C02",
+        "C04",
+        "C07"
+      ],
+      "application": "Explicit deployed system fields and distinct platform/record/publication/observation/delivery/deadline clocks.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-CHI-0005",
+      "original": {
+        "file": "R056",
+        "selector": "#f5--inspection-identity-and-purpose-survive-same-datesite-repetition / REQ-CHI-0005"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-CHI-0005"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C03",
+        "C06"
+      ],
+      "application": "Inspection visit ID/purpose/result and candidate/multiple/unmatched licence joins, never address/date collapse.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-CHIPERMIT-0003",
+      "original": {
+        "file": "R058",
+        "selector": "[req_id=REQ-CHIPERMIT-0003]"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-CHIPERMIT-0003"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C02",
+        "C03",
+        "C07"
+      ],
+      "application": "Native prefix/version retained through migration/backfill/system-only change, no new commercial event.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-CHIPERMIT-0008",
+      "original": {
+        "file": "R058",
+        "selector": "[req_id=REQ-CHIPERMIT-0008]"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-CHIPERMIT-0008"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C02",
+        "C04",
+        "C07"
+      ],
+      "application": "Explicit deployed system fields/complete selected frames/failures/drift; equal counts not isolation/publication history.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-SEAAUS-0003",
+      "original": {
+        "file": "R059",
+        "selector": "#f6 / REQ-SEAAUS-0003"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-SEAAUS-0003"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C02",
+        "C04",
+        "C07"
+      ],
+      "application": "Source system fields and semantic/publication/capture clocks need replacement fixtures AND repeated live observations.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-NYCPERMIT-0008",
+      "original": {
+        "file": "R060",
+        "selector": "#req-nycpermit-0008 / REQ-NYCPERMIT-0008"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-NYCPERMIT-0008"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I2": [
+        "C04",
+        "C07",
+        "C43",
+        "C45"
+      ],
+      "application": "Source/platform/observation/delivery clocks and actual repeated cycle/deadline proof, including original H layer.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-CAWA-0002",
+      "original": {
+        "file": "R061",
+        "selector": "#req-cawa-0002 / REQ-CAWA-0002"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-CAWA-0002"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C01",
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "application": "Exact view/export population/omissions and distinct report/effective/availability/receipt/delivery timing; Q9 before positive reliance.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-CONTRACTORMKT-0001",
+      "original": {
+        "file": "R062",
+        "selector": "#req-contractormkt-0001--preserve-contractor-association-evidence-and-claim-boundaries / REQ-CONTRACTORMKT-0001"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-CONTRACTORMKT-0001"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I2": [
+        "C03",
+        "C05",
+        "C06",
+        "C21",
+        "C46"
+      ],
+      "application": "Original association/role/holder/work/payer distinctions, scoped credential population and nonadditive estimates, corrections and J1/J2/J3 separate claims; no eligible/compliance verdict.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-UCC-0001",
+      "original": {
+        "file": "R063",
+        "selector": "#req-ucc-0001 / REQ-UCC-0001"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-UCC-0001"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I2": [
+        "C03",
+        "C06"
+      ],
+      "application": "Separate regime/native physical/original/subsequent/action/party namespaces; absent original no join, multiple physical rows may share native event pair.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-UCC-0002",
+      "original": {
+        "file": "R063",
+        "selector": "#req-ucc-0002 / REQ-UCC-0002"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-UCC-0002"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "I2": [
+        "C06"
+      ],
+      "application": "Literal action/provenance only; party slots/lapse/action cannot prove underlying lender, debt maturity or broader financial/physical meaning.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    },
+    {
+      "id": "REQ-UCC-0003",
+      "original": {
+        "file": "R063",
+        "selector": "#req-ucc-0003 / REQ-UCC-0003"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-UCC-0003"
+      },
+      "focused_registered_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I2": [
+        "C04",
+        "C06",
+        "C44"
+      ],
+      "application": "Exact retained population/regime/version and acceptance/effective/lapse sentinel/entry/generation/availability/retrieval/delivery clocks; current stock not complete history.",
+      "scope": "Original branch/native source study remains gated before affected reliance; synthetic generic safety does not pass source/human/temporal proof."
+    }
+  ],
+  "source_study_boundary": "The18 source-study records intersect the114 selected A2 duties. The additional original market requirement REQ-MKT-0001 intersects selected formal trace OL-SEC-24 and is preserved separately in mapped_market_requirements:19 actual relevant source/market records in total. Original full meanings and conditional layers remain, including C1 focused proposal versus all-native statuses. Other source/research duties, OBS, Q9/Q11/Q15/Q16/Q17 and original I3 P1–P5/X1–X5 remain at primary sections1/5/7; none is waived by this mapping.",
+  "contract_landings": {
+    "questions": {
+      "Q1": [
+        "section5",
+        "original_duties"
+      ],
+      "Q2": [
+        "section3",
+        "section4"
+      ],
+      "Q3": [
+        "section2",
+        "section4",
+        "section8"
+      ]
+    },
+    "deliverables": {
+      "traceable_matrix_and_fixture_plan": [
+        "section3",
+        "section4",
+        "section5",
+        "section6"
+      ],
+      "end_to_end_positive_negative_replay": [
+        "section4",
+        "section8"
+      ]
+    },
+    "acceptance": {
+      "all_original_T": [
+        "section5"
+      ],
+      "each_seam_owner_and_test": [
+        "section3",
+        "scenario_index"
+      ],
+      "same_customer_meaning": [
+        "section4.4",
+        "C17",
+        "C18",
+        "C20",
+        "C21",
+        "C22",
+        "C39"
+      ]
+    }
+  },
+  "new_requirements": [],
+  "reserved_unused": "REQ-VERIFY0001–0099; no distinct new normative duty needed",
+  "new_general_observations": [],
+  "resource_use": {
+    "source_actions": 0,
+    "queries": 0,
+    "documentary_requests": 0,
+    "native_requests": 0,
+    "software_downloads": 0,
+    "accounts_payments_mail_contacts_publication_implementation_tickets": 0,
+    "new_executable_probes": 0,
+    "method": "Exact admitted local file reads and documentary composition. Existing tests not rerun. One independent full review plus grouped repairs/affected recheck; no additional agents."
+  },
+  "author_checks": {
+    "kind": "structural and documentary only; not product tests",
+    "primary_C_ids": 48,
+    "original_T_ids": 24,
+    "A2_ids": 114,
+    "trace_ids": 159,
+    "acceptance_duties": 6,
+    "observation_duties": 9,
+    "RC_duties": 4,
+    "domain_design_requirements": 38,
+    "mapped_source_study_requirements": 18,
+    "primary_immutable_hash_verified": true,
+    "semantic_self_review": "Original meanings/layers, current/completed authority, SQL head/FK/NULL/usage races, precise J1 additions, actual channel parity, original-primary reset-only recovery, source/human/evaluation gates; no new probe needed.",
+    "original_T_input_result_exact_match": true,
+    "all_scenario_routes_resolve": true,
+    "mapped_market_requirements": 1,
+    "mapped_source_market_requirements": 19,
+    "all_file_references_current_at_initial_freeze": true,
+    "affected_R1_R2_R3_documentary_checks": true
+  },
+  "files": {
+    "R001": {
+      "path": "docs/planning/units.json",
+      "sha256": "4c46acf27e01bf53f27e790002fcbf0cff29d689517f4f818f711bdae30b330a"
+    },
+    "R002": {
+      "path": "docs/design/I2_artifacts/P01_scope.json",
+      "sha256": "e1185b4b83dcf6c5cee12d37fb594de98bb96b77d057613eb7e64c97eb283639"
+    },
+    "R003": {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5"
+    },
+    "R004": {
+      "path": "docs/1_meta_plan.md",
+      "sha256": "4c95dc4f458fc12c61244cf77b2555a32a60a0d27f6b8a7c62cabcb13b204d59"
+    },
+    "R005": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891"
+    },
+    "R006": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122"
+    },
+    "R007": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a"
+    },
+    "R008": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b"
+    },
+    "R009": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3"
+    },
+    "R010": {
+      "path": "docs/planning/registers/requirement-map.csv",
+      "sha256": "826abe9343385f3271137173a868b0abb6ca9bad57c113eb827d1be67b9e2a19"
+    },
+    "R011": {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "19806e46f651e183d070b0015050df99cba852671c3ddcf0866ed6d83aed0107"
+    },
+    "R012": {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb"
+    },
+    "R013": {
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200"
+    },
+    "R014": {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886"
+    },
+    "R015": {
+      "path": "docs/design/F2_source-contracts-and-reproducible-acquisition.md",
+      "sha256": "7ee8a7e5b05a48273b2c78d1734d9b443b9aaed14e14b258d3df7e10302846e2"
+    },
+    "R016": {
+      "path": "docs/design/F3_typed-identities-and-temporal-model.md",
+      "sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8"
+    },
+    "R017": {
+      "path": "docs/design/F4_normalization-and-resolution-contracts.md",
+      "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c"
+    },
+    "R018": {
+      "path": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md",
+      "sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86"
+    },
+    "R019": {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77"
+    },
+    "R020": {
+      "path": "docs/design/G2_persistence-api-and-transaction-contracts.md",
+      "sha256": "3beeef66ef63374d6434522c2c42633dae1dc4278e80b30f7732c85c0fd5340b"
+    },
+    "R021": {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687"
+    },
+    "R022": {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d"
+    },
+    "R023": {
+      "path": "docs/design/G5_infrastructure-reliability-and-recovery.md",
+      "sha256": "1fe86f17b0a68cba82c2db8715740d1de616b2978349856344a303b3e19b70c3"
+    },
+    "R024": {
+      "path": "docs/design/G6_economics-workload-and-operational-controls.md",
+      "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96"
+    },
+    "R025": {
+      "path": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+      "sha256": "cc6d8c9af4090dc8f99dacb702bf739d47cbc915ba95e30379e2195877de0671"
+    },
+    "R026": {
+      "path": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+      "sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80"
+    },
+    "R027": {
+      "path": "docs/design/H2_discovery-purchase-and-activation.md",
+      "sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088"
+    },
+    "R028": {
+      "path": "docs/design/H3_case-work-queue-evidence-and-updates.md",
+      "sha256": "0d0e5ff830e625db0c6cfa175ecf90003657eeb2a49a633eb896a5f55b659dea"
+    },
+    "R029": {
+      "path": "docs/design/H4_exports-digests-and-developer-experience.md",
+      "sha256": "0f36085fdcee68d3e579dc45c6a4a8c48d927e2881da33be932d45f47f030998"
+    },
+    "R030": {
+      "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+      "sha256": "cf46041c88c59dcffb081b9b5cc3e7574f2de3222caf4d7cbaa4906219686d58"
+    },
+    "R031": {
+      "path": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b"
+    },
+    "R032": {
+      "path": "docs/research/B3_artifacts/operating_protocol.md",
+      "sha256": "c3826107e7ba1ac32cc1aa027875a842e65cbe1a8e766d9ed7eea7b9579b8fd5"
+    },
+    "R033": {
+      "path": "docs/research/B3_artifacts/metrics.md",
+      "sha256": "550d00e5948e1ac7c908d474d712c9cc753acebd3fd32e7379d963047ab7a26b"
+    },
+    "R034": {
+      "path": "docs/design/G2_artifacts/P01_schema.sql",
+      "sha256": "99294ad12930f96e56aaccec7d777b10dc1574999702d23722b21aa9c1750162"
+    },
+    "R035": {
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982"
+    },
+    "R036": {
+      "path": "docs/design/G2_artifacts/P01_source_evidence.json",
+      "sha256": "acc47c5943b7d076c9367ab7473d78d4d917eda152f47dd1731f8b002e621275"
+    },
+    "R037": {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283"
+    },
+    "R038": {
+      "path": "docs/design/H6_artifacts/P01_contract.json",
+      "sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d"
+    },
+    "R039": {
+      "path": "docs/design/H6_P01_review.md",
+      "sha256": "7efd10803b9c0af225414292a64a027d646b9255fe044363e72bb8957e9fbb39"
+    },
+    "R040": {
+      "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+      "sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925"
+    },
+    "R041": {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853"
+    },
+    "R042": {
+      "path": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+      "sha256": "18d3aaca2f9ff47922b36d0703a827e752f9cea6cbc0c5ce3e866859ef5f47ba"
+    },
+    "R043": {
+      "path": "docs/research/H7_artifacts/P01_contract.json",
+      "sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24"
+    },
+    "R044": {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38"
+    },
+    "R045": {
+      "path": "docs/research/B1_access_rights_framework.md",
+      "sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea"
+    },
+    "R046": {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406"
+    },
+    "R047": {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc"
+    },
+    "R048": {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    "R049": {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    },
+    "R050": {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17"
+    },
+    "R051": {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be"
+    },
+    "R052": {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87"
+    },
+    "R053": {
+      "path": "docs/research/C1_florida_food_lifecycle.md",
+      "sha256": "50b4842d14f28b5445c22234cc380db66d632ebf08aaac89569fe0ac7d4dd490"
+    },
+    "R054": {
+      "path": "docs/research/C1_artifacts/requirements_proposed.json",
+      "sha256": "b4d410da0900f84e121dbb1370b5e714ea308e310de7d1bdf11f31efb75935ea"
+    },
+    "R055": {
+      "path": "docs/research/C2_florida_plan_review_inspections.md",
+      "sha256": "2f526a8ccd4b2ab09b0933699f0c86635d4a720c0cb25bd9858aa4c8983e4541"
+    },
+    "R056": {
+      "path": "docs/research/C4_chicago_licenses_inspections.md",
+      "sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6"
+    },
+    "R057": {
+      "path": "docs/research/C5_chicago_permits.md",
+      "sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e"
+    },
+    "R058": {
+      "path": "docs/research/C5_artifacts/requirements.json",
+      "sha256": "4f260ff180b13f431ab8279495adbf2213622e15ee70a2284d8e6774f4471759"
+    },
+    "R059": {
+      "path": "docs/research/C6_seattle_austin_permits.md",
+      "sha256": "7e42cf3c805379e156fe40e0a64f92f825a1bbc2a7d53a771c61f950f7434314"
+    },
+    "R060": {
+      "path": "docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03"
+    },
+    "R061": {
+      "path": "docs/research/C8_contractor_ca_wa.md",
+      "sha256": "48d7d9f844b81bea19934df867e5e1facf0aee1a6bb072019c08d3dc53aa874f"
+    },
+    "R062": {
+      "path": "docs/research/D3_contractor_market.md",
+      "sha256": "3f97e92d31f09fc6e49e1537cbc266f97b7b8f502ec3dab260ea536d45a5135d"
+    },
+    "R063": {
+      "path": "docs/research/C9_ucc_texas_comparator.md",
+      "sha256": "906e35a679f240ac566b686d2543f0bbe71358b7af03cf91d0582e2b7b201636"
+    },
+    "R064": {
+      "path": "docs/research/B2_market_comparison_protocol.md",
+      "sha256": "eaf5d14d6e7725beef586655d7db4bb5e773cde754618248f80bdac4a187fc6f"
+    }
+  },
+  "frozen_at": "2026-11-11T18:38:14.182523+00:00",
+  "mapped_market_requirements": [
+    {
+      "id": "REQ-MKT-0001",
+      "original": {
+        "file": "R064",
+        "selector": "Spec requirements emitted / REQ-MKT-0001; lines131–133"
+      },
+      "register": {
+        "file": "R010",
+        "selector": "row req_id=REQ-MKT-0001"
+      },
+      "formal_trace": [
+        "OL-SEC-24"
+      ],
+      "original_support": [
+        "OL-A2-0458"
+      ],
+      "owner": "H2 with E4/G6 commercial scope",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "I2": [
+        "C23",
+        "C38",
+        "section7"
+      ],
+      "application": "Selected nonexclusive offer/coverage-plan/checkout disclose before commitment that other customers may receive the same covered events. Actual copy/plan controls retain disclosure; omission at any surface or conflicting exclusivity copy blocks commitment. Separately authorized exact public release matches admitted terms. No customer cap or measured crowding inferred.",
+      "status": "proposed; all original E/F/S/P layers unpassed; Q3 selection and unresolved Q4/Q5/public authority retained"
+    }
+  ],
+  "grouped_repairs": {
+    "review": "docs/design/I2_P01_review.md / grouped R1–R3",
+    "R1": "C32 preserves caller deployment-shared→actual-scope-row locks before/during direct lookup and guarded authorization; distinct read-only RPC takes no PG locks. Both competing revocation orders are explicit future runtime tests.",
+    "R2": "C45 restores signed monthly advantage≥positive predeclared m, equality/above pass this economic condition, below fails, zero/unknown m invalid; quality/deadline separate.",
+    "R3": "C23/C38 and OL-SEC-24 route original REQ-MKT-0001 positive/missing/conflicting nonexclusive disclosures, owner and exact E/F/S/P proof; no invented cap/crowding/human requirement.",
+    "checks": "Affected documentary comparison and JSON/reference routing only. No runtime/source probe or repeat full baseline."
+  },
+  "authored_trace_revision": {
+    "revised_at": "2026-11-11T19:13:27.580658+00:00",
+    "authoring_unit": "I4-P01",
+    "findings": [
+      "I2-R4",
+      "I2-R5 / I4-R1"
+    ],
+    "original_reviewed_base_sha256": "51f80beeca1a81704d7e7690a094dff3c8b8a13fe1f5ee3b05565aadbcfa9cd3",
+    "preceding_IDENT_revision_sha256": "914248247130a229e5594986aa60c7c4bb5f6df7842cc9f3be41de9e11ff1140",
+    "changed_entries": [
+      {
+        "selector": "/existing_requirements[id=REQ-ACQ-0001]",
+        "fields": [
+          "I2",
+          "application"
+        ]
+      },
+      {
+        "selector": "/existing_requirements[id=REQ-ACQ-0002]",
+        "fields": [
+          "I2",
+          "application"
+        ]
+      },
+      {
+        "selector": "/existing_requirements[id=REQ-ACQ-0003]",
+        "fields": [
+          "I2",
+          "application"
+        ]
+      },
+      {
+        "selector": "/existing_requirements[id=REQ-IDENT-0002]",
+        "fields": [
+          "I2",
+          "application"
+        ]
+      },
+      {
+        "selector": "/existing_requirements[id=REQ-IDENT-0003]",
+        "fields": [
+          "I2",
+          "application"
+        ]
+      }
+    ],
+    "scope": "Only the five listed requirement-to-scenario/application mappings plus this single revision-metadata object; original definitions, layers, scenario meanings and historical review identities unchanged.",
+    "historical_freeze": "Existing frozen_at and primary_frozen_at identify the original I2 packet freeze, not this authored trace revision or its review.",
+    "review_path": "docs/design/I4_P01_review.md",
+    "review_status": "I2-R4 independently checked in I4 review at 2026-11-11T18:54:21.330221+00:00; grouped ACQ correction and this metadata await affected-only independent recheck. No current review pass or retrospective historical I2 approval claimed."
+  }
+}

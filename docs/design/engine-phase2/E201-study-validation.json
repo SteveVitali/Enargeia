@@ -1,0 +1,293 @@
+{
+  "at": "2026-11-13T02:14:45.968036+00:00",
+  "status": "Narrow schema and explicitly evaluated static relationships; not API handler/runtime/browser/statistical empirical proof",
+  "sources": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "uri": "urn:enargeia:phase2:c201:candidate:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "uri": "urn:enargeia:design:phase2:C202:contracts:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "uri": "urn:enargeia:phase2:D201:contracts:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "uri": "urn:enargeia:engine-phase2:D202:contracts:1"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+      "sha256": "fab594ca078ceb3c75fcd6a696805e07e8a38de97bb0adb98c64d550fea7a58e",
+      "uri": "urn:enargeia:phase2:E201:contracts:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "selector": "/type_system/schema",
+      "uri": "urn:enargeia:schema:F1:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "selector": "/design_schema",
+      "uri": "urn:enargeia:schema:F2:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "selector": "/design_schema",
+      "uri": "urn:enargeia:schema:F3:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "selector": "/design_schema exact imported owner definitions",
+      "uri": "urn:enargeia:schema:G4:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "selector": "/design_schema exact imported owner definitions",
+      "uri": "urn:enargeia:schema:G5:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "selector": "/design_schema exact imported owner definitions",
+      "uri": "urn:enargeia:schema:J1:1.0.0"
+    }
+  ],
+  "checks": [
+    {
+      "id": "A-author",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "A-inspect",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "A-charter",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "A-run",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "A-lock",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "A-readout",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B-author",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B-inspect",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B-charter",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B-run",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B-lock",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B-readout",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "zero-pi-rejected",
+      "pass": true,
+      "detail": [
+        "0 is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "id": "unknown-role-rejected",
+      "pass": true,
+      "detail": [
+        "'heldout' is not one of ['development', 'calibration', 'untouched_representative', 'purposive_challenge']"
+      ]
+    },
+    {
+      "id": "opaque-method-rejected",
+      "pass": true,
+      "detail": [
+        "{'method': 'custom', 'opaque_plan': 'later'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "id": "fixture-content-digests",
+      "pass": true,
+      "detail": 17
+    },
+    {
+      "id": "A-full-roundtrip",
+      "pass": true,
+      "detail": "Exact authored body and immutable protocol ref through all six wire steps"
+    },
+    {
+      "id": "A-four-role-separation",
+      "pass": true,
+      "detail": "All four roles distinct; group IDs disjoint"
+    },
+    {
+      "id": "A-weighted-estimate",
+      "pass": true,
+      "detail": "1/11"
+    },
+    {
+      "id": "A-no-invented-confidence",
+      "pass": true,
+      "detail": "2 groups < required10; synthetic descriptive arithmetic only"
+    },
+    {
+      "id": "A-frame-split-role-join",
+      "pass": true,
+      "detail": "Actual declared fixture frame and split rows"
+    },
+    {
+      "id": "B-full-roundtrip",
+      "pass": true,
+      "detail": "Exact authored body and immutable protocol ref through all six wire steps"
+    },
+    {
+      "id": "B-four-role-separation",
+      "pass": true,
+      "detail": "All four roles distinct; group IDs disjoint"
+    },
+    {
+      "id": "B-weighted-estimate",
+      "pass": true,
+      "detail": "10/11"
+    },
+    {
+      "id": "B-no-invented-confidence",
+      "pass": true,
+      "detail": "2 groups < required10; synthetic descriptive arithmetic only"
+    },
+    {
+      "id": "B-frame-split-role-join",
+      "pass": true,
+      "detail": "Actual declared fixture frame and split rows"
+    },
+    {
+      "id": "wrong-weight-counterexample",
+      "pass": true,
+      "detail": "SP-AUTHOR expected422"
+    },
+    {
+      "id": "exposed-untouched-counterexample",
+      "pass": true,
+      "detail": "SP-RUN expected409"
+    },
+    {
+      "id": "cross-role-group-counterexample",
+      "pass": true,
+      "detail": "SP-AUTHOR expected422"
+    },
+    {
+      "id": "wrong-run-and-lock-protocol-counterexamples",
+      "pass": true,
+      "detail": "SP-RUN/SP-LOCK exact digest mismatch409"
+    },
+    {
+      "id": "legacy-lock-counterexample",
+      "pass": true,
+      "detail": "Legacy ReviewInput shape cannot satisfy protocol lock; SP-LOCK409"
+    },
+    {
+      "id": "promotion-inconclusive-counterexample",
+      "pass": true,
+      "detail": "SP-CLAIM422, despite successful descriptive lock"
+    },
+    {
+      "id": "no-route-or-permission-change",
+      "pass": true,
+      "detail": 478
+    },
+    {
+      "id": "mandatory-operation-gates",
+      "pass": true,
+      "detail": "Actual author/run/lock/promotion/activation/read operations"
+    },
+    {
+      "id": "existing-required-fields-preserved",
+      "pass": true,
+      "detail": "No old required fields removed"
+    },
+    {
+      "id": "no-F-schema-cycle",
+      "pass": true,
+      "detail": "F201 method is consumed under E201-owned closed schema; no imported F wire"
+    },
+    {
+      "id": "distinct-sampling-designs-roundtrip",
+      "pass": true,
+      "detail": "Same opportunity IDs, different pi/weights and exact immutable digest"
+    }
+  ],
+  "passed": 37,
+  "failed": 0,
+  "changed_existing_definitions": [
+    "EvaluationCharter",
+    "Wire_sem_c07_2",
+    "EvaluationRunRequest",
+    "Input_sem_c07_4",
+    "Input_sem_c07_6",
+    "Input_sem_c09_4",
+    "Input_sem_c09_5",
+    "EvaluationComparison",
+    "AuthoringArtifactInput",
+    "AuthoredDocument"
+  ],
+  "added_definitions": [
+    "StudyProtocolRef",
+    "StudyExposure",
+    "StudyOpportunity",
+    "StudySamplingDesign",
+    "StudyEstimand",
+    "StudyIntervalPlan",
+    "StudyMultiplicityPlan",
+    "StudyStoppingPlan",
+    "StudyPowerPlan",
+    "StudyProtocolV1",
+    "EvaluationProtocolLockRequest",
+    "StudyMetricResult",
+    "StudyReadout",
+    "StudyReadoutRef"
+  ],
+  "openapi_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+  "contracts_sha256": "fab594ca078ceb3c75fcd6a696805e07e8a38de97bb0adb98c64d550fea7a58e",
+  "fixtures_sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1"
+}

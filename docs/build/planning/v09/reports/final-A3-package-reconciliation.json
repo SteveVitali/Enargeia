@@ -1,0 +1,127 @@
+{
+  "read_at": "2026-11-16T08:44:23Z",
+  "files": [
+    {
+      "path": "docs/2_canonical_design_spec_v0.9.1.md",
+      "expected": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9",
+      "actual": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-affected-packaging.md",
+      "expected": "c3fe5039f9d1cdcc342648583a15b0359ced67a8de9115f18c83ab1044a87fd1",
+      "actual": "c3fe5039f9d1cdcc342648583a15b0359ced67a8de9115f18c83ab1044a87fd1",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-approval.json",
+      "expected": "6a90afb6a88b97499d2427ff0f35e3826c84fec75d3a3d0ced776e49e4e549ff",
+      "actual": "6a90afb6a88b97499d2427ff0f35e3826c84fec75d3a3d0ced776e49e4e549ff",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-author-mechanical.json",
+      "expected": "2e75c23ad76adc780a25477d6a96c0d36910c94eca201f8c0c3764ef485c6c19",
+      "actual": "2e75c23ad76adc780a25477d6a96c0d36910c94eca201f8c0c3764ef485c6c19",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-prompt-change-map.json",
+      "expected": "bc57cf627ed38a3a1bd086ba9b7d3d65986dce11bcee5fb61bdcd9c1ad758420",
+      "actual": "bc57cf627ed38a3a1bd086ba9b7d3d65986dce11bcee5fb61bdcd9c1ad758420",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-proposal-mechanical.json",
+      "expected": "d87385bacede1519f0e342af40065ef75ce51bdf7efba643907672f0533d5ff2",
+      "actual": "d87385bacede1519f0e342af40065ef75ce51bdf7efba643907672f0533d5ff2",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-proposal-review.json",
+      "expected": "302f21ed6087c2629d5629b4eada48dca6db142d6dbbf9406f1def847deaf93b",
+      "actual": "302f21ed6087c2629d5629b4eada48dca6db142d6dbbf9406f1def847deaf93b",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-proposal-review.md",
+      "expected": "30b897e5a106fb16760506af5a45d9616a8f43765b63741f439ddcef62c16336",
+      "actual": "30b897e5a106fb16760506af5a45d9616a8f43765b63741f439ddcef62c16336",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/PROPOSED-A3-CLARIFICATION.md",
+      "expected": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+      "actual": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/analysis/generation-binding-resolution.json",
+      "expected": "413b17b081e27b41616d8fae0dc7c6d163b411d75d0d197ba32f5e678f9c9c36",
+      "actual": "413b17b081e27b41616d8fae0dc7c6d163b411d75d0d197ba32f5e678f9c9c36",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/analysis/generation-binding-resolution.md",
+      "expected": "d69d369b0f743caaac13265b1520e623a4d1b61171d37474b1c81f54cca3b423",
+      "actual": "d69d369b0f743caaac13265b1520e623a4d1b61171d37474b1c81f54cca3b423",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/analysis/proposed-A3-clarification.md",
+      "expected": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+      "actual": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/archive/O205-decomposition-prompt.md",
+      "expected": "0d977c5427b7aae362bfb21a660114d69acbac593f08cdabe0c7b5da88488de8",
+      "actual": "0d977c5427b7aae362bfb21a660114d69acbac593f08cdabe0c7b5da88488de8",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/generation-binding-resolution.json",
+      "expected": "413b17b081e27b41616d8fae0dc7c6d163b411d75d0d197ba32f5e678f9c9c36",
+      "actual": "413b17b081e27b41616d8fae0dc7c6d163b411d75d0d197ba32f5e678f9c9c36",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/generation-binding-resolution.md",
+      "expected": "d69d369b0f743caaac13265b1520e623a4d1b61171d37474b1c81f54cca3b423",
+      "actual": "d69d369b0f743caaac13265b1520e623a4d1b61171d37474b1c81f54cca3b423",
+      "match": true
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/review/A3-proposal-mechanical.json",
+      "expected": "d87385bacede1519f0e342af40065ef75ce51bdf7efba643907672f0533d5ff2",
+      "actual": "d87385bacede1519f0e342af40065ef75ce51bdf7efba643907672f0533d5ff2",
+      "match": true
+    },
+    {
+      "path": "docs/decomposition-prompt.md",
+      "expected": "a63dabc8da9258e0c80700fa1edbf46825f1477b2fbad9457867c7b97066b32a",
+      "actual": "a63dabc8da9258e0c80700fa1edbf46825f1477b2fbad9457867c7b97066b32a",
+      "match": true
+    },
+    {
+      "path": "docs/design/engine-phase2/A3-approved-clarification.md",
+      "expected": "16fa622ad59d4c9f04cf022d9e1e75a313592b9bef62a70d3299655b4f1bbeae",
+      "actual": "16fa622ad59d4c9f04cf022d9e1e75a313592b9bef62a70d3299655b4f1bbeae",
+      "match": true
+    },
+    {
+      "path": "docs/design/engine-phase2/A3-fixture-consumption-binding.json",
+      "expected": "f7d8407c22505ef3eaf0909d37d6c5abfdd0e3c43c5fa06cf9be55d15d4a04e2",
+      "actual": "f7d8407c22505ef3eaf0909d37d6c5abfdd0e3c43c5fa06cf9be55d15d4a04e2",
+      "match": true
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9.1-canonical.json",
+      "expected": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8",
+      "actual": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8",
+      "match": true
+    }
+  ],
+  "all_match": true,
+  "scope": "exact named installed approved source package only; no source/held action"
+}

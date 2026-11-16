@@ -1,0 +1,38 @@
+{
+  "scope": "Local deterministic tokenizer software only; no model calls, data sources or project dependencies",
+  "tiktoken_version": "0.12.0",
+  "tokenizers": [
+    "cl100k_base",
+    "o200k_base"
+  ],
+  "qualifier": "Two measured proxy tokenizers; actual SWE-2/Opus tokenizer and runtime/hidden harness footprint are unverified. Apply explicit margin and noninput reserves; no whole-run fit claimed from input measurements alone.",
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
+      "sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c",
+      "utf8_bytes": 38710,
+      "tokens": {
+        "cl100k_base": 9428,
+        "o200k_base": 9430
+      }
+    },
+    {
+      "path": "/Users/stevenvitali/agent-skills/skills/build-memory/layout.md",
+      "sha256": "c2bf2107b52f5091a36b56c7e88fdb56b80ed0ccec80c28f7ccbc73c42ad53b5",
+      "utf8_bytes": 53134,
+      "tokens": {
+        "cl100k_base": 14343,
+        "o200k_base": 14425
+      }
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.9.md",
+      "sha256": "7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f",
+      "utf8_bytes": 392771,
+      "tokens": {
+        "cl100k_base": 78763,
+        "o200k_base": 78788
+      }
+    }
+  ]
+}

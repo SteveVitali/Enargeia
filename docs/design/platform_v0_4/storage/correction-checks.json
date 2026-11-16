@@ -1,0 +1,609 @@
+{
+  "schema_bindings_sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f",
+  "core_registry_sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+  "kind": "affected design-model/static registration probes only; no PostgreSQL/schema-engine/runtime/source evidence",
+  "passed": 111,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "two same-profile publications fit baseline and changes",
+      "passed": true
+    },
+    {
+      "check": "zero-publication licence scope needs no fabricated publication",
+      "passed": true
+    },
+    {
+      "check": "older unchanged A and latest B coexist",
+      "passed": true
+    },
+    {
+      "check": "publication beyond window rejected",
+      "passed": true
+    },
+    {
+      "check": "wrong profile publication rejected",
+      "passed": true
+    },
+    {
+      "check": "historical publication epoch is not a fake current grant",
+      "passed": true
+    },
+    {
+      "check": "partial baseline checkpoint rejected",
+      "passed": true
+    },
+    {
+      "check": "partial response is not client checkpoint",
+      "passed": true
+    },
+    {
+      "check": "terminal complete baseline checkpoint accepted",
+      "passed": true
+    },
+    {
+      "check": "retry reuses exact materialized page",
+      "passed": true
+    },
+    {
+      "check": "change window has distinct immutable identity",
+      "passed": true
+    },
+    {
+      "check": "reciprocal Case/Event membership allowed",
+      "passed": true
+    },
+    {
+      "check": "wrong role cannot bypass dependency cycle",
+      "passed": true
+    },
+    {
+      "check": "true dependency cycle rejected",
+      "passed": true
+    },
+    {
+      "check": "alternate projection cannot hide semantic cycle",
+      "passed": true
+    },
+    {
+      "check": "membership plus acyclic support accepted",
+      "passed": true
+    },
+    {
+      "check": "actual eight CSV plus typed companion registry rows present",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:platform:0.1#/$defs/PublicBundle exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:platform:0.1#/$defs/PublicBundle exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:platform:0.1#/$defs/PublicBundle selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:platform:0.1#/$defs/PublicBundle selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:platform:0.1#/$defs/PublicBundle existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:platform:0.1#/$defs/PublicBundle wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:platform:0.1#/$defs/PublicBundle wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#cases.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#cases.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#cases.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#cases.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#cases.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#cases.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#cases.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#events.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#events.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#events.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#events.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#events.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#events.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#events.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#evidence.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#evidence.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#evidence.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#evidence.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#evidence.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#evidence.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#evidence.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#permit_profile.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#permit_profile.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#permit_profile.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#permit_profile.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#permit_profile.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#permit_profile.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#permit_profile.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#licence_profile.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#licence_profile.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#licence_profile.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#licence_profile.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#licence_profile.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#licence_profile.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#licence_profile.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#coverage.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#coverage.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#coverage.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#coverage.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#coverage.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#coverage.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#coverage.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#links.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#links.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#links.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#links.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#links.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#links.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#links.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#assertions.csv exact artifact digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#assertions.csv exact registered selector resolves",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#assertions.csv selector equals authoritative manifest schema",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#assertions.csv selected schema digest",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#assertions.csv existing but wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#assertions.csv wrong digest rejected",
+      "passed": true
+    },
+    {
+      "check": "urn:enargeia:csv:0.1#assertions.csv wrong selector rejected",
+      "passed": true
+    },
+    {
+      "check": "cases.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "events.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "evidence.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "permit_profile.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "licence_profile.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "coverage.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "links.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "assertions.csv manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "lossless-public.json manifest FK has exact catalog row",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.baseline registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.baseline foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.update registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.update foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.correction registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.correction foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.backfill registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.permit.rule.backfill foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.baseline registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.baseline foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.update registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.update foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.correction registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.correction foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.backfill registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.backfill foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.new-application registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.new-application foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.renewal registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.renewal foreign-profile rule rejected",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.conversion registered exact F5/profile identity",
+      "passed": true
+    },
+    {
+      "check": "synthetic.licence.rule.conversion foreign-profile rule rejected",
+      "passed": true
+    }
+  ],
+  "R2_fixture": {
+    "scopes": [
+      {
+        "window": "baseline",
+        "profile": "permit",
+        "high_water": 2,
+        "epoch": 7
+      },
+      {
+        "window": "baseline",
+        "profile": "licence",
+        "high_water": 0,
+        "epoch": 9
+      },
+      {
+        "window": "changes",
+        "profile": "permit",
+        "high_water": 4,
+        "epoch": 7
+      },
+      {
+        "window": "changes",
+        "profile": "licence",
+        "high_water": 0,
+        "epoch": 9
+      }
+    ],
+    "publications": {
+      "p1": [
+        "permit",
+        1,
+        5
+      ],
+      "p2": [
+        "permit",
+        2,
+        6
+      ],
+      "p3": [
+        "permit",
+        3,
+        7
+      ],
+      "p4": [
+        "permit",
+        4,
+        7
+      ]
+    },
+    "window_memberships": [
+      [
+        "baseline",
+        "permit",
+        "p1"
+      ],
+      [
+        "baseline",
+        "permit",
+        "p2"
+      ],
+      [
+        "changes",
+        "permit",
+        "p3"
+      ],
+      [
+        "changes",
+        "permit",
+        "p4"
+      ]
+    ],
+    "members": [
+      [
+        "baseline",
+        "p1",
+        "A",
+        "A-v1"
+      ],
+      [
+        "baseline",
+        "p2",
+        "B",
+        "B-v2"
+      ],
+      [
+        "changes",
+        "p3",
+        "B",
+        "B-v3"
+      ],
+      [
+        "changes",
+        "p4",
+        "C",
+        "C-v1"
+      ]
+    ],
+    "pages": {
+      "token0": {
+        "out": "token1",
+        "position": 1,
+        "groups": 1,
+        "digest": "page1"
+      },
+      "token1": {
+        "out": "token2",
+        "position": 2,
+        "groups": 1,
+        "digest": "page2"
+      }
+    },
+    "completion": {
+      "baseline": {
+        "terminal": "token2",
+        "position": 2,
+        "total": 2
+      }
+    }
+  },
+  "R5_fixture": {
+    "nodes": {
+      "case": [
+        "Case",
+        "C",
+        "1"
+      ],
+      "event": [
+        "Event",
+        "E",
+        "1"
+      ],
+      "e1a": [
+        "Evidence",
+        "E1",
+        "1"
+      ],
+      "e1b": [
+        "Evidence",
+        "E1",
+        "1"
+      ],
+      "e2": [
+        "Evidence",
+        "E2",
+        "1"
+      ]
+    },
+    "membership": {
+      "case": [
+        "event"
+      ]
+    },
+    "backreferences": {
+      "event": "case"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "recorded_at": "2026-11-16T05:17:51Z",
+  "candidate_index_sha256": "b2cc2668dc433c4ef066efb4c2ea3ebe22dff2cce42d7ff870c4f3c1389520cb",
+  "scope": "Selected actual content as described in report; hashes do not claim full reading of every fixture/schema/packet. Initial criteria inputs and probe input manifest supplement this list.",
+  "files": [
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-candidate-index.json",
+      "sha256": "b2cc2668dc433c4ef066efb4c2ea3ebe22dff2cce42d7ff870c4f3c1389520cb",
+      "bytes": 2883
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-final-static-checks.json",
+      "sha256": "6ae772683d9457daad16a7244c8140f8494988c8bebc3d28deecce901256c8e8",
+      "bytes": 1277
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-composition-check.json",
+      "sha256": "def9524c3e02675affe67fe62228dcc5ba073ab0520be48fd0bd58e1fb865704",
+      "bytes": 38315
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "8a3823ff1980c1e7b728bb02ca9640405266bb0f2cd658cd08b0748e9698702b",
+      "bytes": 20525
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "7dd2a2e18535c20e2c24c1a1fb78adbedd9bf3ba00d7801b8235bbf7296138c3",
+      "bytes": 25331
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "f0cd1b64e823f99feb3114e672e655a26683262ff6089d0a32306da33010802e",
+      "bytes": 46991
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "a888a7189277f6e2aa4fa63bfe64ea3f04a9f889d8f061c7ce4d9fcffed7071c",
+      "bytes": 143176
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-check.py",
+      "sha256": "ef76110a64fe54fc59c260df3cf2857549a1255c68ef3380671d5d3c34d04629",
+      "bytes": 21157
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/2_canonical_design_spec_v0.9_draft.md",
+      "sha256": "a05c7f694ce274b5601f4b7f94729d6f283539c5f8f97c7e53ca70db0d77a5ab",
+      "bytes": 391908
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/packet-index-v0.9.json",
+      "sha256": "5c8d03d98d61e6a8847dd4ba8f5d44e4624a2c6bff116cd0543ed3819513f641",
+      "bytes": 289409
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "bytes": 82359
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "bytes": 98721
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "bytes": 1267888
+    }
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "schema": "enargeia.phase2.integrated-review/1",
+  "unit": "O202",
+  "reviewer": "/root/phase2_integrated_review",
+  "model": "gpt-6-astra",
+  "effort": "high",
+  "prepared_at": "2026-11-13T01:37:49Z",
+  "status": "full-integrated-review-complete-one-grouped-correction-required",
+  "candidate_read": true,
+  "candidate_judgment": "Correction required for portable documentary dependency closure; no other material integrated design defect established in reviewed scope. Not founder adoption or empirical readiness.",
+  "candidate_findings": [
+    {
+      "id": "O202-R1",
+      "priority": 2,
+      "status": "open",
+      "title": "Resolve active documentary imports independently of the temporary author workspace",
+      "criteria": [
+        "O202-C04",
+        "O202-C05",
+        "O202-C18"
+      ],
+      "anchors": [
+        {
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/schema_owner",
+          "line": 5237
+        },
+        {
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/owner_contract/file",
+          "line": 6105
+        },
+        {
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/studies/0/closed_owner_fixture/file",
+          "line": 6117
+        },
+        {
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/studies/1/closed_owner_fixture/file",
+          "line": 6201
+        },
+        {
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/negative_cases/owner_fixture/file",
+          "line": 6285
+        },
+        {
+          "path": "docs/design/engine-phase2/F201-economics.json",
+          "selector": "/E201_binding/owner_contract_pin/path",
+          "line": 1159
+        }
+      ],
+      "problem": "Six active F201 owner-contract/closed-fixture locators point to the absolute temporary E201 author paths. Their hashes match installed canonical artifacts, but the frozen packet/map have no explicit locator relocation rule. Top-level artifact pins and historical source-to-installed acceptance metadata do not tell a consumer whether a nested active file/path must be followed literally or remapped. These are normative method/oracle/economic dependencies, not only audit history.",
+      "minimal_counterexample": "A fresh authorized checkout contains every canonical pinned packet artifact but not /var/folders/.../Enargeia-phase2-probes-9bqyma31. Following F201-oracles /evaluation_owner_binding/study_protocol_cases/studies/0/closed_owner_fixture/file cannot locate the required STUDY-A full starting state; using a different local E201 file by basename would bypass the stated immutable identity requirement. This is a documentary counterexample, not an executed checkout or filesystem deletion.",
+      "consequence": "The packet does not yet supply an unambiguous portable normative dependency closure for the study/economics implementation and acceptance companions. An implementer would need to invent import relocation or rely on an ephemeral author workspace.",
+      "required_correction": "Add an exact immutable documentary-locator alias overlay bound to each source artifact hash, JSON selector and old value, mapping to canonical target path/hash and preserving any nested target selector. Make packet/narrative precedence and complete-companion extraction explicitly consume the overlay. Limit it to documentary imports: do not rewrite runtime/source IDs, schema-family URNs, fixture body IDs or hash subjects. Alternatively rebase these active locators with exact affected identity/acceptance reconciliation. Do not rewrite unchanged upstream contracts broadly.",
+      "affected_recheck": "Resolve all six locations from canonical-only allowlisted files, verify old/source and target hashes plus target selectors, reject stale source/old value/wrong target/missing selector, and confirm no runtime or fixture semantic bytes changed. Recheck the overlay and updated packet/narrative identities only.",
+      "root_acknowledgement": "Root confirmed top-level pins/acceptance maps exist but no general explicit normative alias rule was present in the frozen packet; correction to be prepared separately."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "O202-C01",
+      "title": "Product and scope",
+      "criterion": "The maintained, queryable canonical linked knowledge and reusable discovery/semantic/ingestion engine are the product. General knowledge queries cannot depend on a commercial case, customer-known key, selected buyer or Toronto-only reference maintenance. Customer UI directions are preserved with explicit admin-first resequencing.",
+      "basis": "ENGINE_VISION; META_PLAN outcome; INTERACTIVE_SPEC_REVIEW engine-first amendment",
+      "review_method": "Trace one newly discovered population through a general query; inspect every retained scope limitation and its explicit applicability.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a70\u20132,9,17,19.3,22 and Appendix F preserve the reusable linked-knowledge product, population queries and admin-first sequencing without selecting Toronto, a buyer or a customer queue."
+    },
+    {
+      "id": "O202-C02",
+      "title": "Bounded ontology horizon",
+      "criterion": "All eight accepted horizon families remain covered by explicit modular type, predicate, grain, time, identity, compatibility and activation boundaries. Historical D1\u2013D8 market dossiers are not substituted for the eight families; source-native meaning and uncertainty survive abstraction.",
+      "basis": "FOUNDER_AMENDMENT ER01; META_PLAN; accepted B201 scope",
+      "review_method": "Check eight-family map and cross-module interfaces; distinguish planning coverage from initial activated proof.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a72.1 maps all eight families and keeps D8 a cross-domain product; \u00a7\u00a72.2\u20132.3 retain native grain, typed association, uncertainty and separate clocks."
+    },
+    {
+      "id": "O202-C03",
+      "title": "Earned autonomy and comparative reuse",
+      "criterion": "Least autonomous robust/proven method is the starting baseline. Incremental promotion and downgrade are exact task/source/format/relation/evidence decisions. Accepted comparative findings retain operand distinctions and qualified concept/contract/code/service/consolidation dispositions; no unproved browser/model economy or borrowed implementation maturity.",
+      "basis": "FOUNDER_AMENDMENT ER02; comparative-acceptance; META_PLAN",
+      "review_method": "Inspect integrated baseline/promotion interfaces and reuse decision consequences, reusing accepted comparative assurance.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a77,9,15,18.4,19.2 retain competent deterministic baseline, comparative reuse alternatives and scoped earned autonomy; accepted comparative review reused."
+    },
+    {
+      "id": "O202-C04",
+      "title": "Exact accepted inputs and normative authority",
+      "criterion": "Final O201 consumes accepted final E201/F201 and earlier accepted producers; provisional notes cannot become final authority. Exact packet paths/hashes, normative-versus-evidence classifications, precedence and companion closure identify which contract governs every implementer decision. Prior-version ratification does not adopt changed bytes.",
+      "basis": "META_PLAN; units O201/O203/O204; accepted contribution records",
+      "review_method": "Reconcile final handoff identities and the final packet map. Escalate conflicting normative clauses rather than assuming the newest file silently overrides all old duties.",
+      "status": "correction-required",
+      "assessment": "Exact four final input hashes verified; seven accepted contribution records and narrow PREC01\u201305 preserve authority. O202-R1 remains for six active temporary import locators."
+    },
+    {
+      "id": "O202-C05",
+      "title": "Producer and consumer closure",
+      "criterion": "Every capability has explicit producer and consumer, object grain/identifier/version, exact type/reference resolution, owned persistence and protocol/invariant dependencies, API and job transition, authorization, error semantics and acceptance. Schema closure alone cannot establish protocol or meaning closure.",
+      "basis": "META_PLAN agent-ready standard; units O201/O202",
+      "review_method": "Trace representative complete chains and all changed seams across B/C/D/E/F; inspect transitive type and non-schema dependency records and decisive underlying contracts.",
+      "status": "correction-required",
+      "assessment": "Main \u00a7\u00a74,6,10\u201314,16\u201318 and selected C201/D201/E201 schemas agree on native V2, unchanged proposal ABI, full group receipt and typed study/wire ownership. Portable documentary reference resolution still needs O202-R1."
+    },
+    {
+      "id": "O202-C06",
+      "title": "State, concurrency and repair",
+      "criterion": "Accepted semantic state, commit scope/order, publication/materialization, remote effects, retries, idempotency, unknown outcomes and reconciliation have coherent ownership. Partial failure, concurrent correction and delayed repair cannot produce mixed-version truth, duplicate accepted effects or lost owed work.",
+      "basis": "META_PLAN; accepted B201 C01\u2013C14; D201-D202 acceptance boundaries",
+      "review_method": "Trace successful and interrupted correction across persistence, API/admin and evaluation. Reuse accepted data-core assurance; examine changed integration behavior.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a710.4\u201311.5,13,16.2\u201316.4 and selected D201 CanonicalChangeProposal/CommitGroupReceipt, E201 command/precondition/lookup bodies preserve stable owner effect versus refreshed attempt, complete group authority and durable owed work."
+    },
+    {
+      "id": "O202-C07",
+      "title": "Temporal semantics and availability",
+      "criterion": "All seven modes\u2014currently_asserted, observed, known, as_published, as_delivered, recomputed_history, availability\u2014retain distinct clocks and expected answers. Current permission applies to every historical mode. Missing delivery/projection/body is unavailable or not applicable, never reconstructed as actual delivery.",
+      "basis": "Accepted B201 Q11 temporal corpus",
+      "review_method": "Require complete pre-handoff synthetic expected answers/scoring and divergent timeline cases; trace temporal response and evaluation joins.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a72.3,14,18.3 and F201 global_rules/temporal and wire projection semantics distinguish seven temporal modes, retention and actual handoff; accepted B/D/F temporal assurance reused."
+    },
+    {
+      "id": "O202-C08",
+      "title": "Authority, privacy and evidence lineage",
+      "criterion": "Current exact-use authority is rechecked at dependent actions and reads; source/processor admission, policy withdrawal, purpose, retention and field constraints cannot be bypassed by admin, historical queries, inferred relations or repair. Denials avoid payload/count/existence leakage. Exact evidence, mapping and approval identity follows the executed artifact.",
+      "basis": "ENGINE_VISION reliability; META_PLAN retained bounds; accepted B201 Q11/C06/C14",
+      "review_method": "Check authority joins for admit\u2192interpret\u2192commit\u2192query\u2192delivery\u2192correction and explicit precedence changes without dropping unaffected admission duties.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a70.5,3.2,4.2,11.5,14.4,16 and exact C201 store binding/D201 console channel preserve per-act current authority. PREC01 retains the unchanged F1 admission clause verbatim."
+    },
+    {
+      "id": "O202-C09",
+      "title": "Discovery and source understanding remain real capabilities",
+      "criterion": "Continuous discovery produces candidates from a bounded seed/search frame; refresh is a separate lifecycle. Source understanding produces/reviews/activates exact semantic profiles from admitted evidence, including unknown keys/grain/coverage and non-mappings. Preloaded cards or final profiles alone cannot satisfy these steps.",
+      "basis": "ENGINE_VISION; accepted B201 mandatory J01",
+      "review_method": "Inspect candidate/proposal production-to-admin-to-execution paths and exact acceptance denominators.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a71.1,3,6,17.2\u201317.3,18.5 and F201 journey require produced candidates and produced/reviewed profiles; prepopulated final cards and known-key-only maintenance do not pass."
+    },
+    {
+      "id": "O202-C10",
+      "title": "Identity and canonicalization meaning",
+      "criterion": "Observation/copy deduplication, native occurrence continuity, typed association and same-identity resolution remain distinct. Canonical assertions preserve source-native meaning and conflict; merge/split/retraction/ontology migration preserve stable references and reversible impact.",
+      "basis": "ENGINE_VISION; accepted B201 kernel/corrections; comparative acceptance",
+      "review_method": "Check final narrative and E/F consumers preserve the accepted data-core semantics and correction dependencies.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a72,11.3,12\u201313,18.3 and F201 within_ontology_identity_gate keep zero-anchor native association distinct from same-entity proof and preserve reversible correction."
+    },
+    {
+      "id": "O202-C11",
+      "title": "Complete admin and shared API coverage",
+      "criterion": "Every supported backend capability has operable shared HTTP API and suitable admin inspection, authoring/control, configuration, state/history/evidence, failure, retry and recovery paths. Read access is not control; generic JSON or route counts alone do not prove complete domain authoring or useful UI. Domain types, grants, preconditions/bootstrap and unknown-outcome lookup must agree.",
+      "basis": "ENGINE_VISION exhaustive admin principle; META_PLAN; B201 producer contract",
+      "review_method": "Reconcile actual producer capability inventory with E201 routes/UI and F201 success/failure journeys, checking omissions and mismatched types without repeating accepted E201 subsystem review.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a716\u201317; accepted E201 full coverage assurance; selected canonical commit/delivery/study/precondition/lookup operations and E-owned wire types preserve common handlers, permissions and controls. Study kind is in existing authoring coverage; explicit pruned operations are unsupported duplicate/immutable edits, not omitted supported backend capabilities."
+    },
+    {
+      "id": "O202-C12",
+      "title": "Non-vacuous cumulative linked-knowledge proof",
+      "criterion": "J01 requires seed\u2192candidate/admission\u2192produced and reviewed semantic profile\u2192canonical population/general query\u2192at least one independently supported actual cross-source and complementary-domain typed relation\u2192correction\u2192complete API/admin trace. Negative/unresolved cases remain. Freeze the required capability denominator before implementation; disabled/missing capabilities cannot shrink it.",
+      "basis": "Accepted B201 J01 and R1 closure",
+      "review_method": "Inspect exact final journey/oracle inputs, outputs, transitions and truth requirements. Preliminary native maintenance or supplied-key/all-unresolved/synthetic-only links cannot be renamed integrated-engine completion.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a71.1,17.7,18.5 and F201 /journey fix all nine categories and actual complementary-domain relation; negative/unresolved cases and actual correction remain required. Narrow maintenance or synthetic/source-link results are not generalized ER/J01 proof."
+    },
+    {
+      "id": "O202-C13",
+      "title": "Evaluation answers are specified before implementation",
+      "criterion": "Normative synthetic fixtures have complete starting states, expected typed results/transitions, scoring and dependencies before handoff. Distinct discovery, meaning, identity/association, query, temporal, admin, commercial and economic units/denominators remain. Unknown, failed, partial and unavailable cases count truthfully; implementation does not invent semantic oracle answers.",
+      "basis": "Accepted B201 Q11/J01 and REQ-P2-ONT-0007; META_PLAN F201",
+      "review_method": "Inspect complete representative positive/adverse composed oracles, layer/readout mapping and exact requirement acceptance joins. Distinguish design/shape checks from actual standard-engine, database, runtime, source, human and commercial evidence.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a718 and F201 oracle/owner bindings preserve exact expected semantics and distinct evidence layers. E201 typed study fields, SP-AUTHOR/RUN/LOCK/CLAIM/READ and wire unions preserve weights/roles/exposure/inconclusive results with no omission-based promotion bypass."
+    },
+    {
+      "id": "O202-C14",
+      "title": "Original and new requirement conservation",
+      "criterion": "Preserve all 112 original requirements, 552 original outline obligations and nine OBS duties with unchanged identity and every compound clause, plus RC1\u20134; these cardinalities are required by coordinator dispatch and will be checked against exact final conservation evidence. Every actual emitted phase2 requirement has a producer, normative landing and acceptance/readout; unused reservations are separate from actual requirements.",
+      "basis": "Coordinator O202 dispatch; META_PLAN conservation; OUTLINE_TRACE; units requirement ranges",
+      "review_method": "Check complete actual-ID set/trace and substantive changed-applicability cases, not ID counts alone. Reuse accepted F201 conservation review without claiming a fresh 552-row audit.",
+      "status": "design-consistent-with-reused-assurance",
+      "assessment": "Complete main Appendix A read; F201 accepted conservation reused, targeted compound original definitions inspected through safe v0.5 requirement-contracts. Root actual parser report read: exact 208 literal IDs, no missing/extra/expansion. Full 552-row audit deliberately not repeated; final O203 reconciliation remains separate."
+    },
+    {
+      "id": "O202-C15",
+      "title": "Source holds, exclusions and current-state duties",
+      "criterion": "C16 remains excluded from its original round; original source holds/denied routes, held data and metadata, retained reassessment/repair/reliance duties and RC1\u20134 survive at exact gates. Changed engine applicability is explicit, not blanket supersession or indiscriminate new bans. The full CAP/GATE/REC/DOC tail survives.",
+      "basis": "META_PLAN; AGENTS; accepted B201 conservation; contribution acceptance limits",
+      "review_method": "Inspect final compound-duty conservation and exact owners/triggers/readouts, especially changes to Toronto-selected/commercial/application scope, authority and currentness. No held files or metadata are accessed for this review.",
+      "status": "design-consistent-with-reused-assurance",
+      "assessment": "Main \u00a7\u00a719.3,21 and F201 changed_applicability, observations, rc_original_rows, packet duties/tail and selected native/shared rows retain C16, source holds, nine OBS, RC1\u20134 and full CAP/GATE/REC/DOC/current-state duties at explicit triggers."
+    },
+    {
+      "id": "O202-C16",
+      "title": "No mandatory design concealed as future research",
+      "criterion": "An implementer can execute a bounded ticket without inventing architecture, meaning, error handling, control flows or acceptance. Empirical unknowns have exact experiments/readouts/prerequisites and honest pending states; they are not promises of design work to be settled during build.",
+      "basis": "units O201 acceptance; META_PLAN agent-ready standard",
+      "review_method": "Differentiate complete normative design from genuine future evidence gates at each unresolved entry; flag missing design decisions that block deterministic implementation.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a718\u201322 separates complete algorithm/type/oracle duties from actual source/human/runtime/quality/capacity observations. Remaining decisions disable dependent claims/acts rather than forcing implementers to invent semantics."
+    },
+    {
+      "id": "O202-C17",
+      "title": "Economics and operating constraints are honest",
+      "criterion": "Pilot/growth comparisons preserve assumptions, measurable units, all-in source/model/storage/query/maintenance/correction/human work and uncertainty. ER03 budgets remain undecided as a valid design disposition. Synthetic arithmetic, documentary prices and proposed scenarios cannot become measured affordability, throughput or labor reduction.",
+      "basis": "META_PLAN; ledger ER03; accepted B201 scope/scenarios",
+      "review_method": "Check resource-limit behavior, cost/effect identity and future readout ownership; do not require the founder to invent budget answers to finish independent design.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a719 and F201 economics null actual values/accounting cases preserve pilot/growth assumptions, once-only attempts/effects/cash/work and null whole costs; ER03 undecided budgets validly remain."
+    },
+    {
+      "id": "O202-C18",
+      "title": "Whole-run 256k implementation packaging",
+      "criterion": "Packaging supports the actual implement-spec complete spec/companion read and reread obligations. Materialized bounded standalone normative companions include transitive type/protocol/invariant/acceptance closure and complete oracle starting states. Broad links, summaries, implicit selective reads and truncated registries are not a context budget.",
+      "basis": "implement-spec-compatibility; META_PLAN; units O205",
+      "review_method": "Check canonical ownership/dependency map and explicit later extraction/verification obligations. No claim that O205 packaging/adoption already happened; no mandatory design closure deferred under packaging language.",
+      "status": "correction-required",
+      "assessment": "Main \u00a720 and packet/map require bounded complete standalone companions, transitive schema/protocol/starting-state/acceptance closure and full rereads. O202-R1 must make the six active imports portable before relying on that closure."
+    },
+    {
+      "id": "O202-C19",
+      "title": "Full context budget and normal rigor",
+      "criterion": "Use 256,000 baseline, 89,600 conservative target and complete working set well below 128,000; 153,600 outer ceiling does not relax the stricter well-under-half fit. Include all skills/instructions, full ticket/companions and repeated reads, code/tools/tests/review/repair/PR/CI/build-memory closeout and independent reviewer contexts. No compaction, skipped normal phases, unsupported flags or larger-model assumptions.",
+      "basis": "implement-spec-compatibility; META_PLAN; INTERACTIVE downstream contract",
+      "review_method": "Require explicit whole-run sizing method, measured-versus-estimated distinction and split rules. Fewest coherent independently landable tickets within that constraint; old 34 count is withheld, not a target.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a720.2 preserves 256k baseline, 89.6k target, well below128k stricter fit, 153.6k outer ceiling, all normal phases and reviewer contexts, no compaction or arbitrary old ticket count."
+    },
+    {
+      "id": "O202-C20",
+      "title": "Actual parser and requirement packaging",
+      "criterion": "O205 reconciles original and REQ-P2-* literal IDs with the actual manifest parser and preserves four-digit IDs. Ranges/reservations must not accidentally expand into requirements or unpadded IDs. The historical frozen decomposition prompt is not silently edited or reused as compatible.",
+      "basis": "META_PLAN authority; implement-spec-compatibility parser note; units O205",
+      "review_method": "Check final actual emitted IDs and exact pending parser verification/handoff duty, with no unsupported skill invocation parameters.",
+      "status": "design-consistent-with-reused-assurance",
+      "assessment": "Literal convention/pattern in \u00a70.2/\u00a720.2/Appendix A matches root unmodified actual spec_req_ids report. Original requirement reservations remain provenance, not active expansions; O205 final adopted-byte check remains owed."
+    },
+    {
+      "id": "O202-C21",
+      "title": "Founder and empirical gates stay exact",
+      "criterion": "ER04 first technical proof choice remains unanswered; it may choose sequence/timing but not waive cumulative J01. Actual source/jurisdiction/buyer/offer and source-use permissions remain separate dependent choices. O204 exact adoption follows the concrete reviewed/corrected packet; generic proceed and earlier Q5/O6 do not substitute.",
+      "basis": "ledger ER01\u201305; units O204/O205; META_PLAN; INTERACTIVE sequence",
+      "review_method": "Require exact pending questions, owners, affected actions and unperformed evidence layers, without blocking unrelated authorized design or seeking repeated generic permission.",
+      "status": "design-consistent",
+      "assessment": "Main \u00a7\u00a70,18.5,19.4,22/Appendix B leave ER04 unanswered, ER03 null, exact O204 adoption/O205 handoff pending and source/human/public/commercial gates independent. No new source/geography/offer choice inferred."
+    },
+    {
+      "id": "O202-C22",
+      "title": "Bounded independent assurance and correction",
+      "criterion": "One integrated review checks changed scope, cross-component joins and implementability, reusing accepted A/B/C/D/E/F assurance. Findings must identify concrete defect, owning exact artifact/selector, consequence and necessary correction. Recheck affected claims/identities only; no material finding accepted and no unrun pass asserted.",
+      "basis": "META_PLAN review discipline; units O202/O203; coordinator dispatch",
+      "review_method": "Receive final exact handoff before candidate reading/judgment; issue grouped actionable findings, or qualified design pass, with explicit covered scope and remaining gates.",
+      "status": "complete-scoped-review",
+      "assessment": "One original-first integrated pass completed; unchanged accepted unit reviews reused. One grouped actionable packaging finding, separate root clerical correction, precise read/evidence limits and affected-only recheck requested."
+    }
+  ],
+  "reuse_scope": "Accepted A201\u2013A204/B201/C201\u2013C202/D201\u2013D202 assurance; final accepted E201/F201 assurance to be supplied. No unchanged subsystem rereview.",
+  "required_final_handoff": [
+    "Exact final frozen O201 narrative/synthesis/inputs/packet identities and normative companion paths",
+    "Accepted final E201 and F201 exact artifacts and acceptance/recheck records",
+    "Final actual requirement/outline/compound-duty/acceptance map and explicit precedence/closure records",
+    "Allowed deterministic verification reports with precise scope and limitations; remaining founder/empirical gates"
+  ],
+  "restrictions": [
+    "Scratch-only reviewer writes; root sole canonical/shared-state writer",
+    "Exact named paths only; no enumeration/git status/globs/held metadata",
+    "No implementation/tests/product runtime/source/held/external/install/research acts; no other-project changes",
+    "No extra agents; no routine effort escalation"
+  ],
+  "assurance": "Review covers the exact frozen four primary identities and recorded selectors, not every historical/duplicate blob or every original archive finding. Existing source/held restrictions unchanged. Original unchanged unit review is not repeated.",
+  "review_started_at": "2026-11-13T02:42:08Z",
+  "reviewed_at": "2026-11-13T02:51:30Z",
+  "candidate_identity": {
+    "docs/2_canonical_design_spec_v0.6_draft.md": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c",
+    "docs/design/engine-phase2/packet-index.json": "6c8ebf56cace8438be7199c4eabb6b6c8539de6a57aeb7adf052905369a4c6f6",
+    "docs/design/engine-phase2/O201-synthesis-map.json": "04854606e4db7231355720ab81688308b4d8b4a76984243e6079f1e6311fae9d",
+    "docs/design/engine-phase2/O201-final-handoff.json": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3"
+  },
+  "original_criteria_record": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O202-criteria.json",
+    "sha256": "ac3bdda5aa238af2fc4386a4bfab73da0720e20c7244a6a5c27aeb256277c365",
+    "prepared_at": "2026-11-13T01:37:49Z"
+  },
+  "substantive_review_method": "Complete main narrative/Appendices A\u2013F; targeted exact companion selectors and original native definition extracts; constructive documentary counterexamples; accepted unit assurance reused. No product runtime/test/validator/source research executed.",
+  "constructive_counterexamples": [
+    {
+      "id": "CX01",
+      "input_case": "Native V2 batch with no real legacy F2 mapping",
+      "documentary_result": "\u00a70.5/\u00a74.2 and C201 NativeAcceptedBatchRef require native owner; PREC01 replaces only first I23 clause, preserving F1 admission. No fake mapping or F2 row.",
+      "executed": false
+    },
+    {
+      "id": "CX02",
+      "input_case": "Valid A command plus stale/denied B participant, or torn A4/B3 vector",
+      "documentary_result": "\u00a711.4 rejects entire group/torn vector; E canonical-commit wire embeds exact D201 proposal and full receipt, not singleton cut.",
+      "executed": false
+    },
+    {
+      "id": "CX03",
+      "input_case": "Same owner effect after lost acknowledgment but newly issued HTTP If-Match",
+      "documentary_result": "\u00a716.3 and exact HTTP identity treat changed token/body as explicit new transport command; stable owner effect/root remains separately reconciled, never automatic new key.",
+      "executed": false
+    },
+    {
+      "id": "CX04",
+      "input_case": "Timeout lookup sees replica miss, expired history or unknown provider result",
+      "documentary_result": "E LookupResult permits retry only authoritative_absent with complete linearizable coverage and owner reconciliation; all other states preserve no-retry.",
+      "executed": false
+    },
+    {
+      "id": "CX05",
+      "input_case": "New P2 current state while D1 was actually served, D2 only prepared",
+      "documentary_result": "\u00a714.4/E delivery routes preserve exact D1 selected bytes and new controlled replay; D2 remains unknown/not delivered. Current console grant cannot be replaced by shared-admin audience or internal_design purpose.",
+      "executed": false
+    },
+    {
+      "id": "CX06",
+      "input_case": "Two native records have a source-declared link but no entity anchors",
+      "documentary_result": "\u00a711.3/\u00a718.3/F201 identity gate permit exact association scope; no generalized ER claim. Three-anchor weak bridge cannot produce ABC membership.",
+      "executed": false
+    },
+    {
+      "id": "CX07",
+      "input_case": "Study A and B have identical outcomes but exchanged inclusion probabilities",
+      "documentary_result": "E typed StudyProtocol and F study expectations produce 1/11 versus10/11; only untouched u1/u2 enter estimate; two groups remain inconclusive and cannot promote.",
+      "executed": false
+    },
+    {
+      "id": "CX08",
+      "input_case": "Legacy lock body or omitted protocol used for a new inferential promotion",
+      "documentary_result": "SP-LOCK requires exact protocol-aware body for stored protocol run; SP-CLAIM applicability is server-derived from stored scope/policy, so omission cannot waive it.",
+      "executed": false
+    },
+    {
+      "id": "CX09",
+      "input_case": "Query denial, inaccessible existence, generated result and unknown handoff",
+      "documentary_result": "\u00a718.3/F wire projections preserve exact HTTP Problem versus QueryOutcome bodies and actual current binding; safe404 is not proof of absence, isolated permit shape is not transplanted authority.",
+      "executed": false
+    },
+    {
+      "id": "CX10",
+      "input_case": "Six economic sensitivity alternatives or retry multiplier counted together",
+      "documentary_result": "\u00a719.2/F economics require separate version2 branches and all-attempt volume once; twelve .20 attempts are2.40, alternatives are not2.22 per attempt, unknown categories keep whole cost null.",
+      "executed": false
+    },
+    {
+      "id": "CX11",
+      "input_case": "Institution/government activation relies on Appendix A heading only",
+      "documentary_result": "Full definition selectors preserve institution/site/code/phase and nonmonotone government state duties; \u00a720.1 requires complete bounded companion extraction, not headline substitution.",
+      "executed": false
+    },
+    {
+      "id": "CX12",
+      "input_case": "Fresh canonical checkout without the temporary E author directory",
+      "documentary_result": "O202-R1: current nested normative file imports lack an explicit relocation rule despite matching installed target hashes.",
+      "executed": false
+    }
+  ],
+  "separate_root_correction": {
+    "id": "O203-C1",
+    "kind": "clerical rendering",
+    "scope": "Main lines1075,1194,1323,1385 have two-column delimiter under three-column table. Root reported exact repair pending; content rows intact. Not an additional substantive finding."
+  },
+  "next_action": "Root applies exact documentary locator overlay and clerical repair, reconciles final packet identities; reviewer performs affected O202-R1 closure only. Exact O204 adoption follows the corrected concrete packet."
+}

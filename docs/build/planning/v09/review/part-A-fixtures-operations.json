@@ -1,0 +1,8 @@
+{
+  "fixture_identity_bodies": 129,
+  "complete_fixture_original_sections": 6,
+  "schema_adapter_assignments": 83,
+  "trace_non_body_roots_exact": true,
+  "all_owned_operations_exact_openapi_loaded": true,
+  "unique_owned_operations": 284
+}

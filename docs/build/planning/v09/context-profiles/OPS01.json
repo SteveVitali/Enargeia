@@ -1,0 +1,64 @@
+{
+  "ticket": "OPS01",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 3385,
+    "DEFERRALS": 1835,
+    "worker_context": 698,
+    "current_manifest_global": 3022,
+    "current_ledger": 1458,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "current_own_dependency_requirement_rows": 295,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/OPS01/contracts.json",
+      "sha256": "d01fc5f54d2d57f6bbefda500463177e94dfb6c79f8e5d49194e3b77a7758665",
+      "bytes": 101491,
+      "tokens": 25894
+    },
+    {
+      "path": "docs/build/planning/v09/packets/OPS01/prose.md",
+      "sha256": "479eb272f18f9f5594215eb34c5d6c7c42a1a49c1f4c566fe8138602b14aafe8",
+      "bytes": 75072,
+      "tokens": 15014
+    },
+    {
+      "path": "docs/build/planning/v09/packets/OPS01/landing-boundary.md",
+      "sha256": "6c9b83b8831738e09000c8d7f57c699ea0cba7b8ee6f1a182b9e285f54e34534",
+      "bytes": 1695,
+      "tokens": 320
+    },
+    {
+      "path": "docs/build/planning/v09/packets/OPS01/requirements-owner.json",
+      "sha256": "7192a2b3384812ed1d07701cbb99472de045bbd50bbafaf7a11695dc830b6b25",
+      "bytes": 6911,
+      "tokens": 1684
+    }
+  ],
+  "companion_tokens": 42912,
+  "ticket_initial_and_reread": 4166,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500
+  },
+  "complete_companion_reread_reserve": 4292,
+  "unknown_tokenizer_margin": 6020,
+  "full_run_estimate": 113053,
+  "independent_reviewer_estimate": 93040,
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow. Original instruction/layers and all mandatory inputs counted, not initial-read only."
+}

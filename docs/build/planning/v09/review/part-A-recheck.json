@@ -1,0 +1,90 @@
+{
+  "schema": "enargeia-v09-phase4-part-A-affected-recheck/1",
+  "verdict": "PASS_AFFECTED_SUBSTANTIVE_CORRECTIONS",
+  "scope": [
+    "FUND01.1",
+    "FUND01.2",
+    "FUND02",
+    "FUND06",
+    "OPS01",
+    "OPS02"
+  ],
+  "findings": [
+    {
+      "id": "A-01",
+      "status": "CLOSED",
+      "basis": "Denied exact base contribution has local acceptance only; FUND01.2 alone owns complete assembly/hash/install/rollback/tail. Required landing-boundary companions and explicit prior-code read allowance present."
+    },
+    {
+      "id": "A-02",
+      "status": "CLOSED",
+      "basis": "FUND06 precedes OPS01 with unavailable current provider denying positive operations; OPS01 consumes sole kernel and tests original root/current reservation across whole G5 protocol; OPS02 later mounts same kernel. Independent normalized DAG check passed."
+    },
+    {
+      "id": "A-03",
+      "status": "CLOSED",
+      "basis": "Current regenerated FUND02 deliverable/AC1 require all14 digest vectors; AC3 also requires all6 codec positives and5 negatives. No stale five-vector cap remains in affected sections."
+    }
+  ],
+  "mechanical": {
+    "tickets": 6,
+    "exact_selections": 331,
+    "literal_edges": 541,
+    "unresolved": 0,
+    "evidence": "review/part-A-recheck-mechanical.json"
+  },
+  "dependency_order": [
+    "FUND06",
+    "OPS01",
+    "OPS02"
+  ],
+  "input_files": [
+    {
+      "path": "drafting/foundation/FUND01.1/ticket.md",
+      "sha256": "24c8f627fd57bb25c1e674923b7ab0351711aafb9d9d3e2c87c50b6406815d08"
+    },
+    {
+      "path": "drafting/foundation/FUND01.1/landing-boundary.md",
+      "sha256": "328a43b4bb31310d007ed85b220f9edb0811392b66462247a1ce3071880b08bc"
+    },
+    {
+      "path": "drafting/foundation/FUND01.2/ticket.md",
+      "sha256": "1f805d14b4d005028f7ac5984f8a7b2caa3cf9136e5a98b37c6dcab8067d0915"
+    },
+    {
+      "path": "drafting/foundation/FUND01.2/landing-boundary.md",
+      "sha256": "d22f4971aaf8dd172276f12c31c651c50465fdca26a02f5c9450471fb1e75a80"
+    },
+    {
+      "path": "drafting/foundation/FUND02/ticket.md",
+      "sha256": "5ab1461d38e385aba119b3b455a2253d5900373b0d6fe4ee817535ac76c5759e"
+    },
+    {
+      "path": "drafting/foundation/FUND06/ticket.md",
+      "sha256": "a05bb878152e2ab5ebba40ee542bffcffa5de655ccc7f09bd0de1c8ba1a35207"
+    },
+    {
+      "path": "drafting/foundation/FUND06/landing-boundary.md",
+      "sha256": "f9ff53d49390a0288c412ccd042313b9e778f78154ad8159dc90f282f40554fb"
+    },
+    {
+      "path": "drafting/foundation/OPS01/ticket.md",
+      "sha256": "8ae69012ef825de41680eba518e2906cf995db97e54abc90345ca1fef320ce1c"
+    },
+    {
+      "path": "drafting/foundation/OPS01/landing-boundary.md",
+      "sha256": "6c9b83b8831738e09000c8d7f57c699ea0cba7b8ee6f1a182b9e285f54e34534"
+    },
+    {
+      "path": "drafting/foundation/OPS02/ticket.md",
+      "sha256": "4868c9ce18d11d89f62b52f380cb56f651ef606f03fc791a61a36e49de600442"
+    }
+  ],
+  "fit_certified": false,
+  "remaining_admission_work": [
+    "Final instruction/current-memory pool and exact ticket/companion remeasurement, including added landing-boundary files and FUND01.2 prior-code allowance.",
+    "If real prior-code/body reads exceed allowance, perform reviewed scoped extension before dispatch; no free input or weaker verification.",
+    "Root final normalization and integrated coverage/checker handoff."
+  ],
+  "limits": "Affected A01\u201303 only; unchanged original bodies reused and exact mechanical closure revalidated; no second substantive review or implementation/runtime/source action."
+}

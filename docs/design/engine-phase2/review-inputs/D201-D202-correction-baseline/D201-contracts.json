@@ -1,0 +1,3467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:phase2:D201:contracts:1",
+  "title": "D201 engine query, canonical-commit and release design contracts",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/QueryRequest"
+    },
+    {
+      "$ref": "#/$defs/CanonicalChangeProposal"
+    },
+    {
+      "$ref": "#/$defs/EngineReleaseManifest"
+    },
+    {
+      "$ref": "#/$defs/QueryOutcome"
+    },
+    {
+      "$ref": "#/$defs/AcceptedAssertionEnvelope"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "VersionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/Id"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "digest"
+      ]
+    },
+    "NativeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "F1.UseEvaluation",
+            "F2.NativeObservation",
+            "F2.AcceptedBatch",
+            "F2.CoverageRecord",
+            "F3.SourceRecordHandle",
+            "C201.NativeObservationV2",
+            "C201.NativeAcceptedBatchV2",
+            "D201.SourceRecordHandleV2"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ]
+    },
+    "LogicalRef": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/VersionRef"
+        },
+        {
+          "$ref": "#/$defs/NativeRef"
+        }
+      ]
+    },
+    "PredicateRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "TypeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "KnowledgeCut": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "scope_id",
+        "sequence"
+      ]
+    },
+    "KnowledgeVector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KnowledgeCut"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "Point": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "string",
+          "enum": [
+            "date",
+            "local",
+            "instant"
+          ]
+        },
+        "literal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "second",
+            "fractional_second"
+          ]
+        },
+        "timezone_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "domain",
+        "literal",
+        "precision",
+        "timezone_basis"
+      ]
+    },
+    "Extent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": [
+            "point",
+            "state_interval",
+            "change_window",
+            "unknown"
+          ]
+        },
+        "lower": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lower_state": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown",
+            "unbounded"
+          ]
+        },
+        "upper_state": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown",
+            "unbounded"
+          ]
+        },
+        "bounds": {
+          "type": "string",
+          "enum": [
+            "[)",
+            "[]",
+            "(]",
+            "()",
+            "closed_point",
+            "unknown"
+          ]
+        },
+        "uncertainty_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "shape",
+        "lower",
+        "upper",
+        "lower_state",
+        "upper_state",
+        "bounds",
+        "uncertainty_reason"
+      ]
+    },
+    "Literal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "decimal"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "unit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "currency": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "quantity_scope": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "unit",
+            "currency",
+            "quantity_scope"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "concept"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "version": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "version"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "entity"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "entity_type": {
+              "$ref": "#/$defs/TypeRef"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "entity_type"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "temporal"
+            },
+            "value": {
+              "$ref": "#/$defs/Extent"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "identifier"
+            },
+            "literal": {
+              "type": "string"
+            },
+            "issuer": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "namespace": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "program": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "literal",
+            "issuer",
+            "namespace",
+            "program",
+            "epoch"
+          ]
+        }
+      ]
+    },
+    "Geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "encoding": {
+          "const": "geojson"
+        },
+        "crs": {
+          "$ref": "#/$defs/Id"
+        },
+        "geometry_type": {
+          "type": "string",
+          "enum": [
+            "Point",
+            "LineString",
+            "Polygon",
+            "MultiPolygon"
+          ]
+        },
+        "coordinates": {
+          "type": "array"
+        },
+        "role": {
+          "$ref": "#/$defs/Id"
+        },
+        "precision_basis": {
+          "$ref": "#/$defs/Id"
+        },
+        "accuracy_m": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uncertainty_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "encoding",
+        "crs",
+        "geometry_type",
+        "coordinates",
+        "role",
+        "precision_basis",
+        "accuracy_m",
+        "uncertainty_reason"
+      ]
+    },
+    "Field": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "$ref": "#/$defs/PredicateRef"
+        },
+        "axis": {
+          "type": "string",
+          "enum": [
+            "value",
+            "support_state",
+            "temporal_membership",
+            "origin",
+            "subject",
+            "object",
+            "native_key",
+            "known_from"
+          ]
+        }
+      },
+      "required": [
+        "predicate",
+        "axis"
+      ]
+    },
+    "Measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operator": {
+          "type": "string",
+          "enum": [
+            "count_distinct",
+            "sum_declared_quantity",
+            "min",
+            "max"
+          ]
+        },
+        "field": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Field"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grain": {
+          "type": "string",
+          "enum": [
+            "native_occurrence",
+            "source_entity",
+            "entity_anchor",
+            "resolved_entity",
+            "assertion",
+            "relation"
+          ]
+        },
+        "unknown_policy": {
+          "const": "separate_bucket"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "operator",
+        "field",
+        "grain",
+        "unknown_policy",
+        "unit",
+        "currency"
+      ]
+    },
+    "SortKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/Field"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ]
+        },
+        "nulls": {
+          "type": "string",
+          "enum": [
+            "first",
+            "last"
+          ]
+        }
+      },
+      "required": [
+        "field",
+        "direction",
+        "nulls"
+      ]
+    },
+    "Node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "scan"
+            },
+            "type": {
+              "$ref": "#/$defs/TypeRef"
+            },
+            "profile_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "scope_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "grain": {
+              "type": "string",
+              "enum": [
+                "native_occurrence",
+                "source_entity",
+                "entity_anchor",
+                "resolved_entity",
+                "assertion",
+                "relation"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "type",
+            "profile_refs",
+            "scope_ids",
+            "grain"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "native_lookup"
+            },
+            "resource_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "$ref": "#/$defs/Id"
+            },
+            "namespace": {
+              "$ref": "#/$defs/Id"
+            },
+            "record_kind": {
+              "$ref": "#/$defs/Id"
+            },
+            "key_fields": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 1,
+              "maxItems": 32
+            },
+            "key_values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "maxItems": 32
+            },
+            "reuse_discriminator": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "resource_id",
+            "epoch",
+            "namespace",
+            "record_kind",
+            "key_fields",
+            "key_values",
+            "reuse_discriminator"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "filter"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "field": {
+              "$ref": "#/$defs/Field"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "ne",
+                "lt",
+                "lte",
+                "gt",
+                "gte",
+                "in"
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Literal"
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "field",
+            "operator",
+            "values"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "missing"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "field": {
+              "$ref": "#/$defs/Field"
+            },
+            "states": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "explicit_null",
+                  "empty_string",
+                  "source_omitted",
+                  "not_in_schema",
+                  "policy_omitted",
+                  "xml_nil",
+                  "unavailable",
+                  "unknown"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "field",
+            "states"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "valid_time"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "predicate": {
+              "$ref": "#/$defs/PredicateRef"
+            },
+            "relation": {
+              "type": "string",
+              "enum": [
+                "at",
+                "overlaps",
+                "contains",
+                "before",
+                "after"
+              ]
+            },
+            "extent": {
+              "$ref": "#/$defs/Extent"
+            },
+            "membership": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "certain",
+                  "possible",
+                  "unknown",
+                  "incomparable"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "predicate",
+            "relation",
+            "extent",
+            "membership"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "spatial"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "predicate": {
+              "$ref": "#/$defs/PredicateRef"
+            },
+            "relation": {
+              "type": "string",
+              "enum": [
+                "intersects",
+                "contains",
+                "within",
+                "distance_m"
+              ]
+            },
+            "geometry": {
+              "$ref": "#/$defs/Geometry"
+            },
+            "distance_m": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_unknown": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "predicate",
+            "relation",
+            "geometry",
+            "distance_m",
+            "include_unknown"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "traverse"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "predicate": {
+              "$ref": "#/$defs/PredicateRef"
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "out",
+                "in"
+              ]
+            },
+            "min_hops": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "max_hops": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "relation_states": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "supported",
+                  "candidate",
+                  "contradicted",
+                  "unresolved"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 4
+            },
+            "output": {
+              "type": "string",
+              "enum": [
+                "paths",
+                "endpoints",
+                "edges"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "predicate",
+            "direction",
+            "min_hops",
+            "max_hops",
+            "relation_states",
+            "output"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "project"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Field"
+              },
+              "minItems": 1,
+              "maxItems": 100
+            },
+            "include_evidence": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "fields",
+            "include_evidence"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "group"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "dimensions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Field"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "measures": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Measure"
+              },
+              "minItems": 1,
+              "maxItems": 16
+            },
+            "coverage_ref": {
+              "$ref": "#/$defs/VersionRef"
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "dimensions",
+            "measures",
+            "coverage_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "text"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Field"
+              },
+              "minItems": 1,
+              "maxItems": 16
+            },
+            "language": {
+              "$ref": "#/$defs/Id"
+            },
+            "configuration": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "expression": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "plain_terms",
+                "phrase"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "fields",
+            "language",
+            "configuration",
+            "expression",
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "sort"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "keys": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SortKey"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "tie_breaker": {
+              "const": "logical_id_then_version"
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "keys",
+            "tie_breaker"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "limit"
+            },
+            "input": {
+              "$ref": "#/$defs/Node"
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "rows"
+          ]
+        }
+      ]
+    },
+    "TemporalSelection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "currently_asserted"
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "published",
+                "accepted_admin"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "visibility"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "observed"
+            },
+            "observation_window": {
+              "$ref": "#/$defs/Extent"
+            },
+            "interpretation_cut": {
+              "$ref": "#/$defs/KnowledgeVector"
+            }
+          },
+          "required": [
+            "mode",
+            "observation_window",
+            "interpretation_cut"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "known"
+            },
+            "knowledge_cut": {
+              "$ref": "#/$defs/KnowledgeVector"
+            }
+          },
+          "required": [
+            "mode",
+            "knowledge_cut"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "as_published"
+            },
+            "release_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "mode",
+            "release_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "as_delivered"
+            },
+            "delivery_ref": {
+              "$ref": "#/$defs/EngineDeliveryRef"
+            }
+          },
+          "required": [
+            "mode",
+            "delivery_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "recomputed_history"
+            },
+            "input_cut": {
+              "$ref": "#/$defs/KnowledgeVector"
+            },
+            "mapping_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/VersionRef"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "resolution_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "inference_run_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "mode",
+            "input_cut",
+            "mapping_refs",
+            "resolution_ref",
+            "inference_run_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "availability"
+            },
+            "subject": {
+              "$ref": "#/$defs/LogicalRef"
+            }
+          },
+          "required": [
+            "mode",
+            "subject"
+          ]
+        }
+      ]
+    },
+    "Budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cpu_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "spill_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scan_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "result_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "result_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "visited_nodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visited_edges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "root_budget_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "wall_ms",
+        "cpu_ms",
+        "memory_bytes",
+        "spill_bytes",
+        "scan_bytes",
+        "result_bytes",
+        "result_rows",
+        "visited_nodes",
+        "visited_edges",
+        "root_budget_id"
+      ]
+    },
+    "QueryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "QueryRequest"
+        },
+        "api_version": {
+          "const": "engine-query/1"
+        },
+        "purpose": {
+          "$ref": "#/$defs/Id"
+        },
+        "ast": {
+          "$ref": "#/$defs/Node"
+        },
+        "temporal": {
+          "$ref": "#/$defs/TemporalSelection"
+        },
+        "execution": {
+          "type": "string",
+          "enum": [
+            "synchronous",
+            "asynchronous"
+          ]
+        },
+        "budget": {
+          "$ref": "#/$defs/Budget"
+        },
+        "expected_compiler_version": {
+          "$ref": "#/$defs/Id"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "contract_type",
+        "api_version",
+        "purpose",
+        "ast",
+        "temporal",
+        "execution",
+        "budget",
+        "expected_compiler_version",
+        "idempotency_key"
+      ]
+    },
+    "ExpectedHead": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "$ref": "#/$defs/Id"
+        },
+        "object_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "scope_id",
+        "kind",
+        "object_id",
+        "version",
+        "revision"
+      ]
+    },
+    "LineageEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "child": {
+          "$ref": "#/$defs/LogicalRef"
+        },
+        "parent": {
+          "$ref": "#/$defs/LogicalRef"
+        },
+        "parent_scope": {
+          "$ref": "#/$defs/Id"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "value",
+            "selection",
+            "join",
+            "membership",
+            "inference",
+            "feature",
+            "label",
+            "model",
+            "contrary_evidence",
+            "control"
+          ]
+        },
+        "field_selectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "dependency_kind": {
+          "type": "string",
+          "enum": [
+            "evidence",
+            "negative_coverage",
+            "mapping",
+            "ontology",
+            "calibration",
+            "policy",
+            "publication",
+            "projection",
+            "identity",
+            "other_registered"
+          ]
+        }
+      },
+      "required": [
+        "child",
+        "parent",
+        "parent_scope",
+        "role",
+        "field_selectors",
+        "dependency_kind"
+      ]
+    },
+    "CanonicalChangeProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "CanonicalChangeProposal"
+        },
+        "contract_version": {
+          "const": "2"
+        },
+        "effect": {
+          "$ref": "#/$defs/CanonicalChangeEffect"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/Digest"
+        },
+        "attempt": {
+          "$ref": "#/$defs/ChangeAttempt"
+        }
+      },
+      "required": [
+        "contract_type",
+        "contract_version",
+        "effect",
+        "fingerprint",
+        "attempt"
+      ]
+    },
+    "Component": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "canonical_manifest",
+            "pg_serving",
+            "parquet_analytics",
+            "iceberg_table",
+            "lineage_index",
+            "key_index",
+            "text",
+            "spatial",
+            "vector"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "snapshot_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "schema_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "safe_locator_ref": {
+          "$ref": "#/$defs/Id"
+        },
+        "validation_receipt": {
+          "$ref": "#/$defs/VersionRef"
+        }
+      },
+      "required": [
+        "component_id",
+        "kind",
+        "required",
+        "snapshot_id",
+        "schema_ref",
+        "digest",
+        "safe_locator_ref",
+        "validation_receipt"
+      ]
+    },
+    "ReleaseScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "knowledge_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "native_acceptance_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NativeAcceptedBatchRef"
+          },
+          "minItems": 0,
+          "maxItems": 1024
+        },
+        "ontology_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProducerVersionRef"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "mapping_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProducerVersionRef"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "resolution_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "coverage_ref": {
+          "$ref": "#/$defs/LogicalRef"
+        },
+        "policy_epoch_at_build": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "scope_id",
+        "knowledge_sequence",
+        "native_acceptance_refs",
+        "ontology_refs",
+        "mapping_refs",
+        "resolution_ref",
+        "coverage_ref",
+        "policy_epoch_at_build"
+      ]
+    },
+    "EngineReleaseManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "EngineReleaseManifest"
+        },
+        "release_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "generation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "storage_mode": {
+          "type": "string",
+          "enum": [
+            "relational_rows",
+            "canonical_segments"
+          ]
+        },
+        "scope_vector": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReleaseScope"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "compiler_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "expected_prior_release": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effect_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/Digest"
+        },
+        "root_budget_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "publish_attempt": {
+          "$ref": "#/$defs/ChangeAttempt"
+        },
+        "vector_validation_ref": {
+          "$ref": "#/$defs/VersionRef"
+        }
+      },
+      "required": [
+        "contract_type",
+        "release_id",
+        "generation_id",
+        "manifest_digest",
+        "storage_mode",
+        "scope_vector",
+        "components",
+        "compiler_ref",
+        "expected_prior_release",
+        "effect_key",
+        "fingerprint",
+        "root_budget_id",
+        "publish_attempt",
+        "vector_validation_ref"
+      ]
+    },
+    "QueryOutcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contract_type": {
+              "const": "QueryOutcome"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "complete_in_frame",
+                "partial",
+                "budget_truncated",
+                "ambiguous",
+                "qualified_empty"
+              ]
+            },
+            "query_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "release_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "knowledge_vector": {
+              "$ref": "#/$defs/KnowledgeVector"
+            },
+            "coverage_ref": {
+              "$ref": "#/$defs/LogicalRef"
+            },
+            "result_manifest": {
+              "$ref": "#/$defs/EngineResultRef"
+            },
+            "current_policy_binding": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "contract_type",
+            "state",
+            "query_id",
+            "release_id",
+            "knowledge_vector",
+            "coverage_ref",
+            "result_manifest",
+            "current_policy_binding",
+            "next_cursor"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contract_type": {
+              "const": "QueryOutcome"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "restricted",
+                "unavailable"
+              ]
+            },
+            "query_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/Id"
+            },
+            "payload": {
+              "type": "null"
+            },
+            "count": {
+              "type": "null"
+            },
+            "current_policy_binding": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+            }
+          },
+          "required": [
+            "contract_type",
+            "state",
+            "query_id",
+            "reason",
+            "payload",
+            "count",
+            "current_policy_binding"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contract_type": {
+              "const": "QueryOutcome"
+            },
+            "failure": {
+              "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/PolicyGateFailure"
+            }
+          },
+          "required": [
+            "contract_type",
+            "failure"
+          ]
+        }
+      ]
+    },
+    "NativeObservationV2": {
+      "$ref": "C201-contracts.json#/$defs/NativeObservationV2"
+    },
+    "NativeAcceptedBatchV2": {
+      "$ref": "C201-contracts.json#/$defs/NativeAcceptedBatchV2"
+    },
+    "NativePreservationProfile": {
+      "$ref": "C201-contracts.json#/$defs/NativePreservationProfile"
+    },
+    "NativeAcceptancePolicyBinding": {
+      "$ref": "C201-contracts.json#/$defs/NativeAcceptancePolicyBinding"
+    },
+    "NativeIntakeAdapterRecord": {
+      "$ref": "C201-contracts.json#/$defs/NativeIntakeAdapterRecord"
+    },
+    "NativeAcceptedBatchRef": {
+      "$ref": "C201-contracts.json#/$defs/NativeAcceptedBatchRef"
+    },
+    "C202ArtifactRef": {
+      "$ref": "C202-contracts.json#/$defs/ArtifactRef"
+    },
+    "C202SemanticProgram": {
+      "$ref": "C202-contracts.json#/$defs/SemanticProgram"
+    },
+    "C202ActivationBinding": {
+      "$ref": "C202-contracts.json#/$defs/ActivationBinding"
+    },
+    "C202ExecutionRequest": {
+      "$ref": "C202-contracts.json#/$defs/ExecutionRequest"
+    },
+    "C202AssertionProposalV2": {
+      "$ref": "C202-contracts.json#/$defs/AssertionProposalV2"
+    },
+    "C202DependencyManifest": {
+      "$ref": "C202-contracts.json#/$defs/DependencyManifest"
+    },
+    "C201Ref": {
+      "$ref": "C201-contracts.json#/$defs/Ref"
+    },
+    "ProducerVersionRef": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/VersionRef"
+        },
+        {
+          "$ref": "#/$defs/C201Ref"
+        },
+        {
+          "$ref": "#/$defs/C202ArtifactRef"
+        }
+      ]
+    },
+    "AcceptedAssertionEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "AcceptedAssertionEnvelope"
+        },
+        "assertion_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Id"
+        },
+        "proposal": {
+          "$ref": "#/$defs/C202AssertionProposalV2"
+        },
+        "knowledge_commit": {
+          "$ref": "#/$defs/KnowledgeCut"
+        },
+        "semantic_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "retention_ref": {
+          "$ref": "#/$defs/ProducerVersionRef"
+        },
+        "acceptance_group_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "record_digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "contract_type",
+        "assertion_id",
+        "version",
+        "proposal",
+        "knowledge_commit",
+        "semantic_digest",
+        "retention_ref",
+        "acceptance_group_id",
+        "record_digest"
+      ]
+    },
+    "CommitCut": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "scope_id",
+        "sequence"
+      ]
+    },
+    "SourceRecordHandleV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "SourceRecordHandleV2"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "resource_ref": {
+          "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+        },
+        "resource_epoch": {
+          "$ref": "#/$defs/Id"
+        },
+        "namespace": {
+          "$ref": "#/$defs/Id"
+        },
+        "record_kind": {
+          "$ref": "#/$defs/Id"
+        },
+        "native_key_fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "native_key_values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "occurrence_discriminator": {
+          "$ref": "#/$defs/Id"
+        },
+        "continuity": {
+          "enum": [
+            "source_scoped",
+            "candidate",
+            "conflicting",
+            "missing_key",
+            "unresolved_reuse"
+          ]
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "C201.NativeObservationV2"
+              },
+              "id": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "accepted_batch_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NativeAcceptedBatchRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "created_commit": {
+          "$ref": "#/$defs/CommitCut"
+        },
+        "created_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "policy_binding": {
+          "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+        },
+        "canonical_semantics": {
+          "const": "native_identity_only"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "resource_ref",
+        "resource_epoch",
+        "namespace",
+        "record_kind",
+        "native_key_fields",
+        "native_key_values",
+        "occurrence_discriminator",
+        "continuity",
+        "observation_refs",
+        "accepted_batch_refs",
+        "created_commit",
+        "created_at",
+        "policy_binding",
+        "canonical_semantics"
+      ]
+    },
+    "NativeHandleAttachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "handle_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "handle_owner": {
+          "enum": [
+            "D201.SourceRecordHandleV2",
+            "F3.SourceRecordHandle"
+          ]
+        },
+        "observation_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "C201.NativeObservationV2"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        },
+        "batch_ref": {
+          "$ref": "#/$defs/NativeAcceptedBatchRef"
+        },
+        "adapter_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accepted_at_commit": {
+          "$ref": "#/$defs/CommitCut"
+        },
+        "policy_binding": {
+          "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+        }
+      },
+      "required": [
+        "artifact",
+        "handle_id",
+        "handle_owner",
+        "observation_ref",
+        "batch_ref",
+        "adapter_ref",
+        "accepted_at_commit",
+        "policy_binding"
+      ]
+    },
+    "EffectAllocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "effect_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "owning_scope_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "effect_key",
+        "owning_scope_id"
+      ]
+    },
+    "AllocationPartition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "allocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EffectAllocation"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "first_effect_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "last_effect_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "artifact",
+        "allocations",
+        "first_effect_key",
+        "last_effect_key",
+        "count"
+      ]
+    },
+    "EffectAllocationManifest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artifact": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "form": {
+              "const": "inline"
+            },
+            "allocations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EffectAllocation"
+              },
+              "minItems": 1,
+              "maxItems": 100000
+            },
+            "complete": {
+              "const": true
+            }
+          },
+          "required": [
+            "artifact",
+            "form",
+            "allocations",
+            "complete"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artifact": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "form": {
+              "const": "partitioned"
+            },
+            "partitions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "partition_ref": {
+                    "$ref": "#/$defs/VersionRef"
+                  },
+                  "first_effect_key": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "last_effect_key": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "partition_ref",
+                  "first_effect_key",
+                  "last_effect_key",
+                  "count"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 100000
+            },
+            "total_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "complete": {
+              "const": true
+            }
+          },
+          "required": [
+            "artifact",
+            "form",
+            "partitions",
+            "total_count",
+            "complete"
+          ]
+        }
+      ]
+    },
+    "CanonicalChangeEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "root_budget_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "effect_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "owning_scope_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "read_scope_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "input_vector": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "expected_heads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExpectedHead"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "native_batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NativeAcceptedBatchRef"
+          },
+          "minItems": 0,
+          "maxItems": 1024
+        },
+        "activation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/C202ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "proposed_content_manifest": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "allocation_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "impact_manifest": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "impact_complete": {
+          "const": true
+        },
+        "lineage_manifest": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "validator_version": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "requested_operation": {
+          "enum": [
+            "initial_accept",
+            "append",
+            "correction",
+            "retraction",
+            "resolution",
+            "ontology_migration",
+            "native_handle_registration"
+          ]
+        }
+      },
+      "required": [
+        "group_id",
+        "root_budget_id",
+        "effect_key",
+        "owning_scope_ids",
+        "read_scope_ids",
+        "input_vector",
+        "expected_heads",
+        "native_batches",
+        "activation_refs",
+        "proposed_content_manifest",
+        "allocation_manifest_ref",
+        "impact_manifest",
+        "impact_complete",
+        "lineage_manifest",
+        "validator_version",
+        "requested_operation"
+      ]
+    },
+    "ParticipantAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "job_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cancellation_scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "cancellation_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current_policy_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "scope_id",
+        "job_id",
+        "fence",
+        "cancellation_scope_id",
+        "cancellation_generation",
+        "current_policy_bindings"
+      ]
+    },
+    "ChangeAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attempt_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "submitted_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParticipantAttempt"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "read_policy_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "attempt_id",
+        "submitted_at",
+        "participants",
+        "read_policy_bindings"
+      ]
+    },
+    "CommitGroupReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "group_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "root_budget_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "effect_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "effect_fingerprint": {
+          "$ref": "#/$defs/Digest"
+        },
+        "effect_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "commit": {
+                "$ref": "#/$defs/CommitCut"
+              },
+              "job_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "fence": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "participant_effect_key": {
+                "$ref": "#/$defs/Id"
+              },
+              "outbox_id": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "required": [
+              "commit",
+              "job_id",
+              "fence",
+              "participant_effect_key",
+              "outbox_id"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "input_vector": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "dependency_frontier": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "accepted_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "attempt_ref": {
+          "$ref": "#/$defs/VersionRef"
+        }
+      },
+      "required": [
+        "artifact",
+        "group_id",
+        "root_budget_id",
+        "effect_key",
+        "effect_fingerprint",
+        "effect_ref",
+        "members",
+        "input_vector",
+        "dependency_frontier",
+        "accepted_at",
+        "attempt_ref"
+      ]
+    },
+    "KnowledgeVectorValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "vector": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "frontier_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "group_membership_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "validated_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "result": {
+          "enum": [
+            "coherent",
+            "inconsistent",
+            "unavailable"
+          ]
+        },
+        "missing_or_future_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommitCut"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "artifact",
+        "vector",
+        "frontier_digest",
+        "group_membership_digest",
+        "validated_at",
+        "result",
+        "missing_or_future_requirements"
+      ]
+    },
+    "ResultPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "object_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "byte_sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "media_type": {
+          "$ref": "#/$defs/Id"
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_encoding": {
+          "const": "identity"
+        }
+      },
+      "required": [
+        "ordinal",
+        "object_id",
+        "byte_sha256",
+        "byte_length",
+        "media_type",
+        "row_count",
+        "content_encoding"
+      ]
+    },
+    "EngineResultManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/EngineResultRef"
+        },
+        "result_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "query_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "principal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "tenant_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "purpose": {
+          "$ref": "#/$defs/Id"
+        },
+        "release_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "knowledge_vector": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "vector_validation_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "query_fingerprint": {
+          "$ref": "#/$defs/Digest"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResultPart"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "coverage_ref": {
+          "$ref": "#/$defs/LogicalRef"
+        },
+        "completeness": {
+          "enum": [
+            "complete_in_frame",
+            "partial",
+            "budget_truncated",
+            "ambiguous",
+            "qualified_empty"
+          ]
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "retention_ref": {
+          "$ref": "#/$defs/ProducerVersionRef"
+        }
+      },
+      "required": [
+        "artifact",
+        "result_id",
+        "query_id",
+        "principal_id",
+        "tenant_id",
+        "purpose",
+        "release_id",
+        "knowledge_vector",
+        "vector_validation_ref",
+        "query_fingerprint",
+        "parts",
+        "coverage_ref",
+        "completeness",
+        "generated_at",
+        "retention_ref"
+      ]
+    },
+    "EngineDeliveryRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "D201.EngineDeliveryRecord"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "digest"
+      ]
+    },
+    "EngineDeliveryRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/EngineDeliveryRef"
+        },
+        "delivery_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "result_ref": {
+          "$ref": "#/$defs/EngineResultRef"
+        },
+        "query_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "principal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "tenant_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        },
+        "channel": {
+          "enum": [
+            "pull_api",
+            "shared_admin",
+            "json_download",
+            "csv_download"
+          ]
+        },
+        "selected_part_ordinals": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "maxItems": 100000,
+          "uniqueItems": true
+        },
+        "selected_bytes_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "transport_attempt_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "prepared_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "replay_of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EngineDeliveryRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "artifact",
+        "delivery_id",
+        "result_ref",
+        "query_id",
+        "principal_id",
+        "tenant_id",
+        "operation_ids",
+        "channel",
+        "selected_part_ordinals",
+        "selected_bytes_digest",
+        "transport_attempt_id",
+        "prepared_at",
+        "replay_of"
+      ]
+    },
+    "EngineDeliveryReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "delivery_ref": {
+          "$ref": "#/$defs/EngineDeliveryRef"
+        },
+        "event": {
+          "enum": [
+            "available",
+            "response_started",
+            "response_completed",
+            "download_observed",
+            "acknowledged",
+            "human_received",
+            "failed",
+            "cancelled",
+            "outcome_unknown"
+          ]
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "occurred_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clock_unknown_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bytes_observed": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "current_policy_binding": {
+          "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+        }
+      },
+      "required": [
+        "artifact",
+        "delivery_ref",
+        "event",
+        "recorded_at",
+        "occurred_at",
+        "clock_unknown_reason",
+        "bytes_observed",
+        "evidence_ref",
+        "current_policy_binding"
+      ]
+    },
+    "NativeHandleSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "resource_ref": {
+          "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+        },
+        "resource_epoch": {
+          "$ref": "#/$defs/Id"
+        },
+        "namespace": {
+          "$ref": "#/$defs/Id"
+        },
+        "record_kind": {
+          "$ref": "#/$defs/Id"
+        },
+        "native_key_fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "native_key_values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "occurrence_discriminator": {
+          "$ref": "#/$defs/Id"
+        },
+        "continuity": {
+          "enum": [
+            "source_scoped",
+            "candidate",
+            "conflicting",
+            "missing_key",
+            "unresolved_reuse"
+          ]
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "C201.NativeObservationV2"
+              },
+              "id": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "accepted_batch_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NativeAcceptedBatchRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "canonical_semantics": {
+          "const": "native_identity_only"
+        }
+      },
+      "required": [
+        "id",
+        "resource_ref",
+        "resource_epoch",
+        "namespace",
+        "record_kind",
+        "native_key_fields",
+        "native_key_values",
+        "occurrence_discriminator",
+        "continuity",
+        "observation_refs",
+        "accepted_batch_refs",
+        "canonical_semantics"
+      ]
+    },
+    "NativeHandlePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NativeHandleSeed"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "artifact",
+        "seeds"
+      ]
+    },
+    "EngineResultRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "EngineResultManifest"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "digest"
+      ]
+    }
+  },
+  "x-status": "DCORE R1-R4 corrected candidate; accepted C201/C202 unchanged; affected review pending",
+  "x-semantic-rules": [
+    "Authenticated principal/tenant are server context, never accepted from QueryRequest fields.",
+    "Scope vectors contain unique scope IDs; each nonzero cut resolves an actual retained commit; zero is known-before-first only with coverage proof.",
+    "Node depth<=12, total nodes<=100; native key fields/values lengths equal; synchronous scope count<=8; hop min<=max; query types/predicates resolve exact registry signatures.",
+    "Filter operators except in take exactly one literal; comparison only compatible value kinds/units/currency/temporal domains; missing is a separate operator, never SQL NULL=unknown semantics.",
+    "Geometry coordinates match closed geometry type and finite CRS-valid dimensions; distance_m required iff distance_m relation; unsupported CRS transform yields incomparable/unsupported, not fabricated coordinates.",
+    "Temporal lower/upper state known iff endpoint exists; unknown/unbounded never given a value; point endpoints equal; date/local/instant cannot silently coerce; local timezone null remains local.",
+    "Traverse compiles explicit relation and scope/known predicates each hop, deduplicates visited path keys, counts all explored candidates, never turns candidate edges into equivalence.",
+    "Group freezes grain; count_distinct selects that identity; sum_declared_quantity requires compatible units/currency and deduplicates only justified quantity_scope; conflicts/unknowns counted separately.",
+    "Each parent logical ref resolves actual identity kind and exact version when versioned; native_batches use exact C201.NativeAcceptedBatchRef (NativeAcceptedBatchV2); old F2 identities appear only through declared adapters; no invented version on F1/F2 unversioned imports.",
+    "Current PolicyGateFailure uses inherited exact F3 semantics; no persisted query is required or allowed absent independently permitted metadata basis.",
+    "ChangeProposal stage is not acceptance: current use/control/retention/fence/root/expected heads, complete impact and content/lineage equality independently revalidated inside TX-A.",
+    "Semantic/executable activation uses exact C202 SemanticProgram execution_mode interpreted_ir_v1 and versioned ActivationBinding; native-preservation profile does not grant canonical activation. Accepted C201/C202 schemas are imported exactly; no private schema surrogate can authorize them.",
+    "EngineReleaseManifest required component set must equal registered query-capability dependency set, not merely whatever components builder supplied.",
+    "Each release component exact snapshot/schema/semantic-vector/digest agrees; cannot mix old spatial/index and new canonical membership or read catalog latest.",
+    "Canonical manifest and body exact logical key/version uniqueness verified; no segment cross-scope/retention mismatch; DAG validation for derivation edges excludes only specifically registered non-derivation reciprocal domain relations.",
+    "All pages/results/replay/download gates check current actual policy/control independently of stored build/creation vector; permission change may invalidate session before any count/existence disclosure.",
+    "Same idempotency key/different complete fingerprint conflicts before any completed-result shortcut; same fingerprint still rechecks current access.",
+    "D201 QueryOutcome is an engine transport adapter; as_delivered requires exact EngineDeliveryRecord selected bytes and qualifying EngineDeliveryReceipt, not current or merely published data; missing retained data returns unavailable.",
+    "Lineage dependency_kind refines, never replaces, inherited influence role: negative_coverage→selection; mapping/ontology→inference; calibration→model/label according actual influence; policy→control; publication/projection→membership for content and control for release (both when both); identity→membership/inference. Exact kind/role/selector/body agreement is validated; other_registered requires a registered semantic rule.",
+    "AcceptedAssertionEnvelope preserves exact C202 AssertionProposalV2 including source_record or typed entity subject, tagged inherited_native/literal/geometry value, object, polarity, original origin, full inherited_valid_extent and observation clocks; proposal knowledge_commit remains null while envelope knowledge_commit records actual acceptance.",
+    "Typed assertion_index is derived. Exact rich native value/code/quantity/identifier/time or source-resource links can never be coerced to fit its narrower columns; projection_status native_only/unavailable is explicit and query capability coverage prevents omitted results.",
+    "C201 NativeObservationV2 policy_binding requires actual extract/extract; NativeAcceptedBatchV2 separately joins NativeAcceptancePolicyBinding actual store/store by batch_id+acceptance_decision_ref. Original F2 record IDs are never relabelled V2 or invented as legacy shadows.",
+    "C202 ActivationBinding body, exact artifact/ref/digest and required closure are authoritative; sidecar FK columns and active head must match. Review/compile/evaluation/replay/promotion/task/model/join/authority/environment constraints rechecked at activation and actual invocation.",
+    "Producer Ref codecs are preserved: C201 digest algorithm/hex/subject object is not a C202 digest string; schema-version enrichment requires an explicit checked adapter with parent ref; no guessed latest dependency.",
+    "engine-cjson/1 for C202/D201 logical artifacts: remove only own artifact.digest (or explicitly registered own digest path); retain referenced digests and identity/schema/version; exact normalized decimal numbers, codepoint key sort, no Unicode normalization, deterministic JSON escaping. Native producer byte/projection digest is verified over its declared subject instead.",
+    "D202 support attachments append at their actual commit, reference exact immutable assertion and observations, and participate in known-cut support selection; no in-place support mutation. Changed conclusion/dependence/validity requires a new semantic version.",
+    "D202 ContentManifest, MembershipPlan, RelationPlan, SupportAttachment, RepairPlan and saved RepairRun snapshots are owner schemas in the registry; accepted_artifact binds them to commit_point, physical row/segment sidecars agree exactly, and TX-A commits all effects/closures/heads/outbox as one complete change set.",
+    "ContentManifest resolves D202 InlineContentManifest or PartitionedContentManifest. Every sealed inline-only PartitionContent, exact range/count/dependency/uniqueness/reference union is validated under root bounds before one connected logical acceptance. Staged chunks cannot appear in any known snapshot.",
+    "RepairRun completion_kind semantic_commit requires actual commit and semantic outbox; control_only/no_change require null semantic commit/outbox and exact completion receipt. control_only also binds actual current barrier/control receipt, and all required P01-P12 controlled obligations must resolve.",
+    "Registry type_class distinguishes source_record and entity; native rich value_kind=native can be authoritative but cannot be declared lossless in the scalar assertion_index. Query capability status must account for every eligible body.",
+    "Schema conformance does not establish body/sidecar equality, current authorization, correct native subject mapping, digest validity, complete partition or source evidence sufficiency. These are independent trusted-writer gates.",
+    "DCORE-R1: SourceRecordHandleV2 is registered as D201-owned successor; original F3 body unchanged. Exactly one g2.native_occurrence registry. New handles require actual positive registration commit after accepted V2 batches and full tuple/body/storage equality; legacy handles keep ID/storage and gain explicit V2 attachments.",
+    "DCORE-R2: CanonicalChangeProposal v2 stable effect and current attempt are separate. Owning scopes equal exact output allocation domains. Each owning scope has one currently eligible job/fence/cancel participant under the original root. Read scopes need current read controls, not fabricated owning jobs. All participant commits/heads/manifest/outboxes/group receipt are one PostgreSQL transaction.",
+    "DCORE-R2: Each accepted scope prefix carries complete cumulative max dependency frontier including every co-group member cut. Acceptance, release and known-query selection resolve exact existing cuts, expand/validate complete frontier, reject missing/future/torn vectors without silent repair. Retained historical frontier missing means unavailable.",
+    "DCORE-R3: EngineResultManifest generated_at is not delivery. as_delivered accepts only exact EngineDeliveryRef with retained byte parts and actual qualifying receipt; response_completed is server transport observation, not human receipt. Generated-only or unknown handoff returns not_delivered/unknown_handoff without claiming delivery.",
+    "DCORE-R4: Digest profiles use ASCII enargeia/<profile-id> plus LF then engine-cjson/1(payload), except selected/original bytes. Literal backslash-n in registry display denotes one LF byte. Fingerprint verification precedes lookup; same key changed stable effect conflicts. Re-fenced retry preserves effect hash, but checks all current participant guards before returning permitted prior receipt. No recursive digest stripping.",
+    "Arrays preserve semantic order. Set-valued effect scopes/vectors/participants/allocations are normalized once before immutable creation using specified key order; retries cannot reorder an existing effect silently. Referenced producer digest subjects and C202 fixture codec remain unchanged.",
+    "native_handle_registration resolves D201 NativeHandlePlan instead of D202 ContentManifest, has no semantic activation prerequisite, and creates only native identity records at real positive commits. Every other canonical operation requires actual eligible C202 activation. Seed identity/tuple is checked against sole existing registry before plan and under unique guard; collision replan never silently substitutes ID. Current derive/store acts are separately required where the actual operation uses both.",
+    "Result parts have identity content encoding in v1; hashes cover exact HTTP entity-body bytes, not TLS/chunk framing. A transport must not silently compress/transform them. Ordered unique whole-part selection only; range/subpart delivery requires an explicit new representation. Part ordinals are unique contiguous and all IDs/body columns/ref kinds agree."
+  ],
+  "x-designed-fixtures": [
+    {
+      "id": "D201-V01",
+      "workload": "Q02",
+      "input": "one permit, two addresses, five roles, ten witnesses",
+      "expected": "count Permit=1, address=2, roles=5; legal firms/projects unresolved; never10permits",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V02",
+      "workload": "Q04",
+      "input": "FHIS category and FHRS number plus pending rating",
+      "expected": "separate scheme buckets; numeric cross-scheme ordering rejected; pending not0",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V03",
+      "workload": "Q05/C05",
+      "input": "same brand/address, incompatible units, weakA-B-Cbridge",
+      "expected": "candidate association may appear; identity closure prohibited; split retains anchors",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V04",
+      "workload": "Q09/Q16",
+      "input": "date-only source, unknown local timezone, centroid",
+      "expected": "time membership unknown/incomparable where appropriate; no UTC/rooftop invention",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V05",
+      "workload": "Q11",
+      "input": "B201t1..t9timeline A1/P1/D1 thenA2/P2 withoutD2",
+      "expected": "known cuts separate; as_delivered remainsD1/A1; t8policy refusal; t9body unavailable",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V06",
+      "workload": "C06",
+      "input": "selection-only dependency restricted afterpage1",
+      "expected": "page2/count/snippet denied/reset; cache and result manifest cannot bypass",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V07",
+      "workload": "C08",
+      "input": "interrupt generation afterone ofsixIceberg table commits",
+      "expected": "no mixed release; same generation reconciles exact snapshot IDs; old eligible or unavailable",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V08",
+      "workload": "C12",
+      "input": "node/edge/scan budget exhausted before negative result",
+      "expected": "explicit truncated/unvisited scope; no qualified-empty or complete flag",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V09",
+      "workload": "C14",
+      "input": "validatedprogramA repairedtoB, oldPromotionDecisionA",
+      "expected": "TX-A/activation rejects changed bytes untilB independently rebound",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V10",
+      "workload": "C01/C02/C04",
+      "input": "old-date correction vs historical addition vs remap",
+      "expected": "actual new knowledge time; old permittedknown unchanged; causes distinct, repeatedfetch0semanticchanges",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V11",
+      "workload": "C07",
+      "input": "same native key newepoch and updatedcontractversionwithoutreuse",
+      "expected": "new epoch new occurrence; contractversion alone unchangedidentity",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V12",
+      "workload": "C09/C10",
+      "input": "conflicting assertions; permissionrestore aftera1superseded",
+      "expected": "conflicts coexist; currenta2only; no restored eraseda1",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V13",
+      "workload": "C03/C11/C13",
+      "input": "partialpartition and copiednewsource",
+      "expected": "no missing-rowclosure; sharedlineage prevents independentcredit; no copy→identity",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V14",
+      "workload": "transactions",
+      "input": "cancel/fence/stalehead/unknownCOMMIT races",
+      "expected": "exact one accepted effect or none; oldfence rejected; unknown receipt reconciles samekey/root",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V15",
+      "workload": "storage",
+      "input": "canonical bytecorrupt and oldbackup newerbarrier",
+      "expected": "unavailable/contained; no latestsubstitute or oldauthority resurrection",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V16",
+      "workload": "migration",
+      "input": "shadow segments have one duplicatedlogicalID ormissingselectionedge",
+      "expected": "cutover rejected even when rowcounts match",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V17",
+      "workload": "authorization",
+      "input": "wrongtenant/binding, forbidden audit hash retention",
+      "expected": "no payload/count/existence; no forbidden tombstone hidden inlog",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V18",
+      "workload": "J01",
+      "input": "discovery seed→reviewedmapping→populationquery→actualsupportedcrossdomainrelation→correction→admin",
+      "expected": "every frozen step required; knownkey-only/syntheticpositive/allunresolved cannotpass",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V19",
+      "workload": "native intake",
+      "input": "NativeObservationV2 with extract grant; batch only carries that extract grant",
+      "expected": "observation registration may pass; batch acceptance rejects until separate actual store/store NativeAcceptancePolicyBinding with exact batch/decision join",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V20",
+      "workload": "native/semantic authority",
+      "input": "legacy F2 semantic_mapping_ref or NativePreservationProfile offered as C202 activation",
+      "expected": "reject canonical execution; preserve legacy lineage only; no guessed SemanticProgram or active binding",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V21",
+      "workload": "value fidelity",
+      "input": "source-record subject with inherited QuantityValue parse_state unparsed/currency unknown or CodeValue source_label_only",
+      "expected": "full C202 body accepted if owner semantic guards allow; no invented entity anchor, decimal0, concept equivalence or scalar present projection; native_only query route explicit",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V22",
+      "workload": "support time",
+      "input": "assertion atK1 and unchanged observation attached atK2",
+      "expected": "knownK1 support excludesK2attachment; knownK2 includesit; no new business occurrence and no assertion body mutation",
+      "execution": "not_run"
+    },
+    {
+      "id": "D201-V23",
+      "workload": "activation integrity",
+      "input": "same program ID/version different own digest; manifest strips C201 digest subject; changed invocation current policy",
+      "expected": "program/producer mismatch rejects; invocation uses current policy independently, not compiled historical grant; no digest self-reference or latest lookup",
+      "execution": "not_run"
+    }
+  ],
+  "x-imports": [
+    {
+      "uri": "urn:enargeia:schema:F2:1.0.0",
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "use": "PolicyBinding; exact imported identity/current-use semantics; do not dereference URI over network"
+    },
+    {
+      "uri": "urn:enargeia:schema:F3:1.0.0",
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "use": "PolicyGateFailure; exact imported refusal with null payload/count/snapshot; do not dereference URI over network"
+    },
+    {
+      "uri": "urn:enargeia:phase2:c201:candidate:1",
+      "path": "C201-contracts.json",
+      "selector": "/$defs",
+      "use": "Exact NativePreservationProfile/NativeObservationV2/NativeAcceptedBatchV2, independent acceptance/store PolicyBinding, native intake adapters and producer Ref"
+    },
+    {
+      "uri": "urn:enargeia:design:phase2:C202:contracts:1",
+      "path": "C202-contracts.json",
+      "selector": "/$defs",
+      "use": "Interpreted SemanticProgram, closed activation/dependency/execution and authoritative AssertionProposalV2; no copy/redefinition"
+    },
+    {
+      "uri": "urn:enargeia:engine-phase2:D202:contracts:1",
+      "path": "D202-contracts.json",
+      "selector": "/$defs/ContentManifest and membership/support/repair artifacts",
+      "use": "Semantic payloads validated by owner registry; D201 physical sidecars only. No reciprocal normative schema definition needed."
+    }
+  ],
+  "x-codec-vectors": {
+    "codec": "engine-cjson/1",
+    "digest": "sha256",
+    "status": "designed exact byte/hash expectations; no production codec implementation run",
+    "positive": [
+      {
+        "id": "nested-key-array-order",
+        "input_json_text": "{\"z\":[3,{\"b\":2,\"a\":1}],\"a\":true}",
+        "own_digest_pointer": null,
+        "expected_preimage_utf8": "{\"a\":true,\"z\":[3e0,{\"a\":1e0,\"b\":2e0}]}",
+        "expected_preimage_hex": "7b2261223a747275652c227a223a5b3365302c7b2261223a3165302c2262223a3265307d5d7d",
+        "expected_sha256": "8502c8055a2533a6a124b4dd75f0c1c5fbd6d8f7a14361e47d8a6790cf3d65f2"
+      },
+      {
+        "id": "decimal-equivalence",
+        "input_json_text": "[1200,1.20e3,1200.0,-0,0.000,-0.0,0.00120,1,-1]",
+        "own_digest_pointer": null,
+        "expected_preimage_utf8": "[1.2e3,1.2e3,1.2e3,0,0,0,1.2e-3,1e0,-1e0]",
+        "expected_preimage_hex": "5b312e3265332c312e3265332c312e3265332c302c302c302c312e32652d332c3165302c2d3165305d",
+        "expected_sha256": "23ec9b07f8877dfbfd36a9b1450b6b8e339547a541d5d6f27cbb2754bece22dd"
+      },
+      {
+        "id": "unicode-not-normalized",
+        "input_json_text": "{\"é\":\"é\",\"e\\u0301\":\"e\\u0301\",\"x\":\"\\n\\t\\u0000\\\"\\\\\"}",
+        "own_digest_pointer": null,
+        "expected_preimage_utf8": "{\"é\":\"é\",\"x\":\"\\u000a\\u0009\\u0000\\\"\\\\\",\"é\":\"é\"}",
+        "expected_preimage_hex": "7b2265cc81223a2265cc81222c2278223a225c75303030615c75303030395c75303030305c225c5c222c22c3a9223a22c3a9227d",
+        "expected_sha256": "269ef8d5347b105ecbbb40889e0c6323e659b1d76b85c4e2af03f97f7b2a887f"
+      },
+      {
+        "id": "unicode-key-scalar-order",
+        "input_json_text": "{\"😀\":1,\"\\ue000\":2}",
+        "own_digest_pointer": null,
+        "expected_preimage_utf8": "{\"\":2e0,\"😀\":1e0}",
+        "expected_preimage_hex": "7b22ee8080223a3265302c22f09f9880223a3165307d",
+        "expected_sha256": "4219ea38384bca39c1801fee88a38867514457eef6d02546e349424b3d1ab4bc"
+      },
+      {
+        "id": "own-digest-only",
+        "input_json_text": "{\"artifact\":{\"kind\":\"Test\",\"id\":\"a\",\"version\":\"1\",\"digest\":\"SELF\"},\"dependency\":{\"digest\":\"KEEP\"},\"digest\":\"ALSO_KEEP\"}",
+        "own_digest_pointer": "/artifact/digest",
+        "expected_preimage_utf8": "{\"artifact\":{\"id\":\"a\",\"kind\":\"Test\",\"version\":\"1\"},\"dependency\":{\"digest\":\"KEEP\"},\"digest\":\"ALSO_KEEP\"}",
+        "expected_preimage_hex": "7b226172746966616374223a7b226964223a2261222c226b696e64223a2254657374222c2276657273696f6e223a2231227d2c22646570656e64656e6379223a7b22646967657374223a224b454550227d2c22646967657374223a22414c534f5f4b454550227d",
+        "expected_sha256": "56290f797c7ccd62135f328d65880ad24736f7461e9aa4df459400cacd1d7620"
+      },
+      {
+        "id": "decimal-strings-preserved",
+        "input_json_text": "{\"quantity\":\"1.20\",\"number\":1.20}",
+        "own_digest_pointer": null,
+        "expected_preimage_utf8": "{\"number\":1.2e0,\"quantity\":\"1.20\"}",
+        "expected_preimage_hex": "7b226e756d626572223a312e3265302c227175616e74697479223a22312e3230227d",
+        "expected_sha256": "06016729a34061621f1034d8c10b1efe5a0e67848ec6873774ef5ea2cedbdd98"
+      }
+    ],
+    "negative": [
+      {
+        "id": "duplicate-decoded-key",
+        "input_json_text": "{\"a\":1,\"\\u0061\":2}",
+        "expected": "reject_duplicate_decoded_key"
+      },
+      {
+        "id": "lone-surrogate",
+        "input_json_text": "\"\\ud800\"",
+        "expected": "reject_lone_surrogate"
+      },
+      {
+        "id": "nonfinite",
+        "input_json_text": "[NaN,Infinity]",
+        "expected": "reject_non_json_number"
+      },
+      {
+        "id": "numeric-token-bound",
+        "input_recipe": "JSON array containing one number consisting of 4097 decimal digits",
+        "expected": "reject_numeric_token_limit"
+      },
+      {
+        "id": "bom",
+        "input_utf8_hex": "efbbbf7b7d",
+        "expected": "reject_utf8_bom"
+      }
+    ]
+  },
+  "x-digest-profiles": [
+    {
+      "id": "logical-artifact/1",
+      "algorithm": "sha256",
+      "encoding": "engine-cjson/1",
+      "payload": "Entire immutable owner body with only /artifact/digest removed. Preserve every referenced digest, identity, kind, schema and version.",
+      "prefix": "enargeia/logical-artifact/1\\n"
+    },
+    {
+      "id": "native-handle/1",
+      "payload": "Entire SourceRecordHandleV2 body; no field removed.",
+      "prefix": "enargeia/native-handle/1\\n"
+    },
+    {
+      "id": "canonical-change/2",
+      "payload": "Exactly CanonicalChangeProposal.effect. fingerprint and entire attempt are outside subject. All effect fields required, no other exclusion.",
+      "prefix": "enargeia/canonical-change/2\\n"
+    },
+    {
+      "id": "accepted-assertion-semantic/1",
+      "payload": "Object with assertion_id,version,proposal copied exactly from AcceptedAssertionEnvelope. No proposal field removed, including original producing policy/clock/dependency refs.",
+      "prefix": "enargeia/accepted-assertion-semantic/1\\n"
+    },
+    {
+      "id": "accepted-assertion-record/1",
+      "payload": "Entire AcceptedAssertionEnvelope except /record_digest. Includes semantic_digest, actual knowledge_commit,acceptance_group_id,retention_ref. Compute semantic digest first.",
+      "prefix": "enargeia/accepted-assertion-record/1\\n"
+    },
+    {
+      "id": "release-manifest/2",
+      "payload": "Object containing exactly release_id,generation_id,storage_mode,scope_vector,components,compiler_ref,vector_validation_ref. Excludes manifest_digest,fingerprint,effect_key,expected_prior_release,root_budget_id,publish_attempt.",
+      "prefix": "enargeia/release-manifest/2\\n"
+    },
+    {
+      "id": "release-effect/2",
+      "payload": "Object containing exactly release_id,manifest_digest,expected_prior_release,effect_key,root_budget_id. Compute manifest_digest first; publish_attempt excluded.",
+      "prefix": "enargeia/release-effect/2\\n"
+    },
+    {
+      "id": "query-effect/1",
+      "payload": "Object containing trusted principal_id,nullable tenant_id,and request (complete QueryRequest except /idempotency_key). Current authority and worker attempt are not request fields.",
+      "prefix": "enargeia/query-effect/1\\n"
+    },
+    {
+      "id": "query-ast/1",
+      "payload": "Complete normalized typed AST only; registered compiler identity is separately fixed by query command.",
+      "prefix": "enargeia/query-ast/1\\n"
+    },
+    {
+      "id": "knowledge-vector/1",
+      "payload": "Unique scope vector sorted lexicographically by scope_id, exact nonnegative sequence; duplicate scopes rejected rather than merged.",
+      "prefix": "enargeia/knowledge-vector/1\\n"
+    },
+    {
+      "id": "normalize-effect/1",
+      "payload": "Object containing NormalizeRequest.run_id,base_snapshot,expected_heads,limits,root_budget_id and execution_request with exactly current_policy_binding,current_control_generation,inference_at removed. Other execution fields including program/activation/dependency refs,request_id,mode,effect_key,budget_root_id,budget_ref,expected_knowledge_head,native batches/observations/bindings remain. Top-level job_id,fence,cancellation_scope_id,cancellation_generation,request_fingerprint excluded.",
+      "prefix": "enargeia/normalize-effect/1\\n"
+    },
+    {
+      "id": "repair-effect/1",
+      "payload": "Object containing exactly effect_key,plan_ref,root_budget_id copied from RepairRun. Exact immutable plan_ref binds full base/heads/impact/lineage/limits/obligations. Attempt/job/fence/state/transitions/clocks/receipts excluded and independently validated.",
+      "prefix": "enargeia/repair-effect/1\\n"
+    },
+    {
+      "id": "selected-bytes/1",
+      "payload": "No JSON or domain prefix: SHA256 of concatenation of exact selected ResultPart bytes in explicitly listed order. Each part separately hashes original bytes; lengths/order are included in EngineDeliveryRecord logical digest.",
+      "prefix": null
+    },
+    {
+      "id": "release-record/1",
+      "prefix": "enargeia/release-record/1\\n",
+      "payload": "Complete accepted EngineReleaseManifest including manifest_digest,fingerprint and actual successful publish_attempt; no field excluded. Registry digest is outside body. Re-fenced retry cannot rewrite this original accepted record."
+    }
+  ],
+  "x-digest-vector-location": "D201-fixtures.json /digest_vectors; actual populated command/envelope/release/query/normalization/repair subjects, exact domain prefix/preimage bytes/hashes"
+}

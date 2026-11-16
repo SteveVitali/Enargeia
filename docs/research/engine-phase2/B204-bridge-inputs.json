@@ -1,0 +1,166 @@
+{
+  "task": "B204 bounded NYC H2/H3 bridge author",
+  "author": "/root/b204_nyc_bridge",
+  "recorded_at_utc": "2026-11-15T21:30:44Z",
+  "retrieval_date_utc": "2026-11-15",
+  "timestamp_precision": "Individual semantic/web read instants were not logged. Date is actual; final shell clock checkpoint 2026-11-15T21:27:37Z preceded report drafting. Do not invent finer retrieval times.",
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "Entire file; exact first successful repository read.",
+      "byte_access": "Full file bytes and text."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/13_first_proof_comparison.md",
+      "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+      "read_scope": "Recommendation and sections 1\u20136; original combined output truncated near end. Main relied passages: sections 1, 3, 5, 6.",
+      "byte_access": "Full file bytes for hashing; first seven dispatched input files also read by initial combined command, whose output was truncated. Semantic reliance limited to stated scopes."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/B203-challenger.md",
+      "sha256": "9dbba834353d1f2a31bb7167d4d40d2fb2513d6dbf154e5e0cefa1eedd47fd64",
+      "read_scope": "Conclusion, evidence boundary, N1\u2013N9 table, NYC candidate, adverse/correction and design paragraphs. Reused PAD statements by attribution only; no linked originals.",
+      "byte_access": "Full file bytes for hashing; first seven dispatched input files also read by initial combined command, whose output was truncated. Semantic reliance limited to stated scopes."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "read_scope": "Safe primary note only. Targeted substantive rereads lines 11\u201373 and 74\u2013181 (scope/method/admission; F2\u2013F10); findings F4/F6/F8/F9/F10 relied. No linked artifact, held original or metadata read.",
+      "byte_access": "Full file bytes for hashing; first seven dispatched input files also read by initial combined command, whose output was truncated. Semantic reliance limited to stated scopes."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "Sections 2, 5 (including full J01), 9. Whole-file text was attempted in initial combined output and truncated; targeted reads completed required passages. H2 deferral also reported by root, explicitly treated as root input.",
+      "byte_access": "Full file bytes for hashing; first seven dispatched input files also read by initial combined command, whose output was truncated. Semantic reliance limited to stated scopes."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "read_scope": "Sections 2 and 4; frozen evaluation and baselines/holdout duties.",
+      "byte_access": "Full file bytes for hashing; first seven dispatched input files also read by initial combined command, whose output was truncated. Semantic reliance limited to stated scopes."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "9964ad592983cc033e32eddb1cd06e54bc1968c0674acc81b94c5bcca076baa5",
+      "read_scope": "Whole file parsed to select only B204 object; no other object emitted or relied.",
+      "byte_access": "Full file bytes for hashing; first seven dispatched input files also read by initial combined command, whose output was truncated. Semantic reliance limited to stated scopes."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/14_founder_adoption.md",
+      "sha256": "ab40d6c61306a54f2e09165e180d153f2670d04a4b9a10028a6643599d2ac63a",
+      "read_scope": "Latest 2026-11-15T21:23:50Z U.S.-only/NYC-first ruling; preceding B203 interaction for supersession context.",
+      "byte_access": "Full file bytes for hashing; first seven dispatched input files also read by initial combined command, whose output was truncated. Semantic reliance limited to stated scopes."
+    }
+  ],
+  "public_document_targets": [
+    {
+      "id": "N1",
+      "url": "https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_readme.pdf",
+      "document_epoch": "August 2026 (26v2)",
+      "substantive": true,
+      "scope": "Pages 1\u20132 grain/update cadence/source dates; targeted change-history excerpts returned by find.",
+      "limitations": "Documentary release/source-date statements; no payload or measured lag."
+    },
+    {
+      "id": "N2",
+      "url": "https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_BuildingFootprints.md",
+      "document_epoch": "Metadata 10/09/2025; live main branch read",
+      "substantive": true,
+      "scope": "Identification, data quality/capture notes, attribute definitions (web lines 178\u2013280).",
+      "limitations": "Mutable documentation; descriptive identifier/geometry/update rules only; no geometry or record validation."
+    },
+    {
+      "id": "N3",
+      "url": "https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf",
+      "document_epoch": "Opened PDF August 2026 (26v2); search index initially labelled January 2026 (25v4)",
+      "substantive": true,
+      "scope": "Tax lot/condo (p5), Address (p13), Building Class/LandUse (p18\u201320), area/basis and NumBldgs/NumFloors/units (p22\u201329), APPBBL/APPDate/PLUTOMapID (p41\u201343), Version/DCPEdited (p43\u201344); illustrative examples not data evidence.",
+      "limitations": "Targeted parsed text, not whole-PDF review or visual QA; no actual values, joins, effective histories or rights."
+    },
+    {
+      "id": "N4",
+      "url": "https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/plutochangefile_readme.pdf",
+      "document_epoch": "August 2026 (26v2)",
+      "substantive": true,
+      "scope": "Both pages: correction fields/types/reason/version and documentary appendix.",
+      "limitations": "No actual change file acquired; described changes are not executed correction evidence."
+    },
+    {
+      "id": "N5",
+      "url": "https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change",
+      "document_epoch": "Current landing shell at read",
+      "substantive": false,
+      "scope": "Only navigation/footer rendered.",
+      "limitations": "No source-meaning claim based on this page."
+    }
+  ],
+  "searches": [
+    {
+      "queries": [
+        "site.nyc.gov PLUTO data dictionary tax lot multiple buildings land use condominium billing BBL",
+        "site.nyc.gov building footprints metadata BIN ground elevation source updated"
+      ],
+      "purpose": "Find official source semantics; only documentary targets opened."
+    },
+    {
+      "queries": [
+        "site.nyc.gov \"PLUTO DATA DICTIONARY\" \"2026\" \"LandUse\""
+      ],
+      "purpose": "Identify current official dictionary URL."
+    },
+    {
+      "queries": [
+        "site.nyc.gov \"PLUTO change file\" \"README\""
+      ],
+      "purpose": "Identify official current correction guide URL."
+    }
+  ],
+  "counters": {
+    "web_tool_calls": 7,
+    "search_query_strings": 4,
+    "explicit_open_operations": 8,
+    "find_operations": 10,
+    "unique_new_official_document_targets_opened": 5,
+    "substantive_documents": 4,
+    "navigation_only_targets": 1,
+    "new_document_cap": 8,
+    "dataset_or_api_payload_requests": 0,
+    "row_queries": 0,
+    "data_downloads": 0,
+    "retained_full_web_bodies": 0,
+    "actual_join_labels": 0,
+    "actual_corrections_executed": 0,
+    "accounts_agreements_permission_renewals": 0,
+    "external_messages_builds": 0,
+    "canonical_writes": 0,
+    "scratch_deliverables": 2,
+    "subagents_spawned": 0
+  },
+  "handling": {
+    "purpose": "Internal first-workload comparison and experiment design",
+    "retained": "Paraphrased contribution plus exact input hashes, scopes, URLs, limitations and counters only.",
+    "incidental_search_results": "Search returned catalog/third-party/service snippets, example rows and other-region pointers. They were not opened as data, used as labels/counts, copied into deliverables or relied on for source semantics. Search discovery snippets do not count as substantive reads. No service endpoints or source-policy/denied routes were opened.",
+    "permission_boundary": "Public documentary inquiry only; no source-use admission or renewal. Original C7/B203 restrictions, stopped routes and held-file prohibitions survive.",
+    "scope_notice": "Initial combined safe-file read was broader than desired semantic output and truncated; targeted rereads recovered required scopes. No repository enumeration or linked originals occurred.",
+    "runtime_notice": "Initial exec failed before process creation because inherited cwd/shell path was unavailable; subsequent calls used explicit /bin/bash and workdir /. No permission bypass."
+  },
+  "report": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-bridge.md",
+    "sha256": "9f5ce3e0a9e24727fd07a9aa0bace4583d4330bee43038167d924a8dba84a83f",
+    "word_count": 1604
+  },
+  "remaining_unknowns": [
+    "Actual admitted cross-source associations and temporal applicability",
+    "Independent labels with upstream dependence assessed",
+    "Correction affecting chosen population query",
+    "Reference coverage and exceptions under a frozen denominator",
+    "Useful continuing task, direct-baseline increment and actual costs",
+    "Current source/use/truth admission"
+  ],
+  "coordinator_messages_used": [
+    "H2 includes location/successor concepts but comprehensive land-use norms deferred; complete bounded substantive contracts.",
+    "Keep administrative reference separate from independently supported physical membership; no successful-join-only population."
+  ]
+}

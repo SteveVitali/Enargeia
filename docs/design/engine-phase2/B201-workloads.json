@@ -1,0 +1,1154 @@
+{
+  "schema": "B201-logical-workload-manifest/1",
+  "status": "candidate, proposed, unexecuted",
+  "created_at": "2026-11-12T22:19:00.980773+00:00",
+  "eight_horizon_authority": "ENGINE_ASSESSMENT candidate ontology horizon as accepted by ER-01 and A204; D1-D8 are separate research applications",
+  "horizons": {
+    "H1": "organizations/operating presence",
+    "H2": "places/property/spatial context",
+    "H3": "development/planning/permits",
+    "H4": "operating permissions/credentials",
+    "H5": "reviews/inspections",
+    "H6": "public decisions/procurement",
+    "H7": "institutions/capital projects",
+    "H8": "secured-financing filings"
+  },
+  "physical_choices": "unselected; D201",
+  "actual_source_permission": "not granted by fixtures",
+  "queries": [
+    {
+      "id": "Q01",
+      "name": "native_family_reconciliation",
+      "horizons": [
+        "H3"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "ScopedIdentifier<Permit> + known_cut",
+      "output_type": "set<PermitRevision,ResourceMembership,AssertionVersion>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "preserve concurrent revisions/resources",
+        "no universal current permit status"
+      ],
+      "adversarial_variants": [
+        "same native key in new epoch",
+        "partial historical coverage"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q02",
+      "name": "role_address_fanout",
+      "horizons": [
+        "H3",
+        "H1"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "PermitOccurrence + snapshot",
+      "output_type": "Permit + set<PermitAddressRecord> + set<SourceRoleAssignment> + evidence_witnesses",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "one family, two address records, five assignments, ten joined witnesses in inherited diagnostic shape",
+        "legal organization/project counts unresolved"
+      ],
+      "adversarial_variants": [
+        "repeated amount nonadditive",
+        "contact id repetition"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q03",
+      "name": "licence_application_maintenance",
+      "horizons": [
+        "H4",
+        "H1"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "issuer/program/native identifier + valid_filter",
+      "output_type": "set<License,LicenseTerm,LicenseApplication,TypedLink,Conflict>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "conversion and renewal not opening",
+        "expiry not business closure"
+      ],
+      "adversarial_variants": [
+        "application/licence conflicting business key",
+        "missing expiry"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q04",
+      "name": "food_scheme_comparison",
+      "horizons": [
+        "H5",
+        "H1"
+      ],
+      "recommended_subset": "horizon",
+      "input_type": "region + scheme + observed_interval",
+      "output_type": "set<PublisherEstablishment,FoodRating,RatingScheme>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "FHIS category not numeric FHRS score",
+        "pending old rating not new result"
+      ],
+      "adversarial_variants": [
+        "xml_nil versus API sentinel-shaped literal",
+        "omitted components not zero"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q05",
+      "name": "cross_domain_connection",
+      "horizons": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "typed candidates + relation policy + snapshot",
+      "output_type": "set<Path<AssertionVersion,RelationDecision>>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "same address with unknown unit is candidate not equality",
+        "supported cross-reference grants only its declared relation"
+      ],
+      "adversarial_variants": [
+        "same brand different simultaneous branches",
+        "conflicting units"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q06",
+      "name": "procurement_stage_deadline",
+      "horizons": [
+        "H6"
+      ],
+      "recommended_subset": "horizon",
+      "input_type": "process/notice + admitted supplier facts + known_cut",
+      "output_type": "set<ProcurementRelease,Lot,StageAssertion,EligibilityClause,DeadlineRole>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "enquiry not submission",
+        "source-open not universally eligible",
+        "lot cancellation not whole process"
+      ],
+      "adversarial_variants": [
+        "compiled open-method field versus award",
+        "missing award-lot edge"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q07",
+      "name": "institutional_phase_trace",
+      "horizons": [
+        "H7",
+        "H1",
+        "H2"
+      ],
+      "recommended_subset": "horizon",
+      "input_type": "project/code/campus + known_cut",
+      "output_type": "set<InstitutionalAction,PhaseAssertion,MissingLink>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "agenda/recommendation/authorization/funding/spend distinct",
+        "campus not legal entity"
+      ],
+      "adversarial_variants": [
+        "version-local project code",
+        "annual fiscal period not publication"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q08",
+      "name": "filing_chain_exception",
+      "horizons": [
+        "H8",
+        "H1"
+      ],
+      "recommended_subset": "horizon",
+      "input_type": "office/regime/original key + known_cut",
+      "output_type": "set<Filing,ChainEdge,Completeness,PartyAmbiguity>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "literal filing scope only",
+        "missing later result not no activity"
+      ],
+      "adversarial_variants": [
+        "termination not repaid debt",
+        "lapse not maturity"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q09",
+      "name": "typed_spatial_temporal_filter",
+      "horizons": [
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "types + geometry/CRS/role + valid_filter",
+      "output_type": "set<EntityRef,MembershipState,Uncertainty>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "certain/possible/unknown/incomparable explicit",
+        "postal place not jurisdiction"
+      ],
+      "adversarial_variants": [
+        "centroid not rooftop",
+        "unknown zone not UTC"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q10",
+      "name": "aggregate_with_grain",
+      "horizons": [
+        "H3",
+        "H4",
+        "H7"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "profile version + coverage + grouping + temporal policy",
+      "output_type": "TypedAggregate<grain,known,unknown,coverage>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "joined rows not entities",
+        "amount scope and currency retained"
+      ],
+      "adversarial_variants": [
+        "parent/trade double count",
+        "unknown values omitted from denominator"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q11",
+      "name": "evidence_history",
+      "horizons": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6",
+        "H7",
+        "H8"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "assertion/public handle + temporal mode + cut",
+      "output_type": "PermittedLineage | Restricted | Unavailable",
+      "temporal_modes": [
+        "currently_asserted",
+        "observed",
+        "known",
+        "as_published",
+        "as_delivered",
+        "recomputed_history",
+        "availability"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons",
+        "temporal_mode",
+        "observation_refs_when_applicable",
+        "knowledge_cut_and_commit_refs",
+        "publication_projection_ref_when_applicable",
+        "delivery_projection_ref_when_applicable",
+        "recomputation_versions_and_inference_time_when_applicable",
+        "source_history_availability",
+        "published_archive_availability",
+        "retained_replay_availability",
+        "not_applicable_or_unavailable_reason"
+      ],
+      "expected_invariants": [
+        "historical query uses current permission",
+        "recomputed history not as-delivered"
+      ],
+      "adversarial_variants": [
+        "erased evidence",
+        "split successor ambiguity"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ],
+      "synthetic_timeline": {
+        "evidence_class": "synthetic proposed contract facts; unexecuted; no actual source, permission or delivery proof",
+        "order": [
+          "t1_observe_O1",
+          "t2_accept_A1",
+          "t3_publish_P1_A1",
+          "t4_deliver_D1_P1",
+          "t5_observe_corrected_O2",
+          "t6_accept_A2_supersedes_A1",
+          "t7_publish_P2_A2_no_new_delivery"
+        ],
+        "separate_variants": [
+          "t8_current_permission_withdrawn",
+          "t9_required_body_loss_or_erasure_with_only_permitted_tombstone"
+        ],
+        "source_effective_time": "source-role date before t1; no backdated observation or acceptance"
+      },
+      "mode_scenarios": [
+        {
+          "mode": "currently_asserted",
+          "cut": "t7",
+          "expected": "A2 under compatible current resolution snapshot",
+          "negative": "Do not restore A1 after t8 permission withdrawal; use current-policy refusal."
+        },
+        {
+          "mode": "observed",
+          "cut": "query executed at t7, historical observation window between t1 and t2",
+          "expected": "Return now-admitted permitted O1 observation in that window; do not claim A1 was accepted or published in that earlier window.",
+          "negative": "Observation window is not knowledge commit or delivery; this does not authorize serving unaccepted capture bodies."
+        },
+        {
+          "mode": "known",
+          "cuts": [
+            "before t2",
+            "between t2 and t6",
+            "from t6"
+          ],
+          "expected": [
+            "no accepted A1",
+            "A1",
+            "A2 with A1 closed historical interval where permitted"
+          ],
+          "negative": "Do not use later corrected evidence in earlier knowledge result."
+        },
+        {
+          "mode": "as_published",
+          "cut": "P1 or P2",
+          "expected": "Exact retained P1/A1 or P2/A2 projection respectively",
+          "negative": "Absent retained publication projection returns unavailable; never reconstruct silently."
+        },
+        {
+          "mode": "as_delivered",
+          "cut": "t7",
+          "expected": "Exact retained D1/P1/A1 despite current and published A2; no second delivery exists",
+          "negative": "No actual delivery record/projection means not_applicable or unavailable with reason, never inferred receipt. Synthetic D1 proves finite behavior only."
+        },
+        {
+          "mode": "recomputed_history",
+          "cut": "historical input window under new declared mapping/resolution versions",
+          "expected": "Recomputed answer explicitly labelled with current inference time and exact versions",
+          "negative": "Cannot claim then-known, published, delivered or prospective performance from recomputation."
+        },
+        {
+          "mode": "availability",
+          "cut": "before/after t9",
+          "expected": "Separate source_history, as_published_archive and retained_replay dimensions; after loss body/replay unavailable with permitted tombstone only",
+          "negative": "Earliest native date or retained tombstone does not prove full source history or replay availability."
+        }
+      ],
+      "cross_mode_scenarios": [
+        {
+          "id": "Q11-T8",
+          "modes": [
+            "currently_asserted",
+            "observed",
+            "known",
+            "as_published",
+            "as_delivered",
+            "recomputed_history",
+            "availability"
+          ],
+          "mutation": "current exact-use permission withdrawn while querying a historic cut",
+          "expected": "Actual current-policy refusal semantics with no payload/count/existence clues; missing evaluation remains policy-gate failure, not invented denial receipt."
+        },
+        {
+          "id": "Q11-NO-DELIVERY",
+          "modes": [
+            "as_delivered"
+          ],
+          "mutation": "No actual retained delivery/projection for the requested subject/cut",
+          "expected": "Truthful not_applicable/unavailable reason; current/published/recomputed result cannot be substituted."
+        }
+      ],
+      "required_readouts": [
+        "mode-specific exact expected set and actual set",
+        "selected observation/knowledge/publication/delivery versions",
+        "mapping/resolution compatibility",
+        "permitted evidence locator or explicit unavailability",
+        "current permission outcome",
+        "support/conflict/unknown state",
+        "synthetic-versus-actual label and claim limits"
+      ]
+    },
+    {
+      "id": "Q12",
+      "name": "change_correction_impact",
+      "horizons": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6",
+        "H7",
+        "H8"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "comparable snapshots or correction ref",
+      "output_type": "set<ChangeCause,ImpactedDependency,RepairObligation>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "mapping-only change not source event",
+        "late addition not opening"
+      ],
+      "adversarial_variants": [
+        "failed partition",
+        "interrupted high-fanout correction"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q13",
+      "name": "credential_activity_separation",
+      "horizons": [
+        "H1",
+        "H3",
+        "H4"
+      ],
+      "recommended_subset": "horizon",
+      "input_type": "source role + issuer credential/date if supported",
+      "output_type": "AssociationAssertion + CredentialAssertion | Unknown",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "association not performer/current qualification",
+        "unknown issuer blocks cross-issuer equality"
+      ],
+      "adversarial_variants": [
+        "unverified licence literal",
+        "From/To meaning unknown"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q14",
+      "name": "source_ontology_coverage",
+      "horizons": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6",
+        "H7",
+        "H8"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "domain/predicate/territory/capability filters",
+      "output_type": "set<SourceCandidate,ProfileCapability,CoverageClaim,Unknown>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "discovered metadata not admission",
+        "mapped coverage not complete universe"
+      ],
+      "adversarial_variants": [
+        "mirror double evidence",
+        "stale semantic profile"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q15",
+      "name": "organization_episode_continuity",
+      "horizons": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "party/brand/episode + snapshot + relation policy",
+      "output_type": "LegalIdentityHistory + BrandHistory + OperatorHistory + EpisodeHistory",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "two branches do not merge through brand",
+        "transfer does not mint new site automatically"
+      ],
+      "adversarial_variants": [
+        "registered office as operating site",
+        "unverified parent company"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q16",
+      "name": "spatial_identity_evolution",
+      "horizons": [
+        "H2"
+      ],
+      "recommended_subset": "initial",
+      "input_type": "site/unit/building/parcel + valid/known cuts + geometry role",
+      "output_type": "set<Containment,Location,ParcelSuccessor,Uncertainty>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "dated split successors preserve old parcel view",
+        "unknown unit not all units"
+      ],
+      "adversarial_variants": [
+        "multi-parcel site nearest-parcel collapse",
+        "centroid precision"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    },
+    {
+      "id": "Q17",
+      "name": "review_inspection_lineage",
+      "horizons": [
+        "H5",
+        "H3",
+        "H1"
+      ],
+      "recommended_subset": "horizon",
+      "input_type": "review/inspection + visit/time/rating filters",
+      "output_type": "set<PlanReview,InspectionVisit,Finding,RatingAssertion>",
+      "temporal_modes": [
+        "currently_asserted",
+        "known"
+      ],
+      "required_result_metadata": [
+        "module_versions",
+        "mapping_versions",
+        "resolution_snapshot",
+        "coverage",
+        "evidence_locators",
+        "policy_projection",
+        "unknown_reasons"
+      ],
+      "expected_invariants": [
+        "callback not opening",
+        "historical finding not current condition"
+      ],
+      "adversarial_variants": [
+        "temporary closure versus permanent",
+        "pending result"
+      ],
+      "evidence_class": "proposed logical fixture; no execution",
+      "truth_source": "synthetic independent expected-result design; inherited diagnostics only when explicitly identified",
+      "oracle_status": "B201 specifies invariants/contrasts; F201/O201 must complete normative synthetic expected result sets, oracle semantics and scoring before agent-ready handoff. Build implements/runs specified test oracles. Actual admitted source and human labels remain separately gated.",
+      "administrative_capabilities": [
+        "ONT-C03",
+        "ONT-C06"
+      ]
+    }
+  ],
+  "corrections": [
+    {
+      "id": "C01",
+      "mutation": "late_effective_date_correction",
+      "expected_invariant": "Old permitted as-known unchanged; new knowledge corrects old valid date.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C02",
+      "mutation": "backfill_and_repeat",
+      "expected_invariant": "Backfill labelled historical addition; identical fetch adds observation and zero semantic change.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C03",
+      "mutation": "partial_or_active_view_absence",
+      "expected_invariant": "No closure/revocation; exact incomplete or view-limited coverage.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C04",
+      "mutation": "mapping_codebook_change",
+      "expected_invariant": "Versioned semantic recomputation; no source event; evaluation compatibility invalidated where affected.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C05",
+      "mutation": "merge_reversal_weak_bridge",
+      "expected_invariant": "Same-type original anchors survive; non-equivalence edges cannot transitively merge; split successors explicit.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C06",
+      "mutation": "policy_withdrawal",
+      "expected_invariant": "Current and historical queries enforce exact restriction; derived dependencies invalidated; permitted tombstone only.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C07",
+      "mutation": "native_key_reuse_grain_change",
+      "expected_invariant": "New occurrence/epoch until supported crosswalk; incompatibility exposed.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C08",
+      "mutation": "high_fanout_interrupted_replay",
+      "expected_invariant": "Coherent old/new snapshot; owed repairs remain; retry effect/accounting identity conserved.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C09",
+      "mutation": "competing_assertions",
+      "expected_invariant": "Conflict retained; latest arrival alone not authority.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C10",
+      "mutation": "restore_permission_after_erasure",
+      "expected_invariant": "No resurrection of superseded semantic currency or erased body.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C11",
+      "mutation": "new_source_shared_lineage",
+      "expected_invariant": "No independent evidence double credit; platform/domain reuse separate.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C12",
+      "mutation": "resource_exhaustion",
+      "expected_invariant": "Typed partial/abstained/deferred; no false complete first-N answer.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C13",
+      "mutation": "copied_observation_distinct_identity",
+      "expected_invariant": "Observation-copy relationship cannot imply legal/site/episode equality; accepted A204 distinction.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    },
+    {
+      "id": "C14",
+      "mutation": "repaired_artifact_binding",
+      "expected_invariant": "Validated mapping/query version equals executed version; repair requires renewed exact validation binding; accepted A204 duty.",
+      "status": "proposed_unexecuted",
+      "required_readouts": [
+        "before_snapshot",
+        "after_snapshot",
+        "affected_dependencies",
+        "evidence_versions",
+        "admin_history",
+        "failure_or_retry"
+      ],
+      "owner": "D202/F201 with D201/E201"
+    }
+  ],
+  "inherited_diagnostic_examples": [
+    {
+      "case": "SF one permit/two address records/five role assignments/ten join witnesses",
+      "source": "docs/design/F4_normalization-and-resolution-contracts.md \u00a74; docs/research/D8_normalized_data_market.md P04.2",
+      "status": "accepted historical minimized fact, not fresh native replay or untouched holdout"
+    },
+    {
+      "case": "Toronto active revision01 and cleared revision00 coexist",
+      "source": "docs/design/F4_normalization-and-resolution-contracts.md \u00a74",
+      "status": "accepted historical minimized fact, not launch selection"
+    }
+  ],
+  "baseline": "competent source-aware deterministic mapping/query; full recomputation correction comparator",
+  "reuse_comparison": [
+    "independent implementation",
+    "narrow extracted component",
+    "isolated Eleutheria core",
+    "isolated Episteme core"
+  ],
+  "never_infer": [
+    "production readiness",
+    "current source facts",
+    "source permission",
+    "real-world relation accuracy",
+    "commercial usefulness",
+    "adopted budget",
+    "selected launch geography"
+  ],
+  "proof_contract": {
+    "status": "proposed charter, unexecuted; selected technical sequence awaits ER-04",
+    "preliminary_maintenance": {
+      "claim": "narrow native baseline/replay/correction/admin contract behavior",
+      "may_pass_with_actual_links_unresolved": true,
+      "cannot_claim": [
+        "integrated engine completion",
+        "actual cross-domain linked-knowledge proof",
+        "general discovery or profile-production proof"
+      ]
+    },
+    "cumulative_integrated_exit": {
+      "id": "J01",
+      "claim": "bounded integrated discovery/source-understanding/maintained linked-knowledge journey",
+      "required_capability_denominator_fixed_before_implementation": [
+        "seeded source candidate production",
+        "admission/refusal and coverage inspection",
+        "versioned source-semantic proposal/profile production and review/activation",
+        "native-to-canonical mapping",
+        "general canonical population query",
+        "supported typed cross-source complementary-domain relation",
+        "correction propagation",
+        "shared HTTP API/admin success failure retry and history",
+        "independent evaluation and complete accounting"
+      ],
+      "steps": [
+        {
+          "id": "J01-1",
+          "owners": [
+            "C201"
+          ],
+          "input": "admitted institution/catalog seed + declared authority/family/territory frame",
+          "output": "source candidates with provenance, coverage and supported admission/refusal outcomes",
+          "must_not_require": "operator supplies every final dataset or record key",
+          "invalid_substitute": "catalog search over prepopulated final source cards only"
+        },
+        {
+          "id": "J01-2",
+          "owners": [
+            "C202"
+          ],
+          "input": "permitted metadata/codebook/native evidence",
+          "output": "versioned semantic proposal/profile with grain/key/epoch/time/fields/codes/non-mappings/join candidates/counterexamples and actual authority review/activation",
+          "valid_A0": "deterministic expert-authored mapping plus human review; no model/autonomous admission required",
+          "invalid_substitute": "preloaded final semantic profile without production/review trace"
+        },
+        {
+          "id": "J01-3",
+          "owners": [
+            "D201",
+            "D202",
+            "F201"
+          ],
+          "input": "maintained permitted canonical population across selected heterogeneous sources/complementary domain modules",
+          "output": "general predicate/type/spatial/temporal query and at least one independently supported actual typed relation, with negative and unresolved cases",
+          "relation_scope": "authoritative scoped association can suffice; automatic identity merge/universal ER not required",
+          "invalid_substitutes": [
+            "known-key-only maintenance",
+            "all-unresolved actual links with synthetic positives",
+            "unrelated source examples assumed joinable"
+          ]
+        },
+        {
+          "id": "J01-4",
+          "owners": [
+            "D202",
+            "E201",
+            "F201"
+          ],
+          "input": "supported correction on same journey dependencies",
+          "output": "coherent corrected and historical queries plus shared API/admin success/failure/retry/history and current permission/owed repair",
+          "invalid_substitute": "dropping unsupported or unexposed capabilities from denominator"
+        }
+      ],
+      "actual_relation_evidence": "independent evidence supports the exact relation and temporal/identity scope; original source/human gates apply",
+      "synthetic_evidence_limit": "positive synthetic relations and fixture delivery establish contract behavior only; cannot pass actual integrated exit",
+      "on_missing_actual_relation_or_discovery_or_profile_production": "unpassed/inconclusive with named missing step, or explicit proof/source revision; never integrated completion",
+      "normative_oracle_design": "F201/O201 complete expected sets/transitions/scoring and independent truth requirements before agent-ready handoff; build implements/runs specified test oracles"
+    },
+    "ER04_scope": "Choose A/B/C technical sequence and timing of preliminary milestone versus actual-relation milestone; cannot waive cumulative J01. Production source/jurisdiction/buyer and exact use permissions remain separate."
+  },
+  "affected_correction": {
+    "findings": [
+      "R1",
+      "R2"
+    ],
+    "at": "2026-11-12T22:27:53.897367+00:00",
+    "new_research": false,
+    "runtime_or_test_execution": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "command": [
+    "bash",
+    "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-O206-planning-ta8m2o_w",
+    "--planning",
+    "docs/planning/engine-phase2/research-ledger.md",
+    "--json",
+    "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/O206-planning-validation.json"
+  ],
+  "exit_code": 0,
+  "projection": {
+    "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-O206-planning-ta8m2o_w",
+    "only_input": "docs/planning/engine-phase2/research-ledger.md",
+    "sha256": "8492ffc1f8e9fffa31ef46076d89ce2a7ecd919f55395ec0e01a701618eb10fc"
+  },
+  "planning_report": {
+    "path": "docs/planning/engine-phase2/O206-planning-validation.json",
+    "sha256": "b56f18f5e5c3546dffadd294a6bc246f29b331125a1af3067eb25e293b06ac6a"
+  },
+  "named_checks": {
+    "unit_count": 22,
+    "acyclic_dependencies": true,
+    "accepted_order_dependencies_done": true,
+    "O204_O205_not_adopted": true,
+    "current_cursor": true,
+    "phase2_requirement_rows": 109,
+    "installed_candidate_files": 22,
+    "current_registered_identity_paths": 219
+  },
+  "qualification": "Ledger-only isolated checker plus exact named JSON/status/identity checks; no canonical traversal, historical-runner claim, source/runtime or human proof"
+}

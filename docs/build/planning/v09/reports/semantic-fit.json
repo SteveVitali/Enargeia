@@ -1,0 +1,482 @@
+{
+  "schema": "enargeia-semantic-final-fit-proposal/1",
+  "status": "Concrete replacement packets for root review; no canonical writes or implementation",
+  "rows": [
+    {
+      "key": "DISC03B",
+      "delegated_whole_sections": [
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 3. Shared HTTP contract and ownership",
+          "start_line": 27,
+          "end_line": 46,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01B",
+          "body_sha256": "83614f23a78c0770f5139924fbafd9aa12def9e9e97e50e28ff4db39ba37541c",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01B/prose.md"
+        },
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 7. Shared design system and accessibility",
+          "start_line": 83,
+          "end_line": 92,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01A",
+          "body_sha256": "127dfc0cbb2ebb3901888c9f9e78a280b06a22658df42976905587da3ca4bef5",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01A/prose.md"
+        }
+      ],
+      "retained": "All original typed JSON bodies, selected operations, domain prose, requirements, source identities, current guards and original oracle meanings; only earlier-owned complete shared algorithms delegated.",
+      "alias_review": "Full literal namespace/path prefix table plus unchanged suffix; dictionary keys use explicit aliases. No field-table compression, inferred defaults, body omission or runtime URI change. All aliases/values mandatory.",
+      "ticket_path": "docs/tickets/126_DISC03B__refresh-scheduling-acquisition-runs-and-exact-checkpoints.md",
+      "ticket_proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DISC03B/ticket.md",
+      "required_inputs": [
+        {
+          "path": "docs/build/planning/v09/packets/DISC03B/contract.factored.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DISC03B/contract.factored.json",
+          "tokens": 29511,
+          "sha256": "edf8cd25ee86a0f7dfa78252b4edc5410fec56d98ce70e4bb8f835d79eecab09",
+          "bytes": 109294
+        },
+        {
+          "path": "docs/build/planning/v09/packets/DISC03B/owner-sections.md",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DISC03B/owner-sections.md",
+          "tokens": 5838,
+          "sha256": "52612dfda4528a8a7c07dc8244cc6d49d4d8b92d278fb6be5157449b63100d4b",
+          "bytes": 30721
+        },
+        {
+          "path": "docs/build/planning/v09/packets/DISC03B/requirements.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DISC03B/requirements.json",
+          "tokens": 2302,
+          "sha256": "1eb71d7ccb46b7bb9d0fb871601d52a8206151a6a1652f14c722a5fc7d82f743",
+          "bytes": 9540
+        },
+        {
+          "path": "docs/build/planning/v09/packets/DISC03B/interface-contracts.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DISC03B/interface-contracts.json",
+          "tokens": 1144,
+          "sha256": "9a8d249379029750c54c2de35e8b9ec3d3a630b98c69204c2b62cef077b10a12",
+          "bytes": 5719
+        },
+        {
+          "path": "docs/build/planning/v09/packets/DISC03B/requirements-owner.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DISC03B/requirements-owner.json",
+          "tokens": 4861,
+          "sha256": "299274228bdd7379cb16aa5bebe120e126d0fe7fee47b98f83ccefcbe87ad960",
+          "bytes": 18445
+        }
+      ],
+      "depends_on": [
+        "DISC03A",
+        "OPS02",
+        "OPS03"
+      ],
+      "original_full_run_estimate": 117625,
+      "fixed_total": 30742,
+      "current_local_rows_allowance": 284,
+      "companion_tokens": 43656,
+      "ticket_initial_and_reread": 4210,
+      "work_reserves": {
+        "relevant_code_reads": 4000,
+        "implementation_and_reasoning": 6000,
+        "tool_output_debugging": 2000,
+        "tests_downstream": 4000,
+        "self_review_and_handbacks": 3000,
+        "gap_repairs": 3000,
+        "PR_CI_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4366,
+      "unknown_tokenizer_margin": 6072,
+      "full_run_estimate": 113830,
+      "independent_reviewer_estimate": 93795,
+      "screen": 115200,
+      "status": "fit"
+    },
+    {
+      "key": "SEM02A",
+      "delegated_whole_sections": [
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 3. Shared HTTP contract and ownership",
+          "start_line": 27,
+          "end_line": 46,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01B",
+          "body_sha256": "83614f23a78c0770f5139924fbafd9aa12def9e9e97e50e28ff4db39ba37541c",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01B/prose.md"
+        },
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 7. Shared design system and accessibility",
+          "start_line": 83,
+          "end_line": 92,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01A",
+          "body_sha256": "127dfc0cbb2ebb3901888c9f9e78a280b06a22658df42976905587da3ca4bef5",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01A/prose.md"
+        }
+      ],
+      "retained": "All original typed JSON bodies, selected operations, domain prose, requirements, source identities, current guards and original oracle meanings; only earlier-owned complete shared algorithms delegated.",
+      "alias_review": "Full literal namespace/path prefix table plus unchanged suffix; dictionary keys use explicit aliases. No field-table compression, inferred defaults, body omission or runtime URI change. All aliases/values mandatory.",
+      "ticket_path": "docs/tickets/134_SEM02A__typed-rules-transforms-and-pinned-operator-registry.md",
+      "ticket_proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02A/ticket.md",
+      "required_inputs": [
+        {
+          "path": "docs/build/planning/v09/packets/SEM02A/contract.factored.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02A/contract.factored.json",
+          "tokens": 30476,
+          "sha256": "6d5b8f9762a9f86168610f5ca7e5a6aaf2de22e6e4cff666c7d85f3db9c29562",
+          "bytes": 120019
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02A/owner-sections.md",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02A/owner-sections.md",
+          "tokens": 9018,
+          "sha256": "cfb031381db7743c3d17f1f057a0ec6a09be763767b2ff36df599f37b5e6d464",
+          "bytes": 46675
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02A/requirements.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02A/requirements.json",
+          "tokens": 1,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "bytes": 3
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02A/interface-contracts.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02A/interface-contracts.json",
+          "tokens": 1743,
+          "sha256": "c7ed0d16371b451c27801115e11023ea5d579d9b80b3d32da9b39c29c5f35185",
+          "bytes": 8407
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02A/requirements-owner.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02A/requirements-owner.json",
+          "tokens": 58,
+          "sha256": "4bd232c19884b730391a3a4b54b32582229b65562e82721e9445f6067f162b8f",
+          "bytes": 262
+        }
+      ],
+      "depends_on": [
+        "ADMIN01B",
+        "DATA00F0",
+        "FUND05",
+        "SEM00F",
+        "SEM01B"
+      ],
+      "original_full_run_estimate": 121424,
+      "fixed_total": 30742,
+      "current_local_rows_allowance": 417,
+      "companion_tokens": 41296,
+      "ticket_initial_and_reread": 3766,
+      "work_reserves": {
+        "relevant_code_reads": 4000,
+        "implementation_and_reasoning": 6000,
+        "tool_output_debugging": 2000,
+        "tests_downstream": 4000,
+        "self_review_and_handbacks": 3000,
+        "gap_repairs": 3000,
+        "PR_CI_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4130,
+      "unknown_tokenizer_margin": 5858,
+      "full_run_estimate": 110709,
+      "independent_reviewer_estimate": 90896,
+      "screen": 115200,
+      "status": "fit"
+    },
+    {
+      "key": "SEM02B",
+      "delegated_whole_sections": [
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 3. Shared HTTP contract and ownership",
+          "start_line": 27,
+          "end_line": 46,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01B",
+          "body_sha256": "83614f23a78c0770f5139924fbafd9aa12def9e9e97e50e28ff4db39ba37541c",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01B/prose.md"
+        },
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 7. Shared design system and accessibility",
+          "start_line": 83,
+          "end_line": 92,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01A",
+          "body_sha256": "127dfc0cbb2ebb3901888c9f9e78a280b06a22658df42976905587da3ca4bef5",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01A/prose.md"
+        }
+      ],
+      "retained": "All original typed JSON bodies, selected operations, domain prose, requirements, source identities, current guards and original oracle meanings; only earlier-owned complete shared algorithms delegated.",
+      "alias_review": "Full literal namespace/path prefix table plus unchanged suffix; dictionary keys use explicit aliases. No field-table compression, inferred defaults, body omission or runtime URI change. All aliases/values mandatory.",
+      "ticket_path": "docs/tickets/138_SEM02B__closed-ir-compiler-and-complete-logical-emission-abi.md",
+      "ticket_proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02B/ticket.md",
+      "required_inputs": [
+        {
+          "path": "docs/build/planning/v09/packets/SEM02B/contract.factored.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02B/contract.factored.json",
+          "tokens": 29905,
+          "sha256": "ee32c6d4ac1df930d85e1d37e32f342736fbccf9d64e1870e5f3f9d4e8c616c3",
+          "bytes": 117797
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02B/owner-sections.md",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02B/owner-sections.md",
+          "tokens": 8386,
+          "sha256": "73cb6b0f376e28ecc0c2da2203214199839fbc7df34fa1a96fe3d241b3996a18",
+          "bytes": 43123
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02B/requirements.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02B/requirements.json",
+          "tokens": 1895,
+          "sha256": "5c8bef41c45ad9e6e5287211f0393da79730b93806121d7f7e76c165cecf2d8f",
+          "bytes": 8031
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02B/interface-contracts.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02B/interface-contracts.json",
+          "tokens": 1802,
+          "sha256": "a0547e5b96d597a06c647b6d23c862fbee346bc11e9208c07fad2429c384347d",
+          "bytes": 8612
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM02B/requirements-owner.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM02B/requirements-owner.json",
+          "tokens": 2585,
+          "sha256": "ace444285efa5a92ab5c9182dd3be37c7591f536211aafd6dd030e1d73acc7b6",
+          "bytes": 10483
+        }
+      ],
+      "depends_on": [
+        "DATA02B",
+        "RES01A",
+        "SEM01C",
+        "SEM02A"
+      ],
+      "original_full_run_estimate": 117020,
+      "fixed_total": 30742,
+      "current_local_rows_allowance": 281,
+      "companion_tokens": 44573,
+      "ticket_initial_and_reread": 3614,
+      "work_reserves": {
+        "relevant_code_reads": 4000,
+        "implementation_and_reasoning": 6000,
+        "tool_output_debugging": 2000,
+        "tests_downstream": 4000,
+        "self_review_and_handbacks": 3000,
+        "gap_repairs": 3000,
+        "PR_CI_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4458,
+      "unknown_tokenizer_margin": 6097,
+      "full_run_estimate": 114265,
+      "independent_reviewer_estimate": 94528,
+      "screen": 115200,
+      "status": "fit"
+    },
+    {
+      "key": "SEM03B",
+      "delegated_whole_sections": [
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 3. Shared HTTP contract and ownership",
+          "start_line": 27,
+          "end_line": 46,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01B",
+          "body_sha256": "83614f23a78c0770f5139924fbafd9aa12def9e9e97e50e28ff4db39ba37541c",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01B/prose.md"
+        },
+        {
+          "path": "docs/design/engine-phase2/10_admin_api.md",
+          "selector": "## 7. Shared design system and accessibility",
+          "start_line": 83,
+          "end_line": 92,
+          "source_sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+          "owner": "ADMIN01A",
+          "body_sha256": "127dfc0cbb2ebb3901888c9f9e78a280b06a22658df42976905587da3ca4bef5",
+          "owner_packet": "docs/build/planning/v09/packets/ADMIN01A/prose.md"
+        }
+      ],
+      "retained": "All original typed JSON bodies, selected operations, domain prose, requirements, source identities, current guards and original oracle meanings; only earlier-owned complete shared algorithms delegated.",
+      "alias_review": "Full literal namespace/path prefix table plus unchanged suffix; dictionary keys use explicit aliases. No field-table compression, inferred defaults, body omission or runtime URI change. All aliases/values mandatory.",
+      "ticket_path": "docs/tickets/146_SEM03B__bounded-broker-execution-and-trusted-draft-production.md",
+      "ticket_proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM03B/ticket.md",
+      "required_inputs": [
+        {
+          "path": "docs/build/planning/v09/packets/SEM03B/contract.factored.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM03B/contract.factored.json",
+          "tokens": 31429,
+          "sha256": "bf47cacd30296b006dfdf81216274aaa6768217362946b950be9cd378dd96861",
+          "bytes": 117330
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM03B/owner-sections.md",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM03B/owner-sections.md",
+          "tokens": 7400,
+          "sha256": "92662e6f704b62caa06449000705d211239f9e24f00b7f4e3b3f6bb86c0b931a",
+          "bytes": 38694
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM03B/requirements.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM03B/requirements.json",
+          "tokens": 2212,
+          "sha256": "1a12bfc5fa7cd5169ac5989629035c7e9476a374c4e0244ee2a0922df90ebb58",
+          "bytes": 10046
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM03B/interface-contracts.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM03B/interface-contracts.json",
+          "tokens": 1992,
+          "sha256": "c82dbd4834e02da88285aefe67bc4463be67e842d814d729bba6592a1e70bd77",
+          "bytes": 9576
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM03B/landing-boundary.md",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM03B/landing-boundary.md",
+          "tokens": 375,
+          "sha256": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+          "bytes": 1924
+        },
+        {
+          "path": "docs/build/planning/v09/packets/SEM03B/requirements-owner.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/SEM03B/requirements-owner.json",
+          "tokens": 671,
+          "sha256": "c330fe519dec1fb56ad78d6c07dbaa391c2f25290ceeb89b32eefbfff58150b0",
+          "bytes": 2924
+        }
+      ],
+      "depends_on": [
+        "ADMIN01B",
+        "EVAL01B",
+        "OPS02",
+        "PROOF03A",
+        "SEM01C",
+        "SEM03A"
+      ],
+      "original_full_run_estimate": 118145,
+      "fixed_total": 30742,
+      "current_local_rows_allowance": 439,
+      "companion_tokens": 44079,
+      "ticket_initial_and_reread": 4060,
+      "work_reserves": {
+        "relevant_code_reads": 4000,
+        "implementation_and_reasoning": 6000,
+        "tool_output_debugging": 2000,
+        "tests_downstream": 4000,
+        "self_review_and_handbacks": 3000,
+        "gap_repairs": 3000,
+        "PR_CI_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4408,
+      "unknown_tokenizer_margin": 6106,
+      "full_run_estimate": 114334,
+      "independent_reviewer_estimate": 94374,
+      "screen": 115200,
+      "status": "fit"
+    },
+    {
+      "key": "DATA00F0",
+      "ticket_path": "docs/tickets/113_DATA00F0__complete-schemas-for-shared-immutable-data-fixtures.md",
+      "ticket_proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DATA00F0/ticket.md",
+      "required_inputs": [
+        {
+          "path": "docs/build/planning/v09/packets/DATA00F0/companion.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DATA00F0/companion.json",
+          "tokens": 39830,
+          "sha256": "27e3ffad1b0c20b0ac42c371dfa78f5b85d91f1fe68910f9803b03cb756a5bc4",
+          "bytes": 151440
+        },
+        {
+          "path": "docs/build/planning/v09/packets/DATA00F0/owning-sections.md",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DATA00F0/owning-sections.md",
+          "tokens": 83,
+          "sha256": "4f57b079c0f07f848bf7abe6e731d03eff5c234eafc631ea791f8a60240841b3",
+          "bytes": 504
+        },
+        {
+          "path": "docs/build/planning/v09/packets/DATA00F0/schema.sql",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DATA00F0/schema.sql",
+          "tokens": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "docs/build/planning/v09/packets/DATA00F0/requirements-owner.json",
+          "proposal": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/semantic-fit/DATA00F0/requirements-owner.json",
+          "tokens": 58,
+          "sha256": "4bd232c19884b730391a3a4b54b32582229b65562e82721e9445f6067f162b8f",
+          "bytes": 262
+        }
+      ],
+      "depends_on": [
+        "FUND02",
+        "SEM00F"
+      ],
+      "original_full_run_estimate": 82803,
+      "fixed_total": 30742,
+      "current_local_rows_allowance": 124,
+      "companion_tokens": 39971,
+      "ticket_initial_and_reread": 1408,
+      "work_reserves": {
+        "relevant_code_read_allowance": 4000,
+        "implementation_generated_code_and_reasoning": 6000,
+        "tool_output_and_debugging": 2000,
+        "tests_and_downstream_verification": 4000,
+        "self_review_and_gap_analysis": 3000,
+        "gap_repair_allowance": 3000,
+        "PR_CI_evidence_build_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 3998,
+      "unknown_tokenizer_margin": 5540,
+      "full_run_estimate": 106283,
+      "independent_reviewer_estimate": 87649,
+      "screen": 115200,
+      "status": "fit"
+    }
+  ],
+  "adapter_transfer": {
+    "from": "SEM02A",
+    "to": "DATA00F0",
+    "earlier_body_owner": "SEM00F",
+    "assignments": 83,
+    "complete_schema_nodes": 98,
+    "new_complete_schema_nodes": 47,
+    "source_assignment_value_sha256": "8c0287620cd12a351787cea3f2b678efc30a62a4886407f25b140bcc3df8b833",
+    "only_adapter_metadata_change": "integrity_boundary caller ownership SEM02A -> DATA00F0; all assignment bodies, expected outcomes, source hashes and source paths unchanged",
+    "original_source_package": "docs/build/planning/v09/packets/SEM02A/contract.factored.json",
+    "all_source_identities_retained": true,
+    "all_original_sem02a_interpreted_schemas_retained": true,
+    "complete_original_data00f0_selections_retained": true,
+    "no_registry_authority_transfer": true
+  },
+  "checks": {
+    "DAG_acyclic": true,
+    "PROOF03A_before_SEM03B_retained": true,
+    "evaluation_hook_dependency_retained": true,
+    "whole_original_schema_body_equal": true,
+    "adapter_case_array_type_order_value_equal": true,
+    "all_emitted_factor_roundtrips_equal": true,
+    "all_work_reserves_unchanged": true,
+    "fixed_pool_unchanged": 30742,
+    "reread_fraction": 0.1,
+    "tokenizer_fraction": 0.08
+  },
+  "qualification": "Review and actual final normalized root measurements required before dispatch. No current source/semantic authority weakened; source/human/runtime proof still owed. Existing exact whole algorithms remain earlier-owner mandatory inputs and original conformance tests, invoked through current ports.",
+  "root_integration_follow_through": "drafting/semantic-fit/HANDBACK.md",
+  "review_notes": {
+    "smallest_screen_headroom": 866,
+    "SEM00F_label_patch_required_not_dependency": true,
+    "other_packet_metadata_labels_require_root_rebinding_only": true,
+    "adapter_case_partition": {
+      "populated_artifacts": 60,
+      "schema_instance_checks": 6,
+      "correction_instances": 7,
+      "review_correction_instances": 10
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "created_at": "2026-10-14T19:59:35.924220+00:00",
+  "allocated": "REQ-FLIFE-0001..0199",
+  "unused": "0005..0199 reserved unused",
+  "ratified": false,
+  "rows": [
+    {
+      "req_id": "REQ-FLIFE-0001",
+      "text": "Preserve full source-native identifier strings and namespaces; maintain ambiguous cross-format correspondences separately from license, holder, site and term identity.",
+      "evidence": "F4/F6; prefix collisions, duplicate licenses, ownerID changes",
+      "outline_ids": "OL-A2-0037,OL-A2-0272,OL-A2-0394,OL-A2-0396",
+      "acceptance_layer_proposal": "fixture-verified",
+      "acceptance_evidence_needed": "Actual prefix collisions and holder/site multiplicity must not merge; later implemented resolver and fixture replay required.",
+      "all_native_layers": {
+        "engineered": "unpassed proposed design",
+        "fixture-verified": "unpassed implementation absent; source profile checks do not substitute",
+        "staging-verified": "unpassed",
+        "live-executed": "unpassed",
+        "public": "unpassed/not authorized",
+        "human-completed": "unpassed where buyer/legal/operator action applies"
+      },
+      "decisions": "Q3 selected scope; Q4 consequential design; Q5 ratification",
+      "disposition": "proposed only"
+    },
+    {
+      "req_id": "REQ-FLIFE-0002",
+      "text": "Expose source administrative event type and source population/category scope; never relabel an initial license, ownership request/approval or prior-site association as verified opening without distinct evidence.",
+      "evidence": "F4/F5/F7; mixed transaction types and source frame",
+      "outline_ids": "OL-A2-0395,OL-A2-0396,OL-A2-0400",
+      "acceptance_layer_proposal": "engineered",
+      "acceptance_evidence_needed": "Later schema/UI label review must preserve unknown opening status and excluded authorities; product implementation not tested.",
+      "all_native_layers": {
+        "engineered": "unpassed proposed design",
+        "fixture-verified": "unpassed implementation absent; source profile checks do not substitute",
+        "staging-verified": "unpassed",
+        "live-executed": "unpassed",
+        "public": "unpassed/not authorized",
+        "human-completed": "unpassed where buyer/legal/operator action applies"
+      },
+      "decisions": "Q3 selected scope; Q4 consequential design; Q5 ratification",
+      "disposition": "proposed only"
+    },
+    {
+      "req_id": "REQ-FLIFE-0003",
+      "text": "Quarantine semantically incomplete or mismapped file versions and rows before lifecycle diff/event emission; retain resource/hash/schema/fiscal provenance and abstain from disappearance/closure inference until comparability is established.",
+      "evidence": "F2/F3; short tails, malformed rows, HTML and wrong populations",
+      "outline_ids": "OL-A2-0037,OL-A2-0390,OL-A2-0398",
+      "acceptance_layer_proposal": "fixture-verified",
+      "acceptance_evidence_needed": "Later adapter tests using actual counterexamples plus explicitly synthetic truncation/rollover scenarios; no actual longitudinal transition tested now.",
+      "all_native_layers": {
+        "engineered": "unpassed proposed design",
+        "fixture-verified": "unpassed implementation absent; source profile checks do not substitute",
+        "staging-verified": "unpassed",
+        "live-executed": "unpassed",
+        "public": "unpassed/not authorized",
+        "human-completed": "unpassed where buyer/legal/operator action applies"
+      },
+      "decisions": "Q3 selected scope; Q4 consequential design; Q5 ratification",
+      "disposition": "proposed only"
+    },
+    {
+      "req_id": "REQ-FLIFE-0004",
+      "text": "Retain distinct date precision and provenance for administrative dates, object metadata, observed source appearance, collection, delivery and buyer action; unsupported freshness/opening fields remain unknown.",
+      "evidence": "F8; differing Last-Modified and date anomalies",
+      "outline_ids": "OL-A2-0030,OL-A2-0256,OL-A2-0395",
+      "acceptance_layer_proposal": "engineered",
+      "acceptance_evidence_needed": "Later schema acceptance plus staging/live measurement at relevant layers; one baseline cannot pass runtime or public freshness claims.",
+      "all_native_layers": {
+        "engineered": "unpassed proposed design",
+        "fixture-verified": "unpassed implementation absent; source profile checks do not substitute",
+        "staging-verified": "unpassed",
+        "live-executed": "unpassed",
+        "public": "unpassed/not authorized",
+        "human-completed": "unpassed where buyer/legal/operator action applies"
+      },
+      "decisions": "Q3 selected scope; Q4 consequential design; Q5 ratification",
+      "disposition": "proposed only"
+    }
+  ]
+}

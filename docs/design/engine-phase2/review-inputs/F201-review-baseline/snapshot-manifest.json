@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-13T02:03:52Z",
+  "basis": "Preserved exact pre-correction F review or accepted E owner identities; no permission to mutate canonical state",
+  "handoff": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-final-handoff.json",
+  "handoff_sha256": "2e1f6ed4637aff310e59a3f7d05b40fa6ff5ce63173ca7cc116ccb75d369a698",
+  "files": [
+    {
+      "file": "F201.md",
+      "sha256": "3535d018f4de41a5fcf8cad18155bd44a33d25350324222927f7d7a20ddd34e4",
+      "bytes": 35293
+    },
+    {
+      "file": "F201-inputs.json",
+      "sha256": "ef0d7cfed8957c0ab13397dcd37d579e518ecef935fd4fd5e92821d7ee8fb35f",
+      "bytes": 20612
+    },
+    {
+      "file": "F201-oracles.json",
+      "sha256": "4e53d79482e32aac92b79f877801d454c9acf9864b6a6bf64d0f6ed7ba72624e",
+      "bytes": 216100
+    },
+    {
+      "file": "F201-economics.json",
+      "sha256": "7a070d59c003dc3dfd11bb55fbc0b9cc0792e780f618b7202dfabade9c5e11a1",
+      "bytes": 19093
+    },
+    {
+      "file": "F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "bytes": 1964150
+    },
+    {
+      "file": "F201-convergence.md",
+      "sha256": "fd52f7a947427283258b7a639d0967b7a205ad43c6247a82a2e19cac2afcf32a",
+      "bytes": 8800
+    }
+  ]
+}

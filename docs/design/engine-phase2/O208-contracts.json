@@ -1,0 +1,1034 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:phase2:O208:contracts:1",
+  "title": "O208 bounded actual business relation milestone supplement",
+  "$defs": {
+    "BusinessProtocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "relation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "predicate": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ]
+            },
+            "subject_type": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ]
+            },
+            "object_type": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ]
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "temporal_scope": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "limits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "predicate",
+            "subject_type",
+            "object_type",
+            "meaning",
+            "temporal_scope",
+            "limits"
+          ]
+        },
+        "study_ref": {
+          "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolRef"
+        },
+        "frame_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "FrameDraft"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "split_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "EvaluationSplitPolicy"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "opportunity_manifest_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "EvaluationOpportunityManifest"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "rubric_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "EvaluationRubric"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "metric_policy_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "EvaluationMetricPolicy"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:design:phase2:C202:contracts:1#/$defs/ArtifactRef"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        },
+        "baseline_ref": {
+          "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+        },
+        "budget_profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:design:phase2:C202:contracts:1#/$defs/ArtifactRef"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        },
+        "required_cost_stages": {
+          "const": [
+            "source_admission",
+            "onboarding",
+            "truth_review",
+            "query_baseline_ablation",
+            "runtime_attempts",
+            "refresh",
+            "correction_recovery",
+            "api_admin",
+            "maintenance"
+          ]
+        }
+      },
+      "required": [
+        "relation",
+        "study_ref",
+        "frame_ref",
+        "split_ref",
+        "opportunity_manifest_ref",
+        "rubric_ref",
+        "metric_policy_ref",
+        "profile_refs",
+        "baseline_ref",
+        "budget_profile_refs",
+        "required_cost_stages"
+      ]
+    },
+    "BusinessObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opportunity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "label_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "LabelDecision"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "retrieval": {
+          "enum": [
+            "retrieved",
+            "missed",
+            "not_applicable",
+            "unavailable"
+          ]
+        },
+        "relation_state": {
+          "enum": [
+            "supported",
+            "contradicted",
+            "uncertain",
+            "unavailable",
+            "abstained"
+          ]
+        },
+        "accepted_assertion_refs": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "AssertionVersion"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "opportunity_id",
+        "label_ref",
+        "retrieval",
+        "relation_state",
+        "accepted_assertion_refs"
+      ]
+    },
+    "BusinessReadout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "study_readout_ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyReadoutRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evaluation_binding_ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:enargeia:design:phase2:C202:contracts:1#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:phase2:O208:contracts:1#/$defs/BusinessObservation"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "query_increment": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "full_result_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "EngineResultManifest"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "ablated_result_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "EngineResultManifest"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "baseline_result_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "EngineResultManifest"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "comparison_readout_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyReadoutRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "full_result_refs",
+            "ablated_result_refs",
+            "baseline_result_refs",
+            "comparison_readout_ref"
+          ]
+        },
+        "correction": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "support_change_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "repair_plan_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "RepairPlan"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "repair_run_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "RepairRun"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "accepted_effect_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "CanonicalChangeEffect"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "accepted_receipt_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "CommitGroupReceipt"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "current_result_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "EngineResultManifest"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "historical_result_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "EngineResultManifest"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "support_change_refs",
+            "repair_plan_refs",
+            "repair_run_refs",
+            "accepted_effect_refs",
+            "accepted_receipt_refs",
+            "current_result_refs",
+            "historical_result_refs"
+          ]
+        },
+        "api_admin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "opportunity_manifest_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "EvaluationOpportunityManifest"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "evaluation_readout_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyReadoutRef"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "operation_refs": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "Operation"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "opportunity_manifest_refs",
+            "evaluation_readout_refs",
+            "operation_refs"
+          ]
+        },
+        "cost_readout_ref": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "CostReadout"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_dependency_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        },
+        "shortfall": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "none",
+                "unexecuted",
+                "in_progress",
+                "blocked",
+                "failed",
+                "inconclusive",
+                "invalidated"
+              ]
+            },
+            "reason_codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "disposition_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/VersionedRef"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "state",
+            "reason_codes",
+            "disposition_refs"
+          ]
+        }
+      },
+      "required": [
+        "protocol_digest",
+        "study_readout_ref",
+        "evaluation_binding_ref",
+        "observations",
+        "query_increment",
+        "correction",
+        "api_admin",
+        "cost_readout_ref",
+        "current_dependency_refs",
+        "shortfall"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "shortfall": {
+                "properties": {
+                  "state": {
+                    "const": "none"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "query_increment": {
+                "properties": {
+                  "full_result_refs": {
+                    "minItems": 1
+                  },
+                  "ablated_result_refs": {
+                    "minItems": 1
+                  },
+                  "baseline_result_refs": {
+                    "minItems": 1
+                  },
+                  "comparison_readout_ref": {
+                    "type": "object"
+                  }
+                }
+              },
+              "correction": {
+                "properties": {
+                  "support_change_refs": {
+                    "minItems": 1
+                  },
+                  "repair_plan_refs": {
+                    "minItems": 1
+                  },
+                  "repair_run_refs": {
+                    "minItems": 1
+                  },
+                  "accepted_effect_refs": {
+                    "minItems": 1
+                  },
+                  "accepted_receipt_refs": {
+                    "minItems": 1
+                  },
+                  "current_result_refs": {
+                    "minItems": 1
+                  },
+                  "historical_result_refs": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "api_admin": {
+                "properties": {
+                  "opportunity_manifest_refs": {
+                    "minItems": 1
+                  },
+                  "evaluation_readout_refs": {
+                    "minItems": 1
+                  },
+                  "operation_refs": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "cost_readout_ref": {
+                "type": "object"
+              },
+              "observations": {
+                "minItems": 1,
+                "contains": {
+                  "properties": {
+                    "relation_state": {
+                      "const": "supported"
+                    },
+                    "accepted_assertion_refs": {
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "relation_state",
+                    "accepted_assertion_refs"
+                  ]
+                }
+              },
+              "study_readout_ref": {
+                "type": "object"
+              },
+              "evaluation_binding_ref": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "FixtureBusinessClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opportunity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "source_record"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "source_record"
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predicate": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ]
+        },
+        "relation_scope": {
+          "const": "snapshot_reference_only"
+        },
+        "unknown_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_truth": {
+          "enum": [
+            "supported",
+            "contradicted",
+            "uncertain",
+            "unavailable"
+          ]
+        },
+        "evidence_class": {
+          "const": "synthetic_expected"
+        }
+      },
+      "required": [
+        "opportunity_id",
+        "subject",
+        "target",
+        "predicate",
+        "relation_scope",
+        "unknown_reason",
+        "expected_truth",
+        "evidence_class"
+      ]
+    }
+  },
+  "x-owner": "F201 methodology, E201 wire, D201 registry, C201/C202/D202 evidence; embedded in effective O207 owner records only",
+  "x-no-new-runtime-kinds": true,
+  "x-evidence-boundary": "Reference presence and JSON shape never establish evidence, currentness or eligibility; apply O208 guards plus every inherited owner invariant.",
+  "x-owner-reference-bindings": {
+    "BusinessObservation.accepted_assertion_refs": {
+      "owner": "D201",
+      "schema": "D201-contracts.json#/$defs/AcceptedAssertionEnvelope",
+      "kind": "AssertionVersion",
+      "identity": "assertion_id/version/record_digest; do not hash proposal alone"
+    },
+    "BusinessReadout.query_increment.*_result_refs": {
+      "owner": "D201",
+      "schema": "D201-contracts.json#/$defs/EngineResultManifest",
+      "identity": "artifact ref; close request/fingerprint/vector/coverage/cursors/actual part bytes through D201/E201"
+    },
+    "BusinessReadout.correction.repair_plan_refs": {
+      "owner": "D202",
+      "schema": "D202-contracts.json#/$defs/RepairPlan",
+      "identity": "artifact ref and full dependency/obligation closure"
+    },
+    "BusinessReadout.correction.repair_run_refs": {
+      "owner": "D202",
+      "schema": "D202-contracts.json#/$defs/RepairRun",
+      "identity": "existing versioned registry run identity; plan_ref/state_revision/completion_receipt_ref and all attempts must resolve"
+    },
+    "BusinessReadout.correction.accepted_effect_refs": {
+      "owner": "D201",
+      "schema": "D201-contracts.json#/$defs/CanonicalChangeEffect",
+      "identity": "existing canonical-change/2 subject and exact effect/ref/receipt; inherited codec unchanged"
+    },
+    "BusinessReadout.correction.accepted_receipt_refs": {
+      "owner": "D201",
+      "schema": "D201-contracts.json#/$defs/CommitGroupReceipt",
+      "identity": "artifact ref; group/effect/root/fingerprint/attempt/participants must equal effect and repair"
+    },
+    "BusinessReadout.api_admin.opportunity_manifest_refs": {
+      "owner": "E201",
+      "schema": "E201-contracts.json#/$defs/EvaluationOpportunityManifest",
+      "identity": "capability\u00d7role\u00d7state frame, not C201 connector CapabilityProbeDraft"
+    },
+    "BusinessReadout.api_admin.operation_refs": {
+      "owner": "E201",
+      "schema": "E201-contracts.json#/$defs/Operation",
+      "identity": "existing operation version/audit ref and owner result/effect trace; not a new authorable kind"
+    },
+    "BusinessReadout.cost_readout_ref": {
+      "owner": "E201/F201",
+      "schema": "E201-contracts.json#/$defs/CostReadout",
+      "identity": "whole readout registry identity and original root/effect/attempt/receipt accounting"
+    },
+    "study_frame_label_metric_refs": {
+      "owner": "E201/F201",
+      "schema": "E201-contracts.json exact named $defs",
+      "identity": "existing whole-body versioned registry digest; per-opportunity label ref resolves the selected manifest item plus exact rubric/claim evidence"
+    },
+    "BusinessProtocol.profile_refs": {
+      "owner": "C202",
+      "schema": "C202-contracts.json#/$defs/SemanticMappingProfile",
+      "identity": "native C202 artifact codec and complete admitted C201 evidence dependencies"
+    }
+  },
+  "x-business-metric-binding": {
+    "rule": "Each business Threshold resolves the exact protocol business metric policy and index. Frozen numerator/denominator/stratum definitions identify the task-specific metric; repeated owner metric families do not permit index selection. Missing/duplicate/mismatched duty rows block role execution/reliance; null values remain valid only for drafts/descriptive unexecuted state.",
+    "fixture_slots": [
+      {
+        "index": 0,
+        "threshold_metric": "correctness",
+        "owner_metric": "precision"
+      },
+      {
+        "index": 1,
+        "threshold_metric": "useful_yield",
+        "owner_metric": "yield"
+      },
+      {
+        "index": 2,
+        "threshold_metric": "candidate_recall",
+        "owner_metric": "recall"
+      },
+      {
+        "index": 3,
+        "threshold_metric": "ambiguity_handling",
+        "owner_metric": "abstention"
+      },
+      {
+        "index": 4,
+        "threshold_metric": "human_work",
+        "owner_metric": "human_work"
+      },
+      {
+        "index": 5,
+        "threshold_metric": "cash_cost",
+        "owner_metric": "cash_cost"
+      },
+      {
+        "index": 6,
+        "threshold_metric": "all_attempt_work",
+        "owner_metric": "human_work"
+      }
+    ],
+    "fixture_only_values": true
+  }
+}

@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:semantic:0.1",
+  "$defs": {
+    "ContractSelector": {
+      "type": "object",
+      "properties": {
+        "artifact_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selector": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "artifact_path",
+        "contract_version",
+        "selector"
+      ],
+      "additionalProperties": false
+    },
+    "EventRule": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed",
+            "active",
+            "suspended",
+            "retired"
+          ]
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "semantic_family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "predicate_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1
+        },
+        "identity_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "comparison_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "evidence_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "time_contract": {
+          "type": "string",
+          "minLength": 1
+        },
+        "materiality_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "test_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "allowed_claim_classes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "observed_administrative_activity",
+              "system_interpretation",
+              "inferred_business_transition",
+              "forecast"
+            ]
+          },
+          "minItems": 0
+        },
+        "allowed_labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "forbidden_claims": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "activation_evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "scope_decision_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_profile_contracts": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/ContractSelector"
+          },
+          "minItems": 1
+        },
+        "mapping_contracts": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/ContractSelector"
+          },
+          "minItems": 1
+        },
+        "predicate_roles": {
+          "type": "object",
+          "properties": {
+            "grouping": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+              },
+              "minItems": 0
+            },
+            "difference_emission": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+              },
+              "minItems": 0
+            },
+            "context_only": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "grouping",
+            "difference_emission",
+            "context_only"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ref",
+        "state",
+        "owner",
+        "semantic_family",
+        "input_types",
+        "predicate_refs",
+        "identity_requirements",
+        "comparison_requirements",
+        "exclusions",
+        "evidence_requirements",
+        "time_contract",
+        "materiality_ref",
+        "test_ids",
+        "allowed_claim_classes",
+        "allowed_labels",
+        "forbidden_claims",
+        "activation_evidence_refs",
+        "scope_decision_ref",
+        "source_profile_contracts",
+        "mapping_contracts",
+        "predicate_roles"
+      ],
+      "additionalProperties": false
+    },
+    "Predicate": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "profile_kind": {
+          "type": "string",
+          "enum": [
+            "synthetic_permit_v1",
+            "synthetic_licence_v1"
+          ]
+        },
+        "native_selector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "value_type": {
+          "const": "FieldText"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "unknown_behavior": {
+          "const": "preserve_state_and_reason"
+        }
+      },
+      "required": [
+        "ref",
+        "profile_kind",
+        "native_selector",
+        "value_type",
+        "meaning",
+        "unknown_behavior"
+      ],
+      "additionalProperties": false
+    },
+    "MappingRule": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "input_selector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "output_predicate_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "transform": {
+          "type": "string",
+          "enum": [
+            "identity_literal",
+            "native_relation",
+            "projection_missingness_bridge"
+          ]
+        },
+        "mapping_relation": {
+          "const": "exact"
+        },
+        "meaning_state": {
+          "const": "source_label_only"
+        },
+        "output_value_type": {
+          "const": "NativeValue"
+        },
+        "projection_type": {
+          "const": "FieldText"
+        },
+        "missingness": {
+          "const": "preserve state/value/reason without trim/casefold/coercion"
+        },
+        "forbidden_interpretations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "ref",
+        "input_selector",
+        "output_predicate_ref",
+        "transform",
+        "mapping_relation",
+        "meaning_state",
+        "output_value_type",
+        "projection_type",
+        "missingness",
+        "forbidden_interpretations"
+      ],
+      "additionalProperties": false
+    },
+    "MappingProfile": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "source_profile_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "native_schema_selector": {
+          "$ref": "urn:enargeia:semantic:0.1#/$defs/ContractSelector"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/MappingRule"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "identity_contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "conflict_contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "policy_state": {
+          "const": "synthetic_internal_design_only"
+        }
+      },
+      "required": [
+        "ref",
+        "source_profile_ref",
+        "native_schema_selector",
+        "rules",
+        "identity_contract",
+        "conflict_contract",
+        "policy_state"
+      ],
+      "additionalProperties": false
+    },
+    "Materiality": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "baseline": {
+          "const": "baseline"
+        },
+        "ordinary_change": {
+          "const": "meaningful_administrative_update"
+        },
+        "same_claim_correction": {
+          "const": "required_correction"
+        },
+        "backfill": {
+          "const": "no_attention"
+        },
+        "renewal": {
+          "const": "meaningful_administrative_update"
+        },
+        "conversion": {
+          "const": "no_attention"
+        },
+        "unknown_comparison": {
+          "const": "no_emission"
+        },
+        "buyer_relevance": {
+          "const": "not_established"
+        }
+      },
+      "required": [
+        "ref",
+        "baseline",
+        "ordinary_change",
+        "same_claim_correction",
+        "backfill",
+        "renewal",
+        "conversion",
+        "unknown_comparison",
+        "buyer_relevance"
+      ],
+      "additionalProperties": false
+    },
+    "ActivityFamily": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "query_class": {
+          "type": "string",
+          "enum": [
+            "permit_activity_observed",
+            "licence_activity_observed"
+          ]
+        },
+        "ordinary_labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "permit_activity_observed",
+              "permit_administrative_change",
+              "licence_activity_observed",
+              "licence_term_update"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "baseline_label": {
+          "const": "baseline_observed"
+        },
+        "baseline_requires_include_baseline": {
+          "const": true
+        },
+        "required_corrections_ignore_filter": {
+          "const": true
+        },
+        "exact_update_class_policy": {
+          "const": "exact update label accepted as narrow alternative; family query includes all registered ordinary labels"
+        }
+      },
+      "required": [
+        "ref",
+        "query_class",
+        "ordinary_labels",
+        "baseline_label",
+        "baseline_requires_include_baseline",
+        "required_corrections_ignore_filter",
+        "exact_update_class_policy"
+      ],
+      "additionalProperties": false
+    },
+    "ProfileBinding": {
+      "type": "object",
+      "properties": {
+        "profile_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "mapping_profile_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "event_rule_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "materiality_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "activity_family_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        }
+      },
+      "required": [
+        "profile_ref",
+        "mapping_profile_ref",
+        "event_rule_refs",
+        "materiality_ref",
+        "activity_family_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Contract": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "0.1.0"
+        },
+        "compatibility": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/Predicate"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "mapping_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/MappingProfile"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "event_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/EventRule"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "materiality": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/Materiality"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "activity_families": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/ActivityFamily"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "profile_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:semantic:0.1#/$defs/ProfileBinding"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "version",
+        "compatibility",
+        "predicates",
+        "mapping_profiles",
+        "event_rules",
+        "materiality",
+        "activity_families",
+        "profile_bindings"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

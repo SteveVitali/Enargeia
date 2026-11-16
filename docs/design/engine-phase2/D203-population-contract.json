@@ -1,0 +1,1042 @@
+{
+  "kind": "offline_saved_query_composition_contract",
+  "version": "1",
+  "not_api_or_storage_schema": true,
+  "owner_uris": {
+    "D201": "urn:enargeia:phase2:D201:contracts:1",
+    "D202": "urn:enargeia:engine-phase2:D202:contracts:1",
+    "E201": "urn:enargeia:phase2:E201:contracts:1"
+  },
+  "component_requests": {
+    "contexts": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "scan",
+          "type": {
+            "id": "NYCPLUTOContext",
+            "version": "1"
+          },
+          "profile_refs": [
+            {
+              "id": "profile-NYCPLUTOContext",
+              "version": "1",
+              "kind": "SemanticMappingProfile",
+              "digest": "fc141b561eba59b5d310d3c664ac537025a115f4c5a01159663472f03cfbe0fd"
+            }
+          ],
+          "scope_ids": [
+            "NYC-SYNTHETIC"
+          ],
+          "grain": "native_occurrence"
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:land_use_native",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:context_kind",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-contexts"
+    },
+    "permits": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "scan",
+          "type": {
+            "id": "NYCDOBPermitOccurrence",
+            "version": "1"
+          },
+          "profile_refs": [
+            {
+              "id": "profile-NYCDOBPermitOccurrence",
+              "version": "1",
+              "kind": "SemanticMappingProfile",
+              "digest": "af2ae34bd348c45d163be07ead2d0af1b2d348344a9ff97a91948d76c234c992"
+            }
+          ],
+          "scope_ids": [
+            "NYC-SYNTHETIC"
+          ],
+          "grain": "native_occurrence"
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:permit_issued_date",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:permit_status",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:permit_work_type",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-permits"
+    },
+    "selected_contexts": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "filter",
+          "input": {
+            "op": "scan",
+            "type": {
+              "id": "NYCPLUTOContext",
+              "version": "1"
+            },
+            "profile_refs": [
+              {
+                "id": "profile-NYCPLUTOContext",
+                "version": "1",
+                "kind": "SemanticMappingProfile",
+                "digest": "fc141b561eba59b5d310d3c664ac537025a115f4c5a01159663472f03cfbe0fd"
+              }
+            ],
+            "scope_ids": [
+              "NYC-SYNTHETIC"
+            ],
+            "grain": "native_occurrence"
+          },
+          "field": {
+            "predicate": {
+              "id": "nyc:land_use_native",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          "operator": "in",
+          "values": [
+            {
+              "kind": "text",
+              "value": "04"
+            },
+            {
+              "kind": "text",
+              "value": "05"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:land_use_native",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:context_kind",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-selected_contexts"
+    },
+    "certain_permits": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "valid_time",
+          "input": {
+            "op": "scan",
+            "type": {
+              "id": "NYCDOBPermitOccurrence",
+              "version": "1"
+            },
+            "profile_refs": [
+              {
+                "id": "profile-NYCDOBPermitOccurrence",
+                "version": "1",
+                "kind": "SemanticMappingProfile",
+                "digest": "af2ae34bd348c45d163be07ead2d0af1b2d348344a9ff97a91948d76c234c992"
+              }
+            ],
+            "scope_ids": [
+              "NYC-SYNTHETIC"
+            ],
+            "grain": "native_occurrence"
+          },
+          "predicate": {
+            "id": "nyc:permit_issued_date",
+            "version": "1"
+          },
+          "relation": "overlaps",
+          "extent": {
+            "shape": "state_interval",
+            "lower": {
+              "domain": "date",
+              "literal": "2026-09-01",
+              "precision": "day",
+              "timezone_basis": null
+            },
+            "upper": {
+              "domain": "date",
+              "literal": "2026-10-01",
+              "precision": "day",
+              "timezone_basis": null
+            },
+            "lower_state": "known",
+            "upper_state": "known",
+            "bounds": "[)",
+            "uncertainty_reason": null
+          },
+          "membership": [
+            "certain"
+          ]
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:permit_issued_date",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:permit_status",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:permit_work_type",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-certain_permits"
+    },
+    "uncertain_permits": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "valid_time",
+          "input": {
+            "op": "scan",
+            "type": {
+              "id": "NYCDOBPermitOccurrence",
+              "version": "1"
+            },
+            "profile_refs": [
+              {
+                "id": "profile-NYCDOBPermitOccurrence",
+                "version": "1",
+                "kind": "SemanticMappingProfile",
+                "digest": "af2ae34bd348c45d163be07ead2d0af1b2d348344a9ff97a91948d76c234c992"
+              }
+            ],
+            "scope_ids": [
+              "NYC-SYNTHETIC"
+            ],
+            "grain": "native_occurrence"
+          },
+          "predicate": {
+            "id": "nyc:permit_issued_date",
+            "version": "1"
+          },
+          "relation": "overlaps",
+          "extent": {
+            "shape": "state_interval",
+            "lower": {
+              "domain": "date",
+              "literal": "2026-09-01",
+              "precision": "day",
+              "timezone_basis": null
+            },
+            "upper": {
+              "domain": "date",
+              "literal": "2026-10-01",
+              "precision": "day",
+              "timezone_basis": null
+            },
+            "lower_state": "known",
+            "upper_state": "known",
+            "bounds": "[)",
+            "uncertainty_reason": null
+          },
+          "membership": [
+            "possible",
+            "unknown",
+            "incomparable"
+          ]
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:permit_issued_date",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:permit_status",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:permit_work_type",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-uncertain_permits"
+    },
+    "supported_paths": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "traverse",
+          "input": {
+            "op": "traverse",
+            "input": {
+              "op": "valid_time",
+              "input": {
+                "op": "scan",
+                "type": {
+                  "id": "NYCDOBPermitOccurrence",
+                  "version": "1"
+                },
+                "profile_refs": [
+                  {
+                    "id": "profile-NYCDOBPermitOccurrence",
+                    "version": "1",
+                    "kind": "SemanticMappingProfile",
+                    "digest": "af2ae34bd348c45d163be07ead2d0af1b2d348344a9ff97a91948d76c234c992"
+                  }
+                ],
+                "scope_ids": [
+                  "NYC-SYNTHETIC"
+                ],
+                "grain": "native_occurrence"
+              },
+              "predicate": {
+                "id": "nyc:permit_issued_date",
+                "version": "1"
+              },
+              "relation": "overlaps",
+              "extent": {
+                "shape": "state_interval",
+                "lower": {
+                  "domain": "date",
+                  "literal": "2026-09-01",
+                  "precision": "day",
+                  "timezone_basis": null
+                },
+                "upper": {
+                  "domain": "date",
+                  "literal": "2026-10-01",
+                  "precision": "day",
+                  "timezone_basis": null
+                },
+                "lower_state": "known",
+                "upper_state": "known",
+                "bounds": "[)",
+                "uncertainty_reason": null
+              },
+              "membership": [
+                "certain"
+              ]
+            },
+            "predicate": {
+              "id": "nyc:permit_references_footprint",
+              "version": "1"
+            },
+            "direction": "out",
+            "min_hops": 1,
+            "max_hops": 1,
+            "relation_states": [
+              "supported"
+            ],
+            "output": "paths"
+          },
+          "predicate": {
+            "id": "nyc:footprint_represented_by_context",
+            "version": "1"
+          },
+          "direction": "out",
+          "min_hops": 1,
+          "max_hops": 1,
+          "relation_states": [
+            "supported"
+          ],
+          "output": "paths"
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:land_use_native",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:context_kind",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-supported_paths"
+    },
+    "diagnostic_paths": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "traverse",
+          "input": {
+            "op": "traverse",
+            "input": {
+              "op": "valid_time",
+              "input": {
+                "op": "scan",
+                "type": {
+                  "id": "NYCDOBPermitOccurrence",
+                  "version": "1"
+                },
+                "profile_refs": [
+                  {
+                    "id": "profile-NYCDOBPermitOccurrence",
+                    "version": "1",
+                    "kind": "SemanticMappingProfile",
+                    "digest": "af2ae34bd348c45d163be07ead2d0af1b2d348344a9ff97a91948d76c234c992"
+                  }
+                ],
+                "scope_ids": [
+                  "NYC-SYNTHETIC"
+                ],
+                "grain": "native_occurrence"
+              },
+              "predicate": {
+                "id": "nyc:permit_issued_date",
+                "version": "1"
+              },
+              "relation": "overlaps",
+              "extent": {
+                "shape": "state_interval",
+                "lower": {
+                  "domain": "date",
+                  "literal": "2026-09-01",
+                  "precision": "day",
+                  "timezone_basis": null
+                },
+                "upper": {
+                  "domain": "date",
+                  "literal": "2026-10-01",
+                  "precision": "day",
+                  "timezone_basis": null
+                },
+                "lower_state": "known",
+                "upper_state": "known",
+                "bounds": "[)",
+                "uncertainty_reason": null
+              },
+              "membership": [
+                "certain"
+              ]
+            },
+            "predicate": {
+              "id": "nyc:permit_references_footprint",
+              "version": "1"
+            },
+            "direction": "out",
+            "min_hops": 1,
+            "max_hops": 1,
+            "relation_states": [
+              "candidate",
+              "contradicted",
+              "unresolved"
+            ],
+            "output": "paths"
+          },
+          "predicate": {
+            "id": "nyc:footprint_represented_by_context",
+            "version": "1"
+          },
+          "direction": "out",
+          "min_hops": 1,
+          "max_hops": 1,
+          "relation_states": [
+            "supported",
+            "candidate",
+            "contradicted",
+            "unresolved"
+          ],
+          "output": "paths"
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:land_use_native",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:context_kind",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-diagnostic_paths"
+    },
+    "permission_paths": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "traverse",
+          "input": {
+            "op": "traverse",
+            "input": {
+              "op": "scan",
+              "type": {
+                "id": "NYCDCWPPermission",
+                "version": "1"
+              },
+              "profile_refs": [
+                {
+                  "id": "profile-NYCDCWPPermission",
+                  "version": "1",
+                  "kind": "SemanticMappingProfile",
+                  "digest": "c7e39674fd8c54f950ad39cc2701641ec2dd81d83e229b2971ad05c5ee42cc4f"
+                }
+              ],
+              "scope_ids": [
+                "NYC-SYNTHETIC"
+              ],
+              "grain": "native_occurrence"
+            },
+            "predicate": {
+              "id": "nyc:permission_references_footprint",
+              "version": "1"
+            },
+            "direction": "out",
+            "min_hops": 1,
+            "max_hops": 1,
+            "relation_states": [
+              "supported"
+            ],
+            "output": "paths"
+          },
+          "predicate": {
+            "id": "nyc:footprint_represented_by_context",
+            "version": "1"
+          },
+          "direction": "out",
+          "min_hops": 1,
+          "max_hops": 1,
+          "relation_states": [
+            "supported"
+          ],
+          "output": "paths"
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:land_use_native",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:context_kind",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-permission_paths"
+    },
+    "diagnostic_context_paths": {
+      "contract_type": "QueryRequest",
+      "api_version": "engine-query/1",
+      "purpose": "synthetic_nyc_design",
+      "ast": {
+        "op": "project",
+        "input": {
+          "op": "traverse",
+          "input": {
+            "op": "traverse",
+            "input": {
+              "op": "valid_time",
+              "input": {
+                "op": "scan",
+                "type": {
+                  "id": "NYCDOBPermitOccurrence",
+                  "version": "1"
+                },
+                "profile_refs": [
+                  {
+                    "id": "profile-NYCDOBPermitOccurrence",
+                    "version": "1",
+                    "kind": "SemanticMappingProfile",
+                    "digest": "af2ae34bd348c45d163be07ead2d0af1b2d348344a9ff97a91948d76c234c992"
+                  }
+                ],
+                "scope_ids": [
+                  "NYC-SYNTHETIC"
+                ],
+                "grain": "native_occurrence"
+              },
+              "predicate": {
+                "id": "nyc:permit_issued_date",
+                "version": "1"
+              },
+              "relation": "overlaps",
+              "extent": {
+                "shape": "state_interval",
+                "lower": {
+                  "domain": "date",
+                  "literal": "2026-09-01",
+                  "precision": "day",
+                  "timezone_basis": null
+                },
+                "upper": {
+                  "domain": "date",
+                  "literal": "2026-10-01",
+                  "precision": "day",
+                  "timezone_basis": null
+                },
+                "lower_state": "known",
+                "upper_state": "known",
+                "bounds": "[)",
+                "uncertainty_reason": null
+              },
+              "membership": [
+                "certain"
+              ]
+            },
+            "predicate": {
+              "id": "nyc:permit_references_footprint",
+              "version": "1"
+            },
+            "direction": "out",
+            "min_hops": 1,
+            "max_hops": 1,
+            "relation_states": [
+              "supported"
+            ],
+            "output": "paths"
+          },
+          "predicate": {
+            "id": "nyc:footprint_represented_by_context",
+            "version": "1"
+          },
+          "direction": "out",
+          "min_hops": 1,
+          "max_hops": 1,
+          "relation_states": [
+            "candidate",
+            "contradicted",
+            "unresolved"
+          ],
+          "output": "paths"
+        },
+        "fields": [
+          {
+            "predicate": {
+              "id": "nyc:land_use_native",
+              "version": "1"
+            },
+            "axis": "value"
+          },
+          {
+            "predicate": {
+              "id": "nyc:context_kind",
+              "version": "1"
+            },
+            "axis": "value"
+          }
+        ],
+        "include_evidence": true
+      },
+      "temporal": {
+        "mode": "known",
+        "knowledge_cut": [
+          {
+            "scope_id": "NYC-SYNTHETIC",
+            "sequence": 10
+          }
+        ]
+      },
+      "execution": "synchronous",
+      "budget": {
+        "wall_ms": 10000,
+        "cpu_ms": 10000,
+        "memory_bytes": 1048576,
+        "spill_bytes": 0,
+        "scan_bytes": 1048576,
+        "result_bytes": 1048576,
+        "result_rows": 1000,
+        "visited_nodes": 1000,
+        "visited_edges": 1000,
+        "root_budget_id": "synthetic-root-budget"
+      },
+      "expected_compiler_version": "engine-query/1",
+      "idempotency_key": "R2-diagnostic_context_paths"
+    }
+  },
+  "columns": {
+    "contexts": [
+      "nyc:land_use_native",
+      "nyc:context_kind"
+    ],
+    "permits": [
+      "nyc:permit_issued_date",
+      "nyc:permit_status",
+      "nyc:permit_work_type"
+    ],
+    "selected_contexts": [
+      "nyc:land_use_native",
+      "nyc:context_kind"
+    ],
+    "certain_permits": [
+      "nyc:permit_issued_date",
+      "nyc:permit_status",
+      "nyc:permit_work_type"
+    ],
+    "uncertain_permits": [
+      "nyc:permit_issued_date",
+      "nyc:permit_status",
+      "nyc:permit_work_type"
+    ],
+    "supported_paths": [
+      "nyc:land_use_native",
+      "nyc:context_kind"
+    ],
+    "diagnostic_paths": [
+      "nyc:land_use_native",
+      "nyc:context_kind"
+    ],
+    "permission_paths": [
+      "nyc:land_use_native",
+      "nyc:context_kind"
+    ],
+    "diagnostic_context_paths": [
+      "nyc:land_use_native",
+      "nyc:context_kind"
+    ]
+  },
+  "selected_land_use_codes": [
+    "04",
+    "05"
+  ],
+  "recognized_land_use_codes": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11"
+  ],
+  "issuance_window": {
+    "shape": "state_interval",
+    "lower": {
+      "domain": "date",
+      "literal": "2026-09-01",
+      "precision": "day",
+      "timezone_basis": null
+    },
+    "upper": {
+      "domain": "date",
+      "literal": "2026-10-01",
+      "precision": "day",
+      "timezone_basis": null
+    },
+    "lower_state": "known",
+    "upper_state": "known",
+    "bounds": "[)",
+    "uncertainty_reason": null
+  },
+  "projection_scope": {
+    "supported_paths": "all projected context predicates refer to final PLUTOContext endpoint",
+    "diagnostic_paths": "all projected context predicates refer to final PLUTOContext endpoint",
+    "permission_paths": "all projected context predicates refer to final PLUTOContext endpoint",
+    "diagnostic_context_paths": "all projected context predicates refer to final PLUTOContext endpoint"
+  },
+  "complete_domain_semantics": "Complete only in exact synthetic coverage refs; accepted manifest state plus consumed cursor chain, consistent vector/profile/module/schema/compiler/policy. Does not establish real source completeness.",
+  "source_count_grain": "trusted native occurrence handles; captured rows only until recurrent source continuity qualifies",
+  "negative_dependencies": [
+    "context_domain",
+    "permit_domain",
+    "selected_context_filter",
+    "issuance_window",
+    "relation_paths",
+    "coverage",
+    "profile_module_schema",
+    "query",
+    "projection",
+    "policy"
+  ],
+  "manifest_byte_fixture_codec": "sorted-key compact JSON of QueryResultRow array UTF-8, only synthetic design fixture; production retains actual D201 result bytes",
+  "physical_and_temporal_scope": "snapshot_reference_only; unknown edge valid_membership never grants historical membership; permit issuance selection is separate from relation applicability",
+  "execution_binding": {
+    "journey": "D203-execution-journey.json",
+    "supported_paths": "Every supported ResultPath matching the bounded producer chain uses the accepted assertion id/version/record_digest. Both permission footprint witnesses are returned; permission-context pairs deduplicate them.",
+    "extra_domain_rows": "Independent invented owner starting state for zero, unmatched, category and temporal controls; not claimed emitted by the bounded source-link program.",
+    "scalar_projection": "P-1/P-2 issuance and C-A/C-B native categories/context kinds agree with invented native captures. Scalar projection receipt is a starting owner query fixture, not a new scalar semantic execution claim."
+  }
+}

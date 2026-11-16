@@ -1,0 +1,464 @@
+{
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_screen": 115200,
+  "qualification": "Current required bytes measured, future inputs reserved, no claim of future executable fit. All inherited duties/current-state reads/actual signature remain. All initial CAP.1 verdicts sealed before any per-ticket-ledger read. Complete coverage, no truncation, no compaction. Review parent and children independently.",
+  "stage_extra_skills": {
+    "reconcile-build": 1234,
+    "refresh-repo-docs": 2630,
+    "agent-docs": 1791
+  },
+  "rows": [
+    {
+      "stage": "CAP.1",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 47259,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 3688,
+      "stage_skill_extra": 0,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6341,
+      "envelope": 112065,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "CAP.1",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 47259,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 3688,
+      "stage_skill_extra": 0,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5701,
+      "envelope": 102625,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "CAP.2",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 45917,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2346,
+      "stage_skill_extra": 0,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6234,
+      "envelope": 110616,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "CAP.2",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 45917,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2346,
+      "stage_skill_extra": 0,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5594,
+      "envelope": 101176,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "CAP.3",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 46219,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2648,
+      "stage_skill_extra": 0,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6258,
+      "envelope": 110942,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "CAP.3",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 46219,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2648,
+      "stage_skill_extra": 0,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5618,
+      "envelope": 101502,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "GATE-ACCEPT",
+      "role": "human_gate_recording_assistance",
+      "current_shared_and_exact_stage_inputs": 45131,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 1560,
+      "stage_skill_extra": 0,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6171,
+      "envelope": 109767,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "REC.1",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 47531,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2726,
+      "stage_skill_extra": 1234,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6363,
+      "envelope": 112359,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "REC.1",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 47531,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2726,
+      "stage_skill_extra": 1234,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5723,
+      "envelope": 102919,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "REC.2",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 47121,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2316,
+      "stage_skill_extra": 1234,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6330,
+      "envelope": 111916,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "REC.2",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 47121,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2316,
+      "stage_skill_extra": 1234,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5690,
+      "envelope": 102476,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "REC.3",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 47165,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2360,
+      "stage_skill_extra": 1234,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6334,
+      "envelope": 111964,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "REC.3",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 47165,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2360,
+      "stage_skill_extra": 1234,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5694,
+      "envelope": 102524,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "DOC.1",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 48235,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2034,
+      "stage_skill_extra": 2630,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6419,
+      "envelope": 113119,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "DOC.1",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 48235,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2034,
+      "stage_skill_extra": 2630,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5779,
+      "envelope": 103679,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "DOC.2",
+      "role": "coordinator",
+      "current_shared_and_exact_stage_inputs": 47364,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2002,
+      "stage_skill_extra": 1791,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+        "cross_seam_code_tests_and_exact_disputed_source": 6000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 4465,
+      "unknown_tokenizer_margin": 6350,
+      "envelope": 112179,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    },
+    {
+      "stage": "DOC.2",
+      "role": "bounded_contribution",
+      "current_shared_and_exact_stage_inputs": 47364,
+      "common_full_run_base": 30929,
+      "own_ticket_initial_and_reread": 2002,
+      "stage_skill_extra": 1791,
+      "global_authority_tokens": 9723,
+      "dispatch_contract_tokens": 2919,
+      "future_complete_input_allowances": {
+        "complete_assigned_normative_bodies_code_and_tests": 24000
+      },
+      "allowance_includes": "Full own numerical envelope/read protocol; every invocation-required skill mode/reference document beyond measured SKILL.md; complete assigned manifest rows/matrix/registers/handbacks and code. No mandatory input is free. GATE-ACCEPT assistance budget covers actual current evidence, complete signature/disposition presentation and verbatim human record; no implement-spec dispatch or proxy signature.",
+      "work_reserves": {
+        "planning_reasoning_and_drafting": 6000,
+        "tools_and_current_CI_evidence": 3500,
+        "verification_tests_downstream": 4000,
+        "self_review_and_gap_repair": 6000,
+        "PR_and_memory_closeout": 2500
+      },
+      "reread_reserve": 3665,
+      "unknown_tokenizer_margin": 5710,
+      "envelope": 102739,
+      "status": "reserved-envelope-only; actual future input/code/data/skills measurement mandatory",
+      "failure_rule": "If a complete matrix/owed ledger/source body/code/handback exceeds allowance, do not omit fields or reduce code proof. Add explicit bounded coverage/integration contribution or reviewed scoped extension inside the same stage before dispatch; retain a complete single parent matrix/coverage record. If even parent cannot fit, restructure assigned reporting and adjudication transparently before dispatch."
+    }
+  ]
+}

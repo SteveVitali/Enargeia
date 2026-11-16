@@ -1,0 +1,49 @@
+{
+  "accepted_at": "2026-11-12T22:14:23Z",
+  "scope": "A201\u2013A204 single comparative research review and phase2 plan adequacy",
+  "reviewer": "/root/phase2_comparative_review",
+  "review_model": "gpt-6-astra",
+  "review_effort": "high",
+  "disposition": "PASS, no material corrections",
+  "review_path": "docs/research/engine-phase2/04_cross_project_review.md",
+  "review_sha256": "b989218af15f14699308feb6b97c1ea6d9b1728cfaa0017fc5db977787cddb13",
+  "outputs": [
+    {
+      "unit": "A201",
+      "reviewed_sha256": "af9783baa5fe2ab330266c06ab3dbcbbbe16783a6f6ae176e27451f205ca1733",
+      "installed_path": "docs/research/engine-phase2/01_aletheia_probe.md",
+      "installed_sha256": "58bb38b9bb8c7af00cb1b7c41b6d1572fa87e89c38ab9ca85f6e47660abb5846",
+      "annotation_only": true,
+      "input_manifest": "docs/research/engine-phase2/A201-inputs.json",
+      "input_manifest_sha256": "4348a02e17ba8c9cd2da395f097c244b3d612772ef526bccc6d844c211dd8ace"
+    },
+    {
+      "unit": "A202",
+      "reviewed_sha256": "98f67b7279a74c3fc575d1b8636204367cc1b0f249e04a5ac5aeaa945b8ad7fa",
+      "installed_path": "docs/research/engine-phase2/02_episteme_probe.md",
+      "installed_sha256": "1372583ffdf6b6fe2959150853c2e24edc5d4198721c9624d48c257cb1d5a814",
+      "annotation_only": true,
+      "input_manifest": "docs/research/engine-phase2/A202-inputs.json",
+      "input_manifest_sha256": "04114cf53081f8a36dee33390c7527bd86f0290bbe720ff6d31dee5ae9e0b019"
+    },
+    {
+      "unit": "A203",
+      "reviewed_sha256": "17eabdf8ae88a54b9720dcc786bee71b24eb0085e954b38b7c396bdef27adf89",
+      "installed_path": "docs/research/engine-phase2/03_eleutheria_probe.md",
+      "installed_sha256": "bb0ee8d2d298188d31fff2b4598e609f89bb098452eefcf0628eb5145c22600a",
+      "annotation_only": true,
+      "input_manifest": "docs/research/engine-phase2/A203-inputs.json",
+      "input_manifest_sha256": "a7ec543befce79081f16774719d7a998465e48eed7b28a1e7f74a0691a32cfc7"
+    },
+    {
+      "unit": "A204",
+      "reviewed_sha256": "d9539cedfecaece32259a9b046ee67de05042297fae1013ae5b4e3e3f701c93d",
+      "installed_path": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "installed_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "annotation_only": true,
+      "input_manifest": "docs/research/engine-phase2/A204-inputs.json",
+      "input_manifest_sha256": "e5aa934bf4b179699f23eff16564170c34668ccda66c93f6d4e0487a5afdef52"
+    }
+  ],
+  "limits": "No new runtime/tests/source/model experiments; code-level findings are not live incident reproduction. Review checked decisive sources, not every repository file; active-build snapshot limits retained."
+}

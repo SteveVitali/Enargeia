@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-13T01:43:38Z",
+  "basis": "Exact same-reviewer affected R1-R4 baseline before N1/N2 clerical correction",
+  "files": [
+    {
+      "file": "E201.md",
+      "sha256": "b5ceadda4676f64c0d266c74d737062e71fcafd12913106bd27b36679f3a2a86",
+      "bytes": 57153
+    },
+    {
+      "file": "E201-inputs.json",
+      "sha256": "1a39fe2c7bfb4ef5b0c4b1f6c9c3aa5d32a50dcf5c438106bee8e1602deec4b0",
+      "bytes": 26588
+    },
+    {
+      "file": "E201-capabilities.json",
+      "sha256": "d2470e29312ddebc47a8ea27c804be66ceb3f4a97c289726f8ae6baf81b2db92",
+      "bytes": 557969
+    },
+    {
+      "file": "E201-openapi.json",
+      "sha256": "abec098ed08f3ec0111b4c3b4642a3d3f9e7907b1ac4db5152509f22ffe4dfc4",
+      "bytes": 1476917
+    },
+    {
+      "file": "E201-contracts.json",
+      "sha256": "435e089bb4225c175c791db4eb56734f0386a59f876837c0948649d0b7e59fbf",
+      "bytes": 1218761
+    },
+    {
+      "file": "E201-route-successors.json",
+      "sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "bytes": 263720
+    },
+    {
+      "file": "E201-journeys.json",
+      "sha256": "5605b35773d9eac438912e77cec7b4f90aca60a26fb166e5cfc3fe896dbc5247",
+      "bytes": 1331342
+    },
+    {
+      "file": "E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "bytes": 963147
+    },
+    {
+      "file": "E201-requirements.json",
+      "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "bytes": 19314
+    },
+    {
+      "file": "E201-dcore-validation.json",
+      "sha256": "9bac323fafe43be8258311e9bee1da2c038ecdc57fc37343eb4a400d57609459",
+      "bytes": 20176
+    },
+    {
+      "file": "E201-dcore-checks.json",
+      "sha256": "2d1431dc693af4ab79dca0e02c22a70fe6324f84040c23a14112c789c4f2b7ef",
+      "bytes": 15483
+    },
+    {
+      "file": "E201-corrections.md",
+      "sha256": "44e70b90339018e6d859801d85c6c10facdca36ca1b02369ce73acc066fbc932",
+      "bytes": 13069
+    }
+  ]
+}

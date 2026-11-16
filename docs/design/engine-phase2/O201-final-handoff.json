@@ -1,0 +1,475 @@
+{
+  "schema": "enargeia.phase2.O201.final-handoff/1",
+  "at": "2026-11-13T02:39:41.834849+00:00",
+  "status": "frozen synthesis draft for fresh O202 integration review; all A–F inputs accepted; founder adoption pending",
+  "root_sole_canonical_writer": true,
+  "outputs": [
+    {
+      "file": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O201.md",
+      "canonical_target": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c",
+      "bytes": 343561
+    },
+    {
+      "file": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O201-synthesis-map.json",
+      "canonical_target": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "04854606e4db7231355720ab81688308b4d8b4a76984243e6079f1e6311fae9d",
+      "bytes": 378425
+    },
+    {
+      "file": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O201-inputs.json",
+      "canonical_target": "docs/design/engine-phase2/O201-inputs.json",
+      "sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "bytes": 46168
+    }
+  ],
+  "canonical_packet": "docs/design/engine-phase2/packet-index.json",
+  "mandatory_normative_companions": [
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "bytes": 43711,
+      "normative_selectors": [
+        "/horizons",
+        "/physical_choices",
+        "/queries",
+        "/corrections",
+        "/baseline",
+        "/reuse_comparison",
+        "/never_infer",
+        "/proof_contract",
+        "/affected_correction",
+        "/actual_source_permission"
+      ],
+      "ownership": "B201 logical horizons, query/correction corpus and J01; F201 owns complete runnable-oracle design and evidence-class gates.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "bytes": 203507,
+      "normative_selectors": [
+        "/$defs",
+        "/x_imports",
+        "/x_invariants",
+        "/x_state_machine_authority",
+        "/x_dependency",
+        "/x_consumer_seam",
+        "/x_native_bridge",
+        "/x_review_semantic_cases",
+        "/x_native_journey",
+        "/x_affected_policy_binding_checks"
+      ],
+      "ownership": "C201 producer source catalog/campaign/evidence/native V2 schemas and C202 seam; retain exact legacy closure and imports.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "bytes": 704653,
+      "normative_selectors": [
+        "/$defs",
+        "/semantic_constraints_not_proved_by_json_schema",
+        "/state_transitions",
+        "/b201_binding",
+        "/semantic_test_pairs",
+        "/x_abi_ownership",
+        "/x_review_journey",
+        "/x_digest_contract",
+        "/x_review_mutation_guards",
+        "/x_journey_consistency_recipe"
+      ],
+      "ownership": "C202 complete semantic artifact/executable/proposal ABI; D202 operator behavior, D201 physical codec/transactions, F201 truth/oracles independently owned.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "bytes": 98721,
+      "normative_selectors": [
+        "/$defs",
+        "/oneOf",
+        "/x-semantic-rules",
+        "/x-imports",
+        "/x-codec-vectors",
+        "/x-digest-profiles",
+        "/x-digest-vector-location"
+      ],
+      "ownership": "D201 owns exact storage/command/attempt/allocation/group/frontier/query/result/delivery/digest contracts; imports C201/C202/F2/F3 unchanged. D202 consumes exact group/native/result interfaces; E201 exposes them.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "bytes": 64866,
+      "normative_selectors": [
+        "complete applicable DDL/functions/constraints/index/trigger closure; original J1 then platform overlay then D201 migration order"
+      ],
+      "ownership": "D201 owns additive engine_p2 plus explicit schema_catalog successor migration and original validated_record/native_occurrence reuse; physical immutable-effect/group/manifest-owner/query/result/delivery joins. Complete relevant constraint/function dependency closure travels with each ticket.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "bytes": 542782,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "D201 owns separately declared native execution-AB starting state, complete group/frontier, retained delivery/current console negative and14 exact profile preimages. Synthetic/shape/documentary evidence only.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "bytes": 82359,
+      "normative_selectors": [
+        "/$defs",
+        "/oneOf",
+        "/x_semantic_authority",
+        "/x_required_semantic_checks",
+        "/x_repair_transitions",
+        "/x_digest_profile_imports"
+      ],
+      "ownership": "D202 owns value/operator/normalize/candidate/pair/membership/relation/migration/content/support/repair payload and semantic checks; imports C202 sole execution/proposal ABI and D201 v2 command/group/native/delivery owners.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+      "bytes": 326842,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "D202 owns typed operators, semantic correction expectations and separate two-scope journey;9 exact projected preimages; original C202 cut0 example unchanged. Accepted F201 oracle coverage supplements these exact scenarios without conflating starting states.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "bytes": 1267888,
+      "normative_selectors": [
+        "/$defs",
+        "/x-imports",
+        "/x-semantic-guards",
+        "/x-operation-contracts",
+        "/x-command-protocols",
+        "/x-economics-protocol",
+        "/x-dcore-r1-r4-binding",
+        "/x-authoring-closure",
+        "/x-readout-closure",
+        "/x-authoring-storage",
+        "/x-http-command-identity",
+        "/x-precondition-protocol",
+        "/x-work-renderer",
+        "/x-authoring-kind-permissions",
+        "/x-study-protocol",
+        "/x-study-enforcement"
+      ],
+      "ownership": "Closed wire/envelope/precondition/lookup/finite authoring/full inspection schemas, exact permissions/HTTP identity and existing-owner storage bindings; imports C/D authority unchanged. Current exact amendment includes complete StudyProtocolV1/StudyReadout, x-study-protocol, mandatory x-study-enforcement and author/read kind permissions.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "bytes": 1478221,
+      "normative_selectors": [
+        "/openapi",
+        "/info",
+        "/servers",
+        "/components",
+        "/paths"
+      ],
+      "ownership": "Exact shared operation/path/method/request/response/current permission and explicit read-POST exceptions.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "bytes": 558653,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "Exact versioned capability/action sets, six-module panels/fields/history/error/tests, producer rows and28 retained manual duties.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-route-successors.json",
+      "sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "bytes": 263720,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "Explicit unmounted producer route normalization; mounted historical lanes unchanged.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "bytes": 1331342,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "Exact producer ownership and complete protocol/fixture closure as mapped in chapters and owner companion.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "bytes": 963147,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "Exact producer ownership and complete protocol/fixture closure as mapped in chapters and owner companion.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-requirements.json",
+      "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "bytes": 19314,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "21 literal new duties with capability/prior-duty/layer mapping; unused reservations audit-only.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-extension.md",
+      "sha256": "a78eff1f142d5822e891ad3eb043e09574e371f0dabaac8e539db43b210bc8d9",
+      "bytes": 9527,
+      "normative_selectors": [
+        "complete normative protocol; acceptance resolves historical status"
+      ],
+      "ownership": "Mandatory study author/read/run/lock/readout/promotion/current-policy method protocol and compatibility; accepted exact amendment resolves historical candidate label.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-fixtures.json",
+      "sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "bytes": 425892,
+      "normative_selectors": [
+        ""
+      ],
+      "ownership": "Two independent weighted four-role six-step schema/relationship roundtrips, exact bodies/refs and guard counterexamples. Descriptive/inconclusive not promotion/runtime.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-oracles.json",
+      "sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "bytes": 279365,
+      "normative_selectors": [
+        "/contract_boundary",
+        "/global_rules",
+        "/queries",
+        "/temporal_cases",
+        "/corrections",
+        "/semantic_discovery_identity_autonomy_cases",
+        "/journey",
+        "/owner_composed_starting_states",
+        "/within_ontology_identity_gate",
+        "/evaluation_owner_binding",
+        "/wire_outcome_projections"
+      ],
+      "ownership": "F201 owns complete Q/C/time/component/J01 semantic inputs/expectations, nine exact refusal projections, C07 true key/grain migration and producer bindings. E/D own complete wire bodies, actual current policy and admission; synthetic shape is not runtime/source truth.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-economics.json",
+      "sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62",
+      "bytes": 47316,
+      "normative_selectors": [
+        "/actual_prices",
+        "/actual_measurements",
+        "/founder_budgets",
+        "/scenarios",
+        "/models",
+        "/growth_error_sensitivity",
+        "/sensitivity_axes",
+        "/query_mix",
+        "/latency_comparisons_seconds",
+        "/money_rules",
+        "/accounting_cases",
+        "/E201_binding"
+      ],
+      "ownership": "F201 owns all-attempt dimensional economics, six separate E-owned version2 P/G sensitivity branches, exact readout branch refs and once-only retry accounting; all actual prices/measurements/caps remain unknown.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "bytes": 1964150,
+      "normative_selectors": [
+        "/authority",
+        "/original_requirements",
+        "/original_outlines",
+        "/packet_acceptance_duties",
+        "/observations",
+        "/rc_original_rows",
+        "/other_preserved_collections",
+        "/new_proposals",
+        "/accepted_original_contracts",
+        "/source_holds",
+        "/tail",
+        "/changed_applicability",
+        "/consequential_clause_changes",
+        "/new_evaluation_requirements"
+      ],
+      "ownership": "Complete112 original requirements/full definitions/hooks/layers;552 outlines/full children;6 packet duties;9 OBS;4 RC;source holds;historical clause/decision/finding/reservation maps;full9-step tail;92 producer+4 F proposal definitions. Complete applicable bodies and acceptance dependencies are mandatory normative closure, not optional research links.",
+      "load_rule": "Materialize all applicable complete bodies plus transitive schema imports, semantic guards, lifecycle/state/authority, storage/wire bindings and acceptance/oracle dependencies in a bounded companion. Empty pointer denotes complete accepted artifact subject to explicit predecessor/status/reservation exclusions, not blanket adoption of audit text."
+    }
+  ],
+  "acceptance_closure": [
+    {
+      "path": "docs/planning/engine-phase2/comparative-acceptance.json",
+      "sha256": "f57c58fc1d489fd3e5c564500ff445dc9eb3c7a5f10d6fd80529b7223fa6a06f",
+      "accepted_at": "2026-11-12T22:14:23Z",
+      "status": "accepted prior contribution; see exact record"
+    },
+    {
+      "path": "docs/planning/engine-phase2/B201-acceptance.json",
+      "sha256": "242d8afb0759204b08ddc1c4092a628ff4feca271adb5077e9b613aecc1453de",
+      "accepted_at": "2026-11-12T22:30:40Z",
+      "status": "accepted prior contribution; see exact record"
+    },
+    {
+      "path": "docs/planning/engine-phase2/C201-C202-acceptance.json",
+      "sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "accepted_at": "2026-11-12T23:26:38Z",
+      "status": "accepted-design-contributions-not-founder-ratification"
+    },
+    {
+      "path": "docs/planning/engine-phase2/D201-D202-acceptance.json",
+      "sha256": "dcef95082975ac7c3a498751644f57e442f8c125d2904c5aad8badca82991f8a",
+      "accepted_at": "2026-11-13T00:45:35Z",
+      "status": "accepted-design-contributions-not-founder-ratification"
+    },
+    {
+      "path": "docs/planning/engine-phase2/E201-acceptance.json",
+      "sha256": "ab96663fa0b9dc0e65cf01e9c35d84ac31a9c48b7d917122da35a8309aa7de59",
+      "accepted_at": "2026-11-13T01:46:31Z",
+      "status": "accepted-design-contribution-not-founder-ratification"
+    },
+    {
+      "path": "docs/planning/engine-phase2/E201-F201-acceptance.json",
+      "sha256": "db2326cbb9e174e8944b8789b8b0e28477d4c4c5f43b2f1b1abd8c5c6890249e",
+      "accepted_at": "2026-11-13T02:30:53Z",
+      "status": "accepted-design-extension-not-founder-ratification"
+    },
+    {
+      "path": "docs/planning/engine-phase2/F201-acceptance.json",
+      "sha256": "162b5affab25e0700af2c8a454514e335709f08d3cb730f59e463a10c9422b05",
+      "accepted_at": "2026-11-13T02:30:53Z",
+      "status": "accepted-design-contribution-not-founder-ratification"
+    }
+  ],
+  "inherited_normative_closure": {
+    "packet": "docs/design/platform_v0_5/packet-index.json",
+    "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+    "rule": "Reuse exact registered applicable selectors, original compound definitions/layers/source limits and all transitive schema/protocol/acceptance dependencies. Root scaffold retains152 entries/146 unique pinned paths. F201-conservation and O201 map govern applicability; no broad archive reread or blanket audit promotion.",
+    "complete_ticket_rule": "Future tickets require materialized complete bounded normative companions for actual skill full-read;89600-token target for full fresh noncompacted256k run including all phases; well under128000; absolute153600 ceiling is not permission to exceed stricter fit; no fixed ticket count."
+  },
+  "precedence_closure": [
+    {
+      "id": "O201-PREC-01",
+      "source": "docs/design/engine-phase2/C201-contracts.json",
+      "superseded_selector": "/x_invariants/22",
+      "superseded_id": "I23",
+      "superseded_text": "NativeBatchReady requires exact F2 AcceptedBatch import; source or processor admission requires F1 UseEvaluation import, not interchangeable owner.",
+      "successor_selectors": [
+        "/$defs/NativeBatchReady",
+        "/$defs/NativeAcceptedBatchRef",
+        "/$defs/NativeAcceptedBatchV2",
+        "/$defs/NativeAcceptancePolicyBinding",
+        "/x_native_bridge"
+      ],
+      "narrative_authority": "06_discovery_acquisition.md affected R2 native bootstrap and exact F1 act binding",
+      "effective_rule": "Supersede ONLY first I23 clause: new NativeBatchReady requires C201.NativeAcceptedBatchV2; F2 is legacy-only. Retain verbatim second clause: source or processor admission requires F1 UseEvaluation import, not interchangeable owner. Separate exact extract/store/derive duties also remain.",
+      "packaging_rule": "If excluding whole /x_invariants/22, the successor overlay IN THE SAME COMPLETE COMPANION must reproduce unchanged second clause verbatim; incidental restatement elsewhere is insufficient. Never retain stale first clause as active instruction.",
+      "assurance": "Accepted correction reused; final O202 reviews narrow precedence integration, not new broad C-package audit.",
+      "superseded_clause": "NativeBatchReady requires exact F2 AcceptedBatch import",
+      "retained_clause": "source or processor admission requires F1 UseEvaluation import, not interchangeable owner."
+    },
+    {
+      "id": "O201-PREC-02",
+      "source": "docs/design/engine-phase2/08_data_platform.md §§4.4–4.6,7.3 and09_resolution_maintenance.md §7.5",
+      "superseded": "Earlier data-core singular-commit, native F3/F2 reinterpretation, generic digest omission and legacy-only result/delivery shorthand",
+      "effective_rule": "D201 V2 native registration, immutable effect/current per-owner attempt, exact allocations/atomic group/frontiers, domain/version subjects, engine result/receipt owners; D202 imports. Original C202 cut0 example stays schema-only and distinct execution-AB begins with real synthetic A1/B1 registration.",
+      "packaging_rule": "Bounded companions must include complete accepted successor and physical/semantic joins; stale shorthand cannot stand alone."
+    },
+    {
+      "id": "O201-PREC-03",
+      "source": "docs/design/engine-phase2/D201-corrections.md R3-C1;08_09_data_core_review.md final narrow recheck;D201-D202-acceptance.json",
+      "superseded": "Historical shared_admin delivery-channel proposal and pending-review author status",
+      "effective_rule": "Exact channel console; shared-admin principal/nullable tenant is separate audience. Current F1 channels match exact transport. Root2026-11-13T00:45:35Z design acceptance closes grouped findings; earlier failure remains failed evidence.",
+      "packaging_rule": "No shared_admin channel alias or implicit translation; include positive console and negative internal_design semantic path. Historical author/review status is not current authority."
+    },
+    {
+      "id": "O201-PREC-04",
+      "source": "E201-contracts.json /x-http-command-identity;E201.md §3",
+      "effective_rule": "Use full exact namespace principal+realm+tenant+operation ID+target path parameters+Idempotency-Key. Short narrative shorthand cannot omit path component. Complete body/If-Match/path subject remains; owner stable effect/root separate.",
+      "status": "accepted E201 exact contract; root confirmed owner codec agreement"
+    },
+    {
+      "id": "O201-PREC-05",
+      "source": "docs/design/engine-phase2/E201-F201-binding-handoff.json",
+      "successor_acceptance": "docs/planning/engine-phase2/E201-F201-acceptance.json",
+      "successor_selectors": [
+        "/changed_selectors",
+        "/other_changed_selectors",
+        "/narrow_permission_correction"
+      ],
+      "effective_rule": "Only named E study additions and exact StudyProtocolV1 author/read permission registry successor; original C/D bodies and all other E ownership/permissions remain. One current schema-family artifact per URI, exact advertised digest; legacy no-protocol scope cannot obtain new inferential/transfer/promotion claims by omission. Mandatory x-study-enforcement applies from stored scope/current policy.",
+      "historical_status_rule": "Producer candidate/recheck-pending provenance labels are resolved by exact installed acceptance; no semantic clause or proof layer changes.",
+      "packaging_rule": "Study consumers include complete typed definitions and imports, x-study-protocol, x-study-enforcement, operation guards/kind permissions/storage/UI protocol and exact fixtures; optional fields never permit guard omission."
+    }
+  ],
+  "method_protocol_closure": {
+    "producer": "E201 typed bodies/storage/transport and F201 methodology/expected semantics",
+    "normative_selectors": {
+      "E201-contracts.json": [
+        "/$defs/StudyProtocolV1",
+        "/$defs/StudyReadout",
+        "/$defs/EvaluationProtocolLockRequest",
+        "/$defs/StudyProtocolRef",
+        "/$defs/StudyReadoutRef",
+        "/x-study-enforcement",
+        "/x-study-protocol",
+        "/x-authoring-kind-permissions/StudyProtocolV1"
+      ],
+      "E201-openapi.json": "All exact changed_selectors named by E201-F201-binding-handoff plus complete unchanged operation context/imports",
+      "E201-capabilities.json": [
+        "/study_protocol_binding"
+      ],
+      "F201-oracles.json": [
+        "/evaluation_owner_binding",
+        "/wire_outcome_projections",
+        "/corrections/6"
+      ],
+      "F201-economics.json": [
+        "/E201_binding"
+      ]
+    },
+    "load_rule": "Complete transitive schema definitions, semantic handler guards, current-authority and storage protocols, exact fixtures and acceptance layers; fragment-only schema links are insufficient."
+  },
+  "checks": {
+    "literal_requirement_ids": 208,
+    "new_registered_proposals": 96,
+    "original_requirement_ids": 112,
+    "new_outline_ids": 20,
+    "all_exact_expected_ids": true,
+    "four_digit_literals": true,
+    "actual_build_memory_parser": "root O203 runs unmodified actual parser; local set comparison is not a substitute"
+  },
+  "pending_source_unit_dependencies": [],
+  "remaining_dispositions": [
+    "O202 fresh integration review",
+    "O203 assembled conservation and actual parser reconciliation",
+    "O204 exact founder adoption",
+    "O205 approved handoff"
+  ],
+  "limits": [
+    "Design synthesis only; no implementation/decomposition authorization",
+    "No source/model/provider/live/runtime/browser/human/empirical proof performed",
+    "ER03 budgets undecided and ER04 unanswered remain explicit; exact O204 adoption not inferred",
+    "Frozen inherited baselines unchanged; root alone installs and assembles final packet"
+  ]
+}

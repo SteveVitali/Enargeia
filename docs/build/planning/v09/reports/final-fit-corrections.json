@@ -1,0 +1,495 @@
+{
+  "status": "bounded-partial-correction; full-pool fit NOT established",
+  "source_measurements_sha256": "8b797a9b66f7a6ac1b74ac03ce99557476595ef87006e269809c6da7df186ab2",
+  "ceiling": 115200,
+  "target": 89600,
+  "corrections": [
+    {
+      "key": "SEM00F",
+      "status": "proposed-fit-independent-review-required",
+      "ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/SEM00F/ticket.md",
+      "final_ticket_path": "docs/tickets/111_SEM00F__exact-populated-semantic-fixture-library-and-validator.md",
+      "author_ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM00F/ticket.md",
+      "normalized_ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/tickets/111_SEM00F__exact-populated-semantic-fixture-library-and-validator.md",
+      "normalized_ticket_sha256": "c703a7363f46bbbeacb30d0d1143a407fe80476e451ea8c271eae15588897129",
+      "required_inputs": [
+        {
+          "canonical_path": "docs/build/planning/v09/packets/SEM00F/contract.factored.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/SEM00F/contract.factored.json",
+          "replacement": true,
+          "sha256": "7d117a7d363a400c4f2d5beb00706ade4bafd161526e41040ee651b43727ebae",
+          "bytes": 135703,
+          "tokens": 40155
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/SEM00F/owner-sections.md",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/SEM00F/owner-sections.md",
+          "replacement": false,
+          "sha256": "1f2a1699a7c2b10ce79cf7d3c57693b8c90d18da9446953c2ccae9e7c6ae304d",
+          "bytes": 7505,
+          "tokens": 1468
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/SEM00F/requirements.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/SEM00F/requirements.json",
+          "replacement": false,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "bytes": 3,
+          "tokens": 1
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/SEM00F/interface-contracts.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/SEM00F/interface-contracts.json",
+          "replacement": false,
+          "sha256": "65f98a97d1d4a0a49f6dde653bb7f9b7c1f7028fcadcbc6247e6378f5d1e8fa2",
+          "bytes": 14616,
+          "tokens": 3410
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/SEM00F/requirements-owner.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/SEM00F/requirements-owner.json",
+          "replacement": false,
+          "sha256": "4bd232c19884b730391a3a4b54b32582229b65562e82721e9445f6067f162b8f",
+          "bytes": 262,
+          "tokens": 58
+        }
+      ],
+      "replacement_files": {
+        "docs/build/planning/v09/packets/SEM00F/contract.factored.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/SEM00F/contract.factored.json"
+      },
+      "representation_proofs": [
+        {
+          "source": "docs/build/planning/v09/packets/SEM00F/contract.factored.json",
+          "source_file_sha256": "b06be63959589e09e20b091dfa9755492720dab5f163805fe07fac7070b6c705",
+          "replacement": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/SEM00F/contract.factored.json",
+          "replacement_sha256": "7d117a7d363a400c4f2d5beb00706ade4bafd161526e41040ee651b43727ebae",
+          "original_package_value_sha256": "e19238420bb3115c9f6caad54518d6005a3dcf601a967a8950c8c3afd3d764ed",
+          "typed_ordered_roundtrip": true,
+          "header_count": 26,
+          "saved_tokens": 3443
+        }
+      ],
+      "complete_prose_section_cuts": [],
+      "depends_on_unchanged": [
+        "FUND01.2",
+        "FUND02"
+      ],
+      "requirements_and_operations_unchanged": true,
+      "before_full_run": 118625,
+      "after_full_run": 114578,
+      "companion_tokens": 45092,
+      "ticket_initial_and_reread": 3494,
+      "fixed_pool": {
+        "implement_spec": 9430,
+        "self_review": 3117,
+        "general_checklist": 451,
+        "AGENTS": 3401,
+        "DEFERRALS": 1835,
+        "worker_context": 698,
+        "current_manifest_global": 2876,
+        "current_ledger": 1446,
+        "current_source_authority": 4488,
+        "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+      },
+      "current_own_dependency_requirement_rows": 123,
+      "work_reserves": {
+        "relevant_code_reads": 4000,
+        "implementation_and_reasoning": 6000,
+        "tool_output_debugging": 2000,
+        "tests_downstream": 4000,
+        "self_review_and_handbacks": 3000,
+        "gap_repairs": 3000,
+        "PR_CI_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4510,
+      "unknown_tokenizer_margin": 6117,
+      "exception_rationale": "One immutable populated C202 fixture graph, digest-preserving dictionary and complete oracle relationships are coupled; representation changes retain every exact value and do not split graph authority."
+    },
+    {
+      "key": "RES04C",
+      "status": "proposed-fit-independent-review-required",
+      "ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/RES04C/ticket.md",
+      "final_ticket_path": "docs/tickets/166_RES04C__connected-semantic-recomputation-and-atomic-repair-handler.md",
+      "author_ticket_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/data-fit/RES04C/ticket.md",
+      "normalized_ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/tickets/166_RES04C__connected-semantic-recomputation-and-atomic-repair-handler.md",
+      "normalized_ticket_sha256": "9af06f5ced7ba5a75da76137f5a9b9643284932c8a646aa4fa0198b06e038f79",
+      "required_inputs": [
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES04C/companion.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/RES04C/companion.json",
+          "replacement": true,
+          "sha256": "47141e54b48b6156d55d518b5e8812b15d7a1b191de240e17b2cc66b014e7405",
+          "bytes": 99221,
+          "tokens": 25761
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES04C/owning-sections.md",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/RES04C/owning-sections.md",
+          "replacement": false,
+          "sha256": "0403f55e41c663d8b4085d0a1a7fc06cf8d9e45080672328e9190d2c01984fba",
+          "bytes": 81055,
+          "tokens": 15380
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES04C/schema.sql",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/RES04C/schema.sql",
+          "replacement": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "tokens": 0
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES04C/requirements-owner.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/RES04C/requirements-owner.json",
+          "replacement": false,
+          "sha256": "aa6d12f22ffc01c1105d2d6f8c10f0f18906ee8e536ab30fceb3d9a9c4c8b37c",
+          "bytes": 6037,
+          "tokens": 1569
+        }
+      ],
+      "replacement_files": {
+        "docs/build/planning/v09/packets/RES04C/companion.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/RES04C/companion.json"
+      },
+      "representation_proofs": [
+        {
+          "source": "docs/build/planning/v09/packets/RES04C/companion.json",
+          "source_file_sha256": "a64ed5d860395daf5761f2ba4122d43c2fa4d2798a3a9a5d2f8cdfff1987bf1f",
+          "replacement": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/RES04C/companion.json",
+          "replacement_sha256": "47141e54b48b6156d55d518b5e8812b15d7a1b191de240e17b2cc66b014e7405",
+          "original_package_value_sha256": "6d3bb1dab2cdeb20ff683a503eb9825f10812d113ec62a71b75ede7476db8994",
+          "typed_ordered_roundtrip": true,
+          "header_count": 10,
+          "saved_tokens": 263
+        }
+      ],
+      "complete_prose_section_cuts": [],
+      "depends_on_unchanged": [
+        "DATA00F1",
+        "DATA02C",
+        "RES01C",
+        "RES01D",
+        "RES04B",
+        "RES04E"
+      ],
+      "requirements_and_operations_unchanged": true,
+      "before_full_run": 115481,
+      "after_full_run": 115185,
+      "companion_tokens": 42710,
+      "ticket_initial_and_reread": 6384,
+      "fixed_pool": {
+        "implement_spec": 9430,
+        "self_review": 3117,
+        "general_checklist": 451,
+        "AGENTS": 3401,
+        "DEFERRALS": 1835,
+        "worker_context": 698,
+        "current_manifest_global": 2876,
+        "current_ledger": 1446,
+        "current_source_authority": 4488,
+        "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+      },
+      "current_own_dependency_requirement_rows": 399,
+      "work_reserves": {
+        "relevant_code_read_allowance": 4000,
+        "implementation_generated_code_and_reasoning": 6000,
+        "tool_output_and_debugging": 2000,
+        "tests_and_downstream_verification": 4000,
+        "self_review_and_gap_analysis": 3000,
+        "gap_repair_allowance": 3000,
+        "PR_CI_evidence_build_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4271,
+      "unknown_tokenizer_margin": 6179,
+      "exception_rationale": "Connected semantic recomputation and atomic repair retain one transaction/causal-group decision and complete original oracle; only lossless outer layout changes."
+    },
+    {
+      "key": "DATA04B",
+      "status": "proposed-fit-independent-review-required",
+      "ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA04B/ticket.md",
+      "final_ticket_path": "docs/tickets/175_DATA04B__query-sessions-generated-results-and-typed-evidence-workbench.md",
+      "author_ticket_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/data-fit/DATA04B/ticket.md",
+      "normalized_ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/tickets/175_DATA04B__query-sessions-generated-results-and-typed-evidence-workbench.md",
+      "normalized_ticket_sha256": "64f7b67fa79671eab233875af41e2410bb0dac14105dd9db8f3d2f25dc274e19",
+      "required_inputs": [
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA04B/companion.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA04B/companion.json",
+          "replacement": true,
+          "sha256": "6046142758005fcb5ce5b85e6f505802195281493c5b14d75172384bfafdc85f",
+          "bytes": 105955,
+          "tokens": 28572
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA04B/owning-sections.md",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA04B/owning-sections.md",
+          "replacement": true,
+          "sha256": "6c1c8ee21de761ae8107641b5a9ad7d16e32e5203e2ebfeb9506ab2271fa31be",
+          "bytes": 67569,
+          "tokens": 12967
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA04B/schema.sql",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA04B/schema.sql",
+          "replacement": false,
+          "sha256": "d62c3bbb8c48c09af7c94a532ae278243470502f31adbc579d8597417ee915c2",
+          "bytes": 5155,
+          "tokens": 1125
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA04B/requirements-owner.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA04B/requirements-owner.json",
+          "replacement": false,
+          "sha256": "4bd232c19884b730391a3a4b54b32582229b65562e82721e9445f6067f162b8f",
+          "bytes": 262,
+          "tokens": 58
+        }
+      ],
+      "replacement_files": {
+        "docs/build/planning/v09/packets/DATA04B/companion.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA04B/companion.json",
+        "docs/build/planning/v09/packets/DATA04B/owning-sections.md": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA04B/owning-sections.md"
+      },
+      "representation_proofs": [
+        {
+          "source": "docs/build/planning/v09/packets/DATA04B/companion.json",
+          "source_file_sha256": "f555c33d20cce7b191a2d3550fe36ce0c8a495ccbd01a9f54f7a55409149d322",
+          "replacement": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA04B/companion.json",
+          "replacement_sha256": "6046142758005fcb5ce5b85e6f505802195281493c5b14d75172384bfafdc85f",
+          "original_package_value_sha256": "a7732c84a3ee7f96d7959dc9c3f99b306541a0e4e95bf50ef81af34297c79a82",
+          "typed_ordered_roundtrip": true,
+          "header_count": 5,
+          "saved_tokens": 243
+        }
+      ],
+      "complete_prose_section_cuts": [
+        {
+          "source_packet": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA04B/owning-sections.md",
+          "packet_sha256": "0a59fb768c1bff3d71567f9eb4e52f620529308de04baab78219faa53f7e27a9",
+          "complete_source_section": "<!-- Exact complete owning section: docs/design/engine-phase2/08_data_platform.md heading 7.2; SHA256 9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515 -->",
+          "source_body_sha256": "f04ce7cb237195b4ff03dc32a1adc2b052e13909310e3ab6899327ce8e6ede10",
+          "earlier_owner": "DATA04A",
+          "earlier_owner_prose": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/data-fit/DATA04A/owning-sections.md",
+          "exact_complete_body_already_present": true,
+          "boundary": "Only compiler/physical-plan algorithm prose stops being mandatory caller reading; full typed inputs/results and all compared/rendered/hashed/fixture bodies remain."
+        }
+      ],
+      "depends_on_unchanged": [
+        "ADMIN01B",
+        "DATA00F1",
+        "DATA03B",
+        "DATA04A"
+      ],
+      "requirements_and_operations_unchanged": true,
+      "before_full_run": 116000,
+      "after_full_run": 114786,
+      "companion_tokens": 42722,
+      "ticket_initial_and_reread": 6096,
+      "fixed_pool": {
+        "implement_spec": 9430,
+        "self_review": 3117,
+        "general_checklist": 451,
+        "AGENTS": 3401,
+        "DEFERRALS": 1835,
+        "worker_context": 698,
+        "current_manifest_global": 2876,
+        "current_ledger": 1446,
+        "current_source_authority": 4488,
+        "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+      },
+      "current_own_dependency_requirement_rows": 303,
+      "work_reserves": {
+        "relevant_code_read_allowance": 4000,
+        "implementation_generated_code_and_reasoning": 6000,
+        "tool_output_and_debugging": 2000,
+        "tests_and_downstream_verification": 4000,
+        "self_review_and_gap_analysis": 3000,
+        "gap_repair_allowance": 3000,
+        "PR_CI_evidence_build_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4273,
+      "unknown_tokenizer_margin": 6150,
+      "exception_rationale": "Session, generated-result and typed inspector parity share principal/policy/snapshot and one exact result/readout contract; the earlier compiler algorithm has a pre-existing independently tested owner."
+    },
+    {
+      "key": "DATA08",
+      "status": "proposed-fit-independent-review-required",
+      "ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA08/ticket.md",
+      "final_ticket_path": "docs/tickets/179_DATA08__full-native-to-normalization-to-publication-to-query-journey.md",
+      "author_ticket_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/data-fit/DATA08/ticket.md",
+      "normalized_ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/tickets/179_DATA08__full-native-to-normalization-to-publication-to-query-journey.md",
+      "normalized_ticket_sha256": "5a173fcc9e697b2877bdb44751650b1b80c5e6f91fee45f16b4ccfee280accf9",
+      "required_inputs": [
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA08/companion.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA08/companion.json",
+          "replacement": true,
+          "sha256": "d7f65e9c9ef2cbfbd9f94f939958aabf50fc1b6c03c770482b2055c53fd7a693",
+          "bytes": 100047,
+          "tokens": 29986
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA08/owning-sections.md",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA08/owning-sections.md",
+          "replacement": true,
+          "sha256": "aad12a828586695e2bb0e9af4128affbbaab45598fc8c8f246a36d93ac477625",
+          "bytes": 68039,
+          "tokens": 12967
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA08/schema.sql",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA08/schema.sql",
+          "replacement": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "tokens": 0
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA08/requirements-owner.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA08/requirements-owner.json",
+          "replacement": false,
+          "sha256": "4bd232c19884b730391a3a4b54b32582229b65562e82721e9445f6067f162b8f",
+          "bytes": 262,
+          "tokens": 58
+        }
+      ],
+      "replacement_files": {
+        "docs/build/planning/v09/packets/DATA08/companion.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA08/companion.json",
+        "docs/build/planning/v09/packets/DATA08/owning-sections.md": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA08/owning-sections.md"
+      },
+      "representation_proofs": [
+        {
+          "source": "docs/build/planning/v09/packets/DATA08/companion.json",
+          "source_file_sha256": "35353c1f0e3ccb4e4ca6bdfd031d2be6330f96502376eaf7e9547daf16070e76",
+          "replacement": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/final-fit/DATA08/companion.json",
+          "replacement_sha256": "d7f65e9c9ef2cbfbd9f94f939958aabf50fc1b6c03c770482b2055c53fd7a693",
+          "original_package_value_sha256": "fd24b0fcf7a4638a0ef8fae5a62b194824f13c04b86dfec7b68b72a55ad135b2",
+          "typed_ordered_roundtrip": true,
+          "header_count": 25,
+          "saved_tokens": 783
+        }
+      ],
+      "complete_prose_section_cuts": [
+        {
+          "source_packet": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA08/owning-sections.md",
+          "packet_sha256": "401725ff333b6f453636ca58fa27b545dd55308696e4dded663306c490a46429",
+          "complete_source_section": "<!-- Exact complete owning section: docs/design/engine-phase2/08_data_platform.md heading 7.2; SHA256 9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515 -->",
+          "source_body_sha256": "f04ce7cb237195b4ff03dc32a1adc2b052e13909310e3ab6899327ce8e6ede10",
+          "earlier_owner": "DATA04A",
+          "earlier_owner_prose": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/data-fit/DATA04A/owning-sections.md",
+          "exact_complete_body_already_present": true,
+          "boundary": "Only compiler/physical-plan algorithm prose stops being mandatory caller reading; full typed inputs/results and all compared/rendered/hashed/fixture bodies remain."
+        }
+      ],
+      "depends_on_unchanged": [
+        "DATA00F1",
+        "DATA02B",
+        "DATA02D",
+        "DATA03B",
+        "DATA04B",
+        "DATA04C",
+        "DATA04D",
+        "RES01B",
+        "RES01E"
+      ],
+      "requirements_and_operations_unchanged": true,
+      "before_full_run": 116592,
+      "after_full_run": 114744,
+      "companion_tokens": 43011,
+      "ticket_initial_and_reread": 5558,
+      "fixed_pool": {
+        "implement_spec": 9430,
+        "self_review": 3117,
+        "general_checklist": 451,
+        "AGENTS": 3401,
+        "DEFERRALS": 1835,
+        "worker_context": 698,
+        "current_manifest_global": 2876,
+        "current_ledger": 1446,
+        "current_source_authority": 4488,
+        "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+      },
+      "current_own_dependency_requirement_rows": 487,
+      "work_reserves": {
+        "relevant_code_read_allowance": 4000,
+        "implementation_generated_code_and_reasoning": 6000,
+        "tool_output_and_debugging": 2000,
+        "tests_and_downstream_verification": 4000,
+        "self_review_and_gap_analysis": 3000,
+        "gap_repair_allowance": 3000,
+        "PR_CI_evidence_build_memory_closeout": 2500
+      },
+      "complete_companion_reread_reserve": 4302,
+      "unknown_tokenizer_margin": 6144,
+      "exception_rationale": "The complete A-stateful A0\u2013A6 request/effect/current-guard sequence has one integration oracle; splitting its starting state or output comparisons would undermine the oracle."
+    }
+  ],
+  "remaining_rejections": [
+    {
+      "key": "DISC03B",
+      "full_run_estimate": 117625,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 2425
+    },
+    {
+      "key": "SEM02A",
+      "full_run_estimate": 121424,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 6224
+    },
+    {
+      "key": "SEM02B",
+      "full_run_estimate": 117020,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 1820
+    },
+    {
+      "key": "SEM03B",
+      "full_run_estimate": 118145,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 2945
+    },
+    {
+      "key": "EVAL02A",
+      "full_run_estimate": 116502,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 1302
+    },
+    {
+      "key": "RES01B",
+      "full_run_estimate": 125052,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 9852
+    },
+    {
+      "key": "RES01E",
+      "full_run_estimate": 119783,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 4583
+    },
+    {
+      "key": "DATA02D",
+      "full_run_estimate": 119352,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 4152
+    },
+    {
+      "key": "RES01C",
+      "full_run_estimate": 119920,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 4720
+    },
+    {
+      "key": "RES04E",
+      "full_run_estimate": 119909,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 4709
+    },
+    {
+      "key": "DATA05B",
+      "full_run_estimate": 116042,
+      "status": "unresolved-size-rejection",
+      "required_reduction": 842
+    }
+  ],
+  "safety": "No canonical/shared candidate writes; original full reserves, current same-transaction guards, ActivationBinding, F3 TIME/IDENT duties and fixture values retained. A3 evidence contradiction is untouched. Independent readability/section-boundary review and final inclusive root remeasurement required.",
+  "qualification": "No actual-code or future noncompaction guarantee; no threshold or work-reserve reduction. Existing upstream semantic assurance reused; this is an affected packet review, not a fresh upstream audit."
+}

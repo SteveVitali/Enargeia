@@ -1,0 +1,1560 @@
+{
+  "openapi": "3.1.2",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Enargeia selected Toronto reference contract",
+    "version": "1.0.0",
+    "description": "PROPOSED DESIGN ONLY. Q3 selected bounded pull/JSON/CSV/watchlist scope; current source, tenant, processor and customer-use gates remain. No live server, price or authorization is implied. Signup/session/checkout/provider ingress are G3/H2 integration contracts, not unauthenticated endpoints silently activated here."
+  },
+  "paths": {
+    "/v1/coverage": {
+      "get": {
+        "operationId": "getCoverage",
+        "summary": "Read deterministic offered scope and qualified coverage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "toronto-permit-reference-v1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CoverageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/baselines": {
+      "post": {
+        "operationId": "createBaseline",
+        "summary": "Freeze admitted as-published reference baseline and eventual changes checkpoint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Tenant+operation scoped; same key/different canonical request is409. Retained24h only if permitted; expired key never bypasses durable business uniqueness."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselinePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselineRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/baselines/pages": {
+      "get": {
+        "operationId": "getBaselinePage",
+        "summary": "Continue same immutable bounded baseline under current policy",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Cursor"
+            },
+            "description": "Opaque tenant/principal-bound continuation. Source offsets, timestamps and IDs are not accepted as cursors."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "First page selects 1..100 (default100 only without cursor). Continuation uses its stored page_limit when omitted; a different explicit limit returns409 cursor_reset_required. Same cursor replays its immutable materialized page subject to current policy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselinePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "description": " Cursor binds immutable mode-specific manifest position/page bounds, limit and selection digest; first use materializes once. Current watchlist/auth/policy mutation resets; no publication order is used as a private-input position."
+      }
+    },
+    "/v1/changes": {
+      "get": {
+        "operationId": "getChanges",
+        "summary": "Read complete publication groups through fixed high-water mark",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Cursor"
+            },
+            "description": "Opaque tenant/principal-bound continuation. Source offsets, timestamps and IDs are not accepted as cursors."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "First page selects 1..100 (default100 only without cursor). Continuation uses its stored page_limit when omitted; a different explicit limit returns409 cursor_reset_required. Same cursor replays its immutable materialized page subject to current policy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ChangePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "description": " Cursor binds immutable mode-specific manifest position/page bounds, limit and selection digest; first use materializes once. Current watchlist/auth/policy mutation resets; no publication order is used as a private-input position."
+      }
+    },
+    "/v1/cases/{public_id}": {
+      "get": {
+        "operationId": "getCase",
+        "summary": "Read current or explicitly retained historical case projection",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "currently_asserted",
+                "as_published",
+                "as_delivered"
+              ]
+            }
+          },
+          {
+            "name": "publication_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "With publication_version, required only for as_published."
+          },
+          {
+            "name": "publication_version",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "delivery_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Required only for as_delivered; owning tenant only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CaseView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/evidence/{evidence_id}": {
+      "get": {
+        "operationId": "getEvidence",
+        "summary": "Read permitted record-version evidence projection; never raw storage redirect",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/EvidenceView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/references": {
+      "get": {
+        "operationId": "listReferences",
+        "summary": "List tenant-private watchlist",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Cursor"
+            },
+            "description": "Opaque tenant/principal-bound continuation. Source offsets, timestamps and IDs are not accepted as cursors."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "First page selects 1..100 (default100 only without cursor). Continuation uses its stored page_limit when omitted; a different explicit limit returns409 cursor_reset_required. Same cursor replays its immutable materialized page subject to current policy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ReferencePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "description": " Cursor binds immutable mode-specific manifest position/page bounds, limit and selection digest; first use materializes once. Current watchlist/auth/policy mutation resets; no publication order is used as a private-input position."
+      },
+      "post": {
+        "operationId": "createReference",
+        "summary": "Create private reference without creating shared identity",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Tenant+operation scoped; same key/different canonical request is409. Retained24h only if permitted; expired key never bypasses durable business uniqueness."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong opaque private current-state ETag. No embedded private input."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/TenantReferenceView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/NativeReferenceInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/references/{reference_id}": {
+      "get": {
+        "operationId": "getReference",
+        "summary": "Read owning tenant private match state",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong opaque private current-state ETag. No embedded private input."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/TenantReferenceView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteReference",
+        "summary": "Delete tenant-private reference with expected current ETag; obey exact retention",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Tenant+operation scoped; same key/different canonical request is409. Retained24h only if permitted; expired key never bypasses durable business uniqueness."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Exact strong ETag of tenant-private current state; stale412, absence428."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deletion applied to current private store; permitted tombstone/backup/notice limits remain",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "412": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "428": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/exports": {
+      "post": {
+        "operationId": "createExport",
+        "summary": "Generate fixed projection from authorized baseline snapshot",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Tenant+operation scoped; same key/different canonical request is409. Retained24h only if permitted; expired key never bypasses durable business uniqueness."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/exports/{export_id}": {
+      "get": {
+        "operationId": "getExport",
+        "summary": "Inspect export generation, expiry and restriction",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/exports/{export_id}/download": {
+      "get": {
+        "operationId": "downloadExport",
+        "summary": "Authenticated revocable gateway; current policy checked before every bounded chunk",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "X-Download-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Cursor"
+            },
+            "description": "Short-lived opaque export+tenant+principal token, not a direct object URL."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current-authorized fixed export. Range requests are not supported; partial transfer restarts with same dedup entitlement. Generation is not download receipt.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportDocument"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "text/csv"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "416": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Read operational reservations; no event or overage charges",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/UsageView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/subscription": {
+      "get": {
+        "operationId": "getSubscription",
+        "summary": "Read local reconciled flat subscription state",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/SubscriptionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/subscription/cancel": {
+      "post": {
+        "operationId": "cancelSubscription",
+        "summary": "Queue idempotent standard period-end cancellation",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Tenant+operation scoped; same key/different canonical request is409. Retained24h only if permitted; expired key never bypasses durable business uniqueness."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/SubscriptionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CancelRequest"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque API credential",
+        "description": "G3 binds principal to one tenant; clients cannot supply tenant_id. Server obtains current authorization. No credentials in this artifact."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Machine-readable safe failure. No subject/count/policy-private details. Authentication and tenant binding precede existence lookup.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "const": "private, no-store"
+            },
+            "description": "Every payload response and error; no shared cache."
+          },
+          "X-Request-Id": {
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+            }
+          },
+          "X-Contract-Version": {
+            "schema": {
+              "const": "1.0"
+            }
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Present on429 and retryable503; seconds only."
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+      },
+      "CoverageResponse": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CoverageResponse"
+      },
+      "BaselineRequest": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselineRequest"
+      },
+      "BaselinePage": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselinePage"
+      },
+      "ChangePage": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ChangePage"
+      },
+      "CaseView": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CaseView"
+      },
+      "EvidenceView": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/EvidenceView"
+      },
+      "NativeReferenceInput": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/NativeReferenceInput"
+      },
+      "TenantReferenceView": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/TenantReferenceView"
+      },
+      "ReferencePage": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ReferencePage"
+      },
+      "ExportRequest": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportRequest"
+      },
+      "ExportStatus": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportStatus"
+      },
+      "UsageView": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/UsageView"
+      },
+      "SubscriptionView": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/SubscriptionView"
+      },
+      "CancelRequest": {
+        "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CancelRequest"
+      }
+    }
+  },
+  "x-schema-registry": {
+    "G2": "P01_contract.json#/design_schema",
+    "upstream": "Exact SHA256/URI/selector schema_imports in P01_contract.json; offline only"
+  },
+  "x-contract-limitations": [
+    "Reject unknown query parameters and JSON properties; body64KiB, response1MiB, group100operations, scan1000publications,100references/request, no arbitrary query/filter/traversal. Numerical proposal limits require Q4/G6/G5 evidence before offer.",
+    "Current public reads use newest actually published coherent projection; as_published/as_delivered require exact retained publication/delivery refs and current policy. Full known/observed/recomputed_history/availability modes remain exact internal F3 TemporalQuery/QueryOutcome contracts, not initial public query expansion.",
+    "Cancellation202 means command persisted locally; provider confirmation/reconciliation determines terminal success. Corrective service remains independently admitted even after ordinary entitlement ends.",
+    "No initial webhook/digest endpoints or usage-meter provider submission. Extension activation retains signature/time/delivery-ID, bounded retry/replay, failure-isolation and actual transport test duties."
+  ]
+}

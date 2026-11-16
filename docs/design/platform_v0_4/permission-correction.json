@@ -1,0 +1,7 @@
+{
+  "finding": "R3 authalignment",
+  "before_sha256": "450028f5053809203dd8519ff1ab7700dff3789339507db37f574721a511de9c",
+  "after_sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+  "changed": "only explicit conditional CSRF/session rule and12th structural check; schema unchanged",
+  "recorded_at": "2026-11-12T04:30:37Z"
+}

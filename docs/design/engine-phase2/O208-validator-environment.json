@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-11-16T05:01:16Z",
+  "scope": "Fresh temporary validator dependencies only, under existing META_PLAN narrow design-validator allowance. No application implementation/dependencies, source data, paid API or runtime pass.",
+  "target": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/validator-packages",
+  "packages": [
+    {
+      "name": "jsonschema",
+      "version": "4.17.3",
+      "archive_hashes": {
+        "sha256": "a870ad254da1a8ca84b6a2905cac29d265f805acc57af304784962a2aa6508f6"
+      }
+    },
+    {
+      "name": "attrs",
+      "version": "25.3.0",
+      "archive_hashes": {
+        "sha256": "427318ce031701fea540783410126f03899a97ffc6f61596ad581ac2e40e3bc3"
+      }
+    },
+    {
+      "name": "pyrsistent",
+      "version": "0.20.0",
+      "archive_hashes": {
+        "sha256": "c55acc4733aad6560a7f5f818466631f07efc001fd023f34a6c203f8b6df0f0b"
+      }
+    }
+  ],
+  "installer_report_sha256": "57a038653cd337524aa63e6858109cc2802431ae6fe523314b6a4cccbeddaaa1",
+  "installer_log_sha256": "4648bc299c06130afe15e6c957bdb4dd53c60a91e30afb7e659198edc7f95418",
+  "network_scope": "Public package retrieval for exact pinned validator wheels; substantive owner/fixture probes are offline."
+}

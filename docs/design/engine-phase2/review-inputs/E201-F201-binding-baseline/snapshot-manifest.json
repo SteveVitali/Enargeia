@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-13T02:03:52Z",
+  "basis": "Preserved exact pre-correction F review or accepted E owner identities; no permission to mutate canonical state",
+  "handoff": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-final-handoff.json",
+  "handoff_sha256": "65ebb6c56cde501a132d15476a5a1b49435a41265320f6eb9135ce3ab675f84d",
+  "files": [
+    {
+      "file": "E201.md",
+      "sha256": "b5ceadda4676f64c0d266c74d737062e71fcafd12913106bd27b36679f3a2a86",
+      "bytes": 57153
+    },
+    {
+      "file": "E201-inputs.json",
+      "sha256": "1a39fe2c7bfb4ef5b0c4b1f6c9c3aa5d32a50dcf5c438106bee8e1602deec4b0",
+      "bytes": 26588
+    },
+    {
+      "file": "E201-capabilities.json",
+      "sha256": "d2470e29312ddebc47a8ea27c804be66ceb3f4a97c289726f8ae6baf81b2db92",
+      "bytes": 557969
+    },
+    {
+      "file": "E201-openapi.json",
+      "sha256": "993244c317a1a73c202c1c695cfe2d4264e2470a16ef00bea028be4ca6e2574b",
+      "bytes": 1475632
+    },
+    {
+      "file": "E201-contracts.json",
+      "sha256": "ffe8992151144c5d7af08ec72793fdb478f990b325673ca23c6c9cf32c5e845e",
+      "bytes": 1218757
+    },
+    {
+      "file": "E201-route-successors.json",
+      "sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "bytes": 263720
+    },
+    {
+      "file": "E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "bytes": 1331342
+    },
+    {
+      "file": "E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "bytes": 963147
+    },
+    {
+      "file": "E201-requirements.json",
+      "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "bytes": 19314
+    },
+    {
+      "file": "E201-dcore-validation.json",
+      "sha256": "9bac323fafe43be8258311e9bee1da2c038ecdc57fc37343eb4a400d57609459",
+      "bytes": 20176
+    },
+    {
+      "file": "E201-dcore-checks.json",
+      "sha256": "2d1431dc693af4ab79dca0e02c22a70fe6324f84040c23a14112c789c4f2b7ef",
+      "bytes": 15483
+    }
+  ]
+}

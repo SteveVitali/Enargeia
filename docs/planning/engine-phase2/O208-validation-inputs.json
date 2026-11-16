@@ -1,0 +1,67 @@
+{
+  "checked_at": "2026-11-16T05:36:50Z",
+  "status": "PASS",
+  "command": [
+    "bash",
+    "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-O208-planning-final-ixq60sor",
+    "--planning",
+    "docs/planning/engine-phase2/research-ledger.md",
+    "--json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-planning-validation.json"
+  ],
+  "exit_code": 0,
+  "checker_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "projection": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-O208-planning-final-ixq60sor",
+  "only_checker_input": {
+    "path": "docs/planning/engine-phase2/research-ledger.md",
+    "sha256": "ec06292209789b31c6c0e2c66d7961ce1e35378c14254e0a6c3a2050b809b7cd"
+  },
+  "named_inputs": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "ec06292209789b31c6c0e2c66d7961ce1e35378c14254e0a6c3a2050b809b7cd"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "2c0f42742d49ac49eafa4745f1dfcee42567dd20ca2c63172ab30a3cb1e96025"
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "sha256": "fcee4e4cef8e07277e059d8e26d18a964fe44dd6ef7b38f80f300504c17ee609"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "c34f46619f95d9e79a30830eeae703352a53e10f4e2f42a27a6cb6d3a8bec843"
+    },
+    {
+      "path": "docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md",
+      "sha256": "115789924bb8ae0e3197454bc349ebac1c888bdb451435862f08e6f22458e921"
+    }
+  ],
+  "checks": {
+    "units_unique": 24,
+    "acyclic_nodes": 24,
+    "ledger_rows": 24,
+    "O208_dependencies_done": [
+      "O207",
+      "D203",
+      "D202",
+      "F201",
+      "E201"
+    ],
+    "current_state": {
+      "projectStatus": "IN_PROGRESS",
+      "nextUnit": "O204",
+      "lastCompleted": "O208",
+      "blockedOn": "ER-05 exact reviewed v0.9 adoption",
+      "specOut": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "updatedAt": "2026-11-16T05:35:59Z"
+    },
+    "final": true
+  },
+  "stdout": "check-build-memory --planning: /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-O208-planning-final-ixq60sor/docs/planning/engine-phase2/research-ledger.md\n  \u2713 no violations (0 warning(s))\n  JSON: /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-planning-validation.json\n",
+  "stderr": "perl: warning: Setting locale failed.\nperl: warning: Please check that your locale settings:\n\tLC_ALL = \"C.UTF-8\",\n\tLC_CTYPE = \"C.UTF-8\",\n\tLANG = \"C.UTF-8\"\n    are supported and installed on your system.\nperl: warning: Falling back to the standard locale (\"C\").\n",
+  "report_sha256": "1f95b477749c6c6b304a44923ea7cd722a04839900fc6fa522844c3779debec5",
+  "scope": "Actual unmodified build-memory planning checker on ledger-only isolated projection, plus finite exact named phase2 unit/dependency/state/identity checks. No canonical metadata traversal, historical runner substitution or source/runtime proof."
+}

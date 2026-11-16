@@ -1,0 +1,282 @@
+{
+  "schema": "enargeia.phase2.C201-C202.review/1",
+  "reviewer": "/root/phase2_acquisition_semantic_review",
+  "recorded_at": "2026-11-12T22:45:39.382625+00:00",
+  "status": "changes_required_before_combined_acceptance",
+  "scope": "One original-first coherent substantive review; root sole canonical writer; affected recheck only after corrections.",
+  "original_criteria": [
+    {
+      "id": "K1",
+      "basis": "ENGINE_VISION; META_PLAN; C201; B201 J01-1",
+      "criterion": "Finite recurring discovery produces previously unprovided candidates from admitted seeds and a declared opportunity frame, separately from known-source refresh and per-use admission."
+    },
+    {
+      "id": "K2",
+      "basis": "C202 unit; B201 sections 3-6/J01-2",
+      "criterion": "Permitted evidence produces reviewed/versioned meaning and executable partial mappings, preserving grain/key/time/uncertainty, nonmapping/contrary evidence and scoped joins."
+    },
+    {
+      "id": "K3",
+      "basis": "META_PLAN agent-ready standard; A204 exact-artifact duty; B201 C14",
+      "criterion": "Producer-consumer contracts close across identity, types, references, state, authority and the same verified/executed artifact. Mandatory architecture cannot be delegated to ticket agents; later physical implementation and owned empirical experiments may remain."
+    },
+    {
+      "id": "K4",
+      "basis": "B201 Q11/C01-C14; inherited F1-F4/G3-G4/J1 selectors",
+      "criterion": "Current permission and semantic currency are independent. Historical queries/retries/caches/replay/restore retain current controls, distinct completeness/absence, root budgets and idempotent effects."
+    },
+    {
+      "id": "K5",
+      "basis": "Founder ER-02; C202 acceptance; B201 section 6",
+      "criterion": "Least-discretionary baseline, independent labels, held-out regimes, useful coverage and all-attempt human/cash costs govern scoped promotion/downgrade/provider substitution; confidence and schema validity are not truth."
+    },
+    {
+      "id": "K6",
+      "basis": "Founder admin principle; B201 J01",
+      "criterion": "Every capability has shared HTTP/admin inspection/control/history/errors. J01 requires actual discovery/profile production, population query, independently supported actual cross-domain relation, correction and fixed capability denominator."
+    },
+    {
+      "id": "K7",
+      "basis": "C201 extraction/coverage deliverables; B201 missingness/time",
+      "criterion": "Document/OCR/browser/model limits and unknown/unavailable/unstarted states are representable without invented facts or timestamps."
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "inspected_scope": "Full exact authority/read-boundary instructions."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "4e77a4e3f75b93995c3dcb96338cbfb9f5456de317d9e80d21e21390fa2a5f40",
+      "inspected_scope": "Full intent/dependencies/evidence/agent-ready standard and validator exception."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "inspected_scope": "B201/C201/C202 rows extracted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "inspected_scope": "Full founder statement."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "inspected_scope": "Scope/horizon/grain/time/Q01-Q17/C01-C14/J01/evaluation/inherited-duty anchors; targeted rereads after combined-display truncation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "inspected_scope": "Top-level horizon/baseline and complete proof_contract; query/correction truth also inspected in charter, not fresh oracle audit."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+      "sha256": "be4d43df89c791704ddd479c624dbda26e134a9bfcd7e5d536e85bea5379ea74",
+      "inspected_scope": "Current held/access/source constraints only; historical state is not live authority."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/resynthesis/input-index.json",
+      "sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "inspected_scope": "Exact F1/F2/F3/F4/G3/G4/J1 registered paths/selectors/precedence."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "inspected_scope": "/type_system inventory; /semantic_invariants."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "inspected_scope": "/design_schema/$defs NativeObservation, AcceptedBatch, AcquisitionContract, RunPlan; /schema_usage, /semantic_invariants, /adapter_interfaces, /f1_bridge."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "inspected_scope": "/import_usage and schema inventory; no full temporal re-review."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "inspected_scope": "/import_contract; /mapping_contracts; /design_schema/$defs MappingProfile, NormalizationRequest, AssertionProposal, NormalizationResult."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G3_artifacts/P01_contract.json",
+      "sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "inspected_scope": "/semantic_invariants."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "inspected_scope": "/release_guard; /semantic_invariants; /budget_dimensions."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "inspected_scope": "/inherited_record_seams F2.NativeObservation; relevant release/recovery seams; /storage_semantics; /private_head_authority."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201.md",
+      "sha256": "e429efa07088c3b26639c0b87ed47c36d32463d1733097661ab38088518f2e3e",
+      "inspected_scope": "Frozen candidate narrative through overlapping targeted reads; decisive schema definitions/seams and input provenance. Not exhaustive semantic execution."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201-contracts.json",
+      "sha256": "ece321d1b1539aa7dfc43ec4bd1832eff768bdac96f28b4572ac0eb9f7efff62",
+      "inspected_scope": "Frozen candidate narrative through overlapping targeted reads; decisive schema definitions/seams and input provenance. Not exhaustive semantic execution."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201-inputs.json",
+      "sha256": "6b0cc8c1cd0d60c4060a4fae5b08df111abe1352401033fe97df5016df750ec0",
+      "inspected_scope": "Frozen candidate narrative through overlapping targeted reads; decisive schema definitions/seams and input provenance. Not exhaustive semantic execution."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C202.md",
+      "sha256": "28a934198241076c07b8bb46300fa274515eaa973161fc9f0b9f4bd45703e789",
+      "inspected_scope": "Frozen candidate narrative through overlapping targeted reads; decisive schema definitions/seams and input provenance. Not exhaustive semantic execution."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C202-contracts.json",
+      "sha256": "a569041b2a32d307deff4f24ff21780d934ec4f0e576a1c9c3dbce86fa24f0d7",
+      "inspected_scope": "Frozen candidate narrative through overlapping targeted reads; decisive schema definitions/seams and input provenance. Not exhaustive semantic execution."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C202-inputs.json",
+      "sha256": "c8d2192d13e9415bff61fa6e91c8731baeb1a0618dda2d7356f6e6f1c47f1e9c",
+      "inspected_scope": "Frozen candidate narrative through overlapping targeted reads; decisive schema definitions/seams and input provenance. Not exhaustive semantic execution."
+    }
+  ],
+  "primary_documentary_checks": [
+    {
+      "url": "https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/",
+      "anchor": "Query description/returnIdsOnly",
+      "result": "Supports documented one-million object-ID ceiling, not actual deployment behavior."
+    },
+    {
+      "url": "https://support.socrata.com/hc/en-us/articles/43491231777047-Using-the-SODA3-API",
+      "anchor": "Overview/authentication/pagination, updated2026-10-09",
+      "result": "Supports stated SODA1/2/3 and authenticated query versus full-public-export distinctions."
+    },
+    {
+      "url": "https://www.w3.org/TR/annotation-model/",
+      "anchor": "4.2 selectors,4.3 state",
+      "result": "Supports representation-state versus selector distinction; no guaranteed mutable-page replay."
+    },
+    {
+      "url": "https://arxiv.org/html/2606.30371v2",
+      "anchor": "3.3.5/3.4/runtime passage",
+      "result": "Supports gold/silver ranking divergence and excluded configuration/human design costs."
+    },
+    {
+      "url": "https://www.vldb.org/pvldb/vol18/p4171-patel.pdf",
+      "anchor": "2.3, pages2-3",
+      "result": "Guarantees are relative to a reference algorithm, not independent factual truth."
+    },
+    {
+      "url": "https://typesafe.ai/blog/introducing-system-one-models-and-jev",
+      "anchor": "Typed nongenerative outputs/results/nuances",
+      "result": "Vendor-described typed decisions only; candidate correctly does not transfer confidence/performance to Enargeia truth."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "priority": 1,
+      "affected_units": [
+        "C202"
+      ],
+      "title": "Close the logical executable mapping, join and activation ABI",
+      "criteria": [
+        "K2",
+        "K3",
+        "K4",
+        "K6"
+      ],
+      "anchors": [
+        "C202.md sections 3, 4.1, 6.2, 8.2, 10-11",
+        "C202-contracts.json /$defs/SemanticProgram line1537; PromotionDecision line1621; JoinabilityProposal line1116; IRExpression line684",
+        "F4 /design_schema/$defs/MappingProfile, NormalizationRequest, AssertionProposal, NormalizationResult; G4 /release_guard"
+      ],
+      "finding": "The prose requires an exact-artifact chain, but new records on that chain have neither a concrete definition nor an exact imported adapter: MappingProposal, ActivationBinding, TaskPolicyVersion and ModelProgramVersion are named/minimum-content descriptions. SemanticProgram stores edges/emission refs but has no declared compiled-executable binding (or explicit statement that its IR is itself the sole executable), complete dependency manifest or approved executable-join binding. JoinabilityProposal remains opportunity/proposed/needs_evidence/rejected; the promised approved JoinContract has no defined successor. Conditions, null/ambiguity, valid-extent and multiplicity rules are generic references without a declared target representation/semantics. The finite typed C202 result handed to D202 is neither supplied nor explicitly adapted to inherited F4. An implementer must invent what is approved, executed and emitted.",
+      "concrete_failure": "Q05/J01 cannot yet construct a closed object chain from an approved scoped join to the exact executable, review/evaluation/replay/impact, activation and specified consumer input. C14/SEM-T12 says repaired B must fail under A approval, but the current shapes do not identify the executable representation and complete dependency chain to compare. ArtifactRef is a pointer, not the missing target contract.",
+      "closure_criteria": [
+        "Define or precisely import/adapt the C202-owned logical proposal/program/join/task/model/activation records and executable rules needed by the journey. Choose explicitly whether interpreted IR or another compiled artifact is executed; bind its complete exact version/digest/dependencies.",
+        "Define the logical C202-to-D202 proposal port or exact adapter preserving F3/F4 grain/value/time/origin/native-batch/policy meanings. D202 still owns normalization/resolution execution and canonical changes; D201 still owns physical persistence/concurrency/codec; F201 still owns actual evaluation thresholds/oracles/readouts. Do not defer the C202 ABI itself.",
+        "Provide at least one populated contract-level positive journey from packet/profile/proposal through reviewed exact program/activation to emitted proposal, including meaningful partial mapping and scoped join. It must contain real design values/bindings, not all-null/ref-only placeholders. Include changed rule/join/model/executable under unchanged approval and changed current authority as semantic rejection cases; structural checks alone do not prove these guards."
+      ],
+      "limits": "No production code, physical storage choice, source acquisition, labels, benchmark or empirical threshold adoption requested."
+    },
+    {
+      "id": "R2",
+      "priority": 1,
+      "affected_units": [
+        "C201",
+        "C202"
+      ],
+      "title": "Resolve the inherited native observation mapping dependency at bootstrap",
+      "criteria": [
+        "K2",
+        "K3",
+        "K6"
+      ],
+      "anchors": [
+        "C201.md section9 line228: mapping/ontology/resolution attach downstream",
+        "C201-contracts.json NativeBatchReady/SemanticPacket",
+        "C202.md sections3.1/4 and J01 section9.1",
+        "F2 /design_schema/$defs/NativeObservation semantic_mapping_ref; /adapter_interfaces parse; F4 /import_contract; J1 /inherited_record_seams F2.NativeObservation"
+      ],
+      "finding": "C201 retains F2 AcceptedBatch/native observations while saying mapping versions attach downstream. Exact inherited NativeObservation requires non-null VersionRef semantic_mapping_ref; J1 explicitly preserves that schema without field additions. C202 correctly requires actual profile production/review from the packet, but neither candidate defines the pre-semantic mapping reference or an explicit successor/adapter. Separately admitted samples can feed SourceUnderstandingPacket, so this does not prove all onboarding impossible; it is an unresolved mandatory field/lifecycle join in the native batch path.",
+      "concrete_failure": "A new source with admitted rows and unresolved meaning must preserve native observations before an active canonical mapping. The contracts require a mapping ref without defining a native-preservation profile or permitted successor form. Inventing a ref, preloading final semantics, silently editing F2 or treating intake receipt as activation violates stated invariants. Re-extraction and mapping-only replay lineage are also ambiguous.",
+      "closure_criteria": [
+        "Specify the authoritative bootstrap representation and exact meaning of semantic_mapping_ref, such as a concrete native-preservation profile distinct from canonical semantics, or a versioned successor/adapter retaining original F2 identity semantics.",
+        "Trace metadata-only, admitted unresolved sample, first native accepted batch, reviewed canonical activation and later remapping through actual declared types. Preserve actual profile-production trace, original observation times, unknowns/current policy and no receipt-as-activation.",
+        "Provide a native-only unresolved-source positive design instance and negative cases blocking invented/preloaded semantic authority; do not reduce J01 to maintenance."
+      ],
+      "limits": "No edits to frozen inherited files, fresh source research or runtime work required; a precise successor bridge suffices."
+    },
+    {
+      "id": "R3",
+      "priority": 2,
+      "affected_units": [
+        "C201"
+      ],
+      "title": "Represent missing pages and planned extractions without invented facts",
+      "criteria": [
+        "K3",
+        "K7"
+      ],
+      "anchors": [
+        "C201.md section8 and section10 failure table",
+        "C201-contracts.json /$defs/PageObservation line2207; Geometry line1795; ExtractionRun line3485"
+      ],
+      "finding": "PageObservation permits missing/encrypted/malformed/unsupported/restricted states but always requires Geometry with positive original dimensions, bbox and transform. A missing/unreadable page may have none. ExtractionRun permits planned yet always requires extraction_started_at as date-time. A planned run has no actual start. These ordinary states can only be serialized by inventing facts, omitting the declared record or violating schema.",
+      "concrete_failure": "A ten-page document with missing page7 needs an auditable coverage gap and a planned OCR retry. Unknown dimensions/transform and an unstarted retry cannot currently be encoded truthfully. Fabricated 1x1 geometry or using plan-created time as actual start corrupts locator/provenance meaning.",
+      "closure_criteria": [
+        "Represent known/unknown/not-observed geometry and start-time states with reason/evidence, or equivalent state-constrained nullable fields. Do not permit exact bbox resolution when required geometry is unknown.",
+        "Separate created/planned/scheduled time from actual start; running/completed claims require appropriate actual event evidence.",
+        "Add missing/encrypted-page and unstarted-extraction positive instances; reject exact resolution without geometry and completed extraction without required actual start."
+      ],
+      "limits": "No OCR/runtime experiment is needed for this representability correction."
+    }
+  ],
+  "positive_findings": [
+    "Eight-family/J01/Q11 meanings faithfully preserved without source/geography/buyer/budget inference.",
+    "Discovery/refresh/admission, native/canonical release, evidence/truth and partial/absence are separated with current-control/replay safeguards.",
+    "Independent labels, held-out regimes, all-assigned costs, provider substitution and unobservable semantic-drift limitations are explicit.",
+    "Producer API/admin inspection/control/history/failure coverage is substantive; actual mounted journeys remain correctly unperformed."
+  ],
+  "standards_check": {
+    "source": "Root message; scratch C201-C202-schema-check.json not independently read or rerun by reviewer",
+    "reported": "jsonschema4.25.1 Draft202012 offline registry: bothmeta PASS; all10 positive/negative instance expectations PASS.",
+    "limit": "Structural only; semantic_test_pairs unexecuted; no state/currentness/runtime acceptance inferred."
+  },
+  "assurance_limits": [
+    "No implementation/runtime tests, provider/model calls, actual source acquisition, human adjudication, performance or cost measurement.",
+    "Six decisive documentary pages checked; not a fresh audit of every citation or accepted upstream result. No comparator reprobe.",
+    "Exact allowlisted paths only; no repository discovery/status/globs, held/private/source payloads or expired validator custody.",
+    "Hashes identify exact read files; they do not claim every-line review. Selected inherited scopes recorded.",
+    "Unperformed empirical gates and later D201/D202/E201/F201-owned work remain legitimate where ownership/ports are explicit. Findings concern current concrete C201/C202 gaps."
+  ]
+}

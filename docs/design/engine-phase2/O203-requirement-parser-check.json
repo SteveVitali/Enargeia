@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-11-13T03:00:22Z",
+  "status": "PASS",
+  "pattern": "REQ-([A-Z]+|P2-[A-Z]+)-[0-9]+",
+  "original_count": 112,
+  "phase2_count": 96,
+  "expected_count": 208,
+  "actual_count": 208,
+  "missing": [],
+  "extra": [],
+  "nonliteral_expansions": [],
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/proposed-requirements.json",
+      "sha256": "6ea82ff89696f6e33ff65f88fae1a7e90dd7e483613e7fbc74f5fcbaa8f3cee6"
+    },
+    {
+      "path": "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+      "sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe"
+    }
+  ],
+  "extracted_function_sha256": "0ed825f9ff7d38c8861cc7b8a7e61d2d04cd17ec7519cf89c3d832d8b3af9f6c",
+  "isolated_projection": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-final-id-parser-d5pl3q59",
+  "limits": "Unmodified extracted actual spec_req_ids function only. No full canonical repository scanner, implementation, substantive conservation acceptance or runtime proof."
+}

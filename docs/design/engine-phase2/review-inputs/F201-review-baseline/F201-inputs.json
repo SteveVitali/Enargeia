@@ -1,0 +1,377 @@
+{
+  "schema": "F201-inputs/1",
+  "created_at": "2026-11-12T23:21:02.103695+00:00",
+  "author": "/root/phase2_evaluation_design",
+  "primary_pages_opened": 0,
+  "source_payloads_or_held_metadata": false,
+  "provider_model_calls": false,
+  "implementation_or_runtime": false,
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "scope": "bootstrap exact boundary",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "4e77a4e3f75b93995c3dcb96338cbfb9f5456de317d9e80d21e21390fa2a5f40",
+      "scope": "complete",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "85c41d97f74734bf3a8c3ad7edd9e74d66c2a63d99f0f472782e3fbd6d9f15cc",
+      "scope": "complete current state",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "scope": "F201 only",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "scope": "complete",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "scope": "full charter through chunked reads; accepted documentary input",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "scope": "full queries/corrections/proof contract plus all other fields",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "scope": "comparative findings/duties; accepted attribution only, no comparator reprobe",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements.json",
+      "sha256": "93c65f25a4a4b14b5143eec061da58b49299f14d25f6ac4b6aaad2dc879b1f63",
+      "scope": "29 proposals captured complete for conservation",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+      "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "scope": "sections20,21.1,25 and AppendixA introduction; exact selected relevant body, not entire747KB note",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/platform_v0_5/packet-index.json",
+      "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "scope": "selected I1/I2/I3/J1/G5/G6/G7/H7 entries; initial overlarge output truncated, not claimed full review",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/platform_v0_5/requirement-contracts.json",
+      "sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "scope": "112 statements/layers plus full emitted definitions for compound institutional/government/contractor duties; all full definitions preserved by exact reference, unchanged assurance reused",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/platform_v0_5/obligation-contracts.json",
+      "sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "scope": "packet/OBS/RC and representative full outline definitions; every original row preserved by reference and full child definitions; not new exhaustive original re-review",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/resynthesis/input-index.json",
+      "sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "scope": "selected Q4/I/G/H navigation; no archive discovery",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "f345c14d7dbd511e3e3681d7f77bb79bd1572785b10e796c53a92a3092ada9a4",
+      "scope": "complete current original rows; actual staffing/continuity duties preserved",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3",
+      "scope": "RC1–4 and bounded assurance limits",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "d5a8074f2ef8b23078ce2637b968759f916d64b4a88a3728a8b3fe4140b2f52a",
+      "scope": "actual Q4, H7 performer,scope correction,engine vision,ER01/02/03; source-decision constraints via bounded selected search",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_decomposition-handoff.md",
+      "sha256": "db4fc20f62c554fb826d8cc1b0ecdae48984e40965d43741ee5bd9de8f4e323b",
+      "scope": "full-tail/conservation/withheld-chain relevant passages",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/tickets/00_MANIFEST.md",
+      "sha256": "9957b800043bf2d4bf24fee78f33142d9c6fe640c3b13216031771d9d84c2d58",
+      "scope": "full-tail/gate/current-state duty passages",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/tickets/DEFERRALS.md",
+      "sha256": "51b4f81085e5bf48dda69f6e85590ce413740b54b0c976c7af34d5c19d91b90f",
+      "scope": "complete",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/decomposition-prompt.md",
+      "sha256": "99554a81a26196bab5971e09af8c9ee7044aae191444630fcb6e28188757137c",
+      "scope": "retained source/OBS/fulltail/current-evidence sections only; historical Toronto objective scope-superseded",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "scope": "dataset_contract/proposed_policy/customer_advantage/decision_stages",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/I2_artifacts/P01_contract.json",
+      "sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "scope": "counterexamples/scenario_index/source_study_boundary; full original scenario meanings reused at indexed acceptance hooks, not reaudited",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "scope": "protocol_originals/studies/gates/customer_advantage_contract/decision_stages",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "scope": "evaluation_convergence",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "scope": "future_owners/gates/objectives",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "scope": "operational_contract/control_demand/expansion/gates",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999",
+      "scope": "future_package/publication_register/gates",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_contract.json",
+      "sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+      "scope": "study/downstream/gates",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "docs/research/J3_artifacts/P01_contract.json",
+      "sha256": "920718972fdd3b0c132405fac6705c3bf67efddd74dc788c24037c29534c9b3e",
+      "scope": "clauses exact_clause/landings/before_use and quality/experiment/quota/support/compatibility/internal_objectives; historical actual Q4 scope",
+      "evidence": "local documentary/static reading; no source observation renewal"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "scope": "provisional top-level structure only; semantic integration not yet performed",
+      "acceptance": "not inferred",
+      "current_use": "historical first-read identity only; superseded for integration by dependencies below"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-contracts.json",
+      "sha256": "8a3ca6d870bf2ff3fc8c43077734e25d4a917f29c694283370544729e5cb039a",
+      "scope": "provisional top-level structure only; semantic integration not yet performed",
+      "acceptance": "not inferred",
+      "current_use": "historical first-read identity only; superseded for integration by dependencies below"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-fixtures.json",
+      "sha256": "3172789f76c2acdbab077d234e8de575cfc6e83cba6a2c690317e5de86cae6fe",
+      "scope": "provisional top-level structure only; semantic integration not yet performed",
+      "acceptance": "not inferred",
+      "current_use": "historical first-read identity only; superseded for integration by dependencies below"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "sha256": "bc0d25b4d9b17c9203355700a647f9aa66220bced01ade89a571faa6c2a126d2",
+      "scope": "provisional top-level structure only; semantic integration not yet performed",
+      "acceptance": "not inferred",
+      "current_use": "historical first-read identity only; superseded for integration by dependencies below"
+    }
+  ],
+  "unaccepted_dependency_closure": [
+    "one substantive independent F201 review and affected corrections"
+  ],
+  "checks": "Actual local JSON parse;112 exact original row/full-definition pointer resolutions;17Q/14C sequences;9 J01 capability categories. No test runner/runtime/source/human/independent review.",
+  "outputs": [
+    {
+      "file": "F201.md",
+      "sha256": "3535d018f4de41a5fcf8cad18155bd44a33d25350324222927f7d7a20ddd34e4"
+    },
+    {
+      "file": "F201-oracles.json",
+      "sha256": "4e53d79482e32aac92b79f877801d454c9acf9864b6a6bf64d0f6ed7ba72624e"
+    },
+    {
+      "file": "F201-economics.json",
+      "sha256": "7a070d59c003dc3dfd11bb55fbc0b9cc0792e780f618b7202dfabade9c5e11a1"
+    },
+    {
+      "file": "F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "file": "F201-convergence.md",
+      "sha256": "fd52f7a947427283258b7a639d0967b7a205ad43c6247a82a2e19cac2afcf32a"
+    }
+  ],
+  "dependency_convergence_at": "2026-11-13T01:49:24.291361+00:00",
+  "dependencies": [
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "status": "root-reported accepted",
+      "scope": "selected owner NativeV2/AssertionProposalV2/ExecutionRequest/EvaluationBinding/PromotionDecision/ActivationBinding definitions"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "status": "root-reported accepted",
+      "scope": "selected owner NativeV2/AssertionProposalV2/ExecutionRequest/EvaluationBinding/PromotionDecision/ActivationBinding definitions"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "status": "accepted canonical design",
+      "scope": "exact owner ABIs/closed synthetic fixture states; selected affected native/association/effect/time/delivery/repair paths"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "status": "accepted canonical design",
+      "scope": "exact owner ABIs/closed synthetic fixture states; selected affected native/association/effect/time/delivery/repair paths"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "status": "accepted canonical design",
+      "scope": "exact owner ABIs/closed synthetic fixture states; selected affected native/association/effect/time/delivery/repair paths"
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "status": "accepted canonical design",
+      "scope": "exact owner ABIs/closed synthetic fixture states; selected affected native/association/effect/time/delivery/repair paths"
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+      "status": "accepted canonical design",
+      "scope": "exact owner ABIs/closed synthetic fixture states; selected affected native/association/effect/time/delivery/repair paths"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "ffe8992151144c5d7af08ec72793fdb478f990b325673ca23c6c9cf32c5e845e",
+      "status": "accepted canonical E201 design",
+      "scope": "exact authoring/readout/split/truth/permission/bootstrap/lookup and fixture binding; no runtime or upstream review repeated"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "993244c317a1a73c202c1c695cfe2d4264e2470a16ef00bea028be4ca6e2574b",
+      "status": "accepted canonical E201 design",
+      "scope": "exact authoring/readout/split/truth/permission/bootstrap/lookup and fixture binding; no runtime or upstream review repeated"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "d2470e29312ddebc47a8ea27c804be66ceb3f4a97c289726f8ae6baf81b2db92",
+      "status": "accepted canonical E201 design",
+      "scope": "exact authoring/readout/split/truth/permission/bootstrap/lookup and fixture binding; no runtime or upstream review repeated"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "status": "accepted canonical E201 design",
+      "scope": "exact authoring/readout/split/truth/permission/bootstrap/lookup and fixture binding; no runtime or upstream review repeated"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "status": "accepted canonical E201 design",
+      "scope": "exact authoring/readout/split/truth/permission/bootstrap/lookup and fixture binding; no runtime or upstream review repeated"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-requirements.json",
+      "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "status": "accepted canonical E201 design",
+      "scope": "exact authoring/readout/split/truth/permission/bootstrap/lookup and fixture binding; no runtime or upstream review repeated"
+    },
+    {
+      "path": "docs/planning/engine-phase2/D201-D202-acceptance.json",
+      "sha256": "dcef95082975ac7c3a498751644f57e442f8c125d2904c5aad8badca82991f8a",
+      "status": "root acceptance record",
+      "scope": "installed exact primary owner identities"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-correction-handoff.json",
+      "sha256": "550addd1601224081a9d1fc7f2e898a52c0cbf0b7d4052910e179b2bf86b8013",
+      "status": "historical reviewed candidate handoff; superseded by root accepted canonical pins",
+      "scope": "all11 output identities verified; not acceptance"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements.json",
+      "sha256": "895ff393bcb6993e25f0814e88e114a86f0e5c8c7e14bc8388b84f91b0fc2c62",
+      "status": "92 accepted contribution proposals; unratified",
+      "scope": "complete exact proposal rows"
+    },
+    {
+      "path": "docs/planning/engine-phase2/E201-acceptance.json",
+      "sha256": "ab96663fa0b9dc0e65cf01e9c35d84ac31a9c48b7d917122da35a8309aa7de59",
+      "status": "root accepted E201 record",
+      "scope": "exact installed owner dependencies; no acceptance inferred from candidate"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-narrow-correction-check.json",
+      "sha256": "49a6d7dd40077be6c27dbbdaee7f6c98bef3d1b31c1c51488a166bada256655e",
+      "status": "accepted affected evidence",
+      "scope": "three scalar N1/N2 changes; schema definitions unchanged"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-input-reconciliation.json",
+      "sha256": "3a4f66316cb39ed306f81f86d5c7d81de75d849da8458ae1227cfa929f5ebd8e",
+      "status": "accepted historical input reconciliation",
+      "scope": "historical planning/provisional F references do not establish a reverse wire dependency"
+    }
+  ],
+  "affected_checks": [
+    "All extra semantic/discovery/join/identity/autonomy owner type names resolve",
+    "17 queries+14 corrections carry producer binding and finite closed semantic starting-state scope",
+    "14 temporal cases bind exact D201 seven-mode selector and delivery types",
+    "E201 actual current LabelDecision retains six original truth verdicts",
+    "Source-link integration explicitly zero-anchor; ID-COMPONENT-GATE remains separate",
+    "Verified accepted Dcore canonical primary pins and all11 exact corrected E201 output pins",
+    "New editable policy/split/readout schema fields and selected actual OpenAPI success projections resolved",
+    "71 complete accepted contribution proposal rows plus21 explicitly pending E201 rows and4 own unratified proposals",
+    "Original112/552/9 OBS/RC/tail retained; changed only dependency pins and additional proposal bindings",
+    "Synthetic oracle inputs/parameters/expected truth unchanged by affected integration",
+    "Final accepted E201 canonical pins verified; schema definitions unchanged across N1/N2 three-scalar correction",
+    "All92 exact accepted contribution proposal rows conserved,4 F201 candidates separate",
+    "Final F201 method/oracle/economic bindings consume accepted E201; historical E201 provisional-F readings have no schema/authority dependency"
+  ]
+}

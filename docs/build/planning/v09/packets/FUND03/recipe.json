@@ -1,0 +1,392 @@
+{
+  "id": "FUND03",
+  "title": "Scoped identity, browser security and privilege isolation",
+  "depends_on": [
+    "FUND01.2",
+    "FUND02"
+  ],
+  "accountable_requirements": [
+    "REQ-SEC-0001",
+    "REQ-SEC-0002"
+  ],
+  "sole_owner": [
+    "Sole current principal/membership/credential generation, verification/recovery and permission primitives.",
+    "G3 semantics with J1 effective security then platform/browser/E201 additions; exact engine credentials do not silently widen legacy definitions.",
+    "Isolation configuration owned here, actual deployed qualification contributed by OPS04; ADMIN02 supplies access workflow UI."
+  ],
+  "consumers": [
+    "ADMIN01",
+    "ADMIN02",
+    "OPS01",
+    "OPS02",
+    "DISC03",
+    "DATA05",
+    "OPS04"
+  ],
+  "acceptance_criteria": [
+    "Every read/replay/page/effect checks current actor/realm/tenant/generation/exact permission; unavailable current guard denies until OPS01.",
+    "Single-use mailbox/recovery proof binds actual principal/mailbox, expiration/revocation; no secrets in URL.",
+    "Mounted session/CSRF/Origin/Referer/Sec-Fetch-Site rules and mixed-auth rejection; safe methods never mutate.",
+    "Separate serving/acquisition/parser/writer/policy/support/deployment credentials/egress/private metadata; sandbox prevents arbitrary network/native SQL."
+  ],
+  "test_obligations": [
+    "All G3 threat_cases/effective-security adversaries, current revocation and wrong tenant/realm negatives.",
+    "Actual browser/process/role/transport and sandbox/egress staging checks; helper booleans do not prove deployment."
+  ],
+  "human_and_gates": [
+    "Actual privileged accounts/MFA/continuity and provider workflow evidence remain human/runtime gates; customer activation conditional."
+  ],
+  "planned_code_anchors": {
+    "verified": false,
+    "rule": "Implementation module/migration/API/admin service names are planned; no source inventory or code read was performed. Root must choose concrete paths from authorized named code reads."
+  },
+  "context_fit": "NOT CERTIFIED: exact transitive inputs plus full implementation/test/review/gap/repair/CI run must be measured; target89600, well below128000, outer153600 against256000 baseline.",
+  "closure_rule": "Complete selected semantic bodies plus recursive exact schema/import refs, guards, lifecycle/storage/wire and full relevant fixture starting states/oracles. No field-only extraction, empty schema placeholder or blanket huge registry dump.",
+  "key": "FUND03",
+  "prose_specs": [
+    [
+      "docs/design/G3_security-tenancy-accounts-and-access.md",
+      2
+    ],
+    [
+      "docs/design/G3_security-tenancy-accounts-and-access.md",
+      3
+    ],
+    [
+      "docs/design/G3_security-tenancy-accounts-and-access.md",
+      4
+    ],
+    [
+      "docs/design/G3_security-tenancy-accounts-and-access.md",
+      5
+    ],
+    [
+      "docs/design/G3_security-tenancy-accounts-and-access.md",
+      6
+    ],
+    [
+      "docs/design/G3_security-tenancy-accounts-and-access.md",
+      7
+    ],
+    [
+      "docs/design/G3_security-tenancy-accounts-and-access.md",
+      8
+    ],
+    [
+      "docs/design/platform_v0_5/browser-security.md",
+      null
+    ]
+  ],
+  "sql": [],
+  "json_roots": [
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/permission_catalog",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/role_permissions",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/role_qualifiers",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/endpoint_permissions",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/lifecycle",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/semantic_invariants",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/proposed_limits",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/threat_cases",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/deferred_contracts",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/effective_security_schema",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/permission_extension",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/seams",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/typed_document_projections/membership",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/typed_document_projections/credential",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "selector": "/x-semantic-guards",
+      "original_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "selector": "/x-authoring-kind-permissions",
+      "original_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6"
+    }
+  ],
+  "prose_recipe": [
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "lines": [
+        31,
+        46
+      ],
+      "heading": "## 2. Assets, adversaries and trust boundaries",
+      "extract_sha256": "3069fc52687e91ec17fc2fde39900ff0f9d2c9b5594915c7c3242f307524529c"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "lines": [
+        47,
+        71
+      ],
+      "heading": "## 3. Permission and tenant matrix",
+      "extract_sha256": "ce17c881a019f4d7339a35f5e40bdd4aeb504bd40e5062dd4f7344ed33329878"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "lines": [
+        72,
+        91
+      ],
+      "heading": "## 4. Typed authentication and account lifecycle",
+      "extract_sha256": "357a7833e8064e7893cac0704e23336cc7b243ef0cf071b82b16f3614e2d410d"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "lines": [
+        92,
+        110
+      ],
+      "heading": "## 5. Current authorization across every surface",
+      "extract_sha256": "93297b5c42184e9075eca99ca0ac47f60eb6b81096e830f6c4837d770da0032d"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "lines": [
+        111,
+        126
+      ],
+      "heading": "## 6. Fetch, parser and agent contracts",
+      "extract_sha256": "977942e988348375c9c468dbb0a26c7ebfb6a7262940bb48ef5b2516d387eac7"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "lines": [
+        127,
+        144
+      ],
+      "heading": "## 7. Secrets, audit, privacy, cancellation and recovery of stores",
+      "extract_sha256": "d43272809a398f162cda9059124ef7bf2bd40570ed5f91aeeb07102bc8a1dce9"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "lines": [
+        145,
+        163
+      ],
+      "heading": "## 8. Adversarial acceptance and ownership",
+      "extract_sha256": "82081b557d5847d68e7fd845f8579b775356dfd6767de81a55612554b842ad5a"
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-security.md",
+      "sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+      "lines": [
+        1,
+        58
+      ],
+      "heading": "whole document",
+      "extract_sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497"
+    }
+  ],
+  "literal_ref_closure": {
+    "closed_variant_edges": [],
+    "selected_nodes": 21,
+    "maximal_selections": 17,
+    "tokens": {
+      "cl100k_base": 18206,
+      "o200k_base": 18657
+    },
+    "unresolved_refs": [],
+    "selections": [
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "tokens": 4043
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/permission_catalog",
+        "tokens": 92
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/role_permissions",
+        "tokens": 239
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/role_qualifiers",
+        "tokens": 272
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/endpoint_permissions",
+        "tokens": 1748
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/lifecycle",
+        "tokens": 182
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/semantic_invariants",
+        "tokens": 898
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/proposed_limits",
+        "tokens": 292
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/threat_cases",
+        "tokens": 4275
+      },
+      {
+        "path": "docs/design/G3_artifacts/P01_contract.json",
+        "selector": "/deferred_contracts",
+        "tokens": 306
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/effective_security_schema",
+        "tokens": 4237
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/permission_extension",
+        "tokens": 192
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/seams",
+        "tokens": 855
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections/membership",
+        "tokens": 9
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections/credential",
+        "tokens": 11
+      },
+      {
+        "path": "docs/design/engine-phase2/E201-contracts.json",
+        "selector": "/x-semantic-guards",
+        "tokens": 102
+      },
+      {
+        "path": "docs/design/engine-phase2/E201-contracts.json",
+        "selector": "/x-authoring-kind-permissions",
+        "tokens": 515
+      }
+    ]
+  },
+  "measurements": {
+    "contracts.json": {
+      "sha256": "3dbb08bc40ca844d050b217c32405e54cd91aff4aab27772296cf804edefb67a",
+      "bytes": 72469,
+      "tokens": {
+        "cl100k_base": 16261,
+        "o200k_base": 16579
+      }
+    },
+    "prose.md": {
+      "sha256": "3824ad95f909a2070d4848106d1b8f994d61e2d80b55718e60b5e9021cb181e8",
+      "bytes": 61184,
+      "tokens": {
+        "cl100k_base": 11983,
+        "o200k_base": 12016
+      }
+    }
+  },
+  "companion_tokens": 28595,
+  "fit_status": "pending full run and independent semantic/protocol/fixture closure review",
+  "input_semantic_scope": "All selected JSON bodies exact after full mandatory overlays; schemas include complete transitive literal refs. Typed instance/protocol dependencies require separate semantic edge evidence.",
+  "full_run_estimate": {
+    "fixed_skill_agent_memory_allowance": 30000,
+    "code_tools_tests_review_repair_CI_closeout": 26000,
+    "ticket_two_reads_allowance": 5000,
+    "proxy_unknown_margin": 3431,
+    "total": 93026
+  }
+}

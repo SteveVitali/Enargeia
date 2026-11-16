@@ -1,0 +1,26 @@
+{
+  "source_hashes": {
+    "E201-backend-fixture-state.json": "1fed11a3220b9638192e9303ba08b436f1adab0b1d3cb399342e1117b8dfd5e3",
+    "E201-journeys.json": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+    "D201-fixtures.json": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+    "E201-contracts.json": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6"
+  },
+  "whole_wrapper_hash_recomputed": "5d66c8be9602078f44a3b1eb8806a12c572293856f160c4cf292399c85c5392c",
+  "whole_wrapper_hash_stored": "5d66c8be9602078f44a3b1eb8806a12c572293856f160c4cf292399c85c5392c",
+  "current_candidate_equals_A4": true,
+  "current_candidate_equals_record149": true,
+  "current_candidate_equals_D201_example13": true,
+  "current_candidate_vector_equals_wrapper": true,
+  "current_receipts_equal_wrapper": true,
+  "A_step_ids": [
+    "A0",
+    "A1",
+    "A1R",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6"
+  ],
+  "E_native_snapshot": "Exact imported A2/B2 plus E-A retained representation for maintenance verification; independent isolated state, not source acquisition"
+}

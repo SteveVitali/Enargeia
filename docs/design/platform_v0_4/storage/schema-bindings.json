@@ -1,0 +1,899 @@
+{
+  "status": "exact expected design registration values; not installed or admitted",
+  "schema_revision": [
+    {
+      "schema_id": "urn:enargeia:platform:0.1",
+      "schema_version": "0.1",
+      "schema_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:platform:0.1",
+      "json_pointer": "/$defs",
+      "selected_sha256": "a8ece15e118b828ac4c8756f2b75f496804bd1cbea545ac0862f11ebbd6c3991",
+      "artifact_file": "core.schema.json",
+      "installed_relative_path": "../core.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:profile:synthetic-permit:0.1",
+      "schema_version": "0.1",
+      "schema_sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:profile:synthetic-permit:0.1",
+      "json_pointer": "/$defs",
+      "selected_sha256": "8ad09f0b8db0dc01f3feb3f31f9aab640051f3b8c4a4357188338d0d93e9d2ef",
+      "artifact_file": "permit-profile.schema.json",
+      "installed_relative_path": "../permit-profile.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:profile:synthetic-licence:0.1",
+      "schema_version": "0.1",
+      "schema_sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:profile:synthetic-licence:0.1",
+      "json_pointer": "/$defs",
+      "selected_sha256": "d2e1d9736b2bf4e7005147d832614737e7c6f15ccb248aac756c0c01ce96ca50",
+      "artifact_file": "licence-profile.schema.json",
+      "installed_relative_path": "../licence-profile.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:semantic:0.1",
+      "json_pointer": "/$defs",
+      "selected_sha256": "32fe6bdd7f5ab75cbb1528e46410dd00b5cc50258571d037b1dc6614404c945e",
+      "artifact_file": "semantic.schema.json",
+      "installed_relative_path": "../semantic.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:platform:0.1#/$defs/PublicBundle",
+      "schema_version": "0.1",
+      "schema_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:platform:0.1",
+      "json_pointer": "/$defs/PublicBundle",
+      "selected_sha256": "cf6110a5563368db30541c5cf53facb40fcf6c44c8c188bd3b698a8aed6a0785",
+      "artifact_file": "core.schema.json",
+      "installed_relative_path": "../core.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#cases.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/cases.csv",
+      "selected_sha256": "8686452eb2ddaa191a53ff449b18a23078c257413c4bcc6571307b506b2c5110",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#events.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/events.csv",
+      "selected_sha256": "4ff71dfd6a7c0ed71b91a8049beae39718773653629df04c540555529f430a28",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#evidence.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/evidence.csv",
+      "selected_sha256": "0f4842a12ddec4859f5489787103883bc273259c124f71ed687619839281dbb4",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#permit_profile.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/permit_profile.csv",
+      "selected_sha256": "e19a01c8acc5dc5cfaf1e1481060cac6abdde70e54df91fb0fdac618f8e42403",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#licence_profile.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/licence_profile.csv",
+      "selected_sha256": "4b57768fb3cf2d657ff3db992508fe38db368365973a7e63e4afa9b5e0bc043c",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#coverage.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/coverage.csv",
+      "selected_sha256": "8f2f881836a89a43ca1224164ea19988237f0bad3dce0217d141e6037d417875",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#links.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/links.csv",
+      "selected_sha256": "98953b7d603b95eb77a73d2ce77e418898481faa39e82c285ac0c09f4b04f7b1",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    },
+    {
+      "schema_id": "urn:enargeia:csv:0.1#assertions.csv",
+      "schema_version": "0.1",
+      "schema_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "validator_contract_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_root_id": "urn:enargeia:csv:0.1",
+      "json_pointer": "/$defs/assertions.csv",
+      "selected_sha256": "411349094c90c8631c8a922054991ae9d2a1806f1071c57d0fa4ee80efa3ba34",
+      "artifact_file": "csv-row.schema.json",
+      "installed_relative_path": "../csv-row.schema.json"
+    }
+  ],
+  "profile_registration": [
+    {
+      "profile_id": "synthetic-permit",
+      "profile_version": "0.1",
+      "profile_kind": "synthetic_permit_v1",
+      "domain_kind": "permit_activity",
+      "profile_sha256": "7ccd781d22c4af33c7312bcf4210fc163bab71079d7886b3071c17afb6cc592f",
+      "native_schema_id": "urn:enargeia:profile:synthetic-permit:0.1",
+      "native_schema_version": "0.1",
+      "native_schema_sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "native_validator_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_id": "urn:enargeia:platform:0.1",
+      "schema_version": "0.1",
+      "query_version": "platform-query-0.1",
+      "synthetic_only": true
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "profile_kind": "synthetic_licence_v1",
+      "domain_kind": "licence_activity",
+      "profile_sha256": "f1cf262f8439ef35bbda07042d25e2f18c1ba21c17ec6615a9c287730da71c66",
+      "native_schema_id": "urn:enargeia:profile:synthetic-licence:0.1",
+      "native_schema_version": "0.1",
+      "native_schema_sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "native_validator_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "schema_id": "urn:enargeia:platform:0.1",
+      "schema_version": "0.1",
+      "query_version": "platform-query-0.1",
+      "synthetic_only": true
+    }
+  ],
+  "validator_contract": "protocol.md hash names semantic validation contract; actual validator implementation digest must separately be approved before runtime; no runtime code hash asserted",
+  "query_version": "platform-query-0.1 is this candidate interpreter identity; current immutable query/schema/profile/version equality mandatory",
+  "profile_sha256_basis": "SHA256 canonical JSON of exact synthetic Profile fixture descriptor (sorted keys, compact separators, ensure_ascii=true)",
+  "record_definitions": {
+    "Case": "urn:enargeia:platform:0.1#/$defs/Case",
+    "Event": "urn:enargeia:platform:0.1#/$defs/Event",
+    "Evidence": "urn:enargeia:platform:0.1#/$defs/Evidence",
+    "Coverage": "urn:enargeia:platform:0.1#/$defs/Coverage"
+  },
+  "native_definitions": [
+    "NativeKey",
+    "NativeRecord",
+    "DomainCase"
+  ],
+  "semantic_definition": [
+    {
+      "definition_kind": "MappingProfile",
+      "definition_id": "synthetic.permit.mapping",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/MappingProfile",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/mapping_profiles/0",
+      "body_sha256": "5e31f15b1ee5436aaf1813a886579499b982181e3c8a4f8f4aa9b3104839e418",
+      "body": {
+        "ref": {
+          "id": "synthetic.permit.mapping",
+          "version": "0.1"
+        },
+        "source_profile_ref": {
+          "id": "synthetic-permit",
+          "version": "0.1"
+        },
+        "native_schema_selector": {
+          "artifact_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        },
+        "rules": [
+          {
+            "ref": {
+              "id": "synthetic.permit.map.native_status",
+              "version": "0.1"
+            },
+            "input_selector": "/native_status",
+            "output_predicate_ref": {
+              "id": "permit.native_status",
+              "version": "0.1"
+            },
+            "transform": "identity_literal",
+            "mapping_relation": "exact",
+            "meaning_state": "source_label_only",
+            "output_value_type": "NativeValue",
+            "projection_type": "FieldText",
+            "missingness": "preserve state/value/reason without trim/casefold/coercion",
+            "forbidden_interpretations": [
+              "opening",
+              "physical completion",
+              "buyer need",
+              "same legal entity"
+            ]
+          },
+          {
+            "ref": {
+              "id": "synthetic.permit.map.decision_date",
+              "version": "0.1"
+            },
+            "input_selector": "/decision_date",
+            "output_predicate_ref": {
+              "id": "permit.decision_date",
+              "version": "0.1"
+            },
+            "transform": "identity_literal",
+            "mapping_relation": "exact",
+            "meaning_state": "source_label_only",
+            "output_value_type": "NativeValue",
+            "projection_type": "FieldText",
+            "missingness": "preserve state/value/reason without trim/casefold/coercion",
+            "forbidden_interpretations": [
+              "opening",
+              "physical completion",
+              "buyer need",
+              "same legal entity"
+            ]
+          },
+          {
+            "ref": {
+              "id": "synthetic.permit.map.resource_membership",
+              "version": "0.1"
+            },
+            "input_selector": "/resource_membership",
+            "output_predicate_ref": {
+              "id": "permit.resource_membership",
+              "version": "0.1"
+            },
+            "transform": "identity_literal",
+            "mapping_relation": "exact",
+            "meaning_state": "source_label_only",
+            "output_value_type": "NativeValue",
+            "projection_type": "FieldText",
+            "missingness": "preserve state/value/reason without trim/casefold/coercion",
+            "forbidden_interpretations": [
+              "opening",
+              "physical completion",
+              "buyer need",
+              "same legal entity"
+            ]
+          }
+        ],
+        "identity_contract": "resource epoch + ordered native key + native record kind; permit/revision/resource memberships distinct",
+        "conflict_contract": "retain contrary assertions and each supporting record; no last-row-wins and no address\u00d7role multiplication",
+        "policy_state": "synthetic_internal_design_only"
+      }
+    },
+    {
+      "definition_kind": "MappingProfile",
+      "definition_id": "synthetic.licence.mapping",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/MappingProfile",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/mapping_profiles/1",
+      "body_sha256": "676232b7aaa5f1e963d7c686b2c019a0355bfa00236f1cb1f9ab936b74a0359e",
+      "body": {
+        "ref": {
+          "id": "synthetic.licence.mapping",
+          "version": "0.1"
+        },
+        "source_profile_ref": {
+          "id": "synthetic-licence",
+          "version": "0.1"
+        },
+        "native_schema_selector": {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        },
+        "rules": [
+          {
+            "ref": {
+              "id": "synthetic.licence.map.native_status",
+              "version": "0.1"
+            },
+            "input_selector": "/native_status",
+            "output_predicate_ref": {
+              "id": "licence.native_status",
+              "version": "0.1"
+            },
+            "transform": "identity_literal",
+            "mapping_relation": "exact",
+            "meaning_state": "source_label_only",
+            "output_value_type": "NativeValue",
+            "projection_type": "FieldText",
+            "missingness": "preserve state/value/reason without trim/casefold/coercion",
+            "forbidden_interpretations": [
+              "opening",
+              "physical completion",
+              "buyer need",
+              "same legal entity"
+            ]
+          },
+          {
+            "ref": {
+              "id": "synthetic.licence.map.term",
+              "version": "0.1"
+            },
+            "input_selector": "/key/term_key",
+            "output_predicate_ref": {
+              "id": "licence.term",
+              "version": "0.1"
+            },
+            "transform": "identity_literal",
+            "mapping_relation": "exact",
+            "meaning_state": "source_label_only",
+            "output_value_type": "NativeValue",
+            "projection_type": "FieldText",
+            "missingness": "preserve state/value/reason without trim/casefold/coercion",
+            "forbidden_interpretations": [
+              "opening",
+              "physical completion",
+              "buyer need",
+              "same legal entity"
+            ]
+          },
+          {
+            "ref": {
+              "id": "synthetic.licence.map.application_link",
+              "version": "0.1"
+            },
+            "input_selector": "/linked_application",
+            "output_predicate_ref": {
+              "id": "licence.application_link",
+              "version": "0.1"
+            },
+            "transform": "native_relation",
+            "mapping_relation": "exact",
+            "meaning_state": "source_label_only",
+            "output_value_type": "NativeValue",
+            "projection_type": "FieldText",
+            "missingness": "preserve state/value/reason without trim/casefold/coercion",
+            "forbidden_interpretations": [
+              "opening",
+              "physical completion",
+              "buyer need",
+              "same legal entity"
+            ]
+          },
+          {
+            "ref": {
+              "id": "synthetic.licence.map.business_key",
+              "version": "0.1"
+            },
+            "input_selector": "/business_key",
+            "output_predicate_ref": {
+              "id": "licence.business_key",
+              "version": "0.1"
+            },
+            "transform": "identity_literal",
+            "mapping_relation": "exact",
+            "meaning_state": "source_label_only",
+            "output_value_type": "NativeValue",
+            "projection_type": "FieldText",
+            "missingness": "preserve state/value/reason without trim/casefold/coercion",
+            "forbidden_interpretations": [
+              "opening",
+              "physical completion",
+              "buyer need",
+              "same legal entity"
+            ]
+          }
+        ],
+        "identity_contract": "application/licence/term distinct; application business-key contradiction abstains from equivalence; a second application is distinct",
+        "conflict_contract": "retain contrary assertions and each supporting record; no last-row-wins and no address\u00d7role multiplication",
+        "policy_state": "synthetic_internal_design_only"
+      }
+    },
+    {
+      "definition_kind": "Predicate",
+      "definition_id": "permit.native_status",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Predicate",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/predicates/0",
+      "body_sha256": "4286246f6b96628b837d4e9b3732cc7b9b096831eb317453394bf8bf38757ee1",
+      "body": {
+        "ref": {
+          "id": "permit.native_status",
+          "version": "0.1"
+        },
+        "profile_kind": "synthetic_permit_v1",
+        "native_selector": "/native_status",
+        "value_type": "FieldText",
+        "meaning": "Literal source-described native_status only; no world-state inference.",
+        "unknown_behavior": "preserve_state_and_reason"
+      }
+    },
+    {
+      "definition_kind": "Predicate",
+      "definition_id": "permit.decision_date",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Predicate",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/predicates/1",
+      "body_sha256": "e1bc8b38f4cdc932c604b421d59c3a8ab7533f01722c2ba5560934703932ab2c",
+      "body": {
+        "ref": {
+          "id": "permit.decision_date",
+          "version": "0.1"
+        },
+        "profile_kind": "synthetic_permit_v1",
+        "native_selector": "/decision_date",
+        "value_type": "FieldText",
+        "meaning": "Literal source-described decision_date only; no world-state inference.",
+        "unknown_behavior": "preserve_state_and_reason"
+      }
+    },
+    {
+      "definition_kind": "Predicate",
+      "definition_id": "permit.resource_membership",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Predicate",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/predicates/2",
+      "body_sha256": "bd5016a5e8f198fc3b686c3b4c03fd0d62f30e58b8c679d41adc7f3da530f4aa",
+      "body": {
+        "ref": {
+          "id": "permit.resource_membership",
+          "version": "0.1"
+        },
+        "profile_kind": "synthetic_permit_v1",
+        "native_selector": "/resource_membership",
+        "value_type": "FieldText",
+        "meaning": "Literal source-described resource_membership only; no world-state inference.",
+        "unknown_behavior": "preserve_state_and_reason"
+      }
+    },
+    {
+      "definition_kind": "Predicate",
+      "definition_id": "licence.native_status",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Predicate",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/predicates/3",
+      "body_sha256": "fbde6cd373f89f118307dc68538b5e079e9563480132a9acd4e9a37da739ec95",
+      "body": {
+        "ref": {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        "profile_kind": "synthetic_licence_v1",
+        "native_selector": "/native_status",
+        "value_type": "FieldText",
+        "meaning": "Literal source-described native_status only; no world-state inference.",
+        "unknown_behavior": "preserve_state_and_reason"
+      }
+    },
+    {
+      "definition_kind": "Predicate",
+      "definition_id": "licence.term",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Predicate",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/predicates/4",
+      "body_sha256": "8c7950e686e5a4c0c2fbd9e993899836b06e484e5fef8a59af9706e63c975700",
+      "body": {
+        "ref": {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        "profile_kind": "synthetic_licence_v1",
+        "native_selector": "/key/term_key",
+        "value_type": "FieldText",
+        "meaning": "Literal source-described term only; no world-state inference.",
+        "unknown_behavior": "preserve_state_and_reason"
+      }
+    },
+    {
+      "definition_kind": "Predicate",
+      "definition_id": "licence.application_link",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Predicate",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/predicates/5",
+      "body_sha256": "091a2378f3607d5fe4004156c953be6b28ea963b7e8203010da48bf140f89709",
+      "body": {
+        "ref": {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        "profile_kind": "synthetic_licence_v1",
+        "native_selector": "/linked_application",
+        "value_type": "FieldText",
+        "meaning": "Literal source-described application_link only; no world-state inference.",
+        "unknown_behavior": "preserve_state_and_reason"
+      }
+    },
+    {
+      "definition_kind": "Predicate",
+      "definition_id": "licence.business_key",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Predicate",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/predicates/6",
+      "body_sha256": "1b14b7c0f10a0f3d29cffec781b5e6e96cf45e8492d227c50c962098fd629654",
+      "body": {
+        "ref": {
+          "id": "licence.business_key",
+          "version": "0.1"
+        },
+        "profile_kind": "synthetic_licence_v1",
+        "native_selector": "/business_key",
+        "value_type": "FieldText",
+        "meaning": "Literal source-described business_key only; no world-state inference.",
+        "unknown_behavior": "preserve_state_and_reason"
+      }
+    },
+    {
+      "definition_kind": "Materiality",
+      "definition_id": "synthetic.permit.materiality",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Materiality",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/materiality/0",
+      "body_sha256": "76872f295212fac2a0812f5cf622d057715be43440129c05db0218ebf71aa09a",
+      "body": {
+        "ref": {
+          "id": "synthetic.permit.materiality",
+          "version": "0.1"
+        },
+        "baseline": "baseline",
+        "ordinary_change": "meaningful_administrative_update",
+        "same_claim_correction": "required_correction",
+        "backfill": "no_attention",
+        "renewal": "meaningful_administrative_update",
+        "conversion": "no_attention",
+        "unknown_comparison": "no_emission",
+        "buyer_relevance": "not_established"
+      }
+    },
+    {
+      "definition_kind": "Materiality",
+      "definition_id": "synthetic.licence.materiality",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/Materiality",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/materiality/1",
+      "body_sha256": "d6f58fba3ac081d118cba558c90d099029fc69378089bfdd47e044d14222a2da",
+      "body": {
+        "ref": {
+          "id": "synthetic.licence.materiality",
+          "version": "0.1"
+        },
+        "baseline": "baseline",
+        "ordinary_change": "meaningful_administrative_update",
+        "same_claim_correction": "required_correction",
+        "backfill": "no_attention",
+        "renewal": "meaningful_administrative_update",
+        "conversion": "no_attention",
+        "unknown_comparison": "no_emission",
+        "buyer_relevance": "not_established"
+      }
+    },
+    {
+      "definition_kind": "ActivityFamily",
+      "definition_id": "synthetic.permit.activity-family",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/ActivityFamily",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/activity_families/0",
+      "body_sha256": "41a86c46c530c3efe5694e288fbc11c77c2d6bb71822125dc846504c74e7052e",
+      "body": {
+        "ref": {
+          "id": "synthetic.permit.activity-family",
+          "version": "0.1"
+        },
+        "query_class": "permit_activity_observed",
+        "ordinary_labels": [
+          "permit_activity_observed",
+          "permit_administrative_change"
+        ],
+        "baseline_label": "baseline_observed",
+        "baseline_requires_include_baseline": true,
+        "required_corrections_ignore_filter": true,
+        "exact_update_class_policy": "exact update label accepted as narrow alternative; family query includes all registered ordinary labels"
+      }
+    },
+    {
+      "definition_kind": "ActivityFamily",
+      "definition_id": "synthetic.licence.activity-family",
+      "definition_version": "0.1",
+      "schema_id": "urn:enargeia:semantic:0.1",
+      "schema_version": "0.1",
+      "schema_selector": "/$defs/ActivityFamily",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/activity_families/1",
+      "body_sha256": "40b37ff06483341b16227e9c26bfb41826424190f71ecd783054b984cb2b8508",
+      "body": {
+        "ref": {
+          "id": "synthetic.licence.activity-family",
+          "version": "0.1"
+        },
+        "query_class": "licence_activity_observed",
+        "ordinary_labels": [
+          "licence_activity_observed",
+          "licence_term_update"
+        ],
+        "baseline_label": "baseline_observed",
+        "baseline_requires_include_baseline": true,
+        "required_corrections_ignore_filter": true,
+        "exact_update_class_policy": "exact update label accepted as narrow alternative; family query includes all registered ordinary labels"
+      }
+    }
+  ],
+  "profile_semantic_binding": [
+    {
+      "profile_id": "synthetic-permit",
+      "profile_version": "0.1",
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.permit.mapping",
+      "mapping_version": "0.1",
+      "materiality_kind": "Materiality",
+      "materiality_id": "synthetic.permit.materiality",
+      "materiality_version": "0.1",
+      "activity_kind": "ActivityFamily",
+      "activity_id": "synthetic.permit.activity-family",
+      "activity_version": "0.1"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.licence.mapping",
+      "mapping_version": "0.1",
+      "materiality_kind": "Materiality",
+      "materiality_id": "synthetic.licence.materiality",
+      "materiality_version": "0.1",
+      "activity_kind": "ActivityFamily",
+      "activity_id": "synthetic.licence.activity-family",
+      "activity_version": "0.1"
+    }
+  ],
+  "profile_rule_registration": [
+    {
+      "profile_id": "synthetic-permit",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.permit.rule.baseline@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.permit.rule.baseline",
+      "rule_version": "0.1",
+      "rule_body_sha256": "6bee987f834bad78d7a8180a10a78ac8047a24511c42e1243ed3607963827e7d",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/0"
+    },
+    {
+      "profile_id": "synthetic-permit",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.permit.rule.update@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.permit.rule.update",
+      "rule_version": "0.1",
+      "rule_body_sha256": "581ed1dc4810dcb30e59a0a5801b4efdf4b3866f004246bf66e86646740e11c5",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/1"
+    },
+    {
+      "profile_id": "synthetic-permit",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.permit.rule.correction@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.permit.rule.correction",
+      "rule_version": "0.1",
+      "rule_body_sha256": "8baa3d2ac5a0d47ea4b3ae01eed2f45e91a41e7ef71779cc94a201b477740682",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/2"
+    },
+    {
+      "profile_id": "synthetic-permit",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.permit.rule.backfill@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.permit.rule.backfill",
+      "rule_version": "0.1",
+      "rule_body_sha256": "97b98d02e5bed00f41f74ab3b03a744988dfc06656b31939cc7fc239c9fda298",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/3"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.licence.rule.baseline@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.licence.rule.baseline",
+      "rule_version": "0.1",
+      "rule_body_sha256": "e21e440e10c5cc9cb9f9eaccad21b67936d4d93e68d85e5cd3e828d787aecb75",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/4"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.licence.rule.update@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.licence.rule.update",
+      "rule_version": "0.1",
+      "rule_body_sha256": "dca08761ba1994cc8933655ad1f15e53eb4e76feaf9cceadec056de903a7c695",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/5"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.licence.rule.correction@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.licence.rule.correction",
+      "rule_version": "0.1",
+      "rule_body_sha256": "23a8261828bf311c00f0cd171341d8724f83957b9dba7c08508170ccc8ea003a",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/6"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.licence.rule.backfill@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.licence.rule.backfill",
+      "rule_version": "0.1",
+      "rule_body_sha256": "edccd0257c21433d4458c73216b1e307c071f5e735cf21271f8b8f791cf67184",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/7"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.licence.rule.new-application@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.licence.rule.new-application",
+      "rule_version": "0.1",
+      "rule_body_sha256": "ba0e16077c19455c90d6fb1daa518dc33f3262ef66541cc7f0de6fde34ce70f5",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/8"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.licence.rule.renewal@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.licence.rule.renewal",
+      "rule_version": "0.1",
+      "rule_body_sha256": "a86afde369ab9668d9064dd933c7fb5b9dae238854c16a279e244236445a46f7",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/9"
+    },
+    {
+      "profile_id": "synthetic-licence",
+      "profile_version": "0.1",
+      "rule_storage_id": "platform-rule:synthetic.licence.rule.conversion@0.1",
+      "record_type": "F5.EventRule",
+      "rule_id": "synthetic.licence.rule.conversion",
+      "rule_version": "0.1",
+      "rule_body_sha256": "5f20dee6625421800794a9089c5e3cc401f873f35f870a4d058f4b3ff253ffcf",
+      "instance_artifact_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "instance_selector": "/event_rules/10"
+    }
+  ],
+  "mapping_predicate": [
+    {
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.permit.mapping",
+      "mapping_version": "0.1",
+      "predicate_kind": "Predicate",
+      "predicate_id": "permit.native_status",
+      "predicate_version": "0.1"
+    },
+    {
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.permit.mapping",
+      "mapping_version": "0.1",
+      "predicate_kind": "Predicate",
+      "predicate_id": "permit.decision_date",
+      "predicate_version": "0.1"
+    },
+    {
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.permit.mapping",
+      "mapping_version": "0.1",
+      "predicate_kind": "Predicate",
+      "predicate_id": "permit.resource_membership",
+      "predicate_version": "0.1"
+    },
+    {
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.licence.mapping",
+      "mapping_version": "0.1",
+      "predicate_kind": "Predicate",
+      "predicate_id": "licence.native_status",
+      "predicate_version": "0.1"
+    },
+    {
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.licence.mapping",
+      "mapping_version": "0.1",
+      "predicate_kind": "Predicate",
+      "predicate_id": "licence.term",
+      "predicate_version": "0.1"
+    },
+    {
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.licence.mapping",
+      "mapping_version": "0.1",
+      "predicate_kind": "Predicate",
+      "predicate_id": "licence.application_link",
+      "predicate_version": "0.1"
+    },
+    {
+      "mapping_kind": "MappingProfile",
+      "mapping_id": "synthetic.licence.mapping",
+      "mapping_version": "0.1",
+      "predicate_kind": "Predicate",
+      "predicate_id": "licence.business_key",
+      "predicate_version": "0.1"
+    }
+  ],
+  "registration_authority": {
+    "core_registry": "../schema-registrations.json",
+    "semantic_instances": "../semantic-contract.json",
+    "event_rule_insert": "Existing g2 validated writer must create the exact F5.EventRule body/identity under its existing schema, semantic contract and current allowed synthetic scope/commit; registry does not fabricate accepted records or bypass source/runtime gates.",
+    "semantic_definition_validation": "Exact closed local schema selector per definition_kind; no original F4 type equivalence implied.",
+    "order": [
+      "schema_revision rows",
+      "profile_registration rows",
+      "semantic_definition rows",
+      "profile_semantic_binding + mapping_predicate rows",
+      "currently authorized original F5.EventRule validated_record rows",
+      "profile_rule_registration rows",
+      "source-derived event acceptance after full current semantic/use checks"
+    ]
+  }
+}

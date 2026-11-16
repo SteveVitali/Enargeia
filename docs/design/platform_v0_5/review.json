@@ -1,0 +1,181 @@
+{
+  "status": "PASS_SPECIFICATION_DESIGN_WITH_EXPLICIT_EVIDENCE_LIMITS",
+  "recorded_at": "2026-11-12T08:18:35.449901+00:00",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+    "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+    "bytes": 747680
+  },
+  "packet_index": {
+    "path": "docs/design/platform_v0_5/packet-index.json",
+    "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+    "bytes": 197126
+  },
+  "initial_review_canonical_sha256": "6318167eab03cf6e4aa5d0dee700a9cae98f2e38a7a103c1eb9643e76ced5eb6",
+  "method": "One integrated independent substantive review with three disjoint fresh Astra High lenses; grouped fixes and affected-only rechecks. No repeated upstream research.",
+  "findings": [
+    {
+      "id": "SE-1",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Complete snapshot versus interval delta",
+      "correction": "Baseline-only terminal export and sealed full membership; unchanged A survives empty changes."
+    },
+    {
+      "id": "SE-2",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Ordinary query exits and clock interpretation",
+      "correction": "Discovery0.2 exact interpreter/possible qualification/reset; mandatory query_members separates correction history from query results; strict timestamps reject normalization."
+    },
+    {
+      "id": "ARCH-01",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Recovery incarnation evidence FK",
+      "correction": "Historical check references stable deployment; actual current incarnation checked at use."
+    },
+    {
+      "id": "ARCH-02",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Successor version and existing customers",
+      "correction": "Independent version lifecycle and serving pointer; exact CAS, full replacement census, original terms and current service gates."
+    },
+    {
+      "id": "ARCH-03",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Feasible browser security",
+      "correction": "Fixed HTML/safe JSON/unsafe JSON classes, session CSRF bootstrap and conditional origin proof; all33 operation bindings and delegated API cancellation preserved."
+    },
+    {
+      "id": "ARCH-04",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Canonical profile/fingerprint bytes",
+      "correction": "PPJ-1 exact profile omission and logical preimages, stored full preimage and published byte/hash vectors."
+    },
+    {
+      "id": "EV-01",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Product policy/evaluation authority",
+      "correction": "ETB-1 exact threshold/readout/context bridge and current reuse; independent noncommercial evaluation remains possible."
+    },
+    {
+      "id": "EV-02",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Action delay and deadline ties",
+      "correction": "Per-arm supported boundary plus action-delay intervals, inclusive/open ties and unknown actionability."
+    },
+    {
+      "id": "EV-03",
+      "disposition": "accept",
+      "closure": "closed",
+      "issue": "Persistent build/reuse accounting",
+      "correction": "Immutable plans/records, independently reserved source/platform/domain ordinals including failed slots, exact once-only J1 accounting."
+    }
+  ],
+  "remaining_material_findings": [],
+  "reports": [
+    {
+      "path": "docs/planning/resynthesis/reviews/review-semantics.md",
+      "sha256": "350056d797b140778c94003ee88d794e3ce7cfb198229df863d1ba6d4da64143",
+      "bytes": 14528
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/review-semantics.json",
+      "sha256": "67f27d3f228742ac724fb2e0282e469397fb8e1971cb66f0ac3ed8ba6f426755",
+      "bytes": 15661
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/review-architecture.md",
+      "sha256": "47e1b8de37abd429fbd8c1c2ca4c0dcc8789a30927cdaf694febc11299e1cc8f",
+      "bytes": 16457
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/review-architecture.json",
+      "sha256": "31f4b0c8dfbf561e9842d35942e91e39cbbc1f891af111f7673bd6fe638b5ba8",
+      "bytes": 16778
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/review-evaluation.md",
+      "sha256": "1ec52e3b21105a216caef141470bc0d38da8101663b3c148f684a2ad6c0cf0d3",
+      "bytes": 16571
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/review-evaluation.json",
+      "sha256": "1481a33819ab4359816d0432780c2cd0e86efa80409f075eb1473e0251c1e5ba",
+      "bytes": 16875
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-semantics-r1.md",
+      "sha256": "a9c33d10f7a3c5be518ad772ae259f3d328ea17edec30259ff7c3d2765bd8502",
+      "bytes": 6671
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-semantics-r1.json",
+      "sha256": "794da6afd19c2d1a5834fd248981250991d052b040c976752b2e70078fc0d7b3",
+      "bytes": 8631
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-semantics-r2.md",
+      "sha256": "2e32aa7cfbbe8d5445fcf2f91b8425d9a4ae8172a2684a7189d7ace99f969a1b",
+      "bytes": 5278
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-semantics-r2.json",
+      "sha256": "8663c8a16774b743d104c544cd505ecd42012124ff5d10f437c376d781e16592",
+      "bytes": 6076
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-architecture-r1.md",
+      "sha256": "a818fd1ffd15a33939b876b484e085fc907ac1856de732ed24c0c988febbc61c",
+      "bytes": 8382
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-architecture-r1.json",
+      "sha256": "6bd81a2ebb9aa10153970cb0de0d0fe8b5c2662831e83550275a1240a51df2bf",
+      "bytes": 10041
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-architecture-addendum.json",
+      "sha256": "3bd0a0f4af47fc675832a5e25c28ff66c2d4c400b0ef3a6636b4fdb57cf4c3a1",
+      "bytes": 1075
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-evaluation-r1.md",
+      "sha256": "029ede00f9ffe22935fa1fc11d74400611c157b4082aa737dcecdbd835acc382",
+      "bytes": 8819
+    },
+    {
+      "path": "docs/planning/resynthesis/reviews/recheck-evaluation-r1.json",
+      "sha256": "5f27d816b2ad924239a61bc40f8ea43fb93ee4e5c3210b92127f1e0629093c76",
+      "bytes": 15647
+    }
+  ],
+  "assurance_reconciliation": "Architecture/evaluation closures reviewed main793fdb4a…; later main delta is discovery§11.4.1/§13.1, independently closed at final68169e73…. Architecture binding recency qualification separately accepted. All other normative companion hashes unchanged from their applicable closure. Final packet-index status/review navigation is coordinator metadata; final15checks bind every normative file.",
+  "cold_extractions": {
+    "1_source_to_publication": "pass_initial_unchanged",
+    "2_discovery_export_and_correction": "pass_after_SE_affected_recheck",
+    "3_private_preferences": "pass_initial_unchanged",
+    "4_activation_and_current_authority": "pass_after_ARCH_affected_recheck",
+    "5_account_service_and_recovery": "pass_after_ARCH_affected_recheck",
+    "6_evaluation_policy_and_native_reuse": "pass_after_EV_affected_recheck"
+  },
+  "validation": {
+    "path": "docs/design/platform_v0_5/validation.json",
+    "sha256": "b90d2c3b69e0cde6212f339babb3a67c4d713c4b5e137ed30798dfcd529e20d8",
+    "bytes": 4359
+  },
+  "not_proved": [
+    "Full JSON Schema/OpenAPI standards-engine validation",
+    "PostgreSQL grammar/install/transaction/role execution",
+    "Mounted browser/provider/current-control runtime",
+    "Live source, actual human, public release or empirical commercial outcomes"
+  ],
+  "ratification": "pending_actual_founder_answer",
+  "external_actions": "none; no implementation, source research/access/renewal, held metadata, deployment, publication, spending or messages"
+}

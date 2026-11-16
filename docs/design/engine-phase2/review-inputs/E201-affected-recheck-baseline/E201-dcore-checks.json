@@ -1,0 +1,519 @@
+{
+  "at": "2026-11-13T01:31:24.257214+00:00",
+  "status": "grouped E201 correction static evidence; exact shapes/grants/refs, not owner transaction/source-policy/runtime/browser proof",
+  "checks": [
+    {
+      "id": "unique-operation-ids",
+      "pass": true,
+      "detail": 478
+    },
+    {
+      "id": "path-parameter-closure",
+      "pass": true,
+      "detail": "Exact declared path names"
+    },
+    {
+      "id": "capability-discovery-set-equality",
+      "pass": true,
+      "detail": {
+        "capabilities": 84,
+        "producer_ids": 79
+      }
+    },
+    {
+      "id": "operation-matrix-complete",
+      "pass": true,
+      "detail": 478
+    },
+    {
+      "id": "complete-18-authoring-families",
+      "pass": true,
+      "detail": "All reviewed PlanInput consumers replaced with closed typed schemas and exact author/inspect binding"
+    },
+    {
+      "id": "no-command-planinput-surrogate",
+      "pass": true,
+      "detail": "No authoring command still consumes reference-only PlanInput"
+    },
+    {
+      "id": "mutable-command-bootstrap-complete",
+      "pass": true,
+      "detail": "Every mutation including first collection creation names actual precondition read"
+    },
+    {
+      "id": "lookup-zero-effect-read",
+      "pass": true,
+      "detail": "No If-Match, new key/context/root or recursive Operation"
+    },
+    {
+      "id": "fixture-body-hashes",
+      "pass": true,
+      "detail": 264
+    },
+    {
+      "id": "fixture-refs-resolve",
+      "pass": true,
+      "detail": {
+        "occurrences": 397,
+        "missing": []
+      }
+    },
+    {
+      "id": "all-stateful-step-permissions",
+      "pass": true,
+      "detail": [
+        {
+          "slice": "A-stateful",
+          "step": "A0",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.commit",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "A-stateful",
+          "step": "A1",
+          "principal": "semantic_author",
+          "permission": "engine.meaning.execute",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "A-stateful",
+          "step": "A1R",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.read",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "A-stateful",
+          "step": "A2",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.commit",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "A-stateful",
+          "step": "A3",
+          "principal": "scenario-writer",
+          "permission": "engine.operations.validate",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "A-stateful",
+          "step": "A4",
+          "principal": "scenario-writer",
+          "permission": "engine.operations.publish",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "A-stateful",
+          "step": "A5",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.execute",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "A-stateful",
+          "step": "A6",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.read",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "B-stateful",
+          "step": "B1",
+          "principal": "retention_custodian",
+          "permission": "engine.knowledge.create",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "B-stateful",
+          "step": "B2",
+          "principal": "retention_custodian",
+          "permission": "engine.knowledge.pause",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "B-stateful",
+          "step": "B2R",
+          "principal": "retention_custodian",
+          "permission": "engine.knowledge.resume",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "B-stateful",
+          "step": "B3",
+          "principal": "reader",
+          "permission": "engine.knowledge.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "C-stateful",
+          "step": "C1",
+          "principal": "semantic_author",
+          "permission": "engine.evaluation.create",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "C-stateful",
+          "step": "C2",
+          "principal": "independent_evaluator",
+          "permission": "engine.evaluation.run",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "C-stateful",
+          "step": "C3",
+          "principal": "independent_evaluator",
+          "permission": "engine.evaluation.lock-readout",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "C-stateful",
+          "step": "C4",
+          "principal": "promotion_authority",
+          "permission": "engine.evaluation.promote",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "C-stateful",
+          "step": "C5",
+          "principal": "promotion_authority",
+          "permission": "engine.meaning.activate",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "C-stateful",
+          "step": "C6",
+          "principal": "promotion_authority",
+          "permission": "engine.meaning.suspend",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "D-retained-delivery",
+          "step": "D0",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.read",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "D-retained-delivery",
+          "step": "D1",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.read",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "D-retained-delivery",
+          "step": "D2",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.execute",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "D-retained-delivery",
+          "step": "D3",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.replay",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "D-retained-delivery",
+          "step": "D4",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.read",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "D-retained-delivery",
+          "step": "D5",
+          "principal": "scenario-writer",
+          "permission": "engine.knowledge.read",
+          "realm": "synthetic",
+          "tenant_id": null,
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E0",
+          "principal": "catalog_operator",
+          "permission": "engine.artifact.author",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E1",
+          "principal": "catalog_operator",
+          "permission": "engine.catalog.configure",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E2",
+          "principal": "catalog_operator",
+          "permission": "engine.catalog.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E2A",
+          "principal": "catalog_operator",
+          "permission": "engine.artifact.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E3",
+          "principal": "catalog_operator",
+          "permission": "engine.catalog.configure",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E4",
+          "principal": "catalog_operator",
+          "permission": "engine.catalog.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E5",
+          "principal": "semantic_maintainer",
+          "permission": "engine.meaning.maintain",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E6",
+          "principal": "semantic_maintainer",
+          "permission": "engine.meaning.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E7",
+          "principal": "semantic_maintainer",
+          "permission": "engine.meaning.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E8",
+          "principal": "maintenance_operator",
+          "permission": "engine.operations.plan",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E9",
+          "principal": "maintenance_operator",
+          "permission": "engine.operations.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E10",
+          "principal": "maintenance_operator",
+          "permission": "engine.operations.verify",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "E-authoring-roundtrip",
+          "step": "E11",
+          "principal": "maintenance_operator",
+          "permission": "engine.operations.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "F-first-filter",
+          "step": "F0",
+          "principal": "catalog_operator",
+          "permission": "engine.commands.inspect",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "F-first-filter",
+          "step": "F1",
+          "principal": "catalog_operator",
+          "permission": "engine.catalog.configure",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "F-first-filter",
+          "step": "F2",
+          "principal": "catalog_operator",
+          "permission": "engine.catalog.read",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "R-found",
+          "step": "R0",
+          "principal": "promotion_authority",
+          "permission": "engine.operations.lookup",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "R-absent",
+          "step": "R1",
+          "principal": "promotion_authority",
+          "permission": "engine.operations.lookup",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        },
+        {
+          "slice": "R-absent",
+          "step": "R2",
+          "principal": "promotion_authority",
+          "permission": "engine.meaning.suspend",
+          "realm": "synthetic",
+          "tenant_id": "fixture-tenant",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "all-mutation-preconditions-bound",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "id": "connector-field-roundtrip",
+      "pass": true,
+      "detail": "Create/read/revise/read exact body fields"
+    },
+    {
+      "id": "first-filter-bootstrap",
+      "pass": true,
+      "detail": "Empty collection has obtainable scoped token"
+    },
+    {
+      "id": "lookup-same-request-retry",
+      "pass": true,
+      "detail": "Found original receipt or authoritative absence then exact body/header/key retry"
+    },
+    {
+      "id": "http-fingerprint-byte-integrity",
+      "pass": true,
+      "detail": "Declared exact codec byte vector; not production codec runtime proof"
+    },
+    {
+      "id": "independent-role-negative-preconditions",
+      "pass": true,
+      "detail": "Unauthorized author fails permission; self-review mutation starts with evaluator lock permission and fails independent-actor guard; promotion separately granted"
+    },
+    {
+      "id": "lookup-unknown-no-retry",
+      "pass": true,
+      "detail": "owner ledger unavailable or effect unsettled"
+    },
+    {
+      "id": "lookup-expired-no-retry",
+      "pass": true,
+      "detail": "retention no longer covers original admission interval"
+    },
+    {
+      "id": "lookup-denied-no-retry",
+      "pass": true,
+      "detail": "original suspend permission revoked in current grant table"
+    },
+    {
+      "id": "lookup-conflict-no-retry",
+      "pass": true,
+      "detail": "same namespace key exists with another fingerprint"
+    },
+    {
+      "id": "current-owner-inputs-unchanged",
+      "pass": true,
+      "detail": "Accepted producer files unchanged"
+    }
+  ],
+  "passed": 22,
+  "failed": 0,
+  "source_hashes": {
+    "E201-contracts.json": "435e089bb4225c175c791db4eb56734f0386a59f876837c0948649d0b7e59fbf",
+    "E201-openapi.json": "abec098ed08f3ec0111b4c3b4642a3d3f9e7907b1ac4db5152509f22ffe4dfc4",
+    "E201-capabilities.json": "d2470e29312ddebc47a8ea27c804be66ceb3f4a97c289726f8ae6baf81b2db92",
+    "E201-journeys.json": "5605b35773d9eac438912e77cec7b4f90aca60a26fb166e5cfc3fe896dbc5247",
+    "E201-backend-fixture-state.json": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe"
+  }
+}

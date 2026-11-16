@@ -1,0 +1,2803 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:engine-phase2:D202:contracts:1",
+  "title": "D202 resolution and maintenance logical contracts",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/NormalizeRequest"
+    },
+    {
+      "$ref": "#/$defs/NormalizeResult"
+    },
+    {
+      "$ref": "#/$defs/ResolutionPolicy"
+    },
+    {
+      "$ref": "#/$defs/ResolutionTask"
+    },
+    {
+      "$ref": "#/$defs/CandidateRun"
+    },
+    {
+      "$ref": "#/$defs/PairAssessment"
+    },
+    {
+      "$ref": "#/$defs/MembershipPlan"
+    },
+    {
+      "$ref": "#/$defs/DependencyManifest"
+    },
+    {
+      "$ref": "#/$defs/RepairPlan"
+    },
+    {
+      "$ref": "#/$defs/RepairRun"
+    },
+    {
+      "$ref": "#/$defs/MigrationPlan"
+    },
+    {
+      "$ref": "#/$defs/RelationPlan"
+    },
+    {
+      "$ref": "#/$defs/ContentManifest"
+    },
+    {
+      "$ref": "#/$defs/SupportAttachment"
+    },
+    {
+      "$ref": "#/$defs/PartitionContent"
+    },
+    {
+      "$ref": "#/$defs/RepairTransition"
+    }
+  ],
+  "$defs": {
+    "VersionRef": {
+      "$ref": "D201-contracts.json#/$defs/VersionRef"
+    },
+    "LogicalRef": {
+      "$ref": "D201-contracts.json#/$defs/LogicalRef"
+    },
+    "NativeRef": {
+      "$ref": "D201-contracts.json#/$defs/NativeRef"
+    },
+    "KnowledgeCut": {
+      "$ref": "D201-contracts.json#/$defs/KnowledgeCut"
+    },
+    "KnowledgeVector": {
+      "$ref": "D201-contracts.json#/$defs/KnowledgeVector"
+    },
+    "ExpectedHead": {
+      "$ref": "D201-contracts.json#/$defs/ExpectedHead"
+    },
+    "Literal": {
+      "$ref": "D201-contracts.json#/$defs/Literal"
+    },
+    "Extent": {
+      "$ref": "D201-contracts.json#/$defs/Extent"
+    },
+    "TypeRef": {
+      "$ref": "D201-contracts.json#/$defs/TypeRef"
+    },
+    "PredicateRef": {
+      "$ref": "D201-contracts.json#/$defs/PredicateRef"
+    },
+    "LineageEdge": {
+      "$ref": "D201-contracts.json#/$defs/LineageEdge"
+    },
+    "CanonicalChangeProposal": {
+      "$ref": "D201-contracts.json#/$defs/CanonicalChangeProposal"
+    },
+    "Geometry": {
+      "$ref": "D201-contracts.json#/$defs/Geometry"
+    },
+    "ArtifactRef": {
+      "$ref": "C202-contracts.json#/$defs/ArtifactRef"
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "Subject": {
+      "$ref": "C202-contracts.json#/$defs/Port_D202_Subject"
+    },
+    "Diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "information",
+            "warning",
+            "blocking"
+          ]
+        },
+        "next_action": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "reason",
+        "owner",
+        "input_refs",
+        "selectors",
+        "severity",
+        "next_action"
+      ]
+    },
+    "ValuePayload": {
+      "$ref": "C202-contracts.json#/$defs/Port_D202_ValuePayload"
+    },
+    "ValueResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "present"
+            },
+            "value": {
+              "$ref": "#/$defs/ValuePayload"
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LogicalRef"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "selectors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "operator_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Diagnostic"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "input_refs",
+            "selectors",
+            "operator_ref",
+            "diagnostics"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "native_nonpresent"
+            },
+            "native_state": {
+              "type": "string",
+              "enum": [
+                "explicit_null",
+                "empty_string",
+                "source_omitted",
+                "not_in_schema",
+                "policy_omitted",
+                "unavailable",
+                "xml_nil"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LogicalRef"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "selectors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "operator_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Diagnostic"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            }
+          },
+          "required": [
+            "state",
+            "native_state",
+            "reason",
+            "input_refs",
+            "selectors",
+            "operator_ref",
+            "diagnostics"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "invalid",
+                "unknown",
+                "abstained"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LogicalRef"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "selectors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "operator_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Diagnostic"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "owner",
+            "input_refs",
+            "selectors",
+            "operator_ref",
+            "diagnostics"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "conflict"
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/ValuePayload"
+                  },
+                  "support_refs": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/LogicalRef"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100000
+                  }
+                },
+                "required": [
+                  "value",
+                  "support_refs"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 100000
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LogicalRef"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "selectors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "operator_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Diagnostic"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            }
+          },
+          "required": [
+            "state",
+            "alternatives",
+            "reason",
+            "input_refs",
+            "selectors",
+            "operator_ref",
+            "diagnostics"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "null_literal"
+            },
+            "value": {
+              "const": null
+            },
+            "origin": {
+              "const": "program_literal"
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LogicalRef"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "selectors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            },
+            "operator_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Diagnostic"
+              },
+              "minItems": 0,
+              "maxItems": 100000
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "origin",
+            "input_refs",
+            "selectors",
+            "operator_ref",
+            "diagnostics"
+          ]
+        }
+      ]
+    },
+    "ExecutionLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "binding_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "max_input_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_output_assertions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_candidate_pairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_group_members": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_group_pair_checks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_dependency_nodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_dependency_edges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_elapsed_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_review_tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_review_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Time"
+        }
+      },
+      "required": [
+        "binding_ref",
+        "max_input_records",
+        "max_output_assertions",
+        "max_candidate_pairs",
+        "max_group_members",
+        "max_group_pair_checks",
+        "max_dependency_nodes",
+        "max_dependency_edges",
+        "max_bytes",
+        "max_elapsed_ms",
+        "max_review_tasks",
+        "max_review_seconds",
+        "expires_at"
+      ]
+    },
+    "NormalizeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "NormalizeRequest"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_fingerprint": {
+          "$ref": "#/$defs/Digest"
+        },
+        "execution_request": {
+          "$ref": "#/$defs/ExecutionRequest"
+        },
+        "base_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "expected_heads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExpectedHead"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "limits": {
+          "$ref": "#/$defs/ExecutionLimits"
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cancellation_scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cancellation_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "root_budget_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "contract_type",
+        "run_id",
+        "request_fingerprint",
+        "execution_request",
+        "base_snapshot",
+        "expected_heads",
+        "limits",
+        "job_id",
+        "fence",
+        "cancellation_scope_id",
+        "cancellation_generation",
+        "root_budget_id"
+      ]
+    },
+    "EvidenceLocator": {
+      "$ref": "C202-contracts.json#/$defs/Port_D202_EvidenceLocator"
+    },
+    "AssertionEffect": {
+      "$ref": "C202-contracts.json#/$defs/AssertionProposalV2"
+    },
+    "NormalizeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "NormalizeResult"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_fingerprint": {
+          "$ref": "#/$defs/Digest"
+        },
+        "emission_batch": {
+          "$ref": "#/$defs/EmissionBatch"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ValueResult"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "input_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "support_attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SupportAttachment"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "lineage_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "contract_type",
+        "run_id",
+        "request_fingerprint",
+        "emission_batch",
+        "values",
+        "input_count",
+        "support_attachments",
+        "lineage_manifest_ref",
+        "diagnostics"
+      ]
+    },
+    "ResolutionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "ResolutionPolicy"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "relation": {
+          "$ref": "#/$defs/PredicateRef"
+        },
+        "entity_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TypeRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "scope_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "native_rule",
+            "fellegi_sunter",
+            "supervised_pair",
+            "fixed_llm",
+            "bounded_llm_proposal"
+          ]
+        },
+        "feature_program_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "model_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calibration_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blocking_policy_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "independent_evaluation_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "action_threshold_policy_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "activation_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cluster_proof_modes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pair_complete",
+              "authority_key"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "limits": {
+          "$ref": "#/$defs/ExecutionLimits"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "development",
+            "frozen_evaluation",
+            "eligible",
+            "inconclusive",
+            "rejected",
+            "shadow",
+            "bounded_canary",
+            "active",
+            "suspended",
+            "retired"
+          ]
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "relation",
+        "entity_types",
+        "scope_ref",
+        "method",
+        "feature_program_ref",
+        "model_ref",
+        "calibration_ref",
+        "blocking_policy_ref",
+        "independent_evaluation_ref",
+        "action_threshold_policy_ref",
+        "activation_ref",
+        "cluster_proof_modes",
+        "limits",
+        "state"
+      ]
+    },
+    "ResolutionTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "ResolutionTask"
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "relation": {
+          "$ref": "#/$defs/PredicateRef"
+        },
+        "eligible_population_manifest": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "valid_scope": {
+          "$ref": "#/$defs/Extent"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "feature_program_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "blocking_policy_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "limits": {
+          "$ref": "#/$defs/ExecutionLimits"
+        },
+        "root_budget_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "contract_type",
+        "task_id",
+        "effect_key",
+        "base_snapshot",
+        "relation",
+        "eligible_population_manifest",
+        "valid_scope",
+        "policy_ref",
+        "feature_program_ref",
+        "blocking_policy_ref",
+        "limits",
+        "root_budget_id"
+      ]
+    },
+    "BlockAccounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pass_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partition_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eligible_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_pairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_pairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_feature_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsearched_pair_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial",
+            "overflow",
+            "blocked",
+            "unavailable"
+          ]
+        },
+        "index_generation_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "continuation_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "pass_id",
+        "partition_id",
+        "eligible_records",
+        "generated_pairs",
+        "duplicate_pairs",
+        "missing_feature_records",
+        "unsearched_pair_count",
+        "status",
+        "index_generation_ref",
+        "continuation_ref"
+      ]
+    },
+    "Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "left": {
+          "$ref": "#/$defs/EntitySubject"
+        },
+        "right": {
+          "$ref": "#/$defs/EntitySubject"
+        },
+        "relation": {
+          "$ref": "#/$defs/PredicateRef"
+        },
+        "generating_pass_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "feature_input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        }
+      },
+      "required": [
+        "id",
+        "left",
+        "right",
+        "relation",
+        "generating_pass_ids",
+        "feature_input_refs"
+      ]
+    },
+    "CandidateRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "CandidateRun"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "frame_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "candidate_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BlockAccounting"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "algorithm_complete": {
+          "type": "boolean"
+        },
+        "true_link_recall_claim": {
+          "const": null
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "candidates",
+            "no_candidates_in_searched_frame",
+            "incomplete_search",
+            "deferred_budget"
+          ]
+        },
+        "recall_audit_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_type",
+        "run_id",
+        "task_ref",
+        "frame_ref",
+        "pairs",
+        "candidate_count",
+        "passes",
+        "algorithm_complete",
+        "true_link_recall_claim",
+        "outcome",
+        "recall_audit_ref"
+      ]
+    },
+    "ScoreEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "none"
+            },
+            "score": {
+              "const": null
+            },
+            "probability": {
+              "const": null
+            },
+            "calibration_ref": {
+              "const": null
+            }
+          },
+          "required": [
+            "kind",
+            "score",
+            "probability",
+            "calibration_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "rank_only"
+            },
+            "score": {
+              "type": "number"
+            },
+            "probability": {
+              "const": null
+            },
+            "calibration_ref": {
+              "const": null
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "score",
+            "probability",
+            "calibration_ref",
+            "meaning"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "calibrated_probability"
+            },
+            "score": {
+              "type": "number"
+            },
+            "probability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "calibration_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "evaluation_ref": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "population_ref": {
+              "$ref": "#/$defs/VersionRef"
+            }
+          },
+          "required": [
+            "kind",
+            "score",
+            "probability",
+            "calibration_ref",
+            "evaluation_ref",
+            "population_ref"
+          ]
+        }
+      ]
+    },
+    "ConstraintCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "code",
+        "verdict",
+        "evidence_refs",
+        "reason"
+      ]
+    },
+    "PairAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "PairAssessment"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "candidate_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "feature_vector_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "contradicted",
+            "undecidable",
+            "insufficient_evidence"
+          ]
+        },
+        "score": {
+          "$ref": "#/$defs/ScoreEvidence"
+        },
+        "support_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "contrary_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintCheck"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "produced_at": {
+          "$ref": "#/$defs/Time"
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "candidate_ref",
+        "policy_ref",
+        "feature_vector_ref",
+        "verdict",
+        "score",
+        "support_refs",
+        "contrary_refs",
+        "checks",
+        "produced_at"
+      ]
+    },
+    "MembershipGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntitySubject"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "representative_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "view_id",
+        "members",
+        "representative_id"
+      ]
+    },
+    "PairProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "pair_complete"
+        },
+        "required_cross_pair_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "all_pairs_supported": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "required_cross_pair_count",
+        "assessments",
+        "all_pairs_supported"
+      ]
+    },
+    "AuthorityProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "authority_key"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "program": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_literal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reuse_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_semantics_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "member_evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "all_members_covered": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "issuer",
+        "namespace",
+        "program",
+        "key_literal",
+        "reuse_scope",
+        "authority_semantics_ref",
+        "member_evidence_refs",
+        "all_members_covered"
+      ]
+    },
+    "MembershipPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "MembershipPlan"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "base_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "expected_heads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExpectedHead"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "merge",
+            "split",
+            "reverse",
+            "dispute"
+          ]
+        },
+        "before": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MembershipGroup"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MembershipGroup"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "proof": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PairProof"
+            },
+            {
+              "$ref": "#/$defs/AuthorityProof"
+            }
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintCheck"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "support_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "contrary_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "supersedes_decision_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "impact_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "lineage_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "rejected_constraint",
+            "abstained_incomplete",
+            "deferred_oversize"
+          ]
+        },
+        "knowledge_commit": {
+          "const": null
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "base_snapshot",
+        "expected_heads",
+        "policy_ref",
+        "operation",
+        "before",
+        "after",
+        "proof",
+        "checks",
+        "support_refs",
+        "contrary_refs",
+        "supersedes_decision_refs",
+        "impact_manifest_ref",
+        "lineage_manifest_ref",
+        "outcome",
+        "knowledge_commit"
+      ]
+    },
+    "DependencyManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "DependencyManifest"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LineageEdge"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "roots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "unknown_influence_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reverse_index_generation_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "covered_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "edges",
+        "roots",
+        "complete",
+        "unknown_influence_reason",
+        "reverse_index_generation_ref",
+        "covered_snapshot"
+      ]
+    },
+    "RepairObligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "type": "string",
+          "enum": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P05",
+            "P06",
+            "P07",
+            "P08",
+            "P09",
+            "P10",
+            "P11",
+            "P12"
+          ]
+        },
+        "action_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "scope_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "basis_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "running",
+            "completed",
+            "restricted_retained",
+            "failed",
+            "requires_decision",
+            "unavailable",
+            "uncontrolled",
+            "not_applicable"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_action": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "layer",
+        "action_id",
+        "target_refs",
+        "scope_ref",
+        "basis_ref",
+        "state",
+        "evidence_refs",
+        "owner",
+        "next_action",
+        "completed_at"
+      ]
+    },
+    "RepairPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "RepairPlan"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "trigger_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "cause": {
+          "type": "string",
+          "enum": [
+            "new_observation",
+            "source_correction",
+            "source_retraction",
+            "historical_addition",
+            "mapping_change",
+            "ontology_migration",
+            "identity_change",
+            "policy_withdrawal",
+            "body_loss",
+            "permission_restoration",
+            "conflict"
+          ]
+        },
+        "base_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "expected_heads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExpectedHead"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "affected_scope_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "impact_complete": {
+          "type": "boolean"
+        },
+        "impact_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "lineage_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "program_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "partitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "required_effect_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limits": {
+          "$ref": "#/$defs/ExecutionLimits"
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RepairObligation"
+          },
+          "minItems": 12,
+          "maxItems": 100000
+        },
+        "full_recompute_oracle_ref": {
+          "$ref": "#/$defs/VersionRef"
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "trigger_ref",
+        "cause",
+        "base_snapshot",
+        "expected_heads",
+        "affected_scope_ref",
+        "impact_complete",
+        "impact_manifest_ref",
+        "lineage_manifest_ref",
+        "program_refs",
+        "partitions",
+        "required_effect_count",
+        "limits",
+        "obligations",
+        "full_recompute_oracle_ref"
+      ]
+    },
+    "RepairRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "RepairRun"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "root_job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "root_budget_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "contained",
+            "planning",
+            "planned",
+            "staging",
+            "ready",
+            "committed",
+            "propagating",
+            "completed",
+            "blocked_authority",
+            "blocked_evidence",
+            "deferred_budget",
+            "stale",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "containment": {
+          "type": "string",
+          "enum": [
+            "installed",
+            "not_required",
+            "pending"
+          ]
+        },
+        "barrier_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "frontier_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processed_effect_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_effect_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KnowledgeCut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outbox_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_action": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_transition_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "completion_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "semantic_commit",
+                "control_only",
+                "no_change"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completion_receipt_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_transition_ref": {
+          "$ref": "#/$defs/VersionRef"
+        }
+      },
+      "required": [
+        "contract_type",
+        "run_id",
+        "effect_key",
+        "plan_ref",
+        "root_job_id",
+        "root_budget_id",
+        "attempt",
+        "state",
+        "containment",
+        "barrier_ref",
+        "frontier_ref",
+        "processed_effect_count",
+        "remaining_effect_count",
+        "commit",
+        "outbox_refs",
+        "owner",
+        "next_action",
+        "last_transition_at",
+        "completion_kind",
+        "completion_receipt_ref",
+        "state_revision",
+        "last_transition_ref"
+      ]
+    },
+    "MigrationPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "MigrationPlan"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "from_modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "to_modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "additive",
+            "label_only",
+            "meaning_change",
+            "cardinality_change",
+            "type_identity_change",
+            "removal"
+          ]
+        },
+        "compatibility": {
+          "type": "string",
+          "enum": [
+            "compatible_subset",
+            "explicit_version_required",
+            "incompatible"
+          ]
+        },
+        "old_query_policy": {
+          "type": "string",
+          "enum": [
+            "retain_old_view",
+            "reject_incompatible",
+            "unavailable"
+          ]
+        },
+        "new_program_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "repair_plan_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "independent_evaluation_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "rollback_plan_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "replay_availability": {
+          "type": "string",
+          "enum": [
+            "complete_permitted",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "blocked",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "from_modules",
+        "to_modules",
+        "classification",
+        "compatibility",
+        "old_query_policy",
+        "new_program_refs",
+        "repair_plan_ref",
+        "independent_evaluation_ref",
+        "rollback_plan_ref",
+        "replay_availability",
+        "decision"
+      ]
+    },
+    "RelationPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "RelationPlan"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "join_contract_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "predicate": {
+          "$ref": "#/$defs/PredicateRef"
+        },
+        "left": {
+          "$ref": "#/$defs/Subject"
+        },
+        "right": {
+          "$ref": "#/$defs/Subject"
+        },
+        "valid_extent": {
+          "$ref": "#/$defs/Extent"
+        },
+        "cardinality": {
+          "type": "string",
+          "enum": [
+            "one_one",
+            "one_many",
+            "many_one",
+            "many_many"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintCheck"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssertionEffect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "candidate",
+            "abstained",
+            "contradicted"
+          ]
+        },
+        "identity_claim": {
+          "const": false
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "join_contract_ref",
+        "predicate",
+        "left",
+        "right",
+        "valid_extent",
+        "cardinality",
+        "evidence_refs",
+        "checks",
+        "effect",
+        "decision",
+        "identity_claim"
+      ]
+    },
+    "ContentManifest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/InlineContentManifest"
+        },
+        {
+          "$ref": "#/$defs/PartitionedContentManifest"
+        }
+      ]
+    },
+    "EntitySubject": {
+      "$ref": "C202-contracts.json#/$defs/Port_D202_EntitySubject"
+    },
+    "DecimalParameters": {
+      "$ref": "C202-contracts.json#/$defs/Parameter_DecimalParameters"
+    },
+    "DateParameters": {
+      "$ref": "C202-contracts.json#/$defs/Parameter_DateParameters"
+    },
+    "UnitParameters": {
+      "$ref": "C202-contracts.json#/$defs/Parameter_UnitParameters"
+    },
+    "ConditionOperand": {
+      "$ref": "C202-contracts.json#/$defs/Parameter_ConditionOperand"
+    },
+    "ConditionExpression": {
+      "$ref": "C202-contracts.json#/$defs/Parameter_ConditionExpression"
+    },
+    "ConditionParameters": {
+      "$ref": "C202-contracts.json#/$defs/Parameter_ConditionParameters"
+    },
+    "KeyParameters": {
+      "$ref": "C202-contracts.json#/$defs/Parameter_KeyParameters"
+    },
+    "SupportAttachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "SupportAttachment"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "assertion_ref": {
+          "$ref": "#/$defs/LogicalRef"
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        },
+        "dependency_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "produced_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "knowledge_commit": {
+          "const": null
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "assertion_ref",
+        "observation_refs",
+        "dependency_manifest_ref",
+        "produced_at",
+        "knowledge_commit"
+      ]
+    },
+    "ExecutionRequest": {
+      "$ref": "C202-contracts.json#/$defs/ExecutionRequest"
+    },
+    "EmissionBatch": {
+      "$ref": "C202-contracts.json#/$defs/EmissionBatch"
+    },
+    "SemanticRule": {
+      "$ref": "C202-contracts.json#/$defs/SemanticRule"
+    },
+    "SemanticProgram": {
+      "$ref": "C202-contracts.json#/$defs/SemanticProgram"
+    },
+    "TransformRule": {
+      "$ref": "C202-contracts.json#/$defs/TransformRule"
+    },
+    "OperatorRegistryVersion": {
+      "$ref": "C202-contracts.json#/$defs/OperatorRegistryVersion"
+    },
+    "ApprovedJoinContract": {
+      "$ref": "C202-contracts.json#/$defs/ApprovedJoinContract"
+    },
+    "CompileRecord": {
+      "$ref": "C202-contracts.json#/$defs/CompileRecord"
+    },
+    "EvaluationBinding": {
+      "$ref": "C202-contracts.json#/$defs/EvaluationBinding"
+    },
+    "ReplayImpact": {
+      "$ref": "C202-contracts.json#/$defs/ReplayImpact"
+    },
+    "ActivationBinding": {
+      "$ref": "C202-contracts.json#/$defs/ActivationBinding"
+    },
+    "NativeSubjectBinding": {
+      "$ref": "C202-contracts.json#/$defs/NativeSubjectBinding"
+    },
+    "InlineContentManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "ContentManifest"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "base_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "assertion_effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AssertionEffect"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "membership_plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MembershipPlan"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "relation_plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationPlan"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "closure_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "publication_reset_obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "dependency_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "support_attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SupportAttachment"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "storage_form": {
+          "const": "inline"
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "base_snapshot",
+        "assertion_effects",
+        "membership_plans",
+        "relation_plans",
+        "closure_refs",
+        "publication_reset_obligations",
+        "dependency_manifest_ref",
+        "complete",
+        "support_attachments",
+        "storage_form"
+      ]
+    },
+    "ContentCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assertions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "memberships": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "relations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "closures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "publication_obligations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "support_attachments": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "assertions",
+        "memberships",
+        "relations",
+        "closures",
+        "publication_obligations",
+        "support_attachments"
+      ]
+    },
+    "ContentPartitionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "partition_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_effect_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "last_effect_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "counts": {
+          "$ref": "#/$defs/ContentCounts"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dependency_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        }
+      },
+      "required": [
+        "partition_ref",
+        "ordinal",
+        "first_effect_key",
+        "last_effect_key",
+        "counts",
+        "byte_count",
+        "dependency_manifest_ref"
+      ]
+    },
+    "PartitionedContentManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "ContentManifest"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "storage_form": {
+          "const": "partitioned"
+        },
+        "base_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "partitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContentPartitionRef"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "total_counts": {
+          "$ref": "#/$defs/ContentCounts"
+        },
+        "partition_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dependency_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "storage_form",
+        "base_snapshot",
+        "partitions",
+        "total_counts",
+        "partition_count",
+        "dependency_manifest_ref",
+        "complete"
+      ]
+    },
+    "PartitionContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "PartitionContent"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "base_snapshot": {
+          "$ref": "#/$defs/KnowledgeVector"
+        },
+        "assertion_effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AssertionEffect"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "membership_plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MembershipPlan"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "relation_plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationPlan"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "closure_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "publication_reset_obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "dependency_manifest_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "support_attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SupportAttachment"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "storage_form": {
+          "const": "inline"
+        },
+        "partition_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "base_snapshot",
+        "assertion_effects",
+        "membership_plans",
+        "relation_plans",
+        "closure_refs",
+        "publication_reset_obligations",
+        "dependency_manifest_ref",
+        "complete",
+        "support_attachments",
+        "storage_form",
+        "partition_id"
+      ]
+    },
+    "RepairTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "const": "RepairTransition"
+        },
+        "artifact": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from_state": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "requested",
+                "contained",
+                "planning",
+                "planned",
+                "staging",
+                "ready",
+                "committed",
+                "propagating",
+                "completed",
+                "blocked_authority",
+                "blocked_evidence",
+                "deferred_budget",
+                "stale",
+                "failed",
+                "cancelled"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to_state": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "contained",
+            "planning",
+            "planned",
+            "staging",
+            "ready",
+            "committed",
+            "propagating",
+            "completed",
+            "blocked_authority",
+            "blocked_evidence",
+            "deferred_budget",
+            "stale",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "expected_prior_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plan_ref": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cancellation_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "root_budget_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LogicalRef"
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        },
+        "actual_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "actor_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "contract_type",
+        "artifact",
+        "run_id",
+        "revision",
+        "from_state",
+        "to_state",
+        "expected_prior_revision",
+        "plan_ref",
+        "job_id",
+        "fence",
+        "cancellation_generation",
+        "root_budget_id",
+        "evidence_refs",
+        "actual_at",
+        "actor_ref"
+      ]
+    }
+  },
+  "x_status": "proposed design; accepted C201/C202 logical ABI consumed; D201/D202 coherent group review pending",
+  "x_semantic_authority": "D202.md sections 3-11; schema validates shape only",
+  "x_required_semantic_checks": [
+    "AssertionEffect assert/supersede has exactly one present value/object; retraction has neither, nonempty replaces and supported retraction cause. Registered predicate signature, subject/object type and valid scope must match. All support/contrary locators resolve to actual accepted batch membership; assert/supersede requires sufficient actual evidence; no proposal has knowledge.",
+    "NormalizeRequest embeds the exact C202 ExecutionRequest. Program, dependency manifest, activation, admitted native batch membership, source_subject bindings, inference time and current policy derive from it without a competing D202 invocation. D201 typed base snapshot/expected heads resolve its expected_knowledge_head; root budget IDs, job/fence/current generation and request fingerprint agree. NormalizeResult.emission_batch is exact C202 EmissionBatch; request/program/activation IDs match the request. Original per-batch status/counters/coverage remain authoritative; input_count equals admitted declared input, with processed+withheld consistent. Partial emissions can promote only separately complete independent effect scopes, never an incomplete connected repair.",
+    "ValueResult diagnostics may not leak restricted input; unknown/conflict cannot be coerced to false/zero. Text normalization never rewrites native identifiers. Geometry checks exact coordinate nesting/type, finite ranges, CRS and uncertainty.",
+    "CandidateRun candidate_count equals unique pairs length; every candidate pass exists; algorithm_complete requires all partitions complete and no overflow/unknown search. Empty incomplete frame outcome is incomplete_search. True open-world recall is never encoded.",
+    "Pair probability requires compatible current independent calibration; no score is probability1 by implication. Hard failed/unknown material checks block positive action.",
+    "Membership before/after conserve original member anchors except explicitly evidenced added/reserved subjects; one group per anchor in snapshot; representative belongs; entity types/scopes compatible. Pair mode covers every required pair with supported assessment, authority mode covers every member under proven issuer/key/reuse semantics. Whole group size, impact and current constraints checked. Proposed only with complete proof; rejected/abstained/deferred plans cannot apply.",
+    "DependencyManifest complete requires all roots admitted and all value/control parents present, version-acyclic and covered by exact reverse index; unknown influence implies incomplete. LogicalRef preserves unversioned imports.",
+    "RepairPlan has exactly one or more scoped obligation entries covering each P01..P12; not_applicable requires evidence. impact_complete and full required effects checked against independent manifest/index coverage, not a caller Boolean.",
+    "RepairRun semantic_commit completion requires actual commit and outbox; control_only/no_change completion requires null semantic commit, no semantic outbox and actual scoped completion/control receipt. Nonterminal completion_kind/receipt are null except committed/propagating semantic_commit can carry their actual receipt. Ordinary requested/contained/planning/planned/staging/ready stages have no semantic commit. Interrupted states retain an actual prior semantic commit if acceptance already occurred; such recovery resumes propagating after current containment checks and never reaccepts effects. Containment installed requires current actual barrier. Completed requires every controlled required obligation resolved; failed deletion cannot be completed_with_limits. Retry preserves effect/root and spent budget.",
+    "ContentManifest complete validates whole dependent effect set, closures, current authority, exact activation/evaluation/program, expected heads and no staged subject leak. D201 CanonicalChangeProposal references this manifest and owns apply transaction; no direct D202 persistence authority.",
+    "Migration approved requires complete permitted replay/impact or independently justified scope with all required evidence, exact evaluation, rollback and authority; incompatible old queries cannot silently cast.",
+    "Source subjects retain exact source_record identity; entity subjects use immutable registered type/scope. inherited_native payload preserves exact F3 TypedValue/F2 native states and is never lossy-coerced into D201 literals. F4 projection is explicit and rejects unrepresentable successor types. Original origin/polarity/extraction/mapping/model/anomaly/current-policy duties survive.",
+    "C202 registered_parameters for decimal/date/unit/condition/key must bind these exact D202 parameter definitions through immutable schema/document refs. Decimal separators differ; scale <= precision; format sets must have one interpretation per admitted literal; instant requires actual offset/zone; unknown timezone remains local. Unit dimensions/evidence/factor nonzero and error bound verified; no hidden currency conversion. Conditions use typed exact comparison and three-valued Kleene and/or/not; unknown and error do not become false. All operands, including selected-branch control inputs, enter lineage. Key bytes encode ordered count then each component length in unsigned big-endian 64-bit followed by exact UTF-8; namespace/epoch remain explicit structured tuple fields, not guessed prefix.",
+    "SupportAttachment uses the same writer and actual commit as all accepted effects; query support at known cut includes only attachments accepted by cut. Attachment never changes immutable original assertion or known interval. If new support changes semantic resolution, emit a new version.",
+    "ValueResult null_literal is a program constant and never fabricated source explicit_null. Ordinary comparisons involving nonpresent/invalid/unknown/null_literal yield unknown unless is_native_state explicitly tests an actual native state. Case unknown/error abstains; no else fallback. Nonpresent propagation preserves exact native state; conflicting child alternatives remain conflict, never first-value selection.",
+    "PartitionedContentManifest seals every PartitionContent ref/digest, nonoverlapping ordered effect-key range and exact per-kind counts. partition_count equals list size; total counts equal verified partition contents, not caller claims. PartitionContent is inline-only, shares base snapshot, current program/activation/evidence context, and has no standalone semantic acceptance. Each logical effect key is globally unique; closures/support/identity/relationship references resolve across the full generation. Validate complete dependency closure and impact before final logical acceptance. Partition metadata/list and bytes consume root finite budgets; overflow defers with no silent first-N activation.",
+    "Physical partition staging may be batched, but a connected repair activates one coherent logical manifest/head vector only after every dependent partition is validated. Independent complete disjoint scopes may use separate accepted commits; a connected component cannot expose intermediate current or known state via subcommit. Retry uses top-level effect key/fingerprint; partition key is (effect,plan version,partition ordinal,digest).",
+    "Control-only completed repair requires actual current supported barrier/disposition/control receipt and every applicable controlled F6 obligation resolved, without inventing a semantic retraction or content commit. no_change requires actual verified effect comparison receipt. A failed controlled deletion forbids completed regardless of null commit or completion_kind.",
+    "RepairTransition is append-only actual control history; initial revision0/from_state null/expected_prior_revision null -> requested; later revision=prior+1, from_state matches prior to_state and current RepairRun, expected prior revision CAS and current job/fence/root/control pass. Update current RepairRun projection and append transition atomically. Replan changes plan_ref with explicit evidence but retains run/effect/root/elapsed cost; old transition never edited.",
+    "Concurrent membership plans must lock and compare every affected current member assignment keyed(scope,entity_id), not only named view heads. An entity has at most one current accepted membership in a scope; all before/after assignment changes and view heads commit atomically. Historical memberships remain separate by version/cut.",
+    "RelationPlan source_record endpoints do not populate AssertionProposalV2.object, which is entity-only. Use a predicate-compatible exact inherited_native F3.EntityLinkValue/SubjectRef representation with full grain/evidence or refuse incompatible_schema. Do not cast source-record ID into EntitySubject or invent an anchor to satisfy serialization."
+  ],
+  "x_repair_transitions": {
+    "initial": {
+      "from": null,
+      "to": "requested",
+      "revision": 0
+    },
+    "normal": [
+      [
+        "requested",
+        "contained"
+      ],
+      [
+        "contained",
+        "planning"
+      ],
+      [
+        "planning",
+        "planned"
+      ],
+      [
+        "planned",
+        "staging"
+      ],
+      [
+        "staging",
+        "ready"
+      ],
+      [
+        "ready",
+        "committed"
+      ],
+      [
+        "ready",
+        "propagating"
+      ],
+      [
+        "committed",
+        "propagating"
+      ],
+      [
+        "propagating",
+        "completed"
+      ]
+    ],
+    "precommit_interrupts": [
+      "blocked_authority",
+      "blocked_evidence",
+      "deferred_budget",
+      "stale",
+      "failed",
+      "cancelled"
+    ],
+    "postcommit_interrupts": [
+      "blocked_authority",
+      "blocked_evidence",
+      "deferred_budget",
+      "failed"
+    ],
+    "terminal": [
+      "completed",
+      "cancelled"
+    ],
+    "guards": [
+      "ready->committed requires semantic_commit and actual atomic acceptance",
+      "ready->propagating for control_only/no_change requires actual scoped completion/control receipt with null semantic commit",
+      "postcommit resume retains original actual commit and owed outbox, cannot reaccept effects",
+      "pause/resume are J1 job controls orthogonal to semantic phase; show both states",
+      "cancelled allowed only precommit when no mandatory admitted obligation is lost, or after explicit owned transfer under new corrective job; never erase an owed repair",
+      "every transition is current revision CAS and actual job/root/fence/current authority; no historical cached success grants resume"
+    ],
+    "resume_targets": {
+      "before_semantic_acceptance": "contained",
+      "after_semantic_acceptance": "propagating",
+      "control_only_after_receipt": "propagating"
+    }
+  }
+}

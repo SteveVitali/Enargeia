@@ -1,0 +1,3527 @@
+{
+  "schema": "O207-owner-overlay/1",
+  "composition_order": [
+    "Verify immutable registered v0.7 source bytes and O203 exact documentary aliases against those immutable bytes; resolve documentary targets into a separate lookup map without rewriting source JSON.",
+    "Apply only listed selector old-value/existence changes in memory to baseline E201-contracts/OpenAPI/capabilities; preserve immutable source identity for O203 aliases.",
+    "Load O207-contracts.json at its own URI and exactly one effective E201 schema at its original URI. Advertise effective digest; never install both baseline and effective E201 in one registry.",
+    "Historical F201/O203 baseline pins remain documentary evidence of baseline; current E201 consumer resolution explicitly uses this mandatory overlay. Changed schemas never inherit a historical runtime pass."
+  ],
+  "changes": [
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/AuthoringArtifactInput/oneOf",
+      "old_exists": true,
+      "old_value": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "KnowledgeDefinition"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/KnowledgeDefinition"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RetrievalManifest"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RetrievalManifest"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationOpportunityManifest"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationOpportunityManifest"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StrataPolicy"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StrataPolicy"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationRuleSet"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationRuleSet"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MinimumSamplePolicy"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MinimumSamplePolicy"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConfidenceMethod"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConfidenceMethod"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "PromotionPredicate"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/PromotionPredicate"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConnectorTestManifest"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConnectorTestManifest"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StudyProtocolV1"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolV1"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        }
+      ],
+      "new_value": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "KnowledgeDefinition"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/KnowledgeDefinition"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RetrievalManifest"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RetrievalManifest"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationOpportunityManifest"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationOpportunityManifest"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StrataPolicy"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StrataPolicy"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationRuleSet"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationRuleSet"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MinimumSamplePolicy"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MinimumSamplePolicy"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConfidenceMethod"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConfidenceMethod"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "PromotionPredicate"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/PromotionPredicate"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConnectorTestManifest"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConnectorTestManifest"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StudyProtocolV1"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolV1"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MilestoneProtocolV1"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneProtocolV1"
+            }
+          },
+          "required": [
+            "kind",
+            "body"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/AuthoredDocument/oneOf",
+      "old_exists": true,
+      "old_value": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "CatalogMigrationDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/CatalogMigrationDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "AdmissionProposalDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/AdmissionProposalDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MetadataCheckDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MetadataCheckDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RebaselineDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RebaselineDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RepairProposalDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RepairProposalDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RecoveryPlanDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RecoveryPlanDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "SemanticImpactRequest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/SemanticImpactRequest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "AssurancePolicyDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/AssurancePolicyDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "OntologyExtensionDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/OntologyExtensionDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StorageMigrationDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StorageMigrationDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RecoveryRehearsalDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RecoveryRehearsalDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "CompatibilityEvaluationDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/CompatibilityEvaluationDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "DiagnosticBundleDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/DiagnosticBundleDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConnectorDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConnectorDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "CapabilityProbeDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/CapabilityProbeDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MaintenancePlanDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MaintenancePlanDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "KnowledgeDefinition"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/KnowledgeDefinition"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RetrievalManifest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RetrievalManifest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationOpportunityManifest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationOpportunityManifest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StrataPolicy"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StrataPolicy"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationRuleSet"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationRuleSet"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MinimumSamplePolicy"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MinimumSamplePolicy"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConfidenceMethod"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConfidenceMethod"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "PromotionPredicate"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/PromotionPredicate"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConnectorTestManifest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConnectorTestManifest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StudyProtocolV1"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolRef"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolV1"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        }
+      ],
+      "new_value": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "CatalogMigrationDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/CatalogMigrationDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "AdmissionProposalDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/AdmissionProposalDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MetadataCheckDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MetadataCheckDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RebaselineDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RebaselineDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RepairProposalDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RepairProposalDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RecoveryPlanDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RecoveryPlanDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "SemanticImpactRequest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/SemanticImpactRequest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "AssurancePolicyDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/AssurancePolicyDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "OntologyExtensionDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/OntologyExtensionDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StorageMigrationDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StorageMigrationDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RecoveryRehearsalDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RecoveryRehearsalDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "CompatibilityEvaluationDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/CompatibilityEvaluationDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "DiagnosticBundleDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/DiagnosticBundleDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConnectorDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConnectorDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "CapabilityProbeDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/CapabilityProbeDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MaintenancePlanDraft"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MaintenancePlanDraft"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "KnowledgeDefinition"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/KnowledgeDefinition"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "RetrievalManifest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/RetrievalManifest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationOpportunityManifest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationOpportunityManifest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StrataPolicy"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StrataPolicy"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "EvaluationRuleSet"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationRuleSet"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MinimumSamplePolicy"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/MinimumSamplePolicy"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConfidenceMethod"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConfidenceMethod"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "PromotionPredicate"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/PromotionPredicate"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "ConnectorTestManifest"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ConnectorTestManifest"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "StudyProtocolV1"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolRef"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolV1"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/StudyProtocolRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "MilestoneProtocolV1"
+            },
+            "artifact_ref": {
+              "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneProtocolV1Ref"
+            },
+            "body": {
+              "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneProtocolV1"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "previous_ref": {
+              "anyOf": [
+                {
+                  "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneProtocolV1Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "artifact_ref",
+            "body",
+            "created_at",
+            "author_id",
+            "previous_ref"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/EvaluationCharter/properties/milestone_protocol_ref",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneProtocolV1Ref"
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/EvaluationRunRequest/properties/milestone_protocol_ref",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneProtocolV1Ref"
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Input_sem_c07_6/oneOf",
+      "old_exists": true,
+      "old_value": [
+        {
+          "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ReviewInput"
+        },
+        {
+          "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationProtocolLockRequest"
+        }
+      ],
+      "new_value": [
+        {
+          "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/ReviewInput"
+        },
+        {
+          "$ref": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationProtocolLockRequest"
+        },
+        {
+          "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneLockRequest"
+        }
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Wire_sem_c07_2/properties/milestone_readout",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneReadoutV1"
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/x-authoring-kind-permissions/MilestoneProtocolV1",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "author": "engine.evaluation.create",
+        "read": "engine.evaluation.read"
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/x-milestone-enforcement",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        {
+          "id": "MP-AUTHOR",
+          "operations": [
+            "e201_authoring_create"
+          ],
+          "predicate": "stored kind MilestoneProtocolV1",
+          "must": "Closed typed fields; scope/policy ownership; unique complete frame IDs; exact study and metric-policy bodies; threshold rows match frozen metric policies; dependence/origin evidence; nullable decisions save as draft only."
+        },
+        {
+          "id": "MP-RUN",
+          "operations": [
+            "sem_c07_4",
+            "sem_c06_4"
+          ],
+          "predicate": "resolved task policy/charter belongs to first-complete scope",
+          "must": "Server resolves mandatory protocol association through stored task/charter/scope; omission cannot demote claim. Exact protocol/study/frame/split/rubric/version equality; freeze before first outcome; adopted non-null task caps; permitted input closure excluding completed target answer; current scope/rights/processor/retention. C202 task remains output-only. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+        },
+        {
+          "id": "MP-PRODUCE",
+          "operations": [
+            "sem_c06_4",
+            "sem_c06_2"
+          ],
+          "predicate": "stored draft-production task",
+          "must": "Trusted C202 worker appends DraftProductionV1 from actual broker invocation/result/trace/accounting; receipt fingerprint and profile packet must match C201 packet; task/result IDs, policy/program/schema, outputs and provenance join exactly. No client authoring of production record."
+        },
+        {
+          "id": "MP-LOCK",
+          "operations": [
+            "sem_c07_6"
+          ],
+          "predicate": "stored milestone-scoped evaluation",
+          "must": "Require MilestoneLockRequest with original StudyProtocol lock, exact trusted readout/whole protocol/charter/run/evaluation identity; independent reviewer distinct from candidate author and labels; calculate dispositions and complete denominators; all source, truth, cluster, retrieval, correction and accounting obligations in note; a descriptive lock is not an exit. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+        },
+        {
+          "id": "MP-CLAIM",
+          "operations": [
+            "sem_c09_5",
+            "sem_c09_4",
+            "arch_c04_5"
+          ],
+          "predicate": "server-owned stored purpose/claim policy explicitly declares first-complete readiness or relies on that complete-milestone claim; ordinary constituent development/shadow/canary/individually eligible activation remains under its existing gates",
+          "must": "Resolve exact currently locked readout and all dependencies; full J01 AND ER06 AND ER07 AND controlled reversal AND all applicable gates; real-source independent useful positive/negative/ambiguous evidence; current validity recomputed; client omissions and historic passes cannot bypass. Business extension disposition required while actual extension remains separately owed."
+        },
+        {
+          "id": "MP-READ",
+          "operations": [
+            "sem_c07_2",
+            "e201_authoring_read",
+            "sem_c06_2"
+          ],
+          "predicate": "stored protocol, milestone evaluation or production task",
+          "must": "Current permission on every read/page/history; return complete typed protocol/readout/production with current unavailable/invalidated state; never reveal protected labels or refresh hidden inference. Production bytes exposed via existing task result inspector exact artifact refs under same rights. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+        }
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/x-milestone-storage",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "authorable_kinds": [
+          "MilestoneProtocolV1"
+        ],
+        "trusted_output_kinds": [
+          "DraftProductionV1",
+          "MilestoneReadoutV1"
+        ],
+        "physical_semantic_owner": "D201",
+        "wire_semantic_owners": [
+          "E201",
+          "C202",
+          "F201"
+        ],
+        "registry": "g2_contract.schema_catalog + g2_contract.validated_record; immutable kind/id/version/digest plus scoped CAS draft head; D201 registry writer registers O207 kinds as D201-owned successor records under exact O207 schema URI/digest. No widening of SQL semantic_owner enum or direct browser DML.",
+        "identity": "VersionedRef exact kind/id/version/digest; whole-body engine-cjson excluding no fields (refs live outside body); existing producer-native digests keep their original codecs.",
+        "author_permissions": [
+          "engine.artifact.author",
+          "engine.evaluation.create"
+        ],
+        "read_permissions": [
+          "engine.artifact.read",
+          "engine.evaluation.read"
+        ],
+        "trusted_producer": "C202 worker identity creates DraftProductionV1; F201 evaluation worker identity creates MilestoneReadoutV1; neither kind has AuthoringArtifactInput branch. Stored producer provenance, never submitted origin, controls trust.",
+        "bindings": "TaskPolicyVersion/charter scope to mandatory milestone protocol stored as registry dependency edges; observer labels/evaluation readout are evaluation-only until independent lock. DependencyManifest indexes protocol, inputs, source, identity/ontology, labels, program/provider, budgets, policy/expiry and current controls."
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Wire_sem_c06_2/properties/draft_production",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "$ref": "urn:enargeia:phase2:O207:contracts:1#/$defs/DraftProductionV1"
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Input_sem_c07_4/x-command-semantics/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Input_sem_c06_4/x-command-semantics/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN",
+        "MP-PRODUCE"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Input_sem_c07_6/x-command-semantics/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-LOCK"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Input_sem_c09_5/x-command-semantics/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Input_sem_c09_4/x-command-semantics/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/Input_arch_c04_5/x-command-semantics/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1tasks/post/x-mandatory-handler-guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN",
+        "MP-PRODUCE"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1tasks/post/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-mandatory-handler-guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-PRODUCE",
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-RUN"
+      ],
+      "new_value": [
+        "SP-RUN",
+        "MP-RUN"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations/post/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-READ"
+      ],
+      "new_value": [
+        "SP-READ",
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-LOCK"
+      ],
+      "new_value": [
+        "SP-LOCK",
+        "MP-LOCK"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-CLAIM"
+      ],
+      "new_value": [
+        "SP-CLAIM",
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-CLAIM"
+      ],
+      "new_value": [
+        "SP-CLAIM",
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-mandatory-handler-guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-AUTHOR"
+      ],
+      "new_value": [
+        "SP-AUTHOR",
+        "MP-AUTHOR"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1authoring-artifacts/post/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-mandatory-handler-guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-milestone-binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-contracts.json; E201-contracts.json#/x-milestone-enforcement"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "baseline_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "selector": "/x-milestone-schema",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": "O207-owner-overlay.json produces single effective E201 registry; O207-contracts.json exact versioned extension"
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/19/operations/7/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-AUTHOR"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/19/operations/8/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/23/operations/1/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-PRODUCE",
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/23/operations/3/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN",
+        "MP-PRODUCE"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/24/operations/1/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/24/operations/3/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/24/operations/4/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-LOCK"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/26/operations/3/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/26/operations/4/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/34/operations/4/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/69/operations/7/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-AUTHOR"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/69/operations/8/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/77/operations/1/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/77/operations/3/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/77/operations/4/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-LOCK"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/78/operations/1/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/78/operations/3/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/78/operations/4/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-LOCK"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/79/operations/3/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/79/operations/4/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-CLAIM"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/81/operations/1/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-READ"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/81/operations/3/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-RUN"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/capabilities/81/operations/4/milestone_guards",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        "MP-LOCK"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "baseline_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "selector": "/milestone_protocol_binding",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "schemas": [
+          "MilestoneProtocolV1Ref",
+          "MilestoneReadoutV1Ref",
+          "DraftProductionV1Ref",
+          "SourcePopulation",
+          "IdentityScope",
+          "Threshold",
+          "MilestoneProtocolV1",
+          "InputUse",
+          "DraftProductionV1",
+          "DraftObservation",
+          "ResolutionObservation",
+          "AcceptedMembership",
+          "ReversalEvidence",
+          "DutyState",
+          "MilestoneReadoutV1",
+          "MilestoneLockRequest"
+        ],
+        "operations": [
+          "e201_authoring_create",
+          "sem_c07_4",
+          "sem_c06_4",
+          "sem_c06_2",
+          "sem_c07_6",
+          "sem_c09_5",
+          "sem_c09_4",
+          "arch_c04_5",
+          "sem_c07_2",
+          "e201_authoring_read"
+        ],
+        "authorable_kind": "MilestoneProtocolV1",
+        "trusted_only": [
+          "DraftProductionV1",
+          "MilestoneReadoutV1"
+        ],
+        "permissions": [
+          "engine.artifact.author",
+          "engine.evaluation.create"
+        ],
+        "workspace": "/workbench/evaluation",
+        "panels": [
+          "First-complete duties",
+          "Supported classes and entity scope",
+          "All-opportunity outcomes and edits",
+          "Candidate misses and pair/group truth",
+          "Merge/split/reversal and historical handles",
+          "Costs, failed attempts and unknown charges",
+          "Exact locked versions and current invalidation"
+        ],
+        "denominator": "Existing 84 capabilities/79 producer rows/478 operations unchanged; new typed controls and role/state cells under existing operations are mandatory."
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/x-study-enforcement/2",
+      "old_exists": true,
+      "old_value": {
+        "id": "SP-LOCK",
+        "operations": [
+          "sem_c07_6"
+        ],
+        "when": {
+          "resolved_run.charter.study_protocol_ref": "present"
+        },
+        "must": [
+          "input conforms EvaluationProtocolLockRequest",
+          "input.study_protocol_ref equals charter/run/readout exact ref",
+          "input.study_readout_ref resolves exact trusted StudyReadout body",
+          "readout.protocol whole-body hash equals study_protocol_ref digest",
+          "readout metrics implement frozen estimands/roles/weights/unknown/interval rules",
+          "existing actual independent reviewer/current checks"
+        ],
+        "before": "append immutable lock receipt",
+        "failure_status": 409
+      },
+      "new_value": {
+        "id": "SP-LOCK",
+        "operations": [
+          "sem_c07_6"
+        ],
+        "when": {
+          "resolved_run.charter.study_protocol_ref": "present"
+        },
+        "must": [
+          "input conforms EvaluationProtocolLockRequest",
+          "input.study_protocol_ref equals charter/run/readout exact ref",
+          "input.study_readout_ref resolves exact trusted StudyReadout body",
+          "readout.protocol whole-body hash equals study_protocol_ref digest",
+          "readout metrics implement frozen estimands/roles/weights/unknown/interval rules",
+          "existing actual independent reviewer/current checks"
+        ],
+        "before": "append immutable lock receipt",
+        "failure_status": 409,
+        "input_projection": {
+          "selection": "Before SP-LOCK, determine branch from stored run.charter.milestone_protocol_ref and stored role. A milestone-bound run requires the complete MilestoneLockRequest schema; malformed/missing nested content cannot fall back to a legacy branch.",
+          "milestone_branch": {
+            "schema": "urn:enargeia:phase2:O207:contracts:1#/$defs/MilestoneLockRequest",
+            "pointer": "/study_lock"
+          },
+          "legacy_protocol_branch": {
+            "schema": "urn:enargeia:phase2:E201:contracts:1#/$defs/EvaluationProtocolLockRequest",
+            "pointer": ""
+          },
+          "binding": "Every existing SP-LOCK occurrence of input and its fields denotes this projected body. MP-LOCK continues to receive the complete unprojected request. All existing must clauses, independent reviewer, current scope, exact hashes and metric rules remain mandatory."
+        }
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/EvaluationCharter/properties/milestone_role",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "enum": [
+          "draft",
+          "resolution"
+        ]
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/$defs/EvaluationRunRequest/properties/milestone_role",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "enum": [
+          "draft",
+          "resolution"
+        ]
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "baseline_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "/x-milestone-study-roles",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "roles": {
+          "draft": {
+            "task_kind": "milestone_source_drafting",
+            "protocol_study_field": "draft_study_ref",
+            "protocol_frame_field": "draft_frame_ref",
+            "protocol_metric_field": "draft_metric_policy_ref",
+            "protocol_rubric_field": "draft_truth_rubric_ref",
+            "readout_study_field": "draft_study_readout_ref",
+            "readout_evaluation_field": "evaluation_binding_ref"
+          },
+          "resolution": {
+            "task_kind": "milestone_entity_resolution",
+            "protocol_study_field": "resolution_study_ref",
+            "protocol_frame_field": "resolution_frame_ref",
+            "protocol_metric_field": "resolution_metric_policy_ref",
+            "protocol_rubric_field": "resolution_truth_rubric_ref",
+            "readout_study_field": "resolution_study_readout_ref",
+            "readout_evaluation_field": "resolution_evaluation_binding_ref"
+          }
+        },
+        "authority": "Stored task-policy task_kind and exact charter determine the role; submitted milestone_role must equal this mapping. Never infer role from display text, source type, client omission or optional flag.",
+        "run": "A milestone-bound charter and run require exact milestone_protocol_ref and milestone_role; bind role-selected StudyProtocolV1/frame/split/rubric/metric policy/candidates/oracle/budget/task policy. Resolve typed complete bodies and exact refs; omitted or swapped role/study/policy blocks admission. Null actual thresholds retain existing dispatch refusal.",
+        "readout": "Each role owns its C202 EvaluationBinding, StudyReadout and evaluation route. MilestoneReadoutV1 aggregates both exact chains; evaluation_binding_ref names draft, resolution_evaluation_binding_ref names resolution. GET of either role exposes its own document/study_readout plus the same currently authorized aggregate.",
+        "lock": "MilestoneLockRequest.study_role must equal stored run/charter role. SP-LOCK uses branch-aware projection /study_lock; its study refs and reviewer candidate must resolve the role-specific chain. MP-LOCK validates whole aggregate/protocol and both role identities; partial/inconclusive descriptive locks remain possible, no complete readiness implied.",
+        "errors": "Missing/mismatched role/ref/chain yields409 or422 under existing shape/semantic distinction; current authority/independence checks remain unchanged.",
+        "threshold_binding": "Each Threshold resolves metric_policy_ref and metric_policy_index; exact role-selected policy entry must equal value, direction and unit and the frozen numerator/denominator definitions. Duplicate metric families do not allow choosing a more favorable row."
+      }
+    }
+  ],
+  "registry_registration": {
+    "authorable_kinds": [
+      "MilestoneProtocolV1"
+    ],
+    "trusted_output_kinds": [
+      "DraftProductionV1",
+      "MilestoneReadoutV1"
+    ],
+    "physical_semantic_owner": "D201",
+    "wire_semantic_owners": [
+      "E201",
+      "C202",
+      "F201"
+    ],
+    "registry": "g2_contract.schema_catalog + g2_contract.validated_record; immutable kind/id/version/digest plus scoped CAS draft head; D201 registry writer registers O207 kinds as D201-owned successor records under exact O207 schema URI/digest. No widening of SQL semantic_owner enum or direct browser DML.",
+    "identity": "VersionedRef exact kind/id/version/digest; whole-body engine-cjson excluding no fields (refs live outside body); existing producer-native digests keep their original codecs.",
+    "author_permissions": [
+      "engine.artifact.author",
+      "engine.evaluation.create"
+    ],
+    "read_permissions": [
+      "engine.artifact.read",
+      "engine.evaluation.read"
+    ],
+    "trusted_producer": "C202 worker identity creates DraftProductionV1; F201 evaluation worker identity creates MilestoneReadoutV1; neither kind has AuthoringArtifactInput branch. Stored producer provenance, never submitted origin, controls trust.",
+    "bindings": "TaskPolicyVersion/charter scope to mandatory milestone protocol stored as registry dependency edges; observer labels/evaluation readout are evaluation-only until independent lock. DependencyManifest indexes protocol, inputs, source, identity/ontology, labels, program/provider, budgets, policy/expiry and current controls."
+  },
+  "handler_guards": [
+    {
+      "id": "MP-AUTHOR",
+      "operations": [
+        "e201_authoring_create"
+      ],
+      "predicate": "stored kind MilestoneProtocolV1",
+      "must": "Closed typed fields; scope/policy ownership; unique complete frame IDs; exact study and metric-policy bodies; threshold rows match frozen metric policies; dependence/origin evidence; nullable decisions save as draft only."
+    },
+    {
+      "id": "MP-RUN",
+      "operations": [
+        "sem_c07_4",
+        "sem_c06_4"
+      ],
+      "predicate": "resolved task policy/charter belongs to first-complete scope",
+      "must": "Server resolves mandatory protocol association through stored task/charter/scope; omission cannot demote claim. Exact protocol/study/frame/split/rubric/version equality; freeze before first outcome; adopted non-null task caps; permitted input closure excluding completed target answer; current scope/rights/processor/retention. C202 task remains output-only. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+    },
+    {
+      "id": "MP-PRODUCE",
+      "operations": [
+        "sem_c06_4",
+        "sem_c06_2"
+      ],
+      "predicate": "stored draft-production task",
+      "must": "Trusted C202 worker appends DraftProductionV1 from actual broker invocation/result/trace/accounting; receipt fingerprint and profile packet must match C201 packet; task/result IDs, policy/program/schema, outputs and provenance join exactly. No client authoring of production record."
+    },
+    {
+      "id": "MP-LOCK",
+      "operations": [
+        "sem_c07_6"
+      ],
+      "predicate": "stored milestone-scoped evaluation",
+      "must": "Require MilestoneLockRequest with original StudyProtocol lock, exact trusted readout/whole protocol/charter/run/evaluation identity; independent reviewer distinct from candidate author and labels; calculate dispositions and complete denominators; all source, truth, cluster, retrieval, correction and accounting obligations in note; a descriptive lock is not an exit. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+    },
+    {
+      "id": "MP-CLAIM",
+      "operations": [
+        "sem_c09_5",
+        "sem_c09_4",
+        "arch_c04_5"
+      ],
+      "predicate": "server-owned stored purpose/claim policy explicitly declares first-complete readiness or relies on that complete-milestone claim; ordinary constituent development/shadow/canary/individually eligible activation remains under its existing gates",
+      "must": "Resolve exact currently locked readout and all dependencies; full J01 AND ER06 AND ER07 AND controlled reversal AND all applicable gates; real-source independent useful positive/negative/ambiguous evidence; current validity recomputed; client omissions and historic passes cannot bypass. Business extension disposition required while actual extension remains separately owed."
+    },
+    {
+      "id": "MP-READ",
+      "operations": [
+        "sem_c07_2",
+        "e201_authoring_read",
+        "sem_c06_2"
+      ],
+      "predicate": "stored protocol, milestone evaluation or production task",
+      "must": "Current permission on every read/page/history; return complete typed protocol/readout/production with current unavailable/invalidated state; never reveal protected labels or refresh hidden inference. Production bytes exposed via existing task result inspector exact artifact refs under same rights. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+    }
+  ],
+  "scope": "Normative bounded design overlay, no engine implementation or actual handler execution; no old packet mutation."
+}

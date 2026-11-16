@@ -1,0 +1,219 @@
+{
+  "unit": "B205",
+  "created_at_utc": "2026-11-15T21:48:28.159410+00:00",
+  "status": "author contribution; root integration and one integrated independent review pending",
+  "canonical_edits": false,
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "Full exact file; initial process launch failed, successful retry specified canonical workdir and /bin/zsh."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/14_nyc_first_workload.md",
+      "sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1",
+      "read_scope": "Full primary recommendation; selected workload/J01/design and evidence boundaries."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/B204-bridge.md",
+      "sha256": "9f5ce3e0a9e24727fd07a9aa0bace4583d4330bee43038167d924a8dba84a83f",
+      "read_scope": "Exact file read; output combined batch truncation; opening primary bridge findings and subsequent inference grounded also in complete 14 note."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e",
+      "read_scope": "Targeted Overture/GERS/POI, H1-H8 and J01 sections via rg; full first batch output truncated."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/B202-root-evidence.json",
+      "sha256": "9365261bdcb87a785170125fa4e24aa3b159ab783be18fd4fb117c9c814349c2",
+      "read_scope": "Targeted R1/R2 Overture/GERS observed scopes and historical timestamp; no linked sources reopened."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/13_first_proof_comparison.md",
+      "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+      "read_scope": "Complete primary file separately reread; legacy NYC bridge limit, alternatives/J01/admission and countercases."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C12b_local_nonfood_licensing.md",
+      "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+      "read_scope": "Safe primary only; separate read with output truncation followed by focused F8-F12 lines 125-175. F1-F4/F7/F9/F10/F15 and acceptance limitations used. No linked derivative/cards/originals."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "Targeted H1/H2/H4/H5, J01 and first proof; output batch truncation acknowledged, scoped sed and rg extracts used."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "21ecb6a7c5de05ed4228f237ebe3aebf361b5c9c4fd54a94ea1051e8cf976fdf",
+      "read_scope": "B205 contract (also displayed terminal B204/D203/O206 rows); not entire program rereview."
+    }
+  ],
+  "documentary_targets": [
+    {
+      "id": "N1",
+      "url": "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data",
+      "read_scope": "Heading-only direct catalog rendering; no schema/rows read",
+      "result": "heading_only",
+      "version": null,
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N2",
+      "url": "https://data.cityofnewyork.us/Business/Legally-Operating-Businesses/w7w3-xahh/about_data",
+      "read_scope": "Redirect to Issued-Licenses/w7w3-xahh; heading only",
+      "result": "heading_only",
+      "version": null,
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N3",
+      "url": "https://docs.overturemaps.org/schema/reference/places/place/",
+      "read_scope": "Fields lines 25-75; version/update date. Render included publisher example; example values excluded and not retained.",
+      "result": "substantive",
+      "version": "v2.0.0; last updated 2026-09-17",
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N4",
+      "url": "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j",
+      "read_scope": "Heading-only alternate catalog route",
+      "result": "heading_only",
+      "version": null,
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N5",
+      "url": "https://data.cityofnewyork.us/Business/Issued-Licenses/w7w3-xahh",
+      "read_scope": "Heading-only direct canonical catalog route",
+      "result": "heading_only",
+      "version": null,
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N6",
+      "url": "https://www.nyc.gov/site/doh/business/food-operators/restaurant-inspection.page",
+      "read_scope": "Tool returned Internal Error / not accessible; no body",
+      "result": "failed",
+      "version": null,
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N7",
+      "url": "https://www.nyc.gov/site/dca/businesses/license-checklist-car-wash.page",
+      "read_scope": "Who Must Have license, exemptions and corporate/DBA/premises document distinctions; remaining application/fees/contact text incidental, unused",
+      "result": "substantive",
+      "version": "No page revision stated; read 2026-11-15",
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N8",
+      "url": "https://docs.overturemaps.org/schema/reference/common/sources/",
+      "read_scope": "Source collection type and constraints",
+      "result": "substantive",
+      "version": "v2.0.0; last updated 2026-09-17",
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N9",
+      "url": "https://docs.overturemaps.org/schema/reference/places/types/brand/",
+      "read_scope": "Multiple brands at one location modeled as distinct places; brand name/Wikidata fields",
+      "result": "substantive",
+      "version": "v2.0.0; last updated 2026-09-17",
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    },
+    {
+      "id": "N10",
+      "url": "https://docs.overturemaps.org/schema/reference/common/source_item/",
+      "read_scope": "Property pointer scope, dataset/license/record_id/update_time/confidence/provider/resource/version fields; no source/license link followed",
+      "result": "substantive",
+      "version": "v2.0.0; last updated 2026-09-17",
+      "read_date_utc": "2026-11-15",
+      "exact_access_instant": null,
+      "completed_before_utc": "2026-11-15T21:46:04Z",
+      "full_body_retained": false
+    }
+  ],
+  "historical_reuse": [
+    {
+      "source": "B202-root-evidence R1/R2",
+      "scope": "2026-11-15T20:11:05Z recorded Places/GERS documentary screen; no registry or actual feature lookup",
+      "urls": [
+        "https://docs.overturemaps.org/guides/places/",
+        "https://docs.overturemaps.org/gers/"
+      ]
+    },
+    {
+      "source": "C12b primary",
+      "scope": "accepted 2026-10-15 bounded descriptive administrative research; no rights renewal; expired source-use and restricted-original custody unchanged"
+    },
+    {
+      "source": "B203/B204",
+      "scope": "accepted safe primary bridge limitations and H2/H3 recommendation; no linked historical source originals used"
+    }
+  ],
+  "search_observations": {
+    "primary_index_only": [
+      {
+        "url": "https://data.cityofnewyork.us/resource/43nn-pn8j",
+        "scope": "Search index catalog-description text only; URL never opened. Active-at-record-date/violation-row/repeated-fields description treated as qualified warning, not verified current dictionary."
+      }
+    ],
+    "incidental_excluded": "Search returned community views, export snippets including actual row-like values and unrelated third-party material despite documentary intent and later -inurl:api/-inurl:resource exclusions. No such link opened; values, field semantics and empirical claims excluded; no full return or row values retained. Overture publisher example similarly not used as actual evidence.",
+    "search_batches": 3,
+    "queries": [
+      "site.data.cityofnewyork.us Health DOHMH New York City Restaurant Inspection Results CAMIS BIN BBL data dictionary",
+      "site.nyc.gov restaurant inspection open data CAMIS geocoding BIN BBL dictionary",
+      "\"43nn-pn8j\" \"BIN\" \"BBL\" [domain data.cityofnewyork.us]",
+      "\"w7w3-xahh\" \"BIN\" \"BBL\" [domain data.cityofnewyork.us]",
+      "\"43nn-pn8j\" \"CAMIS\" \"RECORD DATE\" \"INSPECTION TYPE\" [domain data.cityofnewyork.us]",
+      "site:nyc.gov \"restaurant\" \"new owner\" \"permit\"",
+      "site:data.cityofnewyork.us \"Issued Licenses\" \"BIN\"",
+      "site:data.cityofnewyork.us \"DOHMH New York City Restaurant Inspection Results\" \"BBL\" -inurl:api -inurl:resource"
+    ],
+    "middle_batch_result": "empty"
+  },
+  "unperformed": [
+    "dataset/API/export requests",
+    "actual records/matches",
+    "independent truth/correction acquisition",
+    "source permission renewal/admission",
+    "held filesystem or metadata access",
+    "accounts/agreements/messages/payments",
+    "models/provider calls",
+    "implementation/build"
+  ],
+  "output": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/B205.md",
+    "sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a",
+    "word_count": 2000
+  }
+}

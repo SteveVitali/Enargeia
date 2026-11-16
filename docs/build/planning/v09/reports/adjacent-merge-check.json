@@ -1,0 +1,534 @@
+[
+  {
+    "a": "FUND01.1",
+    "b": "FUND01.2",
+    "union_inputs": 55508,
+    "complete_run_union_estimate": 157669,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "FUND01.2",
+    "b": "FUND02.1",
+    "union_inputs": 69812,
+    "complete_run_union_estimate": 174318,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "FUND02.1",
+    "b": "FUND02",
+    "union_inputs": 71766,
+    "complete_run_union_estimate": 174119,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "FUND02",
+    "b": "FUND03",
+    "union_inputs": 64897,
+    "complete_run_union_estimate": 166134,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "FUND03",
+    "b": "FUND04",
+    "union_inputs": 65543,
+    "complete_run_union_estimate": 167225,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA00J0",
+    "b": "DATA00F0",
+    "union_inputs": 62372,
+    "complete_run_union_estimate": 160369,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA00F0",
+    "b": "DATA00F1",
+    "union_inputs": 59266,
+    "complete_run_union_estimate": 156875,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "ADMIN01A",
+    "b": "ADMIN01B",
+    "union_inputs": 55850,
+    "complete_run_union_estimate": 156143,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "FUND06",
+    "b": "OPS01",
+    "union_inputs": 60817,
+    "complete_run_union_estimate": 162769,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "OPS01",
+    "b": "FUND05",
+    "union_inputs": 69405,
+    "complete_run_union_estimate": 173135,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "FUND05",
+    "b": "OPS02",
+    "union_inputs": 64222,
+    "complete_run_union_estimate": 166989,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "OPS02",
+    "b": "OPS03",
+    "union_inputs": 76212,
+    "complete_run_union_estimate": 181122,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DISC01A",
+    "b": "DISC01B",
+    "union_inputs": 64903,
+    "complete_run_union_estimate": 167097,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DISC01B",
+    "b": "DISC02",
+    "union_inputs": 60758,
+    "complete_run_union_estimate": 162060,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DISC02",
+    "b": "DISC03A",
+    "union_inputs": 72172,
+    "complete_run_union_estimate": 175714,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DISC03A",
+    "b": "DISC03B",
+    "union_inputs": 80915,
+    "complete_run_union_estimate": 186567,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DISC03B",
+    "b": "DISC04",
+    "union_inputs": 75146,
+    "complete_run_union_estimate": 179483,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA02A",
+    "b": "DATA02B",
+    "union_inputs": 72603,
+    "complete_run_union_estimate": 180739,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DISC03C",
+    "b": "SEM01A",
+    "union_inputs": 77628,
+    "complete_run_union_estimate": 182245,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "SEM01A",
+    "b": "SEM01B",
+    "union_inputs": 69198,
+    "complete_run_union_estimate": 172025,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "SEM01B",
+    "b": "SEM03A",
+    "union_inputs": 75984,
+    "complete_run_union_estimate": 180139,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "SEM03A",
+    "b": "SEM02A",
+    "union_inputs": 81156,
+    "complete_run_union_estimate": 186397,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "SEM02A",
+    "b": "SEM01C",
+    "union_inputs": 84011,
+    "complete_run_union_estimate": 189885,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA02C",
+    "b": "RES01A",
+    "union_inputs": 64775,
+    "complete_run_union_estimate": 170499,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "EVAL01A",
+    "b": "EVAL01B",
+    "union_inputs": 52520,
+    "complete_run_union_estimate": 151285,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "EVAL01B",
+    "b": "PROOF01A",
+    "union_inputs": 67138,
+    "complete_run_union_estimate": 169116,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "PROOF01A",
+    "b": "PROOF03A",
+    "union_inputs": 61589,
+    "complete_run_union_estimate": 162984,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "EVAL02A",
+    "b": "EVAL03",
+    "union_inputs": 84425,
+    "complete_run_union_estimate": 190495,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "EVAL03",
+    "b": "EVAL02C",
+    "union_inputs": 69084,
+    "complete_run_union_estimate": 171643,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "EVAL02C",
+    "b": "EVAL02B",
+    "union_inputs": 56632,
+    "complete_run_union_estimate": 156739,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES01B",
+    "b": "DATA00J1",
+    "union_inputs": 62907,
+    "complete_run_union_estimate": 165029,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA00J1",
+    "b": "RES01E",
+    "union_inputs": 63061,
+    "complete_run_union_estimate": 164786,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES01E",
+    "b": "DATA02D",
+    "union_inputs": 84001,
+    "complete_run_union_estimate": 193335,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA02D",
+    "b": "RES01C",
+    "union_inputs": 84257,
+    "complete_run_union_estimate": 193323,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES01C",
+    "b": "RES04A",
+    "union_inputs": 77817,
+    "complete_run_union_estimate": 185881,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES04A",
+    "b": "RES04B",
+    "union_inputs": 61597,
+    "complete_run_union_estimate": 167262,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES04B",
+    "b": "DATA02E",
+    "union_inputs": 66718,
+    "complete_run_union_estimate": 172401,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA02E",
+    "b": "RES01D",
+    "union_inputs": 74845,
+    "complete_run_union_estimate": 181173,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES01D",
+    "b": "DATA03A",
+    "union_inputs": 70239,
+    "complete_run_union_estimate": 175808,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA03A",
+    "b": "DATA03B",
+    "union_inputs": 76690,
+    "complete_run_union_estimate": 185345,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA03B",
+    "b": "DATA06A",
+    "union_inputs": 64627,
+    "complete_run_union_estimate": 170832,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA06A",
+    "b": "RES02A",
+    "union_inputs": 44859,
+    "complete_run_union_estimate": 146064,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES02A",
+    "b": "RES04E",
+    "union_inputs": 64713,
+    "complete_run_union_estimate": 170898,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES04E",
+    "b": "RES04C",
+    "union_inputs": 85275,
+    "complete_run_union_estimate": 196588,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DISC05",
+    "b": "SEM04A",
+    "union_inputs": 77992,
+    "complete_run_union_estimate": 183324,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "SEM04A",
+    "b": "SEM04B",
+    "union_inputs": 76394,
+    "complete_run_union_estimate": 181304,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "SEM04B",
+    "b": "SEM05",
+    "union_inputs": 74055,
+    "complete_run_union_estimate": 178269,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES02B",
+    "b": "RES04D",
+    "union_inputs": 62163,
+    "complete_run_union_estimate": 167161,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES04D",
+    "b": "RES03",
+    "union_inputs": 72468,
+    "complete_run_union_estimate": 179763,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES03",
+    "b": "DATA04A",
+    "union_inputs": 58176,
+    "complete_run_union_estimate": 163385,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA04A",
+    "b": "DATA04B",
+    "union_inputs": 61789,
+    "complete_run_union_estimate": 167918,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA04B",
+    "b": "DATA04C",
+    "union_inputs": 82894,
+    "complete_run_union_estimate": 192387,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA04C",
+    "b": "DATA04D",
+    "union_inputs": 61806,
+    "complete_run_union_estimate": 166132,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA04D",
+    "b": "DATA05",
+    "union_inputs": 64591,
+    "complete_run_union_estimate": 170013,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA05",
+    "b": "DATA00J3",
+    "union_inputs": 56406,
+    "complete_run_union_estimate": 157922,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA00J3",
+    "b": "DATA05B",
+    "union_inputs": 56404,
+    "complete_run_union_estimate": 158116,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA05B",
+    "b": "DATA06B",
+    "union_inputs": 68890,
+    "complete_run_union_estimate": 175453,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA06B",
+    "b": "DATA06D",
+    "union_inputs": 68925,
+    "complete_run_union_estimate": 175213,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA06D",
+    "b": "DATA06C",
+    "union_inputs": 75111,
+    "complete_run_union_estimate": 182715,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA06C",
+    "b": "DATA07",
+    "union_inputs": 74630,
+    "complete_run_union_estimate": 182045,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "PROOF01C",
+    "b": "PROOF01B",
+    "union_inputs": 63390,
+    "complete_run_union_estimate": 164932,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "PROOF01B",
+    "b": "PROOF02",
+    "union_inputs": 57604,
+    "complete_run_union_estimate": 158105,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "PROOF02",
+    "b": "PROOF03D",
+    "union_inputs": 53630,
+    "complete_run_union_estimate": 153177,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "O207F12",
+    "b": "O207F3",
+    "union_inputs": 62072,
+    "complete_run_union_estimate": 145616,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "O207F3",
+    "b": "RES06D",
+    "union_inputs": 62107,
+    "complete_run_union_estimate": 145306,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES06D",
+    "b": "RES06M2",
+    "union_inputs": 65674,
+    "complete_run_union_estimate": 149505,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES06M2",
+    "b": "RES06C2",
+    "union_inputs": 66990,
+    "complete_run_union_estimate": 151038,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES06C2",
+    "b": "RES06S",
+    "union_inputs": 60808,
+    "complete_run_union_estimate": 143713,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES06S",
+    "b": "RES06E",
+    "union_inputs": 54208,
+    "complete_run_union_estimate": 135926,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES06E",
+    "b": "RES06V",
+    "union_inputs": 57690,
+    "complete_run_union_estimate": 140123,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES06V",
+    "b": "DATA02F",
+    "union_inputs": 77305,
+    "complete_run_union_estimate": 171155,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA02F",
+    "b": "DATA08",
+    "union_inputs": 88848,
+    "complete_run_union_estimate": 196530,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "DATA08",
+    "b": "RES05",
+    "union_inputs": 66630,
+    "complete_run_union_estimate": 162695,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "RES05",
+    "b": "RES06",
+    "union_inputs": 55132,
+    "complete_run_union_estimate": 137850,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "PROOF02B",
+    "b": "PROOF03B",
+    "union_inputs": 73890,
+    "complete_run_union_estimate": 178401,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  },
+  {
+    "a": "PROOF03B",
+    "b": "PROOF04",
+    "union_inputs": 78218,
+    "complete_run_union_estimate": 188980,
+    "qualification": "Exact-byte duplicate input elimination only; combined original code/work/review/repair reserves retained. Candidate heuristic, not global optimum proof."
+  }
+]

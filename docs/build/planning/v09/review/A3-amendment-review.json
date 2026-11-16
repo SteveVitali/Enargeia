@@ -1,0 +1,49 @@
+{
+  "schema": "enargeia-v09-A3-amendment-independent-review/1",
+  "verdict": "PASS",
+  "scope": "Authoritative A3 amendment source packaging only; exact20-file install package. Final affected ticket/companion application and consumer closure are expressly pending.",
+  "package_index_sha256": "47a5575166e52d9fee0b0b72412855c56c2af8823940b66ca145dae9fa803f54",
+  "approved_proposal_sha256": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+  "source_identities": {
+    "docs/2_canonical_design_spec_v0.9.1.md": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9",
+    "docs/design/engine-phase2/packet-index-v0.9.1-canonical.json": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8",
+    "docs/design/engine-phase2/A3-fixture-consumption-binding.json": "f7d8407c22505ef3eaf0909d37d6c5abfdd0e3c43c5fa06cf9be55d15d4a04e2",
+    "docs/decomposition-prompt.md": "a63dabc8da9258e0c80700fa1edbf46825f1477b2fbad9457867c7b97066b32a",
+    "docs/build/planning/v09/amendments/A3-approval.json": "6a90afb6a88b97499d2427ff0f35e3826c84fec75d3a3d0ced776e49e4e549ff"
+  },
+  "findings": [],
+  "substantive_checks": [
+    "Approved authoritative wording and required evidence are verbatim, with exact actual approval and proposal hash bound. The JSON details are faithful mechanical locators and acceptance elaborations of the approved rule and reviewed tests, not a broader production design.",
+    "The exact four consumed fields, original whole-wrapper hash, fixed record/operation scope and prohibition on caller selector/phase downgrade remain.",
+    "The only precedence change narrows generic all-reference preparation for preserved historical scope_vector in positive synthetic A3. All current transitive owner/schema/version/digest/body checks remain complete and no descriptor substitutes for typed input.",
+    "Historical fixture-content/1 is one missing body through four old refs, still unavailable on actual historical interpretation. The package does not assert a continuing missing trusted-selector design gap after approval; old blocked analysis and proposal status are correctly preserved as historical evidence.",
+    "Current generation/vector/causal proof/full components/actual receipts remain required. Metadata true/ready, designed receipts and authored success cannot prove execution. A3/A4 exact candidate continuity and separately current TX-P root/fence/cancel/head/policy checks remain.",
+    "All10 named negatives are owed, not claimed executed, and include old-field misuse, historical unavailable, current closure/digest/binding/vector/receipt/authority/candidate/control drift with original forbidden effects.",
+    "Exact A0\u2192A1\u2192A1R\u2192A2\u2192A3\u2192A4\u2192A5\u2192A6 is retained with actual query/effect/oracle behavior. Delivery stays a separate complete composed obligation. E/DATA06D remains independently current without blanket legacy block.",
+    "Affected instructions cover DATA00F1 whole-wrapper production, DATA03B sole ARCH-C04/TX-P adapter, DATA08 complete A, PROOF04 composed evidence, and explicit enumeration/reconciliation of actual additional consumers. They do not falsely claim those final consumer packets already updated.",
+    "Successor packet inherits full exact accepted base graph and unchanged O203/O207/O208 precedence, then applies only A3. Historical base metadata/checkpoints are not repinned or relabeled as review of successor bytes.",
+    "Prompt changes are bounded identity/authority/A3/affected-parser instructions. All unrelated original duties and exact frozen O205 bytes remain."
+  ],
+  "independent_mechanical_checks": {
+    "indexed_files": 20,
+    "exact_binding_and_packet_pin_occurrences": 21,
+    "canonical_addendum_bytes": 2220,
+    "unchanged_v09_body": true,
+    "approved_text_verbatim": true,
+    "O205_archive_byte_identical": true,
+    "prompt_exact_replacement_replay": true,
+    "actual_unmodified_projected_parser_exit": 0,
+    "actual_parser_literal_ids": 226,
+    "actual_parser_set_equals_v09": true,
+    "actual_parser_output_sha256": "9027136a7d7579f7a703be19db89716c6135aabfeba96cfdbca5b51158029b5b"
+  },
+  "evidence": "review/A3-amendment-mechanical.json",
+  "reproduction": "review/check-A3-amendment.py",
+  "limits": [
+    "No canonical repository reads or writes; checked staged exact approval copy and source projections supplied by coordinator.",
+    "No runtime/browser/schema-validation/source/human proof; negatives remain implementation acceptance duties.",
+    "Accepted unchanged upstream assurance and missing-body locator audit reused at qualified scope; no broader audit or research restarted.",
+    "Final affected ticket/companion updates, complete actual consumer extraction/reference closure, final common-pool budgets and their independent recheck remain pending. This PASS does not certify dispatch or overall plan readiness."
+  ],
+  "disposition": "Approved source-binding repair is faithfully packaged and may be installed within the recorded authorization. After installation C4 is no longer a missing-design source-binding question; affected consumer reliance remains gated on applying this exact binding and passing its independent recheck."
+}

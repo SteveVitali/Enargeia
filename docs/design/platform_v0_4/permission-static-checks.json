@@ -1,0 +1,55 @@
+{
+  "recorded_at": "2026-11-12T04:30:37Z",
+  "scope": "structural design delta checks only; no JSONSchema standards-engine, issued credentials, auth/runtime or source proof",
+  "checks": [
+    {
+      "check": "unchanged_definition:Principal",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:Membership",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:RecoveryRequest",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:AccountAction",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:PrivateDisposition",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:ReleaseCheck",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:ThreatCase",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:CorrectionAuthority",
+      "pass": true
+    },
+    {
+      "check": "unchanged_definition:NoticeReleaseCheck",
+      "pass": true
+    },
+    {
+      "check": "18-operation-permission-coverage",
+      "pass": true
+    },
+    {
+      "check": "api-key-new-scopes-readonly",
+      "pass": true
+    },
+    {
+      "check": "R3-single-session-csrf-rule-18operations",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

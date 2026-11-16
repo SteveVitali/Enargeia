@@ -1,0 +1,111 @@
+{
+  "schema": "enargeia-v09-phase4-review-part-B/1",
+  "reviewed_at": "2026-11-16T07:39:22.163737+00:00",
+  "verdict": "changes_requested",
+  "scope": "Part B of one integrated substantive decomposition review. Changed admin/evaluation/proof cuts, conservation owner packets, all25 marker/skeleton and9tail contracts. No upstream research/design re-audit; no implementation/canonical writes/source acts/network.",
+  "findings": [
+    {
+      "id": "B1",
+      "priority": "P2",
+      "title": "Finish the early profile/prospective cuts at acceptance and guarded operation wiring",
+      "affected_tickets": [
+        "PROOF01A",
+        "PROOF01B",
+        "PROOF03A",
+        "PROOF03D",
+        "PROOF03B",
+        "PROOF04",
+        "EVAL02A",
+        "EVAL02C",
+        "SEM03B",
+        "ADMIN01B"
+      ],
+      "sources": [
+        "input/docs/decomposition-prompt.md §§2,4,6",
+        "drafting/admin/PROOF01A/ticket.md:40-43",
+        "drafting/admin/PROOF03A/ticket.md:43-46,64",
+        "analysis/admin-contracts.json /tickets/*/edge_contracts [trusted operation phase guard]",
+        "analysis/unified-candidates.json /rows (PROOF01A, SEM03B, EVAL02A, PROOF03D)",
+        "drafting/admin/PROOF03D/normative.json /root_selectors [E201 /x-milestone-study-roles; O208 /handler_guards and /phase_cases]"
+      ],
+      "missing_duty": "Independently landable early contracts must have acceptance limited to their own implemented layer, while every later composed oracle and operation-phase hook has one explicit landing owner. The current root removes DATA05/RES04 from PROOF01A but the ticket still requires whole population counts/cursor/vector and correction/old-history behavior. PROOF03A still requires identity allocation, complete conjunction and the397/398 global lineage oracle despite its author/prospective-only scope. Its shared edge contract says author/prospective hooks precede run producers, yet SEM03B precedes A and EVAL02A lacks an A dependency; full run/read/lock role binding arrives only in PROOF03D. No explicit milestone-only disabled boundary closes that interval in the read contracts.",
+      "concrete_fix": "Keep PROOF01A profile/type/native occurrence/SourceRecordHandle acceptance; route complete population/current-vector/correction/history oracle to PROOF01B and PROOF04. Keep PROOF03A author/present-input integrity and trusted phase-dispatch acceptance; route identity/global-lineage/complete-readiness oracles to RES05/RES06/PROOF03B and composed PROOF04, and full role-chain positive/adverse author/run/read/lock acceptance to PROOF03D. Add exact prerequisite edges for the hook consumers or explicitly deny only uninstalled milestone-role branches until their designated contribution lands. Preserve ordinary eligible constituent operations and pending/descriptive behavior; future complete success cannot gate evidence collection. Qualify AC2/AC3 and update root normalized source rows and final Load/consumer references coherently; do not clip original normative bodies.",
+      "status": "actionable; root acknowledged acceptance relocation, root final affected recheck required"
+    },
+    {
+      "id": "B2",
+      "priority": "P2",
+      "title": "Carry the complete six inherited source/use gate definitions into activation companions",
+      "affected_tickets": [
+        "HUMAN-H102",
+        "HUMAN-H106",
+        "HUMAN-H107",
+        "GATE-G101",
+        "GATE-G102",
+        "GATE-G104",
+        "GATE-G106",
+        "GATE-G108",
+        "GATE-G109",
+        "GATE-G110",
+        "GATE-G111",
+        "activated source/customer/public skeletons"
+      ],
+      "sources": [
+        "input/docs/decomposition-prompt.md §§2,4,5",
+        "drafting/coordination/inherited-gates.json /U01_U06",
+        "drafting/coordination/activation-obligations.json",
+        "input/docs/design/F1_selected-source-admission-and-intended-use.md §7 (SHA256 77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886)"
+      ],
+      "missing_duty": "Each current U01–U06 row points only to primary §7 and preserves a short owner/before/landing summary. The mandatory activation package does not carry that primary section. Missing exact conditions include U01 actual production actor/nexus and recipients/operative licence exclusions; U02 exact request/method/rate/window and whole-response profile; U03 customer relationship/minimum fields/match behavior; U04 recipient/legal-purpose/provider, notice separation and delivery audit; U05 processor location and code/docs/data/fixture licence distinctions; U06 actual nexus and California/Washington scoping. These are decision inputs, not optional background.",
+      "concrete_fix": "Materialize full F1 primary §7 table plus its closing scoping/remedy paragraph in inherited-gates.json (or an exact mandatory bounded companion), with source path/hash/selector. Retain per-U owner/trigger/withheld-claim/return-pass routing and current v0.9 applicability; do not turn Toronto-specific conditions into universal bans, require blanket specialist advice, or infer source/public permission. Link that complete body from every applicable marker and future activation preparation.",
+      "status": "actionable; root confirmed full primary body missing and supplied exact safe locator"
+    }
+  ],
+  "mechanical": {
+    "requirements": 226,
+    "active": 162,
+    "deferred": 64,
+    "definitions": 195,
+    "active_packet_count": 51,
+    "duplicate_packet_ids": [],
+    "errors": [],
+    "conserved": {
+      "preserved_observations": 9,
+      "preserved_rc_duties": 4,
+      "preserved_source_holds": 11,
+      "preserved_packet_acceptance_duties": 6,
+      "preserved_original_outline_trace": 552,
+      "preserved_tail": 9,
+      "preserved_changed_applicability": 5
+    },
+    "scope": "Exact equality every full body/layer/applicability/boundary and all64 deferred objects, including compound legs; accepted upstream source-body assurance reused, not rereviewed."
+  },
+  "accepted_boundaries": [
+    "ADMIN01A/B are disabled shell/shared-command foundations; actual capability owners must co-deliver usable mounted API/admin behavior. No shell/disabled-menu completion of478 operations.",
+    "Independent EVAL02C lock/invalidation remains separate from EVAL02A trusted run/readout; protocol freeze and candidate selection precede outcomes, protected independent humans and all-opportunity denominators survive.",
+    "EVAL02B owns same-frame comparison/promotion proposals; actual promotion/activation remains SEM04E, whose current root dependency includes EVAL02B.",
+    "PROOF03B is sole complete-readiness evaluator. O208 trusted stored operation/purpose phases preserve draft/first-run/pending read/descriptive lock and all original constituent gates.",
+    "O207 producer-interface index names existing membership/effect/group/vector/current-lineage/repair/barrier/eligibility owners and current transaction context; it introduces no cached success token or alternate proof authority.",
+    "CAP.1 original-first independence, all226 matrix rows/layers, CAP.2 original24/48/12/5 scenarios, CAP.3 separate sums, actual GATE-ACCEPT signature and REC1→REC2→REC3→DOC1→DOC2 retained. Every stage/readout requires per-open-PR current CI and qualified production evidence; live_verification=false is no waiver."
+  ],
+  "read_coverage": {
+    "skill": "Installed decompose-spec Phase4 and immediately relevant Phase2/3 text read at exact path.",
+    "ticket_contracts": "All18 admin/evaluation/proof ticket bodies: common identical boilerplate read once, every distinct line inspected, source-row/root alias/dependency comparisons.",
+    "markers_and_tail": "All25 exact indexed marker/skeleton files and9tail files; repeated exact canonical criterion/template lines factored for reading, every unique body inspected. Full tail-dispatch and inherited-gates read.",
+    "conservation": "All226 definitions and compound/layer objects processed; exact full-body/layer/applicability/original-boundary equality checked against51 decoded active root packets and all64 whole deferred objects. All552 outline objects and9OBS/4RC/11holds/6AC/tail/consequential collections equality checked; full9OBS/4RC/11holds/6AC prose inspected. Unchanged upstream source-body/outline assurance reused.",
+    "deep_changed_closure": "Decoded full PROOF03D role-map, O207 guards, O208 phase-preconditions and every phase fixture; checked corresponding owner roots in PROOF03A/B, PROOF02B, EVAL02A/C and ADMIN01B; read complete O207 producer interface index.",
+    "not_claimed": [
+      "Fresh reread of every duplicated giant normative packet or all552 original child bodies",
+      "Independent source-level rereview of every478 operation or84 capability",
+      "Final D203 execution-fixture binding from active sibling author",
+      "Final saved-tree sequence/manifest/checker/current fixed-pool/token-fit validation",
+      "Actual implementation, source/human/runtime/commercial acceptance"
+    ]
+  },
+  "remaining_bounded_recheck": [
+    "Root repairs B1/B2 then rechecks only affected contract/alias/dependency/phase branch and inherited-gate closure.",
+    "Root verifies final D203 complete execution fixture producer→PROOF04 binding after its active author completes.",
+    "Root final saved-tree/current-pool/sequence and installed-checker checks remain separate from this substantive review."
+  ],
+  "tradeoffs": "Distinct shell/command, frame/study, run/independent lock/comparison, profile/mapping/query, business/role/aggregate owners are coherent. Above-target reported ticket budgets are explicit tradeoffs below128k, not a fresh final fit certificate; actual root fixed-input pool and canonical companion load still govern. No extra gratuitous split recommended."
+}

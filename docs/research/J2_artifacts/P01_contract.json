@@ -1,0 +1,2514 @@
+{
+  "work": "J2-P01",
+  "version": "1.0.1",
+  "status": "candidate_for_independent_review",
+  "primary": "docs/research/J2_expansion-stress-tests-and-growth-sequence.md",
+  "prepared_at": "2026-11-11T21:08:57.087504+00:00",
+  "freeze_at": "2026-11-11T21:17:55.341117+00:00",
+  "original_contract": "SRC01#/contract",
+  "scope": {
+    "initial": "Actual Q3 clauses 1–8: Toronto D8 J2 native-reference subscription design, API/CSV/private console; no adopted price or stronger business claim.",
+    "source_actions": 0,
+    "network_actions": 0,
+    "held_file_or_metadata_actions": 0,
+    "implementation_or_publication_actions": 0,
+    "new_requirements": [],
+    "reserved_unused": "REQ-GROWTH-0100..0199",
+    "acceptance_authority": "root after independent full review/grouped repairs/affected recheck",
+    "actual_layers": "All source/runtime/provider/human/public/business/reuse layers remain unpassed; no new empirical observation.",
+    "consequential_gates": [
+      "J3/Q4",
+      "O1–O4",
+      "exact O5/Q5",
+      "explicitly accepted O6"
+    ],
+    "roster_resolution": "SRC01#/source_market_roster_resolution"
+  },
+  "accepted_J1": {
+    "source": "SRC02",
+    "required_sha256": "9f01811488f9804f55565a5ecb0e913188381caeb5deeb5ac038706829ba437c",
+    "selectors": [
+      "/schema_imports",
+      "/inherited_record_seams",
+      "/storage_semantics",
+      "/seams",
+      "/existing_requirements",
+      "/source_market_requirements"
+    ],
+    "unchanged_public_wire": true,
+    "new_schema_or_table": false
+  },
+  "contract_seams": [
+    {
+      "id": "typed_observation",
+      "source": "SRC33#/design_schema/$defs/NativeObservation; NativeCell; CoverageRecord",
+      "J2": "§2 source/resource/epoch/grain/raw cell states and separate clocks retained; no fabricated full records."
+    },
+    {
+      "id": "typed_identity",
+      "source": "SRC34#/design_schema/$defs/SourceRecordHandle; EntityAnchor; AssertionVersion; CodeValue; NativeValue; TemporalValue; ScopedIdentifier; EntityLinkValue",
+      "J2": "§2 handles/occurrence discriminators/source-described typed anchors, unresolved relations/contrary assertions, source-specific semantics."
+    },
+    {
+      "id": "mapping",
+      "source": "SRC35#/design_schema/$defs/MappingProfile; MappingRule",
+      "J2": "§2 native/date/representation/source-code/native-relation mappings; unmapped meaning is preserved, not silently equated."
+    },
+    {
+      "id": "product_boundary",
+      "source": "SRC36#/design_schema/$defs/CaseContent; EventContent; EventRule",
+      "J2": "§2 deferred_extension is nonactivation; new job claim requires versioned predicates/evidence/claim rules."
+    },
+    {
+      "id": "wire_boundary",
+      "source": "SRC37#/design_schema/$defs/NativeReferenceInput; NativeIdentifier; NativeField; AssertionView; EvidenceView; CaseView",
+      "J2": "§2 distinguishes internal F2/F3/F4 typed-record reuse, explicitly versioned neutral-source wire, and additional stronger-business-meaning projection. Toronto v1 scope/identifier/fields are closed; profile admission alone cannot serve foreign neutral facts. Exact new API/reference-list/UI/CSV and cursor/baseline compatibility work is required even for E01. Accepted schemas remain unchanged.",
+      "exact_constraints": {
+        "NativeReferenceInput.scope_id": "const toronto-permit-reference-v1",
+        "NativeIdentifier": "closed; required permit_num and nullable revision_num",
+        "NativeField.name": [
+          "_id",
+          "PERMIT_NUM",
+          "REVISION_NUM",
+          "PERMIT_TYPE",
+          "STATUS",
+          "APPLICATION_DATE",
+          "ISSUED_DATE",
+          "COMPLETED_DATE"
+        ],
+        "AssertionView.native_field": "same native-field enum plus resource_membership only",
+        "EvidenceView.fields": "array of NativeField",
+        "CaseView.source_native_identifier": "NativeIdentifier",
+        "CaseView.interpretation": "const native_reference_only; additional business-meaning restriction"
+      },
+      "required_delta_owners": {
+        "G2/F3/F4": "Versioned source scope/identifier/field/assertion/evidence/case projection from actual native grain and semantics; no generic free-text or Toronto-field coercion.",
+        "G2/H2/H3/H4": "Versioned API requests/responses, reference-list input, coverage/native/exception UI and declared CSV/export semantics.",
+        "G2/F5/H4": "Binding/cursor/publication coexistence and migration; fresh labelled baseline/reset when cross-source/version comparability unsupported.",
+        "I2/I4": "Future exact contract/consumer/persistent-state checks and Toronto unaffected-output control.",
+        "G6": "Additional design/build/review/test/migration/recurring support cost/work; unknown, charged once."
+      }
+    },
+    {
+      "id": "persistent_control",
+      "source": "SRC02#/seams S01–S12; /storage_semantics; /inherited_record_seams",
+      "J2": "§§2/3/5/6 all12 retained: actual validated writer/TX-A/TX-P, current controls/results/chunks, source jobs, offer/subscription/invoice/analytics/preference/wire/work/release/evaluation. No schema mutation."
+    }
+  ],
+  "worked_cases": [
+    {
+      "case": "Toronto revisions",
+      "landing": "§2 row1",
+      "source": "C17 F3",
+      "native": "00 128454 CMB active01 versus cleared00",
+      "types": [
+        "NativeObservation",
+        "SourceRecordHandle",
+        "Permit",
+        "PermitRevision",
+        "CodeValue"
+      ],
+      "delta": "Resource/profile/rule instances only; no observed transfer or physical progress."
+    },
+    {
+      "case": "SF role/address",
+      "landing": "§2 row2",
+      "source": "C17 F4",
+      "native": "202412106465: 2 addresses ×5 roles =10 joined rows",
+      "types": [
+        "PermitAddressRecord",
+        "SourceRoleAssignment",
+        "JoinedSourceRecord",
+        "EntityLinkValue"
+      ],
+      "delta": "Transport/grain/relation rules; no 10-project count, legal identity or credential inference. Neutral facts also require the explicitly versioned source scope/identifier/native-field/assertion/evidence/case/API/CSV/UI projection in §2; no current Toronto-wire compatibility is claimed."
+    },
+    {
+      "case": "Camden conflict",
+      "landing": "§2 row3",
+      "source": "C18 F3",
+      "native": "2010/3723/P separate rows with Sept15/23,2010 dates",
+      "types": [
+        "SourceRecordHandle",
+        "Application",
+        "AssertionVersion"
+      ],
+      "delta": "Preserve occurrences/contrary date assertions/conflict group; no latest winner. Neutral facts also require the explicitly versioned source scope/identifier/native-field/assertion/evidence/case/API/CSV/UI projection in §2; no current Toronto-wire compatibility is claimed."
+    },
+    {
+      "case": "Leeds file/planning",
+      "landing": "§2 row4",
+      "source": "C18 F2/F4",
+      "native": "26/05819/CLE Live existing-use certificate; 21/07387/FU refused/appeal dismissed",
+      "types": [
+        "NativeCell",
+        "MappingRule",
+        "CoverageRecord",
+        "Application"
+      ],
+      "delta": "Raw date/explicit century inference; frame-limited parent; no live construction/open bid. Neutral facts also require the explicitly versioned source scope/identifier/native-field/assertion/evidence/case/API/CSV/UI projection in §2; no current Toronto-wire compatibility is claimed."
+    },
+    {
+      "case": "Food scheme",
+      "landing": "§2 row5",
+      "source": "C14 F16",
+      "native": "Cardiff1009139 FHRS0 versus Edinburgh1003250 Improvement Required, absent scores",
+      "types": [
+        "PublisherEstablishment",
+        "FoodRating",
+        "CodeValue",
+        "NativeCell"
+      ],
+      "delta": "Scheme namespaces/language/missingness distinct; new domain, no universal severity or actual operator identity. Neutral facts also require the explicitly versioned source scope/identifier/native-field/assertion/evidence/case/API/CSV/UI projection in §2; no current Toronto-wire compatibility is claimed."
+    },
+    {
+      "case": "Food pending/representation",
+      "landing": "§2 row6",
+      "source": "C14/D1g§2",
+      "native": "Pending rating4 retained; XML nil versus API1900/1901 and JSON null",
+      "types": [
+        "NativeCell",
+        "AssertionVersion",
+        "MappingProfile"
+      ],
+      "delta": "Representation-specific observations and mapping; no new rating/opening/service opportunity. Neutral facts also require the explicitly versioned source scope/identifier/native-field/assertion/evidence/case/API/CSV/UI projection in §2; no current Toronto-wire compatibility is claimed."
+    },
+    {
+      "case": "Licence/application",
+      "landing": "§2 row7",
+      "source": "C12a F4; C12b F7",
+      "native": "TDLR816860→855431; NYC explicit licence relation with four business-key conflicts",
+      "types": [
+        "License",
+        "Application",
+        "ScopedIdentifier",
+        "EntityLinkValue"
+      ],
+      "delta": "Type+number/native conversion versus application/licence/tracking; new obligation product requires separate contract. Neutral facts also require the explicitly versioned source scope/identifier/native-field/assertion/evidence/case/API/CSV/UI projection in §2; no current Toronto-wire compatibility is claimed."
+    }
+  ],
+  "stress_tests": [
+    {
+      "id": "S1",
+      "original": "SRC11#/stress_tests[id=S1]",
+      "landing": "§3 S1",
+      "executed": false,
+      "J2_delta": "Three source transports remain one broad construction/planning domain; source2/3 work, policy, quality and prior-source non-degradation measured separately. Serving each non-Toronto source requires its reviewed source-wire version and consumer/baseline treatment, independently of stronger business-claim gates."
+    },
+    {
+      "id": "S2",
+      "original": "SRC11#/stress_tests[id=S2]",
+      "landing": "§3 S2",
+      "executed": false,
+      "J2_delta": "Same municipal API family does not solve Camden conflicting decisions or DCWP licence/business identity; platform and semantic-domain ordinals diverge. Serving each non-Toronto source requires its reviewed source-wire version and consumer/baseline treatment, independently of stronger business-claim gates."
+    },
+    {
+      "id": "S3",
+      "original": "SRC11#/stress_tests[id=S3]",
+      "landing": "§3 S3",
+      "executed": false,
+      "J2_delta": "Cardiff/Cambridge/FHIS remains food domain, scheme/authority/territory contrast; source-language/pending/nil survives; fallback only. Serving each non-Toronto source requires its reviewed source-wire version and consumer/baseline treatment, independently of stronger business-claim gates."
+    },
+    {
+      "id": "S4",
+      "original": "SRC11#/stress_tests[id=S4]",
+      "landing": "§3 S4",
+      "executed": false,
+      "J2_delta": "TDLR conversion, DCWP application/licence/tracking and Chicago record/permission/account/site/term require distinct profiles; no lifecycle flattening. Serving each non-Toronto source requires its reviewed source-wire version and consumer/baseline treatment, independently of stronger business-claim gates."
+    },
+    {
+      "id": "S5",
+      "original": "SRC11#/stress_tests[id=S5]",
+      "landing": "§3 S5",
+      "executed": false,
+      "J2_delta": "Within-buyer with/without local source ablation retains failed joins and exact state/local/BTR scopes; geography comparator is separate; no parser-count proof."
+    }
+  ],
+  "edges": [
+    {
+      "id": "E01",
+      "original": "SRC11#/edges[id=E01]",
+      "landing": "§4 E01",
+      "disposition": "conditional_priority_1",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E02",
+      "original": "SRC11#/edges[id=E02]",
+      "landing": "§4 E02",
+      "disposition": "conditional_priority_2",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E03",
+      "original": "SRC11#/edges[id=E03]",
+      "landing": "§4 E03",
+      "disposition": "conditional_competing_third_or_earlier",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E04",
+      "original": "SRC11#/edges[id=E04]",
+      "landing": "§4 E04",
+      "disposition": "conditional_priority_3",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E05",
+      "original": "SRC11#/edges[id=E05]",
+      "landing": "§4 E05",
+      "disposition": "conditional_Cardiff_fallback",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E06",
+      "original": "SRC11#/edges[id=E06]",
+      "landing": "§4 E06",
+      "disposition": "conditional_Cardiff_fallback",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E07",
+      "original": "SRC11#/edges[id=E07]",
+      "landing": "§4 E07",
+      "disposition": "conditional_preopening_after_independent_evidence",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E08",
+      "original": "SRC11#/edges[id=E08]",
+      "landing": "§4 E08",
+      "disposition": "selected_API_CSV_other_delivery_deferred",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E09",
+      "original": "SRC11#/edges[id=E09]",
+      "landing": "§4 E09",
+      "disposition": "outside_current_rollout",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E10",
+      "original": "SRC11#/edges[id=E10]",
+      "landing": "§4 E10",
+      "disposition": "conditional_measured_enrichment",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E11",
+      "original": "SRC11#/edges[id=E11]",
+      "landing": "§4 E11",
+      "disposition": "conditional_construction_job",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E12",
+      "original": "SRC11#/edges[id=E12]",
+      "landing": "§4 E12",
+      "disposition": "conditional_credential_or_direct_GC",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E13",
+      "original": "SRC11#/edges[id=E13]",
+      "landing": "§4 E13",
+      "disposition": "conditional_nonfood_job",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E14",
+      "original": "SRC11#/edges[id=E14]",
+      "landing": "§4 E14",
+      "disposition": "outside_current_rollout",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E15",
+      "original": "SRC11#/edges[id=E15]",
+      "landing": "§4 E15",
+      "disposition": "outside_current_rollout",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E16",
+      "original": "SRC11#/edges[id=E16]",
+      "landing": "§4 E16",
+      "disposition": "outside_current_rollout",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E17",
+      "original": "SRC11#/edges[id=E17]",
+      "landing": "§4 E17",
+      "disposition": "unresolved_unranked",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    },
+    {
+      "id": "E18",
+      "original": "SRC11#/edges[id=E18]",
+      "landing": "§4 E18",
+      "disposition": "forecast_and_factory_deferred_docs_separate",
+      "actual_incremental_customers": null,
+      "actual_contribution": null,
+      "actual_mature_work": null
+    }
+  ],
+  "conditional_ranking": {
+    "first": [
+      "E01",
+      "E02",
+      "E04"
+    ],
+    "alternative": "E03 substitutes or outranks when actual supported roster/decision/budget is stronger. No geography chosen without real useful portfolio.",
+    "control": "No addition / mature direct integration can dominate all moves.",
+    "fallback": "Cardiff R01 is alternative initial wedge; E05/E06/E07 only after actual revised scope.",
+    "unranked": "ABN/C16 exclusion and Philadelphia unresolved do not count as negative evidence; Q20 unsent.",
+    "commercial_start_vs_success": "D-EXPERIMENT requires lawful finite exposure/readiness/budget, not its own future success; D-SCALE requires actual quality/non-degradation/independent budget/paid value/weekly work evidence.",
+    "first_move_wire_work": "E01 includes versioned source/identifier/native-field/assertion/evidence/case/API/reference-list/UI/CSV contracts plus cursor/baseline/reset compatibility, implementation/review/test/migration/support. All actual added hours/cash unknown; additional to C17 source-profile planning ranges. Existing Toronto v1 unchanged."
+  },
+  "source_market_applications": {
+    "FLIFE": {
+      "landing": "§§4/7 S5/E09/E10",
+      "preserved_application": "C1 original lifecycle phases, native file/identity/event/work meanings; focused layer plus conditional six-layer native map survive.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "FLFOOD": {
+      "landing": "§§4/7 S5/E09/E10",
+      "preserved_application": "C2 plan review/inspection purpose, identity, clocks, approved/open boundaries and original six layers.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "LOCAL": {
+      "landing": "§§4/7 S5/E10",
+      "preserved_application": "C3 source-use/geography/population/missingness/role/value/joins and independent source-increment evidence; no blanket local selection.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "CHI": {
+      "landing": "§§4/7 S4/S5/E09",
+      "preserved_application": "C4 record/permission/account/site/term, app/inspection identity, source lineage/geography/clocks/coverage/portability/value.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "CHIPERMIT": {
+      "landing": "§§4/7 E01/E11/S5",
+      "preserved_application": "C5 original rights/grain/roles/history/clock/coverage/work/value/population counterexamples; research row is not current activity.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "SEAAUS": {
+      "landing": "§§4/7 E01/E11",
+      "preserved_application": "C6 exact application/issued/parent scopes, issue/history/time/population/role/geography/value/rights; no same-platform shortcut.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "NYCPERMIT": {
+      "landing": "§§4/7 E01/E11",
+      "preserved_application": "C7 DOB legacy/NOW permit systems only, grain/links/roles/lifecycle/clocks/coverage/use; distinct from C12b DCWP S2/S4 licensing.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "CAWA": {
+      "landing": "§§4/7 E03/E12",
+      "preserved_application": "C8 issuer/holder/program/version/time role and exact Q9 depth/use/official verification; association alone does not invoke credential proof.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "UCC": {
+      "landing": "§§4/7 E16",
+      "preserved_application": "C9 office/chain/action/party/legal-effect/purpose/rights/work; uncertain debtor match, six Q11 repairs and Q10 deferral.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "GOVINTENT": {
+      "landing": "§§4/7 E14",
+      "preserved_application": "C10 distinct discussion/recommendation/approval/authorization/solicitation/award/spending and process/release/lot/party/clock; Q15–17 original gates.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "INSTPROJECT": {
+      "landing": "§§4/7 E15",
+      "preserved_application": "C11 institutional roles, source/version-local identities, status/funding/phase/bundle denominators; held artifacts untouched.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "CONSMKT": {
+      "landing": "§§4/7 E02/E11",
+      "preserved_application": "Original Seattle admitted main-table brief and identical CSV reconcile every submitted ID/duplicates/baseline/no-change/unknown/hold; Toronto E02 is explicitly analogy only.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "CONTRACTORMKT": {
+      "landing": "§§4/7 E03/E12",
+      "preserved_application": "D3 native role association versus verified entity/site/credential; known-account relevance/novelty, source/recipient and independent buyer proof.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "INSTMKT": {
+      "landing": "§§4/7 E15",
+      "preserved_application": "D5 actual institutional task/account/phase/novelty; J2 account work/J1 pursuit/J3 timing and budget overlap remain distinct.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    },
+    "MKT": {
+      "landing": "§§4/7 all offers",
+      "preserved_application": "B2 nonexclusive supply disclosure on offer AND coverage/plan AND checkout, E/F/S/P only; no invented human or live layer.",
+      "owner": "Original requirement owners/source B1 controls; relevant D/F/H/I3 as its original states",
+      "status": "conditional conservation; original scope/definitions/native layers unpassed"
+    }
+  },
+  "source_market_requirements": [
+    {
+      "id": "REQ-CAWA-0001",
+      "original": "SRC38#REQ-CAWA-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "CAWA"
+    },
+    {
+      "id": "REQ-CAWA-0002",
+      "original": "SRC38#REQ-CAWA-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CAWA"
+    },
+    {
+      "id": "REQ-CAWA-0003",
+      "original": "SRC38#REQ-CAWA-0003 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "CAWA"
+    },
+    {
+      "id": "REQ-CAWA-0004",
+      "original": "SRC38#REQ-CAWA-0004 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed",
+        "live-executed"
+      ],
+      "application": "CAWA"
+    },
+    {
+      "id": "REQ-CHI-0001",
+      "original": "SRC39#REQ-CHI-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0002",
+      "original": "SRC39#REQ-CHI-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0003",
+      "original": "SRC39#REQ-CHI-0003 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0004",
+      "original": "SRC39#REQ-CHI-0004 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0005",
+      "original": "SRC39#REQ-CHI-0005 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0006",
+      "original": "SRC39#REQ-CHI-0006 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0007",
+      "original": "SRC39#REQ-CHI-0007 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0008",
+      "original": "SRC39#REQ-CHI-0008 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0009",
+      "original": "SRC39#REQ-CHI-0009 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHI-0010",
+      "original": "SRC39#REQ-CHI-0010 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "CHI"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0001",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0001]",
+      "registered_focused_layers": [
+        "human-completed",
+        "engineered",
+        "fixture-verified"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0002",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0002]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0003",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0003]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0004",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0004]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0005",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0005]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0006",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0006]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0007",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0007]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0008",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0008]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0009",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0009]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0010",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0010]",
+      "registered_focused_layers": [
+        "human-completed",
+        "live-executed"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CHIPERMIT-0011",
+      "original": "SRC60#/[req_id=REQ-CHIPERMIT-0011]",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "CHIPERMIT"
+    },
+    {
+      "id": "REQ-CONSMKT-0001",
+      "original": "SRC41#REQ-CONSMKT-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "CONSMKT"
+    },
+    {
+      "id": "REQ-CONTRACTORMKT-0001",
+      "original": "SRC42#REQ-CONTRACTORMKT-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "CONTRACTORMKT"
+    },
+    {
+      "id": "REQ-FLFOOD-0001",
+      "original": "SRC43#REQ-FLFOOD-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "FLFOOD"
+    },
+    {
+      "id": "REQ-FLFOOD-0002",
+      "original": "SRC43#REQ-FLFOOD-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "FLFOOD"
+    },
+    {
+      "id": "REQ-FLFOOD-0003",
+      "original": "SRC43#REQ-FLFOOD-0003 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "FLFOOD"
+    },
+    {
+      "id": "REQ-FLFOOD-0004",
+      "original": "SRC43#REQ-FLFOOD-0004 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "FLFOOD"
+    },
+    {
+      "id": "REQ-FLIFE-0001",
+      "original": "SRC59#/rows[req_id=REQ-FLIFE-0001]",
+      "registered_focused_layers": [
+        "fixture-verified"
+      ],
+      "application": "FLIFE"
+    },
+    {
+      "id": "REQ-FLIFE-0002",
+      "original": "SRC59#/rows[req_id=REQ-FLIFE-0002]",
+      "registered_focused_layers": [
+        "engineered"
+      ],
+      "application": "FLIFE"
+    },
+    {
+      "id": "REQ-FLIFE-0003",
+      "original": "SRC59#/rows[req_id=REQ-FLIFE-0003]",
+      "registered_focused_layers": [
+        "fixture-verified"
+      ],
+      "application": "FLIFE"
+    },
+    {
+      "id": "REQ-FLIFE-0004",
+      "original": "SRC59#/rows[req_id=REQ-FLIFE-0004]",
+      "registered_focused_layers": [
+        "engineered"
+      ],
+      "application": "FLIFE"
+    },
+    {
+      "id": "REQ-GOVINTENT-0001",
+      "original": "SRC45#REQ-GOVINTENT-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "GOVINTENT"
+    },
+    {
+      "id": "REQ-GOVINTENT-0002",
+      "original": "SRC45#REQ-GOVINTENT-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "GOVINTENT"
+    },
+    {
+      "id": "REQ-INSTMKT-0001",
+      "original": "SRC46#REQ-INSTMKT-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "INSTMKT"
+    },
+    {
+      "id": "REQ-INSTPROJECT-0001",
+      "original": "SRC47#REQ-INSTPROJECT-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed"
+      ],
+      "application": "INSTPROJECT"
+    },
+    {
+      "id": "REQ-INSTPROJECT-0002",
+      "original": "SRC47#REQ-INSTPROJECT-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed"
+      ],
+      "application": "INSTPROJECT"
+    },
+    {
+      "id": "REQ-LOCAL-0001",
+      "original": "SRC48#REQ-LOCAL-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0002",
+      "original": "SRC48#REQ-LOCAL-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0003",
+      "original": "SRC48#REQ-LOCAL-0003 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0004",
+      "original": "SRC48#REQ-LOCAL-0004 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0005",
+      "original": "SRC48#REQ-LOCAL-0005 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0006",
+      "original": "SRC48#REQ-LOCAL-0006 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0007",
+      "original": "SRC48#REQ-LOCAL-0007 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0008",
+      "original": "SRC48#REQ-LOCAL-0008 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0009",
+      "original": "SRC48#REQ-LOCAL-0009 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-LOCAL-0010",
+      "original": "SRC48#REQ-LOCAL-0010 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "LOCAL"
+    },
+    {
+      "id": "REQ-MKT-0001",
+      "original": "SRC49#REQ-MKT-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "application": "MKT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0001",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0001] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "human-completed",
+        "engineered"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0002",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0002] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0003",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0003] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0004",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0004] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0005",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0005] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0006",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0006] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0007",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0007] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0008",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0008] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0009",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0009] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "human-completed",
+        "live-executed"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-NYCPERMIT-0010",
+      "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0010] table row and preceding native-layer rule",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "NYCPERMIT"
+    },
+    {
+      "id": "REQ-SEAAUS-0001",
+      "original": "SRC51#REQ-SEAAUS-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "human-completed"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0002",
+      "original": "SRC51#REQ-SEAAUS-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0003",
+      "original": "SRC51#REQ-SEAAUS-0003 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0004",
+      "original": "SRC51#REQ-SEAAUS-0004 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0005",
+      "original": "SRC51#REQ-SEAAUS-0005 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0006",
+      "original": "SRC51#REQ-SEAAUS-0006 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0007",
+      "original": "SRC51#REQ-SEAAUS-0007 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0008",
+      "original": "SRC51#REQ-SEAAUS-0008 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-SEAAUS-0009",
+      "original": "SRC51#REQ-SEAAUS-0009 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "human-completed",
+        "live-executed"
+      ],
+      "application": "SEAAUS"
+    },
+    {
+      "id": "REQ-UCC-0001",
+      "original": "SRC52#REQ-UCC-0001 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "UCC"
+    },
+    {
+      "id": "REQ-UCC-0002",
+      "original": "SRC52#REQ-UCC-0002 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "application": "UCC"
+    },
+    {
+      "id": "REQ-UCC-0003",
+      "original": "SRC52#REQ-UCC-0003 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "UCC"
+    },
+    {
+      "id": "REQ-UCC-0004",
+      "original": "SRC52#REQ-UCC-0004 complete definition, native conditional layers and ownership",
+      "registered_focused_layers": [
+        "engineered",
+        "fixture-verified",
+        "human-completed",
+        "live-executed"
+      ],
+      "application": "UCC"
+    }
+  ],
+  "domain_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0001",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0002",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0003",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0004",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0005",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0006",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0007",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0008",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0009",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original": "SRC53#Spec requirements emitted / REQ-POL-0010",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "application": "POL"
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "original": "SRC54#[req_id=REQ-TIME-0001]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "TIME"
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "original": "SRC54#[req_id=REQ-TIME-0002]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "TIME"
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "original": "SRC54#[req_id=REQ-TIME-0003]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "TIME"
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "original": "SRC54#[req_id=REQ-TIME-0004]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "application": "TIME"
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original": "SRC10#Spec requirements emitted / REQ-GROWTH-0001",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "GROWTH"
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original": "SRC10#Spec requirements emitted / REQ-GROWTH-0002",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "GROWTH"
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original": "SRC10#Spec requirements emitted / REQ-GROWTH-0003",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "GROWTH"
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "original": "SRC33#/new_requirements[req_id=REQ-ACQ-0001]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "ACQ"
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "original": "SRC33#/new_requirements[req_id=REQ-ACQ-0002]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "ACQ"
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "original": "SRC33#/new_requirements[req_id=REQ-ACQ-0003]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "ACQ"
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original": "SRC34#/new_requirements[req_id=REQ-IDENT-0001]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "IDENT"
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "original": "SRC34#/new_requirements[req_id=REQ-IDENT-0002]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "IDENT"
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "original": "SRC34#/new_requirements[req_id=REQ-IDENT-0003]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "IDENT"
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "original": "SRC35#/new_requirements[req_id=REQ-NORM-0001]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "NORM"
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "original": "SRC35#/new_requirements[req_id=REQ-NORM-0002]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "NORM"
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "original": "SRC35#/new_requirements[req_id=REQ-NORM-0003]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "NORM"
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "original": "SRC36#/new_requirements[req_id=REQ-EVENT-0001]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "EVENT"
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "original": "SRC36#/new_requirements[req_id=REQ-EVENT-0002]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "EVENT"
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "original": "SRC36#/new_requirements[req_id=REQ-EVENT-0003]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "EVENT"
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "original": "SRC55#Spec requirements emitted / REQ-SEC-0001",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "SEC"
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "original": "SRC55#Spec requirements emitted / REQ-SEC-0002",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "SEC"
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "original": "SRC56#Spec requirements emitted / REQ-JOB-0001",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "JOB"
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "original": "SRC56#Spec requirements emitted / REQ-JOB-0002",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "JOB"
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "original": "SRC57#/new_requirements[req_id=REQ-OPS-0001]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "OPS"
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "original": "SRC57#/new_requirements[req_id=REQ-OPS-0002]",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "OPS"
+    },
+    {
+      "id": "REQ-UX-0500",
+      "original": "SRC58#Spec requirements emitted / REQ-UX-0500",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "application": "UX"
+    },
+    {
+      "id": "REQ-UX-0501",
+      "original": "SRC58#Spec requirements emitted / REQ-UX-0501",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "application": "UX"
+    },
+    {
+      "id": "REQ-QUALITY-0001",
+      "original": "SRC17#Spec requirements emitted / REQ-QUALITY-0001",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "application": "QUALITY"
+    }
+  ],
+  "A2_obligations": [
+    {
+      "id": "OL-A2-0001",
+      "original": "SRC28#/[id=OL-A2-0001]",
+      "landing": "§6",
+      "J2_contribution": "G1 finite storage alternatives retained; representative runtime query/economics and Q4 choice remain."
+    },
+    {
+      "id": "OL-A2-0002",
+      "original": "SRC28#/[id=OL-A2-0002]",
+      "landing": "§2",
+      "J2_contribution": "Concrete source-described types justified only where needed; broad enum not activated."
+    },
+    {
+      "id": "OL-A2-0003",
+      "original": "SRC28#/[id=OL-A2-0003]",
+      "landing": "§2/E14–16",
+      "J2_contribution": "UCC/procurement/institution roles and transitions remain named, deferred and gated."
+    },
+    {
+      "id": "OL-A2-0071",
+      "original": "SRC28#/[id=OL-A2-0071]",
+      "landing": "§2/E16",
+      "J2_contribution": "Native office/chain/action/party versus debtor resolution kept separate."
+    },
+    {
+      "id": "OL-A2-0073",
+      "original": "SRC28#/[id=OL-A2-0073]",
+      "landing": "§4 E16",
+      "J2_contribution": "Narrow filing labels retained; no distress/refinancing/equipment inference; actual buyer field evidence remains."
+    },
+    {
+      "id": "OL-A2-0074",
+      "original": "SRC28#/[id=OL-A2-0074]",
+      "landing": "§2/E14",
+      "J2_contribution": "Administrative/funding/procurement phases remain distinct, original source/purpose gate."
+    },
+    {
+      "id": "OL-A2-0077",
+      "original": "SRC28#/[id=OL-A2-0077]",
+      "landing": "§2",
+      "J2_contribution": "Cross-domain assertions keep original evidence, contrary meaning and policy; no generic truth merge."
+    },
+    {
+      "id": "OL-A2-0187",
+      "original": "SRC28#/[id=OL-A2-0187]",
+      "landing": "§§2/3/6",
+      "J2_contribution": "Existing admission/versioning/mapping/audit/policy/work/delivery reused at exact seams; no new framework."
+    },
+    {
+      "id": "OL-A2-0188",
+      "original": "SRC28#/[id=OL-A2-0188]",
+      "landing": "§2",
+      "J2_contribution": "FHRS/FHIS, permit/planning/licence differences explicit; no parser prompt substitutes."
+    },
+    {
+      "id": "OL-A2-0189",
+      "original": "SRC28#/[id=OL-A2-0189]",
+      "landing": "§§3/5",
+      "J2_contribution": "All S1–S5, separate platform/domain ordinals and actual work/test/quality/incident/value records pending."
+    },
+    {
+      "id": "OL-A2-0190",
+      "original": "SRC28#/[id=OL-A2-0190]",
+      "landing": "§5",
+      "J2_contribution": "Bounded marginal weekly work and actual retained/new value required; code reuse not proof."
+    },
+    {
+      "id": "OL-A2-0193",
+      "original": "SRC28#/[id=OL-A2-0193]",
+      "landing": "§§2–6",
+      "J2_contribution": "Research/design contrasts completed before architecture freeze; build scope unchanged."
+    },
+    {
+      "id": "OL-A2-0235",
+      "original": "SRC28#/[id=OL-A2-0235]",
+      "landing": "§3 S5/§4 E10",
+      "J2_contribution": "Matched local-source increment experiment preserved, no adapter ticket or commitment."
+    },
+    {
+      "id": "OL-A2-0236",
+      "original": "SRC28#/[id=OL-A2-0236]",
+      "landing": "§3 S4/S5",
+      "J2_contribution": "Chicago native identity/portability evidence preserved, no whole platform fork; real implementation proof still pending."
+    },
+    {
+      "id": "OL-A2-0237",
+      "original": "SRC28#/[id=OL-A2-0237]",
+      "landing": "§6",
+      "J2_contribution": "Exact licence/build/leak/release/runnable example and support gates; no public act."
+    },
+    {
+      "id": "OL-A2-0246",
+      "original": "SRC28#/[id=OL-A2-0246]",
+      "landing": "§§4/5",
+      "J2_contribution": "Current-product value/control or separately bounded experiment decision; no source added by labels."
+    },
+    {
+      "id": "OL-A2-0254",
+      "original": "SRC28#/[id=OL-A2-0254]",
+      "landing": "§5",
+      "J2_contribution": "No-addition/mature-direct/cash-loss/work failure retains focused business."
+    },
+    {
+      "id": "OL-A2-0263",
+      "original": "SRC28#/[id=OL-A2-0263]",
+      "landing": "§3 S5",
+      "J2_contribution": "Same-window with/without useful identity/timing/case/maintenance/buyer readout still required."
+    },
+    {
+      "id": "OL-A2-0264",
+      "original": "SRC28#/[id=OL-A2-0264]",
+      "landing": "§3",
+      "J2_contribution": "Exact source2/3 work/tests/marginal quality/operations and unaffected source1 remain unexecuted."
+    },
+    {
+      "id": "OL-A2-0271",
+      "original": "SRC28#/[id=OL-A2-0271]",
+      "landing": "§§4/7",
+      "J2_contribution": "Research now; separate experimental start versus commercial reuse/rollout proof later."
+    },
+    {
+      "id": "OL-A2-0403",
+      "original": "SRC28#/[id=OL-A2-0403]",
+      "landing": "§3 S4/S5/§7",
+      "J2_contribution": "Chicago history/active/permission/account/site/term/geography/inspection retained; no automatic second launch."
+    },
+    {
+      "id": "OL-A2-0411",
+      "original": "SRC28#/[id=OL-A2-0411]",
+      "landing": "§6",
+      "J2_contribution": "Coherent initial offline synthetic example and exact schemas, stronger SDK gated."
+    },
+    {
+      "id": "OL-A2-0415",
+      "original": "SRC28#/[id=OL-A2-0415]",
+      "landing": "§6",
+      "J2_contribution": "Accepted pinned zavod/FtM fit and limits retained; actual comparative installation only upon adoption proposal."
+    },
+    {
+      "id": "OL-A2-0420",
+      "original": "SRC28#/[id=OL-A2-0420]",
+      "landing": "§6",
+      "J2_contribution": "Initial relevant-slice proof and one product/repo stewardship candidate; public layer not automatic."
+    },
+    {
+      "id": "OL-A2-0429",
+      "original": "SRC28#/[id=OL-A2-0429]",
+      "landing": "§§3/4/5",
+      "J2_contribution": "Enrichment/contact rights, portable meaning and incremental useful work/value preserved."
+    },
+    {
+      "id": "OL-A2-0430",
+      "original": "SRC28#/[id=OL-A2-0430]",
+      "landing": "§4 E04/§5",
+      "J2_contribution": "Related licensing job conditional actual budget/overlap/quality/non-degradation, no compliance/revenue promise."
+    },
+    {
+      "id": "OL-A2-0431",
+      "original": "SRC28#/[id=OL-A2-0431]",
+      "landing": "§6",
+      "J2_contribution": "Two working domains and third-source/product economics precede generalized factory; marketplace deferred."
+    },
+    {
+      "id": "OL-A2-0464",
+      "original": "SRC28#/[id=OL-A2-0464]",
+      "landing": "§§2/3/5",
+      "J2_contribution": "Actual semantic deltas and measured added work/value, not common CSV parser."
+    }
+  ],
+  "formal_trace": [
+    {
+      "id": "OL-SEC-10",
+      "landing": "§§2/3 typed native differences and scoped semantics"
+    },
+    {
+      "id": "OL-SEC-11",
+      "landing": "§§2/6 typed identities/storage/architecture alternatives"
+    },
+    {
+      "id": "OL-SEC-14",
+      "landing": "§§3/5/7 independent quality/time/decision evidence"
+    },
+    {
+      "id": "OL-SEC-19",
+      "landing": "§§4/5 selected scope, same-job/new-job/customer value"
+    },
+    {
+      "id": "OL-SEC-20",
+      "landing": "§§3/6 common core versus actual extension/factory"
+    },
+    {
+      "id": "OL-SEC-21",
+      "landing": "§§4/5 independent markets/budgets/overlap/cost"
+    },
+    {
+      "id": "OL-SEC-22",
+      "landing": "§§5/6/7 exact bounded costs/authority/evidence"
+    },
+    {
+      "id": "OL-SEC-23",
+      "landing": "§§5/7 operating safety/work/readouts/unknowns"
+    },
+    {
+      "id": "OL-SEC-25",
+      "landing": "§§2–7 staged growth/materiality/rights/depth"
+    },
+    {
+      "id": "OL-HANDOFF-12",
+      "landing": "§§4/7 selected/future separation and consequential handoff"
+    },
+    {
+      "id": "OL-USER-04",
+      "landing": "§§4/5/7 active founder participation, no arbitrary time cap or implementation authority"
+    },
+    {
+      "id": "OL-A2-0001",
+      "landing": "A2_obligations[OL-A2-0001]"
+    },
+    {
+      "id": "OL-A2-0002",
+      "landing": "A2_obligations[OL-A2-0002]"
+    },
+    {
+      "id": "OL-A2-0003",
+      "landing": "A2_obligations[OL-A2-0003]"
+    },
+    {
+      "id": "OL-A2-0071",
+      "landing": "A2_obligations[OL-A2-0071]"
+    },
+    {
+      "id": "OL-A2-0073",
+      "landing": "A2_obligations[OL-A2-0073]"
+    },
+    {
+      "id": "OL-A2-0074",
+      "landing": "A2_obligations[OL-A2-0074]"
+    },
+    {
+      "id": "OL-A2-0077",
+      "landing": "A2_obligations[OL-A2-0077]"
+    },
+    {
+      "id": "OL-A2-0187",
+      "landing": "A2_obligations[OL-A2-0187]"
+    },
+    {
+      "id": "OL-A2-0188",
+      "landing": "A2_obligations[OL-A2-0188]"
+    },
+    {
+      "id": "OL-A2-0189",
+      "landing": "A2_obligations[OL-A2-0189]"
+    },
+    {
+      "id": "OL-A2-0190",
+      "landing": "A2_obligations[OL-A2-0190]"
+    },
+    {
+      "id": "OL-A2-0193",
+      "landing": "A2_obligations[OL-A2-0193]"
+    },
+    {
+      "id": "OL-A2-0235",
+      "landing": "A2_obligations[OL-A2-0235]"
+    },
+    {
+      "id": "OL-A2-0236",
+      "landing": "A2_obligations[OL-A2-0236]"
+    },
+    {
+      "id": "OL-A2-0237",
+      "landing": "A2_obligations[OL-A2-0237]"
+    },
+    {
+      "id": "OL-A2-0246",
+      "landing": "A2_obligations[OL-A2-0246]"
+    },
+    {
+      "id": "OL-A2-0254",
+      "landing": "A2_obligations[OL-A2-0254]"
+    },
+    {
+      "id": "OL-A2-0263",
+      "landing": "A2_obligations[OL-A2-0263]"
+    },
+    {
+      "id": "OL-A2-0264",
+      "landing": "A2_obligations[OL-A2-0264]"
+    },
+    {
+      "id": "OL-A2-0271",
+      "landing": "A2_obligations[OL-A2-0271]"
+    },
+    {
+      "id": "OL-A2-0403",
+      "landing": "A2_obligations[OL-A2-0403]"
+    },
+    {
+      "id": "OL-A2-0411",
+      "landing": "A2_obligations[OL-A2-0411]"
+    },
+    {
+      "id": "OL-A2-0415",
+      "landing": "A2_obligations[OL-A2-0415]"
+    },
+    {
+      "id": "OL-A2-0420",
+      "landing": "A2_obligations[OL-A2-0420]"
+    },
+    {
+      "id": "OL-A2-0429",
+      "landing": "A2_obligations[OL-A2-0429]"
+    },
+    {
+      "id": "OL-A2-0430",
+      "landing": "A2_obligations[OL-A2-0430]"
+    },
+    {
+      "id": "OL-A2-0431",
+      "landing": "A2_obligations[OL-A2-0431]"
+    },
+    {
+      "id": "OL-A2-0464",
+      "landing": "A2_obligations[OL-A2-0464]"
+    }
+  ],
+  "packet_duties": [
+    {
+      "id": "AC-A2-01",
+      "original": "SRC29#/[duty_id=AC-A2-01]",
+      "landing": "§§1/4/7 selected product vs internal reuse/expansion/fallback"
+    },
+    {
+      "id": "AC-A2-02",
+      "original": "SRC29#/[duty_id=AC-A2-02]",
+      "landing": "§§1–7 evidence class, uncertainties and gate ownership"
+    },
+    {
+      "id": "AC-A2-03",
+      "original": "SRC29#/[duty_id=AC-A2-03]",
+      "landing": "§§2/3/4/6 actual contrasts, all18edges, original full-depth/repair triggers"
+    },
+    {
+      "id": "AC-A2-04",
+      "original": "SRC29#/[duty_id=AC-A2-04]",
+      "landing": "§5 source/product/company cash paid-month setup plus noncash work/loss"
+    },
+    {
+      "id": "AC-A2-05",
+      "original": "SRC29#/[duty_id=AC-A2-05]",
+      "landing": "§§1/5/7 standard delivery, real assistance/founder participation and explicit changed operating model"
+    },
+    {
+      "id": "AC-A2-06",
+      "original": "SRC29#/[duty_id=AC-A2-06]",
+      "landing": "§7 separate design/experiment/quality/public/launch/scale and original actual evidence"
+    }
+  ],
+  "observations": [
+    {
+      "id": "OBS-A1-01",
+      "original": "SRC26#row obligation_id=OBS-A1-01",
+      "owner": "Coordinator",
+      "earliest_readout": "When ordinary source-chat access works or authentic original transfer/checksum evidence is supplied",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A1-02",
+      "original": "SRC26#row obligation_id=OBS-A1-02",
+      "owner": "A4/B3 protocol owners with C4 source worker",
+      "earliest_readout": "When original captures are supplied or an admitted new retrieval is possible",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A1-03",
+      "original": "SRC26#row obligation_id=OBS-A1-03",
+      "owner": "B1 and applicable C1–C13 workers; F1/F2 consume; C14 added for its exact UK resource/field/use probe at INT01 activation",
+      "earliest_readout": "During each source-specific admitted feasibility probe",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A1-04",
+      "original": "SRC26#row obligation_id=OBS-A1-04",
+      "owner": "B3/C workers with I1/I3/G6",
+      "earliest_readout": "After sufficient actual source update cycles and target-specific evaluation; no invented date",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A1-05",
+      "original": "SRC26#row obligation_id=OBS-A1-05",
+      "owner": "B2/D/E/I3 with founder for separately authorized field work",
+      "earliest_readout": "After a concrete admitted offer and appropriately authorized customer/field observations",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A1-06",
+      "original": "SRC26#row obligation_id=OBS-A1-06",
+      "owner": "Coordinator",
+      "earliest_readout": "When a deliberate private persistence arrangement is selected and exercised",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A2-01",
+      "original": "SRC26#row obligation_id=OBS-A2-01",
+      "owner": "G5/I4 design owners; later build verification owner assigned at O6",
+      "earliest_readout": "After selected capabilities exist in appropriate staging/live environments and authorized provider/customer paths are available",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A2-02",
+      "original": "SRC26#row obligation_id=OBS-A2-02",
+      "owner": "E2/J2 research-design owners; G6/I3 empirical follow-through; later build owner assigned at O6",
+      "earliest_readout": "After related selected sources/products are implemented and sufficient operations/customer follow-up are observed",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    },
+    {
+      "id": "OBS-A3-05",
+      "original": "SRC26#row obligation_id=OBS-A3-05",
+      "owner": "C13 owner with B1/B3",
+      "earliest_readout": "At C13 actual two-regime profile acceptance",
+      "landing": "§7 remaining gates and OBS conservation; §§3/5 specifically contribute design contrasts to OBS-A2-02"
+    }
+  ],
+  "RC_duties": [
+    {
+      "id": "RC1",
+      "original": "SRC24#RC1 complete original duty",
+      "J2": "§7 claim-specific prior finding / exact locator-current-use / disposition-normative destination / complete original definition conservation; no global archive pass."
+    },
+    {
+      "id": "RC2",
+      "original": "SRC24#RC2 complete original duty",
+      "J2": "§7 claim-specific prior finding / exact locator-current-use / disposition-normative destination / complete original definition conservation; no global archive pass."
+    },
+    {
+      "id": "RC3",
+      "original": "SRC24#RC3 complete original duty",
+      "J2": "§7 claim-specific prior finding / exact locator-current-use / disposition-normative destination / complete original definition conservation; no global archive pass."
+    },
+    {
+      "id": "RC4",
+      "original": "SRC24#RC4 complete original duty",
+      "J2": "§7 claim-specific prior finding / exact locator-current-use / disposition-normative destination / complete original definition conservation; no global archive pass."
+    }
+  ],
+  "verification": {
+    "performed": [
+      "Inspected accepted exact F2/F3/F4/F5/G2 definitions and J1 named seams; R1 affected inspection includes all six closed G2 native input/identifier/field/assertion/evidence/case definitions.",
+      "Original-ID roster independently reconciled by root before freeze: full parent plus inherited plus actual dependencies",
+      "Local structural JSON/selector/membership/primary consistency inspection; no prose-mirroring semantic validator"
+    ],
+    "not_performed": [
+      "Source acquisition or recurring observations",
+      "New adapters/runtime/schema/build/install",
+      "Repeated J1 267 checks or I2/I4 execution",
+      "Actual buyer/human/provider/public/reuse evidence"
+    ],
+    "limits": "Partial field assignments are worked design examples, not schema-validated full records or executed transfer. Existing source cases are development/challenge evidence, not untouched evaluation.",
+    "locator_repair": "Pre-freeze local navigation inspection corrected compact original selectors: C1/C5 definitions live in exact original requirements JSON; C7 has explicit lowercase anchor/suffix rows. No semantic requirement changes.",
+    "local_structural_result": "PASS: exact 74/38 original-ID membership and original-ID locators, 28/39 duty membership, 18 edge/5 sequence order and pinned permitted source hashes. Navigation/consistency only, not substantive or empirical verification."
+  },
+  "resource_use": {
+    "wall": "Root preparation-inclusive actual clock ledger",
+    "allocated_roles": "Root conservative author+reviewer active elapsed allocation",
+    "tokens": null,
+    "actual_money": null,
+    "founder_attention": null,
+    "note": "Unknown compute/token/cash/attention values are not zero. No reset of dispatch clock."
+  },
+  "source_snapshots": {
+    "SRC01": {
+      "path": "docs/research/J2_artifacts/P01_scope.json",
+      "sha256": "beb32eff7fb3eeb9651956c4c2fb10e3d8c59820eb2b1e220a223ea93e16db5e"
+    },
+    "SRC02": {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "9f01811488f9804f55565a5ecb0e913188381caeb5deeb5ac038706829ba437c"
+    },
+    "SRC03": {
+      "path": "docs/research/C17_toronto_sf_permit_sources.md",
+      "sha256": "06bce69cef4ba995b5028430cf27870ae8c2508628e74d05617940fe51b7f3d0",
+      "inspected_scope": "F1–F7, current permitted internal derivatives only"
+    },
+    "SRC04": {
+      "path": "docs/research/C18_england_planning_sources.md",
+      "sha256": "f802c87d5b03f4d57d7a3b252ea4989c983906aa61283f6315e012a7eeb843e7",
+      "inspected_scope": "Actual populations and findings / F1–F5; current permitted projections only"
+    },
+    "SRC05": {
+      "path": "docs/research/C14_uk_food_hygiene_sources.md",
+      "sha256": "8683aaa6d5fb383017b80fadd8b546cb36cd86f24dfb61149751f2ab56b016bd",
+      "inspected_scope": "F15–F18; minimal permitted derivatives, no retained full-frame replay"
+    },
+    "SRC06": {
+      "path": "docs/research/D1g_uk_food_buyer_jobs.md",
+      "sha256": "da3df4a77136a06bba54f4f4167f7ef5996e54019b898c8c241b34c6ae2e10c8",
+      "inspected_scope": "§§1–2,13–14; R01/O01, selected minimal representation differences"
+    },
+    "SRC07": {
+      "path": "docs/research/C12a_statewide_nonfood_licensing.md",
+      "sha256": "d6dd432e9129a7d2fd83489b73e22b85033025ed171c16dc156dfe7c852b005e",
+      "inspected_scope": "F2/F4/F5 and current source-use/retention; removed originals not accessed"
+    },
+    "SRC08": {
+      "path": "docs/research/C12b_local_nonfood_licensing.md",
+      "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+      "inspected_scope": "F2/F3/F7/F9/F10 and current durable LOCAL INTERNAL safe derivatives"
+    },
+    "SRC09": {
+      "path": "docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e",
+      "inspected_scope": "P04.1–3, source applicability and original requirement conservation; P04.9/12 sensitivities through accepted G6"
+    },
+    "SRC10": {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "inspected_scope": "Complete accepted graph/stress sequence/materiality and original GROWTH0001–3"
+    },
+    "SRC11": {
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "sha256": "c3bf31f07cdf19566877e48ec4b24f366af0c2613738f16a2b7e234265711862",
+      "inspected_scope": "/edges; /stress_tests; /source_originals_read; /primary_dossier_inputs"
+    },
+    "SRC12": {
+      "path": "docs/research/E1_entry_market_portfolio.md",
+      "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+      "inspected_scope": "§3 selection/countercases and reversal triggers"
+    },
+    "SRC13": {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb",
+      "inspected_scope": "Selected clauses; actual adoption authority remains DECISIONS Q3"
+    },
+    "SRC14": {
+      "path": "docs/research/G1_technology-and-deployment-options.md",
+      "sha256": "6d3b6ef1fbc003dca13a6acf0569e26915eb58c4f3d2b6b5cb7f78b54230789b",
+      "inspected_scope": "Bounded storage benchmark and zavod/FollowTheMoney comparison"
+    },
+    "SRC15": {
+      "path": "docs/design/G6_economics-workload-and-operational-controls.md",
+      "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96",
+      "inspected_scope": "Source/product/company meter, all-in costs, §7 mature alternatives, §8 incremental reuse, workload/cash gates"
+    },
+    "SRC16": {
+      "path": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+      "sha256": "cc6d8c9af4090dc8f99dacb702bf739d47cbc915ba95e30379e2195877de0671",
+      "inspected_scope": "Two release stages, public/private rights/artefact boundary, exact release and maintenance/distribution costs"
+    },
+    "SRC17": {
+      "path": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "inspected_scope": "Original QUALITY0001, representative frozen evidence and unadopted thresholds"
+    },
+    "SRC18": {
+      "path": "docs/design/I2_counterexamples-and-cross-system-test-matrix.md",
+      "sha256": "7862df88d2cd35dd1444763a49f45628ac41cf90730d84f603ff3f35a260b13c",
+      "inspected_scope": "Original T01–T24, boundary/rehearsal ownership; no repeat execution"
+    },
+    "SRC19": {
+      "path": "docs/design/I2_artifacts/P01_contract.json",
+      "sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "inspected_scope": "Current accepted I4-corrected trace mapping; all actual execution unpassed"
+    },
+    "SRC20": {
+      "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+      "sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925",
+      "inspected_scope": "§§89–201, V01–13, X1–X5, separate D-* verdicts"
+    },
+    "SRC21": {
+      "path": "docs/design/I4_composed-verification-and-launch-readiness.md",
+      "sha256": "2c245e14941cc3994a364a4f88cf8346b8a503cce1e28244386318b6815d8053",
+      "inspected_scope": "Composed evidence and remaining runtime/human/provider gates"
+    },
+    "SRC22": {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "19806e46f651e183d070b0015050df99cba852671c3ddcf0866ed6d83aed0107",
+      "inspected_scope": "Actual Q3 clauses1–8; Q4/Q5/O6; H7 actual feedback/delegated walkthrough, FU1 unknown"
+    },
+    "SRC23": {
+      "path": "docs/planning/ACTIVE_WORK.md",
+      "sha256": "10abd44a6b6d496f985e9db6e08e8b2054f8dbf6bb5d5b412bfc38de352df3df",
+      "inspected_scope": "Exact current source/purpose/retention and held-file restrictions"
+    },
+    "SRC24": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3",
+      "inspected_scope": "RC1–RC4 original claim-specific duties"
+    },
+    "SRC25": {
+      "path": "docs/planning/registers/requirement-map.csv",
+      "sha256": "826abe9343385f3271137173a868b0abb6ca9bad57c113eb827d1be67b9e2a19",
+      "inspected_scope": "Exact original requirement membership/focused layers; originals control complete definitions and native conditional layers"
+    },
+    "SRC26": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a",
+      "inspected_scope": "All nine original owner/readout/evidence/blocked-claim rows"
+    },
+    "SRC27": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b",
+      "inspected_scope": "39 exact J2 formal trace rows"
+    },
+    "SRC28": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891",
+      "inspected_scope": "28 complete J2 original compound objects"
+    },
+    "SRC29": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122",
+      "inspected_scope": "All six complete packet acceptance duties"
+    },
+    "SRC30": {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "inspected_scope": "§§9/10/11/14/19/20/21/25 and exact mapped original excerpts"
+    },
+    "SRC31": {
+      "path": "docs/1_meta_plan.md",
+      "sha256": "4c95dc4f458fc12c61244cf77b2555a32a60a0d27f6b8a7c62cabcb13b204d59",
+      "inspected_scope": "§§4/7/8/10"
+    },
+    "SRC32": {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "inspected_scope": "Research evidence/method/requirements conventions"
+    },
+    "SRC33": {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "inspected_scope": "/design_schema exact named definitions; not proof history"
+    },
+    "SRC34": {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "inspected_scope": "/design_schema exact named definitions; not proof history"
+    },
+    "SRC35": {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "inspected_scope": "/design_schema exact named definitions; not proof history"
+    },
+    "SRC36": {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "inspected_scope": "/design_schema exact named definitions; not proof history"
+    },
+    "SRC37": {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "inspected_scope": "/design_schema exact named definitions, including NativeReferenceInput, NativeIdentifier, NativeField, AssertionView, EvidenceView, CaseView; no schema edits or proof-history reread"
+    },
+    "SRC38": {
+      "path": "docs/research/C8_contractor_ca_wa.md",
+      "sha256": "48d7d9f844b81bea19934df867e5e1facf0aee1a6bb072019c08d3dc53aa874f"
+    },
+    "SRC39": {
+      "path": "docs/research/C4_chicago_licenses_inspections.md",
+      "sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6"
+    },
+    "SRC40": {
+      "path": "docs/research/C5_chicago_permits.md",
+      "sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e"
+    },
+    "SRC41": {
+      "path": "docs/research/D2_commercial_construction_market.md",
+      "sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e"
+    },
+    "SRC42": {
+      "path": "docs/research/D3_contractor_market.md",
+      "sha256": "3f97e92d31f09fc6e49e1537cbc266f97b7b8f502ec3dab260ea536d45a5135d"
+    },
+    "SRC43": {
+      "path": "docs/research/C2_florida_plan_review_inspections.md",
+      "sha256": "2f526a8ccd4b2ab09b0933699f0c86635d4a720c0cb25bd9858aa4c8983e4541"
+    },
+    "SRC44": {
+      "path": "docs/research/C1_florida_food_lifecycle.md",
+      "sha256": "50b4842d14f28b5445c22234cc380db66d632ebf08aaac89569fe0ac7d4dd490"
+    },
+    "SRC45": {
+      "path": "docs/research/C10_government_intent_sources.md",
+      "sha256": "50db4e44cd4fb772686da1164d614ee64cfb3460aeca2386ce23034f36aa7398"
+    },
+    "SRC46": {
+      "path": "docs/research/D5_institutional_market.md",
+      "sha256": "d2d9bd77f94078ae4362a6cb0cb0989623c48e55fd6100a20f8b51c043184ac7"
+    },
+    "SRC47": {
+      "path": "docs/research/C11_nonprofit_institutional_sources.md",
+      "sha256": "b145dbd3c478c27d391f753404dcacb4c50e608364b1c5242e90d97ea80fa84e"
+    },
+    "SRC48": {
+      "path": "docs/research/C3_florida_local_options.md",
+      "sha256": "02e8b92e14cb22bf598a8490d6607a1388e146963320e8bba7e048903c868b5f"
+    },
+    "SRC49": {
+      "path": "docs/research/B2_market_comparison_protocol.md",
+      "sha256": "eaf5d14d6e7725beef586655d7db4bb5e773cde754618248f80bdac4a187fc6f"
+    },
+    "SRC50": {
+      "path": "docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03"
+    },
+    "SRC51": {
+      "path": "docs/research/C6_seattle_austin_permits.md",
+      "sha256": "7e42cf3c805379e156fe40e0a64f92f825a1bbc2a7d53a771c61f950f7434314"
+    },
+    "SRC52": {
+      "path": "docs/research/C9_ucc_texas_comparator.md",
+      "sha256": "906e35a679f240ac566b686d2543f0bbe71358b7af03cf91d0582e2b7b201636"
+    },
+    "SRC53": {
+      "path": "docs/research/B1_access_rights_framework.md",
+      "sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea"
+    },
+    "SRC54": {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406"
+    },
+    "SRC55": {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687"
+    },
+    "SRC56": {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d"
+    },
+    "SRC57": {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87"
+    },
+    "SRC58": {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283"
+    },
+    "SRC59": {
+      "path": "docs/research/C1_artifacts/requirements_proposed.json",
+      "sha256": "b4d410da0900f84e121dbb1370b5e714ea308e310de7d1bdf11f31efb75935ea",
+      "inspected_scope": "Complete original requirement objects; primary native-layer text also retained."
+    },
+    "SRC60": {
+      "path": "docs/research/C5_artifacts/requirements.json",
+      "sha256": "4f260ff180b13f431ab8279495adbf2213622e15ee70a2284d8e6774f4471759",
+      "inspected_scope": "Complete original requirement objects; primary native-layer text also retained."
+    }
+  },
+  "requirement_conservation_rule": "All exact original definitions, original owners, conditional native acceptance maps and scope remain controlling and unpassed. Source IDs resolve through source_snapshots; # selectors identify exact original objects/sections. Registered focused layers do not exhaust a fuller original native map. No requirement is adopted, duplicated, activated or renumbered. Source-family applications are conditional conservation, not new studies or satisfied acceptance.",
+  "domain_applications": {
+    "POL": "§§1/2/3/6 per-use/current lineage/field/retention/public control",
+    "TIME": "§§2/3/5 source/knowledge/observation/publication/receipt/deadline, histories/corrections and evaluation",
+    "GROWTH": "§§2–6 exact semantic isolation/increment/platform-and-domain work/quality/business/weekly proof",
+    "ACQ": "§§2/3 profiles/frames/epoch/completeness/native missingness and admitted baseline",
+    "IDENT": "§2 typed scoped identity/relations/versions/contrary facts, no universal business",
+    "NORM": "§2 representation/mapping/candidates/reversible human-reviewed meaning",
+    "EVENT": "§§2/3 purpose/causal difference/correction versus source transition and delivery",
+    "SEC": "§§3/6 current principal/act/target controls, private preferences and independent release",
+    "JOB": "§§3/5 bounded origin/effects/budgets/retries/assistance and actual work",
+    "OPS": "§§3/5/6 current recovery/retention/lock and provider effect; witness/reset choice retained",
+    "UX": "§§2/7 exact evidence/unknowns/corrections and actual human/AT tasks, H7 not proxy",
+    "QUALITY": "§§3/5/7 frozen independent truth/unknowns/representativeness/risk/abstention and actual human/weekly proof"
+  },
+  "domain_convergence_reference": "SRC02#/existing_requirements[id=<id>] retains exact original application/layers and twelve-seam convergence; originals remain normative.",
+  "formal_trace_source": "SRC27#exact table first-cell ID; full original parent/operator/compound obligation retained",
+  "remaining_evidence_rule": "No empirical gate closed by J2: all original closure evidence, owners, decision timing, required_evidence, blocks, acceptance/status remain intact; later actual layer proof required.",
+  "primary_sha256": "4bd8a0ebdfba7607caefc84a2140a1c671356ea549d327a7713dad2840af20e1",
+  "neutral_source_verification": {
+    "status": "required future checks, unexecuted",
+    "owners": [
+      "G2",
+      "F3",
+      "F4",
+      "F5",
+      "H2",
+      "H3",
+      "H4",
+      "I2",
+      "I4"
+    ],
+    "cases": [
+      "Toronto v1 rejects foreign scope, identifier and native-field shapes",
+      "New source projection faithfully preserves actual native grain, contrary cells and clocks without Toronto coercion",
+      "Reference input, API evidence/assertions/cases, UI and declared CSV agree",
+      "Old Toronto clients/outputs remain unchanged after source addition",
+      "Unsupported cross-source/version cursor comparison visibly requires new baseline/reset; no fabricated continuity"
+    ],
+    "cost": "G6 work/cash records include failed compatibility work and actual design/build/review/test/migration/recurring support; actual values unknown."
+  },
+  "grouped_repair": {
+    "finding": "R1",
+    "review": "docs/research/J2_P01_review.md",
+    "reviewed_sha256": "a81611c8be5bfb92df19bc729e3ac3c419f1bd222a1015c9396deaf1791b19de",
+    "prior_candidate": {
+      "freeze_at": "2026-11-11T21:10:39.105398+00:00",
+      "primary_sha256": "07e9b6e3bc52a135c4c55a2624c5ef1fecb1335198f362c9772b0723cbfe5d7b",
+      "companion_sha256": "c37e6f986a2b7b88a39112167ccbcad182a883913b1165a6254e72a639429dfe"
+    },
+    "repair": "Separate closed Toronto source-wire boundary from stronger F5 business-claim boundary, propagate exact neutral-source version/consumer/baseline deltas and unknown added work/cost through non-Toronto examples/E01/verification. No other material dimension reopened.",
+    "accepted_contracts_changed": false,
+    "new_implementation_or_source_actions": 0,
+    "affected_check": "PASS local: exact six G2 definitions inspected against changed primary/companion contract, E01 work/cost and future verification passages; accepted G2 bytes unchanged and review identity matched. JSON readable. No runtime/source test or second full review performed; independent affected recheck pending."
+  }
+}

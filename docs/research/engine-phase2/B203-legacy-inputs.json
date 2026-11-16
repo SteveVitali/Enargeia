@@ -1,0 +1,158 @@
+{
+  "author": "/root/b203_legacy_evidence",
+  "recorded_at": "2026-11-15T20:55:37.030196+00:00",
+  "canonical_root": "/Users/stevenvitali/Enargeia",
+  "status": "bounded author contribution; root integration and one independent review pending",
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "Full bootstrap instructions.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/RESUME.md",
+      "sha256": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "read_scope": "Full current recovery and historical cursor qualifications.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/ACTIVE_WORK.md",
+      "sha256": "be4d43df89c791704ddd479c624dbda26e134a9bfcd7e5d536e85bea5379ea74",
+      "read_scope": "Heading navigation; lines30\u201391 and159\u2013161 projected; restrictions/recovery, not historical evidence reliance.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "211118e09ee90ae29254c38bc0abc1847c94d10acf96bc582096310825febcf8",
+      "read_scope": "Heading navigation; lines1\u201354 and141\u2013259, bounded work/review/restrictions.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "296b14cd9d5122995b164f8522b3b039c464cf19023ddcb7147ca18e921d555d",
+      "read_scope": "Heading/B203 navigation; lines1\u201329 current state.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "222015886833e14a8c24f866908b6e6b39c12490712f045568abdb113571887f",
+      "read_scope": "Heading/B203 navigation; lines1\u201374 and100\u2013106 latest B203 amendment.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "sha256": "6597035acf8a8815fdd94d2c70074c28fd089673def768beb5c8a92fd9ec4351",
+      "read_scope": "Final14000character JSON projection including B203 root ownership/envelope; not full semantic read.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "7b98bfee6b9972bed1d2ad0d0400b98a1573a1720dae34cfd1f55e5cd90dfc8e",
+      "read_scope": "B203 object only selected recursively by id; other units not substantively read.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+      "sha256": "e82763daa7321f2435c7d6e636ef1927d7c23df5bb6ced52224683118020a6d4",
+      "read_scope": "Heading navigation; lines1\u201394 projected with large combined output truncated; decisive lines15\u201367 re-read.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e",
+      "read_scope": "Heading navigation; lines1\u2013107 projected with truncation; decisive lines44\u2013103 re-read (tail truncated); P1/P2/P3 scope and bridge questions inspected.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/C4_chicago_licenses_inspections.md",
+      "sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6",
+      "read_scope": "Heading navigation; lines11\u2013165 projected with truncation; decisive lines1\u201334 and37\u2013119 re-read: scope/F1\u2013F7.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/C5_chicago_permits.md",
+      "sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e",
+      "read_scope": "Heading navigation; lines12\u2013181 projected; F3\u2013F4 lines61\u201385 and scope1\u201331 re-read; F5\u2013F11 and alternatives inspected in output.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "read_scope": "Heading navigation; lines74\u2013200 F2\u2013F11 and job table.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/C12b_local_nonfood_licensing.md",
+      "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+      "read_scope": "Heading navigation; lines33\u2013162 F1\u2013F10;194\u2013224 F14\u2013F15. Safe primary text only; no linked cards.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/D1d_chicago_uk_comparison.md",
+      "sha256": "64fcf547fa070251cb07c8aef910f42887d7a56f8c5754cb28e4045f9030887e",
+      "read_scope": "Heading navigation; lines11\u2013199 projected (small middle truncation); Chicago F1/F2 view comparisons/F3 timing. UK heading titles only; no UK evidence sections used.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/D2_commercial_construction_market.md",
+      "sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e",
+      "read_scope": "Heading navigation; current lines12\u2013171 sections1\u201312 projected (minor middle truncation). Existing task/baseline/work findings only; no source artifacts or fresh third geography.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/D7_nonfood_licensing_market.md",
+      "sha256": "98b8ea3d1d24fff878e91d1c9e8610664dd4774a3e0e3987ff56f92b3c1c131c",
+      "read_scope": "Heading navigation; lines22\u2013138 projected (truncated);119\u2013138 quality re-read;198\u2013218 workload. NYC/Chicago facts and comparison limitations used; other geography narrative only contextual legacy.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e",
+      "read_scope": "Heading navigation; lines209\u2013258 and591\u2013642 projected in truncated combined output;209\u2013258 re-read (tail truncated);337\u2013360 workload. Reliance on F2/\u00a78 task parity and NYC aliases, not unviewed P04 details.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/E1_entry_market_portfolio.md",
+      "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+      "read_scope": "Heading navigation; lines15\u2013104 projected in truncated combined output;56\u201371 \u00a73 re-read.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "read_scope": "Heading navigation; lines13\u2013114 projected in truncated combined output;74\u201391 \u00a74 re-read; \u00a75 acceptance ladder inspected.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/research/E3_selection_challenge.md",
+      "sha256": "44074c4e44808129e422e0a444f7e8daa7d94efc3962cbd589c15a06716f7cbc",
+      "read_scope": "Heading navigation; lines32\u201399 F1\u2013F5 inspected; no linked evidence opened.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "Targeted heading/J01/ER navigation;145\u2013161 \u00a73.3,229\u2013238 J01,274\u2013290 evaluation units,345\u2013361 \u00a79.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    },
+    {
+      "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "read_scope": "Targeted heading/J01/ER navigation;49\u201367 \u00a7\u00a74\u20135 and101\u2013109 \u00a78.",
+      "hash_scope": "entire exact named safe primary file; not a full-read claim"
+    }
+  ],
+  "restrictions": "No linked originals/cards/value bindings, held data/metadata, enumeration, source renewal, web, external acts or canonical writes.",
+  "costs": {
+    "tokens": null,
+    "money": null,
+    "active_labor": null,
+    "note": "Unknown; shell wall time is not full effort."
+  },
+  "output": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-legacy.md",
+    "sha256": "e08cb4e3930dd409eaf9e964074bb7934088c2920fc3176d02d44b8573b259b7"
+  },
+  "root_clarification": "Direct native-key task parity is not failure of engine experiment; paid-product superiority remains a separate later claim."
+}

@@ -1,0 +1,155 @@
+{
+  "checked_at": "2026-11-16T05:36:50Z",
+  "status": "PASS",
+  "candidate_files": 15,
+  "packet_registered_files": 249,
+  "navigation_links": 34,
+  "planning_inputs_current": true,
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+    "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef"
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+    "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b"
+  },
+  "links": [
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/2_canonical_design_spec_v0.9_draft.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/packet-index-v0.9.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/planning/engine-phase2/proposed-requirements-v0.9.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-verification-index.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/planning/engine-phase2/O208-acceptance.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/17_adoption_refinement.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-review.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-recheck.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-review-history.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-final-static-checks.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-composition-check.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-installation.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/planning/engine-phase2/O208-planning-validation.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/planning/engine-phase2/O208-validation-inputs.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/O208-final-reconciliation.json"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/14_founder_adoption.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "to": "docs/design/engine-phase2/REVIEW_START_HERE.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "to": "docs/2_canonical_design_spec_v0.9_draft.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "to": "docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "to": "docs/design/engine-phase2/O208-verification-handoff.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "to": "docs/design/engine-phase2/17_adoption_refinement.md"
+    },
+    {
+      "from": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "to": "docs/design/engine-phase2/packet-index-v0.9.json"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/packet-index-v0.9.json"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/O201-synthesis-map.json"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/O206-synthesis-map.json"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/O207-synthesis-map.json"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/16_first_complete_milestone.md"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/17_adoption_refinement.md"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/O203-documentary-relocations.json"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/15_nyc_workload_places.md"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/16_first_complete_milestone.md"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/17_adoption_refinement.md"
+    },
+    {
+      "from": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "to": "docs/design/engine-phase2/O201-inputs.json"
+    }
+  ],
+  "scope": "Exact installed candidate and current packet hash verification; current planning input agreement; finite new navigation links. No empirical proof or full archive content review. Final index pins itself neither directly nor indirectly."
+}

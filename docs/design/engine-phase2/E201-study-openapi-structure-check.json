@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-11-13T02:19:05Z",
+  "status": "PASS",
+  "handoff_sha256": "b2f7c860290843e516cdc0cb1026643ddff612281c237c16b81eaf09b47a02f2",
+  "document_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+  "official_schema_sha256": "59f106413cb48c31299f96f024c938d3628aed6cd02cd14bcfb2fcaae7a130b6",
+  "schema_errors": [],
+  "path_parameter_errors": [],
+  "operations": 478,
+  "same_route_method_operation_and_permission_map": true,
+  "identities_verified": 15,
+  "limits": "Official informational OAS3.1 document structure only; no SchemaObject/semantics/handler/runtime proof. Same F reviewer affected R1 closure pending."
+}

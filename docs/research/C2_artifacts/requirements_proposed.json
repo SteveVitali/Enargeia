@@ -1,0 +1,182 @@
+{
+  "rows": [
+    {
+      "req_id": "REQ-FLFOOD-0001",
+      "text": "Preserve plan-review source status, review/application dates, work/rank and transaction separately; unknowns and historical additions cannot become automatic opening or equipment-opportunity assertions.",
+      "unit_id": "C2",
+      "outline_ids": [
+        "OL-A2-0060",
+        "OL-A2-0113",
+        "OL-A2-0322",
+        "OL-A2-0397"
+      ],
+      "owner": "F2/F5/H3/I2",
+      "evidence": "F2",
+      "disposition": "proposed",
+      "decision_dependencies": [
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "native_acceptance": {
+        "engineered": {
+          "status": "unpassed",
+          "proof": "actual selected contract/code and policy"
+        },
+        "fixture-verified": {
+          "status": "unpassed",
+          "proof": "implemented actual/synthetic labeled case tests"
+        },
+        "staging-verified": {
+          "status": "unpassed",
+          "proof": "composed admitted source-to-output behavior"
+        },
+        "live-executed": {
+          "status": "unpassed",
+          "proof": "real authorized source/output execution"
+        },
+        "public": {
+          "status": "unpassed",
+          "proof": "authorized displayed wording and accurate source scope"
+        },
+        "human-completed": {
+          "status": "unpassed",
+          "proof": "actual required human judgment/buyer evidence; never an agent label"
+        }
+      }
+    },
+    {
+      "req_id": "REQ-FLFOOD-0002",
+      "text": "Keep plan file/application/license namespaces and inspection/visit/license-owner identifiers distinct; accept only source-version-specific validated correspondence, retaining ambiguity and unmatched cases.",
+      "unit_id": "C2",
+      "outline_ids": [
+        "OL-A2-0220",
+        "OL-A2-0399"
+      ],
+      "owner": "F2/F4/F5",
+      "evidence": "F3/F4/F6",
+      "disposition": "proposed",
+      "decision_dependencies": [
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "native_acceptance": {
+        "engineered": {
+          "status": "unpassed",
+          "proof": "actual selected contract/code and policy"
+        },
+        "fixture-verified": {
+          "status": "unpassed",
+          "proof": "implemented actual/synthetic labeled case tests"
+        },
+        "staging-verified": {
+          "status": "unpassed",
+          "proof": "composed admitted source-to-output behavior"
+        },
+        "live-executed": {
+          "status": "unpassed",
+          "proof": "real authorized source/output execution"
+        },
+        "public": {
+          "status": "unpassed",
+          "proof": "authorized displayed wording and accurate source scope"
+        },
+        "human-completed": {
+          "status": "unpassed",
+          "proof": "actual required human judgment/buyer evidence; never an agent label"
+        }
+      }
+    },
+    {
+      "req_id": "REQ-FLFOOD-0003",
+      "text": "Model inspection purpose and visit-chain stage separately from disposition; callback, temporary regulatory closure and permitted reopening records cannot by themselves establish new opening, permanent closure or continuous operation. Preserve exact purpose/disposition and require independent corroboration for stronger business claims.",
+      "unit_id": "C2",
+      "outline_ids": [
+        "OL-A2-0060",
+        "OL-A2-0399"
+      ],
+      "owner": "F2/F5/H3/I2",
+      "evidence": "F5/F6/F7",
+      "disposition": "proposed",
+      "decision_dependencies": [
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "native_acceptance": {
+        "engineered": {
+          "status": "unpassed",
+          "proof": "actual selected contract/code and policy"
+        },
+        "fixture-verified": {
+          "status": "unpassed",
+          "proof": "implemented actual/synthetic labeled case tests"
+        },
+        "staging-verified": {
+          "status": "unpassed",
+          "proof": "composed admitted source-to-output behavior"
+        },
+        "live-executed": {
+          "status": "unpassed",
+          "proof": "real authorized source/output execution"
+        },
+        "public": {
+          "status": "unpassed",
+          "proof": "authorized displayed wording and accurate source scope"
+        },
+        "human-completed": {
+          "status": "unpassed",
+          "proof": "actual required human judgment/buyer evidence; never an agent label"
+        }
+      }
+    },
+    {
+      "req_id": "REQ-FLFOOD-0004",
+      "text": "Quarantine malformed rows and header/data-position drift before claims or joins; retain original bytes/schema and explicit conditional mappings, denominators and review-date anomalies.",
+      "unit_id": "C2",
+      "outline_ids": [
+        "OL-A2-0037",
+        "OL-A2-0272",
+        "OL-A2-0390",
+        "OL-A2-0398"
+      ],
+      "owner": "F2/F3/I2",
+      "evidence": "F3/F6",
+      "disposition": "proposed",
+      "decision_dependencies": [
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "native_acceptance": {
+        "engineered": {
+          "status": "unpassed",
+          "proof": "actual selected contract/code and policy"
+        },
+        "fixture-verified": {
+          "status": "unpassed",
+          "proof": "implemented actual/synthetic labeled case tests"
+        },
+        "staging-verified": {
+          "status": "unpassed",
+          "proof": "composed admitted source-to-output behavior"
+        },
+        "live-executed": {
+          "status": "unpassed",
+          "proof": "real authorized source/output execution"
+        },
+        "public": {
+          "status": "unpassed",
+          "proof": "authorized displayed wording and accurate source scope"
+        },
+        "human-completed": {
+          "status": "unpassed",
+          "proof": "actual required human judgment/buyer evidence; never an agent label"
+        }
+      }
+    }
+  ],
+  "unused_reserved": "REQ-FLFOOD-0005..0199",
+  "B3_TIME_requirements": "REQ-TIME-0001..0004 remain proposed and unpassed; no duplicate allocation"
+}

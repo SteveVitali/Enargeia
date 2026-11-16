@@ -1,0 +1,120 @@
+{
+  "scope": "Exact accepted schema bodies solely for affected schema validation, not repeated audit",
+  "inputs": [
+    {
+      "owner": "C201",
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "selector": "",
+      "base": "urn:enargeia:phase2:c201:candidate:1",
+      "aliases": [
+        "urn:enargeia:phase2:c201:candidate:1",
+        "C201-contracts.json"
+      ]
+    },
+    {
+      "owner": "C202",
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "selector": "",
+      "base": "urn:enargeia:design:phase2:C202:contracts:1",
+      "aliases": [
+        "urn:enargeia:design:phase2:C202:contracts:1",
+        "C202-contracts.json"
+      ]
+    },
+    {
+      "owner": "D201",
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "selector": "",
+      "base": "urn:enargeia:phase2:D201:contracts:1",
+      "aliases": [
+        "urn:enargeia:phase2:D201:contracts:1",
+        "D201-contracts.json"
+      ]
+    },
+    {
+      "owner": "D202",
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "selector": "",
+      "base": "urn:enargeia:engine-phase2:D202:contracts:1",
+      "aliases": [
+        "urn:enargeia:engine-phase2:D202:contracts:1",
+        "D202-contracts.json"
+      ]
+    },
+    {
+      "owner": "E201",
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "selector": "",
+      "base": "urn:enargeia:phase2:E201:contracts:1",
+      "aliases": [
+        "urn:enargeia:phase2:E201:contracts:1",
+        "E201-contracts.json"
+      ]
+    },
+    {
+      "owner": "F1",
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "selector": "/type_system/schema",
+      "base": "urn:enargeia:schema:F1:1.0.0",
+      "aliases": [
+        "urn:enargeia:schema:F1:1.0.0"
+      ]
+    },
+    {
+      "owner": "F2",
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "selector": "/design_schema",
+      "base": "urn:enargeia:schema:F2:1.0.0",
+      "aliases": [
+        "urn:enargeia:schema:F2:1.0.0"
+      ]
+    },
+    {
+      "owner": "F3",
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "selector": "/design_schema",
+      "base": "urn:enargeia:schema:F3:1.0.0",
+      "aliases": [
+        "urn:enargeia:schema:F3:1.0.0"
+      ]
+    },
+    {
+      "owner": "G4",
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "selector": "/design_schema",
+      "base": "urn:enargeia:schema:G4:1.0.0",
+      "aliases": [
+        "urn:enargeia:schema:G4:1.0.0"
+      ]
+    },
+    {
+      "owner": "G5",
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "selector": "/design_schema",
+      "base": "urn:enargeia:schema:G5:1.0.0",
+      "aliases": [
+        "urn:enargeia:schema:G5:1.0.0"
+      ]
+    },
+    {
+      "owner": "J1",
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "selector": "/design_schema",
+      "base": "urn:enargeia:schema:J1:1.0.0",
+      "aliases": [
+        "urn:enargeia:schema:J1:1.0.0"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "recorded_at": "2026-11-16T05:34:55Z",
+  "scope": "Affected R1/R2 selections and packaging only; all candidate bytes identity-checked, not all reread substantively. Original review/criteria scopes and probe-import inventory remain applicable.",
+  "read_inputs": [
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-candidate-index.json",
+      "sha256": "7cb77132cd24e0ca3f0f0b66f2059a9695b99e52a01091296542cfe229edc349",
+      "bytes": 3063
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-final-static-checks.json",
+      "sha256": "bb8cefa18db6c2f0057c9db08b06d1b804a853937e0e742559dcbe325633e132",
+      "bytes": 1277
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-composition-check.json",
+      "sha256": "5c5180e74eefbc6ab15ecaabb7d98c29db9e88b6268e6611bc2c550badc1444e",
+      "bytes": 44430
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-corrections.md",
+      "sha256": "c6f146fe20f9508be66f6a2209cd806246506fac347ccba5d499ebb1f3525c59",
+      "bytes": 5114
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "a0e7feb52c3dd71a5d60d59d67df6e477b7f99ae22a04b6b535f15c3f9f7de57",
+      "bytes": 23447
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "bytes": 57888
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "b57ecd4c602f06d32c0dd3ad28f54f097797a1837bb83b38ab9485c3bcac5571",
+      "bytes": 29616
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f",
+      "bytes": 175870
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-check.py",
+      "sha256": "874d43d786d8d474a8d0b90726180165a4623c8b4a70814fdbd80a2fd457e1ac",
+      "bytes": 36257
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/packet-index-v0.9.json",
+      "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b",
+      "bytes": 289847
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/2_canonical_design_spec_v0.9_draft.md",
+      "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef",
+      "bytes": 392762
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/review/O208-recheck-probe.py",
+      "sha256": "eb454b9873b3b533c9e46a4443e209323d66f25fe22b6a3bd9045d4656f96832",
+      "bytes": 6187
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/review/O208-recheck-probes.json",
+      "sha256": "bf80524463dba767555c222ef2cf2b0ef774d0eb2456b5dcacfaf0878f9746ad",
+      "bytes": 9484
+    }
+  ],
+  "candidate_identity_inventory": [
+    {
+      "path": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "a0e7feb52c3dd71a5d60d59d67df6e477b7f99ae22a04b6b535f15c3f9f7de57",
+      "bytes": 23447
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "b57ecd4c602f06d32c0dd3ad28f54f097797a1837bb83b38ab9485c3bcac5571",
+      "bytes": 29616
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "bytes": 57888
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f",
+      "bytes": 175870
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-check.py",
+      "sha256": "874d43d786d8d474a8d0b90726180165a4623c8b4a70814fdbd80a2fd457e1ac",
+      "bytes": 36257
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-requirements.json",
+      "sha256": "17a15358223927fc907544ecb455f1034a57a19242fdb8213e3f8a05160ff62f",
+      "bytes": 8097
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-amendment.json",
+      "sha256": "3a03e19fa8a92fb663178b920ac376bea54d76d3246b1b88b4a993c9fcb2d79e",
+      "bytes": 30899
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validation.json",
+      "sha256": "3cc48737e64254e90734a422f27a4bc15c6e6202fc73c32524bb02bff46a1099",
+      "bytes": 44430
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-corrections.md",
+      "sha256": "c6f146fe20f9508be66f6a2209cd806246506fac347ccba5d499ebb1f3525c59",
+      "bytes": 5114
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-conservation.json",
+      "sha256": "17e86d6ec311cc7c1d56e02fa74df7dd1fd0e70533d4abc8b8384583b82c3aa2",
+      "bytes": 1083
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-author-handoff.json",
+      "sha256": "5973acf818f2084220363761d23667353727ddf9d19bac5bc71292a01595fa57",
+      "bytes": 16855
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef",
+      "bytes": 392762
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+      "sha256": "89e1d89a0b938db774e3a8493c829321aef87a801153cb89325c4ef1bcbca71a",
+      "bytes": 99167
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-synthesis-map.json",
+      "sha256": "05cd1e27983ed7fcfd811ffca3cd3021ceee67a0daf423ef10fcb5749b8c934d",
+      "bytes": 40478
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+      "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b",
+      "bytes": 289847
+    }
+  ]
+}

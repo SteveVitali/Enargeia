@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-11-12T08:19:26.921756+00:00",
+  "canonical_root": "/Users/stevenvitali/Enargeia",
+  "review_root": "/tmp/Enargeia-decomposition-review-12j1k1x1",
+  "canonical_spec": {
+    "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+    "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+    "bytes": 747680
+  },
+  "review_spec": "/tmp/Enargeia-decomposition-review-12j1k1x1/docs/2_canonical_design_spec_v0.5_draft.md",
+  "copied_or_verified_files": 173,
+  "inventory_file_count": 312,
+  "preserved_review_edit_conflicts": [],
+  "boundary": "Exact packet paths/main links and named review/support files only; no traversal of canonical repository/held files.",
+  "open_command": "open -a Zed final-spec review-guide handoff",
+  "open_exit_code": 0,
+  "opened_at": "2026-11-12T08:20:21Z"
+}

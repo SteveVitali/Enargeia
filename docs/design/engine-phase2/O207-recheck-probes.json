@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-11-16T00:19:36.605738+00:00",
+  "status": "PASS",
+  "candidate_index_sha256": "31b306daf4a47f7a62b42a40cbd1315a059154f7fe17fa00fe6cd195507aad3f",
+  "scope": "Independent lineage-only checks: actual current body/selector/digest references and finite meaning map; independent owner compatibility and negative multiset substitutions. Not a repeat of470-check suite or runtime proof.",
+  "checks": {
+    "all398_edges_match_exact_child_parent_selector_owner_and_meaning": true,
+    "all398_edges_obey_independent_D201_rule18_compatibility": true,
+    "finite397signature398edge_multiset_equal": true,
+    "reverse_index_edges_exact": true
+  },
+  "negative_expected_rejections": {
+    "forbidden_program": true,
+    "legal_wrong_program": true,
+    "legal_wrong_authority": true,
+    "legal_wrong_evaluation": true,
+    "legal_wrong_coverage": true,
+    "legal_wrong_compiler": true,
+    "legal_wrong_label": true,
+    "legal_wrong_feature": true,
+    "drop_projection_control": true
+  },
+  "edge_count": 398,
+  "signature_count": 397,
+  "invalid_body_bindings": [],
+  "forbidden_kind_role_count": 0,
+  "meaning_hash_limit": "Only an audit match, not an owner artifact digest; existing owner hashes/closure remain authoritative."
+}

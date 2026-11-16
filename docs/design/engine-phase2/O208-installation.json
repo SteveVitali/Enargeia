@@ -1,0 +1,132 @@
+{
+  "installed_at": "2026-11-16T05:35:59Z",
+  "status": "PASS",
+  "scope": "All new exact reviewed candidate files and named review/check artifacts installed; no source/runtime proof. Planning navigation reconciled separately.",
+  "candidate_index_sha256": "7cb77132cd24e0ca3f0f0b66f2059a9695b99e52a01091296542cfe229edc349",
+  "candidate_files": [
+    {
+      "path": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "a0e7feb52c3dd71a5d60d59d67df6e477b7f99ae22a04b6b535f15c3f9f7de57"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "b57ecd4c602f06d32c0dd3ad28f54f097797a1837bb83b38ab9485c3bcac5571"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-check.py",
+      "sha256": "874d43d786d8d474a8d0b90726180165a4623c8b4a70814fdbd80a2fd457e1ac"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-requirements.json",
+      "sha256": "17a15358223927fc907544ecb455f1034a57a19242fdb8213e3f8a05160ff62f"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-amendment.json",
+      "sha256": "3a03e19fa8a92fb663178b920ac376bea54d76d3246b1b88b4a993c9fcb2d79e"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validation.json",
+      "sha256": "3cc48737e64254e90734a422f27a4bc15c6e6202fc73c32524bb02bff46a1099"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-corrections.md",
+      "sha256": "c6f146fe20f9508be66f6a2209cd806246506fac347ccba5d499ebb1f3525c59"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-conservation.json",
+      "sha256": "17e86d6ec311cc7c1d56e02fa74df7dd1fd0e70533d4abc8b8384583b82c3aa2"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-author-handoff.json",
+      "sha256": "5973acf818f2084220363761d23667353727ddf9d19bac5bc71292a01595fa57"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+      "sha256": "89e1d89a0b938db774e3a8493c829321aef87a801153cb89325c4ef1bcbca71a"
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-synthesis-map.json",
+      "sha256": "05cd1e27983ed7fcfd811ffca3cd3021ceee67a0daf423ef10fcb5749b8c934d"
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+      "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b"
+    }
+  ],
+  "installed_paths": [
+    "docs/design/engine-phase2/17_adoption_refinement.md",
+    "docs/design/engine-phase2/O208-contracts.json",
+    "docs/design/engine-phase2/O208-owner-overlay.json",
+    "docs/design/engine-phase2/O208-fixtures.json",
+    "docs/design/engine-phase2/O208-check.py",
+    "docs/design/engine-phase2/O208-requirements.json",
+    "docs/design/engine-phase2/O208-canonical-amendment.json",
+    "docs/design/engine-phase2/O208-validation.json",
+    "docs/design/engine-phase2/O208-corrections.md",
+    "docs/design/engine-phase2/O208-canonical-conservation.json",
+    "docs/design/engine-phase2/O208-author-handoff.json",
+    "docs/2_canonical_design_spec_v0.9_draft.md",
+    "docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+    "docs/design/engine-phase2/O208-synthesis-map.json",
+    "docs/design/engine-phase2/packet-index-v0.9.json",
+    "docs/design/engine-phase2/O208-review-criteria.md",
+    "docs/design/engine-phase2/O208-review-criteria-inputs.json",
+    "docs/design/engine-phase2/O208-review.md",
+    "docs/design/engine-phase2/O208-review-inputs.json",
+    "docs/design/engine-phase2/O208-review-probe.py",
+    "docs/design/engine-phase2/O208-review-probes.json",
+    "docs/design/engine-phase2/O208-recheck.md",
+    "docs/design/engine-phase2/O208-recheck-inputs.json",
+    "docs/design/engine-phase2/O208-recheck-probe.py",
+    "docs/design/engine-phase2/O208-recheck-probes.json",
+    "docs/design/engine-phase2/O208-baseline-reconciliation.json",
+    "docs/design/engine-phase2/O208-final-static-checks.json",
+    "docs/design/engine-phase2/O208-composition-check.json",
+    "docs/design/engine-phase2/O208-validator-environment.json",
+    "docs/design/engine-phase2/O208-candidate-index.json",
+    "docs/design/engine-phase2/O208-package_o208.py",
+    "docs/design/engine-phase2/O208-verify_o208.py",
+    "docs/design/engine-phase2/O208-validate_planning_o208.py",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/17_adoption_refinement.md",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-contracts.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-owner-overlay.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-fixtures.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-check.py",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-requirements.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-canonical-amendment.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-validation.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-canonical-conservation.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-author-handoff.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/2_canonical_design_spec_v0.9_draft.md",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/O208-synthesis-map.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/docs/design/engine-phase2/packet-index-v0.9.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/O208-candidate-index.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/O208-final-static-checks.json",
+    "docs/design/engine-phase2/review-inputs/O208-initial-candidate/O208-composition-check.json",
+    "docs/design/engine-phase2/O208-review-history.json",
+    "docs/planning/engine-phase2/O208-acceptance.json"
+  ],
+  "planning_changed": [
+    "docs/design/engine-phase2/14_founder_adoption.md",
+    "docs/design/engine-phase2/REVIEW_START_HERE.md",
+    "docs/planning/REVIEW_INDEX.md",
+    "docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md",
+    "docs/planning/engine-phase2/META_PLAN.md",
+    "docs/planning/engine-phase2/OUTLINE_TRACE.md",
+    "docs/planning/engine-phase2/execution.json",
+    "docs/planning/engine-phase2/research-ledger.md"
+  ]
+}

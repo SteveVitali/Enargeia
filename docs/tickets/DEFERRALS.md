@@ -1,0 +1,65 @@
+<!--
+  Template: docs/tickets/DEFERRALS.md (BM-DEFER-01). Seeded by build-memory init; rows
+  appended by implement-spec (and closed by later runs). Append-only companion — NOT a
+  chain ticket, never overwritten or deleted. The rules below are stated verbatim (rule 5
+  since build-memory 0.3.0; an existing file adopts it by appending it).
+-->
+# Deferred obligations ledger
+
+> **Maintained companion — NOT a generated ticket.** Committed and hand-maintained; preserved
+> across any ticket regeneration; never overwritten or deleted. It has no `NN_` sequence prefix
+> so it is not mistaken for a chain ticket.
+
+The rules:
+1. **Every run, first:** read this file. If the ticket you are about to implement — or a
+   prerequisite it depends on — unblocks any `OPEN` row, **closing that row is part of your
+   run**: verify it for real, then flip it to `DONE` with the `date -u +%F` date and evidence.
+2. **Never delete a row.** Flip `OPEN` → `DONE` (verified) or `WONTFIX` (with a reason).
+   History stays.
+3. **When you defer something new,** append a row here in the same run that defers it. A
+   deferral that is not in this file did not happen.
+4. **Gates refuse to pass** while any `OPEN` row scoped to that phase remains. Treat an open
+   row as gate-blocking.
+5. **Human work is scheduled, not deferred by default.** A `P` (human-prerequisite) row, or any
+   row whose `unblocked by` names a person, carries:
+   - `owner: <who>` and `trigger: <date -u +%F | ticket id>` in `unblocked by`;
+   - `withholds: <claim>` in `why deferred`.
+   The same obligation deferred a second time (an appended `DEFERRED-AGAIN <date -u +%F>` note)
+   stops the chain for the operator's explicit choice: keep with a plan (a new trigger), amend
+   the spec, or waive by ADR. (`H` is a handoff seam, not human work.)
+
+Status values: `OPEN` (owed) · `PARTIAL` · `DONE` (verified — add `date -u +%F` + evidence) ·
+`WONTFIX` (add reason) · `ACCEPTED-SKELETON` (intentionally minimal for now; revisit at the
+named ticket). Optional `kind`: V (verification) | F (functionality) | D (deviation) |
+H (handoff seam) | P (human prerequisite) | X (other).
+
+Pre-existing normalized debt is tracked in `docs/build/BACKLOG.csv`; a row here cites its
+`BL-` id where one exists (no duplication).
+
+| id | item | why deferred | unblocked by | how to verify | proxy now | status |
+|---|---|---|---|---|---|---|
+
+## Prospective activation landings
+
+| id | item | why deferred | unblocked by | how to verify | proxy now | status |
+|---|---|---|---|---|---|---|
+| D-LIVE.1-1 | LIVE.1: Authorized finite study activation | Kind P; phase later-activation; withholds: actual live/public/human evidence and dependent claims; Actual environment/actors/permissions/exposure and mutation scripts cannot be derived yet. | owner: actual action owner with implementation coordinator; trigger: GATE-G2 | Exact current authority, actor, environment and required original evidence; scoped contract and readout | Admission-disabled synthetic fixtures only | ACCEPTED-SKELETON 2026-11-12; planning placeholder, no gate passed |
+| D-READ.1-1 | READ.1: Actual source human economic and renewal readouts | Kind P; phase later-activation; withholds: actual live/public/human evidence and dependent claims; Readout scope and observed T0/maturity/evidence must exist; no fabricated success. | owner: actual action owner with implementation coordinator; trigger: actual authorized LIVE.1 checkpoint/maturity; READ.1 readout precedes earned GATE-G3 | Exact current authority, actor, environment and required original evidence; scoped contract and readout | Admission-disabled synthetic fixtures only | ACCEPTED-SKELETON 2026-11-12; planning placeholder, no gate passed |
+| D-PUB.1-1 | PUB.1: Authorized exact public artifact release | Kind P; phase later-activation; withholds: actual live/public/human evidence and dependent claims; Exact destination/artifact/owner and scripted mutation/prestate/rollback remain unestablished. | owner: actual action owner with implementation coordinator; trigger: GATE-G4 | Exact current authority, actor, environment and required original evidence; scoped contract and readout | Admission-disabled synthetic fixtures only | ACCEPTED-SKELETON 2026-11-12; planning placeholder, no gate passed |
+| D-GROW.1-1 | GROW.1: Activated native addition and separate reuse proof | Kind P; phase later-activation; withholds: actual live/public/human evidence and dependent claims; Exact addition/foreign wire/migration/native evidence/conditions are unknown, not design defaults. | owner: actual action owner with implementation coordinator; trigger: HUMAN-H5/H2 exact native addition readiness and action authorization; GATE-G6 achieved proof follows | Exact current authority, actor, environment and required original evidence; scoped contract and readout | Admission-disabled synthetic fixtures only | ACCEPTED-SKELETON 2026-11-12; planning placeholder, no gate passed |
+| D-READ.1-2 | D-LAUNCH prospective promotion | Kind P; phase launch; withholds: general availability and validated commercial claim | owner: founder with I4/I3/G6; trigger: GATE-G5 | Actual required mature evidence and prospectively adopted conditions | Bounded experiment only if separately authorized | ACCEPTED-SKELETON 2026-11-12; no launch criterion invented |
+
+| D-RUNTIME.1-1 | RUNTIME.1 isolated runtime safety proof | Kind P; phase later-activation; withholds: actual deployed/provider/recovery safety; exact environment/script/authority unknown | owner: implementation coordinator and actual environment/action owner; trigger: HUMAN-H1/H2 and separate exact runtime/mutation authorization before GATE-G2 | Reviewed scoped script/prestate/rollback/containment and actual roles/transport/recovery evidence for exposed subset | Local fixtures only | ACCEPTED-SKELETON 2026-11-12; no authority or gate passed |
+
+## 2026-11-16T08:47:20Z — v0.9 successor routing; no waiver or achieved proof
+
+- D-LIVE.1-1 → LIVE.2 at GATE-G104. Full original duty/status preserved; no source right or evidence transferred.
+- D-READ.1-1 → READ.2 accountable; MARKET.2 contributes all original commercial/payment/renewal legs at activation; do not close the full old obligation at a first-source readout. Full original duty/status preserved; no source right or evidence transferred.
+- D-PUB.1-1 → PUB.2 at GATE-G108. Full original duty/status preserved; no source right or evidence transferred.
+- D-GROW.1-1 → NATIVE.2 accountable; TRANSFER.2 untouched/reuse contributor at GATE-G106/107. Full original duty/status preserved; no source right or evidence transferred.
+- D-READ.1-2 → GATE-G110 earned launch. Full original duty/status preserved; no source right or evidence transferred.
+- D-RUNTIME.1-1 → RUNTIME.2 at GATE-G101. Full original duty/status preserved; no source right or evidence transferred.
+
+| id | item | why deferred | unblocked by | how to verify | proxy now | status |
+|---|---|---|---|---|---|---|
+| D-MARKET.2-1 | Future commercial activation with original offer/customer/payment/renewal legs | Kind P; phase later-commercial; withholds: commercial/launch/scale claims; exact people, rights, action and observation envelope unknown | owner: founder and actual commercial/evidence owner; trigger: GATE-G109 | Reviewed scoped MARKET.2 contract, current authority and full original actual evidence; earned G110/G111 separate | Synthetic engine proof only | ACCEPTED-SKELETON 2026-11-16; no act or gate passed |

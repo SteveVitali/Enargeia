@@ -1,0 +1,3232 @@
+{
+  "work": "H3-P01",
+  "version": "1.0.0",
+  "status": "frozen corrected author candidate for R1/R2 affected-only independent recheck; root alone accepts",
+  "prepared_at": "2026-11-11T15:10:52.783507+00:00",
+  "primary": "docs/design/H3_case-work-queue-evidence-and-updates.md",
+  "original_contract": {
+    "file": "UNITS",
+    "selector": "/units[id=H3]",
+    "selected_sha256": "0554a8c3f9e6373ad67ed2965590db944c84f8d85d8295cba7ebe03a75201265",
+    "selected_hash_basis": "json"
+  },
+  "original_questions": [
+    "How do users find, evaluate, save/exclude and act on cases?",
+    "How are evidence, chronology, confidence, contacts and material changes displayed?",
+    "How do stale data, partial coverage, disputes, corrections and retractions change the experience?"
+  ],
+  "original_deliverables": [
+    "State-complete case list/detail and evidence wireframes",
+    "Interaction-to-API data contracts"
+  ],
+  "original_acceptance": [
+    "Every displayed claim has an evidence/uncertainty rule",
+    "Ownership changes and historical additions do not masquerade as openings",
+    "Cross-surface correction examples agree"
+  ],
+  "hash_convention": "Each file key resolves exact path and SHA256. Selected JSON hashes sorted keys, compact separators, ensure_ascii=false UTF-8; text hashes exact selected row/string without added newline. Full unchanged definitions stay at original selectors. Reference integrity is not substantive review or passed product proof.",
+  "evidence": [
+    {
+      "id": "A01",
+      "original": {
+        "file": "F5C",
+        "selector": "/actual_examples/0",
+        "selected_sha256": "72ac38f4d9b0e7a06f25371f4dc7cfd1f9aceac21590882975426b29a9b393b5",
+        "selected_hash_basis": "json"
+      },
+      "use": "W2/X1",
+      "limits": "Inherited native observation clocks and source selectors retained in complete referenced object; no product IDs, customer actions or new source access."
+    },
+    {
+      "id": "A02",
+      "original": {
+        "file": "F5C",
+        "selector": "/actual_examples/1",
+        "selected_sha256": "4ac637d19b69e74b380b5a60d3cc957ab3e43bf38bbd8ee7a25425231adba837",
+        "selected_hash_basis": "json"
+      },
+      "use": "§3 future-date exception",
+      "limits": "Inherited native observation clocks and source selectors retained in complete referenced object; no product IDs, customer actions or new source access."
+    },
+    {
+      "id": "A03",
+      "original": {
+        "file": "F5C",
+        "selector": "/actual_examples/2",
+        "selected_sha256": "c9725bc78bbdd14abe21679dbe218f04a165e06dbc02d1e279076d40776fc256",
+        "selected_hash_basis": "json"
+      },
+      "use": "X2 historical addition",
+      "limits": "Inherited native observation clocks and source selectors retained in complete referenced object; no product IDs, customer actions or new source access."
+    },
+    {
+      "id": "A04",
+      "original": {
+        "file": "F5C",
+        "selector": "/actual_examples/3",
+        "selected_sha256": "58715e117c7bd0038a10be5045c810ef56456ed8e226d467f4ef2188993aa608",
+        "selected_hash_basis": "json"
+      },
+      "use": "X7 scoped unchanged observations",
+      "limits": "Inherited native observation clocks and source selectors retained in complete referenced object; no product IDs, customer actions or new source access."
+    }
+  ],
+  "wireframes": [
+    {
+      "id": "W1",
+      "landing": "Primary §2 W1",
+      "status": "offline text design; actual interface/user/accessibility proof unpassed"
+    },
+    {
+      "id": "W2",
+      "landing": "Primary §2 W2",
+      "status": "offline text design; actual interface/user/accessibility proof unpassed"
+    },
+    {
+      "id": "W3",
+      "landing": "Primary §2 W3",
+      "status": "offline text design; actual interface/user/accessibility proof unpassed"
+    },
+    {
+      "id": "W4",
+      "landing": "Primary §2 W4",
+      "status": "offline text design; actual interface/user/accessibility proof unpassed"
+    }
+  ],
+  "consumed_interfaces": [
+    {
+      "type": "NativeReferenceInput",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/NativeReferenceInput",
+        "selected_sha256": "77d411364aa03a9f4af9783d166ec35153471593bcb094f928539045dbf54a79",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "NativeIdentifier",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/NativeIdentifier",
+        "selected_sha256": "38fa0901e969381baf446688f604229e69c5bc4914ea7fd603dcfaa77c356f1e",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "TenantReferenceView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/TenantReferenceView",
+        "selected_sha256": "c16acc578dd8ecedcd56cd94f61b92848024e9313bd8b0e138072b996d339d44",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "ReferencePage",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/ReferencePage",
+        "selected_sha256": "c7498788d98c1466ccf293167071a67b59434444a29f354280ef159fceccbf29",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "BaselineRequest",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/BaselineRequest",
+        "selected_sha256": "acd1df8ee6b17ef427ee2c4c6a93e6b9298d4f345a40c0b3ee9db3994eab8beb",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "BaselinePage",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/BaselinePage",
+        "selected_sha256": "c0732e2060dd39a78f57257d61228eeedb04bcb10337704b9070656b29a20301",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "LookupItem",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/LookupItem",
+        "selected_sha256": "e753aba5a17e4d5c01bbedea087337e8aca65c1198b90c69bc3514210f673bda",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "CaseView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/CaseView",
+        "selected_sha256": "d82a621ebe56135d97755dd4c06c92f2273bc5c7a3b6d5f4ff5948e95190b961",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "R1/W2/W3/§3: exact EvidenceView record supplies each entire native comparison row; CaseView assertions rendered separately, no implied row/resource/evidence association or array/value join."
+    },
+    {
+      "type": "AssertionView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/AssertionView",
+        "selected_sha256": "fab432735dcd798d1a987af97fd80ec9256e7b8d38449d3d2503706d39df276d",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "R1/W2/W3/§3: exact EvidenceView record supplies each entire native comparison row; CaseView assertions rendered separately, no implied row/resource/evidence association or array/value join."
+    },
+    {
+      "type": "EvidenceView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/EvidenceView",
+        "selected_sha256": "8710fa7f162c4e71fbf7ebeab92561388929bcc732585aaa8fc9f1a265efd358",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "R1/W2/W3/§3: exact EvidenceView record supplies each entire native comparison row; CaseView assertions rendered separately, no implied row/resource/evidence association or array/value join."
+    },
+    {
+      "type": "NativeField",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/NativeField",
+        "selected_sha256": "49bf1a7c63fd0cbd47bc389bbe6bbbd1b5fce11e6cd21527cf4379408eeb2d1e",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "R1/W2/W3/§3: exact EvidenceView record supplies each entire native comparison row; CaseView assertions rendered separately, no implied row/resource/evidence association or array/value join."
+    },
+    {
+      "type": "NativeCellView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/NativeCellView",
+        "selected_sha256": "b469c7f568e455426c2c1f68585eec4b8b3d660a28077d21290c7cfd2250c7e0",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "R1/W2/W3/§3: exact EvidenceView record supplies each entire native comparison row; CaseView assertions rendered separately, no implied row/resource/evidence association or array/value join."
+    },
+    {
+      "type": "ClockView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/ClockView",
+        "selected_sha256": "f384b6ea141f0b5af254e629be2c38fde9a92108d7cb22df9fb7c48d53db3c9a",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "TemporalView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/TemporalView",
+        "selected_sha256": "cf572f36ea4e1c52c5e612d8df7857b3ad8c480eb43c8ba22f98bffa02b876f5",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "TemporalEndpointView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/TemporalEndpointView",
+        "selected_sha256": "1ddb8ffe9e7afddf94583f0b8012b1086ab9f6ca0bb811eacc9d48b582d66e02",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "CommitView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/CommitView",
+        "selected_sha256": "f02b4cdc1e007f7f2ce82436150d9866c4dea6f555a3d8e4fb60719a4d26eb56",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "VisibilityBound",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/VisibilityBound",
+        "selected_sha256": "674b67f5cf5c8156b56951c4cfdf1be400950b1f421ae135f448391458573e46",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "CoverageResponse",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/CoverageResponse",
+        "selected_sha256": "c46c7f4eb6a290c22f66d393000a482b7d42444fb6742130401d05eeb4cf9282",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "Coverage",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/Coverage",
+        "selected_sha256": "f21643f0a1c8f677eaeaa1929157eae6de16accc518874bd272e3c0455213f18",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "AvailabilityView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/AvailabilityView",
+        "selected_sha256": "647c9a78dfd90d8b4effe5b54cc60b8480cc04e2326b623fb0c330e712bd185a",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "CountView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/CountView",
+        "selected_sha256": "43be1e5dd3b7798da41379427ff71e29784162d258a3fe302a5e45bb58581b44",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "Change",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/Change",
+        "selected_sha256": "7f3233d13f2df5cc69505d3f2b3bac716df3a9f85c7a5c667b406926b752ad26",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "PublicationGroup",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/PublicationGroup",
+        "selected_sha256": "526cb1cb53b40580037d4ff75359306c15cf2ae0feae65399fdb87f0bc5a4a01",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "ChangePage",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/ChangePage",
+        "selected_sha256": "a1ba8e4587a6945db388e20d73900fa11edd5445acde6eaa17dd707fde4b14c0",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "ExportRequest",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/ExportRequest",
+        "selected_sha256": "1bd602e8b9e33444983e653cff07430fd7d1d13cc7dd2727057cd69e40b66e48",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "ExportStatus",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/ExportStatus",
+        "selected_sha256": "99f49710671fb14b4e43a545632e5cbbdfa65a093eceda124197782590c01cd1",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "ExportDocument",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/ExportDocument",
+        "selected_sha256": "522edd29f0d918c3b374207ab656d3dbb9dd508f1eb42d6a12528177142ad1fb",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "Error",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/Error",
+        "selected_sha256": "1bc7f55bc1d1f2ccce16c8db0ff760323193d8c63203686ccb1879e13f1d85e1",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "UsageView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/UsageView",
+        "selected_sha256": "ce07fa69490788f3aa086cdf5ef4e3c4ffc01498a2852e7f10f0f3665b1cac83",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "SubscriptionView",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/SubscriptionView",
+        "selected_sha256": "f99a526cfceead817753a1295bbd680a689ba5873911bc88cfbf02e2c4ee9d6e",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "ServiceNotice",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/ServiceNotice",
+        "selected_sha256": "6db3221a1a84f8936a86108f45f4aa0f12d1a5bf76c1438bfcd21e2e5ca348c3",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "CommitReceipt",
+      "original": {
+        "file": "G2C",
+        "selector": "/design_schema/$defs/CommitReceipt",
+        "selected_sha256": "fde70a1f016dd3b3fca6aed1a294d346720fe3501cc85f00eed560283cc654d6",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "TenantCasePreference",
+      "original": {
+        "file": "F5C",
+        "selector": "/design_schema/$defs/TenantCasePreference",
+        "selected_sha256": "5d55ea167871ff6047bf131ae8e8d7c5ace2ef766658c0bceff93759ea2e4d5a",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "TenantReference",
+      "original": {
+        "file": "F3C",
+        "selector": "/design_schema/$defs/TenantReference",
+        "selected_sha256": "a130bd197b866e63b807e36247091c89b756b65ed78f709de0ba8af54d4a4351",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "KnowledgeInterval",
+      "original": {
+        "file": "F3C",
+        "selector": "/design_schema/$defs/KnowledgeInterval",
+        "selected_sha256": "4a0fdfff707ee9432453ed426302949dfe30ae5b0ec5429137eebfd2e7b206c8",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "CommitPoint",
+      "original": {
+        "file": "F3C",
+        "selector": "/design_schema/$defs/CommitPoint",
+        "selected_sha256": "eb3bd7a8e31f31f84cf3c46b459b06c3d668a6dda39e199adf760021aa79c4b0",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "SecurityContext",
+      "original": {
+        "file": "G3C",
+        "selector": "/design_schema/$defs/SecurityContext",
+        "selected_sha256": "474e29b95d1dcb6a1bc13c659072a9dbb53a08e3406431ae19572ebf2ecbcd61",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "ReleaseCheck",
+      "original": {
+        "file": "G3C",
+        "selector": "/design_schema/$defs/ReleaseCheck",
+        "selected_sha256": "0cf9d690877eeca03bccbe14ddc5397cf556ef76854468760d59d1dfd5acb2eb",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "CorrectionAuthority",
+      "original": {
+        "file": "G3C",
+        "selector": "/design_schema/$defs/CorrectionAuthority",
+        "selected_sha256": "5d8451da5d70e2511aece4ad1afa88119113da8fb2b26eb5c20eb50655bcbc63",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    },
+    {
+      "type": "NoticeReleaseCheck",
+      "original": {
+        "file": "G3C",
+        "selector": "/design_schema/$defs/NoticeReleaseCheck",
+        "selected_sha256": "4c8cc2bff1217070403c10fb6f14fb270176806017a3710ff23e5af4c2d838fb",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §§2–6 preserve exact shape, nullable states and current authority; §5 explicitly identifies only proposed additive delta."
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "getCoverage",
+      "path": "/v1/coverage",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1coverage/get",
+        "selected_sha256": "4012ad76650c0f0edfcb1481c3b0b7518a38304aba02fe56c059ab51f3d014ae",
+        "selected_hash_basis": "json"
+      },
+      "permission": "data.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getCoverage]",
+        "selected_sha256": "c26ce5d9660d178b62326d1924f033430aea2d5204f0619088e0945e1f5646a5",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "createBaseline",
+      "path": "/v1/baselines",
+      "method": "POST",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1baselines/post",
+        "selected_sha256": "f9abef2e381535379d77155eda0268576483a7f6fa0c0f1af4a55e10e2483cbb",
+        "selected_hash_basis": "json"
+      },
+      "permission": "data.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=createBaseline]",
+        "selected_sha256": "bb8311b84f115832e31209aa04daf45fbf331ff6494b7a106db385003acda7ba",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getBaselinePage",
+      "path": "/v1/baselines/pages",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1baselines~1pages/get",
+        "selected_sha256": "697023363f23c80ef178225bf0e33b1994f560f2906703747e7c8f2b70126419",
+        "selected_hash_basis": "json"
+      },
+      "permission": "data.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getBaselinePage]",
+        "selected_sha256": "26a393cff988d075cf8cfdfff34b1c8460b8cec5cad037bd61985a8ccd03a7bf",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getChanges",
+      "path": "/v1/changes",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1changes/get",
+        "selected_sha256": "b07f3fd308c2be2f198a114e1dc4056620d02907b5c463af5426d57548246341",
+        "selected_hash_basis": "json"
+      },
+      "permission": "data.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getChanges]",
+        "selected_sha256": "d255d05bde0819d77c09b086abc723587b882636f7e9f5cb42a23a6d318cec73",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getCase",
+      "path": "/v1/cases/{public_id}",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1cases~1{public_id}/get",
+        "selected_sha256": "9306373e2fb3d3d7354c4e070798feeb79b02cff1e2b3000d0cab8e9c5fd45c2",
+        "selected_hash_basis": "json"
+      },
+      "permission": "data.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getCase]",
+        "selected_sha256": "d1c2d07e2ff52a9670ddf783f19a831001160301eb390dee151dc537fcfa8da2",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getEvidence",
+      "path": "/v1/evidence/{evidence_id}",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1evidence~1{evidence_id}/get",
+        "selected_sha256": "262986299dd093ba524fac5ec1389987b806e834606abcd53732b8b9a31dfce7",
+        "selected_hash_basis": "json"
+      },
+      "permission": "evidence.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getEvidence]",
+        "selected_sha256": "e02613fe5d9e5c325f8af3473574a2d526d56803de0527f2cafb73ba76e395bb",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "listReferences",
+      "path": "/v1/references",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1references/get",
+        "selected_sha256": "da9859772e0d9c20420ec4569142c0298c1356ac3f47bff9acdf81ce479478a3",
+        "selected_hash_basis": "json"
+      },
+      "permission": "references.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=listReferences]",
+        "selected_sha256": "d0c8e12a93bc6bd21a5d311fd916f89efc5a6f686e69be611d220b6b06fe78ce",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "createReference",
+      "path": "/v1/references",
+      "method": "POST",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1references/post",
+        "selected_sha256": "e56b86b5451ca3f4864d4d3d02dd3d313e9a48e675ea7ed567ddb359c899161e",
+        "selected_hash_basis": "json"
+      },
+      "permission": "references.write",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=createReference]",
+        "selected_sha256": "967dbdea022666aa4708b5ab2105862a51715bccabec5619e0eea2f69f9adb8c",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getReference",
+      "path": "/v1/references/{reference_id}",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1references~1{reference_id}/get",
+        "selected_sha256": "db387361ea754b4c78b0fee4ed884975e056d8dc966b0e4063add971cf91c3f5",
+        "selected_hash_basis": "json"
+      },
+      "permission": "references.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getReference]",
+        "selected_sha256": "6075661f62c6d23c5de58ac09fcb0bc81f4b99efcb8c487d870a12a368f5c09a",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "deleteReference",
+      "path": "/v1/references/{reference_id}",
+      "method": "DELETE",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1references~1{reference_id}/delete",
+        "selected_sha256": "f6ba61d67fb487d0bf85aa0e83f072586983be46996ac560e28161e45575fec3",
+        "selected_hash_basis": "json"
+      },
+      "permission": "references.write",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=deleteReference]",
+        "selected_sha256": "439b85afc4d0ee9e4c8787e41e44f27d6f32f4cb1ca071bf01dd375ba525fa20",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "createExport",
+      "path": "/v1/exports",
+      "method": "POST",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1exports/post",
+        "selected_sha256": "6c55765ec73bb35f7cde8bd050572516c31e6d2284c49992273af44c96387c47",
+        "selected_hash_basis": "json"
+      },
+      "permission": "exports.create",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=createExport]",
+        "selected_sha256": "6feb2a70a0061d2b8a251cd62d8fdd3004dbbc546f61a1a40df81a406e704ed6",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getExport",
+      "path": "/v1/exports/{export_id}",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1exports~1{export_id}/get",
+        "selected_sha256": "131498acea6c4f00167f6f7f14f135b8e4b0279a7dc37389a8153cb132b517d7",
+        "selected_hash_basis": "json"
+      },
+      "permission": "exports.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getExport]",
+        "selected_sha256": "3000444e93db29a406bc142408c8288383ae539e959b01ec77389d1b77fd5409",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "downloadExport",
+      "path": "/v1/exports/{export_id}/download",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1exports~1{export_id}~1download/get",
+        "selected_sha256": "84512f7bc885181099188150d9ec60c0255496c0fc497cd815423735ed82966c",
+        "selected_hash_basis": "json"
+      },
+      "permission": "exports.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=downloadExport]",
+        "selected_sha256": "b5f2cde4aeece6d76cd207aac608ae91de1f23463a5fc64b935b34f0302c7645",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getUsage",
+      "path": "/v1/usage",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1usage/get",
+        "selected_sha256": "014457284ec39e3a4268bb3b0ba605bd84e16d44ea4e886c49e47c75c1b3fabd",
+        "selected_hash_basis": "json"
+      },
+      "permission": "usage.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getUsage]",
+        "selected_sha256": "08742ff85a3064cbdcf9ab08d49457846261d517ee231834073ed3a5a7295b9f",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "getSubscription",
+      "path": "/v1/subscription",
+      "method": "GET",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1subscription/get",
+        "selected_sha256": "3f5491e5749214cd7d35a49d4de0ba6c2bde5c4d685bc6c223e4b39ebd319046",
+        "selected_hash_basis": "json"
+      },
+      "permission": "subscription.read",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=getSubscription]",
+        "selected_sha256": "5167778fe0ab6d2cf892d01b22cf61545ac525195baf451b8fcce706b90b16d6",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    },
+    {
+      "operation_id": "cancelSubscription",
+      "path": "/v1/subscription/cancel",
+      "method": "POST",
+      "original": {
+        "file": "G2API",
+        "selector": "/paths/~1v1~1subscription~1cancel/post",
+        "selected_sha256": "1132a90a904a391fda00ec019c8ac037050036401be31661e25570df45cde643",
+        "selected_hash_basis": "json"
+      },
+      "permission": "subscription.cancel",
+      "permission_original": {
+        "file": "G3C",
+        "selector": "/endpoint_permissions[operation_id=cancelSubscription]",
+        "selected_sha256": "b79e577134c5802fe1e23e6ca9be6317d04ea0848104df0f08d3cc75d59b0fd5",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "§4 existing operation; current checks precede cached/complete responses. H2 retains billing/cancel flow."
+    }
+  ],
+  "csv_contract": {
+    "original": {
+      "file": "G2C",
+      "selector": "/csv_contract",
+      "selected_sha256": "e68f8dae243cb3aeba8825157247067fe1a26d61cee80f0eb7b18ea8bb85d0ca",
+      "selected_hash_basis": "json"
+    },
+    "application": "§4/X1–X8 exact fixed snapshot CSV; no operation/preference column or hidden broader export."
+  },
+  "additive_seams": [
+    {
+      "id": "H3-S1",
+      "extends": {
+        "file": "H1C",
+        "selector": "/additive_seams/1",
+        "selected_sha256": "18a1ca2daff034fc63003950a6640b1925c34d0dbd3ff67f2aa1fdeeba94cc7d",
+        "selected_hash_basis": "json"
+      },
+      "status": "Proposed exact additive design; not existing G2/G3 capability. Deny until J1 integrates.",
+      "owners": [
+        "G2 storage/writer/transport",
+        "G3 current session/action authority",
+        "F5 preference meaning",
+        "F6/U03 private lineage/retention",
+        "H3 user meaning",
+        "J1 compatibility reconciliation"
+      ],
+      "landing": "Primary §5 in full",
+      "operations": [
+        "readCasePreference",
+        "setCasePreference"
+      ],
+      "permission_delta": [
+        "preferences.read",
+        "preferences.write"
+      ],
+      "G3_changed_selectors": [
+        "/permission_catalog",
+        "/role_permissions/tenant_owner",
+        "/role_permissions/serving_gateway",
+        "/design_schema/$defs/SecurityContext/properties/scopes/items/enum",
+        "/design_schema/$defs/ReleaseCheck/properties/action/enum",
+        "/design_schema/$defs/ReleaseCheck/properties/operation_id/enum",
+        "/design_schema/$defs/ReleaseCheck/allOf ordinary_content action enum",
+        "closed server-owned operation/action/purpose map"
+      ],
+      "G3_unchanged_boundaries": "API-key subset, tenant_api, tenant_reader, support impersonation, AccountAction and CorrectionAuthority remain unchanged. Owner active session only; ordinary_content, correction_authority=null.",
+      "persistence_delta": {
+        "tuple_key": [
+          "tenant_id",
+          "tenant_reference_id",
+          "case_public_id"
+        ],
+        "required_unique": [
+          "exact nonnull tuple",
+          "tenant_id + preference_object_id"
+        ],
+        "parent_checks": "Current owned nondeleted matched TenantReference, exact supported public ID/current binding/case, current policy; generic FK is insufficient.",
+        "record_checks": "F5 body tenant/reference/case/ref/use_as_shared_evidence equals auth/storage/registry/schema; explicit missing/null/type rejection.",
+        "expected_state": "Exact expected preference ref/version or explicit absence plus opaque ETag; expected reference ETag/current case ref/binding; serialize first absent insert.",
+        "sidecar": "Accepted preference version -> validated exact publication ref + case public ID + binding version + case ref/version + admitted projection/manifest relation selector/identity, and original command; private, same atomic transaction and exact retention basis; F5 closed record unchanged.",
+        "effect_key": "tenant + handler + stable 16..128-character idempotency key; compare all semantic inputs/fingerprint before completed shortcut, after current authority checks. Replay only presents result as current if current head still equals accepted head; later head gives conflict/refresh without a new effect. Current authoritative publication membership and stale-target policy precede completed-result release; conflict/refresh on advance is not permission for another effect.",
+        "atomic_effect": "Append preference version/knowledge/supersedes/closure, validated exact publication-membership sidecar and command result plus tuple/semantic head in one writer transaction. Lock current controls and affected relation/case/publication heads to prevent publication advancing between validation/commit. Actual CommitReceipt/visibility, no precommit success.",
+        "retention": "Real U03/F6 policy binding and disposition; private IDs/hashes/logs/sidecars not exempt. No indefinite history/tombstone; absent lawful residual requires reconcile/refuse.",
+        "publication_membership": "Resolve actual admitted publication projection/manifest; requested publication must contain exact case_public_id + expected_binding_version + expected_case_ref/version and equal current CaseView.publication_ref. Valid FK or caller claim is insufficient. Current authority covers tenant and exact relation.",
+        "stale_target": "Initial set command only acknowledges current publication; no deliberate historical review. Old/unrelated/changed publication conflicts, denied/missing support fails safely. Recheck under control/affected-head locks with current relation before commit and completed-result release. Publication advance between display/save or before replay yields conflict/refresh, no new effect and no current attention cleared. Authorized read may label retained old acknowledgment explicitly old."
+      },
+      "unchanged_semantics": "Attention acknowledge/exclude/archive/reinclude is selection-neutral; reference DELETE changes monitoring generation. No shared truth, source event or charge. Required corrections visible regardless."
+    }
+  ],
+  "accepted_H2_handoffs": [
+    {
+      "id": "H2-S1",
+      "original": {
+        "file": "H2C",
+        "selector": "/additive_seams/2",
+        "selected_sha256": "7c146b257341c19021b7e4307c7b800537bf67f8aa31d355cf2e5912a6d07fd2",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Preserve exact offer/assent, owner purchase, invoice/refund/dispute, and separately admitted analytics boundaries; no billing rebuild."
+    },
+    {
+      "id": "H2-S2",
+      "original": {
+        "file": "H2C",
+        "selector": "/additive_seams/3",
+        "selected_sha256": "5836cf5c9c53911f5f82d0180a56c9184e948288995060cc227730b157af4f5f",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Preserve exact offer/assent, owner purchase, invoice/refund/dispute, and separately admitted analytics boundaries; no billing rebuild."
+    },
+    {
+      "id": "H2-S3",
+      "original": {
+        "file": "H2C",
+        "selector": "/additive_seams/4",
+        "selected_sha256": "0db49d7fe141740c36759586c239a65ef22d9eaf8c253d504aeb15ea44202175",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Preserve exact offer/assent, owner purchase, invoice/refund/dispute, and separately admitted analytics boundaries; no billing rebuild."
+    },
+    {
+      "id": "H2-S4",
+      "original": {
+        "file": "H2C",
+        "selector": "/additive_seams/5",
+        "selected_sha256": "fb43f89935ca2250e5c3c9f9b7be1cb5f997e2ab88b159f0978ad5ed8ce6ef2c",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Preserve exact offer/assent, owner purchase, invoice/refund/dispute, and separately admitted analytics boundaries; no billing rebuild."
+    }
+  ],
+  "original_duties": {
+    "A2": [
+      {
+        "id": "OL-A2-0006",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0006]",
+          "selected_sha256": "5157c2eabe82b9aca94b09663198664ecb27aa40476e99bd36ef45e92da75ba3",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/§3: preserve unresolved candidates and native-only usefulness; no forced physical/legal identity.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0025",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0025]",
+          "selected_sha256": "dfe6b654f6fd5d6e23d175cf1494ea92d43ed1d2244bd72220e703acb19d7f60",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W3/X2: present observation of old record is historical addition, never past delivery or early signal.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0059",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0059]",
+          "selected_sha256": "0425120360fc2cc99823451a9d20b49e21da05099929fa4f2a11241272eedbeb",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/§3: retain contradictory statuses with revision/resource/time; expiry or closure literal is not physical closure.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0062",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0062]",
+          "selected_sha256": "d2d93954c54a7e02098aee54923805db5ac9de681307767ded9ac26581e95016",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3/§7: administrative temporary restriction, dated inspection and permanent closure remain distinct; no unsupported health/reputation labels. Food branch is deferred, not discarded.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0101",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0101]",
+          "selected_sha256": "d01ffe8a72859ecc8e2fcb26328070630c69efbd7729c0d8dbe2d86fc003778c",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3: exact evidence classes/reasons; no numerical probability absent target-compatible calibration and evaluation version.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0107",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0107]",
+          "selected_sha256": "5f8ab5fb32005abd09041b29f083d6a4f8c1ebb512a7f0f7f6bc3fb26952261e",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/§3: native observed administrative assertions versus system changes; inference/forecast not offered.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0108",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0108]",
+          "selected_sha256": "28de92bc2c203b0820b16f2d987354f1c00c627db063196a6782e438a84bc127",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/X1: permit issuance is not construction start or official opening.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0109",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0109]",
+          "selected_sha256": "9d0744b941f747980cc7bbe1c0c0c90e0a1389d31e4f1bbadea855fb679091fa",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1/W2/X3/X4: stable source-qualified case/event identity with explicit same-claim correction versus distinct successors; no weekly new opportunity.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0110",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0110]",
+          "selected_sha256": "229ed86fce2b83b7ade7e0294982ef7419350ae43007c605ddef1d8ca50c43ad",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/§3/§5: separate native administration, interpretation, semantic/identity, coverage, visibility and private attention axes.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0111",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0111]",
+          "selected_sha256": "631ac97383a437e6832658f0f1d7b05ac14c954e132deee72d513d66ccd26746",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3/§5: archived attention and native closed/dormant do not imply permanent physical closure.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0115",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0115]",
+          "selected_sha256": "6e800ef4dad304966be071d2a0044613a55c6d68d3b446da8798a0e07c95bc79",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W3: exact permitted record-version locator and representation/replay limits; current official citation is not historical original.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0119",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0119]",
+          "selected_sha256": "5aa705e4a9adeb462bc8406860e99af06aa2497545d006ba9864c825fccbd841",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W4/X3–X8: stable operations/reasons, coherent correction, policy withdraw/reset and feasible recipient repair; no forbidden tombstone.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0120",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0120]",
+          "selected_sha256": "d8a6c55d4aadf345b4707ae562326619eef6c8787518e14b78bc6d6c097850cf",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/§3: competing source assertions retain roles/dates; no latest-row winner across incompatible scopes.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0169",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0169]",
+          "selected_sha256": "59a254f1fbb1e03142f5e1989e59705d3db7de1dd5fe6aa858ac4282b0a21ee8",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W3/§3: source lag, observation, knowledge/publication and delivery clocks distinct; actual OBS-A1-04 timing still open.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0206",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0206]",
+          "selected_sha256": "9ab32bbfb29b6277d37dab35d461c191971386167307adfb8bad8fdef8251b0e",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§§2–7: responsibility, alternatives, typed joins/storage/states/failure/security/resources/acceptance/dependency placement; H3-S1 exact additive ownership.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0209",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0209]",
+          "selected_sha256": "05b99a1fd7fba8c2cf6793a63a4ccb82687d18f618c14aeaed41b081ee3af1ed",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1–W4/§3/§7: selected detailed cases/uncertainty/no contacts/sparse/stale/correction/export/account handoffs; H6 prototypes and accessibility remain, digests deferred by Q3.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0230",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0230]",
+          "selected_sha256": "6fc80079f05e951859df0951b6c6e2d82d89f455ad00b3bf24cbc9acb7037b84",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1–W4/§4: bounded local filters and fixed CSV standard task; actual unfamiliar-user mounted evidence H7/I3/I4 remains unpassed.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0233",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0233]",
+          "selected_sha256": "8549c85d290ec66420bfb5809955860a10ac17a132029dba8b58fd82086d1f8f",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3/§4: coverage source dates/exclusions and exact wire authority; actual publishable example and executable H4/I4 proof remain gated.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0282",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0282]",
+          "selected_sha256": "f8264f0ae6e1ccb5ad4d318bb5b2decda098721570dac2a9cb98aa70001279f2",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3/§7: no accuracy/coverage/freshness/earlier-than promise without dated definition/measurement; row counts not value.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0287",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0287]",
+          "selected_sha256": "acc98beecf7c8ba5a137740ead28c7fda616ac06e021e3906178e495626a8206",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§1/§7: actual Q3 Toronto pilot replaces historical Florida/territory/digest initial proposal; expansion/fallback survives revised scope gates.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0288",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0288]",
+          "selected_sha256": "fc08f172c2689f26f16c12c3051421769b66e718e5adba816a08fe3a0302ff72",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/W3/X1/X2: only supported new observation or material difference; no prediction implied.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0306",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0306]",
+          "selected_sha256": "8d42fdbf9bc7dcf87f7b25205396916df873022a5b168eb0c65cfbbcb9fa67cb",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3/§7: explicit abstention, coverage omissions and delays; useful yield separate from precision, no bespoke source/contact or unbounded service promise.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0317",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0317]",
+          "selected_sha256": "2b37386cd0eed53a946ab24cad999acf6e309c003aa102a775df406bfdd1d354",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1–W3: task-specific native reference/revision/resource/evidence/uncertainty/freshness; no undocumented names/location/contacts in closed projection.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0318",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0318]",
+          "selected_sha256": "8701bd739f8a2f0a13d063015a9523c2113dfabb53c4a2899b0b19d8ba36f4be",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1/§4/§5: private saved monitoring and separate exclusion, local loaded-state filters and fixed snapshot CSV; arbitrary saved territory/type/event queries and digest deferred.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0320",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0320]",
+          "selected_sha256": "59303829c292029624d29cbb6f7b3753021e1aa3f4dd4085ae57bea731006ddf",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W3/X2: newly encountered, newly published and historical source dates differ; no new-license/opening default.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0321",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0321]",
+          "selected_sha256": "7198299950634cabcc5657e00b0d761e2257596dce57b2e4663251080dd33988",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "X2: administrative ownership change cannot establish beneficial owner or opening; owner field outside initial wire scope.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0322",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0322]",
+          "selected_sha256": "e90014ad135c881cf031d96b9a06763995489a26e63ca90f13449b6d2f0e86dc",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3/X2: exact plan status/type is not opening; selected Toronto permit semantics do not waive future food source-specific depth.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0323",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0323]",
+          "selected_sha256": "d47b6e77d5b65f35caf9d728f40c3e6fce02b6ee014fa68b48ed190749297f85",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W2/§3/X3: actual meaningful native change or semantic correction, not formatting churn; physical phase/site unsupported and deferred.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0344",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0344]",
+          "selected_sha256": "142444bff871a990eeda58432ed11c17511f3f75061142ed67172d95c3c14f4a",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1/§3: exact offered jurisdiction/family/detectable claims/exclusions/clocks; public publication remains H1-S1/H2/G7 gate.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0347",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0347]",
+          "selected_sha256": "6453d32807563c21c6bb1b0e77ed98f0fecb4753b8bfbfe45207b374edb02cdb",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§7: optional sampled feedback with original classes/not-applicable/unknown and actual denominators; not mandatory labels or preferences as truth.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0409",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0409]",
+          "selected_sha256": "9e96967a36c1cbe0e1e8dd72793971eccb039547ca57d00da9ec954e1f83936c",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1/W3/§3: coverage family/assertion types/earliest/observation/data-through/denominator/exclusions and history dimensions.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0410",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0410]",
+          "selected_sha256": "5accd8da8d99119311bd31f1a2e460cb619009bce145d3bf238dd2ddfa4e312b",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3: all seven exact health states, no stale-as-current; allow_stale is explicit and never overrides rights.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0426",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0426]",
+          "selected_sha256": "29fa8d09c106aa8a6d61d4558748f05ab1bcee3f276928c36a280bbaf830268f",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§4/§7: standard console/export/API with accepted H2 billing/cancel boundaries; actual billing test before charge, digest deferred.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0427",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0427]",
+          "selected_sha256": "628631aebb077f004ad57fc0c6c53a2529046e29252e07ee090be36268c1b6d9",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§7: every received complaint/cancellation reason preserved with unknown/nonresponse; actual pay/use/renewal remains I3, no fixture substitution.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      },
+      {
+        "id": "OL-A2-0455",
+        "original": {
+          "file": "A2",
+          "selector": "[id=OL-A2-0455]",
+          "selected_sha256": "34390667bce1899055ef7fe196a434076a26af6307ad80056196c0660e9a8949",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§3/§7: contact layer deferred outside selected reference task; future official/first-party fields require actual provenance/admission, no similar-name verification or bespoke hidden labor.",
+        "closure": "Original complete owner/compound duty/needed evidence/decision timing retained; design contribution only."
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-01",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-01",
+          "selected_sha256": "57d641f372780314fd9d1ca60f02186797b537b696e10babacb6094b1e4cf497",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§1/§7 actual Q3 and initial/fallback scope; no commercial winner."
+      },
+      {
+        "id": "OL-SEC-02",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-02",
+          "selected_sha256": "488b69b74b667016a74dc2cb338d8d12d46d773b5d3b52a8c24f88d5a7427f8a",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "F2/§7 direct-adapter countercase and actual usefulness gates."
+      },
+      {
+        "id": "OL-SEC-04",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-04",
+          "selected_sha256": "4fbd37bdd3a76338208641b2c29137f0bdaee09b253a7f826930a7823a20fd63",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1–W4 selected buyer task/save/exclude/action; no contact scope expansion."
+      },
+      {
+        "id": "OL-SEC-06",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-06",
+          "selected_sha256": "221e9fff0f8f131f1dd064efc68f1870ec61970babad0bdd2866e6645e99adc3",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§7 sampled actual feedback and measured all-attempt funnel, no unsolicited outreach."
+      },
+      {
+        "id": "OL-SEC-10",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-10",
+          "selected_sha256": "a1928db4c5510237e00ba4fd076952552d0b55ae08957b7530e268ad5b912e12",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1/§3 exact resource coverage/history and unknown denominators."
+      },
+      {
+        "id": "OL-SEC-11",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-11",
+          "selected_sha256": "318b08a26e894013531bf3aec2105db76e61a438603d8d4c8d1ea9bbc3267989",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/§5 native identity and supported tuple; no physical/legal graph inference."
+      },
+      {
+        "id": "OL-SEC-12",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-12",
+          "selected_sha256": "00bc9295bca725fdbc6041916fde9edcc94419e5d9ec131a911a69e74275c6dd",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W3 actual source/observation/knowledge/publication/delivery clocks and retention."
+      },
+      {
+        "id": "OL-SEC-14",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-14",
+          "selected_sha256": "1cf5ababb2fdda78faeb9a734f0b90b2af62a5ce9c3f9270062a538cb3f8b89a",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3 native meaning/missingness/conflicts, no source-status coercion."
+      },
+      {
+        "id": "OL-SEC-15",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-15",
+          "selected_sha256": "2917454bd83c370e60a826d765910be7ad1369d92d84d1ff9466e81323443837",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§5 supported relations, abstention, no calibrated match claim."
+      },
+      {
+        "id": "OL-SEC-16",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-16",
+          "selected_sha256": "998dfd1257b25f22f66b0b587e4866d3ff896bf50e37fa2cbb05973a8c447a7c",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/W4/§5/§6 same-claim correction versus private attention and access."
+      },
+      {
+        "id": "OL-SEC-18",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-18",
+          "selected_sha256": "15d64f7414bf25303ca65411549c75e9d4846ab6c74d1988471de05185e4df40",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§4/§5 exact current gates/writer/transactions/retries/retention."
+      },
+      {
+        "id": "OL-SEC-21",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-21",
+          "selected_sha256": "fd2df0c0b7f588d17adb60544abfd5af295f2f75517a3fcfd1620558e3669f0b",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§7 actual source/live/field gates, Q4/Q5/O6 and separate build."
+      },
+      {
+        "id": "OL-SEC-22",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-22",
+          "selected_sha256": "47ac48ff72d3e9d2aa7a99d36ed88b095de17455c773b5bcab9c0217c445fee5",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§4/§7 W13/W16 acceptance seeds preserved, not tickets."
+      },
+      {
+        "id": "OL-SEC-24",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-SEC-24",
+          "selected_sha256": "0ee67b63fcbc0905370fc46b706aee16e5ca8bebd0322db93349f2ff7876cdff",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "F2/§3/§7 actual buyer/contact/overlap evidence still owed."
+      },
+      {
+        "id": "OL-APP-C",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-APP-C",
+          "selected_sha256": "e8498d4486239c0a56029a1ba64e423d5bb0ba4400e3842dc10728f797102bab",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§7 dated reproducible claim evidence and current-use recheck."
+      },
+      {
+        "id": "OL-USER-01",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-USER-01",
+          "selected_sha256": "ee4cecdc42b63a3e3b409ad2aeaef9b6fad185defcf16abd4536d24cf3cb87e7",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "All original H3 questions/deliverables/criteria, full design joins and acceptance layers."
+      },
+      {
+        "id": "OL-A2-0006",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0006",
+          "selected_sha256": "b6db6daa0b9f63be8b83b125d775fec834ccfd6f826d16bf52bca96e46372344",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/§3: preserve unresolved candidates and native-only usefulness; no forced physical/legal identity."
+      },
+      {
+        "id": "OL-A2-0025",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0025",
+          "selected_sha256": "3f187e314dd4aa42fb056b19aa736108162d95de0dbe8940c4d6c0b5166328b8",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W3/X2: present observation of old record is historical addition, never past delivery or early signal."
+      },
+      {
+        "id": "OL-A2-0059",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0059",
+          "selected_sha256": "c2314a68011d6dc57d4be1a014c72dbab42bbdee91d18df6ed59bd1dbbeb9080",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/§3: retain contradictory statuses with revision/resource/time; expiry or closure literal is not physical closure."
+      },
+      {
+        "id": "OL-A2-0062",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0062",
+          "selected_sha256": "de5d37ea93c07dc8a9ff0fad4dec55d5cdbca0c7a92567698ec33ea5aaac6d83",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§7: administrative temporary restriction, dated inspection and permanent closure remain distinct; no unsupported health/reputation labels. Food branch is deferred, not discarded."
+      },
+      {
+        "id": "OL-A2-0101",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0101",
+          "selected_sha256": "48eecc14c10ac484c165e72f46f61d90174a4b84bd2d9be8ac8d0a5e511827cc",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3: exact evidence classes/reasons; no numerical probability absent target-compatible calibration and evaluation version."
+      },
+      {
+        "id": "OL-A2-0107",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0107",
+          "selected_sha256": "db37f00133778e98281911e1a62d07464c34da53d4993ea78e9a057996381a5c",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/§3: native observed administrative assertions versus system changes; inference/forecast not offered."
+      },
+      {
+        "id": "OL-A2-0108",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0108",
+          "selected_sha256": "715c8895f7a0b5636ac75b36360c4d68f6615579555bd9156a01a89bdb676bac",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/X1: permit issuance is not construction start or official opening."
+      },
+      {
+        "id": "OL-A2-0109",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0109",
+          "selected_sha256": "ae09a0c1d961a2f1c52d91ce1959612b69b80767c4a74140ef9afb416e9263cf",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1/W2/X3/X4: stable source-qualified case/event identity with explicit same-claim correction versus distinct successors; no weekly new opportunity."
+      },
+      {
+        "id": "OL-A2-0110",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0110",
+          "selected_sha256": "fdd418a2d2656c8f56b2f050f70d0255e91a300c0d6a7480eb9b539612df4367",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/§3/§5: separate native administration, interpretation, semantic/identity, coverage, visibility and private attention axes."
+      },
+      {
+        "id": "OL-A2-0111",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0111",
+          "selected_sha256": "e206ea65e8860c90970be85fd42fdff646127e0e4c59a9a691083db339acc123",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§5: archived attention and native closed/dormant do not imply permanent physical closure."
+      },
+      {
+        "id": "OL-A2-0115",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0115",
+          "selected_sha256": "f450ad7e96cf963bcf7a60be59206004dfd134927f47d43a3737027113d5124a",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W3: exact permitted record-version locator and representation/replay limits; current official citation is not historical original."
+      },
+      {
+        "id": "OL-A2-0119",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0119",
+          "selected_sha256": "8558ae63da381cbfda9b6bd6a232aa7e684bd85f8530a0a0ee0ac5595a4aa38d",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W4/X3–X8: stable operations/reasons, coherent correction, policy withdraw/reset and feasible recipient repair; no forbidden tombstone."
+      },
+      {
+        "id": "OL-A2-0120",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0120",
+          "selected_sha256": "20851ce777bf9817b7e9d8ed30b7b0773f97da4f8cb84d9f5f5157077eeda069",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/§3: competing source assertions retain roles/dates; no latest-row winner across incompatible scopes."
+      },
+      {
+        "id": "OL-A2-0169",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0169",
+          "selected_sha256": "ad2f127539f7edcebcade4dc37a8d7fa1687138055277ac9b5a0affbb0e16dc5",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W3/§3: source lag, observation, knowledge/publication and delivery clocks distinct; actual OBS-A1-04 timing still open."
+      },
+      {
+        "id": "OL-A2-0206",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0206",
+          "selected_sha256": "966cf05b09656e36eae24985889d024296ad504a696c136abb8c3073b40002e1",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§§2–7: responsibility, alternatives, typed joins/storage/states/failure/security/resources/acceptance/dependency placement; H3-S1 exact additive ownership."
+      },
+      {
+        "id": "OL-A2-0209",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0209",
+          "selected_sha256": "51a752b3d87cc7ba80a76d405b71752449134ab0c6c41a91ce9ad743942baf1f",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1–W4/§3/§7: selected detailed cases/uncertainty/no contacts/sparse/stale/correction/export/account handoffs; H6 prototypes and accessibility remain, digests deferred by Q3."
+      },
+      {
+        "id": "OL-A2-0230",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0230",
+          "selected_sha256": "338863eea1b0260316eed5962e960c7416d785197b844570f04bd63bf07d24cf",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1–W4/§4: bounded local filters and fixed CSV standard task; actual unfamiliar-user mounted evidence H7/I3/I4 remains unpassed."
+      },
+      {
+        "id": "OL-A2-0233",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0233",
+          "selected_sha256": "6dad20f8c234896979f3636029b95a5f7146853a7dd5654328cff4eb3f59edf4",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§4: coverage source dates/exclusions and exact wire authority; actual publishable example and executable H4/I4 proof remain gated."
+      },
+      {
+        "id": "OL-A2-0282",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0282",
+          "selected_sha256": "929c8c198da14f17d1b5802bdd5836808e4fe92d0eac3d6d4beba352a12d800e",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§7: no accuracy/coverage/freshness/earlier-than promise without dated definition/measurement; row counts not value."
+      },
+      {
+        "id": "OL-A2-0287",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0287",
+          "selected_sha256": "71dad2801fe9d36deb2c715512424c4fa76d31719bd6c936ccf06310d38a10a4",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§1/§7: actual Q3 Toronto pilot replaces historical Florida/territory/digest initial proposal; expansion/fallback survives revised scope gates."
+      },
+      {
+        "id": "OL-A2-0288",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0288",
+          "selected_sha256": "c0ceb2460d9b6a6e4e6b53cb1171bca31d9b3482d23ccf39aa2acacaa5b116f9",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/W3/X1/X2: only supported new observation or material difference; no prediction implied."
+      },
+      {
+        "id": "OL-A2-0306",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0306",
+          "selected_sha256": "0fe39e9abe25c9578db0c64beaaba5fcabe5fa4ad14ca7dab2e9b4d0b898a6b2",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§7: explicit abstention, coverage omissions and delays; useful yield separate from precision, no bespoke source/contact or unbounded service promise."
+      },
+      {
+        "id": "OL-A2-0317",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0317",
+          "selected_sha256": "de15ae82a6b23943f196abb2b01266a27e0494b5c94407b59512d6050f689667",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1–W3: task-specific native reference/revision/resource/evidence/uncertainty/freshness; no undocumented names/location/contacts in closed projection."
+      },
+      {
+        "id": "OL-A2-0318",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0318",
+          "selected_sha256": "6f804cdc3068273bf5bfce27cbc814575532583b0d75e3ce74bb5cb7dec87bc9",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1/§4/§5: private saved monitoring and separate exclusion, local loaded-state filters and fixed snapshot CSV; arbitrary saved territory/type/event queries and digest deferred."
+      },
+      {
+        "id": "OL-A2-0320",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0320",
+          "selected_sha256": "7f60ad6c019742bc819d0e0b30662a4993dbf85e72d23ddbd08db5681708fade",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W3/X2: newly encountered, newly published and historical source dates differ; no new-license/opening default."
+      },
+      {
+        "id": "OL-A2-0321",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0321",
+          "selected_sha256": "dda0f287658f836f610c8f3af9fb6483e0c3720fc5f3db3d155039fa99735cb0",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "X2: administrative ownership change cannot establish beneficial owner or opening; owner field outside initial wire scope."
+      },
+      {
+        "id": "OL-A2-0322",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0322",
+          "selected_sha256": "18c4cb951c9e50d85942617c307d74374dc9a1cfb70b47ce27f87e7bcb5cce4d",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/X2: exact plan status/type is not opening; selected Toronto permit semantics do not waive future food source-specific depth."
+      },
+      {
+        "id": "OL-A2-0323",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0323",
+          "selected_sha256": "833619523c64e46d733d986e867a680f90a605ca4e4f4e48bcc35be89e64b903",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W2/§3/X3: actual meaningful native change or semantic correction, not formatting churn; physical phase/site unsupported and deferred."
+      },
+      {
+        "id": "OL-A2-0344",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0344",
+          "selected_sha256": "e888c6365eeb3e0697a95533a5400e1d9413ab0b09ab1e8c52ef6c18d726e08e",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1/§3: exact offered jurisdiction/family/detectable claims/exclusions/clocks; public publication remains H1-S1/H2/G7 gate."
+      },
+      {
+        "id": "OL-A2-0347",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0347",
+          "selected_sha256": "cfc7f6a93b61297ae8257340898e5b8e9922da1e1747fef79bf8a63885656856",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§7: optional sampled feedback with original classes/not-applicable/unknown and actual denominators; not mandatory labels or preferences as truth."
+      },
+      {
+        "id": "OL-A2-0409",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0409",
+          "selected_sha256": "05b552a716d6c1bd737a8a8136d40a660a87d59941116366108f7e9b9960c15f",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "W1/W3/§3: coverage family/assertion types/earliest/observation/data-through/denominator/exclusions and history dimensions."
+      },
+      {
+        "id": "OL-A2-0410",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0410",
+          "selected_sha256": "b2d768686a59defcf9316683f6d303d682cd6ad920f35f5819685ccde3816f88",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3: all seven exact health states, no stale-as-current; allow_stale is explicit and never overrides rights."
+      },
+      {
+        "id": "OL-A2-0426",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0426",
+          "selected_sha256": "b136d42f6409bc51f077ae5a9c3caae8f0ff1dc03cec7cce7e3bf4c1d971490e",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§4/§7: standard console/export/API with accepted H2 billing/cancel boundaries; actual billing test before charge, digest deferred."
+      },
+      {
+        "id": "OL-A2-0427",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0427",
+          "selected_sha256": "5b73e75a2fa66177d0d7f9dbdabe30471ef333c962f66b4ca9605776d3f2b34d",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§7: every received complaint/cancellation reason preserved with unknown/nonresponse; actual pay/use/renewal remains I3, no fixture substitution."
+      },
+      {
+        "id": "OL-A2-0455",
+        "original": {
+          "file": "TRACE",
+          "selector": "Markdown table first column = OL-A2-0455",
+          "selected_sha256": "02cf1f093618a6edc049dad3c45ea5a56c00b6b27a5f8f2b7c6c02a37cc48b85",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "§3/§7: contact layer deferred outside selected reference task; future official/first-party fields require actual provenance/admission, no similar-name verification or bespoke hidden labor."
+      }
+    ],
+    "packet_acceptance": [
+      {
+        "id": "AC-A2-01",
+        "original": {
+          "file": "AC",
+          "selector": "[duty_id=AC-A2-01]",
+          "selected_sha256": "f1e862c8bc2bb4689a7501e0ca0bcf0bfa653c19826f8070ac6a71870cc426e3",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§1/§7 selected Toronto reference task distinct from fallback/internal machinery/expansion; all original selection status/gates retained."
+      },
+      {
+        "id": "AC-A2-02",
+        "original": {
+          "file": "AC",
+          "selector": "[duty_id=AC-A2-02]",
+          "selected_sha256": "f03d64474813dce4778af96ab9e0a7a9435c0148643b44cde89c35df5f32a039",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "F1–F3/§3/§5 explicit native/clock/quality/permission/price/runtime unknowns, no unsupported default."
+      },
+      {
+        "id": "AC-A2-03",
+        "original": {
+          "file": "AC",
+          "selector": "[duty_id=AC-A2-03]",
+          "selected_sha256": "4d5dcbe563ddfbf812715c33f27221d27b4c6035e25c1bc9b70de553f09800b9",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§1/§7 no repeated market comparison; accepted E4/D8 alternatives, Cardiff fallback, Toronto human buyer countercase, ABN/Philadelphia exact deferred routes retained."
+      },
+      {
+        "id": "AC-A2-04",
+        "original": {
+          "file": "AC",
+          "selector": "[duty_id=AC-A2-04]",
+          "selected_sha256": "7b73b18cefd69b3f44db41b355998bf11be8a00b3236c0cf684f9a9e2733d402",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§7 bounded reads/writes/correction/support resource inputs; G6 original whole paid-month cash allocation/noncash time and unknowns unchanged."
+      },
+      {
+        "id": "AC-A2-05",
+        "original": {
+          "file": "AC",
+          "selector": "[duty_id=AC-A2-05]",
+          "selected_sha256": "e9272a03f4bc639dbd0da9ffad5a4a28428d173709e21af2355cfc9fb2cf2c54",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "W1–W4/§7 standard task and bounded support, original business exclusions, actual founder work unmeasured; no bespoke expansion."
+      },
+      {
+        "id": "AC-A2-06",
+        "original": {
+          "file": "AC",
+          "selector": "[duty_id=AC-A2-06]",
+          "selected_sha256": "f2caea0792b52a0dbbf88e8c544c871defec5371020a54651b4f0073121a55ab",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "§7 separates design readiness, actual source/runtime/buyer/payment/renewal/launch/reuse with original owners/readouts; no layer closure."
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A1-01",
+          "selected_sha256": "dc1ab2cafaf55121bdef18fd4153e8e8686fbfcb4c3f2c41f9a5f44502b9c8ef",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "No original ZIP authentication claim or held access.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A1-02",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A1-02",
+          "selected_sha256": "8c83c068b30567af94b6a35bc9d62e1bf42bd0cbb9d612cc400aba2c5cd2f951",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "No recreated original sample or historical independent verification.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A1-03",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A1-03",
+          "selected_sha256": "d08fac6b297ec209b397903acd6bbf23e9aa54f1949fb7620c66b81700c79470",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "Exact actual source/intended-use authority remains before product use; internal reuse is no grant.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A1-04",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A1-04",
+          "selected_sha256": "278f68d445392ba1cb52af8e88f7f59492cdcab0d22e653b8b090c2169d770a9",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "Freshness/no-change/history/quality/work claims require repeated actual observations, not W3 mock dates.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A1-05",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A1-05",
+          "selected_sha256": "3deff5dd49bde3d84b09fc968ec584eba6565302326b37bd7735980fa52b56da",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "First/repeat useful integration, feedback/contact fit, independent payer/payment/renewal and economics remain actual I3 evidence.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A1-06",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A1-06",
+          "selected_sha256": "ac2744ce7b4a2f4328325e5327ed9526c93137bff49edc4775ca147121af89cd",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "No independent backup/restore assurance from these local files.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A2-01",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A2-01",
+          "selected_sha256": "acad0d957e28bc99808afc15422b4b5f9fe74f09fd348775f7b2a71af660c6a0",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "Mounted source-to-UI/API/CSV/notice/usage/current-gate/restore proof remains I4/later build.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A2-02",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A2-02",
+          "selected_sha256": "cf7de85b65bb176bbe8c23120b4acf15d1d9897822eacc9281780259d6b9cdbb",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "No demonstrated reuse from native-only interface portability; actual second/third operations/customer value still required.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      },
+      {
+        "id": "OBS-A3-05",
+        "original": {
+          "file": "OBS",
+          "selector": "CSV row obligation_id=OBS-A3-05",
+          "selected_sha256": "57356edda22f0dfdae4993996e25bad508babaf8e32cccca33dea0b9fba1ff2e",
+          "selected_hash_basis": "json"
+        },
+        "H3_application": "No corporate/linkage inference from customer reference or permit; original actual source identity gate retained.",
+        "status": "open; original owner/readout/evidence/blocks/landing preserved"
+      }
+    ],
+    "RC": [
+      {
+        "id": "RC-1",
+        "original": {
+          "file": "RC",
+          "selector": "Explicit remaining consolidation duties / RC-1",
+          "selected_sha256": "c01be54a28182e55183c341aefeb67cd1b58594dbb25afb73aea5f8116c4dc87",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "No material unaccepted legacy novelty relied upon; claim-specific review remains."
+      },
+      {
+        "id": "RC-2",
+        "original": {
+          "file": "RC",
+          "selector": "Explicit remaining consolidation duties / RC-2",
+          "selected_sha256": "77e5b0f1ed0336c1e4ac62f4a6c949f60124b6d2081b66eae7e055d7054034b8",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "Exact named design evidence only; no source replay/held locator access or renewed authority."
+      },
+      {
+        "id": "RC-3",
+        "original": {
+          "file": "RC",
+          "selector": "Explicit remaining consolidation duties / RC-3",
+          "selected_sha256": "5bf6146f804afb51386af42329bcaf101b4af068149198c8542684b2341241ee",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "Zero new requirements; all prior proposed, explicit O1/O2/O5 disposition remains."
+      },
+      {
+        "id": "RC-4",
+        "original": {
+          "file": "RC",
+          "selector": "Explicit remaining consolidation duties / RC-4",
+          "selected_sha256": "56e02b36210e44f2d32987d8e872af4cc164f98426fb8f3c2448272279f26c4a",
+          "selected_hash_basis": "text"
+        },
+        "H3_application": "Complete originals and layers read at reliance; companion references never shorten their meaning."
+      }
+    ]
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0001",
+        "selected_sha256": "29285ea0ded2ddc540fb9d50ed63f5b90e4318b95d2d120fad42929b2217916b",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/0/original_definition",
+        "selected_sha256": "c49dc762676754226b6933b5812a6b63a63364f610fbcf5f98b8e1a4b739c0d1",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§§3–6 current exact resource/act/use/projection gates and independent permitted paths.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0002",
+        "selected_sha256": "d99d4119a1e0d63f87c036b97edb7759f9c509ec2a174925df55b2a85d73553a",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/1/original_definition",
+        "selected_sha256": "644f1e41135b7d32d1551585a9328a2fb20ea7f27c8a4f406e29832c80fd8d64",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H3_application": "W3/§5/X5–X8 complete input/control lineage and current cross-surface/private release.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0003",
+        "selected_sha256": "89f63602ed11a06cf7dfc21a7b1a3401d76d1ca9b76e1ccb8e59d25e65e42109",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/2/original_definition",
+        "selected_sha256": "911235c89c55f15793cc1b1e12023d9b82e60792a0573c0ed0d31601ec773bd4",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H3_application": "§5 current explicit owner action, policy and writer authority; no client scope escalation.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0004",
+        "selected_sha256": "8985e3800494b2f0e064a4a826f305d65e13e50c4ddf59a81a49bb98c16c63ae",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/3/original_definition",
+        "selected_sha256": "a0feb661e89b83e8744d5563bf940304d820bec6d842fb91d334a0d34820a2f1",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H3_application": "§3 contacts/name/location omitted by closed scope; no source-person enrichment or eligibility.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0005",
+        "selected_sha256": "03eedffb6c9bacb4127209b3639387691915671f3fa7f7e8ccc126f05a2398ac",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/4/original_definition",
+        "selected_sha256": "c9200fd8c084072c15345da2760aafdbc260e24482dae81bb1cf4ce02eb9208b",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§5/X5/X8 exact private/evidence/export retention, feasible correction, no forbidden tombstone.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0006",
+        "selected_sha256": "7fa2336a3d728e715e811530d3d54714c8187b4d41876959ea3edbd2009b6706",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/5/original_definition",
+        "selected_sha256": "ca88a824714b0745b63e3e0f73d35e8d5939bcf7cfb6af8fdcee56d652993af3",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "H3_application": "W3/W4/§6 actual required attribution/date/nonendorsement/citation per permitted representation.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0007",
+        "selected_sha256": "26f5cc37d2b12c807ef905497ddab24501e87bb1921e108a21514384f31ea35b",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/6/original_definition",
+        "selected_sha256": "917d32717516d73ed1713e4f09c11303716a37911b94559148fd288ea69d13a8",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H3_application": "§3/X5/X8 current restriction/change overrides cache and history; safe resumption needs actual authority.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0008",
+        "selected_sha256": "799e453af896e3a1a74f9c3ad8e5372febdaab9f5192f593ce6288fd2bc5f2cb",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/7/original_definition",
+        "selected_sha256": "afe8313534872f58dcfb667c668994845a4a6ad68a06120868cab84a27aad185",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§3 source/service failure does not authorize alternate acquisition; H3 performs zero source acts.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0009",
+        "selected_sha256": "b9cf520590f5bc854482b4520a242abcab6fd4801618dfc07d4ae4900e5c6289",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/8/original_definition",
+        "selected_sha256": "16fa18925079f1ac547dc7bf0e765feb8b9d0b5d2afe27bf32634bf2c8735991",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "H3_application": "§4/X5/X6 exact current internal/download/embedding rights and feasible downstream correction.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original": {
+        "file": "B1",
+        "selector": "Spec requirements emitted / REQ-POL-0010",
+        "selected_sha256": "716905fd1295813d532ca8d7798d1fa05d255a88aeb717ecf77d9b6329e2cf3c",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/9/original_definition",
+        "selected_sha256": "284cdebbaa6c6687d2004456ceb463acebe7f7c35bf52af520dbd556a5718432",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "H3_application": "§1/§7 internal wireframes not public sample; code/schema rights never grant data release.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "original": {
+        "file": "B3REQ",
+        "selector": "[req_id=REQ-TIME-0001]",
+        "selected_sha256": "79ae52dab12f9f9bff7f1a8374817bf7336e693212d3bcd7f700b58b7b5d118d",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/10/original_definition",
+        "selected_sha256": "8192cc48c95c3165ac9a7b6fbc1ac2ccc048b8a0052e685ab9fa998ce559ad2e",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W3 source/valid/observation/knowledge/inference/publication/delivery roles and precision preserved.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "original": {
+        "file": "B3REQ",
+        "selector": "[req_id=REQ-TIME-0002]",
+        "selected_sha256": "723dbd08d5e870d9cfe3b8f9ae6a390ef646d744a2530dbc8d0741ecbbadb421",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/11/original_definition",
+        "selected_sha256": "2992d423e4f67d604ed9495717757dc58e3d587ab1b748260987886a5c413d94",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W2/W3/X3/X8 exact published/delivered versions and replay limits, no rewritten prior knowledge.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "original": {
+        "file": "B3REQ",
+        "selector": "[req_id=REQ-TIME-0003]",
+        "selected_sha256": "583c78e096ac056e73a3096f2628372a5a207552074ba6c4ba2a487f9018eac0",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/12/original_definition",
+        "selected_sha256": "99717aa2c92b913f9941dc6dd685219350ced4333312952d3b65540e79a98b9d",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "X1/X2/X7 historical addition/migration/partial disappearance never opening or closure.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "original": {
+        "file": "B3REQ",
+        "selector": "[req_id=REQ-TIME-0004]",
+        "selected_sha256": "70f58755c4b3f4c6069375747c8cbd35d28adb5a63436f89de9a5580fd34bf67",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/13/original_definition",
+        "selected_sha256": "892fd9247f312c40c2cb7b5369f3526623b303b231aa3333e61a7b4dba6e4715",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "H3_application": "W3/§3/§7 no earliest/real-time/buyer-headroom claim without actual channel/deadline evidence.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original": {
+        "file": "E2",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0001",
+        "selected_sha256": "2d35396f5090eac266a6aaf7d497b74b71b93f29af58e5c31b9e14eaa1881cf8",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/14/original_definition",
+        "selected_sha256": "21772a8da902c8bd02e32179ead9f78ea45f41bb489d738d719ecf4f2ef32183",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W2/§3/§6 source-specific native meaning and retention survive multi-resource comparison.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original": {
+        "file": "E2",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0002",
+        "selected_sha256": "7430c2b0259c581c6d88be49a93d4cc6c56d384317f32a8b08493c20f45888ac",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/15/original_definition",
+        "selected_sha256": "8e56d06eb6f6e7083122949e733bf9e73a1d46c8bcf6239b923c9355d38969f3",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H3_application": "§1/§7 expansion not selected; actual increment/overlap/work and no-addition alternative retained.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original": {
+        "file": "E2",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0003",
+        "selected_sha256": "09c610dc5e6913c508a9158af1a0bfe52280ca5a7827daf0f9e542036ece60e3",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/16/original_definition",
+        "selected_sha256": "72f89f78c430ccf21382a8f6e7d97025dffacb070b90ef05d15e6b49d91997c7",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H3_application": "§7 portability design is not demonstrated actual second/third-source reuse or retained contribution.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "original": {
+        "file": "F2C",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0001]",
+        "selected_sha256": "699469e292a39dfa84008dfdbf26df50c8f903de6ea3e97fa474ad841b035532",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/17/original_definition",
+        "selected_sha256": "a984dc59871e5f7de97cbb157cfe753e898e7b898469142dd1804c71157852d2",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§3 partial/pending/quarantine output never accepted full acquisition; actual atomic source proof still G2/I4.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "original": {
+        "file": "F2C",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0002]",
+        "selected_sha256": "755a3373d4e60a3117a6fa8a7e9885ca998e079e55f236efd1a8f4fe8801dfef",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/18/original_definition",
+        "selected_sha256": "2791dc396708f7ee928f614891e03a0bfb410a4af21747e1fbffac09f6b4508f",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W2/W3 lexical identifiers, row grain, native states and mapping/source-change distinctions. R1 keeps every native evidence row and its own fields/resource/clocks together, including same-ID conflicts.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "original": {
+        "file": "F2C",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0003]",
+        "selected_sha256": "872752cecacaf9fe6c7ad714c857a197257083b06bb706d82862bfd68dd24194",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/19/original_definition",
+        "selected_sha256": "f5b9cebbc9f3f379bd9cdf08780b5a99c9db17d1b2da3992486b7281582dd734",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W1/W3/§3 exact frame/currentness/history/replay/denominator; reset when comparison unsupported.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original": {
+        "file": "F3C",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0001]",
+        "selected_sha256": "002ec4b2dd7d8801b1585c7a9fe967c2f4fbca7524ad5cba5eb56ef9c5caedf5",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/20/original_definition",
+        "selected_sha256": "8916a7365d5a77480cb4507b7659522d5af686a919110aad039ccfa4a992cd47",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W2/§5 exact native/reference/case identity and binding; no physical/legal/project conflation.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "original": {
+        "file": "F3C",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0002]",
+        "selected_sha256": "16ce08243cb30790b1ee3bad8198649d1d7927b4d73be27c19e4e4bdcffd5e04",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/21/original_definition",
+        "selected_sha256": "d1435ad2e95c9734d5065cd72f5528806ef44adf92201e59a211235ddb9d8279",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "X3/X4 stable same-claim identity, explicit split successors and coherent current heads.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "original": {
+        "file": "F3C",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0003]",
+        "selected_sha256": "92089f61d376bd30223110150c798c1e3d5bd50fadc6f9545efe5b72b57ad9dd",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/22/original_definition",
+        "selected_sha256": "68416bf875b94ce257c13ad285d42c965cf9c4717a007e031d5f55f4e9378f30",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W2/§3 exact current/as-published/as-delivered and safe ambiguous/restricted/unavailable outcomes.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "original": {
+        "file": "F4C",
+        "selector": "/new_requirements[req_id=REQ-NORM-0001]",
+        "selected_sha256": "01b6fb107a4f8d5cd21d68f41d4e50824383295a274e8681cc9b50c46cf7ebd2",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/23/original_definition",
+        "selected_sha256": "ed28e42c54732adb2cf00b855cba330835bdf56e27d57a3002cbbc708280dc3a",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W3/§3 native literal/parse/interpretation distinct; mapping-only correction is not source event.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "original": {
+        "file": "F4C",
+        "selector": "/new_requirements[req_id=REQ-NORM-0002]",
+        "selected_sha256": "fa97a40d4a2f1f249cc3d5ec78a55eb628282f137e5b3281fb75743a5c0008e1",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/24/original_definition",
+        "selected_sha256": "51af815ba2de02b988bdf297228771b7c5d28110640701e296afe909a460b1b2",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§3/§5 current supported relation, abstention and bounded operator handoff; no force-merge.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "original": {
+        "file": "F4C",
+        "selector": "/new_requirements[req_id=REQ-NORM-0003]",
+        "selected_sha256": "4286fe4e5c041dfd4e020cab6c91ad2daf1c229ca3e8e4e3ba5e3f79e08c2947",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/25/original_definition",
+        "selected_sha256": "4e1fec441275e7f12dacc089ff5a4f8e8e8cfb13253e216ee3928ca82144ae0b",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H3_application": "§3/§7 no aggregate score or user-preference-as-label; actual independent quality/yield/review evidence remains.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "original": {
+        "file": "F5C",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0001]",
+        "selected_sha256": "4a9830ad524044521be6511ae6e0858d1a0c1a113492d5a1e66a200654a9ff10",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/26/original_definition",
+        "selected_sha256": "6d0871da3e08ccc5eeca6ccb2c1cd967855bb8786e9174619b811f8a45967b93",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "W2/§3 separate semantic/native/identity/coverage/visibility/private axes, no physical milestone.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "original": {
+        "file": "F5C",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0002]",
+        "selected_sha256": "2852c3a9bf3b2bf8ae9eac4c02d24db5227658bd192c6edf028270086ee32080",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/27/original_definition",
+        "selected_sha256": "cdf720f9815745dc262fdb383e122359a012a31d2ff318ffbd5e8d551eb2edda",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "X1–X5 cause-aware baseline/history/correction/policy differences and unchanged event identity.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "original": {
+        "file": "F5C",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0003]",
+        "selected_sha256": "5edec9a91f08c56aaae608909396da8d723999eaadf6ecf340f3b000629bc2f8",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/28/original_definition",
+        "selected_sha256": "62bea0242585bddd4007a2719182133e593f5a023aa8635a1c1c40a791663022",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§5/§6 separate monitoring, private attention, synchronization and necessary correction; no extra charge. R2 binds reviewed publication to exact current case/binding/version; old/unrelated target cannot clear attention.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "original": {
+        "file": "G3",
+        "selector": "Spec requirements emitted / REQ-SEC-0001",
+        "selected_sha256": "87553f140e47e7e2b549c8e3486e3c723ec7483eebde3a107de868136029b474",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/29/original_definition",
+        "selected_sha256": "72876e5325bee3d2517c834120fc0d726d641bd603247fbcd373dad279702e77",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§4/§5 current owner session/generations, no key/member preference or unsafe recovery.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "original": {
+        "file": "G3",
+        "selector": "Spec requirements emitted / REQ-SEC-0002",
+        "selected_sha256": "623946c78392ccf363e050f83e82362d5da733cc5e71c494cd5457e6a47aeb84",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/30/original_definition",
+        "selected_sha256": "988f934f113ef306c4cb995734fa011a5c92e1a7ad078056228903ecf88b677a",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§5 exact separate gateway/writer, tenant/tuple/current-release/retention and already-sent limits.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "original": {
+        "file": "G4",
+        "selector": "Spec requirements emitted / REQ-JOB-0001",
+        "selected_sha256": "181c349cf0870af3740539eba88108de4d40965147565d3f259bdbc3eef35526",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/31/original_definition",
+        "selected_sha256": "81d0822308c1d12ff45d36b8369ea45ecb89a69c94158a20ccba96571ca46de5",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H3_application": "§3/§5/X6 unknown effects and bounded retries/correction continuations, no duplicate effects.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "original": {
+        "file": "G4",
+        "selector": "Spec requirements emitted / REQ-JOB-0002",
+        "selected_sha256": "8a36a2339c4fda0b86c5733de5d03682887bdf08c621ce3d24358f3073f75041",
+        "selected_hash_basis": "text"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/32/original_definition",
+        "selected_sha256": "69d79d6d3730893babc4d1d3d738f331af1d4bc9e04fae811b1d6a5aad277b9a",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H3_application": "§7 H5/G4 independent exact repair/release decisions retained; owner preference never semantic approval.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "original": {
+        "file": "G5C",
+        "selector": "/new_requirements[req_id=REQ-OPS-0001]",
+        "selected_sha256": "3420b002bfe9ab8508ac7d24bb9a4226e90d9ce968ad05c026be44b8ca371642",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/33/original_definition",
+        "selected_sha256": "32d63c442e191a5234f93df5d4f9b83692479bedf4bdd324420d3bb2fb9135ad",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H3_application": "X8/§7 trusted current controls before restore; no resurrected preference/source/released history.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "original": {
+        "file": "G5C",
+        "selector": "/new_requirements[req_id=REQ-OPS-0002]",
+        "selected_sha256": "ddf50c5ce09069952741f83a52356a81758c2f88237b2ac2c1db6779db3e40be",
+        "selected_hash_basis": "json"
+      },
+      "complete_definition_chain": {
+        "file": "G7C",
+        "selector": "/existing_requirements/34/original_definition",
+        "selected_sha256": "8e5f73d7ec05c002a27ed71db3c309839b98c1f8a7265faf4e696199cbe05c8a",
+        "selected_hash_basis": "json"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H3_application": "§3/§7 actual measured service/work/incident evidence before performance claims; human decisions remain.",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; explicit RC3/O1/O2/O5 disposition remains"
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-UX-0200..0299",
+  "consumer_contracts": [
+    {
+      "id": "H4",
+      "original": {
+        "file": "UNITS",
+        "selector": "/units[id=H4]",
+        "selected_sha256": "28b9b424accb51d4b044e63f547b05017b5786b143fc2775d8222d1cf151785e",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §7 exact consumer handoff; original full contract retained."
+    },
+    {
+      "id": "H5",
+      "original": {
+        "file": "UNITS",
+        "selector": "/units[id=H5]",
+        "selected_sha256": "0aaa6ea3c79a191de956dcf886a6b62235e86029ba3b8a0d13d599913dfab853",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §7 exact consumer handoff; original full contract retained."
+    },
+    {
+      "id": "H6",
+      "original": {
+        "file": "UNITS",
+        "selector": "/units[id=H6]",
+        "selected_sha256": "565a3a95386549301161053f75dad021874f15ab6e6778ea9478fda6625b16c5",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §7 exact consumer handoff; original full contract retained."
+    },
+    {
+      "id": "H7",
+      "original": {
+        "file": "UNITS",
+        "selector": "/units[id=H7]",
+        "selected_sha256": "e088916546a3d1e7a16b0c59c5b2c5ba5b5d1b0df5236c448fb92565f578ec80",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §7 exact consumer handoff; original full contract retained."
+    },
+    {
+      "id": "I2",
+      "original": {
+        "file": "UNITS",
+        "selector": "/units[id=I2]",
+        "selected_sha256": "f7b75d4363de53dc10a75c73138cac3e2e5e15df013a7a6008bb5faeeccdc4d6",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §7 exact consumer handoff; original full contract retained."
+    },
+    {
+      "id": "I3",
+      "original": {
+        "file": "UNITS",
+        "selector": "/units[id=I3]",
+        "selected_sha256": "43948a08cc6ac4e859386cc6b83b32df45ee6e517b5141d49993a31251d8c123",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §7 exact consumer handoff; original full contract retained."
+    },
+    {
+      "id": "I4",
+      "original": {
+        "file": "UNITS",
+        "selector": "/units[id=I4]",
+        "selected_sha256": "7acfc373a3682c155d6da045a96e3a3594f74f9ddb144d8f5a93821aa7dd6da8",
+        "selected_hash_basis": "json"
+      },
+      "H3_application": "Primary §7 exact consumer handoff; original full contract retained."
+    }
+  ],
+  "composition_inspections": {
+    "method": "Primary §7 decisive-input mutations against positive controls, through UI/API/CSV/notice readouts; documentary design inspection only, no prose-mirroring executable validator.",
+    "case_ids": [
+      "X1",
+      "X1a",
+      "X2",
+      "X3",
+      "X4",
+      "X5",
+      "X6",
+      "X7",
+      "X8"
+    ],
+    "preference_mutations": [
+      "wrong tenant",
+      "API key forged scope",
+      "revoked generation",
+      "valid but unrelated case",
+      "stale reference/binding/case",
+      "concurrent absent first writes",
+      "stale preference head",
+      "completed same key different input",
+      "policy denial before cached result",
+      "missing actual PolicyBinding",
+      "unknown commit acknowledgment",
+      "no permitted tombstone",
+      "valid publication belonging to unrelated case",
+      "publication advances after display before save or completed replay"
+    ],
+    "positive_control": "Exact current owner session, supported tuple, current source/private authority and retention, expected absence/head, stable request; one atomic private version, monitoring unchanged.",
+    "evidence_layers": "All product engineered/fixture/staging/live/public/human layers unpassed; I2/I4 actual entrypoint/concurrency/runtime proof remains.",
+    "publication_readout": "Unrelated publication: no write. Advance-before-save/replay: conflict/refresh; no acknowledgment of unseen current version. Separately authorized retained old acknowledgment is labelled old and does not clear current attention."
+  },
+  "gates": [
+    "Actual Q3 clauses1–8 accepted; C16 exact current-round exclusion only, original full ABN/source/application positive-reliance gates preserved.",
+    "Phase0, U01–U06, exact source/field/recipient/private-input/notice/publication authority remain before act.",
+    "H3-S1 exact G2/G3/J1 integration before implementation; H2-S1–S4 preserved.",
+    "H6 prototype, H7 actual representative founder walkthrough distinct from buyer evidence; I2 actual code and I4 mounted/runtime proof unpassed.",
+    "All 9 OBS and RC1–4 open at full original scope.",
+    "Q4/J3 consequential choices, exact-version Q5/O5, mandatory accepted O6 and separate build authority remain.",
+    "All ACTIVE_WORK holds, C11 metadata/private ZIP/Q12, ABN/mail/credentials/Philadelphia Q20 untouched; no source actions."
+  ],
+  "author_checks": {
+    "reference_integrity": "All 35 prior original definitions read via exact named source and compared against full accepted G7 definitions and H1 original selected hashes; unchanged.",
+    "original_requirements_verified": [
+      "REQ-POL-0001",
+      "REQ-POL-0002",
+      "REQ-POL-0003",
+      "REQ-POL-0004",
+      "REQ-POL-0005",
+      "REQ-POL-0006",
+      "REQ-POL-0007",
+      "REQ-POL-0008",
+      "REQ-POL-0009",
+      "REQ-POL-0010",
+      "REQ-TIME-0001",
+      "REQ-TIME-0002",
+      "REQ-TIME-0003",
+      "REQ-TIME-0004",
+      "REQ-GROWTH-0001",
+      "REQ-GROWTH-0002",
+      "REQ-GROWTH-0003",
+      "REQ-ACQ-0001",
+      "REQ-ACQ-0002",
+      "REQ-ACQ-0003",
+      "REQ-IDENT-0001",
+      "REQ-IDENT-0002",
+      "REQ-IDENT-0003",
+      "REQ-NORM-0001",
+      "REQ-NORM-0002",
+      "REQ-NORM-0003",
+      "REQ-EVENT-0001",
+      "REQ-EVENT-0002",
+      "REQ-EVENT-0003",
+      "REQ-SEC-0001",
+      "REQ-SEC-0002",
+      "REQ-JOB-0001",
+      "REQ-JOB-0002",
+      "REQ-OPS-0001",
+      "REQ-OPS-0002"
+    ],
+    "counts": {
+      "A2": 35,
+      "formal_trace": 51,
+      "AC": 6,
+      "OBS": 9,
+      "RC": 4,
+      "prior_requirements": 35,
+      "operations": 16
+    },
+    "limits": "No runtime/source/user tests, schema validator or production code. Counts/hash matches do not prove full meaning; independent review remains."
+  },
+  "resource_use": {
+    "source_actions": 0,
+    "search_queries": 0,
+    "documentary_requests": 0,
+    "native_requests": 0,
+    "inference_requests": 0,
+    "software_downloads": 0,
+    "accounts_payments_outreach_publication_implementation": 0,
+    "actual_tokens": null,
+    "actual_cash": null,
+    "active_compute": null,
+    "actual_founder_work": null,
+    "wall_and_allocated": "Root existing execution record; 50 wall/140 allocated minutes from 2026-11-11T14:57:03UTC, deadline15:47:03UTC."
+  },
+  "files": {
+    "SCOPE": {
+      "path": "docs/design/H3_artifacts/P01_scope.json",
+      "sha256": "dff6b74468a9211ae51e5f21011d4feb9b96e4a21da74b74e9593abd60dcb0af"
+    },
+    "UNITS": {
+      "path": "docs/planning/units.json",
+      "sha256": "4c46acf27e01bf53f27e790002fcbf0cff29d689517f4f818f711bdae30b330a"
+    },
+    "DECISIONS": {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "929db84cde6480ab6fb6c327d00da351cb84df022593d3a1487a1c2ede478daa"
+    },
+    "E4": {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb"
+    },
+    "D8": {
+      "path": "docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e"
+    },
+    "H1": {
+      "path": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+      "sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80"
+    },
+    "H1C": {
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200"
+    },
+    "H2": {
+      "path": "docs/design/H2_discovery-purchase-and-activation.md",
+      "sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088"
+    },
+    "H2C": {
+      "path": "docs/design/H2_artifacts/P01_contract.json",
+      "sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21"
+    },
+    "F3": {
+      "path": "docs/design/F3_typed-identities-and-temporal-model.md",
+      "sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8"
+    },
+    "F3C": {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    },
+    "F4": {
+      "path": "docs/design/F4_normalization-and-resolution-contracts.md",
+      "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c"
+    },
+    "F4C": {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17"
+    },
+    "F5": {
+      "path": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md",
+      "sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86"
+    },
+    "F5C": {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be"
+    },
+    "F6": {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77"
+    },
+    "F6C": {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4"
+    },
+    "G2": {
+      "path": "docs/design/G2_persistence-api-and-transaction-contracts.md",
+      "sha256": "3beeef66ef63374d6434522c2c42633dae1dc4278e80b30f7732c85c0fd5340b"
+    },
+    "G2C": {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38"
+    },
+    "G2SQL": {
+      "path": "docs/design/G2_artifacts/P01_schema.sql",
+      "sha256": "99294ad12930f96e56aaccec7d777b10dc1574999702d23722b21aa9c1750162"
+    },
+    "G2API": {
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982"
+    },
+    "G3": {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687"
+    },
+    "G3C": {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2"
+    },
+    "A2": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891"
+    },
+    "TRACE": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b"
+    },
+    "AC": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122"
+    },
+    "OBS": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a"
+    },
+    "RC": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3"
+    },
+    "REQMAP": {
+      "path": "docs/planning/registers/requirement-map.csv",
+      "sha256": "9fe5c7d2ee99e28c7a68a785fb02ade6b3e4e88c7fdf227781bbf79ed4e34d88"
+    },
+    "STRATEGY": {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5"
+    },
+    "META": {
+      "path": "docs/1_meta_plan.md",
+      "sha256": "4c95dc4f458fc12c61244cf77b2555a32a60a0d27f6b8a7c62cabcb13b204d59"
+    },
+    "B1": {
+      "path": "docs/research/B1_access_rights_framework.md",
+      "sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea"
+    },
+    "B3REQ": {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406"
+    },
+    "E2": {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc"
+    },
+    "F2C": {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    "G4": {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d"
+    },
+    "G5C": {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87"
+    },
+    "G7C": {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999"
+    }
+  },
+  "frozen_at": "2026-11-11T15:16:49.453948+00:00",
+  "reviewed_primary_sha256": "cebd291d2bb604ef01b8c91f70c0175380ba9eaa5681fa53886258a55efeff1c",
+  "conservation_status": "Every original owner, complete compound meaning, closure evidence, readout, blocked claim and acceptance layer survives. No normative adoption or empirical closure. Historical trace statuses are not live ledger authority.",
+  "display_composition": {
+    "native_rows": "One comparison row per currently authorized EvidenceView. All permit/revision/status/type/date cells, resource_ref, observation_clock and record_version_locator come from that same record-version projection. Keep same-native-ID records separate including conflicting values and missing fields.",
+    "case_assertions": "CaseView.assertions is separately rendered with each own predicate/value/valid/knowledge/inference fields. No assertion-to-revision/resource/evidence association is supplied by current G2; do not zip arrays or join by identifier/value/order/time.",
+    "unavailable": "Unavailable evidence row cannot be filled from case-level assertion. Only an actual authoritative association could support a future row join; no new endpoint/projection is added.",
+    "counterexample": "X1a: equal permit/revision across two evidence records with differing status/date retains two independently sourced rows; CSV stays exact existing case projection and evidence IDs."
+  },
+  "review_corrections": [
+    {
+      "id": "R1",
+      "review": "docs/design/H3_P01_review.md#r1--bind-each-revisionresource-table-row-to-one-evidence-record-not-parallel-case-level-arrays",
+      "change": "W2/W3/§3/§6 X1a and display_composition now use exact EvidenceView native rows and separate unjoined case assertions. No new public projection.",
+      "at": "2026-11-11T15:16:49.453948+00:00"
+    },
+    {
+      "id": "R2",
+      "review": "docs/design/H3_P01_review.md#r2--validate-the-reviewed-publication-sidecar-against-the-exact-casebinding-being-acknowledged",
+      "change": "§5 writer validates actual publication membership and current target under transaction locks, persists exact relation sidecar, rejects stale/unrelated targets before new effect/replay; §7 decisive mutations added.",
+      "at": "2026-11-11T15:16:49.453948+00:00"
+    }
+  ],
+  "previous_candidate": {
+    "frozen_at": "2026-11-11T15:11:44.329967+00:00",
+    "primary_sha256": "72116b605732c9ca71405379f2535a971c87770806bc60d44563f46515ba9ba8",
+    "companion_sha256": "b52da9c659753034d28273f308d9280632e229b89b57be48e61e4fe30326430a",
+    "review": "docs/design/H3_P01_review.md",
+    "disposition": "Two grouped material corrections R1/R2; one full original review preserved there."
+  }
+}

@@ -1,0 +1,983 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:platform-evaluation:0.1",
+  "$defs": {
+    "Task": {
+      "type": "object",
+      "properties": {
+        "task_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "application": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "allowed_claims": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "material_errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "success_rubric": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "actor_class": {
+          "type": "string",
+          "enum": [
+            "synthetic_agent",
+            "unfamiliar_human",
+            "operator",
+            "buyer_budget_holder"
+          ]
+        },
+        "assigned_window": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Clock"
+        },
+        "alternative_method_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "discovery",
+            "evidence",
+            "attention",
+            "correction",
+            "export",
+            "accessibility",
+            "operator",
+            "repeat_use",
+            "commercial"
+          ]
+        }
+      },
+      "required": [
+        "task_ref",
+        "application",
+        "goal",
+        "allowed_claims",
+        "material_errors",
+        "success_rubric",
+        "actor_class",
+        "assigned_window",
+        "alternative_method_ref",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "RecordPin": {
+      "type": "object",
+      "properties": {
+        "storage_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "record_kind": {
+          "type": "string",
+          "enum": [
+            "Case",
+            "Event",
+            "Evidence",
+            "Coverage"
+          ]
+        },
+        "record_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "scope_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "profile_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "body_sha256": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "semantic_sha256": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "publication_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projection_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "storage_id",
+        "record_kind",
+        "record_ref",
+        "scope_id",
+        "profile_ref",
+        "body_sha256",
+        "semantic_sha256",
+        "publication_ref",
+        "projection_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Snapshot": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "input",
+            "gold",
+            "output"
+          ]
+        },
+        "as_of": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Clock"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecordPin"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "manifest_sha256": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "partial",
+            "unavailable",
+            "not_produced"
+          ]
+        },
+        "missing_reason": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retention_evaluation_storage_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "publication_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "charter_id",
+        "frame_id",
+        "unit_id",
+        "phase",
+        "as_of",
+        "records",
+        "manifest_sha256",
+        "availability",
+        "missing_reason",
+        "retention_evaluation_storage_id",
+        "publication_refs"
+      ],
+      "additionalProperties": false
+    },
+    "PlatformEvaluationUnit": {
+      "type": "object",
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "task_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "query_fingerprint": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "query_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "schema_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "query": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/DiscoveryQuery"
+        },
+        "session_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_snapshot_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "input_snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "gold_snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "output_snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "independent_budget_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eligibility": {
+          "type": "string",
+          "enum": [
+            "eligible",
+            "ineligible",
+            "unknown"
+          ]
+        },
+        "inclusion_probability": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dependence_cluster": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "family_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "analytic_role": {
+          "enum": [
+            "development_training",
+            "calibration_development_validation",
+            "untouched_representative_test",
+            "purposive_challenge"
+          ]
+        },
+        "study_timing": {
+          "type": "string",
+          "enum": [
+            "retrospective",
+            "prospective"
+          ]
+        },
+        "evidence_tier": {
+          "type": "string",
+          "enum": [
+            "synthetic",
+            "native",
+            "human",
+            "mixed"
+          ]
+        },
+        "decision_cutoff": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "source_evidence_cutoff": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "followup_plan_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "opportunity_disposition": {
+          "type": "string",
+          "enum": [
+            "released",
+            "safe_abstention",
+            "failed_no_output"
+          ]
+        },
+        "eligibility_truth": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "contradicted",
+            "uncertain",
+            "undecidable",
+            "unavailable",
+            "not_applicable"
+          ]
+        },
+        "semantic_truth": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "contradicted",
+            "uncertain",
+            "undecidable",
+            "unavailable",
+            "not_applicable"
+          ]
+        },
+        "buyer_relevance": {
+          "type": "string",
+          "enum": [
+            "useful",
+            "not_useful",
+            "unresolved"
+          ]
+        },
+        "layer": {
+          "type": "string",
+          "enum": [
+            "fixture",
+            "mounted",
+            "human",
+            "live_source",
+            "public",
+            "commercial"
+          ]
+        }
+      },
+      "required": [
+        "unit_id",
+        "charter_id",
+        "frame_id",
+        "task_ref",
+        "tenant_id",
+        "query_fingerprint",
+        "query_version",
+        "schema_ref",
+        "query",
+        "session_id",
+        "session_snapshot_ref",
+        "profile_refs",
+        "input_snapshot_id",
+        "gold_snapshot_id",
+        "output_snapshot_id",
+        "independent_budget_id",
+        "eligibility",
+        "inclusion_probability",
+        "dependence_cluster",
+        "family_id",
+        "analytic_role",
+        "study_timing",
+        "evidence_tier",
+        "decision_cutoff",
+        "source_evidence_cutoff",
+        "followup_plan_ref",
+        "opportunity_disposition",
+        "eligibility_truth",
+        "semantic_truth",
+        "buyer_relevance",
+        "layer"
+      ],
+      "additionalProperties": false
+    },
+    "PlatformEvaluationLabel": {
+      "type": "object",
+      "properties": {
+        "label_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "dimension": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "rater_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1000
+        },
+        "output_version_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "prior_label_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1000
+        },
+        "human_evidence_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "truth_verdict": {
+          "enum": [
+            "supported",
+            "contradicted",
+            "uncertain",
+            "undecidable",
+            "unavailable",
+            "not_applicable"
+          ]
+        },
+        "materiality_score": {
+          "enum": [
+            "supported_no_material_error",
+            "material_error",
+            "minor_error_only",
+            "unresolved",
+            "not_applicable"
+          ]
+        },
+        "scoring_basis_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "uncertainty_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_evidence_cutoff": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "truth_unit_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "contrary_evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1000
+        },
+        "input_snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "gold_snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "output_snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "task_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        }
+      },
+      "required": [
+        "label_id",
+        "charter_id",
+        "unit_id",
+        "dimension",
+        "rater_id",
+        "round",
+        "evidence_refs",
+        "output_version_ref",
+        "prior_label_ids",
+        "human_evidence_ref",
+        "created_at",
+        "truth_verdict",
+        "materiality_score",
+        "scoring_basis_ref",
+        "uncertainty_reason",
+        "source_evidence_cutoff",
+        "truth_unit_ref",
+        "contrary_evidence_refs",
+        "input_snapshot_id",
+        "gold_snapshot_id",
+        "output_snapshot_id",
+        "task_ref"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "truth_verdict": {
+                "enum": [
+                  "uncertain",
+                  "undecidable",
+                  "unavailable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "materiality_score": {
+                "const": "unresolved"
+              },
+              "uncertainty_reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PlatformFollowup": {
+      "type": "object",
+      "properties": {
+        "followup_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prior_followup_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "not_started",
+            "ongoing",
+            "complete",
+            "right_censored",
+            "interval_observed",
+            "left_truncated",
+            "lost_to_follow_up",
+            "competing_outcome",
+            "unavailable"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence_cutoff": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "followup_id",
+        "charter_id",
+        "unit_id",
+        "revision",
+        "prior_followup_id",
+        "state",
+        "observed_at",
+        "evidence_cutoff",
+        "evidence_refs"
+      ],
+      "additionalProperties": false
+    },
+    "PlatformLabelManifest": {
+      "type": "object",
+      "properties": {
+        "manifest_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "label_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1000
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "frozen_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "manifest_id",
+        "charter_id",
+        "frame_id",
+        "label_ids",
+        "digest",
+        "frozen_at"
+      ],
+      "additionalProperties": false
+    },
+    "ReadoutBinding": {
+      "type": "object",
+      "properties": {
+        "readout_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "charter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "frame_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "platform_manifest_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "unit_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "input_manifest_sha256": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "gold_manifest_sha256": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "output_manifest_sha256": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "task_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "query_fingerprints": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "followup_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "layer": {
+          "type": "string",
+          "enum": [
+            "fixture",
+            "mounted",
+            "human",
+            "live_source",
+            "public",
+            "commercial"
+          ]
+        },
+        "threshold_disposition": {
+          "type": "string",
+          "enum": [
+            "not_adopted_descriptive_only",
+            "scoped_adopted_policy"
+          ]
+        },
+        "current_decision_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "readout_id",
+        "charter_id",
+        "frame_id",
+        "platform_manifest_id",
+        "unit_ids",
+        "input_manifest_sha256",
+        "gold_manifest_sha256",
+        "output_manifest_sha256",
+        "task_refs",
+        "profile_refs",
+        "query_fingerprints",
+        "followup_ids",
+        "layer",
+        "threshold_disposition",
+        "current_decision_ids"
+      ],
+      "additionalProperties": false
+    },
+    "VersionRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,294 @@
+{
+  "created_at": "2026-10-14T17:57:51.121694+00:00",
+  "requirements": [
+    {
+      "req_id": "REQ-POL-0001",
+      "unit_id": "B1",
+      "statement": "Store enforceable, versioned per-resource/field/act/purpose/channel policy decisions; acquisition and serving may proceed only within evidenced allowed conditions. Unknown unrelated dimensions do not block independent allowed acts.",
+      "proof_and_owners": "F1/F2/F6/G4; engineered contract; fixture-verified blocked/allowed matrix; staging-verified composed paths; live-executed exact admitted source path.",
+      "outline_ids": [
+        "OL-A2-0067",
+        "OL-A2-0219",
+        "OL-A2-0248",
+        "OL-A2-0262",
+        "OL-A2-0311",
+        "OL-A2-0362",
+        "OL-A2-0368",
+        "OL-A2-0370",
+        "OL-A2-0382"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0002",
+      "unit_id": "B1",
+      "statement": "Carry all input policy and transform lineage through assertions, matches, events, extracts and outputs; enforce applicable restrictions across each selected delivery surface and external processor disclosure.",
+      "proof_and_owners": "F6/G2/G3; engineered lineage; fixture-verified conflicting-input and independent-source cases; staging-verified UI/export/digest/API paths.",
+      "outline_ids": [
+        "OL-A2-0219",
+        "OL-A2-0262",
+        "OL-A2-0365",
+        "OL-A2-0366",
+        "OL-A2-0455"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0003",
+      "unit_id": "B1",
+      "statement": "Enforce authorized lifecycle transitions and purpose-scoped delegation, with actor, rationale, policy history, review owner/expiry; automated collectors cannot widen admission.",
+      "proof_and_owners": "F1/G4/G5/I2; engineered model; fixture-verified invalid transitions; staging-verified authorization/history.",
+      "outline_ids": [
+        "OL-A2-0218",
+        "OL-A2-0279",
+        "OL-A2-0374",
+        "OL-A2-0375",
+        "OL-A2-0382"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0004",
+      "unit_id": "B1",
+      "statement": "Classify and minimize personal/restricted fields before sharing; block excluded fields/purposes and require a recorded separate policy for contact enrichment or eligibility/campaign uses.",
+      "proof_and_owners": "F1/F6/G3/H2; engineered classification; fixture-verified hidden-field/sole-proprietor/derived leakage; staging-verified all selected output surfaces.",
+      "outline_ids": [
+        "OL-A2-0219",
+        "OL-A2-0352",
+        "OL-A2-0367",
+        "OL-A2-0369",
+        "OL-A2-0370",
+        "OL-A2-0371",
+        "OL-A2-0449",
+        "OL-A2-0455"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0005",
+      "unit_id": "B1",
+      "statement": "Apply source-specific retention/erasure to controlled raw and derived copies; invalidate/recompute outputs, preserve only permitted tombstones and record replay limits and feasible downstream corrections.",
+      "proof_and_owners": "F6/G2/G5/I4; engineered lifecycle; fixture-verified propagation; staging-verified composed erase/restore/correction; live-executed actual authorized controlled-store workflow.",
+      "outline_ids": [
+        "OL-A2-0027",
+        "OL-A2-0364",
+        "OL-A2-0367",
+        "OL-A2-0371"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0006",
+      "unit_id": "B1",
+      "statement": "Deliver required source/licence/date/nonendorsement notices and evidence links per field/output policy, including rating/currentness constraints when selected.",
+      "proof_and_owners": "F6/H3/H4/G7; engineered rendering rules; fixture-verified attribution permutations; staging-verified exports/digests/API; public exact release when separately authorized.",
+      "outline_ids": [
+        "OL-A2-0367"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0007",
+      "unit_id": "B1",
+      "statement": "Detect or receive material policy changes/withdrawals/expiry, preserve prior decisions, quarantine affected reliance, and require review before resumed use without silently treating old terms as current.",
+      "proof_and_owners": "F1/G5; engineered trigger/impact contract; fixture-verified change/expiry; staging-verified suspend/resume and downstream notification.",
+      "outline_ids": [
+        "OL-A2-0279",
+        "OL-A2-0375"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0008",
+      "unit_id": "B1",
+      "statement": "Bind acquisition to exact approved transport/auth/resource/rate/limits; classify challenges/failures and require reassessment before browser/API/host fallback.",
+      "proof_and_owners": "F2/G3/G4; engineered access envelope; fixture-verified login/403/rate-limit/fallback; staging-verified stop behavior; live-executed authorized actual interface.",
+      "outline_ids": [
+        "OL-A2-0248",
+        "OL-A2-0363",
+        "OL-A2-0368",
+        "OL-A2-0388"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0009",
+      "unit_id": "B1",
+      "statement": "Express customer internal-use, download, embedding and resale rights no broader than applicable upstream decisions; propagate correction/suppression obligations and record delivery versions where permitted.",
+      "proof_and_owners": "F1/F6/H2/H4; engineered entitlement/use contract; fixture-verified prohibited resale/channel; staging-verified delivery/revocation; human-completed actual required agreement/decision when applicable.",
+      "outline_ids": [
+        "OL-A2-0262",
+        "OL-A2-0339",
+        "OL-A2-0352",
+        "OL-A2-0366",
+        "OL-A2-0368",
+        "OL-A2-0419"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    },
+    {
+      "req_id": "REQ-POL-0010",
+      "unit_id": "B1",
+      "statement": "Keep code/schema/docs/dependency licences separate from data/fixture licences and gate public artefacts against restricted data, secret-bearing locators and unpermitted samples.",
+      "proof_and_owners": "G1/G3/G7/I4; engineered release inventory; fixture-verified prohibited-content cases; staging-verified release review; public authorized artefact; human-completed actual required release/permission decision.",
+      "outline_ids": [
+        "OL-A2-0247",
+        "OL-A2-0279",
+        "OL-A2-0311",
+        "OL-A2-0412",
+        "OL-A2-0416",
+        "OL-A2-0466"
+      ],
+      "decision_ids": [
+        "Q-3",
+        "Q-4",
+        "Q-5"
+      ],
+      "acceptance_layer": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "disposition": "proposed",
+      "all_layers_unpassed": true,
+      "note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "spec_anchor": null,
+      "evidence_landing": "docs/research/B1_access_rights_framework.md#findings"
+    }
+  ],
+  "unused_range": "REQ-POL-0011..0199",
+  "ratification": false
+}

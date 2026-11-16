@@ -1,0 +1,159 @@
+{
+  "schema": "enargeia.phase2.group-acceptance/1",
+  "accepted_at": "2026-11-15T22:36:24Z",
+  "coordinator": "/root",
+  "ordered_units": [
+    "B205",
+    "D203",
+    "O206"
+  ],
+  "status": "accepted-design-contributions; exact founder adoption pending",
+  "candidate_and_installed_files": [
+    {
+      "path": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "sha256": "c62204b0b1441c1b98ac5b007dd7f29e6c28421ee07bf99dcf34803861e55a4e"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-contracts.json",
+      "sha256": "88039bdd302c1756e2c254c2220cc83b49e0a5162f31eeb6c9c550c6fe3879ea"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-fixtures.json",
+      "sha256": "5c9ed07c39abd9b43e3ebdbfb0dd6ef837b69ef04e694d10a26a2186b8fe6c3b"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-requirements.json",
+      "sha256": "d6924ebe5098c6c745ed0ff67ad95aaf30384a4c97fa5fc9bd70e340b8e5a028"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-inputs.json",
+      "sha256": "301f8f2dd391512698a66b7f65e7c5d0499ce546ae5680704ae0bbdec1ed1d9f"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-check.py",
+      "sha256": "688bb751dbf3b2cbcba4b984be2b0a62c92334e0105f99673cdd66a45d534808"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-check-result.json",
+      "sha256": "0dadb1eca9d7e00fbbd75cd782913b387a89be6cb69c7e20d2844847152637f2"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-handoff.json",
+      "sha256": "2476f858a56ded7fb1cbc149aaa1901f8eefcf1ec345aaba017702ef8f2ad2d7"
+    },
+    {
+      "path": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-inputs.json",
+      "sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-field-handoff.json",
+      "sha256": "53cf3a6cda817d20f090da350f2578a1bae16d061f7944ac3fe297d729d6d688"
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-root-schema-addendum.json",
+      "sha256": "838f8d18bc3ad267f106a9e608228d781f6b6ad3d7bd31a43eae6e98a4e5e369"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.7.json",
+      "sha256": "5f8a2d6acd5a9f350688d2b57eb157b51e9d9050860323f9e6c6509a5c33d901"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+      "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06"
+    },
+    {
+      "path": "docs/design/engine-phase2/O206-synthesis-map.json",
+      "sha256": "842f2cf1be28f2ab6d870b8f053ade14bed1094534b0bfc65f9ac8f9dd642601"
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.7.json",
+      "sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-check.py",
+      "sha256": "976ed930a0a03d4c10f80bbc7226dd3744fc649430d383a062effebbd5a4925f"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-contract.json",
+      "sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-fixtures.json",
+      "sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-check.py",
+      "sha256": "8c4e4c8e30ac1cdf50ff5bda7f02d15fd5d741d5e3b04a74f047b250555d5370"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-corrections.md",
+      "sha256": "9588dd13f38d0c0e3d0a6a30d8a4dfe1e683fcf66c349a722e8bfc546f448baa"
+    }
+  ],
+  "review": {
+    "path": "docs/design/engine-phase2/O206-review.md",
+    "sha256": "68e759fc5c6890a3b231061e9b601647ec566bc88e158fe9ef406a4c9a5fbf08",
+    "disposition": "one original-first substantive review; grouped R1/R2"
+  },
+  "affected_recheck": {
+    "path": "docs/design/engine-phase2/O206-recheck.md",
+    "sha256": "a89037db32fba09fcfac1391dd5f2a8b399ae8f6714a04512395262b2a71f3c0",
+    "disposition": "PASS; R1/R2 closed, no actionable residual",
+    "independent_checks": "22 candidate identities and20 pure composition scenarios; correlated synthetic evidence"
+  },
+  "root_checks": {
+    "path": "docs/design/engine-phase2/O206-final-static-checks.json",
+    "sha256": "bedc1e7ca1b3157ba2a6dd29249acff2e6e71b6fcc7188d862f383e2840929c7",
+    "scope": "1410 bounded offline diagnostics; actual221 parser IDs; retained208 bodies/full tail/96 registry rows;219 current registered identities and6 local links"
+  },
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+    "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06"
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.7.json",
+    "sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b"
+  },
+  "preserved_base": {
+    "spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+    "packet_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+  },
+  "requirements": {
+    "original": 112,
+    "previous_phase2": 96,
+    "new": 13,
+    "total": 221,
+    "unused_reservation": "REQ-P2-NYC-0014..0040 remains metadata only"
+  },
+  "source_scope": {
+    "author_documentary_targets": 10,
+    "root_documentary_targets": 6,
+    "reviewer_documentary_targets": 5,
+    "affected_recheck_new_targets": 0,
+    "limits": "Heading-only/failed/omitted-source branches retain their recorded unknowns; no data/API rows or source admission"
+  },
+  "effort": "Fresh bounded Astra High research/design/review plus bounded R2 contributor; no escalation; token/money totals unknown",
+  "remaining": [
+    "Remaining interactive walkthrough then actual exact ER05/O204 adoption",
+    "O205 accepted successor/decomposition handoff with complete-run256k packaging",
+    "All actual source/runtime/independent-truth/ER/holdout/human/operational/commercial/original full-tail gates"
+  ],
+  "not_performed": [
+    "implementation",
+    "decomposition",
+    "source activation or permission renewal",
+    "held access",
+    "deployment",
+    "publication",
+    "external messages",
+    "spending"
+  ]
+}

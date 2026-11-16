@@ -1,0 +1,277 @@
+{
+  "schema": "enargeia.b203.challenger-inputs/1",
+  "unit": "B203",
+  "author": "/root/b203_challenger_bridges",
+  "created_at": "2026-11-15T20:58:11Z",
+  "local_input_hash_observation": "Exact named files hashed at 2026-11-15T20:54:03Z and again while producing this manifest; mutable planning inputs may later legitimately change.",
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "Full exact file, first read."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "read_scope": "Full exact recovery file."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+      "sha256": "be4d43df89c791704ddd479c624dbda26e134a9bfcd7e5d536e85bea5379ea74",
+      "read_scope": "Opening current-phase and restrictions material returned in aggregate; historical tail not claimed read."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "211118e09ee90ae29254c38bc0abc1847c94d10acf96bc582096310825febcf8",
+      "read_scope": "Sections 1-4 operative bounded work/source use/review/conservation procedures; aggregate truncation prevents a full-file read claim."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "296b14cd9d5122995b164f8522b3b039c464cf19023ddcb7147ca18e921d555d",
+      "read_scope": "Current state, B203 row and change log through latest B203 start; exact initial 18000 characters requested."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "222015886833e14a8c24f866908b6e6b39c12490712f045568abdb113571887f",
+      "read_scope": "Last 26000 characters requested; latest B202/B203 amendments and procedural boundaries read; no full plan audit."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/execution.json",
+      "sha256": "6597035acf8a8815fdd94d2c70074c28fd089673def768beb5c8a92fd9ec4351",
+      "read_scope": "Last 7000 characters returned; latest mutable planning context only, not complete execution audit."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "7b98bfee6b9972bed1d2ad0d0400b98a1573a1720dae34cfd1f55e5cd90dfc8e",
+      "read_scope": "Exact B203 object selected by ID; full bytes hashed, not substantive whole-file audit."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+      "sha256": "e82763daa7321f2435c7d6e636ef1927d7c23df5bb6ced52224683118020a6d4",
+      "read_scope": "Full text reread after initial aggregate truncation, including next-step selection requirements."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e",
+      "read_scope": "Full text reread after initial aggregate truncation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/B202-opportunities.md",
+      "sha256": "dcd57e64156b12816c6a2230d6a8e17921e5ffc65dad4d1d57ed0eda5e0df2b5",
+      "read_scope": "Full text separately reread after initial aggregate truncation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/B202-opportunities-inputs.json",
+      "sha256": "34a8aec9267eb79e6a504d79054ce4616bc7e9f8eee4a8322c4ec789cdd53318",
+      "read_scope": "Full manifest returned/read, especially S01/S02/S05 and all evidence limits."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/B202-root-evidence.json",
+      "sha256": "9365261bdcb87a785170125fa4e24aa3b159ab783be18fd4fb117c9c814349c2",
+      "read_scope": "Full manifest returned/read; prior R1-R4 reuse qualified."
+    }
+  ],
+  "purpose_and_method": {
+    "purpose": "Internal documentary feasibility comparison of NYC/Chicago performance/permit/site and charging-host/site challengers to first connected proof.",
+    "selected_fields": "Publisher descriptions of population, schema/key/identifier semantics, relation/grain/time, units/reporting boundary, caveats. No actual row/contact extraction.",
+    "method": "Ordinary public official documentation/catalog/codebook search and page opens; no API payload or record queries.",
+    "recipients": "Assigned research agents and founder via program notes.",
+    "storage": "Only these two assigned scratch files: author paraphrases, URLs/scopes/timestamps and input hashes; no web body capture.",
+    "retention": "Program research evidence; no expired original custody reused.",
+    "output_use": "Internal experimental selection/design, no dataset redistribution.",
+    "source_admission": "Unresolved for future payload/processor/retention/redistribution acts; current public documentation does not grant these rights.",
+    "stop_conditions": "Actual denial or material conflicting restriction stops exact affected route; Chicago Terms403 and Q8 routes remained stopped."
+  },
+  "new_primary_sources": [
+    {
+      "id": "N1",
+      "url": "https://www.nyc.gov/assets/buildings/pdf/2025_benchmarking.pdf",
+      "title": "2025 Benchmarking Forum",
+      "read_scope": "Slides 6,12-19 targeted BIN/campus finds; incidental later utility slides not used for numeric claims. Illustrative rows excluded.",
+      "limits": "Direct explanatory PDF; 2025 title. No actual disclosure data, effective migration date or live schema.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N2",
+      "url": "https://www.nyc.gov/site/buildings/industry/dob-now-build-faqs.page",
+      "title": "DOB NOW Build FAQ",
+      "read_scope": "Search for Filings and job-versus-filing; explicit finds for Each job contains and Search by BIN.",
+      "limits": "Direct FAQ; not actual record or key uniqueness proof.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N3",
+      "url": "https://data.cityofnewyork.us/Housing-Development/DOB-NOW-Build-Approved-Permits/rbx6-tga4/25423",
+      "title": "DOB NOW Approved Permits",
+      "read_scope": "Direct open only heading. Official indexed About/population and Columns descriptions; schema identity/exclusion only, no rows/update reliability.",
+      "limits": "Partially verified indexed catalog; excludes Electrical/Elevator/LAA. Unique/revision key unverified.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N4",
+      "url": "https://data.cityofchicago.org/Environment-Sustainable-Development/Chicago-Energy-Benchmarking/xq83-jr8c",
+      "title": "Chicago Energy Benchmarking",
+      "read_scope": "Direct open only heading. Indexed official About/Columns: reporting property/campus, id/data_year/reporting_status/building count/GFA and disclosure scope.",
+      "limits": "Partially verified indexed catalog. No source terms renewed and no current data or permit crosswalk.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N5",
+      "url": "https://afdc.energy.gov/stations/charging-networks",
+      "title": "AFDC Electric Vehicle Charging Networks",
+      "read_scope": "Terminology and Data Collection Methods (rendered lines61-86). Dynamic network table incidentally returned by renderer; no rows/counts used or retained.",
+      "limits": "Direct method/role documentation; no actual station or import-performance observation.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N6",
+      "url": "https://www.nyc.gov/html/dot/html/motorist/electric-vehicles.shtml",
+      "title": "NYC DOT Electric Vehicles",
+      "read_scope": "DC Fast Charger Program descriptive narrative and role/site relationship route. Incidental locations/rates/performance text ignored; no mapped/query result or site label used.",
+      "limits": "Direct program explanation. No keyed crosswalk, general-host coverage or station availability established.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N7",
+      "url": "https://www.nyc.gov/assets/buildings/pdf/benchmarking_campus.pdf",
+      "title": "Benchmarking a Campus",
+      "read_scope": "Pages2,9-10,30-32,51 parent/child/shared consumption semantic text; illustrative identities and data ignored.",
+      "limits": "Undated displayed guide. Older template workflow differs from 2026 checklist; scope/epoch tension retained.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N8",
+      "url": "https://www.nyc.gov/assets/buildings/pdf/benchmarking_checklist.pdf",
+      "title": "NYC Benchmarking Checklist",
+      "read_scope": "All three pages: internal 2026 covered-list reference, ID formats, parent/child shared meters, whole calendar year, gap/overlap checks.",
+      "limits": "Current-year reference, not independently dated publication or actual reporting success.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    },
+    {
+      "id": "N9",
+      "url": "https://www.nyc.gov/assets/planning/download/pdf/data-maps/open-data/padgui.pdf",
+      "title": "Property Address Directory guide",
+      "read_scope": "Introduction; ADR schema; BBL and BIN definitions including temporary and empty identifiers; no actual PAD rows.",
+      "limits": "Geographic documentary semantics only. License mentioned; actual intended data-use terms unresolved.",
+      "observed_utc_window": [
+        "2026-11-15T20:51:40Z",
+        "2026-11-15T20:54:03Z"
+      ],
+      "body_hash": null
+    }
+  ],
+  "search_navigation": {
+    "queries": [
+      "NYC benchmarking 2025 individual BIN Portfolio Manager multiple buildings NYCBIN (site:nyc.gov)",
+      "NYC DOB NOW Build approved permits data dictionary BIN job filing number (site:nyc.gov)",
+      "Chicago energy benchmarking data guide building id reporting year data (site:chicago.gov)",
+      "Chicago Energy Benchmarking xq83-jr8c data year ID building square feet (domains data.cityofchicago.org/chicago.gov)",
+      "electric vehicle charging station host facility location data collection verification (domains AFDC/NLR)",
+      "electric vehicle charging installation site parking garage host (domains nyc.gov/chicago.gov)",
+      "\"DOB NOW: Build \u2013 Approved Permits\" \"Bin\" \"Issued Date\" -widgets -api -rows (NYC catalog domain)",
+      "\"Chicago Energy Benchmarking\" \"Source EUI\" \"Site EUI\" -widgets -api -rows (Chicago catalog domain)",
+      "NYC PAD property address directory BIN building identification number dummy BIN address range documentation (nyc.gov, recency1000)",
+      "\"DOB NOW: Build \u2013 Approved Permits\" \"Sequence Number\" \"Bin\" -widgets -rows.pdf -\"limited\" (NYC catalog domain)"
+    ],
+    "count": 10,
+    "limits": "Queries were navigation, not proof of effective filtering. Engines returned incidental row snippets despite exclusion terms. Nonprimary pages and community-created views not relied upon. No search result was used as a source row."
+  },
+  "indexed_catalog_aliases_used_for_same_N3_description": [
+    "https://data.cityofnewyork.us/d/rbx6-tga4",
+    "https://data.cityofnewyork.us/dataset/rbx6-tga4",
+    "https://data.cityofnewyork.us/City-Government/DOB-NOW-Build-Approved-Permits/rbx6-tga4",
+    "https://data.cityofnewyork.us/Housing-Development/DOB-NOW-Build-Approved-Permits/rbx6-tga4/data"
+  ],
+  "aliases_note": "Only indexed descriptive/schema material from the same publisher catalog; no alias directly opened and no data/export endpoint invoked. Indexed dates vary and are not used as currentness evidence.",
+  "incidental_content_excluded": [
+    {
+      "url": "https://data.cityofnewyork.us/widgets/rbx6-tga4",
+      "scope": "Incidental search rows; not opened/used/extracted."
+    },
+    {
+      "url": "https://data.cityofnewyork.us/w/rbx6-tga4/caer-yrtv",
+      "scope": "Incidental search widget results with cursor parameters; no opens or records used."
+    },
+    {
+      "url": "https://data.cityofchicago.org/api/views/tepd-j7h5/rows.pdf",
+      "scope": "Incidental search result with app_token query; no API request, open, export or row use. Token parameter not retained."
+    },
+    {
+      "url": "https://data.cityofchicago.org/api/views/g5i5-yz37/rows.pdf",
+      "scope": "Incidental search result with app_token query; no API request, open, export or row use. Token parameter not retained."
+    },
+    {
+      "url": "https://data.cityofnewyork.us/Housing-Development/DOB-Now-Permits-limited/8sk9-t6ee",
+      "scope": "Community-created view not used as primary schema authority."
+    },
+    {
+      "url": "https://data.cityofnewyork.us/d/id77-hhaj",
+      "scope": "Community-created view not used as primary authority."
+    }
+  ],
+  "reused_B202_evidence": {
+    "source_manifest": "docs/research/engine-phase2/B202-opportunities-inputs.json",
+    "source_ids": [
+      "S01",
+      "S02",
+      "S05"
+    ],
+    "root_manifest": "docs/research/engine-phase2/B202-root-evidence.json",
+    "scope": "Accepted documentary descriptions/limits only; no original reopening. POI/GERS and BuildingSync references remain explanatory, no new feature or corpus."
+  },
+  "root_attributed_handoffs": [
+    "Existing C202 JoinContract/typed convert_unit and D202 declared_measure/nonoverlap contracts already provide generic architecture; bounded domain semantics/bindings still needed. Not independently reread here.",
+    "Inherited author finds Chicago licence\u2192inspection strongest historically observed candidate association; permit\u2192operating-licence remains unsubstantiated in NYC/Chicago. Not independently reread here; root integration must cite exact earlier evidence."
+  ],
+  "accounting": {
+    "distinct_new_primary_targets_opened": 9,
+    "direct_substantive_bodies": 7,
+    "heading_only_catalog_opens": 2,
+    "open_calls_including_same_page_scopes": 13,
+    "same_page_find_calls": 6,
+    "source_body_files_saved": 0,
+    "dataset_api_requests": 0,
+    "row_exports_downloads": 0,
+    "station_requests": 0,
+    "registry_map_record_queries": 0,
+    "actual_rows_used_for_claims_or_labels": 0,
+    "new_account_payment_outreach_implementation": 0
+  },
+  "output": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-challenger.md",
+    "sha256": "9dbba834353d1f2a31bb7167d4d40d2fb2513d6dbf154e5e0cefa1eedd47fd64"
+  },
+  "assurance": "Author contribution only; root synthesis then one separate independent review. No self-acceptance, empirical/J01/rights/design/adoption claim."
+}

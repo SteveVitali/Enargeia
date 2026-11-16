@@ -1,0 +1,7626 @@
+[
+  {
+    "id": "HUMAN-H1",
+    "title": "Runtime compatibility and actual verification staffing",
+    "kind": "human",
+    "phase": "foundation",
+    "owner": "Implementation coordinator with actual dependency/security owner",
+    "scheduled": "SETUP before T1",
+    "blocks": "T1 and dependent runtime implementation",
+    "claim": "Supported compatible runtime, current provider environment, independent verification or staffed continuity",
+    "body": "Record actual compatible dependency/OS/runtime evidence and exact lock/SBOM/licences. Resolve MFA1.18.1 phone-field<9/qrcode<9 plus exact Stripe/Svix packages; actual provider minor/region/TLS/processor/retention before that dependent path. Name independent verification executor and accepted continuity for OBS-A2-01. Do not ask Q5 again or appoint a role by inference.",
+    "sequence": 1,
+    "file": "01_HUMAN-H1__runtime-compatibility-and-actual-verification-staffing.md"
+  },
+  {
+    "id": "GATE-G1",
+    "title": "Exact environment before dependent implementation",
+    "kind": "gate",
+    "phase": "foundation",
+    "criterion": "Before dependent implementation, G3/G5/G7 verify actual provider minor/region/processors/retention/TLS, exact compatible dependencies/build/OS licences and security, and freeze the lock/SBOM.",
+    "source": "canonical §7",
+    "body": "Unsupported relevant capability holds only its dependent implementation. Source/provider accounts, external evidence acquisition and production activation remain separately unauthorized. Unknown or incompatible package has no guessed pass.",
+    "sequence": 2,
+    "file": "02_GATE-G1__exact-environment-before-dependent-implementation.md"
+  },
+  {
+    "id": "T1",
+    "title": "Exact runtime and integrated schema installation",
+    "section": "5–7",
+    "loads": [
+      [
+        "SQL",
+        "lines:1-9"
+      ],
+      [
+        "SQL",
+        "lines:43-79"
+      ],
+      [
+        "SQL",
+        "lines:444-504"
+      ],
+      [
+        "SQL",
+        "lines:552-571"
+      ],
+      [
+        "SQL",
+        "lines:1214-1214"
+      ],
+      [
+        "SQL",
+        "lines:1434-1584"
+      ],
+      [
+        "SQL",
+        "lines:1734-1856"
+      ],
+      [
+        "J1",
+        "/storage_semantics"
+      ],
+      [
+        "J1",
+        "/sql"
+      ],
+      [
+        "G3",
+        "/role_qualifiers"
+      ]
+    ],
+    "goal": "Install the admitted exact runtime and one unchanged J1 integrated schema into an isolated local test environment with every service disabled by default.",
+    "deliverables": [
+      "Record exact compatible dependency lock, build/OS licence and SBOM evidence from HUMAN-H1; do not resolve missing package/provider facts by guessing.",
+      "Copy the complete pinned J1 SQL artifact byte-for-byte and apply once; never concatenate G2 historical SQL. Validate the entire installed catalog, policies, grants, constraints and final replacement guards through structural introspection.",
+      "Provide local database/test harness and exact module-path map; all hosted/source/provider activation remains disabled."
+    ],
+    "ac": [
+      "Whole-file hash and installed object inventory match the accepted SQL authority; actual dedicated nonowner roles cannot bypass immutable document/schema equality or tenant policy.",
+      "Run real PostgreSQL18 rollback/role/constraint probes; full final appended guards are installed before any client can use the database."
+    ],
+    "symbols": "Owns dependency lock, migration ordering, catalog map and no-network fixture harness; later handler tickets own semantic behavior of their named SQL symbols.",
+    "req": [],
+    "extra": 0,
+    "lines": 400,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "SQL",
+        "lines:1-9"
+      ],
+      [
+        "SQL",
+        "lines:43-79"
+      ],
+      [
+        "SQL",
+        "lines:444-504"
+      ],
+      [
+        "SQL",
+        "lines:552-571"
+      ],
+      [
+        "SQL",
+        "lines:1214-1214"
+      ],
+      [
+        "SQL",
+        "lines:1434-1584"
+      ],
+      [
+        "SQL",
+        "lines:1734-1856"
+      ],
+      [
+        "J1",
+        "/storage_semantics"
+      ],
+      [
+        "J1",
+        "/sql"
+      ],
+      [
+        "G3",
+        "/role_qualifiers"
+      ]
+    ],
+    "selected_bytes": 48325,
+    "closure_bytes": 48325,
+    "estimate_tokens": 32574,
+    "narrative_bytes": 14790,
+    "sequence": 3,
+    "file": "03_T1__exact-runtime-and-integrated-schema-installation.md",
+    "orientation_bytes": 10603
+  },
+  {
+    "id": "HUMAN-H2",
+    "title": "Source processors private-input and service authority",
+    "kind": "human",
+    "phase": "activation",
+    "owner": "Actual action owner with B1/F1/G3/G5/H2 evidence owners",
+    "scheduled": "Before first relevant source, recipient, private-input, provider, notice or publication act wherever it occurs",
+    "blocks": "LIVE.1 / PUB.1 and any earlier affected real act",
+    "claim": "Current source/customer/processor/private-input/payment/mail/public authority",
+    "body": "Produce exact U01–U06/V01–V03/V07/V08 evidence: resource/field/method/rate/recurrence/recipient/processor/storage/retention, real preview, tenant relationship, merchant/tax/refund and actual provider realms. Preserve all holds in canonical §12 and ACTIVE_WORK. Safe alternative is disabled adapter and synthetic private fixtures; no retained-source replay. At each actual used source act load original B1-ASSESS and A4-PROBE instruments as well as current F1 decisions; these are activation duties, not replaced by offline F1 schema tests.",
+    "sequence": 4,
+    "file": "04_HUMAN-H2__source-processors-private-input-and-service-authority.md"
+  },
+  {
+    "id": "T2",
+    "title": "Exact-use admission and lifecycle",
+    "section": "2",
+    "loads": [
+      [
+        "F1",
+        "/type_system"
+      ],
+      [
+        "F1",
+        "/semantic_invariants"
+      ],
+      [
+        "F1",
+        "/resources"
+      ],
+      [
+        "F1",
+        "/field_groups"
+      ],
+      [
+        "F1",
+        "/field_policy_landing"
+      ],
+      [
+        "F1",
+        "/unresolved_uses"
+      ],
+      [
+        "F1",
+        "/lifecycle_contract"
+      ],
+      [
+        "F1",
+        "/failure_recovery_contract"
+      ],
+      [
+        "F1",
+        "/acceptance_contract"
+      ],
+      [
+        "F1",
+        "/use_decisions"
+      ],
+      [
+        "F1",
+        "/requirement_refinements"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 2. Selected registry and field policies"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 3. Versioned typed contracts and authorization semantics"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 4. Exact intended-use matrix"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 5. Lifecycle, exceptions, expiry and correction"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 6. Consumer seams, failures and resource expectations"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 8. Acceptance layers and counterexamples"
+      ],
+      [
+        "F1-USES",
+        "## 7. Owned unresolved uses and external-review landings"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/0"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/2"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/3"
+      ],
+      [
+        "I4",
+        "/existing_requirements/3"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/8"
+      ],
+      [
+        "I4",
+        "/existing_requirements/8"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/0"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/2"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/3"
+      ],
+      [
+        "I4",
+        "/existing_requirements/3"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/8"
+      ],
+      [
+        "I4",
+        "/existing_requirements/8"
+      ]
+    ],
+    "goal": "Make every data act depend on current exact resource/field/actor/purpose/use authority.",
+    "deliverables": [
+      "Implement F1 type system, exact evaluation and source/field minimization lifecycle with default deny for material unknown/expiry.",
+      "Expose a single policy evaluation interface consumed by acquisition, serving, private input and correction; preserve U01–U06 separately."
+    ],
+    "ac": [
+      "Mutating each material scope, recipient, field, retention, expiry or evidence identity rejects affected use; unrelated supported acts remain possible.",
+      "No actor can self-promote admission; denied current evaluation does not disclose payload/count/subject existence."
+    ],
+    "symbols": "F1 UseScope/UseEvaluation and lifecycle decisions; downstream tickets consume rather than redefine them.",
+    "req": [
+      "REQ-POL-0001",
+      "REQ-POL-0003",
+      "REQ-POL-0004",
+      "REQ-POL-0009"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F1",
+        "/type_system"
+      ],
+      [
+        "F1",
+        "/semantic_invariants"
+      ],
+      [
+        "F1",
+        "/resources"
+      ],
+      [
+        "F1",
+        "/field_groups"
+      ],
+      [
+        "F1",
+        "/field_policy_landing"
+      ],
+      [
+        "F1",
+        "/unresolved_uses"
+      ],
+      [
+        "F1",
+        "/lifecycle_contract"
+      ],
+      [
+        "F1",
+        "/failure_recovery_contract"
+      ],
+      [
+        "F1",
+        "/acceptance_contract"
+      ],
+      [
+        "F1",
+        "/use_decisions"
+      ],
+      [
+        "F1",
+        "/requirement_refinements"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 2. Selected registry and field policies"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 3. Versioned typed contracts and authorization semantics"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 4. Exact intended-use matrix"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 5. Lifecycle, exceptions, expiry and correction"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 6. Consumer seams, failures and resource expectations"
+      ],
+      [
+        "F1-PROTOCOL",
+        "## 8. Acceptance layers and counterexamples"
+      ],
+      [
+        "F1-USES",
+        "## 7. Owned unresolved uses and external-review landings"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/0"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/2"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/3"
+      ],
+      [
+        "I4",
+        "/existing_requirements/3"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/8"
+      ],
+      [
+        "I4",
+        "/existing_requirements/8"
+      ]
+    ],
+    "selected_bytes": 71906,
+    "closure_bytes": 66810,
+    "estimate_tokens": 38952,
+    "narrative_bytes": 5215,
+    "sequence": 5,
+    "file": "05_T2__exact-use-admission-and-lifecycle.md",
+    "orientation_bytes": 20829
+  },
+  {
+    "id": "T3",
+    "title": "Accounts roles and current authorization",
+    "section": "6",
+    "loads": [
+      [
+        "G3",
+        "/endpoint_permissions"
+      ],
+      [
+        "G3",
+        "/lifecycle"
+      ],
+      [
+        "G3",
+        "/permission_catalog"
+      ],
+      [
+        "G3",
+        "/role_permissions"
+      ],
+      [
+        "G3",
+        "/role_qualifiers"
+      ],
+      [
+        "G3",
+        "/semantic_invariants"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/MailboxVerification"
+      ],
+      [
+        "J1",
+        "/effective_security_schema"
+      ],
+      [
+        "REQ-G3",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/29"
+      ],
+      [
+        "REQ-G3",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/30"
+      ],
+      [
+        "SQL",
+        "lines:572-602"
+      ],
+      [
+        "SQL",
+        "lines:1496-1520"
+      ],
+      [
+        "REQ-G3",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/29"
+      ],
+      [
+        "REQ-G3",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/30"
+      ],
+      [
+        "J1",
+        "/permission_extension"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ]
+    ],
+    "goal": "Bind tenant and operation authority to the actual current authenticated principal and effective J1 security schema.",
+    "deliverables": [
+      "Implement mailbox verification, ownership/recovery, sessions, API credential scope and revocation under G3/J1.",
+      "Enforce separate collector/parser/writer/policy/billing/support/deploy/recovery identities and current owner-session purchase/preference controls."
+    ],
+    "ac": [
+      "Single-use verification/recovery proof, current generation, owner/API scope intersections, recent-auth/CSRF; cross-tenant missing-object indistinguishability and no shared-null access; actual-role bypass tests.",
+      "Exercise current G3/J1 permission catalog, role additions and complete operation map through authentication middleware using a local probe handler; reject stale/revoked/cross-tenant/unsupported owner-session credentials. T15/T16 own actual business-route response tests."
+    ],
+    "symbols": "principal,membership,credential; trusted authenticator and current SecurityContext; effective J1 credential/context/release delta",
+    "req": [
+      "REQ-SEC-0001",
+      "REQ-SEC-0002"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G3",
+        "/endpoint_permissions"
+      ],
+      [
+        "G3",
+        "/lifecycle"
+      ],
+      [
+        "G3",
+        "/permission_catalog"
+      ],
+      [
+        "G3",
+        "/role_permissions"
+      ],
+      [
+        "G3",
+        "/role_qualifiers"
+      ],
+      [
+        "G3",
+        "/semantic_invariants"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/MailboxVerification"
+      ],
+      [
+        "J1",
+        "/effective_security_schema"
+      ],
+      [
+        "REQ-G3",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/29"
+      ],
+      [
+        "I4",
+        "/existing_requirements/30"
+      ],
+      [
+        "SQL",
+        "lines:572-602"
+      ],
+      [
+        "SQL",
+        "lines:1496-1520"
+      ],
+      [
+        "J1",
+        "/permission_extension"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ]
+    ],
+    "selected_bytes": 52118,
+    "closure_bytes": 45723,
+    "estimate_tokens": 29670,
+    "narrative_bytes": 3936,
+    "sequence": 6,
+    "file": "06_T3__accounts-roles-and-current-authorization.md",
+    "orientation_bytes": 15350
+  },
+  {
+    "id": "T4",
+    "title": "Durable jobs original budgets and repair control",
+    "section": "6",
+    "loads": [
+      [
+        "G4",
+        "/budget_dimensions"
+      ],
+      [
+        "G4",
+        "/dependency_predicates"
+      ],
+      [
+        "G4",
+        "/design_schema"
+      ],
+      [
+        "G4",
+        "/g2_persistence_bridge"
+      ],
+      [
+        "G4",
+        "/job_states"
+      ],
+      [
+        "G4",
+        "/proposed_limits"
+      ],
+      [
+        "G4",
+        "/semantic_invariants"
+      ],
+      [
+        "G4",
+        "/repair_steps"
+      ],
+      [
+        "G4",
+        "/release_guard"
+      ],
+      [
+        "REQ-G4",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/31"
+      ],
+      [
+        "REQ-G4",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/32"
+      ],
+      [
+        "SQL",
+        "lines:122-153"
+      ],
+      [
+        "SQL",
+        "lines:217-234"
+      ],
+      [
+        "SQL",
+        "lines:603-659"
+      ],
+      [
+        "REQ-G4",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/31"
+      ],
+      [
+        "REQ-G4",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/32"
+      ]
+    ],
+    "goal": "Keep every attempt, child, retry and uncertain effect within one current original budget and fenced execution lineage.",
+    "deliverables": [
+      "Implement durable leases/cancellation/dependencies/outbox/root reservations and bounded retry/dead-letter repair.",
+      "Implement exact artifact-bound optional repair approval interfaces without activating production inference or allowing agent self-approval."
+    ],
+    "ac": [
+      "Monotonic fence; cancellation and stale claim reject; unknown holds same original-root reservation; staging reuse compares complete fingerprint before accepted shortcut; no second logical key.",
+      "Race cancellation/lease expiry/retry/completed result through actual persistent entry points; ensure all spent/unknown reservations survive restart and required-but-unfunded duties retain ownership."
+    ],
+    "symbols": "job,cancellation_scope,root_budget,lease_scope,outbox_binding,staging_attempt; all transitions owned here",
+    "req": [
+      "REQ-JOB-0001",
+      "REQ-JOB-0002"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G4",
+        "/budget_dimensions"
+      ],
+      [
+        "G4",
+        "/dependency_predicates"
+      ],
+      [
+        "G4",
+        "/design_schema"
+      ],
+      [
+        "G4",
+        "/g2_persistence_bridge"
+      ],
+      [
+        "G4",
+        "/job_states"
+      ],
+      [
+        "G4",
+        "/proposed_limits"
+      ],
+      [
+        "G4",
+        "/semantic_invariants"
+      ],
+      [
+        "G4",
+        "/repair_steps"
+      ],
+      [
+        "G4",
+        "/release_guard"
+      ],
+      [
+        "REQ-G4",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/31"
+      ],
+      [
+        "I4",
+        "/existing_requirements/32"
+      ],
+      [
+        "SQL",
+        "lines:122-153"
+      ],
+      [
+        "SQL",
+        "lines:217-234"
+      ],
+      [
+        "SQL",
+        "lines:603-659"
+      ]
+    ],
+    "selected_bytes": 47859,
+    "closure_bytes": 40623,
+    "estimate_tokens": 27949,
+    "narrative_bytes": 3936,
+    "sequence": 7,
+    "file": "07_T4__durable-jobs-original-budgets-and-repair-control.md",
+    "orientation_bytes": 15287
+  },
+  {
+    "id": "T6",
+    "title": "Native cell parsing and Toronto profile",
+    "section": "3–4",
+    "loads": [
+      [
+        "F2",
+        "/schema_usage"
+      ],
+      [
+        "F2",
+        "/capability_gates"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeCell"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeObservation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/ParseResult"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/2"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/3"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/4"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/5"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/6"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/8"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/17"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/18"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/20"
+      ],
+      [
+        "F2",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/18"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/12"
+      ],
+      [
+        "F2",
+        "/native_profiles/0"
+      ],
+      [
+        "F2",
+        "/native_profiles/1"
+      ],
+      [
+        "F2",
+        "/native_profiles/2"
+      ],
+      [
+        "F2",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/18"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/12"
+      ]
+    ],
+    "goal": "Preserve actual native type, lexical key, state and epoch in admitted Toronto parse results.",
+    "deliverables": [
+      "Implement bounded isolated parser and Toronto active/cleared/history profile conformance; historical acquisition remains U02-gated and non-Toronto profiles are deferred to native expansion.",
+      "Preserve missing/null/empty/nil/policy-omitted/invalid/unavailable cells, repeated observations, conflicts and explicit historical-prefix limits."
+    ],
+    "ac": [
+      "Native lexical/type/date-state adversarial fixtures preserve every input outcome; same-key conflicts never become last-row-wins.",
+      "No native absence becomes closure, full history or a new business event; unavailable replay never reconstructs original bytes."
+    ],
+    "symbols": "NativeCell/NativeObservation/ParseResult and Toronto representation parser; T5 owns run completeness.",
+    "req": [
+      "REQ-ACQ-0002",
+      "REQ-TIME-0003"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F2",
+        "/schema_usage"
+      ],
+      [
+        "F2",
+        "/capability_gates"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeCell"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeObservation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/ParseResult"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/2"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/3"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/4"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/5"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/6"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/8"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/17"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/18"
+      ],
+      [
+        "F2",
+        "/semantic_invariants/20"
+      ],
+      [
+        "F2",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/18"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/12"
+      ],
+      [
+        "F2",
+        "/native_profiles/0"
+      ],
+      [
+        "F2",
+        "/native_profiles/1"
+      ],
+      [
+        "F2",
+        "/native_profiles/2"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Clock"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Counter"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Unknown"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 50238,
+    "closure_bytes": 52278,
+    "estimate_tokens": 33890,
+    "narrative_bytes": 9753,
+    "sequence": 8,
+    "file": "08_T6__native-cell-parsing-and-toronto-profile.md",
+    "orientation_bytes": 15637
+  },
+  {
+    "id": "T7",
+    "title": "Typed identity and temporal queries",
+    "section": "4",
+    "loads": [
+      [
+        "F3",
+        "/design_schema"
+      ],
+      [
+        "F3",
+        "/entity_catalog"
+      ],
+      [
+        "F3",
+        "/relationship_catalog"
+      ],
+      [
+        "F3",
+        "/predicate_catalog"
+      ],
+      [
+        "F3",
+        "/semantic_invariants"
+      ],
+      [
+        "F3",
+        "/query_algorithm"
+      ],
+      [
+        "F3",
+        "/temporal_match_rules"
+      ],
+      [
+        "F3",
+        "/lifecycle_contracts"
+      ],
+      [
+        "F3",
+        "/type_sets"
+      ],
+      [
+        "F3",
+        "/acceptance"
+      ],
+      [
+        "F3",
+        "/import_usage"
+      ],
+      [
+        "F3",
+        "/new_requirements"
+      ],
+      [
+        "F3",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/20"
+      ],
+      [
+        "F3",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/21"
+      ],
+      [
+        "F3",
+        "/new_requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/22"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/10"
+      ],
+      [
+        "F3",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/20"
+      ],
+      [
+        "F3",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/21"
+      ],
+      [
+        "F3",
+        "/new_requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/22"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/10"
+      ]
+    ],
+    "goal": "Represent native identity and reversible typed knowledge without unsupported real-world merging.",
+    "deliverables": [
+      "Implement F3 anchors/assertions/resolution/public-binding/private-reference type semantics and reversible change sets.",
+      "Implement observed/known/as-published/as-delivered/recomputed query modes, precise clock bounds and explicit unavailable history."
+    ],
+    "ac": [
+      "Preserve IDENT0002 reversible resolution and IDENT0003 temporal queries as separate proof rows; test merge/split/reversal, namespace/epoch collisions and whole-membership constraints.",
+      "PolicyGateFailure has null payload/count/snapshot and no existence signal; unresolved visibility interval returns history_unavailable; later knowledge never certifies earlier delivery."
+    ],
+    "symbols": "SourceRecordHandle, EntityAnchor, AssertionVersion, ResolutionDecision, PublicBindingVersion, TenantReference and TemporalQuery.",
+    "req": [
+      "REQ-IDENT-0001",
+      "REQ-IDENT-0002",
+      "REQ-IDENT-0003",
+      "REQ-TIME-0001"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F3",
+        "/design_schema"
+      ],
+      [
+        "F3",
+        "/entity_catalog"
+      ],
+      [
+        "F3",
+        "/relationship_catalog"
+      ],
+      [
+        "F3",
+        "/predicate_catalog"
+      ],
+      [
+        "F3",
+        "/semantic_invariants"
+      ],
+      [
+        "F3",
+        "/query_algorithm"
+      ],
+      [
+        "F3",
+        "/temporal_match_rules"
+      ],
+      [
+        "F3",
+        "/lifecycle_contracts"
+      ],
+      [
+        "F3",
+        "/type_sets"
+      ],
+      [
+        "F3",
+        "/acceptance"
+      ],
+      [
+        "F3",
+        "/import_usage"
+      ],
+      [
+        "F3",
+        "/new_requirements"
+      ],
+      [
+        "I4",
+        "/existing_requirements/20"
+      ],
+      [
+        "I4",
+        "/existing_requirements/21"
+      ],
+      [
+        "I4",
+        "/existing_requirements/22"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/10"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Clock"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Unknown"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeCell"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 72209,
+    "closure_bytes": 66612,
+    "estimate_tokens": 39337,
+    "narrative_bytes": 6343,
+    "sequence": 9,
+    "file": "09_T7__typed-identity-and-temporal-queries.md",
+    "orientation_bytes": 21052
+  },
+  {
+    "id": "T8",
+    "title": "Versioned mapping and native lookup",
+    "section": "4",
+    "loads": [
+      [
+        "F4",
+        "/design_schema/$defs/MappingRule"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/MappingProfile"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ExecutionBudget"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NormalizationRequest"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/AssertionProposal"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NormalizationResult"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/OperationFailure"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NormalizationOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NativeLookupRequest"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NativeLookupOutcome"
+      ],
+      [
+        "F4",
+        "/schema_usage"
+      ],
+      [
+        "F4",
+        "/predicate_registrations"
+      ],
+      [
+        "F4",
+        "/mapping_contracts"
+      ],
+      [
+        "F4",
+        "/native_lookup_bridge"
+      ],
+      [
+        "F4",
+        "/import_contract"
+      ],
+      [
+        "F4",
+        "/downstream_gates"
+      ],
+      [
+        "F4",
+        "/capability_gates_ref"
+      ],
+      [
+        "F4",
+        "/acceptance"
+      ],
+      [
+        "F4",
+        "/new_requirements/0"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/1"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/2"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/3"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/4"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/5"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/6"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/7"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/21"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/22"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/23"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/24"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/25"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/26"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/27"
+      ],
+      [
+        "F4",
+        "/operation_bridge/normalize"
+      ],
+      [
+        "F4",
+        "/operation_bridge/public_projection"
+      ],
+      [
+        "F4",
+        "/operation_bridge/lookup_native_reference"
+      ],
+      [
+        "F4",
+        "/operation_bridge/map_resource_membership"
+      ],
+      [
+        "F4",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/23"
+      ]
+    ],
+    "goal": "Normalize registered native syntax and resolve exact native lookup without relation inference.",
+    "deliverables": [
+      "Implement versioned MappingProfile and NormalizationOutcome, preserving native input, mapping version, cause, type and qualified unknowns.",
+      "Implement exact NativeLookupOutcome and evidence-qualified lookup failure/ambiguity; publish typed immutable outputs for T8.1 and T10.1."
+    ],
+    "ac": [
+      "Changed input/mapping/policy produces a traceable version and bounded impact; confidence cannot supply missing meaning.",
+      "Exact native keys preserve namespace/epoch/type and ambiguous/unavailable/no-match outcomes; local mapping/lookup tests require no relation solver."
+    ],
+    "symbols": "MappingProfile/NormalizationOutcome/NativeLookupOutcome; T8.1 consumes these outputs.",
+    "req": [
+      "REQ-NORM-0001"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F4",
+        "/design_schema/$defs/MappingRule"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/MappingProfile"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ExecutionBudget"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NormalizationRequest"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/AssertionProposal"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NormalizationResult"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/OperationFailure"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NormalizationOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NativeLookupRequest"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/NativeLookupOutcome"
+      ],
+      [
+        "F4",
+        "/schema_usage"
+      ],
+      [
+        "F4",
+        "/predicate_registrations"
+      ],
+      [
+        "F4",
+        "/mapping_contracts"
+      ],
+      [
+        "F4",
+        "/native_lookup_bridge"
+      ],
+      [
+        "F4",
+        "/import_contract"
+      ],
+      [
+        "F4",
+        "/downstream_gates"
+      ],
+      [
+        "F4",
+        "/capability_gates_ref"
+      ],
+      [
+        "F4",
+        "/acceptance"
+      ],
+      [
+        "F4",
+        "/new_requirements/0"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/1"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/2"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/3"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/4"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/5"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/6"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/7"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/21"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/22"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/23"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/24"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/25"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/26"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/27"
+      ],
+      [
+        "F4",
+        "/operation_bridge/normalize"
+      ],
+      [
+        "F4",
+        "/operation_bridge/public_projection"
+      ],
+      [
+        "F4",
+        "/operation_bridge/lookup_native_reference"
+      ],
+      [
+        "F4",
+        "/operation_bridge/map_resource_membership"
+      ],
+      [
+        "I4",
+        "/existing_requirements/23"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TemporalExtent"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/AcceptedBatch"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeObservation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/CoverageRecord"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CommitPoint"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/SubjectRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TypedValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/PolicyGateFailure"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TemporalQuery"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ScopedIdentifier"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TenantReference"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/QueryResult"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TimeEndpoint"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeCell"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Clock"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Counter"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/TemporalAvailability"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/NativeValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TemporalValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CodeValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/QuantityValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/EntityLinkValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/QuerySubject"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/KnowledgeCutoff"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Unknown"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/KnowledgeInterval"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/QueryItem"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ResourceTargetRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 29892,
+    "closure_bytes": 53850,
+    "estimate_tokens": 32407,
+    "narrative_bytes": 6343,
+    "sequence": 10,
+    "file": "10_T8__versioned-mapping-and-native-lookup.md",
+    "orientation_bytes": 13026,
+    "out_of_scope_handoff": "T8.1 owns candidate enumeration, relation constraints, abstention, calibration and adjudication; T10.1 composes evaluation. No relation inference is an acceptance condition here."
+  },
+  {
+    "id": "T8.1",
+    "title": "Constrained resolution and adjudication",
+    "section": "4",
+    "loads": [
+      [
+        "F4",
+        "/design_schema/$defs/ReviewBudget"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CandidateRequest"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairCandidate"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/BlockAccounting"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CandidateSet"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ScoreEvidence"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairAssessment"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ConstraintCheck"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ConstraintReport"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/AdjudicationLabel"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/EvaluationSpec"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/MetricReadout"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/EvaluationResult"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CalibrationArtifact"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CandidateOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ConstraintOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairRelationRef"
+      ],
+      [
+        "F4",
+        "/schema_usage"
+      ],
+      [
+        "F4",
+        "/import_contract"
+      ],
+      [
+        "F4",
+        "/acceptance"
+      ],
+      [
+        "F4",
+        "/new_requirements/1"
+      ],
+      [
+        "F4",
+        "/new_requirements/2"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/8"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/9"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/10"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/11"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/12"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/14"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/15"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/16"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/17"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/18"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/19"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/20"
+      ],
+      [
+        "F4",
+        "/operation_bridge/generate_candidates"
+      ],
+      [
+        "F4",
+        "/operation_bridge/assess_pair"
+      ],
+      [
+        "F4",
+        "/operation_bridge/check_constraints"
+      ],
+      [
+        "F4",
+        "/operation_bridge/adjudicate"
+      ],
+      [
+        "F4",
+        "/operation_bridge/commit"
+      ],
+      [
+        "F4",
+        "/operation_bridge/evaluate"
+      ],
+      [
+        "F4-ACCEPTANCE",
+        "## 7. Ownership, acceptance and conserved obligations"
+      ],
+      [
+        "F4",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/24"
+      ],
+      [
+        "F4",
+        "/new_requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/25"
+      ]
+    ],
+    "goal": "Bound relation-specific candidate generation, constraint checks and adjudication without automatic real-world merges.",
+    "deliverables": [
+      "Consume T8 mapping/native outcomes to implement relation-specific CandidateSet enumeration and complete candidate accounting.",
+      "Implement whole-membership constraint checking, bounded abstention, separated calibration/adjudication and immutable decision evidence."
+    ],
+    "ac": [
+      "Common-key fanout, incompatible type, simultaneous branches and weak bridges abstain; omitted/capped/missing candidates remain in the denominator.",
+      "Adjudication retains original independent labels and untouched calibration/evaluation separation; mapping outputs are consumed unchanged and no inference mutates native facts."
+    ],
+    "symbols": "CandidateSet/ConstraintReport/AdjudicationLabel/CalibrationArtifact; T8 owns mapping/native lookup.",
+    "req": [
+      "REQ-NORM-0002",
+      "REQ-NORM-0003"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F4",
+        "/design_schema/$defs/ReviewBudget"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CandidateRequest"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairCandidate"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/BlockAccounting"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CandidateSet"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ScoreEvidence"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairAssessment"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ConstraintCheck"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ConstraintReport"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/AdjudicationLabel"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/EvaluationSpec"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/MetricReadout"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/EvaluationResult"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CalibrationArtifact"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/CandidateOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ConstraintOutcome"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/PairRelationRef"
+      ],
+      [
+        "F4",
+        "/schema_usage"
+      ],
+      [
+        "F4",
+        "/import_contract"
+      ],
+      [
+        "F4",
+        "/acceptance"
+      ],
+      [
+        "F4",
+        "/new_requirements/1"
+      ],
+      [
+        "F4",
+        "/new_requirements/2"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/8"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/9"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/10"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/11"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/12"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/14"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/15"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/16"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/17"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/18"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/19"
+      ],
+      [
+        "F4",
+        "/semantic_invariants/20"
+      ],
+      [
+        "F4",
+        "/operation_bridge/generate_candidates"
+      ],
+      [
+        "F4",
+        "/operation_bridge/assess_pair"
+      ],
+      [
+        "F4",
+        "/operation_bridge/check_constraints"
+      ],
+      [
+        "F4",
+        "/operation_bridge/adjudicate"
+      ],
+      [
+        "F4",
+        "/operation_bridge/commit"
+      ],
+      [
+        "F4",
+        "/operation_bridge/evaluate"
+      ],
+      [
+        "F4-ACCEPTANCE",
+        "## 7. Ownership, acceptance and conserved obligations"
+      ],
+      [
+        "I4",
+        "/existing_requirements/24"
+      ],
+      [
+        "I4",
+        "/existing_requirements/25"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/SubjectRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CommitPoint"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/ExecutionBudget"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F4",
+        "/design_schema/$defs/OperationFailure"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/PolicyGateFailure"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 36122,
+    "closure_bytes": 39725,
+    "estimate_tokens": 28637,
+    "narrative_bytes": 6343,
+    "sequence": 11,
+    "file": "11_T8.1__constrained-resolution-and-adjudication.md",
+    "orientation_bytes": 15841,
+    "out_of_scope_handoff": "T8 owns registered mapping/native lookup implementation; this ticket consumes its typed outputs and owns relation-resolution tests only."
+  },
+  {
+    "id": "T9",
+    "title": "Native event rules and occurrence identity",
+    "section": "4",
+    "loads": [
+      [
+        "F5",
+        "/design_schema/$defs/CauseDecision"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventRule"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseContent"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseProposal"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseVersion"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseTarget"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventContent"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventProposal"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventVersion"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EvaluationBudget"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/ContractSelector"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/OccurrenceIdentityDecision"
+      ],
+      [
+        "F5",
+        "/rule_catalog/0"
+      ],
+      [
+        "F5",
+        "/rule_catalog/1"
+      ],
+      [
+        "F5",
+        "/rule_catalog/2"
+      ],
+      [
+        "F5",
+        "/rule_catalog/3"
+      ],
+      [
+        "F5",
+        "/rule_profile_binding"
+      ],
+      [
+        "F5",
+        "/predicate_bindings"
+      ],
+      [
+        "F5",
+        "/occurrence_identity_owner"
+      ],
+      [
+        "F5",
+        "/new_requirements/0"
+      ],
+      [
+        "F5",
+        "/acceptance"
+      ],
+      [
+        "F5",
+        "/import_usage"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/1"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/2"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/3"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/4"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/5"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/6"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/7"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/8"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/9"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/10"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/11"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/12"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/14"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/15"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/16"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/17"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/19"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/28"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/29"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/33"
+      ],
+      [
+        "F5",
+        "/operation_bridge/evaluate"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 2. Identity, versions and independent states"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 3. Rule and event contracts"
+      ],
+      [
+        "F5",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/26"
+      ],
+      [
+        "F5",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/26"
+      ]
+    ],
+    "goal": "Evaluate selected R01–R04 native rule kernels and stable occurrence identity.",
+    "deliverables": [
+      "Implement R01–R04 predicates, native input profiles/exclusions and stable occurrence identity ownership; T10 owns R05 correction/materiality.",
+      "Keep source administration, interpretation, case semantics, coverage and visibility distinct; no physical project/opening/forecast assertion.",
+      "T10.1 owns the composed EventEvaluationRequest/result/outcome driver; this ticket owns pure rule and occurrence kernels consumed by it."
+    ],
+    "ac": [
+      "Backfill/resource replacement/mapping/private/policy changes do not masquerade as new commercial events.",
+      "Same-claim corrections retain original occurrence semantic family/initial transition; distinct successors have explicit new identity and lineage."
+    ],
+    "symbols": "R01–R04 EventRule and OccurrenceIdentityDecision kernels; T10 owns R05/correction/materiality; T10.1 owns composed evaluation; T5.1 commits.",
+    "req": [
+      "REQ-EVENT-0001"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F5",
+        "/design_schema/$defs/CauseDecision"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventRule"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseContent"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseProposal"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseVersion"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseTarget"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventContent"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventProposal"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventVersion"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EvaluationBudget"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/ContractSelector"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/OccurrenceIdentityDecision"
+      ],
+      [
+        "F5",
+        "/rule_catalog/0"
+      ],
+      [
+        "F5",
+        "/rule_catalog/1"
+      ],
+      [
+        "F5",
+        "/rule_catalog/2"
+      ],
+      [
+        "F5",
+        "/rule_catalog/3"
+      ],
+      [
+        "F5",
+        "/rule_profile_binding"
+      ],
+      [
+        "F5",
+        "/predicate_bindings"
+      ],
+      [
+        "F5",
+        "/occurrence_identity_owner"
+      ],
+      [
+        "F5",
+        "/new_requirements/0"
+      ],
+      [
+        "F5",
+        "/acceptance"
+      ],
+      [
+        "F5",
+        "/import_usage"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/1"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/2"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/3"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/4"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/5"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/6"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/7"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/8"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/9"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/10"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/11"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/12"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/14"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/15"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/16"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/17"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/19"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/28"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/29"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/33"
+      ],
+      [
+        "F5",
+        "/operation_bridge/evaluate"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 2. Identity, versions and independent states"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 3. Rule and event contracts"
+      ],
+      [
+        "I4",
+        "/existing_requirements/26"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/SubjectRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/KnowledgeInterval"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TemporalExtent"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Clock"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CommitPoint"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TimeEndpoint"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Unknown"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 57981,
+    "closure_bytes": 62673,
+    "estimate_tokens": 34521,
+    "narrative_bytes": 3813,
+    "narrative_ranges": [
+      [
+        236,
+        253
+      ]
+    ],
+    "sequence": 12,
+    "file": "12_T9__native-event-rules-and-occurrence-identity.md",
+    "orientation_bytes": 13076
+  },
+  {
+    "id": "T10",
+    "title": "Coherent event correction and attention",
+    "section": "4–5",
+    "loads": [
+      [
+        "F5",
+        "/design_schema/$defs/MaterialityDecision"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/TenantCasePreference"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventChangeSet"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/ChangeOperation"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/DeliveryRecord"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/MaterialityTarget"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/StagedIdentityOverlay"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/ReservedAnchorProposal"
+      ],
+      [
+        "F5",
+        "/rule_catalog/4"
+      ],
+      [
+        "F5",
+        "/evaluation_contract"
+      ],
+      [
+        "F5",
+        "/new_requirements/1"
+      ],
+      [
+        "F5",
+        "/new_requirements/2"
+      ],
+      [
+        "F5",
+        "/acceptance"
+      ],
+      [
+        "F5",
+        "/import_usage"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/14"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/16"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/18"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/20"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/21"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/22"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/23"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/24"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/25"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/26"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/27"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/30"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/31"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/32"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/34"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/35"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/36"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/37"
+      ],
+      [
+        "F5",
+        "/operation_bridge/lookup"
+      ],
+      [
+        "F5",
+        "/operation_bridge/commit"
+      ],
+      [
+        "F5",
+        "/operation_bridge/identity_change"
+      ],
+      [
+        "F5",
+        "/operation_bridge/publish"
+      ],
+      [
+        "F5",
+        "/operation_bridge/materiality"
+      ],
+      [
+        "F5",
+        "/operation_bridge/serve"
+      ],
+      [
+        "F5",
+        "/operation_bridge/correct"
+      ],
+      [
+        "F5",
+        "/operation_bridge/delivery"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 4. Causes, stable identity and coherent correction"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 5. Developer synchronization, human attention and charging"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 8. Acceptance, alternatives and conserved duties"
+      ],
+      [
+        "F5",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/27"
+      ],
+      [
+        "F5",
+        "/new_requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/28"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/11"
+      ],
+      [
+        "F5",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/27"
+      ],
+      [
+        "F5",
+        "/new_requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/28"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/11"
+      ]
+    ],
+    "goal": "Apply coherent event corrections and distinguish required synchronization from private attention.",
+    "deliverables": [
+      "Implement staged identity overlays, R05/cause-aware correction changesets and materiality preparation using explicit immutable publication-history input; T14 alone binds actual TX-P history.",
+      "Keep private preference decisions distinct from semantic truth, evaluation labels, monitoring and mandatory correction.",
+      "This ticket prepares semantic changesets only; T5.1 owns definitive TX-A integration and T14 owns actual TX-P publication-history binding. No staged/pending record is reported as published."
+    ],
+    "ac": [
+      "A staged overlay never exposes committed knowledge; pure preparation returns one complete typed group or rejection, with atomic persistence owned by T5.1.",
+      "Required correction survives exclusion/quota/cancellation and same-claim repair preserves original event identity; delivered versions are append-only with qualified clocks."
+    ],
+    "symbols": "EventChangeSet/StagedIdentityOverlay/materiality and delivery-history joins; private tuple handler is T15.",
+    "req": [
+      "REQ-EVENT-0002",
+      "REQ-EVENT-0003",
+      "REQ-TIME-0002"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F5",
+        "/design_schema/$defs/MaterialityDecision"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/TenantCasePreference"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventChangeSet"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/ChangeOperation"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/DeliveryRecord"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/MaterialityTarget"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/StagedIdentityOverlay"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/ReservedAnchorProposal"
+      ],
+      [
+        "F5",
+        "/rule_catalog/4"
+      ],
+      [
+        "F5",
+        "/evaluation_contract"
+      ],
+      [
+        "F5",
+        "/new_requirements/1"
+      ],
+      [
+        "F5",
+        "/new_requirements/2"
+      ],
+      [
+        "F5",
+        "/acceptance"
+      ],
+      [
+        "F5",
+        "/import_usage"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/0"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/13"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/14"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/16"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/18"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/20"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/21"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/22"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/23"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/24"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/25"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/26"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/27"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/30"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/31"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/32"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/34"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/35"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/36"
+      ],
+      [
+        "F5",
+        "/semantic_invariants/37"
+      ],
+      [
+        "F5",
+        "/operation_bridge/lookup"
+      ],
+      [
+        "F5",
+        "/operation_bridge/commit"
+      ],
+      [
+        "F5",
+        "/operation_bridge/identity_change"
+      ],
+      [
+        "F5",
+        "/operation_bridge/publish"
+      ],
+      [
+        "F5",
+        "/operation_bridge/materiality"
+      ],
+      [
+        "F5",
+        "/operation_bridge/serve"
+      ],
+      [
+        "F5",
+        "/operation_bridge/correct"
+      ],
+      [
+        "F5",
+        "/operation_bridge/delivery"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 4. Causes, stable identity and coherent correction"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 5. Developer synchronization, human attention and charging"
+      ],
+      [
+        "F5-PROTOCOL",
+        "## 8. Acceptance, alternatives and conserved duties"
+      ],
+      [
+        "I4",
+        "/existing_requirements/27"
+      ],
+      [
+        "I4",
+        "/existing_requirements/28"
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/11"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/KnowledgeInterval"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CommitPoint"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EvaluationBudget"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CauseDecision"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/IdentityChangeSet"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ResolutionDecision"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/SubjectRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/EntityAnchor/properties/entity_type"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/EntityAnchor/properties/identity_basis"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ImpactBudget"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TemporalExtent"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TimeEndpoint"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Clock"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Unknown"
+      ]
+    ],
+    "selected_bytes": 57524,
+    "closure_bytes": 65602,
+    "estimate_tokens": 37353,
+    "narrative_bytes": 3813,
+    "narrative_ranges": [
+      [
+        236,
+        253
+      ]
+    ],
+    "sequence": 13,
+    "file": "13_T10__coherent-event-correction-and-attention.md",
+    "orientation_bytes": 18642
+  },
+  {
+    "id": "T10.1",
+    "title": "Composed native event evaluation driver",
+    "section": "4–5",
+    "loads": [
+      [
+        "F5",
+        "/design_schema/$defs/EventEvaluationRequest"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventEvaluationResult"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventEvaluationOutcome"
+      ],
+      [
+        "F5",
+        "/operation_bridge/evaluate"
+      ],
+      [
+        "F5",
+        "/evaluation_contract"
+      ]
+    ],
+    "goal": "Connect admitted native evaluation requests to T9 rule kernels and T10 correction/materiality preparation without creating an alternative persistence authority.",
+    "deliverables": [
+      "Implement the complete typed evaluation boundary over existing rule/identity/mapping kernels and bounded request context.",
+      "Validate full imported request/outcome shapes, current policy and budget, with atomic prepared changeset output only; T5.1 commits and T14 publishes."
+    ],
+    "ac": [
+      "Changing exact source/mapping/profile/expected-head/authority/budget on an otherwise valid request rejects the complete evaluation; no partial result escapes.",
+      "Exercise actual request→all R01–R05 outcomes→prepared changeset with positive and adverse data; no staged record implies accepted or published knowledge."
+    ],
+    "symbols": "EventEvaluationRequest/result/outcome driver; T5.1 remains sole TX-A consumer.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F5",
+        "/design_schema/$defs/EventEvaluationRequest"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventEvaluationResult"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventEvaluationOutcome"
+      ],
+      [
+        "F5",
+        "/operation_bridge/evaluate"
+      ],
+      [
+        "F5",
+        "/evaluation_contract"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CommitPoint"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/AssertionVersion"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeObservation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/AcceptedBatch"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/CoverageRecord"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ResolutionDecision"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseVersion"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventVersion"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CauseDecision"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EvaluationBudget"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/StagedIdentityOverlay"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/OccurrenceIdentityDecision"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseProposal"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventProposal"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/PolicyGateFailure"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/SubjectRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TypedValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TemporalExtent"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/KnowledgeInterval"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/NativeCell"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Clock"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Counter"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/TemporalAvailability"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseContent"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/EventContent"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/IdentityChangeSet"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/ReservedAnchorProposal"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/CaseTarget"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/NativeValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TemporalValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CodeValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/QuantityValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ScopedIdentifier"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/EntityLinkValue"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/TimeEndpoint"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/Unknown"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ImpactBudget"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/EntityAnchor/properties/entity_type"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/EntityAnchor/properties/identity_basis"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/ResourceTargetRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 4607,
+    "closure_bytes": 44894,
+    "estimate_tokens": 27663,
+    "narrative_bytes": 3813,
+    "narrative_ranges": [
+      [
+        236,
+        253
+      ]
+    ],
+    "sequence": 14,
+    "file": "14_T10.1__composed-native-event-evaluation-driver.md",
+    "orientation_bytes": 10279
+  },
+  {
+    "id": "T11",
+    "title": "Lineage withdrawal and lawful repair",
+    "section": "2–4",
+    "loads": [
+      [
+        "F6",
+        "/design_schema"
+      ],
+      [
+        "F6",
+        "/schema_usage"
+      ],
+      [
+        "F6",
+        "/operation_bridge"
+      ],
+      [
+        "F6",
+        "/semantic_invariants"
+      ],
+      [
+        "F6",
+        "/propagation_matrix"
+      ],
+      [
+        "F6",
+        "/upstream_contract_selectors"
+      ],
+      [
+        "F6",
+        "/acceptance"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 2. Lineage and serving authorization contract"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 3. Immediate barriers, coherent correction and clocks"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 4. Suppression, deletion and correction propagation matrix"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 5. Retention, tombstones and restore without resurrection"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 6. Customer evidence and feasible correction"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/1"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/4"
+      ],
+      [
+        "I4",
+        "/existing_requirements/4"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/6"
+      ],
+      [
+        "I4",
+        "/existing_requirements/6"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/1"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/4"
+      ],
+      [
+        "I4",
+        "/existing_requirements/4"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/6"
+      ],
+      [
+        "I4",
+        "/existing_requirements/6"
+      ]
+    ],
+    "goal": "Contain affected output before discovering and repairing value and control influence across every applicable consumer.",
+    "deliverables": [
+      "Implement acyclic value/control lineage, pure current-authority evaluation and explicit consumer-binding contracts.",
+      "Implement barrier-first propagation plans for all twelve layers with inventory/owner/action/evidence and residual rules; later runtime owners bind these plans at their named entry points.",
+      "Runtime bindings: T5 acquisition; T5.1 canonical; T13 logs/backup/restore; T14 publication/serving; T15 queues/cache/exports/private/customer copies; T17 provider/notices; T21 evaluation. CAP.2 tests all twelve layers."
+    ],
+    "ac": [
+      "Changing citation without actual recomputation never removes influence; missing impact inventory remains unknown.",
+      "Forbidden residual identifiers are not kept for convenience; loss of selective proof forces containment/reset/offline; downloaded/onward copies receive feasible remedies without false recall."
+    ],
+    "symbols": "F6 lineage/propagation matrix and lawful residual rules; T17 carries provider notice delivery; T13 restore consumes this authority.",
+    "req": [
+      "REQ-POL-0002",
+      "REQ-POL-0005",
+      "REQ-POL-0007"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F6",
+        "/design_schema"
+      ],
+      [
+        "F6",
+        "/schema_usage"
+      ],
+      [
+        "F6",
+        "/operation_bridge"
+      ],
+      [
+        "F6",
+        "/semantic_invariants"
+      ],
+      [
+        "F6",
+        "/propagation_matrix"
+      ],
+      [
+        "F6",
+        "/upstream_contract_selectors"
+      ],
+      [
+        "F6",
+        "/acceptance"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 2. Lineage and serving authorization contract"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 3. Immediate barriers, coherent correction and clocks"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 4. Suppression, deletion and correction propagation matrix"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 5. Retention, tombstones and restore without resurrection"
+      ],
+      [
+        "F6-PROTOCOL",
+        "## 6. Customer evidence and feasible correction"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/1"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/4"
+      ],
+      [
+        "I4",
+        "/existing_requirements/4"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/6"
+      ],
+      [
+        "I4",
+        "/existing_requirements/6"
+      ],
+      [
+        "F1",
+        "/type_system/schema/$defs/VersionRef"
+      ],
+      [
+        "F1",
+        "/type_system/schema/$defs/EvidenceRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F1",
+        "/type_system/schema/$defs/UseEvaluation"
+      ],
+      [
+        "F1",
+        "/type_system/schema/$defs/CorrectionDirective"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F1",
+        "/type_system/schema/$defs/UseScope"
+      ],
+      [
+        "F1",
+        "/type_system/schema/$defs/KnownValue"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 70044,
+    "closure_bytes": 75693,
+    "estimate_tokens": 39925,
+    "narrative_bytes": 1575,
+    "narrative_ranges": [
+      [
+        197,
+        205
+      ]
+    ],
+    "sequence": 15,
+    "file": "15_T11__lineage-withdrawal-and-lawful-repair.md",
+    "orientation_bytes": 18505
+  },
+  {
+    "id": "T12",
+    "title": "Current-control witness and pinned mutations",
+    "section": "7",
+    "loads": [
+      [
+        "G5",
+        "/control_protocol"
+      ],
+      [
+        "G5",
+        "/deployment"
+      ],
+      [
+        "G5",
+        "/design_schema"
+      ],
+      [
+        "G5",
+        "/g2_g4_storage_bridge"
+      ],
+      [
+        "G5",
+        "/objectives"
+      ],
+      [
+        "J1",
+        "/storage_semantics/control_intent"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 3. Current authority and independently trustworthy restore witness"
+      ],
+      [
+        "G5",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/33"
+      ],
+      [
+        "SQL",
+        "lines:660-730"
+      ],
+      [
+        "G5",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/33"
+      ]
+    ],
+    "goal": "Keep denial active until current independently witnessed controls and the exact pinned live mutation context authorize finalization.",
+    "deliverables": [
+      "Implement T1/pending/T2/ready/T3 and read-only lock-free witness RPC with caller-held database lock order.",
+      "Bind intent identity/fingerprint/generation without adding durable intended-snapshot storage; lost unfinished context is fenced and contained."
+    ],
+    "ac": [
+      "T1 deny then pending/T2/ready/T3 with pinned session/live context; no PostgreSQL locks in witness RPC; same-session completed recheck; lost context stays denied. T13 owns integrated selective restore/reset/readmission; this ticket tests the pinned witness service only.",
+      "Race revoked policy/ownership, stale nonce/head/approval, changed snapshot and repeated finalization; no old ready head or digest reconstructs authority."
+    ],
+    "symbols": "control_intent,control_mirror,recovery_incarnation,recovery_floor,effect_witness_binding; G5 mutation/controller path",
+    "req": [
+      "REQ-OPS-0001"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G5",
+        "/control_protocol"
+      ],
+      [
+        "G5",
+        "/deployment"
+      ],
+      [
+        "G5",
+        "/design_schema"
+      ],
+      [
+        "G5",
+        "/g2_g4_storage_bridge"
+      ],
+      [
+        "G5",
+        "/objectives"
+      ],
+      [
+        "J1",
+        "/storage_semantics/control_intent"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 3. Current authority and independently trustworthy restore witness"
+      ],
+      [
+        "G5",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/33"
+      ],
+      [
+        "SQL",
+        "lines:660-730"
+      ]
+    ],
+    "selected_bytes": 58073,
+    "closure_bytes": 55949,
+    "estimate_tokens": 33117,
+    "narrative_bytes": 6300,
+    "sequence": 16,
+    "file": "16_T12__current-control-witness-and-pinned-mutations.md",
+    "orientation_bytes": 13100
+  },
+  {
+    "id": "T5",
+    "title": "Bounded acquisition completeness and replay orchestration",
+    "section": "3",
+    "loads": [
+      [
+        "F2",
+        "/design_schema"
+      ],
+      [
+        "F2",
+        "/schema_usage"
+      ],
+      [
+        "F2",
+        "/semantic_invariants"
+      ],
+      [
+        "F2",
+        "/capability_gates"
+      ],
+      [
+        "F2",
+        "/f1_use_gates"
+      ],
+      [
+        "F2",
+        "/state_machines"
+      ],
+      [
+        "F2",
+        "/adapter_interfaces"
+      ],
+      [
+        "F2",
+        "/f1_bridge"
+      ],
+      [
+        "F2",
+        "/acceptance"
+      ],
+      [
+        "F2",
+        "/new_requirements"
+      ],
+      [
+        "F2-ACCEPTANCE",
+        "## 4. Fetch, staging and acceptance state machines"
+      ],
+      [
+        "F2-ACCEPTANCE",
+        "## 5. Completeness, history and comparison eligibility"
+      ],
+      [
+        "F2-ACCEPTANCE",
+        "## 8. Acceptance, alternatives and conserved duties"
+      ],
+      [
+        "F2",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/17"
+      ],
+      [
+        "F2",
+        "/new_requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/19"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/7"
+      ],
+      [
+        "I4",
+        "/existing_requirements/7"
+      ],
+      [
+        "F2",
+        "/new_requirements/2"
+      ],
+      [
+        "I4",
+        "/existing_requirements/19"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/7"
+      ],
+      [
+        "I4",
+        "/existing_requirements/7"
+      ]
+    ],
+    "goal": "Prepare finite admitted acquisition runs, completeness evidence and typed replay/acceptance inputs for T5.1.",
+    "deliverables": [
+      "Implement resolve/plan/fetch/assess and durable prepared run outcomes retaining every partition, partial/failed/held attempt, exact evidence and original budget.",
+      "Produce complete fingerprint/current-guard requirements and replay plans for sole TX-A owner T5.1; expose no accepted canonical group from this preparatory service."
+    ],
+    "ac": [
+      "Missing required partitions, login HTML, malformed/oversize payload and changed epoch quarantine rather than create empty/comparable results.",
+      "Restart/retry preserves the same prepared run fingerprint and attempt evidence; retained-evidence policy governs replay. Tests terminate at typed prepared handoff, with final acceptance/ack loss owned by T5.1."
+    ],
+    "symbols": "F2 acquisition run/partition/completeness/replay preparation and typed T5.1 input.",
+    "req": [
+      "REQ-ACQ-0003",
+      "REQ-POL-0008"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F2",
+        "/design_schema"
+      ],
+      [
+        "F2",
+        "/schema_usage"
+      ],
+      [
+        "F2",
+        "/semantic_invariants"
+      ],
+      [
+        "F2",
+        "/capability_gates"
+      ],
+      [
+        "F2",
+        "/f1_use_gates"
+      ],
+      [
+        "F2",
+        "/state_machines"
+      ],
+      [
+        "F2",
+        "/adapter_interfaces"
+      ],
+      [
+        "F2",
+        "/f1_bridge"
+      ],
+      [
+        "F2",
+        "/acceptance"
+      ],
+      [
+        "F2",
+        "/new_requirements"
+      ],
+      [
+        "F2-ACCEPTANCE",
+        "## 4. Fetch, staging and acceptance state machines"
+      ],
+      [
+        "F2-ACCEPTANCE",
+        "## 5. Completeness, history and comparison eligibility"
+      ],
+      [
+        "F2-ACCEPTANCE",
+        "## 8. Acceptance, alternatives and conserved duties"
+      ],
+      [
+        "I4",
+        "/existing_requirements/17"
+      ],
+      [
+        "I4",
+        "/existing_requirements/19"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/7"
+      ],
+      [
+        "I4",
+        "/existing_requirements/7"
+      ]
+    ],
+    "selected_bytes": 78670,
+    "closure_bytes": 72055,
+    "estimate_tokens": 38475,
+    "narrative_bytes": 3410,
+    "sequence": 17,
+    "file": "17_T5__bounded-acquisition-completeness-and-replay-orchestration.md",
+    "orientation_bytes": 15959,
+    "out_of_scope_handoff": "T5.1 alone commits accepted groups, reconciles accepted-result shortcuts/ack loss and composes current TX-A guards; parser is T6."
+  },
+  {
+    "id": "T5.1",
+    "title": "Atomic semantic promotion and current acceptance",
+    "section": "3/5.1",
+    "loads": [
+      [
+        "G2",
+        "/semantic_invariants"
+      ],
+      [
+        "G2",
+        "/transaction_failure_table"
+      ],
+      [
+        "J1",
+        "/storage_semantics"
+      ],
+      [
+        "J1",
+        "/typed_document_projections/staging_attempt"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/AcceptedBatch"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/AcceptanceDecision"
+      ],
+      [
+        "SQL",
+        "lines:26-42"
+      ],
+      [
+        "SQL",
+        "lines:80-168"
+      ],
+      [
+        "SQL",
+        "lines:650-659"
+      ],
+      [
+        "F2",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/17"
+      ]
+    ],
+    "goal": "Atomically promote the complete bounded native/domain bundle under every current authority and expected-head guard.",
+    "deliverables": [
+      "Implement actual acceptance transaction with complete immutable fingerprint comparison before accepted-result reuse, current control/job/lease/cancellation/root/source/private/retention/schema/impact/head checks.",
+      "Commit observations/assertions/resolutions/cases/events/public-binding versions/closures/heads/accepted-batch/prepared publication/outbox as one coherent group; publication remains T14."
+    ],
+    "ac": [
+      "Multiprocess stale-head/control/lease/cancellation/budget races and injected failures expose no partial canonical group.",
+      "Lost acknowledgement reconciles same immutable accepted identity; old completed acceptance does not bypass current authorization.",
+      "Compose T5 prepared runs with all landed semantic kernels and T12/T4 interfaces; real persistent TX-A acceptance/ack-loss/retry tests recheck full immutable fingerprint and current guards before any accepted-result shortcut.",
+      "Assert canonical §5.1 deployment-session→scope/control→cancellation→lease→job/root/outbox→remaining sorted locks; retain caller database locks through lock-free witness RPC and reject stale completed results."
+    ],
+    "symbols": "Sole TX-A integration owner, consuming T5 staged runs/T6 parsing/T7–T10.1 semantics/T11 lineage/T12 witness/T4 job-root authority.",
+    "req": [
+      "REQ-ACQ-0001"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G2",
+        "/semantic_invariants"
+      ],
+      [
+        "G2",
+        "/transaction_failure_table"
+      ],
+      [
+        "J1",
+        "/storage_semantics"
+      ],
+      [
+        "J1",
+        "/typed_document_projections/staging_attempt"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/AcceptedBatch"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/AcceptanceDecision"
+      ],
+      [
+        "SQL",
+        "lines:26-42"
+      ],
+      [
+        "SQL",
+        "lines:80-168"
+      ],
+      [
+        "SQL",
+        "lines:650-659"
+      ],
+      [
+        "F2",
+        "/new_requirements/0"
+      ],
+      [
+        "I4",
+        "/existing_requirements/17"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ]
+    ],
+    "selected_bytes": 29835,
+    "closure_bytes": 33864,
+    "estimate_tokens": 28883,
+    "narrative_bytes": 5810,
+    "sequence": 18,
+    "file": "18_T5.1__atomic-semantic-promotion-and-current-acceptance.md",
+    "orientation_bytes": 22972,
+    "narrative_ranges": [
+      [
+        201,
+        215
+      ],
+      [
+        251,
+        260
+      ]
+    ],
+    "implementation_interface_reads": [
+      "T4",
+      "T12"
+    ]
+  },
+  {
+    "id": "T13",
+    "title": "Release recovery and operational containment",
+    "section": "7",
+    "loads": [
+      [
+        "G5-DEPLOYMENT",
+        "## 2. Concrete conditional deployment"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 4. Release, configuration and migrations"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 5. Backup and recovery runbooks"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 6. Objectives, observability and incidents"
+      ],
+      [
+        "G5",
+        "/deployment"
+      ],
+      [
+        "G5",
+        "/objectives"
+      ],
+      [
+        "G5",
+        "/future_owners"
+      ],
+      [
+        "G5",
+        "/gates"
+      ],
+      [
+        "G5",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/34"
+      ],
+      [
+        "SQL",
+        "lines:660-680"
+      ],
+      [
+        "SQL",
+        "lines:709-730"
+      ],
+      [
+        "G5",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/34"
+      ]
+    ],
+    "goal": "Prepare reproducible deployment, truthful service metrics and qualified recovery/reset paths with no hosted mutation.",
+    "deliverables": [
+      "Implement local release manifest/canary/migration/drain/rollback interfaces and isolated restore rehearsal harness.",
+      "Implement trusted-original-primary frontier/session proof and isolated candidate new-incarnation fencing; use reset/readmission or offline when unavailable.",
+      "Prepare actual operator runbooks, safe aggregate telemetry, no-responder containment and prerequisite-wait versus total-outage reporting."
+    ],
+    "ac": [
+      "Losing original primary lock/session aborts opening; original never reopens and stale backup cannot certify current authority.",
+      "Expand/backfill/fence/contract respects old-reader/job drain; rollback does not undo rights/money/erasure; full loss/unknown prerequisites never claim target achievement."
+    ],
+    "symbols": "ReleaseManifest and RB1–RB7 runtime orchestration; T12 owns witness protocol, T20 operator interface.",
+    "req": [
+      "REQ-OPS-0002"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G5-DEPLOYMENT",
+        "## 2. Concrete conditional deployment"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 4. Release, configuration and migrations"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 5. Backup and recovery runbooks"
+      ],
+      [
+        "G5-DEPLOYMENT",
+        "## 6. Objectives, observability and incidents"
+      ],
+      [
+        "G5",
+        "/deployment"
+      ],
+      [
+        "G5",
+        "/objectives"
+      ],
+      [
+        "G5",
+        "/future_owners"
+      ],
+      [
+        "G5",
+        "/gates"
+      ],
+      [
+        "G5",
+        "/new_requirements/1"
+      ],
+      [
+        "I4",
+        "/existing_requirements/34"
+      ],
+      [
+        "SQL",
+        "lines:660-680"
+      ],
+      [
+        "SQL",
+        "lines:709-730"
+      ]
+    ],
+    "selected_bytes": 35456,
+    "closure_bytes": 33482,
+    "estimate_tokens": 25631,
+    "narrative_bytes": 6300,
+    "sequence": 19,
+    "file": "19_T13__release-recovery-and-operational-containment.md",
+    "orientation_bytes": 13110
+  },
+  {
+    "id": "T14",
+    "title": "Atomic publication and immutable projection",
+    "section": "5",
+    "loads": [
+      [
+        "G2",
+        "/wire_projection_rules"
+      ],
+      [
+        "G2",
+        "/semantic_invariants"
+      ],
+      [
+        "G2",
+        "/transaction_failure_table"
+      ],
+      [
+        "G2",
+        "/proposed_limits"
+      ],
+      [
+        "G2",
+        "/compatibility"
+      ],
+      [
+        "J1",
+        "/public_operations"
+      ],
+      [
+        "SQL",
+        "lines:169-234"
+      ]
+    ],
+    "goal": "Commit atomic publication groups and immutable projections through the TX-P service.",
+    "deliverables": [
+      "Implement TX-P manifest/order/head/complete-group checks and immutable public projection records over accepted T5.1 groups.",
+      "Expose service-level baseline membership, full requested outcomes and stable whole-group cursor/reset contracts for T14.1; T15 later binds durable usage identity."
+    ],
+    "ac": [
+      "Persistent TX-P race/rollback tests expose no partial group, first-N impact or late commit below an already served high-water mark.",
+      "Service outputs preserve all seven coverage states and separate source/observation/archive/replay clocks; stale cursor/scope/policy/incarnation yields typed reset. No HTTP/usage service is needed for these ACs."
+    ],
+    "symbols": "TX-P/publication ordering/group and immutable projection/baseline/cursor services.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G2",
+        "/wire_projection_rules"
+      ],
+      [
+        "G2",
+        "/semantic_invariants"
+      ],
+      [
+        "G2",
+        "/transaction_failure_table"
+      ],
+      [
+        "G2",
+        "/proposed_limits"
+      ],
+      [
+        "G2",
+        "/compatibility"
+      ],
+      [
+        "J1",
+        "/public_operations"
+      ],
+      [
+        "SQL",
+        "lines:169-234"
+      ]
+    ],
+    "selected_bytes": 27232,
+    "closure_bytes": 27232,
+    "estimate_tokens": 21385,
+    "narrative_bytes": 2504,
+    "narrative_ranges": [
+      [
+        255,
+        280
+      ]
+    ],
+    "sequence": 20,
+    "file": "20_T14__atomic-publication-and-immutable-projection.md",
+    "orientation_bytes": 10417,
+    "out_of_scope_handoff": "T14.1 owns mounted public HTTP/TX-R/current paid and usage binding after T15/T17; T15 owns usage consumer identity. No mounted endpoint or final handoff is accepted here."
+  },
+  {
+    "id": "T15",
+    "title": "Private references preferences exports and usage",
+    "section": "5/9",
+    "loads": [
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CommitPoint"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/KnowledgeInterval"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/TenantCasePreference"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CommitView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/VisibilityBound"
+      ],
+      [
+        "H3",
+        "/display_composition"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PreferenceRequest"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PreferenceView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/private_head_authority"
+      ],
+      [
+        "G2",
+        "/csv_contract"
+      ],
+      [
+        "G2",
+        "/proposed_limits"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 4. Interaction-to-existing-API contract"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 5. H3-S1 — Minimal owner-session attention extension of H1-S2"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 6. Cross-surface correction and counterexamples"
+      ],
+      [
+        "SQL",
+        "lines:292-384"
+      ],
+      [
+        "SQL",
+        "lines:818-869"
+      ],
+      [
+        "SQL",
+        "lines:1133-1178"
+      ],
+      [
+        "SQL",
+        "lines:1476-1495"
+      ],
+      [
+        "SQL",
+        "lines:1660-1667"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1preferences"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ]
+    ],
+    "goal": "Mount private reference and preference state plus exact bounded exports with one durable usage identity.",
+    "deliverables": [
+      "Implement reference create/read/list/delete and private owner-session preference handlers; never add public preference routes.",
+      "Implement JSON/CSV snapshot projection, generated-versus-downloaded state, per-chunk authorization and ordinary unique case-version reservation consumers across API/console/export."
+    ],
+    "ac": [
+      "Null absence+opaque ETag without write; owner session/CSRF/recent-auth; actual reference/binding/case/publication membership; tenant tuple unique head; stale completed shortcut conflict; atomic preference+closure+review+result; lost acknowledgement unknown.",
+      "Complete fixed9-column RFC4180 UTF8/CRLF/noBOM output parses identically to JSON; partial transfer rejected, no invented Range/ack endpoint.",
+      "All consumers known released_before_handoff are required to decrement; unknown/prepared/completed siblings retain usage, including zero-new-unit requests.",
+      "Mounted GET/PUT /console/preferences validate exact query/body/CSRF/session/response headers and each specified status/error schema; retries recheck current permission and never substitute API credentials."
+    ],
+    "symbols": "reference_case,publication_case_member,preference_tuple,preference_review; check_preference_body/check_reference_relation/check_preference_head/check_publication_member/preference_tuple_scope_guard; console read/write handlers; export gateway and durable usage consumer identity.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "F2",
+        "/design_schema/$defs/F1KnownValue"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseEvaluation"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1UseScope"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/F1VersionRef"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/PolicyBinding"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/CommitPoint"
+      ],
+      [
+        "F3",
+        "/design_schema/$defs/KnowledgeInterval"
+      ],
+      [
+        "F5",
+        "/design_schema/$defs/TenantCasePreference"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CommitView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/VisibilityBound"
+      ],
+      [
+        "H3",
+        "/display_composition"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PreferenceRequest"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PreferenceView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/private_head_authority"
+      ],
+      [
+        "G2",
+        "/csv_contract"
+      ],
+      [
+        "G2",
+        "/proposed_limits"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 4. Interaction-to-existing-API contract"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 5. H3-S1 — Minimal owner-session attention extension of H1-S2"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 6. Cross-surface correction and counterexamples"
+      ],
+      [
+        "SQL",
+        "lines:292-384"
+      ],
+      [
+        "SQL",
+        "lines:818-869"
+      ],
+      [
+        "SQL",
+        "lines:1133-1178"
+      ],
+      [
+        "SQL",
+        "lines:1476-1495"
+      ],
+      [
+        "SQL",
+        "lines:1660-1667"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1preferences"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Error"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ]
+    ],
+    "selected_bytes": 58913,
+    "closure_bytes": 59813,
+    "estimate_tokens": 36743,
+    "narrative_bytes": 15400,
+    "sequence": 21,
+    "file": "21_T15__private-references-preferences-exports-and-usage.md",
+    "orientation_bytes": 11016
+  },
+  {
+    "id": "T16",
+    "title": "Offer assent and provider command ingress",
+    "section": "8",
+    "loads": [
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderCommand"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderReceipt"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/SubscriptionView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/AdoptionDecision"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/Assent"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/Offer"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/OfferPriceBinding"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderAdmission"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderCommandBinding"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderRealm"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PurchaseRequest"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PurchaseView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/provider_verifier_bindings"
+      ],
+      [
+        "Q4",
+        "/policy_terms/billing"
+      ],
+      [
+        "Q4",
+        "/policy_terms/quota"
+      ],
+      [
+        "Q4",
+        "/policy_terms/support"
+      ],
+      [
+        "SQL",
+        "lines:385-428"
+      ],
+      [
+        "SQL",
+        "lines:731-775"
+      ],
+      [
+        "SQL",
+        "lines:1121-1131"
+      ],
+      [
+        "SQL",
+        "lines:1202-1208"
+      ],
+      [
+        "SQL",
+        "lines:1745-1770"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1subscription"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ]
+    ],
+    "goal": "Bind purchase and every provider command to current exact offer, actual realm and original effect identity.",
+    "deliverables": [
+      "Implement owner-only subscription creation, immutable offer/assent/server Price binding and durable command handoff.",
+      "Implement pinned Stripe/Svix verified receipt ingress and minimal Resend transport adapter; test/live realms cannot mix."
+    ],
+    "ac": [
+      "Exact CAD99 gross and current immutable offer/assent; owner-session only; realm/object identity; signature/raw body test; same fingerprint/key before completed reuse; handoff_unknown before network; checkout redirect never paid access.",
+      "Persist verified minimal receipt before2xx; duplicate same digest rechecks current state, changed digest quarantines; unknown beyond supported idempotency lifetime requires reconciliation.",
+      "Mounted POST /console/subscription validates OwnerSession/recent-auth/CSRF/body and every specified response/status/header; request→durable command→response→retry is tested through actual local HTTP entry points."
+    ],
+    "symbols": "offer,offer_head,assent,provider_realm,offer_price_binding; createSubscription console handler; provider command dispatcher and verified receipt ingress",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderCommand"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderReceipt"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/SubscriptionView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/AdoptionDecision"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/Assent"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/Offer"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/OfferPriceBinding"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderAdmission"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderCommandBinding"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderRealm"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PurchaseRequest"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PurchaseView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/provider_verifier_bindings"
+      ],
+      [
+        "Q4",
+        "/policy_terms/billing"
+      ],
+      [
+        "Q4",
+        "/policy_terms/quota"
+      ],
+      [
+        "Q4",
+        "/policy_terms/support"
+      ],
+      [
+        "SQL",
+        "lines:385-428"
+      ],
+      [
+        "SQL",
+        "lines:731-775"
+      ],
+      [
+        "SQL",
+        "lines:1121-1131"
+      ],
+      [
+        "SQL",
+        "lines:1202-1208"
+      ],
+      [
+        "SQL",
+        "lines:1745-1770"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1subscription"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Error"
+      ]
+    ],
+    "selected_bytes": 24050,
+    "closure_bytes": 24873,
+    "estimate_tokens": 23738,
+    "narrative_bytes": 11698,
+    "sequence": 22,
+    "file": "22_T16__offer-assent-and-provider-command-ingress.md",
+    "orientation_bytes": 10639
+  },
+  {
+    "id": "T17",
+    "title": "Provider reconciliation refunds and service notices",
+    "section": "8",
+    "loads": [
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderCommand"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderReceipt"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/SubscriptionView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/InvoiceSnapshot"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderReceiptBinding"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ReconciliationAttempt"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ReconciliationRef"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/RefundAuthority"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/reconciliation_protocol"
+      ],
+      [
+        "J1",
+        "/refund_authority_binding"
+      ],
+      [
+        "Q4",
+        "/policy_terms/refund"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/NoticeBinding"
+      ],
+      [
+        "SQL",
+        "lines:776-815"
+      ],
+      [
+        "SQL",
+        "lines:1107-1120"
+      ],
+      [
+        "SQL",
+        "lines:1585-1623"
+      ],
+      [
+        "SQL",
+        "lines:1641-1659"
+      ],
+      [
+        "SQL",
+        "lines:1734-1744"
+      ],
+      [
+        "SQL",
+        "lines:1771-1856"
+      ]
+    ],
+    "goal": "Reconcile complete current provider units before paid access, refunds or confirmed notice conclusions.",
+    "deliverables": [
+      "Implement issued→fetch→apply generation/token/incarnation protocol and complete invoice/subscription/payment/charge/refund join.",
+      "Implement actual-authority gross withdrawal/excess refund reservation and period-end cancellation under exact Q4 terms.",
+      "Implement separately admitted required notice evidence and failed/unreachable follow-through; provider delivery remains transport evidence."
+    ],
+    "ac": [
+      "Issue generation and invalidate balance before GET; subscription/objects/subscription coherent interval; no DB lock across I/O; stale token/fence/incarnation rejected; paid join complete; gross W/E formulas and all pending/unknown R retained; retry handoff current check; actual business authority independent of capacity.",
+      "Changed subscription boundary, missing object, currency/offer/period mismatch or stale attempt holds entire unit and ordinary access; network calls hold no database lock.",
+      "Refund/cancellation/closure/notice work completion cannot settle another effect; unknown R remains reserved and no fee or time-proration deduction."
+    ],
+    "symbols": "reconciliation_unit,reconciliation_attempt,invoice,refund_authority; current_refund_invoice,check_refund_capacity final replacement,paid_subscription_evidence,invalidate_current_invoice_balance,assert_refund_dispatch",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderCommand"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ProviderReceipt"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/SubscriptionView"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/InvoiceSnapshot"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ProviderReceiptBinding"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ReconciliationAttempt"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ReconciliationRef"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/RefundAuthority"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/reconciliation_protocol"
+      ],
+      [
+        "J1",
+        "/refund_authority_binding"
+      ],
+      [
+        "Q4",
+        "/policy_terms/refund"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/NoticeBinding"
+      ],
+      [
+        "SQL",
+        "lines:776-815"
+      ],
+      [
+        "SQL",
+        "lines:1107-1120"
+      ],
+      [
+        "SQL",
+        "lines:1585-1623"
+      ],
+      [
+        "SQL",
+        "lines:1641-1659"
+      ],
+      [
+        "SQL",
+        "lines:1734-1744"
+      ],
+      [
+        "SQL",
+        "lines:1771-1856"
+      ]
+    ],
+    "selected_bytes": 38226,
+    "closure_bytes": 38226,
+    "estimate_tokens": 28267,
+    "narrative_bytes": 11698,
+    "sequence": 23,
+    "file": "23_T17__provider-reconciliation-refunds-and-service-notices.md",
+    "orientation_bytes": 10874
+  },
+  {
+    "id": "T14.1",
+    "title": "Closed public API and complete baseline change traversal",
+    "section": "5",
+    "loads": [
+      [
+        "PUBLIC",
+        "/openapi"
+      ],
+      [
+        "PUBLIC",
+        "/info"
+      ],
+      [
+        "PUBLIC",
+        "/paths"
+      ],
+      [
+        "PUBLIC",
+        "/components"
+      ],
+      [
+        "G2",
+        "/wire_projection_rules"
+      ],
+      [
+        "G2",
+        "/proposed_limits"
+      ],
+      [
+        "G2",
+        "/compatibility"
+      ],
+      [
+        "SQL",
+        "lines:235-291"
+      ]
+    ],
+    "goal": "Mount the complete16-operation Toronto public wire using the landed publication, private/export/usage and subscription services.",
+    "deliverables": [
+      "Mount exactly16 PUBLIC operations and their complete schema/error/cursor contracts over existing authoritative services; no public purchase/preference or invented endpoint.",
+      "Bind baseline input generation/snapshot/schema/current policy and preserve all outcomes; require complete paging before change checkpoint; recheck every controlled chunk and completed request."
+    ],
+    "ac": [
+      "Drive every schema-valid request→declared response→next page/change/retry through actual mounted handlers; no hidden unimplemented route or stub counts as complete.",
+      "Whole-group/high-water pagination, explicit reset and current-denied completed responses behave exactly under competing publication/permission/incarnation/list generations.",
+      "Drive every mounted public request/response/retry through T14 projection, T15 durable usage and T17 current paid joins; TX-R must recheck current full guards immediately at handoff, including completed responses."
+    ],
+    "symbols": "Public HTTP routing/strict schema/current TX-R handoff, full baseline traversal and exact cursor failures; T14 owns publication order.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "PUBLIC",
+        "/openapi"
+      ],
+      [
+        "PUBLIC",
+        "/info"
+      ],
+      [
+        "PUBLIC",
+        "/paths"
+      ],
+      [
+        "PUBLIC",
+        "/components"
+      ],
+      [
+        "G2",
+        "/wire_projection_rules"
+      ],
+      [
+        "G2",
+        "/proposed_limits"
+      ],
+      [
+        "G2",
+        "/compatibility"
+      ],
+      [
+        "SQL",
+        "lines:235-291"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CoverageResponse"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/BaselinePage"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/BaselineRequest"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Cursor"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ChangePage"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CaseView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/EvidenceView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ReferencePage"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/TenantReferenceView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/NativeReferenceInput"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ExportStatus"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ExportRequest"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ExportDocument"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/UsageView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/SubscriptionView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CancelRequest"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Error"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Scope"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Coverage"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/LookupItem"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/NativeIdentifier"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/PublicationGroup"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/AssertionView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/VisibilityBound"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/ClockView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/NativeField"
+      ],
+      [
+        "F1",
+        "/type_system/schema/$defs/VersionRef"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CountView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/AvailabilityView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Change"
+      ],
+      [
+        "F2",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/NativeCellView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/TemporalView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CommitView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/TemporalEndpointView"
+      ]
+    ],
+    "selected_bytes": 33782,
+    "closure_bytes": 57903,
+    "estimate_tokens": 31708,
+    "narrative_bytes": 2504,
+    "narrative_ranges": [
+      [
+        255,
+        280
+      ]
+    ],
+    "sequence": 24,
+    "file": "24_T14.1__closed-public-api-and-complete-baseline-change-traversal.md",
+    "orientation_bytes": 10714
+  },
+  {
+    "id": "T18",
+    "title": "Mounted reference workflows and accessible components",
+    "section": "9",
+    "loads": [
+      [
+        "H1",
+        "/consumer_contracts"
+      ],
+      [
+        "H1",
+        "/journeys"
+      ],
+      [
+        "H1",
+        "/state_authority"
+      ],
+      [
+        "H3",
+        "/display_composition"
+      ],
+      [
+        "H6",
+        "/component_contract"
+      ],
+      [
+        "H6",
+        "/design_tokens"
+      ],
+      [
+        "H6",
+        "/resources"
+      ],
+      [
+        "H6-COMPONENTS",
+        "## 2. Deliberate visual language and reusable components"
+      ],
+      [
+        "H6-COMPONENTS",
+        "## 4. Accessibility acceptance and honest observed results"
+      ],
+      [
+        "H6-COMPONENTS",
+        "## 5. Performance, security boundaries and build placement"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 5. State and terminology contract"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 6. Composition, necessary seams and consumer handoffs"
+      ],
+      [
+        "REQ-H6",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/35"
+      ],
+      [
+        "REQ-H6",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/36"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 2. Concrete wireframes and task flow"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 3. Claim, uncertainty and adverse-state rules"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1preferences"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ]
+    ],
+    "goal": "Mount reference/evidence/attention/export workflows using shared accessible components and existing service authority.",
+    "deliverables": [
+      "Implement shared H6 components and W1–W4 reference/work-queue/evidence/update flows over landed T14.1/T15 services; preserve exact native cells and per-record versus case assertions.",
+      "Implement loaded-only filters/counts, separate empty/pending/ambiguous/historical states and mandatory correction banners outside attention filters; mount bounded export and private preference actions."
+    ],
+    "ac": [
+      "Mounted reference/evidence/export/preference requests exercise allowed/adverse current response states, exact provenance and full requested denominator; no historical reference is silently hidden.",
+      "Keyboard/focus/errors/reflow and native-cell rendering satisfy H6/H3 rules; pending/save-unknown/correction states stay distinct. Actual human/AT completion remains owed."
+    ],
+    "symbols": "H6 shared components and H3 W1–W4 mounted consumers; T18.1 owns offer/purchase/account pages.",
+    "req": [
+      "REQ-UX-0500",
+      "REQ-UX-0501"
+    ],
+    "extra": 0,
+    "lines": 1200,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "H1",
+        "/consumer_contracts"
+      ],
+      [
+        "H1",
+        "/journeys"
+      ],
+      [
+        "H1",
+        "/state_authority"
+      ],
+      [
+        "H3",
+        "/display_composition"
+      ],
+      [
+        "H6",
+        "/component_contract"
+      ],
+      [
+        "H6",
+        "/design_tokens"
+      ],
+      [
+        "H6",
+        "/resources"
+      ],
+      [
+        "H6-COMPONENTS",
+        "## 2. Deliberate visual language and reusable components"
+      ],
+      [
+        "H6-COMPONENTS",
+        "## 4. Accessibility acceptance and honest observed results"
+      ],
+      [
+        "H6-COMPONENTS",
+        "## 5. Performance, security boundaries and build placement"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 5. State and terminology contract"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 6. Composition, necessary seams and consumer handoffs"
+      ],
+      [
+        "REQ-H6",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/35"
+      ],
+      [
+        "I4",
+        "/existing_requirements/36"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 2. Concrete wireframes and task flow"
+      ],
+      [
+        "H3-INTERACTIONS",
+        "## 3. Claim, uncertainty and adverse-state rules"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1preferences"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PreferenceView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Error"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PreferenceRequest"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/CommitView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/VisibilityBound"
+      ]
+    ],
+    "selected_bytes": 69787,
+    "closure_bytes": 71348,
+    "estimate_tokens": 39267,
+    "narrative_bytes": 6910,
+    "sequence": 25,
+    "file": "25_T18__mounted-reference-workflows-and-accessible-components.md",
+    "orientation_bytes": 15543,
+    "out_of_scope_handoff": "Offer, signup, checkout, subscription and account/support journeys belong to T18.1; service handlers remain T14.1/T15/T16/T17."
+  },
+  {
+    "id": "T18.1",
+    "title": "Mounted offer purchase and account journeys",
+    "section": "9",
+    "loads": [
+      [
+        "H2-SCREENS",
+        "## 2. Screens and copy contracts"
+      ],
+      [
+        "H2-SCREENS",
+        "## 4. Funnel measurement and bounded experiments"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 4. Customer and operator journeys"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 7. Alternatives, acceptance and surviving duties"
+      ],
+      [
+        "H2",
+        "/screens"
+      ],
+      [
+        "H2",
+        "/consumer_contracts"
+      ],
+      [
+        "REQ-B2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/source_market_requirements/0"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1subscription"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ]
+    ],
+    "goal": "Mount the exact offer, coverage/plan, checkout and account service journeys with current authority and truthful adverse exits.",
+    "deliverables": [
+      "Consume T18 components to mount H2 overview/coverage/offer, signup/checkout and account/support paths over landed authentication/subscription/reconciliation handlers.",
+      "Render nonexclusive disclosure at offer, coverage/plan and checkout, current offer assent, real-preview availability and truthful service/cancellation/refund exits."
+    ],
+    "ac": [
+      "Mounted purchase requests and retries use exact CONSOLE subscription method/body/headers/statuses and OwnerSession rules; redirects and pending receipts never grant access.",
+      "Offer/signup/account adverse paths retain unavailable-preview, pending/refund/cancellation/unknown states and all failed/assisted entrants; no actual human task is inferred from DOM checks."
+    ],
+    "symbols": "H2 offer/coverage/signup/purchase/account consumers; T18 shared UI and T16/T17 service authorities.",
+    "req": [
+      "REQ-MKT-0001"
+    ],
+    "extra": 0,
+    "lines": 1200,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "H2-SCREENS",
+        "## 2. Screens and copy contracts"
+      ],
+      [
+        "H2-SCREENS",
+        "## 4. Funnel measurement and bounded experiments"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 4. Customer and operator journeys"
+      ],
+      [
+        "H1-JOURNEYS",
+        "## 7. Alternatives, acceptance and surviving duties"
+      ],
+      [
+        "H2",
+        "/screens"
+      ],
+      [
+        "H2",
+        "/consumer_contracts"
+      ],
+      [
+        "REQ-B2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/source_market_requirements/0"
+      ],
+      [
+        "CONSOLE",
+        "/paths/~1console~1subscription"
+      ],
+      [
+        "CONSOLE",
+        "/components"
+      ],
+      [
+        "CONSOLE",
+        "/x-response-headers"
+      ],
+      [
+        "CONSOLE",
+        "/x-limits"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PurchaseView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/Error"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PurchaseRequest"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/SubscriptionView"
+      ],
+      [
+        "G2",
+        "/design_schema/$defs/OpaqueId"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ]
+    ],
+    "selected_bytes": 65945,
+    "closure_bytes": 69175,
+    "estimate_tokens": 37668,
+    "narrative_bytes": 6910,
+    "sequence": 26,
+    "file": "26_T18.1__mounted-offer-purchase-and-account-journeys.md",
+    "orientation_bytes": 12917,
+    "out_of_scope_handoff": "T18 owns reference/evidence/attention/export UI and shared components; this ticket consumes them without reimplementing those workflows."
+  },
+  {
+    "id": "T19",
+    "title": "Developer integration and complete examples",
+    "section": "5/9",
+    "loads": [
+      [
+        "H4",
+        "/schema_authority"
+      ],
+      [
+        "H4",
+        "/accepted_handoffs"
+      ],
+      [
+        "H4",
+        "/gates"
+      ],
+      [
+        "H4",
+        "/synthetic_provenance"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 2. A concrete developer journey"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 3. Continuation, correction and compatibility"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 4. Export, retry and feasible correction states"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 5. Failures, quotas and money"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 6. Versioned documentation and independent activation"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/5"
+      ],
+      [
+        "I4",
+        "/existing_requirements/5"
+      ]
+    ],
+    "goal": "Deliver the eight-page developer instruction contract with precise fixture/client handoff to T19.1.",
+    "deliverables": [
+      "Write all eight H4 pages and D1–D9 instructions, errors/quotas/money/compatibility/support and synthetic-provenance disclosures.",
+      "Specify complete example and bounded client acceptance manifest by exact H4 example IDs; link the separately owned T19.1 bundle as pending until it lands."
+    ],
+    "ac": [
+      "All eight pages and D1–D9 duties have exact current wire/instruction/source landings; incomplete fixture/client handoff is explicit and never labeled runnable here.",
+      "Instructions retain every failed/assisted/abandoned/censored activation entrant and support work; tutorial/key/poll cannot imply useful activation."
+    ],
+    "symbols": "H4 documentation/instruction pages and exact fixture/client handoff manifest.",
+    "req": [
+      "REQ-POL-0006"
+    ],
+    "extra": 0,
+    "lines": 600,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "H4",
+        "/schema_authority"
+      ],
+      [
+        "H4",
+        "/accepted_handoffs"
+      ],
+      [
+        "H4",
+        "/gates"
+      ],
+      [
+        "H4",
+        "/synthetic_provenance"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 2. A concrete developer journey"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 3. Continuation, correction and compatibility"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 4. Export, retry and feasible correction states"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 5. Failures, quotas and money"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 6. Versioned documentation and independent activation"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/5"
+      ],
+      [
+        "I4",
+        "/existing_requirements/5"
+      ]
+    ],
+    "selected_bytes": 35565,
+    "closure_bytes": 35565,
+    "estimate_tokens": 24615,
+    "narrative_bytes": 1273,
+    "narrative_ranges": [
+      [
+        405,
+        409
+      ]
+    ],
+    "sequence": 27,
+    "file": "27_T19__developer-integration-and-complete-examples.md",
+    "orientation_bytes": 13004,
+    "out_of_scope_handoff": "T19.1 alone supplies and runs the complete JSON/CSV fixture bundle and checkpoint client; T25/GATE-G4 controls public release."
+  },
+  {
+    "id": "T19.1",
+    "title": "Complete developer fixtures and checkpoint client",
+    "section": "5/9",
+    "loads": [
+      [
+        "H4",
+        "/schema_authority"
+      ],
+      [
+        "H4",
+        "/synthetic_provenance"
+      ],
+      [
+        "H4",
+        "/examples"
+      ],
+      [
+        "H4",
+        "/csv_example"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 3. Continuation, correction and compatibility"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 4. Export, retry and feasible correction states"
+      ]
+    ],
+    "goal": "Supply the complete fictional wire and CSV fixture bundle with a client that applies full groups before durable checkpoints.",
+    "deliverables": [
+      "Preserve every complete H4 JSON example and exact fixed CSV as fictional instructional artifacts; validate all against current wire.",
+      "Exercise baseline full traversal, atomic whole-group apply/checkpoint, same-cursor retry/dedup, correction/withdrawal/reset and truncated transfer rejection."
+    ],
+    "ac": [
+      "Every complete fictional JSON example and fixed CSV validates against the current public schema, with parse-equivalent JSON/CSV and no real source values.",
+      "Run the bounded client through full baseline traversal, atomic whole-group apply before durable checkpoint, same-cursor retry/dedup, correction/withdrawal/reset and partial-transfer rejection; resolve every T19 handoff link."
+    ],
+    "symbols": "Complete H4 examples/CSV and bounded instructional client; no real source values or public publication.",
+    "req": [],
+    "extra": 0,
+    "lines": 600,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "H4",
+        "/schema_authority"
+      ],
+      [
+        "H4",
+        "/synthetic_provenance"
+      ],
+      [
+        "H4",
+        "/examples"
+      ],
+      [
+        "H4",
+        "/csv_example"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 3. Continuation, correction and compatibility"
+      ],
+      [
+        "H4-DEVELOPER",
+        "## 4. Export, retry and feasible correction states"
+      ]
+    ],
+    "selected_bytes": 63432,
+    "closure_bytes": 63432,
+    "estimate_tokens": 33073,
+    "narrative_bytes": 1273,
+    "narrative_ranges": [
+      [
+        405,
+        409
+      ]
+    ],
+    "sequence": 28,
+    "file": "28_T19.1__complete-developer-fixtures-and-checkpoint-client.md",
+    "orientation_bytes": 10512,
+    "out_of_scope_handoff": "T19 owns the eight-page prose/instruction contract; this ticket supplies its complete executable examples/client and final bundle verification."
+  },
+  {
+    "id": "T20",
+    "title": "Operator work queue and complete manual duties",
+    "section": "9",
+    "loads": [
+      [
+        "H5",
+        "/console_views"
+      ],
+      [
+        "H5",
+        "/state_authority"
+      ],
+      [
+        "H5",
+        "/typed_projection_contract"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/Allocation"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/DecisionPreview"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/OriginRef"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WaitOutcome"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WorkEntry"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WorkItem"
+      ],
+      [
+        "J1",
+        "/operator_origin_protocol"
+      ],
+      [
+        "H5-WORK",
+        "## 2. One queue and five bounded views"
+      ],
+      [
+        "H5-WORK",
+        "## 3. Work-item lifecycle and exact action boundaries"
+      ],
+      [
+        "H5-WORK",
+        "## 4. Complete selected manual-duty inventory"
+      ],
+      [
+        "H5-WORK",
+        "## 5. Triage, prioritization and worked adverse paths"
+      ],
+      [
+        "H5-WORK",
+        "## 6. Work measurement and bounded maintenance contract"
+      ],
+      [
+        "SQL",
+        "lines:883-933"
+      ],
+      [
+        "SQL",
+        "lines:1037-1049"
+      ],
+      [
+        "SQL",
+        "lines:1624-1640"
+      ]
+    ],
+    "goal": "Mount the five operator views and every M01–M28 duty using actual original authority and work evidence.",
+    "deliverables": [
+      "Implement exact origin lookup/work head/decision preview and five bounded views, with all28 duties and S01–S12 adverse paths.",
+      "Record active intervals, waits, assistance/failures/reopen first-age and current next-evidence owner; dispatch only authoritative underlying action."
+    ],
+    "ac": [
+      "Actual semantic/physical origin; no invented native version; stable first age; missing origin unavailable; coordination close never settles effect; work active time vs wait/failure/assistance; M20/M21/M27 duties retained.",
+      "M20 real monitored attendance, M21 no-finding/failed-refresh/missed review and M27 controlled cleanup remain visible; closed work cannot waive cleanup or create service/payment release."
+    ],
+    "symbols": "origin_reference,work_item,work_effect,work_activity; check_origin_reference,work_head_guard; five H5 views and all M01–M28",
+    "req": [],
+    "extra": 0,
+    "lines": 1000,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "H5",
+        "/console_views"
+      ],
+      [
+        "H5",
+        "/state_authority"
+      ],
+      [
+        "H5",
+        "/typed_projection_contract"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/Allocation"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/DecisionPreview"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/OriginRef"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WaitOutcome"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WorkEntry"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WorkItem"
+      ],
+      [
+        "J1",
+        "/operator_origin_protocol"
+      ],
+      [
+        "H5-WORK",
+        "## 2. One queue and five bounded views"
+      ],
+      [
+        "H5-WORK",
+        "## 3. Work-item lifecycle and exact action boundaries"
+      ],
+      [
+        "H5-WORK",
+        "## 4. Complete selected manual-duty inventory"
+      ],
+      [
+        "H5-WORK",
+        "## 5. Triage, prioritization and worked adverse paths"
+      ],
+      [
+        "H5-WORK",
+        "## 6. Work measurement and bounded maintenance contract"
+      ],
+      [
+        "SQL",
+        "lines:883-933"
+      ],
+      [
+        "SQL",
+        "lines:1037-1049"
+      ],
+      [
+        "SQL",
+        "lines:1624-1640"
+      ]
+    ],
+    "selected_bytes": 70914,
+    "closure_bytes": 70914,
+    "estimate_tokens": 35644,
+    "narrative_bytes": 1644,
+    "narrative_ranges": [
+      [
+        411,
+        418
+      ]
+    ],
+    "sequence": 29,
+    "file": "29_T20__operator-work-queue-and-complete-manual-duties.md",
+    "orientation_bytes": 10372
+  },
+  {
+    "id": "T21",
+    "title": "Frozen frames labels and prospective evidence",
+    "section": "10",
+    "loads": [
+      [
+        "I1",
+        "/dataset_contract"
+      ],
+      [
+        "I1-METHOD",
+        "## 2. Dataset units and scoring contract"
+      ],
+      [
+        "I1-METHOD",
+        "## 3. Frames, splits and labels"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationCharter"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationFrame"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationUnit"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationLabel"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/LabelManifest"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationOpportunity"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationFollowup"
+      ],
+      [
+        "J1",
+        "/evaluation_convergence"
+      ],
+      [
+        "SQL",
+        "lines:983-1036"
+      ],
+      [
+        "SQL",
+        "lines:1668-1733"
+      ]
+    ],
+    "goal": "Store complete frozen study/frame/unit/label/manifest and follow-up evidence with exact analytic roles and custody.",
+    "deliverables": [
+      "Persist immutable charter/frame/unit/opportunity/label/manifest/follow-up evidence with exact version/custody, analytic role and original independent label provenance.",
+      "Expose frozen complete-cohort evidence reads for T21.1; preserve all assigned, abstained, no-output, unknown, censored and assisted records without computing a quality verdict."
+    ],
+    "ac": [
+      "Mutating frozen frame/label/manifest bindings is rejected; amendments create explicit versions and original labels remain available.",
+      "Representative holdout, challenge, calibration and follow-up roles remain distinct; storage round-trips full denominators and uncertain clocks without future scoring services."
+    ],
+    "symbols": "Frozen charter/frame/unit/label/manifest/opportunity/follow-up storage; T21.1 owns scoring/current reliance.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "I1",
+        "/dataset_contract"
+      ],
+      [
+        "I1-METHOD",
+        "## 2. Dataset units and scoring contract"
+      ],
+      [
+        "I1-METHOD",
+        "## 3. Frames, splits and labels"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationCharter"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationFrame"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationUnit"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationLabel"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/LabelManifest"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationOpportunity"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EvaluationFollowup"
+      ],
+      [
+        "J1",
+        "/evaluation_convergence"
+      ],
+      [
+        "SQL",
+        "lines:983-1036"
+      ],
+      [
+        "SQL",
+        "lines:1668-1733"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/OriginRef"
+      ]
+    ],
+    "selected_bytes": 37839,
+    "closure_bytes": 40939,
+    "estimate_tokens": 27567,
+    "narrative_bytes": 7281,
+    "sequence": 30,
+    "file": "30_T21__frozen-frames-labels-and-prospective-evidence.md",
+    "orientation_bytes": 10478,
+    "out_of_scope_handoff": "T21.1 owns scored reports, ThresholdPolicy and current RelianceDecision; no score/reliance result is required to accept this storage contract."
+  },
+  {
+    "id": "T21.1",
+    "title": "Scored readouts and current reliance decisions",
+    "section": "10",
+    "loads": [
+      [
+        "I1",
+        "/dataset_contract"
+      ],
+      [
+        "I1",
+        "/proposed_policy"
+      ],
+      [
+        "I1",
+        "/customer_advantage"
+      ],
+      [
+        "I1",
+        "/decision_stages"
+      ],
+      [
+        "I1-METHOD",
+        "## 2. Dataset units and scoring contract"
+      ],
+      [
+        "I1-METHOD",
+        "## 4. Proposed loss, yield and work policy"
+      ],
+      [
+        "I1-METHOD",
+        "## 5. Uncertainty, precision and feasible readouts"
+      ],
+      [
+        "I1-METHOD",
+        "## 6. Benchmarks, dependence and later extensions"
+      ],
+      [
+        "I1-METHOD",
+        "## 7. Versioned readout, ownership and decision consequences"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/LockedReadout"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/RelianceDecision"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ThresholdPolicy"
+      ],
+      [
+        "J1",
+        "/evaluation_convergence"
+      ],
+      [
+        "SQL",
+        "lines:934-982"
+      ],
+      [
+        "REQ-I1",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/37"
+      ]
+    ],
+    "goal": "Compute exact complete error/yield/uncertainty readouts from frozen evidence and bind each current reliance decision to the same report.",
+    "deliverables": [
+      "Consume T21 frozen evidence to compute separate truth/error/yield/uncertainty readouts with complete denominators, missingness and adopted Q4 policy.",
+      "Implement immutable LockedReadout and current RelianceDecision joins including already-completed/reused report paths; invalidate reliance on changed charter/scope/evidence rights."
+    ],
+    "ac": [
+      "Scoring retains abstention/no-output/unknown/assistance and undefined zero denominators; truth and customer outcome remain separate.",
+      "Changed current charter/scope/label/report/policy invalidates reused reliance; exact frozen report and full fingerprint are checked before a completed shortcut."
+    ],
+    "symbols": "LockedReadout/RelianceDecision and scoring/decision-currentness; T21 owns immutable source evidence.",
+    "req": [
+      "REQ-QUALITY-0001"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "I1",
+        "/dataset_contract"
+      ],
+      [
+        "I1",
+        "/proposed_policy"
+      ],
+      [
+        "I1",
+        "/customer_advantage"
+      ],
+      [
+        "I1",
+        "/decision_stages"
+      ],
+      [
+        "I1-METHOD",
+        "## 2. Dataset units and scoring contract"
+      ],
+      [
+        "I1-METHOD",
+        "## 4. Proposed loss, yield and work policy"
+      ],
+      [
+        "I1-METHOD",
+        "## 5. Uncertainty, precision and feasible readouts"
+      ],
+      [
+        "I1-METHOD",
+        "## 6. Benchmarks, dependence and later extensions"
+      ],
+      [
+        "I1-METHOD",
+        "## 7. Versioned readout, ownership and decision consequences"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/LockedReadout"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/RelianceDecision"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/ThresholdPolicy"
+      ],
+      [
+        "J1",
+        "/evaluation_convergence"
+      ],
+      [
+        "SQL",
+        "lines:934-982"
+      ],
+      [
+        "REQ-I1",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/37"
+      ]
+    ],
+    "selected_bytes": 49126,
+    "closure_bytes": 49126,
+    "estimate_tokens": 31165,
+    "narrative_bytes": 7281,
+    "sequence": 31,
+    "file": "31_T21.1__scored-readouts-and-current-reliance-decisions.md",
+    "orientation_bytes": 13084,
+    "out_of_scope_handoff": "T21 owns charter/frame/label/follow-up storage; this ticket consumes it and owns scored/current reliance behavior. T23 family owns study-specific methods and actual observations remain later."
+  },
+  {
+    "id": "T22",
+    "title": "Whole cash work and operational economics",
+    "section": "8/10",
+    "loads": [
+      [
+        "G6",
+        "/operational_contract"
+      ],
+      [
+        "G6",
+        "/control_demand"
+      ],
+      [
+        "G6",
+        "/gates"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EconomicInput"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/CashEntry"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WorkEntry"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WaitOutcome"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/MetricWindow"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/BudgetDecision"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/IndependentBudget"
+      ],
+      [
+        "SQL",
+        "lines:1050-1078"
+      ]
+    ],
+    "goal": "Measure source/product/company cash and actual work once with explicit currency, uncertainty and tail exposure.",
+    "deliverables": [
+      "Implement immutable original-origin allocation, paid-month recurring/one-off ledger and actual work/wait/backlog/availability readout.",
+      "Meter witness/chunk/CAS/retry/model/tool/provider/OSS work and account-wide allowances once; preserve mature-direct control and separate buyer savings floor m."
+    ],
+    "ac": [
+      "Unknown amount/currency/FX/tax/actor/invoice never becomes zero; common invoices/root work cannot double count.",
+      "Quality-review120minutes including30triage is not a total founder cap; record missing weeks and observed p50/p95/max/tails without claiming mature fit."
+    ],
+    "symbols": "EconomicInput/CashEntry/WorkEntry/MetricWindow and source/product/company allocations.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G6",
+        "/operational_contract"
+      ],
+      [
+        "G6",
+        "/control_demand"
+      ],
+      [
+        "G6",
+        "/gates"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/EconomicInput"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/CashEntry"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WorkEntry"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/WaitOutcome"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/MetricWindow"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/BudgetDecision"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/IndependentBudget"
+      ],
+      [
+        "SQL",
+        "lines:1050-1078"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/Allocation"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/VersionRef"
+      ]
+    ],
+    "selected_bytes": 27065,
+    "closure_bytes": 27527,
+    "estimate_tokens": 26905,
+    "narrative_bytes": 18979,
+    "sequence": 32,
+    "file": "32_T22__whole-cash-work-and-operational-economics.md",
+    "orientation_bytes": 10208
+  },
+  {
+    "id": "T23",
+    "title": "Source observation methods clocks and longitudinal instruments",
+    "section": "10/12/13",
+    "loads": [
+      [
+        "I3",
+        "/consumer_interfaces"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 2. Common activation, population and measurement contract"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 3. Concrete source and quality study — application I3-S of B3 P1/P2"
+      ],
+      [
+        "B3-P",
+        "## P1 — Frequently changing structured source views"
+      ],
+      [
+        "B3-P",
+        "## P2 — Resource-verified weekly extracts and dated batch feeds"
+      ],
+      [
+        "B3-P",
+        "## Continuity and unexpected elapsed delay"
+      ],
+      [
+        "B3-OPS",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "B3-METRICS",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "B3-TEMPLATE",
+        ""
+      ],
+      [
+        "B3-LABEL",
+        ""
+      ],
+      [
+        "B3-CASE",
+        ""
+      ],
+      [
+        "B3-WORK",
+        ""
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/3"
+      ],
+      [
+        "I4",
+        "/existing_requirements/13"
+      ],
+      [
+        "I3",
+        "/studies/0"
+      ]
+    ],
+    "goal": "Implement source-study charter, observation, clocks and longitudinal evidence adapters over frozen evaluation/economic services.",
+    "deliverables": [
+      "Implement I3-S application of exact B3 P1/P2, complete operating procedure/clock algebra, source frame/label/follow-up/work instruments and every planned/failed/missed/partial observation.",
+      "Map complete B3 case-extension/clock records to immutable T21/T22 interfaces; preserve distinct source truth and arm/job/output clocks, receipt/deadline/action evidence and honest actual-human unknowns."
+    ],
+    "ac": [
+      "Synthetic admitted source sequences preserve exact intervals, missed slots, retention loss, migration and censoring; no nominal cycle/date becomes actual evidence.",
+      "Round-trip complete original B3 instruments and distinguish internal/dispatched/received/action headroom; per-arm unknown deadline/action is never zero. Named executor/continuity and T0 remain unset before authorization."
+    ],
+    "symbols": "B3 source charter/observation/clock/follow-up adapters; T23.1 consumes clocks for buyer comparison, T23.2 consumes evidence for decisions.",
+    "req": [
+      "REQ-TIME-0004"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "I3",
+        "/consumer_interfaces"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 2. Common activation, population and measurement contract"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 3. Concrete source and quality study — application I3-S of B3 P1/P2"
+      ],
+      [
+        "B3-P",
+        "## P1 — Frequently changing structured source views"
+      ],
+      [
+        "B3-P",
+        "## P2 — Resource-verified weekly extracts and dated batch feeds"
+      ],
+      [
+        "B3-P",
+        "## Continuity and unexpected elapsed delay"
+      ],
+      [
+        "B3-OPS",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "B3-METRICS",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "B3-TEMPLATE",
+        ""
+      ],
+      [
+        "B3-LABEL",
+        ""
+      ],
+      [
+        "B3-CASE",
+        ""
+      ],
+      [
+        "B3-WORK",
+        ""
+      ],
+      [
+        "REQ-B3-NATIVE",
+        "/3"
+      ],
+      [
+        "I4",
+        "/existing_requirements/13"
+      ],
+      [
+        "I3",
+        "/studies/0"
+      ]
+    ],
+    "selected_bytes": 71006,
+    "closure_bytes": 71006,
+    "estimate_tokens": 37794,
+    "narrative_bytes": 4961,
+    "narrative_ranges": [
+      [
+        441,
+        469
+      ]
+    ],
+    "sequence": 33,
+    "file": "33_T23__source-observation-methods-clocks-and-longitudinal-instruments.md",
+    "orientation_bytes": 13411,
+    "out_of_scope_handoff": "T23.1 owns matched-buyer X1/X2/H7 machinery; T23.2 owns X3–X5 and six decision assembly. No actual source/study act occurs here; B1-ASSESS/A4-PROBE load at HUMAN-H2/RUNTIME.1/LIVE.1 when used."
+  },
+  {
+    "id": "T23.1",
+    "title": "Matched buyer tasks activation and repeat-use instruments",
+    "section": "10/12/13",
+    "loads": [
+      [
+        "B2-MATCH",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "B2-CASE",
+        ""
+      ],
+      [
+        "B3-P",
+        "## P5 — Matched buyer task, contactability, repeat use and outcomes"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 4. Buyer comparison, activation and honest paid cohort — X1/X2 with P5"
+      ],
+      [
+        "H7-STUDY",
+        "## 3. Buyer usability and comprehension protocol — planned, unstarted"
+      ],
+      [
+        "I3",
+        "/customer_advantage_contract"
+      ],
+      [
+        "B2-X",
+        "lines:1-12"
+      ]
+    ],
+    "goal": "Implement complete matched-buyer X1/X2 and H7 task records using T23 clock/longitudinal interfaces.",
+    "deliverables": [
+      "Implement five matched arms, complete B2 case record and B3 P5/H7 human task/instrument mappings; preserve full assigned cohort, independent source truth and separate buyer testimony.",
+      "Implement first-use/repeat-use/activation/paid-cohort schedules and evidence joins with actual T0, due+grace, assistance and nonresponse; no participant/contact/payment action."
+    ],
+    "ac": [
+      "Complete synthetic five-arm records preserve per-arm evidence/labels/clocks, blocked/documented-only comparators and matched common/natural coverage.",
+      "All H7 T1–T9 tasks, actual AT/human requirements and first/repeat/renewal/censoring remain separately reportable; no fixture proves human or paid success."
+    ],
+    "symbols": "B2 matched-case/buyer task and H7/P5 consumer adapters; T23 supplies clock algebra and T23.2 verdict assembly.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "B2-MATCH",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "B2-CASE",
+        ""
+      ],
+      [
+        "B3-P",
+        "## P5 — Matched buyer task, contactability, repeat use and outcomes"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 4. Buyer comparison, activation and honest paid cohort — X1/X2 with P5"
+      ],
+      [
+        "H7-STUDY",
+        "## 3. Buyer usability and comprehension protocol — planned, unstarted"
+      ],
+      [
+        "I3",
+        "/customer_advantage_contract"
+      ],
+      [
+        "B2-X",
+        "lines:1-12"
+      ]
+    ],
+    "selected_bytes": 51893,
+    "closure_bytes": 51893,
+    "estimate_tokens": 32155,
+    "narrative_bytes": 4961,
+    "narrative_ranges": [
+      [
+        441,
+        469
+      ]
+    ],
+    "sequence": 34,
+    "file": "34_T23.1__matched-buyer-tasks-activation-and-repeat-use-instruments.md",
+    "orientation_bytes": 15607,
+    "out_of_scope_handoff": "Source observation instruments are T23; X3–X5 and six verdict machinery are T23.2; actual study execution/readouts remain LIVE.1/READ.1.",
+    "implementation_interface_reads": [
+      "T23"
+    ]
+  },
+  {
+    "id": "T23.2",
+    "title": "Acquisition growth experiments and separate verdict assembly",
+    "section": "10/12/13",
+    "loads": [
+      [
+        "B2-X",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 5. Acquisition, saturation, expansion and open distribution"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 6. Analysis, economics and stop/revise decisions"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 7. Prerequisites and earliest defensible readouts"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 8. Preserved other-market, observation and reliance duties"
+      ],
+      [
+        "I3",
+        "/protocol_originals"
+      ],
+      [
+        "I3",
+        "/decision_stages"
+      ],
+      [
+        "I3",
+        "/consumer_interfaces"
+      ]
+    ],
+    "goal": "Implement X3 acquisition, X4 saturation, X5 ablation and independent six-verdict readout assembly.",
+    "deliverables": [
+      "Implement exact X3/X4/X5 cards including channels/public distribution/analytics, nonexclusive saturation and native source/reuse contrasts, using T23/T23.1/T22 evidence.",
+      "Assemble separately D-ENG/D-QUALITY/D-EXPERIMENT/D-PUBLIC-CLAIM/D-LAUNCH/D-SCALE with exact claim, denominators, current authority and inconclusive/negative outcomes; preserve readiness versus achieved-result distinctions."
+    ],
+    "ac": [
+      "Each original X1–X5 card maps to its method owner and all used instrument fields; X3 cash/time/attribution, X4 confounding/crowding and X5 increment/nondegradation retain unknowns.",
+      "Authorized start/readout does not require future success; actual negative/inconclusive results cannot pass an earned claim, and public/scale decisions retain independent current proof."
+    ],
+    "symbols": "Experiment-card adapters and six independent decision assembly; no real exposure or earned result.",
+    "req": [],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "B2-X",
+        "whole protocol/template; original scopes and conditional layers retained"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 5. Acquisition, saturation, expansion and open distribution"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 6. Analysis, economics and stop/revise decisions"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 7. Prerequisites and earliest defensible readouts"
+      ],
+      [
+        "I3-PROTOCOL",
+        "## 8. Preserved other-market, observation and reliance duties"
+      ],
+      [
+        "I3",
+        "/protocol_originals"
+      ],
+      [
+        "I3",
+        "/decision_stages"
+      ],
+      [
+        "I3",
+        "/consumer_interfaces"
+      ]
+    ],
+    "selected_bytes": 49460,
+    "closure_bytes": 49460,
+    "estimate_tokens": 33029,
+    "narrative_bytes": 4961,
+    "narrative_ranges": [
+      [
+        441,
+        469
+      ]
+    ],
+    "sequence": 35,
+    "file": "35_T23.2__acquisition-growth-experiments-and-separate-verdict-assembly.md",
+    "orientation_bytes": 20662,
+    "out_of_scope_handoff": "T23/T23.1 own source/matched-buyer instruments; activation-specific rights/probe instruments load only before actual used acts. No unrelated conditional source instruments become initial engineering duties.",
+    "implementation_interface_reads": [
+      "T23",
+      "T23.1"
+    ]
+  },
+  {
+    "id": "T24",
+    "title": "Conditional native growth and reuse controls",
+    "section": "11",
+    "loads": [
+      [
+        "J2",
+        "/contract_seams"
+      ],
+      [
+        "J2",
+        "/stress_tests"
+      ],
+      [
+        "J2",
+        "/edges"
+      ],
+      [
+        "J2",
+        "/conditional_ranking"
+      ],
+      [
+        "J2",
+        "/source_market_applications"
+      ],
+      [
+        "J2",
+        "/domain_applications"
+      ],
+      [
+        "J2",
+        "/requirement_conservation_rule"
+      ],
+      [
+        "J2",
+        "/remaining_evidence_rule"
+      ],
+      [
+        "E2-EDGES",
+        "/edges"
+      ],
+      [
+        "E2-EDGES",
+        "/stress_tests"
+      ],
+      [
+        "G6",
+        "/expansion"
+      ],
+      [
+        "I3",
+        "/growth_originals"
+      ],
+      [
+        "REQ-E2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/14"
+      ],
+      [
+        "REQ-E2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/15"
+      ],
+      [
+        "REQ-E2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/16"
+      ],
+      [
+        "REQ-E2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/14"
+      ],
+      [
+        "REQ-E2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/15"
+      ],
+      [
+        "REQ-E2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/16"
+      ]
+    ],
+    "goal": "Keep additions disabled until native semantics, increment and separate platform/domain reuse evidence support their exact activation.",
+    "deliverables": [
+      "Implement reusable expansion assessment records and no-addition comparison for all18 edges, five stress tests and separate first/second/third platform/domain work.",
+      "Conserve73 conditional native requirements and source-repair gates without treating Toronto fixtures as native proof or enabling another source."
+    ],
+    "ac": [
+      "Foreign-source addition cannot reuse Toronto wire without explicit versioned reference/API/UI/CSV/cursor migration contract.",
+      "Same payer/multiple sources is one invoice; negative increment/nondegradation or missing rights prevents promotion; C16/Philadelphia remain unresolved/unranked."
+    ],
+    "symbols": "Expansion contract and compatibility decision record; GATE-G6/GROW.1 owns future activation.",
+    "req": [
+      "REQ-GROWTH-0001",
+      "REQ-GROWTH-0002",
+      "REQ-GROWTH-0003"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "J2",
+        "/contract_seams"
+      ],
+      [
+        "J2",
+        "/stress_tests"
+      ],
+      [
+        "J2",
+        "/edges"
+      ],
+      [
+        "J2",
+        "/conditional_ranking"
+      ],
+      [
+        "J2",
+        "/source_market_applications"
+      ],
+      [
+        "J2",
+        "/domain_applications"
+      ],
+      [
+        "J2",
+        "/requirement_conservation_rule"
+      ],
+      [
+        "J2",
+        "/remaining_evidence_rule"
+      ],
+      [
+        "E2-EDGES",
+        "/edges"
+      ],
+      [
+        "E2-EDGES",
+        "/stress_tests"
+      ],
+      [
+        "G6",
+        "/expansion"
+      ],
+      [
+        "I3",
+        "/growth_originals"
+      ],
+      [
+        "REQ-E2",
+        "## Spec requirements emitted; each original REQ ID and its full definition/owners/layers, excluding mere reserved IDs"
+      ],
+      [
+        "I4",
+        "/existing_requirements/14"
+      ],
+      [
+        "I4",
+        "/existing_requirements/15"
+      ],
+      [
+        "I4",
+        "/existing_requirements/16"
+      ]
+    ],
+    "selected_bytes": 83752,
+    "closure_bytes": 54641,
+    "estimate_tokens": 35402,
+    "narrative_bytes": 9810,
+    "sequence": 36,
+    "file": "36_T24__conditional-native-growth-and-reuse-controls.md",
+    "orientation_bytes": 17752
+  },
+  {
+    "id": "T25",
+    "title": "Private public-release candidate and claim controls",
+    "section": "11",
+    "loads": [
+      [
+        "G7",
+        "/design_schema"
+      ],
+      [
+        "G7",
+        "/future_package"
+      ],
+      [
+        "G7",
+        "/publication_register"
+      ],
+      [
+        "G7",
+        "/decisive_input_families"
+      ],
+      [
+        "G7",
+        "/consumed_interfaces"
+      ],
+      [
+        "G7",
+        "/consumer_contracts"
+      ],
+      [
+        "G7",
+        "/gates"
+      ],
+      [
+        "G7",
+        "/distribution_hypotheses"
+      ],
+      [
+        "Q4",
+        "/policy_terms/growth_public"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PublicationAuthorization"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/UploadReceipt"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/9"
+      ],
+      [
+        "I4",
+        "/existing_requirements/9"
+      ],
+      [
+        "SQL",
+        "lines:1079-1106"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/9"
+      ],
+      [
+        "I4",
+        "/existing_requirements/9"
+      ]
+    ],
+    "goal": "Prepare the narrow owned docs/schema/synthetic demonstration candidate with exact per-file licence and release authority.",
+    "deliverables": [
+      "Build private allowlist and reproducible offline baseline→correction→withdrawal→reset demo, with dependencies/licence/security/leak/claim/support/cost/destination manifest.",
+      "Keep hosted controls/connectors/accounts/source/customer/research data private; never apply a root licence to this repository."
+    ],
+    "ac": [
+      "Exact candidate identity and current release.publish authority bind actual upload; unknown upload reconciles same artifact/destination.",
+      "No public layer until GATE-G4 and actual published-byte inspection; docs-only versus kit comparison preserves all task/help/abandonment and later-use denominators."
+    ],
+    "symbols": "ReleaseCandidate/PublicationAuthorization and private package build identity.",
+    "req": [
+      "REQ-POL-0010"
+    ],
+    "extra": 0,
+    "lines": 800,
+    "kind": "ticket",
+    "resolved": [
+      [
+        "G7",
+        "/design_schema"
+      ],
+      [
+        "G7",
+        "/future_package"
+      ],
+      [
+        "G7",
+        "/publication_register"
+      ],
+      [
+        "G7",
+        "/decisive_input_families"
+      ],
+      [
+        "G7",
+        "/consumed_interfaces"
+      ],
+      [
+        "G7",
+        "/consumer_contracts"
+      ],
+      [
+        "G7",
+        "/gates"
+      ],
+      [
+        "G7",
+        "/distribution_hypotheses"
+      ],
+      [
+        "Q4",
+        "/policy_terms/growth_public"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/PublicationAuthorization"
+      ],
+      [
+        "J1",
+        "/design_schema/$defs/UploadReceipt"
+      ],
+      [
+        "REQ-B1-NATIVE",
+        "/requirements/9"
+      ],
+      [
+        "I4",
+        "/existing_requirements/9"
+      ],
+      [
+        "SQL",
+        "lines:1079-1106"
+      ]
+    ],
+    "selected_bytes": 25949,
+    "closure_bytes": 24602,
+    "estimate_tokens": 23789,
+    "narrative_bytes": 9810,
+    "sequence": 37,
+    "file": "37_T25__private-public-release-candidate-and-claim-controls.md",
+    "orientation_bytes": 12954
+  },
+  {
+    "id": "HUMAN-H3",
+    "title": "Actual humans participants clocks and budgets",
+    "kind": "human",
+    "phase": "experiment",
+    "owner": "Founder/action owner with I3/H7/G6 actual executor and continuity owner",
+    "scheduled": "Before LIVE.1 activation; actual readouts at T0 and natural horizons",
+    "blocks": "LIVE.1 / READ.1",
+    "claim": "Actual human/AT completion, source quality, useful activation, payment/renewal, affordability or mature operating work",
+    "body": "Record real independent budget/task roots, participant consent, actual executor/continuity, same-currency cash/loss/work ceilings and independent review. Preserve H7 T1–T9/AT work and FU1 owned unknown without reasking founder walkthrough. T0-S/T0-B/T0-C start at actual acts;42day/day14 source review,28/90day repeat,30+7 correction and due+grace renewal remain actual elapsed observations, with missingness/censoring.",
+    "sequence": 38,
+    "file": "38_HUMAN-H3__actual-humans-participants-clocks-and-budgets.md"
+  },
+  {
+    "id": "RUNTIME.1",
+    "title": "Authorized isolated runtime safety verification",
+    "kind": "skeleton",
+    "phase": "later-activation",
+    "gate": "GATE-G1 + HUMAN-H1 + HUMAN-H2 + separate exact action authorization",
+    "deferred": "D-RUNTIME.1-1",
+    "section": "5–7/10/13",
+    "why": "Exact environment, current authority and scripted isolated runtime/provider/recovery proof require a reviewed extension; this precedes GATE-G2 and grants no experiment exposure.",
+    "sequence": 39,
+    "file": "39_RUNTIME.1__authorized-isolated-runtime-safety-verification.md"
+  },
+  {
+    "id": "GATE-G2",
+    "title": "Safe-path and finite experiment activation",
+    "kind": "gate",
+    "phase": "experiment",
+    "deferred": "D-LIVE.1-1",
+    "criterion": "The first authorized experiment does not require its own future human, payment or renewal success.",
+    "source": "docs/decomposition-prompt.md §5; canonical §§10.3/13; I3-PROTOCOL §7",
+    "body": "RUNTIME.1 first establishes scoped D-ENG safety under HUMAN-H1/H2 and separate exact environment/mutation authorization, without requiring this gate. Before experimental exposure, consume actual exposed-subset path/roles/transport/containment/recovery proof plus current U/V authority, available operator, affordable finite same-currency cash/loss/work, actual executor/continuity and independent review. D-EXPERIMENT readiness does not need future study success; charging/recruitment retain V07/V02/V03/V08 prerequisites.",
+    "sequence": 40,
+    "file": "40_GATE-G2__safe-path-and-finite-experiment-activation.md"
+  },
+  {
+    "id": "GATE-G3",
+    "title": "Earned quality and mature readouts",
+    "kind": "gate",
+    "phase": "readouts",
+    "deferred": "D-READ.1-1",
+    "criterion": "Q4's ceiling0.5%, yield floor80% and zero known hard violations apply only to reversible native sync.",
+    "source": "canonical §10.1",
+    "body": "READ.1 produces actual scoped descriptive/mature readouts, including negative and inconclusive results, before this earned-claim decision. D-QUALITY alone requires frozen frame/labels/report/current reliance, full unknown/error/work denominators and adopted Q4 bounds. Missing mature evidence withholds the stronger claim without blocking truthful readout. Preserve120 active minutes/week including30triage and two fully observed overload/backlog weeks consequences.",
+    "sequence": 41,
+    "file": "41_GATE-G3__earned-quality-and-mature-readouts.md"
+  },
+  {
+    "id": "HUMAN-H4",
+    "title": "Exact public artifact and publisher authority",
+    "kind": "human",
+    "phase": "public",
+    "owner": "Actual release.publish owner with F1/G7 independent reviewers",
+    "scheduled": "Before PUB.1 and immediately before any public bytes or claim",
+    "blocks": "PUB.1",
+    "claim": "Public release, source preview, comparative/performance or commercial claim",
+    "body": "Before act, approve exact current candidate/version/allowlist/dependencies/per-file licence/leak/security/wording/destination/support/cost with actual independent review and current release.publish authority. An honest experimental invitation needs no future demand superiority. After PUB.1, inspect actual published bytes/representation and retain discrepancies; this post-act leg is owed until verified and public-layer satisfaction remains withheld. No root licence on research repository.",
+    "sequence": 42,
+    "file": "42_HUMAN-H4__exact-public-artifact-and-publisher-authority.md"
+  },
+  {
+    "id": "GATE-G4",
+    "title": "Exact public claim and release",
+    "kind": "gate",
+    "phase": "public",
+    "deferred": "D-PUB.1-1",
+    "criterion": "Private deploy grants no publication.",
+    "source": "canonical §11.4",
+    "body": "D-PUBLIC-CLAIM is claim-specific current evidence/authority. Actual artifact release and post-release inspection are required for public layer; unknown upload reconciles same identity. No source/secret/customer/research material in candidate.",
+    "sequence": 43,
+    "file": "43_GATE-G4__exact-public-claim-and-release.md"
+  },
+  {
+    "id": "GATE-G5",
+    "title": "Prospective general launch",
+    "kind": "gate",
+    "phase": "launch",
+    "deferred": "D-READ.1-2",
+    "criterion": "Experimental exposure is not GA.",
+    "source": "canonical §10.3",
+    "body": "D-LAUNCH conditions remain prospectively adopted later; require exact available service/offer/ongoing rights, required source/runtime/human/payment/renewal/quality/work/tail evidence and support/containment. No invented customer-count criterion; no launch task body until scope and actual evidence exist.",
+    "sequence": 44,
+    "file": "44_GATE-G5__prospective-general-launch.md"
+  },
+  {
+    "id": "HUMAN-H5",
+    "title": "Native expansion and reuse ownership",
+    "kind": "human",
+    "phase": "expansion",
+    "owner": "Implementation coordinator with G6/I3 empirical follow-through and relevant original native owners",
+    "scheduled": "Before GROW.1 or first affected positive native reliance",
+    "blocks": "GROW.1 and all73 conditional native IDs",
+    "claim": "Added source/product authority, demonstrated reuse, broader factory economics or forecast/contact/eligibility meaning",
+    "body": "Name actual executor/accepted continuity under OBS-A2-02; resolve exact source/admission/history/repair gates including Q9/Q11/Q15/Q16/Q17, C16 original full study/application and Philadelphia original positive-reliance duty. No ABN mailbox/credentials or Q20 email authorization. Preserve original native denominators and focused layers. Before GROW.1 record exact prospective native addition rights/increment/nondegradation/affordability/downside/independent-budget readiness and action authority; actual third-platform/domain achievement belongs to later GATE-G6, not this start decision.",
+    "sequence": 45,
+    "file": "45_HUMAN-H5__native-expansion-and-reuse-ownership.md"
+  },
+  {
+    "id": "GATE-G6",
+    "title": "Prospective scale or native addition",
+    "kind": "gate",
+    "phase": "expansion",
+    "deferred": "D-GROW.1-1",
+    "criterion": "Connector count is not factory success.",
+    "source": "canonical §10.3",
+    "body": "After GROW.1 or other authorized native operations, D-SCALE/factory claim requires prospectively adopted exact increment/nondegradation/rights/cash/downside/weekly-tail/independent-budget conditions and matching actual first/second/third platform AND domain operation/contribution readouts. Prior readiness for one lawful finite addition is HUMAN-H5/H2 plus exact prospective conditions and separately authorized reviewed contract; it never requires its own future third-source proof. No automatic geography fallback, foreign-wire reuse or C16/Philadelphia negative ranking.",
+    "sequence": 46,
+    "file": "46_GATE-G6__prospective-scale-or-native-addition.md"
+  },
+  {
+    "id": "LIVE.1",
+    "title": "Authorized finite study activation",
+    "kind": "skeleton",
+    "phase": "later-activation",
+    "gate": "GATE-G2",
+    "deferred": "D-LIVE.1-1",
+    "section": "10/13",
+    "why": "Actual finite study scope/participants/permissions/budgets and observation duties need a reviewed contract after independent RUNTIME.1 safety proof and actual GATE-G2 disposition.",
+    "sequence": 47,
+    "file": "47_LIVE.1__authorized-finite-study-activation.md"
+  },
+  {
+    "id": "READ.1",
+    "title": "Actual source human economic and renewal readouts",
+    "kind": "skeleton",
+    "phase": "later-activation",
+    "gate": "authorized LIVE.1 observations and actual checkpoint/maturity",
+    "deferred": "D-READ.1-1",
+    "section": "10/12/13",
+    "why": "Derive/read out authorized observations at appropriate actual maturity even when negative/inconclusive; GATE-G3 consumes the readout afterward and is not a prerequisite.",
+    "sequence": 48,
+    "file": "48_READ.1__actual-source-human-economic-and-renewal-readouts.md"
+  },
+  {
+    "id": "PUB.1",
+    "title": "Authorized exact public artifact release",
+    "kind": "skeleton",
+    "phase": "later-activation",
+    "gate": "GATE-G4",
+    "deferred": "D-PUB.1-1",
+    "section": "11",
+    "why": "Exact destination/artifact/owner and scripted mutation/prestate/rollback remain unestablished.",
+    "sequence": 49,
+    "file": "49_PUB.1__authorized-exact-public-artifact-release.md"
+  },
+  {
+    "id": "GROW.1",
+    "title": "Activated native addition and separate reuse proof",
+    "kind": "skeleton",
+    "phase": "later-activation",
+    "gate": "HUMAN-H5 + HUMAN-H2 + exact native addition readiness/action authorization",
+    "deferred": "D-GROW.1-1",
+    "section": "11/12",
+    "why": "Exact lawful/budgeted/nondegrading native addition and foreign-wire contract must be ready before act; GATE-G6 achieved factory/scale readout follows actual evidence, not before the second-source experiment.",
+    "sequence": 50,
+    "file": "50_GROW.1__activated-native-addition-and-separate-reuse-proof.md"
+  },
+  {
+    "id": "CAP.1",
+    "title": "capstone-gap-analysis",
+    "kind": "capstone",
+    "phase": "capstone",
+    "tail": "CAP.1__capstone-gap-analysis.md",
+    "sequence": 51,
+    "file": "51_CAP.1__capstone-gap-analysis.md"
+  },
+  {
+    "id": "CAP.2",
+    "title": "capstone-composed-verification",
+    "kind": "capstone",
+    "phase": "capstone",
+    "tail": "CAP.2__capstone-composed-verification.md",
+    "sequence": 52,
+    "file": "52_CAP.2__capstone-composed-verification.md"
+  },
+  {
+    "id": "CAP.3",
+    "title": "capstone-closure",
+    "kind": "capstone",
+    "phase": "capstone",
+    "tail": "CAP.3__capstone-closure.md",
+    "sequence": 53,
+    "file": "53_CAP.3__capstone-closure.md"
+  },
+  {
+    "id": "GATE-ACCEPT",
+    "title": "GATE-ACCEPT",
+    "kind": "gate",
+    "phase": "gate",
+    "tail": "GATE-ACCEPT.md",
+    "sequence": 54,
+    "file": "54_GATE-ACCEPT__gate-accept.md"
+  },
+  {
+    "id": "REC.1",
+    "title": "backlog-and-readiness",
+    "kind": "reconcile",
+    "phase": "reconcile",
+    "tail": "REC.1__backlog-and-readiness.md",
+    "sequence": 55,
+    "file": "55_REC.1__backlog-and-readiness.md"
+  },
+  {
+    "id": "REC.2",
+    "title": "spec-reconciliation",
+    "kind": "reconcile",
+    "phase": "reconcile",
+    "tail": "REC.2__spec-reconciliation.md",
+    "sequence": 56,
+    "file": "56_REC.2__spec-reconciliation.md"
+  },
+  {
+    "id": "REC.3",
+    "title": "integration-plan",
+    "kind": "reconcile",
+    "phase": "reconcile",
+    "tail": "REC.3__integration-plan.md",
+    "sequence": 57,
+    "file": "57_REC.3__integration-plan.md"
+  },
+  {
+    "id": "DOC.1",
+    "title": "repo-docs-refresh",
+    "kind": "docs",
+    "phase": "docs",
+    "tail": "DOC.1__repo-docs-refresh.md",
+    "sequence": 58,
+    "file": "58_DOC.1__repo-docs-refresh.md"
+  },
+  {
+    "id": "DOC.2",
+    "title": "agent-docs-refresh",
+    "kind": "docs",
+    "phase": "docs",
+    "tail": "DOC.2__agent-docs-refresh.md",
+    "sequence": 59,
+    "file": "59_DOC.2__agent-docs-refresh.md"
+  }
+]

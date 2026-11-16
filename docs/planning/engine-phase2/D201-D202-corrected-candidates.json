@@ -1,0 +1,60 @@
+{
+  "recorded_at": "2026-11-13T00:30:45Z",
+  "scope": "Exact corrected coherent D201/D202 candidates for same reviewer affected R1-R4 recheck; no acceptance",
+  "files": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201.md",
+      "sha256": "f3afebaa99480d316fd586d2af43bd9fb289e697bceccb27d26541f575b33890"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "sha256": "dc0b0d549c51f74e31ecae8ec3c799bdc0dc823e848fc3a84d487498f1a5d684"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-fixtures.json",
+      "sha256": "4d023f22565d97a2452d8d1aeb2ff7131cb8a210a389cbf394a1268a9dc5ac71"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-inputs.json",
+      "sha256": "cb690883b353107872e7c3b3d9168e65db5406af3f33260d5bd2f1782a75b5e6"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-corrections.md",
+      "sha256": "b3843d1b0005b9828de9958b270b99542bfdefd142eb986377d68fa6f06b7c9c"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202.md",
+      "sha256": "0de5ca125cb54837851794bf582949ef4498f560c1fac5105115b43150ec95ec"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-inputs.json",
+      "sha256": "f985babec627599ea866f7033b534351e2e037dc8a2d547b366531930d958588"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-corrections.md",
+      "sha256": "aa7cd96292a40acad98c651cda1edb992539e0645fd1b889f0ed6f45a1034e09"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-correction-standards-check.json",
+      "sha256": "8dda8f5b73932bcaf1b92453f0f396fcac0dce7d719a2c724ad761e30aa93d6d"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-final-correction-standards-check.json",
+      "sha256": "91568fd972dba22b54cfa5d2d4b607215c24b039016c3568012bb31529a815aa"
+    }
+  ],
+  "dependency_reconciliation": "D201-inputs historical coordinated D202 pin preceded narrow final transition-fields and distinct execution-AB fixture alignment. D202 final inputs pin exact frozen D201; root independently pins both manifests without recursion. Same reviewer must check final affected joins before closure.",
+  "standards": "D20124schema/109SQLgrammar/14preimage-integrity reused unchanged; finalD20235schema/9preimage-integrity PASS; no semantic/runtime/empiricalproof"
+}

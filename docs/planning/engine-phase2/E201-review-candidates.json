@@ -1,0 +1,53 @@
+{
+  "recorded_at": "2026-11-13T00:48:33Z",
+  "scope": "Final E201 author candidate with accepted producer dependencies, one fresh substantive independent review pending",
+  "handoff": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-review-handoff.json",
+  "handoff_sha256": "df951658b953df35fd1d1fae46782477e0308873756600f5fa095a23e01abe7c",
+  "files": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201.md",
+      "sha256": "2283f7063d655ff8ec4d5a5b08d72cc666c336488c7d9859672fefc83232417c"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-inputs.json",
+      "sha256": "697a63e1749c0f69b46379c97cd57cf94bcd28e7e228a9f3ba44289cb5d71c1f"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-capabilities.json",
+      "sha256": "7f309cac8ddce26796fd5e0954a5bca33a36235dbd1f3b13ecffd9123831c89f"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-openapi.json",
+      "sha256": "a0501f7ff495b554a8d61ae16544b03ff82769afe946bbafe1829d3859a220ee"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+      "sha256": "7473468cd9a892b95a08d8ea9973184f775c3260c86cf5dab9bfec454941ad1a"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-route-successors.json",
+      "sha256": "daadc83b27619dc35062dd37e143a617928bdd4e74bb6817e2df3771093b1f8a"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-journeys.json",
+      "sha256": "f7f8d5a9c6aee22d13a99473ce86967da71f99117f21d7fde3ec0a8ebc64794a"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-backend-fixture-state.json",
+      "sha256": "71bee77c2956e4e02eda12d9b824078138574caefb2bdae1d32e4165b60b5ac2"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-requirements.json",
+      "sha256": "0a1370a12efbd87ac8adeb001a93810fff376bc29189f17d18adc8a74c072bd5"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-dcore-validation.json",
+      "sha256": "2475acc4e66d1b41fd6d9612f5f06479dc368a500f6cae71e3ad1e5f6e40b8cc"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-dcore-checks.json",
+      "sha256": "3838da3bcabf4e6fd5a6257d920441d00913a5339384f064b59237acbd48496b"
+    }
+  ],
+  "root_official_openapi_check": "scratch/E201-final-openapi-structure-check.json PASS474operations exacta0501f...; nosemantic/runtimeproof"
+}

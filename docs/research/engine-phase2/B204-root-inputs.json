@@ -1,0 +1,76 @@
+{
+  "unit": "B204",
+  "coordinator": "/root",
+  "recorded_at": "2026-11-15T21:28:51Z",
+  "local_inputs": [
+    {
+      "path": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e",
+      "scope": "Heading and selected licensing/parcel/portfolio/J01 lines only; accepted B202 assurance reused"
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-challenger.md",
+      "sha256": "9dbba834353d1f2a31bb7167d4d40d2fb2513d6dbf154e5e0cefa1eedd47fd64",
+      "scope": "Heading and selected documentary boundary/bridge/extension conclusion lines; full report read previous turn; accepted B203 assurance reused"
+    },
+    {
+      "path": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+      "scope": "Full frozen report read earlier in same conversation; B203 assurance reused, no new audit"
+    },
+    {
+      "path": "docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "scope": "Selected F4/F6 safe primary findings; aggregate extraction truncated outside decisive F6; no linked originals"
+    },
+    {
+      "path": "docs/research/C12b_local_nonfood_licensing.md",
+      "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+      "scope": "F7 lines111\u2013121 safe primary findings; no linked originals/cards/restricted bindings"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "scope": "Heading navigation; \u00a72 selected findings, \u00a73 lines84\u2013144 except truncated119\u2013121, \u00a79 partial table; full J01 already read earlier; no complete body reread claimed"
+    },
+    {
+      "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "scope": "Heading navigation this turn; inherited full J01/ER/holdout assurance reused from earlier reviewed B203"
+    },
+    {
+      "path": "docs/planning/engine-phase2/geography-amendment-2026-11-15.json",
+      "sha256": "5e6dac4bb839ceb506dbc7bbee5794b3df10451dd37533e45e4c5d23085bc530",
+      "scope": "Actual founder geography scope and no workload selected; exact current state"
+    }
+  ],
+  "new_primary_sources": [
+    {
+      "url": "https://www.nyc.gov/site/doh/services/restaurant-grades.page",
+      "read_date_utc": "2026-11-15",
+      "scope": "Official descriptive landing page; ABCEats lookup and inspection/score/grade explanation only; no actual results/record links opened",
+      "claim_limit": "Demonstrates official direct-result baseline; does not establish an independent licensing/property bridge, accuracy or current source-use rights",
+      "body_retained": false
+    },
+    {
+      "url": "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data",
+      "read_date_utc": "2026-11-15",
+      "scope": "Returned heading only; no field/schema/row conclusion from body",
+      "body_retained": false
+    }
+  ],
+  "navigation": {
+    "queries": 3,
+    "purpose": "Check a minimal direct NYC food-inspection alternative, not acquire data or launch a new domain research program",
+    "limits": "Community-derived views, indexed row/export links, a Reddit identifier and other unverified snippets appeared incidentally; excluded from claims and labels, not opened or saved. No claim search was content-clean. Exact catalog CAMIS/BBL search returned no results; no inference of absence."
+  },
+  "accounting": {
+    "primary_targets": 2,
+    "substantive_bodies": 1,
+    "dataset_api_requests": 0,
+    "held_or_expired_original_reads": 0,
+    "denied_route_retries": 0,
+    "cash_tokens_active_compute": "unknown; not measured"
+  },
+  "limits": "No actual row labels, match/correction/market/cost proof; documentary comparison only. New research body retains paraphrases/source references only under prior documentary scope."
+}

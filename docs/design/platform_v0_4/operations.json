@@ -1,0 +1,182 @@
+[
+  {
+    "operation_id": "listProfiles",
+    "method": "get",
+    "path": "/platform/v0.1/profiles",
+    "request_schema": null,
+    "response_schema": "ProfileList",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.read",
+    "semantics": "Return only visible registered synthetic profiles; no source existence leak."
+  },
+  {
+    "operation_id": "listCoverage",
+    "method": "get",
+    "path": "/platform/v0.1/coverage",
+    "request_schema": null,
+    "response_schema": "CoverageList",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.read",
+    "semantics": "Return admitted coverage, unknowns and supported filters; coverage geography is not record location."
+  },
+  {
+    "operation_id": "createDiscovery",
+    "method": "post",
+    "path": "/platform/v0.1/discoveries",
+    "request_schema": "CreateDiscoveryRequest",
+    "response_schema": "Page",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.discover",
+    "semantics": "No native IDs. Validate all profile predicates; freeze query fingerprint/snapshot/profile/schema/policy generations; first complete groups and checkpoint atomically."
+  },
+  {
+    "operation_id": "readDiscoveryPage",
+    "method": "post",
+    "path": "/platform/v0.1/discoveries/{session_id}/pages",
+    "request_schema": "ReadPageRequest",
+    "response_schema": "Page",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.discover",
+    "semantics": "Compare stored authority tuple on every replay; do not split publication groups; whole-page replay before client checkpoint is idempotent."
+  },
+  {
+    "operation_id": "readChanges",
+    "method": "post",
+    "path": "/platform/v0.1/discoveries/{session_id}/changes",
+    "request_schema": "ReadChangesRequest",
+    "response_schema": "Page",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.discover",
+    "semantics": "From committed checkpoint, deliver complete later groups including previously delivered-case corrections even if filter now excludes them; lost comparability resets."
+  },
+  {
+    "operation_id": "readCase",
+    "method": "get",
+    "path": "/platform/v0.1/cases/{case_public_id}",
+    "request_schema": null,
+    "response_schema": "Case",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.read",
+    "semantics": "Resolve current permitted public binding; no match/existence leakage; explicit ambiguous/withdrawn successor states only where independently permitted."
+  },
+  {
+    "operation_id": "readEvent",
+    "method": "get",
+    "path": "/platform/v0.1/events/{event_id}/versions/{event_version}",
+    "request_schema": null,
+    "response_schema": "EventProjection",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.read",
+    "semantics": "Exact requested semantic id/version AND immutable projection id/version; response equality mandatory under current policy; never substitute latest. Missing permitted version=404, lost projection/snapshot=409 reset or503 unavailable without stale payload."
+  },
+  {
+    "operation_id": "readEvidence",
+    "method": "get",
+    "path": "/platform/v0.1/evidence/{evidence_id}/versions/{evidence_version}",
+    "request_schema": null,
+    "response_schema": "EvidenceProjection",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.read",
+    "semantics": "Exact requested semantic id/version AND immutable projection id/version; response equality mandatory under current policy; never substitute latest. Missing permitted version=404, lost projection/snapshot=409 reset or503 unavailable without stale payload."
+  },
+  {
+    "operation_id": "createExport",
+    "method": "post",
+    "path": "/platform/v0.1/exports",
+    "request_schema": "CreateExportRequest",
+    "response_schema": "ExportManifest",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.export",
+    "semantics": "Bind exact complete snapshot/checkpoint/query/projection and current policy; reserve finite bytes/work idempotently, no export from partial group."
+  },
+  {
+    "operation_id": "readExport",
+    "method": "get",
+    "path": "/platform/v0.1/exports/{export_id}",
+    "request_schema": null,
+    "response_schema": "ExportManifest",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.export",
+    "semantics": "Current authority for every manifest; generated/downloaded/unknown remain distinct."
+  },
+  {
+    "operation_id": "downloadExport",
+    "method": "get",
+    "path": "/platform/v0.1/exports/{export_id}/content",
+    "request_schema": null,
+    "response_schema": "binary_export",
+    "authentication": "api_key_or_owner_session",
+    "permission": "platform.export",
+    "semantics": "Stream ready authorized immutable CSV bundle only; recheck policy before each committed chunk and stop on withdrawal; partial bytes are unusable; client verifies full manifest hashes."
+  },
+  {
+    "operation_id": "listFilters",
+    "method": "get",
+    "path": "/console/platform/v0.1/filters",
+    "request_schema": null,
+    "response_schema": "FilterList",
+    "authentication": "owner_session_csrf",
+    "permission": "platform.preferences.read",
+    "semantics": "Tenant-private owner session only; stable bounded pagination; no inserted state on reads."
+  },
+  {
+    "operation_id": "createFilter",
+    "method": "post",
+    "path": "/console/platform/v0.1/filters",
+    "request_schema": "CreateFilterRequest",
+    "response_schema": "SavedFilter",
+    "authentication": "owner_session_csrf",
+    "permission": "platform.preferences.write",
+    "semantics": "Validate supported query, create tenant-private versioned filter and immutable request result atomically."
+  },
+  {
+    "operation_id": "replaceFilter",
+    "method": "put",
+    "path": "/console/platform/v0.1/filters/{filter_id}",
+    "request_schema": "ReplaceFilterRequest",
+    "response_schema": "SavedFilter",
+    "authentication": "owner_session_csrf",
+    "permission": "platform.preferences.write",
+    "semantics": "Compare current revision/query/profile authority; a changed filter requires a new discovery baseline, never reinterpret old cursor."
+  },
+  {
+    "operation_id": "deleteFilter",
+    "method": "delete",
+    "path": "/console/platform/v0.1/filters/{filter_id}",
+    "request_schema": "DeleteFilterRequest",
+    "response_schema": "MutationReceipt",
+    "authentication": "owner_session_csrf",
+    "permission": "platform.preferences.write",
+    "semantics": "Versioned deletion invalidates associated filter-derived sessions; preserve required correction duty and retention-permitted audit."
+  },
+  {
+    "operation_id": "readAttention",
+    "method": "get",
+    "path": "/console/platform/v0.1/cases/{case_public_id}/attention",
+    "request_schema": null,
+    "response_schema": "AttentionRead",
+    "authentication": "owner_session_csrf",
+    "permission": "platform.preferences.read",
+    "semantics": "No reference-list prerequisite; absent returns null plus opaque absence ETag, no implicit watching insert."
+  },
+  {
+    "operation_id": "writeAttention",
+    "method": "put",
+    "path": "/console/platform/v0.1/cases/{case_public_id}/attention",
+    "request_schema": "WriteAttentionRequest",
+    "response_schema": "Attention",
+    "authentication": "owner_session_csrf",
+    "permission": "platform.preferences.write",
+    "semantics": "Compare actual case/public binding/publication membership/current head and ETag even on completed retry; reviewed state binds real visible publication; shared truth unchanged."
+  },
+  {
+    "operation_id": "deleteAttention",
+    "method": "delete",
+    "path": "/console/platform/v0.1/cases/{case_public_id}/attention",
+    "request_schema": "DeleteAttentionRequest",
+    "response_schema": "MutationReceipt",
+    "authentication": "owner_session_csrf",
+    "permission": "platform.preferences.write",
+    "semantics": "Same current authorization/head/publication guards; remove private preference by versioned deletion; required correction is independent."
+  }
+]

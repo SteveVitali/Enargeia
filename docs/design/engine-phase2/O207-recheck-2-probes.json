@@ -1,0 +1,3477 @@
+{
+  "checked_at": "2026-11-16T00:06:21.496150+00:00",
+  "candidate_index_sha256": "4a9f324acdba44b32f19155091d1c801aeaa075d50fe800f579db7fc6be4dfef",
+  "scope": "Final narrow R2 owner-role compatibility and residual closure only; offline no runtime/FormatChecker",
+  "allocation_key_matches": true,
+  "typed_lineage_schema_errors": [],
+  "activation_exact_effect_ref": true,
+  "activation_state": "active",
+  "activation_environment": "synthetic_contract_fixture",
+  "current_activation_time_contains_fixture_context": true,
+  "lineage_edge_count": 397,
+  "forbidden_kind_role_edge_count": 384,
+  "forbidden_kind_role_edges": [
+    {
+      "child": "O207-identity-activation",
+      "parent": "O207-identity-feature-program",
+      "selectors": [
+        "/program_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation",
+      "parent": "O207-identity-program-dependencies",
+      "selectors": [
+        "/dependency_manifest_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation",
+      "parent": "O207-identity-compile",
+      "selectors": [
+        "/compile_record_ref"
+      ],
+      "role": "control",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation",
+      "parent": "O207-identity-activation-evaluation",
+      "selectors": [
+        "/evaluation_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation",
+      "parent": "O207-identity-replay",
+      "selectors": [
+        "/replay_impact_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation",
+      "parent": "O207-identity-authority",
+      "selectors": [
+        "/authority_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-task-policy",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-task-policy",
+      "parent": "task-policy-1-input_schema_ref",
+      "selectors": [
+        "/input_schema_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-task-policy",
+      "parent": "task-policy-1-result_schema_ref",
+      "selectors": [
+        "/result_schema_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-feature-program",
+      "selectors": [
+        "/program_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-feature-proposal",
+      "selectors": [
+        "/proposal_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-program-dependencies",
+      "selectors": [
+        "/dependency_manifest_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-activation-evaluation",
+      "selectors": [
+        "/readout_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-replay",
+      "selectors": [
+        "/replay_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-replay",
+      "selectors": [
+        "/impact_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-authority",
+      "selectors": [
+        "/authority_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "O207-identity-profile-review",
+      "selectors": [
+        "/required_approval_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-promotion",
+      "parent": "fixture-promotion-1-rollback_plan_ref",
+      "selectors": [
+        "/rollback_plan_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-profile-review",
+      "parent": "O207-identity-feature-profile",
+      "selectors": [
+        "/subject_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-profile-review",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/evidence_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-profile-review",
+      "parent": "semantic-review-use-binding",
+      "selectors": [
+        "/evidence_refs/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-profile",
+      "parent": "view-permit-0007",
+      "selectors": [
+        "/packet_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-profile",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-profile",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/claims/0/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-profile",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/claims/0/support/0/capture_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-profile",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/claims/0/support/0/representation_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-profile",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/claims/0/support/0/current_use_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-replay",
+      "parent": "O207-identity-feature-program",
+      "selectors": [
+        "/program_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-replay",
+      "parent": "O207-identity-program-dependencies",
+      "selectors": [
+        "/dependency_manifest_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-replay",
+      "parent": "O207-identity-feature-profile",
+      "selectors": [
+        "/affected_dependency_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-replay",
+      "parent": "O207-identity-feature-proposal",
+      "selectors": [
+        "/affected_dependency_refs/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-replay",
+      "parent": "repair-plan",
+      "selectors": [
+        "/repair_plan_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "O207-identity-feature-profile",
+      "selectors": [
+        "/profile_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "view-permit-0007",
+      "selectors": [
+        "/evidence_view_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "ontology-H3-H4",
+      "selectors": [
+        "/ontology_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "predicate.review_pending",
+      "selectors": [
+        "/edges/0/target_predicate_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/edges/0/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/edges/0/support/0/capture_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/edges/0/support/0/representation_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/edges/0/support/0/current_use_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "P-paused-counterexample",
+      "selectors": [
+        "/edges/0/counterexample_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "preserve-native",
+      "selectors": [
+        "/edges/0/native_preservation_rule_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "emit-native-status",
+      "selectors": [
+        "/edges/0/emission_rule_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-proposal",
+      "parent": "author-trace",
+      "selectors": [
+        "/production_trace_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "view-permit-0007",
+      "selectors": [
+        "/entries/0/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-resource",
+      "selectors": [
+        "/entries/0/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-licence-resource",
+      "selectors": [
+        "/entries/0/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-resource",
+      "selectors": [
+        "/entries/0/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-resource",
+      "selectors": [
+        "/entries/0/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/0/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/0/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/0/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/0/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-row-capture",
+      "selectors": [
+        "/entries/0/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-row-capture",
+      "selectors": [
+        "/entries/0/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/0/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-stream",
+      "selectors": [
+        "/entries/0/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-coverage",
+      "selectors": [
+        "/entries/0/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-extraction",
+      "selectors": [
+        "/entries/0/requires/13"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "codebook-extractor",
+      "selectors": [
+        "/entries/0/requires/14"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-coverage",
+      "selectors": [
+        "/entries/0/requires/15"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/0/requires/16"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "scenario-retention",
+      "selectors": [
+        "/entries/0/requires/17"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/1/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1-assurance_policy_ref",
+      "selectors": [
+        "/entries/2/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1",
+      "selectors": [
+        "/entries/3/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "view-permit-0007",
+      "selectors": [
+        "/entries/3/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-resource",
+      "selectors": [
+        "/entries/3/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-licence-resource",
+      "selectors": [
+        "/entries/3/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-resource",
+      "selectors": [
+        "/entries/3/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-resource",
+      "selectors": [
+        "/entries/3/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/3/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-resource",
+      "selectors": [
+        "/entries/3/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-licence-resource",
+      "selectors": [
+        "/entries/3/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-resource",
+      "selectors": [
+        "/entries/3/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-resource",
+      "selectors": [
+        "/entries/3/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/3/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/3/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/3/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/3/requires/13"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1-assurance_policy_ref",
+      "selectors": [
+        "/entries/3/requires/14"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-profile-1-assurance_policy_ref",
+      "selectors": [
+        "/entries/4/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-profile-1",
+      "selectors": [
+        "/entries/5/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "view-licence-L001",
+      "selectors": [
+        "/entries/5/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-resource",
+      "selectors": [
+        "/entries/5/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-licence-resource",
+      "selectors": [
+        "/entries/5/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-resource",
+      "selectors": [
+        "/entries/5/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-resource",
+      "selectors": [
+        "/entries/5/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/5/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-resource",
+      "selectors": [
+        "/entries/5/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-licence-resource",
+      "selectors": [
+        "/entries/5/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-resource",
+      "selectors": [
+        "/entries/5/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-resource",
+      "selectors": [
+        "/entries/5/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/5/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/5/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/5/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/5/requires/13"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-profile-1-assurance_policy_ref",
+      "selectors": [
+        "/entries/5/requires/14"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "preserve-native",
+      "selectors": [
+        "/entries/6/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "status-selector",
+      "selectors": [
+        "/entries/7/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "crossref-selector",
+      "selectors": [
+        "/entries/8/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "unknown-validity",
+      "selectors": [
+        "/entries/9/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "crossref-equality",
+      "selectors": [
+        "/entries/10/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "null-abstain",
+      "selectors": [
+        "/entries/11/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ambiguity-abstain",
+      "selectors": [
+        "/entries/12/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "relation-witness-grain",
+      "selectors": [
+        "/entries/13/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.source_permit_status",
+      "selectors": [
+        "/entries/14/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.review_pending",
+      "selectors": [
+        "/entries/15/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.source_declared_shared_site",
+      "selectors": [
+        "/entries/16/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "emit-native-status",
+      "selectors": [
+        "/entries/17/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.source_permit_status",
+      "selectors": [
+        "/entries/17/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "unknown-validity",
+      "selectors": [
+        "/entries/17/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "status-selector",
+      "selectors": [
+        "/entries/17/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "emit-scoped-relation",
+      "selectors": [
+        "/entries/18/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.source_declared_shared_site",
+      "selectors": [
+        "/entries/18/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "unknown-validity",
+      "selectors": [
+        "/entries/18/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "crossref-selector",
+      "selectors": [
+        "/entries/18/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "P-paused-counterexample",
+      "selectors": [
+        "/entries/19/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1-diagnostic_manifest_ref",
+      "selectors": [
+        "/entries/20/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1-counterexample_refs-item",
+      "selectors": [
+        "/entries/21/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1",
+      "selectors": [
+        "/entries/22/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1",
+      "selectors": [
+        "/entries/22/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-profile-1",
+      "selectors": [
+        "/entries/22/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/22/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/22/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/22/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "unknown-validity",
+      "selectors": [
+        "/entries/22/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.source_declared_shared_site",
+      "selectors": [
+        "/entries/22/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "null-abstain",
+      "selectors": [
+        "/entries/22/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ambiguity-abstain",
+      "selectors": [
+        "/entries/22/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "relation-witness-grain",
+      "selectors": [
+        "/entries/22/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1-diagnostic_manifest_ref",
+      "selectors": [
+        "/entries/22/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1-counterexample_refs-item",
+      "selectors": [
+        "/entries/22/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/22/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1",
+      "selectors": [
+        "/entries/22/requires/13"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-profile-1",
+      "selectors": [
+        "/entries/22/requires/14"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ontology-H3-H4",
+      "selectors": [
+        "/entries/23/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "author-trace",
+      "selectors": [
+        "/entries/24/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "mapping-proposal-1",
+      "selectors": [
+        "/entries/25/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1",
+      "selectors": [
+        "/entries/25/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "view-permit-0007",
+      "selectors": [
+        "/entries/25/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/25/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ontology-H3-H4",
+      "selectors": [
+        "/entries/25/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.review_pending",
+      "selectors": [
+        "/entries/25/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/25/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/25/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/25/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/25/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "P-paused-counterexample",
+      "selectors": [
+        "/entries/25/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "preserve-native",
+      "selectors": [
+        "/entries/25/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "emit-native-status",
+      "selectors": [
+        "/entries/25/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1",
+      "selectors": [
+        "/entries/25/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "author-trace",
+      "selectors": [
+        "/entries/25/requires/13"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "reviewer-role",
+      "selectors": [
+        "/entries/26/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "profile-review-1",
+      "selectors": [
+        "/entries/27/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1",
+      "selectors": [
+        "/entries/27/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "reviewer-role",
+      "selectors": [
+        "/entries/27/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/27/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-review-use-binding",
+      "selectors": [
+        "/entries/27/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-review-1",
+      "selectors": [
+        "/entries/28/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1",
+      "selectors": [
+        "/entries/28/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "reviewer-role",
+      "selectors": [
+        "/entries/28/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/28/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-review-use-binding",
+      "selectors": [
+        "/entries/28/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "approved-join-1",
+      "selectors": [
+        "/entries/29/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-proposal-1",
+      "selectors": [
+        "/entries/29/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "join-review-1",
+      "selectors": [
+        "/entries/29/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1",
+      "selectors": [
+        "/entries/29/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-profile-1",
+      "selectors": [
+        "/entries/29/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "preserve-native",
+      "selectors": [
+        "/entries/29/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "crossref-equality",
+      "selectors": [
+        "/entries/29/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "null-abstain",
+      "selectors": [
+        "/entries/29/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ambiguity-abstain",
+      "selectors": [
+        "/entries/29/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "unknown-validity",
+      "selectors": [
+        "/entries/29/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "relation-witness-grain",
+      "selectors": [
+        "/entries/29/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.source_declared_shared_site",
+      "selectors": [
+        "/entries/29/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "crossref-selector",
+      "selectors": [
+        "/entries/29/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/29/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "fixture-budget",
+      "selectors": [
+        "/entries/30/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "task-policy-1-input_schema_ref",
+      "selectors": [
+        "/entries/31/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "task-policy-1-result_schema_ref",
+      "selectors": [
+        "/entries/32/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "task-policy-1",
+      "selectors": [
+        "/entries/33/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/33/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "task-policy-1-input_schema_ref",
+      "selectors": [
+        "/entries/33/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "task-policy-1-result_schema_ref",
+      "selectors": [
+        "/entries/33/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "fixture-budget",
+      "selectors": [
+        "/entries/33/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-read",
+      "selectors": [
+        "/entries/34/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-read",
+      "selectors": [
+        "/entries/35/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "IR-input",
+      "selectors": [
+        "/entries/36/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ValueResult",
+      "selectors": [
+        "/entries/37/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-preserve_native",
+      "selectors": [
+        "/entries/38/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-preserve_native",
+      "selectors": [
+        "/entries/39/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-eq",
+      "selectors": [
+        "/entries/40/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-eq",
+      "selectors": [
+        "/entries/41/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-emit_assertion",
+      "selectors": [
+        "/entries/42/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-emit_assertion",
+      "selectors": [
+        "/entries/43/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-emit_native_relation",
+      "selectors": [
+        "/entries/44/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-emit_native_relation",
+      "selectors": [
+        "/entries/45/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "operators-1",
+      "selectors": [
+        "/entries/46/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-read",
+      "selectors": [
+        "/entries/46/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-read",
+      "selectors": [
+        "/entries/46/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "IR-input",
+      "selectors": [
+        "/entries/46/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ValueResult",
+      "selectors": [
+        "/entries/46/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-preserve_native",
+      "selectors": [
+        "/entries/46/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-preserve_native",
+      "selectors": [
+        "/entries/46/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "IR-input",
+      "selectors": [
+        "/entries/46/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ValueResult",
+      "selectors": [
+        "/entries/46/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-eq",
+      "selectors": [
+        "/entries/46/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-eq",
+      "selectors": [
+        "/entries/46/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "IR-input",
+      "selectors": [
+        "/entries/46/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ValueResult",
+      "selectors": [
+        "/entries/46/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-emit_assertion",
+      "selectors": [
+        "/entries/46/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-emit_assertion",
+      "selectors": [
+        "/entries/46/requires/13"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "IR-input",
+      "selectors": [
+        "/entries/46/requires/14"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ValueResult",
+      "selectors": [
+        "/entries/46/requires/15"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "contract-emit_native_relation",
+      "selectors": [
+        "/entries/46/requires/16"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "implementation-emit_native_relation",
+      "selectors": [
+        "/entries/46/requires/17"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "IR-input",
+      "selectors": [
+        "/entries/46/requires/18"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ValueResult",
+      "selectors": [
+        "/entries/46/requires/19"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "program-compiler_ref",
+      "selectors": [
+        "/entries/47/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "program-runtime_ref",
+      "selectors": [
+        "/entries/48/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "program-transform_library_ref",
+      "selectors": [
+        "/entries/49/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "program-input_schema_ref",
+      "selectors": [
+        "/entries/50/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "program-output_schema_ref",
+      "selectors": [
+        "/entries/51/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "fixture-charter",
+      "selectors": [
+        "/entries/52/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "fixture-oracle",
+      "selectors": [
+        "/entries/53/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "fixture-inputs",
+      "selectors": [
+        "/entries/54/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "repair-plan",
+      "selectors": [
+        "/entries/55/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "fixture-authority",
+      "selectors": [
+        "/entries/56/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "fixture-promotion-1-rollback_plan_ref",
+      "selectors": [
+        "/entries/57/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "view-licence-L001",
+      "selectors": [
+        "/entries/58/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-resource",
+      "selectors": [
+        "/entries/58/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-licence-resource",
+      "selectors": [
+        "/entries/58/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-resource",
+      "selectors": [
+        "/entries/58/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-resource",
+      "selectors": [
+        "/entries/58/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "positive-sample-only",
+      "selectors": [
+        "/entries/58/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/58/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/58/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/58/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-row-capture",
+      "selectors": [
+        "/entries/58/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-row-capture",
+      "selectors": [
+        "/entries/58/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/58/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-stream",
+      "selectors": [
+        "/entries/58/requires/11"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-coverage",
+      "selectors": [
+        "/entries/58/requires/12"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-extraction",
+      "selectors": [
+        "/entries/58/requires/13"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "codebook-extractor",
+      "selectors": [
+        "/entries/58/requires/14"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-coverage",
+      "selectors": [
+        "/entries/58/requires/15"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/58/requires/16"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "scenario-retention",
+      "selectors": [
+        "/entries/58/requires/17"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "scenario-retention",
+      "selectors": [
+        "/entries/59/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "scenario-field-policy",
+      "selectors": [
+        "/entries/60/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "scenario-projection",
+      "selectors": [
+        "/entries/61/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "scenario-use-decision",
+      "selectors": [
+        "/entries/62/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-resource",
+      "selectors": [
+        "/entries/63/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-licence-resource",
+      "selectors": [
+        "/entries/64/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-resource",
+      "selectors": [
+        "/entries/65/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-resource",
+      "selectors": [
+        "/entries/66/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "row-acquisition",
+      "selectors": [
+        "/entries/67/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "row-acquisition-binding",
+      "selectors": [
+        "/entries/68/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "document-access",
+      "selectors": [
+        "/entries/69/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "document-access-binding",
+      "selectors": [
+        "/entries/70/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "document-extraction",
+      "selectors": [
+        "/entries/71/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "document-extraction-binding",
+      "selectors": [
+        "/entries/72/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use",
+      "selectors": [
+        "/entries/73/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/74/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-review-use",
+      "selectors": [
+        "/entries/75/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-review-use-binding",
+      "selectors": [
+        "/entries/76/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/77/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-codebook-capture",
+      "selectors": [
+        "/entries/78/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "codebook-extractor",
+      "selectors": [
+        "/entries/79/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-extract-use",
+      "selectors": [
+        "/entries/80/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-extract-use-binding",
+      "selectors": [
+        "/entries/81/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-row-capture",
+      "selectors": [
+        "/entries/82/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-native-schema",
+      "selectors": [
+        "/entries/83/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-native-parser",
+      "selectors": [
+        "/entries/84/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-stream",
+      "selectors": [
+        "/entries/85/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-coverage",
+      "selectors": [
+        "/entries/86/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-catalog",
+      "selectors": [
+        "/entries/87/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-preservation-review",
+      "selectors": [
+        "/entries/88/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "preserve-permit",
+      "selectors": [
+        "/entries/89/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-extraction",
+      "selectors": [
+        "/entries/90/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-store-use",
+      "selectors": [
+        "/entries/91/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-store-use-binding",
+      "selectors": [
+        "/entries/92/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-v2-1",
+      "selectors": [
+        "/entries/93/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-batch-v2-1",
+      "selectors": [
+        "/entries/94/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "synthetic-native-accept-1",
+      "selectors": [
+        "/entries/95/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-extract-use",
+      "selectors": [
+        "/entries/96/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-extract-use-binding",
+      "selectors": [
+        "/entries/97/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-row-capture",
+      "selectors": [
+        "/entries/98/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-native-schema",
+      "selectors": [
+        "/entries/99/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-native-parser",
+      "selectors": [
+        "/entries/100/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-stream",
+      "selectors": [
+        "/entries/101/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-coverage",
+      "selectors": [
+        "/entries/102/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-catalog",
+      "selectors": [
+        "/entries/103/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-preservation-review",
+      "selectors": [
+        "/entries/104/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "preserve-licence",
+      "selectors": [
+        "/entries/105/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-extraction",
+      "selectors": [
+        "/entries/106/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-store-use",
+      "selectors": [
+        "/entries/107/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-store-use-binding",
+      "selectors": [
+        "/entries/108/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-licence-v2-1",
+      "selectors": [
+        "/entries/109/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-licence-batch-v2-1",
+      "selectors": [
+        "/entries/110/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-native-accept-1",
+      "selectors": [
+        "/entries/111/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-v2-1-locator-record_id",
+      "selectors": [
+        "/entries/112/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-v2-1-locator-status",
+      "selectors": [
+        "/entries/113/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-licence-v2-1-locator-licence_id",
+      "selectors": [
+        "/entries/114/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-licence-v2-1-locator-related_permit_id",
+      "selectors": [
+        "/entries/115/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-ready-packet-1",
+      "selectors": [
+        "/entries/116/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-semantic-receipt",
+      "selectors": [
+        "/entries/117/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "native-ready-licence-packet-1",
+      "selectors": [
+        "/entries/118/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "licence-semantic-receipt",
+      "selectors": [
+        "/entries/119/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-feature-profile",
+      "selectors": [
+        "/entries/120/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "view-permit-0007",
+      "selectors": [
+        "/entries/120/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/entries/120/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/120/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/120/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-profile-1-assurance_policy_ref",
+      "selectors": [
+        "/entries/120/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-feature-proposal",
+      "selectors": [
+        "/entries/121/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-feature-profile",
+      "selectors": [
+        "/entries/121/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "view-permit-0007",
+      "selectors": [
+        "/entries/121/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/entries/121/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "ontology-H3-H4",
+      "selectors": [
+        "/entries/121/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "predicate.review_pending",
+      "selectors": [
+        "/entries/121/requires/4"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/121/requires/5"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/entries/121/requires/6"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "P-paused-counterexample",
+      "selectors": [
+        "/entries/121/requires/7"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "preserve-native",
+      "selectors": [
+        "/entries/121/requires/8"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "emit-native-status",
+      "selectors": [
+        "/entries/121/requires/9"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "author-trace",
+      "selectors": [
+        "/entries/121/requires/10"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-profile-review",
+      "selectors": [
+        "/entries/122/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-feature-profile",
+      "selectors": [
+        "/entries/122/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-authority",
+      "selectors": [
+        "/entries/122/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/entries/122/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "semantic-review-use-binding",
+      "selectors": [
+        "/entries/122/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-task-policy",
+      "selectors": [
+        "/entries/123/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/entries/123/requires/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "task-policy-1-input_schema_ref",
+      "selectors": [
+        "/entries/123/requires/1"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "task-policy-1-result_schema_ref",
+      "selectors": [
+        "/entries/123/requires/2"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-budget",
+      "selectors": [
+        "/entries/123/requires/3"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/entries/124/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-authority",
+      "selectors": [
+        "/entries/125/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "parent": "O207-identity-budget",
+      "selectors": [
+        "/entries/126/ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "O207-identity-feature-profile",
+      "selectors": [
+        "/source_profile_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "O207-identity-feature-proposal",
+      "selectors": [
+        "/mapping_proposal_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "ontology-H3-H4",
+      "selectors": [
+        "/ontology_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "program-compiler_ref",
+      "selectors": [
+        "/compiler_ref"
+      ],
+      "role": "control",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "program-runtime_ref",
+      "selectors": [
+        "/runtime_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "program-transform_library_ref",
+      "selectors": [
+        "/transform_library_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "program-input_schema_ref",
+      "selectors": [
+        "/input_schema_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "program-output_schema_ref",
+      "selectors": [
+        "/output_schema_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "predicate.review_pending",
+      "selectors": [
+        "/mapping_edges/0/target_predicate_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/mapping_edges/0/scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/mapping_edges/0/support/0/capture_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "permit-codebook-capture",
+      "selectors": [
+        "/mapping_edges/0/support/0/representation_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "semantic-author-use-binding",
+      "selectors": [
+        "/mapping_edges/0/support/0/current_use_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "P-paused-counterexample",
+      "selectors": [
+        "/mapping_edges/0/counterexample_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "preserve-native",
+      "selectors": [
+        "/mapping_edges/0/native_preservation_rule_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "emit-native-status",
+      "selectors": [
+        "/mapping_edges/0/emission_rule_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "emit-native-status",
+      "selectors": [
+        "/emission_rule_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "operators-1",
+      "selectors": [
+        "/operator_registry_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "parent": "O207-identity-program-dependencies",
+      "selectors": [
+        "/dependency_manifest_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation-evaluation",
+      "parent": "O207-identity-feature-program",
+      "selectors": [
+        "/program_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation-evaluation",
+      "parent": "O207-identity-program-dependencies",
+      "selectors": [
+        "/dependency_manifest_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation-evaluation",
+      "parent": "fixture-charter",
+      "selectors": [
+        "/charter_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation-evaluation",
+      "parent": "fixture-oracle",
+      "selectors": [
+        "/oracle_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation-evaluation",
+      "parent": "fixture-inputs",
+      "selectors": [
+        "/input_manifest_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-activation-evaluation",
+      "parent": "O207-identity-population",
+      "selectors": [
+        "/eligible_scope/population_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-compile",
+      "parent": "O207-identity-feature-proposal",
+      "selectors": [
+        "/proposal_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-compile",
+      "parent": "O207-identity-feature-program",
+      "selectors": [
+        "/program_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-compile",
+      "parent": "O207-identity-program-dependencies",
+      "selectors": [
+        "/dependency_manifest_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-identity-compile",
+      "parent": "program-compiler_ref",
+      "selectors": [
+        "/compiler_ref"
+      ],
+      "role": "control",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "assessment-pos",
+      "parent": "pos",
+      "selectors": [
+        "/candidate_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "assessment-pos",
+      "parent": "features-pos",
+      "selectors": [
+        "/feature_vector_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "assessment-pos",
+      "parent": "O207-evidence-pos",
+      "selectors": [
+        "/support_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "assessment-pos",
+      "parent": "O207-evidence-pos",
+      "selectors": [
+        "/checks/0/evidence_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "features-pos",
+      "parent": "pos",
+      "selectors": [
+        "/candidate_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "features-pos",
+      "parent": "O207-evidence-pos",
+      "selectors": [
+        "/evidence_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "pos",
+      "parent": "O207-evidence-pos",
+      "selectors": [
+        "/feature_input_refs/0"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-resolution-policy",
+      "parent": "O207-identity-threshold",
+      "selectors": [
+        "/scope_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-resolution-policy",
+      "parent": "O207-identity-feature-program",
+      "selectors": [
+        "/feature_program_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-resolution-policy",
+      "parent": "O207-identity-activation-evaluation",
+      "selectors": [
+        "/independent_evaluation_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    },
+    {
+      "child": "O207-resolution-policy",
+      "parent": "O207-identity-budget",
+      "selectors": [
+        "/limits/binding_ref"
+      ],
+      "role": "value",
+      "dependency_kind": "identity"
+    }
+  ],
+  "rule": {
+    "path": "docs/design/engine-phase2/D201-contracts.json",
+    "selector": "/x-semantic-rules/18",
+    "text": "Lineage dependency_kind refines, never replaces, inherited influence role: negative_coverage\u2192selection; mapping/ontology\u2192inference; calibration\u2192model/label according actual influence; policy\u2192control; publication/projection\u2192membership for content and control for release (both when both); identity\u2192membership/inference. Exact kind/role/selector/body agreement is validated; other_registered requires a registered semantic rule."
+  },
+  "probe_setup_note": "Initial schema attempt failed at unregistered relative alias without reading a target; corrected validation normalizes only the exact known D201 alias and local refs in memory."
+}

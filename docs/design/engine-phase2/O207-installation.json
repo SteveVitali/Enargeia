@@ -1,0 +1,223 @@
+{
+  "status": "PASS",
+  "new_files_installed_exact": 19,
+  "unchanged_canonical_baseline_files": 219,
+  "audit_files": [
+    {
+      "path": "docs/design/engine-phase2/O207-baseline-identity-check.json",
+      "sha256": "55d2ea1e62d074f65e129400feb0c115846c1b7910837c0e5e3ff284dff20227"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-candidate-index.json",
+      "sha256": "31b306daf4a47f7a62b42a40cbd1315a059154f7fe17fa00fe6cd195507aad3f"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-final-static-checks.json",
+      "sha256": "d420b90095eb8586aa3c3a930d7d2d9ca0c0e93578e939520d75a5e421f2c690"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-composition-check.json",
+      "sha256": "6d3c2ec5c667bccc4ca45f3c85c694dd7b764ba4da44eef2f0d3c7a3d7968578"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review-criteria.md",
+      "sha256": "88ac307defc407edb1bde93c6e1182cf9e3a895ddf78fb7ef71a2d4609726ed9"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review.md",
+      "sha256": "05d95adcd3c10268c6084de3bae458583b835e4fc7ff017b3e6703993de9ecaa"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review-inputs.json",
+      "sha256": "43ab1bf7ff8b9115afa72752187950010fa83ac375c20b1ee13da7ccc42cf03c"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-review-probes.json",
+      "sha256": "ce856ab13a2ab238059808a87f1f90d4590c892f84391229d5e17b037338e88f"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck.md",
+      "sha256": "95786f772352ec26e1ebee7e0c41a01dcb3219d82fe5a926cfd718b92dcde9a9"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-inputs.json",
+      "sha256": "a6031fafa4befba7bcc9981aae0ab67a74c7ceefcfd5468a037e545034884899"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-1.md",
+      "sha256": "c5b95ab1a02dde50212b7981a16cc006142a8b73c9dd7c5ae9ca6d48da1ac3ca"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-1-inputs.json",
+      "sha256": "29fc50c08a8a37b3bd90e4950fedffc951c798598146c88355a81123b1cc9661"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-1-probes.json",
+      "sha256": "157f3cdb6b52d28c8b743fc22f434d49f163ad7b3110d1ba1e32bede66a9afb6"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-initial-candidate-index.json",
+      "sha256": "e3cabaa0e9ce0977abccc512848c549275ed356bb5592a6fe9562ad42a2cb126"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-initial-final-static-checks.json",
+      "sha256": "89112e817a84723dc0edbdabfdc88c84874a843039b1a69bfe08fc48734b4f0e"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-initial-composition-check.json",
+      "sha256": "0d3806b08dfc43a504896d6ef02e023c433210cb4b57610a9f124c77106acb51"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-first-correction-candidate-index.json",
+      "sha256": "fcf188fec7a50b45cae5adeef1928b6158dbafa45e50d46d5932d65e9db9317c"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-first-correction-final-static-checks.json",
+      "sha256": "365b21ea467ca82ada2820dc00faae65bf1ce4b062927e131b0958579e126fb5"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-first-correction-composition-check.json",
+      "sha256": "00dcb691662063b33a87a3a99d4e162fcaed86cffce509c347d4817e8c21ccac"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-probes.json",
+      "sha256": "a2bfb35697ccc963960fa6469281d9492101e463663ad2e0e7cfc350eec57167"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-2.md",
+      "sha256": "a564826097ed27eeaf5da16916d46b95d68aa6a673a16f50c579191399454592"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-2-inputs.json",
+      "sha256": "39c8724202f630549dc6439e724fa83e4ddb9d023c2257fb5dee30bae6dca366"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-recheck-2-probes.json",
+      "sha256": "c48fc04ca02d42450ce870e8b4e4c3969df7aae0cd7eac87edc826752043726d"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-second-correction-candidate-index.json",
+      "sha256": "4a9f324acdba44b32f19155091d1c801aeaa075d50fe800f579db7fc6be4dfef"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-second-correction-final-static-checks.json",
+      "sha256": "7f3368c12e547156654c5b2992ed52bff86af7e51873dc52b20f67d2110369eb"
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-second-correction-composition-check.json",
+      "sha256": "373ab5a5a973b49deada7128627574624d51a7935d3399f78beba267acb41e0f"
+    }
+  ],
+  "historical_snapshots": [
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-initial-candidate/snapshot-manifest.json",
+      "sha256": "82ce97a86806f8ca76f39d3cf035ffb01922e0e6ddd8587f5f989a1943ae2337"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/snapshot-manifest.json",
+      "sha256": "5642f7d8b7d93033797256f6d83f3c26f7a37e62beebb0c3b0f403c8db85e9a7"
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O207-second-correction-candidate/snapshot-manifest.json",
+      "sha256": "8e00275f5839e2fb2dea288baaced0ec24452f6ddeff9db668d00ffd9e725e5b"
+    }
+  ],
+  "candidate_files": [
+    {
+      "path": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "d150cc018c04c549c1de42a1ad60a1a774a989b5e1e087311245374ce61b6544",
+      "bytes": 41342
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85",
+      "bytes": 44911
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "bytes": 112531
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+      "bytes": 1787996
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "bytes": 3933
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-check.py",
+      "sha256": "36263156b0d4c6fe13efb54a420c0a1c29755223c1b5588793a10a10c0eac4c5",
+      "bytes": 55520
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-validation.json",
+      "sha256": "0aed53d87fbcca9b62ca03e5483be46053eead66d80abd93576704d2ec901af9",
+      "bytes": 54321
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "bytes": 3990
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "e5e5c8ac431ba9ad56d4c96c6bd00c7079f8ea5e11321d55fec1742e27c177a7",
+      "bytes": 21046
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-corrections.md",
+      "sha256": "9087d6b4be7268eb843b5ffb6905ecbc07d39a4f6c970ab8c198ad6de0558b49",
+      "bytes": 6417
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-repair.json",
+      "sha256": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6",
+      "bytes": 556948
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-oracle.py",
+      "sha256": "eeedd77d9e245d5ca21b4d24b4874e77a80e307d7ae5ff1b4907b3bcfe99388a",
+      "bytes": 3691
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-repair.md",
+      "sha256": "c1c188a8d7739fcca46038b0e39a64bfac6f08dfe72a8f4a2fadb506a07ab860",
+      "bytes": 7128
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-oracle-probe.json",
+      "sha256": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+      "bytes": 2388
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "04ace946c6f9a22af547ffc6a3825d7b02875736ee067c21c9096c3c17382b1d",
+      "bytes": 9111
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc",
+      "bytes": 377352
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "d141bd54c4d810084bfa29d5fd9ecc8f8867b932047aa93660428bd6118a796f",
+      "bytes": 91253
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "eff6f778e08755e5c0437f7610eb9cb23f725a1f9d4679b76fc8de27947d070e",
+      "bytes": 26687
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f",
+      "bytes": 280360
+    }
+  ],
+  "scope": "Exact named files only; reviewed candidate installation, no implementation or source access"
+}

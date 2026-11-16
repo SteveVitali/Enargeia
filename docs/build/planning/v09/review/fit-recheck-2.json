@@ -1,0 +1,75 @@
+{
+  "scope": "Bounded continuation of fit-recheck-1: data-fit-final five packets, A3 consumers five packets, frozen normalized C1/C3 and actual input accounting. No upstream or full-plan reaudit.",
+  "status": "PASS_AFFECTED_SEMANTICS_AND_NORMALIZATION; final budgets pending",
+  "freeze": "seed-index.created_at 2026-11-16T08:38:16Z",
+  "findings": [
+    {
+      "id": "C-fit-tail",
+      "severity": "required correction before final acceptance",
+      "affected": [
+        "DATA03B",
+        "DATA08",
+        "PROOF04",
+        "DATA02D",
+        "RES01E",
+        "RES04E"
+      ],
+      "duty": "Preserve authored acceptance sections following an existing Final ownership and dispatch record.",
+      "evidence": "Frozen candidate drops Approved A3 contribution in DATA03B/DATA08/PROOF04, Whole populated acceptance conformance return pass in DATA02D, and Final existing producer boundary in RES01E/RES04E. DATA02D ticket has no DATA02F mention. A3 inputs and companion boundary retain substantial underlying duties but normalization is not lossless.",
+      "fix": "Replace only the old ownership block, preserve subsequent author sections, verify exact contributions restored, and recompute complete final inputs/ticket initial+reread/work reserves/margins.",
+      "status": "resolved at 08:40:13Z exact section equality"
+    }
+  ],
+  "checks": {
+    "source_selections_deep_equal": {
+      "RES01E": 184,
+      "RES01C": 167,
+      "RES04E": 235,
+      "DATA02D": 132,
+      "DATA02F": 145,
+      "DATA00F1": 30,
+      "DATA03B": 161,
+      "DATA08": 87,
+      "DATA06D": 145
+    },
+    "total": 1386,
+    "removed_algorithm_collections_equal_earlier_owners": 13,
+    "outer_representation": "Independent ordered JSON hash, exact key aliases/prefixes, unique complete field-table headers and exact row arity verified on affected nine packet decode paths. Inner decode helper inspected including deletes; source equality independently checked.",
+    "A3": "All four complete binding JSON values and approved prose bytes equal installed scratch source; original record150 whole-body digest, generation id, release candidate, knowledge vector, component receipts, direct causal proof and four full receipt bodies present; candidate equals record149 and A4 manifest; eight ordered steps retained.",
+    "DATA02F": "All 13 whole transferred selectors exact; complete original DATA02D companion and prose preserved as earlier-author transfer, no new writer or runtime port; DATA08 direct dependency on F and D has no back edge.",
+    "C1": "Five formerly wrong adapter Run paths exactly equal own final ticket and all Load packet prefixes exactly own ID, no ROOT_SLUG/ROOT_LAST_IMPLEMENTATION placeholders.",
+    "C3": "DATA00J3 direct DATA03A prerequisite and full D203 handoff retained; PROOF04 mandatory landing-boundary explicitly binds all J0/J1/J2/J3 producers to actual native\u2192interpret\u2192accept\u2192project\u2192publish\u2192query\u2192delivered and correction/history on same tree.",
+    "DAG": "Independent 133-row DAG traversal pass.",
+    "candidate_integration": "All listed proposal mandatory input files byte-equal normalized candidate, except DATA02F requirements-owner.json becomes empty root conservation object; ticket preserves return accounting; closure installed/counted. PROOF04 normative complete original byte-equal proposal.",
+    "schema_owner_label_reconciliation": {
+      "files": 16,
+      "exact_replacements": 18,
+      "scope": "Only SEM02A\u2192DATA00F0 scalar strings, all other JSON values and source/destination hashes verified."
+    },
+    "adjacent_merge_probe_readout": {
+      "count": 76,
+      "under_screen": 0,
+      "qualification": "Inspected report range only; not an independent optimal partition or numerical merge rederivation."
+    }
+  },
+  "budgets": {
+    "observed_final_fixed": 30929,
+    "observed_ticket_count": 99,
+    "observed_range": [
+      73586,
+      115145
+    ],
+    "qualification": "Reported root measurements inspected before tail repair; no final fit certification. DATA08 then115073 leaves127 at screen and must be remeasured after restoration. Entire current inputs must count; no work allowance reduction justified by these findings. DATA02F closure omission in author estimate resolved in normalized candidate four-file inventory."
+  },
+  "read_limits": [
+    "Read transformation implementations, A3 handback and verifier, selected complete boundaries and affected normalized ticket instructions. Source selections all compared mechanically.",
+    "Broad initial value dumps were truncated; this is not a claim every unchanged normative byte was reread substantively. Reuse prior accepted unchanged assurance.",
+    "PROOF04 normative decode is a 25-root list; this pass verified unchanged bytes against proposal, not a new full upstream root-selection audit.",
+    "No runtime tests, new source truth, production permission or global final-plan certification."
+  ],
+  "normalization_recheck": {
+    "freeze": "2026-11-16T08:40:55Z",
+    "status": "PASS",
+    "detail": "All six affected appended sections now exactly equal author proposal sections. Final remeasurement pending; no final fit claim."
+  }
+}

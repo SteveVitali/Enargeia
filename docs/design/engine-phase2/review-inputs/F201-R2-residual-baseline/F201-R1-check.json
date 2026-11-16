@@ -1,0 +1,155 @@
+{
+  "status": "PASS static owner schemas and declared expected shape cases only",
+  "schema_expectations": 15,
+  "results": [
+    {
+      "id": "A-author",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "A-inspect",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "A-charter",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "A-run",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "A-lock",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "A-readout",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "B-author",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "B-inspect",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "B-charter",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "B-run",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "B-lock",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "B-readout",
+      "actual_shape_valid": true,
+      "expected_shape_valid": true,
+      "pass": true
+    },
+    {
+      "id": "zero-pi-rejected",
+      "actual_shape_valid": false,
+      "expected_shape_valid": false,
+      "pass": true
+    },
+    {
+      "id": "unknown-role-rejected",
+      "actual_shape_valid": false,
+      "expected_shape_valid": false,
+      "pass": true
+    },
+    {
+      "id": "opaque-method-rejected",
+      "actual_shape_valid": false,
+      "expected_shape_valid": false,
+      "pass": true
+    }
+  ],
+  "owner_inputs": [
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-contracts.json",
+      "selector": "/",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae"
+    },
+    {
+      "file": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+      "selector": "/",
+      "sha256": "fab594ca078ceb3c75fcd6a696805e07e8a38de97bb0adb98c64d550fea7a58e"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/type_system/schema",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/design/G5_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e"
+    },
+    {
+      "file": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    }
+  ],
+  "relational_negative_cases": "Required expected semantic rejections are imported from exact owner fixture; not confused with schema-invalid cases or executed handlers.",
+  "limits": "No service/API/runtime/model/source/human study. Inference remains inconclusive for both synthetic two-group examples."
+}

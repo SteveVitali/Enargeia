@@ -1,0 +1,710 @@
+{
+  "schema": "enargeia.phase2.units/1",
+  "created_at": "2026-11-12T21:46:45Z",
+  "status_authority": "docs/planning/engine-phase2/research-ledger.md",
+  "units": [
+    {
+      "id": "A201",
+      "title": "Aletheia architectural/implementation probe",
+      "owner": "R",
+      "depends_on": [],
+      "output": "docs/research/engine-phase2/01_aletheia_probe.md",
+      "questions": [
+        "What problem/object of knowledge does this system address, at which actual build/version?",
+        "Which source-semantic, ontology, resolution, querying, refresh, agent, evaluation and admin mechanisms exist; which are only proposed or incomplete?",
+        "What transfers to Enargeia as concepts/contracts/tests/code candidates, under which assumptions, and what emphatically does not?",
+        "Which overlaps imply duplicated engineering versus complementary products; what evidence would change that assessment?"
+      ],
+      "deliverables": [
+        "One bounded evidence-backed probe with at least three end-to-end code/test/contract traces where available; limitations where unavailable.",
+        "Component/reuse matrix including negative findings, actual integration seams and test/evidence maturity."
+      ],
+      "acceptance": [
+        "Separate designed, implemented, wired, tested and empirically demonstrated behavior; no strength inferred from document length or passing fixture tests.",
+        "Provide exact evidence paths/anchors and hashes for substantive inspected files; record observation time and limits; preserve unknowns/counterevidence.",
+        "Return actionable transfer/non-transfer and smallest meaningful validation duties; no code import, other-project changes, source act or architecture selection."
+      ],
+      "inputs": [
+        "/Users/stevenvitali/Aletheia"
+      ],
+      "requirement_range": "REQ-P2-ALE-0001..0020"
+    },
+    {
+      "id": "A202",
+      "title": "Episteme architectural/implementation probe",
+      "owner": "R",
+      "depends_on": [],
+      "output": "docs/research/engine-phase2/02_episteme_probe.md",
+      "questions": [
+        "What problem/object of knowledge does this system address, at which actual build/version?",
+        "Which source-semantic, ontology, resolution, querying, refresh, agent, evaluation and admin mechanisms exist; which are only proposed or incomplete?",
+        "What transfers to Enargeia as concepts/contracts/tests/code candidates, under which assumptions, and what emphatically does not?",
+        "Which overlaps imply duplicated engineering versus complementary products; what evidence would change that assessment?"
+      ],
+      "deliverables": [
+        "One bounded evidence-backed probe with at least three end-to-end code/test/contract traces where available; limitations where unavailable.",
+        "Component/reuse matrix including negative findings, actual integration seams and test/evidence maturity."
+      ],
+      "acceptance": [
+        "Separate designed, implemented, wired, tested and empirically demonstrated behavior; no strength inferred from document length or passing fixture tests.",
+        "Provide exact evidence paths/anchors and hashes for substantive inspected files; record observation time and limits; preserve unknowns/counterevidence.",
+        "Return actionable transfer/non-transfer and smallest meaningful validation duties; no code import, other-project changes, source act or architecture selection."
+      ],
+      "inputs": [
+        "/Users/stevenvitali/Episteme",
+        "/Users/stevenvitali/Episteme-r2"
+      ],
+      "requirement_range": "REQ-P2-EPI-0001..0020"
+    },
+    {
+      "id": "A203",
+      "title": "Eleutheria architectural/implementation probe",
+      "owner": "R",
+      "depends_on": [],
+      "output": "docs/research/engine-phase2/03_eleutheria_probe.md",
+      "questions": [
+        "What problem/object of knowledge does this system address, at which actual build/version?",
+        "Which source-semantic, ontology, resolution, querying, refresh, agent, evaluation and admin mechanisms exist; which are only proposed or incomplete?",
+        "What transfers to Enargeia as concepts/contracts/tests/code candidates, under which assumptions, and what emphatically does not?",
+        "Which overlaps imply duplicated engineering versus complementary products; what evidence would change that assessment?"
+      ],
+      "deliverables": [
+        "One bounded evidence-backed probe with at least three end-to-end code/test/contract traces where available; limitations where unavailable.",
+        "Component/reuse matrix including negative findings, actual integration seams and test/evidence maturity."
+      ],
+      "acceptance": [
+        "Separate designed, implemented, wired, tested and empirically demonstrated behavior; no strength inferred from document length or passing fixture tests.",
+        "Provide exact evidence paths/anchors and hashes for substantive inspected files; record observation time and limits; preserve unknowns/counterevidence.",
+        "Return actionable transfer/non-transfer and smallest meaningful validation duties; no code import, other-project changes, source act or architecture selection."
+      ],
+      "inputs": [
+        "/Users/stevenvitali/Eleutheria"
+      ],
+      "requirement_range": "REQ-P2-ELE-0001..0020"
+    },
+    {
+      "id": "A204",
+      "title": "Cross-project overlap, redundancy and reuse assessment",
+      "owner": "A",
+      "depends_on": [
+        "A201",
+        "A202",
+        "A203"
+      ],
+      "output": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "questions": [
+        "Which common problems merit shared contracts, fixtures, libraries, services or no sharing?",
+        "Does a reusable component exist, or only a convergent ambition? What coupling and portability costs would reuse introduce?"
+      ],
+      "deliverables": [
+        "Four-project capability matrix and three pairwise comparator overlaps; opportunity/risk/reuse decision matrix.",
+        "Explicit conceptual reuse vs code reuse vs service integration vs consolidation hypotheses and evidence needed."
+      ],
+      "acceptance": [
+        "No forced common platform or product merger; no inherited permission/quality claim.",
+        "Each recommendation links actual probe evidence and includes strongest countercase."
+      ],
+      "inputs": [
+        "A201",
+        "A202",
+        "A203",
+        "docs/planning/ENGINE_ASSESSMENT.md"
+      ],
+      "requirement_range": "REQ-P2-REUSE-0001..0030"
+    },
+    {
+      "id": "B201",
+      "title": "Bounded ontology, workload and proof charter",
+      "owner": "P",
+      "depends_on": [
+        "A204"
+      ],
+      "output": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "questions": [
+        "How do eight families map to shared kernel, domain modules, native meaning and typed joins?",
+        "Which economically meaningful queries and contrasting sources/domains test the engine?",
+        "What current evidence supports initial priorities, and which consequential domain/industry questions need bounded documentary research?",
+        "Which volumes, freshness, cost and human-work scenarios distinguish architectures?"
+      ],
+      "deliverables": [
+        "Family/type/grain/identity/time/relationship charter; inclusion/deferred/excluded map; representative query and correction corpus specifications.",
+        "Reuse existing industry/source evidence; exact unresolved evidence and question map, explicit workload assumptions and proposed first proof."
+      ],
+      "acceptance": [
+        "Toy examples not silently adopted; no universal status/identity flattening.",
+        "Founder decisions separate from assumptions; hard architecture choices wait for material constraints.",
+        "Acceptance distinguishes discovery/mapping/joinability/resolution/query/admin quality from commercial proof."
+      ],
+      "inputs": [
+        "A204",
+        "docs/0_commercial_event_factory_strategy.md",
+        "docs/planning/ENGINE_VISION_2026-11-12.md",
+        "docs/planning/resynthesis/input-index.json"
+      ],
+      "requirement_range": "REQ-P2-ONT-0001..0080"
+    },
+    {
+      "id": "C201",
+      "title": "Continuous discovery, catalog and heterogeneous acquisition",
+      "owner": "D",
+      "depends_on": [
+        "B201"
+      ],
+      "output": "docs/design/engine-phase2/06_discovery_acquisition.md",
+      "questions": [
+        "How are institutions/publishing systems/datasets/distributions/streams discovered and deduplicated continuously?",
+        "How do catalog/API/file/browser/document/OCR paths differ; how are extraction uncertainty, source locators and completeness retained?",
+        "How do frontier scheduling, incremental refresh, backoff, budgets, drift and recovery work?"
+      ],
+      "deliverables": [
+        "Component ownership, schemas/API/job state machines, metadata/evidence capture contracts, connector strategy and semantic handoffs.",
+        "Cost/coverage metrics, held-out discovery tasks, failure/drift/cancellation scenarios and complete admin capability rows."
+      ],
+      "acceptance": [
+        "Every acquisition path retains actual authorization/coverage/retention controls; metadata discovery is not data admission.",
+        "Executable lifecycle and acceptance methods, not only prose architecture."
+      ],
+      "inputs": [
+        "B201",
+        "A204",
+        "accepted discovery/acquisition contracts by exact registered locators"
+      ],
+      "requirement_range": "REQ-P2-DISC-0001..0100"
+    },
+    {
+      "id": "C202",
+      "title": "Semantic knowledge, agent workflows and earned autonomy",
+      "owner": "D",
+      "depends_on": [
+        "B201"
+      ],
+      "output": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "questions": [
+        "How do source/domain knowledge, mappings and joinability proposals derive from permitted evidence?",
+        "Where are deterministic rules, compiled mappings, cheap judgments and recurring reasoning appropriate?",
+        "How is least-autonomous proven behavior promoted incrementally using evals, with downgrade/abstention?"
+      ],
+      "deliverables": [
+        "Versioned semantic evidence/knowledge packages, workflow/tool/model contracts and state machines, counterexamples and evaluation/promotion rules.",
+        "Provider substitution/cost accounting, ambiguous/novel/drift treatment, proposal/replay/approval/rollback and complete admin controls."
+      ],
+      "acceptance": [
+        "No self-reported confidence as proof; domain/source-held-out and end-to-end measurements.",
+        "Human review burden and quality loss explicit; source permission never delegated to model."
+      ],
+      "inputs": [
+        "B201",
+        "A204",
+        "ER-02",
+        "initial primary references in ENGINE_ASSESSMENT.md"
+      ],
+      "requirement_range": "REQ-P2-SEM-0001..0100"
+    },
+    {
+      "id": "D201",
+      "title": "Physical data, control, query and publication architecture",
+      "owner": "A",
+      "depends_on": [
+        "C201",
+        "C202"
+      ],
+      "output": "docs/design/engine-phase2/08_data_platform.md",
+      "questions": [
+        "Which store/catalog/ontology/query/graph roles serve B201 workloads and growth scenarios?",
+        "How do transactional and distributed consistency, coherent releases, versioned projections and failure recovery work?",
+        "What workload/compatibility evidence discriminates alternatives?"
+      ],
+      "deliverables": [
+        "Reasoned architecture choice with rejected alternatives, component/deployment ownership, schemas/DDL, API/query contracts, version compatibility and migration.",
+        "Temporal/geospatial/search/join/traversal contracts, resource/economics/recovery model and admin surfaces."
+      ],
+      "acceptance": [
+        "No claim of measured superiority from documentary evidence; exact unperformed experiments routed to proper gates.",
+        "Architecture supports engine scope without an unjustified distributed stack or inherited case-only restriction."
+      ],
+      "inputs": [
+        "B201",
+        "C201",
+        "C202",
+        "A204"
+      ],
+      "requirement_range": "REQ-P2-ARCH-0001..0120",
+      "review_group": "D201-D202 coherent data core; frozen candidate dependency consumption allowed inside group, ordered acceptance only after full group closure"
+    },
+    {
+      "id": "D202",
+      "title": "Canonicalization, identity, graph maintenance and correction",
+      "owner": "D",
+      "depends_on": [
+        "D201"
+      ],
+      "output": "docs/design/engine-phase2/09_resolution_maintenance.md",
+      "questions": [
+        "How do source normalization, semantic assertions, multiple dedup problems, equality and associations compose?",
+        "How do merge/split, retraction, late data, ontology migration and rights withdrawal propagate correctly?"
+      ],
+      "deliverables": [
+        "Executable mapping/resolution/lineage contracts, dependency tracking, current/historical query semantics and incremental recomputation.",
+        "Adversarial fixtures, quantified evaluation methods, abstention/conflict visibility, recovery/replay and admin operations."
+      ],
+      "acceptance": [
+        "Preserve uncertainty, temporal roles and original observation/acceptance duties.",
+        "Trace decisive inputs through real decision/readout contracts; no shortcut bypass of current-state evidence."
+      ],
+      "inputs": [
+        "D201",
+        "C202",
+        "accepted F/G/I contracts by exact locators"
+      ],
+      "requirement_range": "REQ-P2-RES-0001..0100",
+      "review_group": "D201-D202 coherent data core; frozen candidate dependency consumption allowed inside group, ordered acceptance only after full group closure"
+    },
+    {
+      "id": "E201",
+      "title": "Complete shared HTTP API and administrative workbench",
+      "owner": "D",
+      "depends_on": [
+        "D202"
+      ],
+      "output": "docs/design/engine-phase2/10_admin_api.md",
+      "questions": [
+        "Does every supported backend capability have usable API and admin inspection/control/history/failure paths?",
+        "How can an engineering operator navigate and manage complexity without hiding capability?"
+      ],
+      "deliverables": [
+        "Capability-to-schema/API/UI matrix and complete contracts; workflows for discovery, ontology, ingest, identity, query, eval, costs and recovery.",
+        "Information architecture, component/state/interaction contracts, accessibility and integration/browser acceptance."
+      ],
+      "acceptance": [
+        "Admin app is first client; no backend capability silently CLI-only.",
+        "Per-role guarded/versioned operations and compound duties preserved; not a generic CRUD-only dashboard."
+      ],
+      "inputs": [
+        "C201",
+        "C202",
+        "D201",
+        "D202",
+        "capability rows emitted by every producer"
+      ],
+      "requirement_range": "REQ-P2-ADMIN-0001..0120"
+    },
+    {
+      "id": "F201",
+      "title": "Evaluation, economics, generalization and staged proof",
+      "owner": "D",
+      "depends_on": [
+        "E201"
+      ],
+      "output": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "questions": [
+        "How are engine correctness, coverage, freshness, all-in cost and earned autonomy evaluated jointly?",
+        "How are actual source/jurisdiction/domain contrasts, human duties and required acceptance layers preserved?"
+      ],
+      "deliverables": [
+        "Frozen evaluation/workload methodology, baselines, adversarial and held-out matrices, metrics/threshold rationale, staged exits and observation owners.",
+        "Full original requirement/OBS/RC/CAP/GATE/REC/DOC conservation and changed-applicability mapping; no requirement renumbering."
+      ],
+      "acceptance": [
+        "Synthetic/runtime/live/human/commercial evidence distinguished; no vanished duties or claimed observations not performed.",
+        "Fewest coherent proof stages with current-state evidence duties; failure can downgrade autonomy or scope honestly."
+      ],
+      "inputs": [
+        "B201",
+        "C201",
+        "C202",
+        "D201",
+        "D202",
+        "E201",
+        "original obligation registers by exact locators"
+      ],
+      "requirement_range": "REQ-P2-EVAL-0001..0100"
+    },
+    {
+      "id": "O201",
+      "title": "Canonical technical successor synthesis",
+      "owner": "S",
+      "depends_on": [
+        "F201"
+      ],
+      "output": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "questions": [
+        "Does the coherent specification resolve all producer/consumer, type/state/dependency and acceptance joins?"
+      ],
+      "deliverables": [
+        "Complete normative spec plus exact packet index, schemas/DDL/API/workflow/fixtures and decision/requirement/outline traces."
+      ],
+      "acceptance": [
+        "No outline-only substitute; agent can implement a bounded ticket without inventing architecture or undisclosed meaning.",
+        "All research rows accepted/dispositioned; inherited duties and source bounds retained."
+      ],
+      "inputs": [
+        "A201",
+        "A202",
+        "A203",
+        "A204",
+        "B201",
+        "C201",
+        "C202",
+        "D201",
+        "D202",
+        "E201",
+        "F201"
+      ],
+      "requirement_range": "REQ-P2-SYN-0001..0030"
+    },
+    {
+      "id": "O202",
+      "title": "Independent integrated substantive review",
+      "owner": "S",
+      "depends_on": [
+        "O201"
+      ],
+      "output": "docs/design/engine-phase2/12_integrated_review.md",
+      "questions": [
+        "Does actual evidence and the complete original/founder intent support the technical successor and all joins?"
+      ],
+      "deliverables": [
+        "One fresh original-first independent review with grouped actionable findings."
+      ],
+      "acceptance": [
+        "No repeated unchanged audit; material correctness/coverage/implementability and restrictions checked."
+      ],
+      "inputs": [
+        "O201",
+        "phase2 brief/ledger/requirements and evidence"
+      ],
+      "requirement_range": "none \u2014 review findings only"
+    },
+    {
+      "id": "O203",
+      "title": "Affected corrections and verification",
+      "owner": "S",
+      "depends_on": [
+        "O202"
+      ],
+      "output": "docs/design/engine-phase2/13_verification_handoff_candidate.md",
+      "questions": [
+        "Are all material findings resolved and exact installed bytes/packet dependencies reconciled?"
+      ],
+      "deliverables": [
+        "Grouped affected corrections/rechecks, exact packet identities, allowed validation and honest remaining gates."
+      ],
+      "acceptance": [
+        "No known material defect accepted; no unrun validation claimed; no repeated full review for clerical changes."
+      ],
+      "inputs": [
+        "O202"
+      ],
+      "requirement_range": "none \u2014 preserve IDs"
+    },
+    {
+      "id": "O204",
+      "title": "Exact founder adoption",
+      "owner": "P",
+      "depends_on": [
+        "O203",
+        "B202",
+        "B203",
+        "B204",
+        "O206",
+        "O207",
+        "O208"
+      ],
+      "output": "docs/design/engine-phase2/14_founder_adoption.md",
+      "questions": [
+        "Does the founder adopt the concrete reviewed successor and answer all consequential open decisions?"
+      ],
+      "deliverables": [
+        "Exact actual answers and packet identities; unresolved decisions remain open."
+      ],
+      "acceptance": [
+        "No generic proceed or prior-version approval treated as exact adoption."
+      ],
+      "inputs": [
+        "O203",
+        "B202 supplemental research, without tacit ontology/portfolio adoption",
+        "B203 first-proof recommendation and remaining evidence duties",
+        "B204 NYC workload recommendation under founder geography ruling",
+        "O206 reviewed exact workload amendment; ER04 answered, ER05 pending",
+        "O207 consolidated ER06/ER07 reviewed amendment; exact adoption still required",
+        "O208 reviewed post-walkthrough refinement; exact successor answer still required"
+      ],
+      "requirement_range": "none \u2014 human decision"
+    },
+    {
+      "id": "O205",
+      "title": "Accepted successor/decomposition handoff",
+      "owner": "S",
+      "depends_on": [
+        "O204"
+      ],
+      "output": "docs/design/engine-phase2/15_handoff.md",
+      "questions": [
+        "Does the exact handoff preserve the complete implementation/decomposition and reconciliation contract?"
+      ],
+      "deliverables": [
+        "Accepted handoff, updated successor decomposition prompt with full 256k implement-spec context accounting and full tail."
+      ],
+      "acceptance": [
+        "Fewest coherent independently landable tickets later; no ticket implementation in this phase; rights not inferred.",
+        "Reconcile the historical requirement regex with the new REQ-P2-* namespace; prove both original and new IDs are recognized without renaming original IDs or adding unsupported skill parameters."
+      ],
+      "inputs": [
+        "O204"
+      ],
+      "requirement_range": "none \u2014 preserve IDs"
+    },
+    {
+      "id": "B202",
+      "title": "Proactive data opportunity and ontology portfolio discovery",
+      "owner": "P",
+      "depends_on": [
+        "B201",
+        "F201"
+      ],
+      "output": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "questions": [
+        "Which data families and source-independent concepts could produce useful connected knowledge beyond the founder examples?",
+        "Which small portfolios best test the general engine and plausible economic increment, with documented feasibility and explicit unknowns?",
+        "What should be first-class, a source profile, contextual evidence or deferred, and which existing H1-H8 meanings must survive?"
+      ],
+      "deliverables": [
+        "One evidence-backed opportunity atlas and ranked/conditional short portfolio recommendation with queries, native grain/identity/time/relations, source-system examples, direct alternatives and failure cases.",
+        "Exact input/evidence record and one independent review; finite next decision-changing probes, no invented demand, data access or ontology adoption."
+      ],
+      "acceptance": [
+        "Creative breadth beyond user examples with critical elimination/consolidation; not a connector catalog or whole-web ontology.",
+        "Documentary availability separated from actual data usability, rights, joins, quality, recurring costs and demand.",
+        "Existing eight horizons and full J01 discovery/profile/actual-linked-knowledge/correction/admin duties preserved; changes proposed rather than silently applied.",
+        "Few connected candidate portfolios with concrete query/value and ontology contrasts, source restrictions, weakest links and bounded falsifiers.",
+        "One independent original-first review and only affected corrections; no repeated accepted source research."
+      ],
+      "inputs": [
+        "B201",
+        "F201",
+        "docs/planning/ENGINE_VISION_2026-11-12.md",
+        "docs/planning/DECISIONS.md latest founder clarifications",
+        "E1/E2/E3 accepted evidence at original historical scopes"
+      ],
+      "requirement_range": "none \u2014 exploratory candidate recommendations; allocate only if adopted in affected successor design"
+    },
+    {
+      "id": "B203",
+      "title": "First connected-knowledge proof: inherited evidence and bounded challenger comparison",
+      "owner": "P",
+      "depends_on": [
+        "B202",
+        "F201"
+      ],
+      "output": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "questions": [
+        "Which bounded first proof best combines a useful canonical question, supportable cross-domain relation, general-engine learning and tractable continuing work?",
+        "How do exact earlier source/market findings and their negative cases change the apparent ranking of the B202 candidates?",
+        "What concrete design deltas, fallback and source/truth/economic prerequisites follow?"
+      ],
+      "deliverables": [
+        "One compact finalist comparison and recommendation/fallback, using at most NYC and Chicago as new comparison contexts; retain strongest accepted legacy alternative without reopening other jurisdictions.",
+        "Each finalist has exact old/new evidence, native grain/key/time relation, independent truth route, direct baseline/source ablation, recurring-work uncertainties, adverse/unresolved/correction cases and affected design duties.",
+        "Exact input/evidence identities and one original-first independent review; finite additional necessary probes remain explicitly unperformed."
+      ],
+      "acceptance": [
+        "Reuse accepted prior research at exact scope without restoring superseded narrow product ordering or treating counts as evidence quality.",
+        "New primary documentary checks resolve choice-changing questions only; source/data rights, actual rows/matches, costs/demand and empirical gates remain distinct.",
+        "Produce a defensible conditional first-proof recommendation and fallback; reject unsupported bridges rather than broaden a source catalog.",
+        "Preserve full J01, separate within-ontology ER and held-out/source/domain/jurisdiction/format dimensions, H1\u2013H8, inherited duties/source restrictions and full tail.",
+        "No silent ontology/source/geography activation or exact packet adoption; identify complete normative type/time/units/oracle/admin deltas if an extension is recommended."
+      ],
+      "inputs": [
+        "B202",
+        "F201",
+        "docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+        "C4/C5/C7/C12b accepted primary notes at existing safe scope",
+        "D1d/D2/D7/D8 and E1/E2/E3 load-bearing accepted sections only"
+      ],
+      "requirement_range": "none \u2014 selection recommendation; affected requirement allocation only if new design adopted"
+    },
+    {
+      "id": "B204",
+      "title": "NYC first-workload recommendation under U.S.-only scope",
+      "owner": "P",
+      "depends_on": [
+        "B203"
+      ],
+      "output": "docs/research/engine-phase2/14_nyc_first_workload.md",
+      "questions": [
+        "Which NYC connected-knowledge workload best meets the first complete engine proof with justified scope and tractable design?",
+        "Can building/parcel/land-use context support a useful complementary relation to permits without requiring an unproven operating-business bridge or new performance-measurement module?"
+      ],
+      "deliverables": [
+        "One bounded NYC comparison and recommendation using accepted B202/B203/C7/C12b evidence, plus targeted missing building/parcel documentary semantics only",
+        "Concrete query, grains/keys/time, independent truth route, baseline/ablation, failures/correction, cost unknowns, affected design and open founder choice",
+        "One original-first substantive independent review; only affected corrections"
+      ],
+      "acceptance": [
+        "U.S.-only initial scope; strong NYC-first preference; no silent workload/source selection",
+        "Preserve complete J01 and separate identity/generalization, H1-H8 and full original/source/OBS/RC/tail duties",
+        "Distinguish documented relation from actual matched records, independently validated identity, commercial utility and current admission",
+        "Do not repeat B203 evidence review or broaden into more cities/catalog accumulation"
+      ],
+      "inputs": [
+        "B203",
+        "B202",
+        "C7 accepted primary safe sections",
+        "C12b accepted primary safe sections",
+        "B201/F201 accepted proof criteria",
+        "2026-11-15 founder U.S.-only/NYC-first ruling"
+      ],
+      "requirement_range": "none \u2014 recommendation; affected design only after workload choice"
+    },
+    {
+      "id": "B205",
+      "title": "NYC business and POI relationship scope",
+      "owner": "P",
+      "depends_on": [
+        "B204"
+      ],
+      "output": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "questions": [
+        "Which business/POI relations add useful NYC knowledge and have a supportable evidence route?",
+        "Which belong in initial detailed design/actual proof versus a later gated extension?"
+      ],
+      "deliverables": [
+        "Bounded primary documentary probe with accepted research reuse and explicit field/grain/key/time/lineage and value countercases",
+        "Concrete coordinator scope disposition for business/POI and strongest additional candidates, not another broad atlas"
+      ],
+      "acceptance": [
+        "Founder workload accepted; research and sensible sequencing delegated",
+        "No operating/legal/business identity inferred from source listing, shared address, geocoding or permission",
+        "One substantive independent review may cover integrated research/design group; dependencies accepted in order"
+      ],
+      "inputs": [
+        "B204",
+        "B202/B203",
+        "C12b safe primary",
+        "B201 H1/H2/H4/H5",
+        "founder latest reply"
+      ],
+      "requirement_range": "none \u2014 input to D203"
+    },
+    {
+      "id": "D203",
+      "title": "NYC property, permits and business/POI detailed workload amendment",
+      "owner": "D",
+      "depends_on": [
+        "B205",
+        "F201"
+      ],
+      "output": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "questions": [
+        "What exact implementer-ready profiles, domain types, predicates, query/correction/evaluation and API/admin bindings realize the selected workload and supportable places plan?"
+      ],
+      "deliverables": [
+        "Complete bounded normative narrative and typed profile/module/query/oracle/fixture companions with source uncertainty and actual gate dispositions",
+        "Explicit owner/schema/persistence/API/admin integration and negative/positive synthetic checks; no independent implementation or new storage authority",
+        "U.S./NYC and original requirement/source/tail applicability reconciliation"
+      ],
+      "acceptance": [
+        "No vague source-specific extension blob; actual type/field/key/clock/query/state/oracle bindings",
+        "Full discovery/profile/population complementary relation/correction/admin/accounting denominator and separate ER/holdouts retained",
+        "One integrated substantive review plus affected corrections; unchanged subsystem assurance reused"
+      ],
+      "inputs": [
+        "B205",
+        "B204",
+        "B201/C201/C202/D201/D202/E201/F201 accepted contracts"
+      ],
+      "requirement_range": "REQ-P2-NYC-0001..0040 reserved; only emit real duties"
+    },
+    {
+      "id": "O206",
+      "title": "Selected-workload canonical amendment and verification",
+      "owner": "S",
+      "depends_on": [
+        "D203"
+      ],
+      "output": "docs/2_canonical_design_spec_v0.7_draft.md",
+      "questions": [
+        "Does the revised exact packet integrate founder geography/workload and business/POI dispositions without changing unrelated meanings?"
+      ],
+      "deliverables": [
+        "Revised canonical v0.7 with exact packet, requirement/precedence/companion identities and affected verification",
+        "One integrated D203/O206 review and necessary corrections, preserving old frozen packet assurance"
+      ],
+      "acceptance": [
+        "Few complete coherent amendments; no broad rewrite or repeated upstream research",
+        "Full original duties/conditional source scope/full tail conserved; complete-run256k packaging unchanged",
+        "No exact founder adoption inferred"
+      ],
+      "inputs": [
+        "D203",
+        "v0.6 reviewed packet"
+      ],
+      "requirement_range": "none \u2014 carry actual original and amendment IDs"
+    },
+    {
+      "id": "O207",
+      "title": "Consolidated first-complete-milestone specification amendment",
+      "owner": "S",
+      "depends_on": [
+        "O206",
+        "C202",
+        "D202",
+        "E201",
+        "F201"
+      ],
+      "output": "docs/2_canonical_design_spec_v0.8_draft.md",
+      "questions": [
+        "How do ER06 useful system-generated semantic drafts and ER07 real-source entity-resolution proof become concrete cumulative first-milestone acceptance without weakening existing semantics or inventing source authority?"
+      ],
+      "deliverables": [
+        "One complete normative milestone amendment with typed evidence/readout/owner/API/admin bindings, positive and adversarial synthetic fixtures, qualified validation and exact requirements",
+        "Canonical v0.8/packet with explicit narrow precedence, preserved221 requirements/full tail, one integrated independent delta review and affected corrections"
+      ],
+      "acceptance": [
+        "Actual founder ER06/ER07 preserved, first complete exit is cumulative with full J01 and applicable gates",
+        "Human-authored target profiles alone, synthetic-only actual claims, source-key matching alone, circular truth, client supplied pass flags or incomplete populations cannot pass",
+        "Existing A0 and deterministic runtime remain valid where they satisfy task; no mandatory recurrent LLM or autonomous merge",
+        "Admin/API/evidence/history/unknown/cost/independent evaluation bindings are concrete; no orphan extension schema or privileged writer",
+        "No source/provider/held/new research/implementation act; exact adoption remains pending"
+      ],
+      "inputs": [
+        "ER06/ER07 exact founder answers and concrete queue in14_founder_adoption.md/DECISIONS.md",
+        "Reviewed v0.7 and exact C201/C202/D201/D202/E201/F201/D203 contracts"
+      ],
+      "requirement_range": "REQ-P2-PROOF-0001..0010 reserved; emit only actual compound duties"
+    },
+    {
+      "id": "O208",
+      "title": "Post-walkthrough milestone and empirical-method refinement",
+      "owner": "S",
+      "depends_on": [
+        "O207",
+        "D203",
+        "D202",
+        "F201",
+        "E201"
+      ],
+      "output": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "questions": [
+        "How does the confirmed first-milestone business/POI proof reuse complete existing owner evidence and enforce the stronger exit?",
+        "How do research/iteration, generality-specialization and lifecycle-cost duties become concrete without prescribing speculative methods or weakening independent truth?"
+      ],
+      "deliverables": [
+        "One complete normative refinement with exact milestone/owner/readout enforcement, schemas/fixtures where needed and concrete bounded research/evaluation duties",
+        "Canonical v0.9 exact packet/registry, conservation, one fresh independent substantive delta review, affected corrections and qualified validation/recovery/Zed handoff"
+      ],
+      "acceptance": [
+        "Preserve full actual J01, ER06/ER07 and every original/phase2 requirement; business/POI relation remains distinct from identity",
+        "No client pass flag, bare prose-only gate, cherry-picked single edge, synthetic actual claim, unproven source authority or human-label substitution",
+        "Shared framework does not promise universal matcher; methodological alternatives selected by evidence and complete lifecycle economics; retained human protocol and later reassessment explicit",
+        "Prior223 requirement definitions, full source/OBS/RC/C16/tail/context duties and old normative bytes preserved",
+        "No implementation/decomposition/source/held/paid/external act; exact final adoption remains pending"
+      ],
+      "inputs": [
+        "O207 reviewed exact v0.8/packet and current registered owner closure",
+        "ADOPTION_WALKTHROUGH.md exact replies and prior methodology/architecture decisions"
+      ],
+      "requirement_range": "REQ-P2-REFINE-0001..0004 reserved; emit only actual compound duties"
+    }
+  ]
+}

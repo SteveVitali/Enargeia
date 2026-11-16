@@ -1,0 +1,254 @@
+{
+  "synthetic_only": true,
+  "source": "../correction-witnesses.json",
+  "projection_next_commands": [
+    {
+      "source_selector": "/projection_reads/0",
+      "operation_id": "readEvent",
+      "path": "/platform/v0.1/events/event-update-permit/versions/1",
+      "query": {
+        "projection_id": "projection-event-update-permit-1",
+        "projection_version": "1"
+      },
+      "expected_semantic_ref": {
+        "id": "event-update-permit",
+        "version": "1"
+      },
+      "expected_projection_ref": {
+        "id": "projection-event-update-permit-1",
+        "version": "1"
+      },
+      "expected_publication_ref": {
+        "id": "publication-permit-update",
+        "version": "1"
+      },
+      "on_wrong_version_or_revocation": "safe error; no latest/other-projection substitution"
+    },
+    {
+      "source_selector": "/projection_reads/1",
+      "operation_id": "readEvent",
+      "path": "/platform/v0.1/events/event-update-permit/versions/2",
+      "query": {
+        "projection_id": "projection-event-update-permit-2",
+        "projection_version": "1"
+      },
+      "expected_semantic_ref": {
+        "id": "event-update-permit",
+        "version": "2"
+      },
+      "expected_projection_ref": {
+        "id": "projection-event-update-permit-2",
+        "version": "1"
+      },
+      "expected_publication_ref": {
+        "id": "publication-permit-correction",
+        "version": "1"
+      },
+      "on_wrong_version_or_revocation": "safe error; no latest/other-projection substitution"
+    },
+    {
+      "source_selector": "/projection_reads/2",
+      "operation_id": "readEvidence",
+      "path": "/platform/v0.1/evidence/evidence-permit/versions/1",
+      "query": {
+        "projection_id": "projection-evidence-permit",
+        "projection_version": "1"
+      },
+      "expected_semantic_ref": {
+        "id": "evidence-permit",
+        "version": "1"
+      },
+      "expected_projection_ref": {
+        "id": "projection-evidence-permit",
+        "version": "1"
+      },
+      "expected_publication_ref": {
+        "id": "publication-permit-baseline",
+        "version": "1"
+      },
+      "on_wrong_version_or_revocation": "safe error; no latest/other-projection substitution"
+    },
+    {
+      "source_selector": "/projection_reads/3",
+      "operation_id": "readEvidence",
+      "path": "/platform/v0.1/evidence/evidence-permit/versions/2",
+      "query": {
+        "projection_id": "projection-evidence-permit-correction",
+        "projection_version": "1"
+      },
+      "expected_semantic_ref": {
+        "id": "evidence-permit",
+        "version": "2"
+      },
+      "expected_projection_ref": {
+        "id": "projection-evidence-permit-correction",
+        "version": "1"
+      },
+      "expected_publication_ref": {
+        "id": "publication-permit-correction",
+        "version": "1"
+      },
+      "on_wrong_version_or_revocation": "safe error; no latest/other-projection substitution"
+    }
+  ],
+  "window_next_commands": [
+    {
+      "source_selector": "/window_progression/0",
+      "operation_id": "readChanges",
+      "request_session_id": "fictional-baseline-window",
+      "request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-baseline-window",
+          "snapshot_ref": {
+            "id": "snapshot-1",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 2,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      },
+      "response_session_id": "fictional-two-profile-updates-window",
+      "response_snapshot_ref": {
+        "id": "snapshot-2",
+        "version": "1"
+      },
+      "predecessor_session_id": "fictional-baseline-window",
+      "next_request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-two-profile-updates-window",
+          "snapshot_ref": {
+            "id": "snapshot-2",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 4,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      }
+    },
+    {
+      "source_selector": "/window_progression/1",
+      "operation_id": "readChanges",
+      "request_session_id": "fictional-two-profile-updates-window",
+      "request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-two-profile-updates-window",
+          "snapshot_ref": {
+            "id": "snapshot-2",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 4,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      },
+      "response_session_id": "fictional-two-profile-corrections-window",
+      "response_snapshot_ref": {
+        "id": "snapshot-3",
+        "version": "1"
+      },
+      "predecessor_session_id": "fictional-two-profile-updates-window",
+      "next_request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-two-profile-corrections-window",
+          "snapshot_ref": {
+            "id": "snapshot-3",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 6,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      }
+    }
+  ],
+  "negative_sources": [
+    "/projection_negative",
+    "/window_negative"
+  ],
+  "export_reconstruction": {
+    "roundtrip_source": "../csv-roundtrip-fixtures.json",
+    "companion_source": "../fixture-lossless-public.json",
+    "schema": "urn:enargeia:platform:0.1#/$defs/PublicBundle",
+    "text_encoding": "all_text_prefix_apostrophe_v2",
+    "required_verification": "Complete manifest files/digests/registered selector; exact typed PublicBundle; inverse exactly one apostrophe for all text including headers; overlapping values and projection/semantic/publication identity equal."
+  },
+  "evidence_layer": "Static design continuations only, not HTTP/SQL/download execution"
+}

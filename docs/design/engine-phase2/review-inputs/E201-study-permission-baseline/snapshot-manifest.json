@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-13T02:22:12.792921+00:00",
+  "basis": "Exact frozen study candidate before sole authoritative permission registry correction",
+  "files": [
+    {
+      "file": "E201-contracts.json",
+      "sha256": "fab594ca078ceb3c75fcd6a696805e07e8a38de97bb0adb98c64d550fea7a58e",
+      "bytes": 1267773
+    },
+    {
+      "file": "E201-F201-binding-handoff.json",
+      "sha256": "b2f7c860290843e516cdc0cb1026643ddff612281c237c16b81eaf09b47a02f2",
+      "bytes": 6668
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "enargeia.phase2.unit-acceptance/1",
+  "unit": "O207",
+  "accepted_at": "2026-11-16T00:21:08Z",
+  "coordinator": "/root",
+  "status": "accepted-design; exact founder adoption pending",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+    "sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc"
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.8.json",
+    "sha256": "87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f"
+  },
+  "registry": {
+    "path": "docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+    "sha256": "d141bd54c4d810084bfa29d5fd9ecc8f8867b932047aa93660428bd6118a796f"
+  },
+  "dependencies": [
+    "O206",
+    "C202",
+    "D202",
+    "E201",
+    "F201"
+  ],
+  "review": {
+    "substantive_reviews": 1,
+    "reviewer": "/root/milestone_amendment_review",
+    "original": "docs/design/engine-phase2/O207-review.md",
+    "affected_history": [
+      "docs/design/engine-phase2/O207-recheck-1.md",
+      "docs/design/engine-phase2/O207-recheck-2.md"
+    ],
+    "final": {
+      "path": "docs/design/engine-phase2/O207-recheck.md",
+      "sha256": "95786f772352ec26e1ebee7e0c41a01dcb3219d82fe5a926cfd718b92dcde9a9"
+    },
+    "findings": {
+      "R1": "closed; inherited study guard projects nested milestone body with all old checks retained",
+      "R2": "closed; complete study/identity owner/digest/allocation/activation/lineage closure and semantic influence mapping"
+    },
+    "independence": "Original-first criteria frozen; one reviewer with affected rechecks. Focused Extra High lineage author correction is not a second independent review."
+  },
+  "allocation": {
+    "author": "Astra High",
+    "review": "Astra High",
+    "specific_correction": "Astra Extra High for unresolved finite cross-owner lineage kind/role/selector/body semantics only; recorded reason in execution/META_PLAN"
+  },
+  "checks": {
+    "static": {
+      "path": "docs/design/engine-phase2/O207-final-static-checks.json",
+      "sha256": "d420b90095eb8586aa3c3a930d7d2d9ca0c0e93578e939520d75a5e421f2c690"
+    },
+    "composition": {
+      "path": "docs/design/engine-phase2/O207-composition-check.json",
+      "sha256": "6d3c2ec5c667bccc4ca45f3c85c694dd7b764ba4da44eef2f0d3c7a3d7968578",
+      "summary": {
+        "total": 470,
+        "passed": 470,
+        "failed": 0
+      }
+    },
+    "independent_probes": {
+      "path": "docs/design/engine-phase2/O207-recheck-probes.json",
+      "sha256": "a2bfb35697ccc963960fa6469281d9492101e463663ad2e0e7cfc350eec57167"
+    },
+    "installation": "docs/design/engine-phase2/O207-installation.json",
+    "qualification": "Offline design schema/expected composition, exact source/registry/body/packaging conservation and bounded semantic review only; diagnostics are correlated, not independent empirical trials"
+  },
+  "conservation": {
+    "prior_requirements": 221,
+    "new_compound_requirements": 2,
+    "actual_literal_union": 223,
+    "original_requirements": 112,
+    "original_outline_obligations": 552,
+    "observation_duties": 9,
+    "reliance": "RC1\u20134 unchanged",
+    "exclusion": "C16 excluded from original specification round",
+    "prior_registered_file_identities": 219,
+    "prior_registry_rows": 109,
+    "full_tail": "CAP.1\u2192CAP.2\u2192CAP.3\u2192GATE-ACCEPT\u2192REC.1\u2192REC.2\u2192REC.3\u2192DOC.1\u2192DOC.2 and current-state duties unchanged",
+    "context": "Full fresh256k complete-run target89600, well below128000;153600 outer ceiling only; source/acceptance/complete normative closure retained"
+  },
+  "next": [
+    "Actual ER05/O204 adoption of exact reviewed v0.8 packet",
+    "O205 accepted successor/decomposition handoff after actual adoption"
+  ],
+  "remaining_prerequisites": [
+    "Actual permitted source/entity/truth scope and prospectively adopted task-specific quality/yield/loss/work/cash policies before dependent execution",
+    "Full actual J01 plus useful system-generated drafts, independently evaluated real-source same-entity proof and controlled implemented reversal",
+    "Actual mounted API/admin/role/failure/human/accessibility/runtime and current source/rights evidence at their gates",
+    "Separate owed business/POI actual extension, untouched generalization, operational/longitudinal and commercial/source/full-tail obligations at their original triggers"
+  ],
+  "no_new_authority": "No decomposition/ticket execution, implementation, orchestrate-build, deployment/publication/spending/messages, held data/metadata/source acquisition or permission renewal performed or authorized by this design acceptance",
+  "verification_handoff": "docs/design/engine-phase2/O207-verification-handoff.md",
+  "verification_index": "docs/design/engine-phase2/O207-verification-index.json"
+}

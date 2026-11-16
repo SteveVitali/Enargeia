@@ -1,0 +1,81 @@
+{
+  "schema": "enargeia.review-input-snapshot/1",
+  "scope": "Exact unaccepted first-correction O207 candidate; historical review evidence only, never active successor authority",
+  "files": [
+    {
+      "original_path": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "749e3aef051f0edefccfcf7bb1b9e3289e6926c0e7bc63cf612209aa459b5a93"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-contracts.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "37797ff9a0463fefd727a3858a25ef3b12468156c4a08de4faadbb3d34a062c4"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-fixtures.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "5f2036563742e0a006fb05ebfd57c87651f631cbf388ceddd103db80dc851133"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-check.py",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-check.py",
+      "sha256": "3412e972c2603c64f48d767912145568f5c94d42c6134e91d0e556ee5e96368c"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-validation.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-validation.json",
+      "sha256": "60c58a49ce3e046d6d1886357c0fe0547def7c6f324377be83d01fa7d1c80310"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-requirements.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-inputs.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "e056e9bfac639c3f666f4b74fdafb2923f32a71b36c23b5cfecf511fd9ae030c"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-corrections.md",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-corrections.md",
+      "sha256": "961bb862c61c148f3c7b4ce0c592dcf1f51acdd59435a1edd271c37b266d4cc1"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-handoff.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "b18fa3c8d3d075e1ebef6c70166923d4e5e58b86a439fdf52769c60f22aee884"
+    },
+    {
+      "original_path": "docs/2_canonical_design_spec_v0.8_draft.md",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "5f2d4c45c5f73f1fee41c66fb446edf269ee84ef20df53d0e6577dffa5ccbeea"
+    },
+    {
+      "original_path": "docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "17637dd1aa41e2f7804f803c381a184d8c513858414fcff7259e31a4f75460b9"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O207-synthesis-map.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "0cf305fa7854807ab5065c215bcd8faceebeb65f59eee2d6cf2c765d29bec32f"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/packet-index-v0.8.json",
+      "snapshot_path": "docs/design/engine-phase2/review-inputs/O207-first-correction-candidate/docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "f322b8322baf5b5120a8292857ccae32dd37f6fc530f2a962e0ad3562d5ee874"
+    }
+  ]
+}

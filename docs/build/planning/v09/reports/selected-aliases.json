@@ -1,0 +1,38 @@
+[
+  {
+    "ticket": "EVAL02A",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/EVAL02A/normative.json",
+    "destination": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/selected-aliases/EVAL02A/normative.json",
+    "original_sha256": "a77966a4b159fa80656608f9c510441dc7d950d7a9522d49f3e91fc6c7a764be",
+    "encoded_sha256": "2da548b4e99a3f2e3e878c2b0c65d9aaf003987d88f203dbad2fbef3c03ad20f",
+    "tokens_saved": 1585,
+    "exact_decode": true
+  },
+  {
+    "ticket": "DATA05B",
+    "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/data-fit/DATA05B/companion.json",
+    "destination": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/selected-aliases/DATA05B/companion.json",
+    "original_sha256": "3c9ebc3c0138e73927b588084f8632f4fac1a917a8f1f3a7328c92322584fff6",
+    "encoded_sha256": "956c277d2549d5477166cd3e9bcae3c931715ac4311a48c97ce7052d955264fd",
+    "tokens_saved": 890,
+    "exact_decode": true
+  },
+  {
+    "ticket": "RES04C",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-fit/RES04C/companion.json",
+    "destination": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/selected-aliases/RES04C/companion.json",
+    "original_sha256": "47141e54b48b6156d55d518b5e8812b15d7a1b191de240e17b2cc66b014e7405",
+    "encoded_sha256": "676bfb7fcab2299c4379d1d478499134b8cad6714b752b93702f949771863345",
+    "tokens_saved": 159,
+    "exact_decode": true
+  },
+  {
+    "ticket": "RES01B",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-fit/RES01B/companion.json",
+    "destination": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/selected-aliases/RES01B/companion.json",
+    "original_sha256": "c7360da9cc99897492579bf5fe2d70b044b551f16be19e2444005cac7e8f01bc",
+    "encoded_sha256": "e9c71cfed0f0cd92c7edc0441013af0f1f33c772ddf38e546cdba797a4312b64",
+    "tokens_saved": 265,
+    "exact_decode": true
+  }
+]

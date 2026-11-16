@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-11-13T02:44:05Z",
+  "spec_sha256": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c",
+  "scope": "Mechanical exact registered local Markdown link existence and unescaped table-column consistency only",
+  "local_links": [
+    {
+      "target": "design/engine-phase2/packet-index.json",
+      "resolved": "docs/design/engine-phase2/packet-index.json",
+      "registered": true,
+      "exists": true,
+      "registration": "Explicit O201 canonical_packet/self path; not recursively stored under a path key in index"
+    },
+    {
+      "target": "design/engine-phase2/O201-synthesis-map.json",
+      "resolved": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "registered": true,
+      "exists": true
+    },
+    {
+      "target": "design/engine-phase2/O201-inputs.json",
+      "resolved": "docs/design/engine-phase2/O201-inputs.json",
+      "registered": true,
+      "exists": true
+    }
+  ],
+  "table_issues": [
+    {
+      "line": 1075,
+      "expected_columns": 3,
+      "observed_columns": 2,
+      "sample": "|---|---|"
+    },
+    {
+      "line": 1194,
+      "expected_columns": 3,
+      "observed_columns": 2,
+      "sample": "|---|---|"
+    },
+    {
+      "line": 1323,
+      "expected_columns": 3,
+      "observed_columns": 2,
+      "sample": "|---|---|"
+    },
+    {
+      "line": 1385,
+      "expected_columns": 3,
+      "observed_columns": 2,
+      "sample": "|---|---|"
+    }
+  ],
+  "limits": "Unregistered targets are not statted or followed. No prose/semantic correctness or full rendering proof.",
+  "status": "NEEDS_FOUR_TABLE_SEPARATOR_CORRECTIONS",
+  "disposition": "Root O203-C1, exact four 2-column delimiter rows under3-column headers; content intact; repair after frozen O202 review, with affected final verification."
+}

@@ -1,0 +1,2021 @@
+{
+  "packages": {
+    "DATA02A": {
+      "source_selections_equal": 120,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "FUND02",
+        "OPS01",
+        "OPS02",
+        "ADMIN01",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 37253,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2651,
+          "ticket_full_reread": 2651,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3726,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 103281,
+        "headroom_to_target": -13681,
+        "headroom_to_half_boundary": 24719,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 103378
+      },
+      "sha256": "729127ce7c6ecc80af941b84596a5d1bc011aa6cf3b712026b7666beafc36d15"
+    },
+    "DATA02B": {
+      "source_selections_equal": 112,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02A",
+        "DISC03",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 35408,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2666,
+          "ticket_full_reread": 2666,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3541,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 101281,
+        "headroom_to_target": -11681,
+        "headroom_to_half_boundary": 26719,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 101360
+      },
+      "sha256": "755f836573eb0760268f396ac23df97cd31474d78f6c58ac595486cb82aa5dec"
+    },
+    "DATA02C": {
+      "source_selections_equal": 126,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02A",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 33593,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2541,
+          "ticket_full_reread": 2541,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3360,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 99035,
+        "headroom_to_target": -9435,
+        "headroom_to_half_boundary": 28965,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 98896
+      },
+      "sha256": "25382dd50ca87a79365a20cc66cf4c47cf727fc5b38f9d6666c1d6fdd5571295"
+    },
+    "DATA02D": {
+      "source_selections_equal": 145,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02B",
+        "DATA02C",
+        "RES01B",
+        "SEM04E",
+        "DATA00F1",
+        "RES01E"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 46922,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2600,
+          "ticket_full_reread": 2600,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4693,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 113815,
+        "headroom_to_target": -24215,
+        "headroom_to_half_boundary": 14185,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 126077
+      },
+      "sha256": "4206607b15962ef16fcacf14eeee045a97f6e6512a14d79f4fb5c73f8d146ae6"
+    },
+    "DATA03A": {
+      "source_selections_equal": 149,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02D",
+        "RES01C",
+        "RES01D",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 34933,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2235,
+          "ticket_full_reread": 2235,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3494,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 99897,
+        "headroom_to_target": -10297,
+        "headroom_to_half_boundary": 28103,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 99813
+      },
+      "sha256": "cf8bc386491bc03ce7edc495ae57cc1bbbff6898438f558d1906ac8716923a5d"
+    },
+    "DATA03B": {
+      "source_selections_equal": 161,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA03A",
+        "PROOF01",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 38087,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2739,
+          "ticket_full_reread": 2739,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3809,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 104374,
+        "headroom_to_target": -14774,
+        "headroom_to_half_boundary": 23626,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 1434,
+        "prior_total": 102992
+      },
+      "sha256": "44f74a531fb7621137cae6c2fb60cfb73a718096b2f86e5d3e233075d734719f"
+    },
+    "DATA04A": {
+      "source_selections_equal": 60,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA03A",
+        "RES03",
+        "RES04C"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 19125,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2551,
+          "ticket_full_reread": 2551,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 83727,
+        "headroom_to_target": 5873,
+        "headroom_to_half_boundary": 44273,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 83686
+      },
+      "sha256": "604d4b14c8692fa0768f371c8333e0ef0a407bdc4efccfc2732d6f08cc147342"
+    },
+    "DATA04B": {
+      "source_selections_equal": 218,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA04A",
+        "DATA03B",
+        "ADMIN01",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 43764,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2735,
+          "ticket_full_reread": 2735,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4377,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 110611,
+        "headroom_to_target": -21011,
+        "headroom_to_half_boundary": 17389,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 111164
+      },
+      "sha256": "9d4799677241fec466ccb35b254e7b589071197b970a12181503ee90564c489a"
+    },
+    "DATA05": {
+      "source_selections_equal": 105,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA04B",
+        "OPS01",
+        "DATA04D",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 42957,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2445,
+          "ticket_full_reread": 2445,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4296,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 109143,
+        "headroom_to_target": -19543,
+        "headroom_to_half_boundary": 18857,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 9819,
+        "prior_total": 115899
+      },
+      "sha256": "e806dca8876a3236adc737a5e817cc9f755e3f065cba498be447381d37c46013"
+    },
+    "DATA06A": {
+      "source_selections_equal": 91,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02C",
+        "DATA03A",
+        "OPS03"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 22870,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2147,
+          "ticket_full_reread": 2147,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 86664,
+        "headroom_to_target": 2936,
+        "headroom_to_half_boundary": 41336,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 86629
+      },
+      "sha256": "b880c7f6b99e919d9808a9abd83e4a5263e11c1419999aac948a0826e44dbc61"
+    },
+    "DATA06B": {
+      "source_selections_equal": 81,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA06A",
+        "OPS03",
+        "RES04B",
+        "DATA05",
+        "DATA05B",
+        "RES04E"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 25877,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2156,
+          "ticket_full_reread": 2156,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2588,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 89777,
+        "headroom_to_target": -177,
+        "headroom_to_half_boundary": 38223,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 896,
+        "prior_total": 129945
+      },
+      "sha256": "23ef0b11950bc3871ec5c93f4c71b82b93db4213d938c41c3526d287898dcd4e"
+    },
+    "DATA06C": {
+      "source_selections_equal": 113,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA06B",
+        "DATA03B",
+        "FUND04",
+        "DATA06D"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 32063,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2291,
+          "ticket_full_reread": 2291,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3207,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 96852,
+        "headroom_to_target": -7252,
+        "headroom_to_half_boundary": 31148,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 727,
+        "prior_total": 96282
+      },
+      "sha256": "1c4af425970c5a97913a132b4d51767485d426ae7d5940fa7e535fb6b709fd89"
+    },
+    "RES01A": {
+      "source_selections_equal": 93,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "FUND02",
+        "SEM02A"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 31240,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2420,
+          "ticket_full_reread": 2420,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3124,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 96204,
+        "headroom_to_target": -6604,
+        "headroom_to_half_boundary": 31796,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 96292
+      },
+      "sha256": "588b9fa206a00aa544a3d19f1692186a122d52b9a17ed7ff8b6fe2657a72af2f"
+    },
+    "RES01B": {
+      "source_selections_equal": 141,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES01A",
+        "DATA02B",
+        "SEM04E",
+        "ADMIN01",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 51803,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2538,
+          "ticket_full_reread": 2538,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 5181,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 119060,
+        "headroom_to_target": -29460,
+        "headroom_to_half_boundary": 8940,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 3744,
+        "prior_total": 128525
+      },
+      "sha256": "85c43b2bbc23779270d1d2b188173b14455c37cfddfc2854e5c68feafdd63d28"
+    },
+    "RES01C": {
+      "source_selections_equal": 173,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02D",
+        "RES01B",
+        "RES01E"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 47832,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2371,
+          "ticket_full_reread": 2371,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4784,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 114358,
+        "headroom_to_target": -24758,
+        "headroom_to_half_boundary": 13642,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 1446,
+        "prior_total": 123694
+      },
+      "sha256": "8b87fa643b8be9f37c459b30db8c2eb2a682462302dc42e88e997854a06e0143"
+    },
+    "RES02A": {
+      "source_selections_equal": 101,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES01C",
+        "EVAL01",
+        "RES01D"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 21989,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2319,
+          "ticket_full_reread": 2319,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 86127,
+        "headroom_to_target": 3473,
+        "headroom_to_half_boundary": 41873,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 691,
+        "prior_total": 85563
+      },
+      "sha256": "798a54fe188a389886a1d2a442c83e5a4fdfcc27c28ac0a8c3ed66c23e6aa1a8"
+    },
+    "RES02B": {
+      "source_selections_equal": 142,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES02A",
+        "EVAL02",
+        "SEM04A"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 28746,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2395,
+          "ticket_full_reread": 2395,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2875,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 93411,
+        "headroom_to_target": -3811,
+        "headroom_to_half_boundary": 34589,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 2262,
+        "prior_total": 91081
+      },
+      "sha256": "00cac3c3a53832787ce674c3c0a2fcb7efb6fd53bc69c0ab26ba49497d34277e"
+    },
+    "RES04A": {
+      "source_selections_equal": 131,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02D",
+        "OPS03",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 34418,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2598,
+          "ticket_full_reread": 2598,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3442,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 100056,
+        "headroom_to_target": -10456,
+        "headroom_to_half_boundary": 27944,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 2175,
+        "prior_total": 100005
+      },
+      "sha256": "c0ba99cc12665226146d67a3613a9530c96dd74f311dcb77ac940242616a2776"
+    },
+    "RES04B": {
+      "source_selections_equal": 43,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES04A",
+        "DATA02A",
+        "OPS03",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 27179,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2435,
+          "ticket_full_reread": 2435,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2718,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 91767,
+        "headroom_to_target": -2167,
+        "headroom_to_half_boundary": 36233,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 2672,
+        "prior_total": 123349
+      },
+      "sha256": "a55db9b43868ec5c7006606c7404f638135a2f560fefd09818e609c52f4ebf8d"
+    },
+    "RES04C": {
+      "source_selections_equal": 150,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES04B",
+        "DATA02C",
+        "RES01C",
+        "RES01D",
+        "RES04E",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 42973,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2908,
+          "ticket_full_reread": 2908,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4298,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 110087,
+        "headroom_to_target": -20487,
+        "headroom_to_half_boundary": 17913,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 1569,
+        "prior_total": 107747
+      },
+      "sha256": "07a9a0f9a0ff422c2fee3b0c29613812529eccdad304ab85cfffbd25d44f51c2"
+    },
+    "RES04D": {
+      "source_selections_equal": 113,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES04C",
+        "SEM04A",
+        "EVAL02"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 33417,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2258,
+          "ticket_full_reread": 2258,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3342,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 98275,
+        "headroom_to_target": -8675,
+        "headroom_to_half_boundary": 29725,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 3209,
+        "prior_total": 94970
+      },
+      "sha256": "4a2aee1e8fd9e53485455373048496cda43db3259dd9fba5b0737f93059b8ed0"
+    },
+    "RES03": {
+      "source_selections_equal": 180,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES02B",
+        "RES04C",
+        "DATA02D",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 39051,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2567,
+          "ticket_full_reread": 2567,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3906,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 105091,
+        "headroom_to_target": -15491,
+        "headroom_to_half_boundary": 22909,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 2977,
+        "prior_total": 101893
+      },
+      "sha256": "93cc4b85b83f847867dde178e1c427aa75491a8f60842c20c2f616f558f9f841"
+    },
+    "DATA07": {
+      "source_selections_equal": 65,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "RES03",
+        "RES04D",
+        "DATA04B",
+        "DATA05",
+        "DATA06B",
+        "RES04A",
+        "DATA05B",
+        "DATA06D"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 29974,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2291,
+          "ticket_full_reread": 2291,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2998,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 94554,
+        "headroom_to_target": -4954,
+        "headroom_to_half_boundary": 33446,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 1367,
+        "prior_total": 93100
+      },
+      "sha256": "7ea609627249b74e753c5dbb60473736e68b197e16c88a62ef3fd22fda13ed71"
+    },
+    "DATA08": {
+      "source_selections_equal": 87,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02B",
+        "RES01B",
+        "DATA02D",
+        "DATA03B",
+        "DATA04B",
+        "DATA04C",
+        "DATA04D",
+        "DATA00F1",
+        "RES01E"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 44590,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2517,
+          "ticket_full_reread": 2517,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4459,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 111083,
+        "headroom_to_target": -21483,
+        "headroom_to_half_boundary": 16917,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 134986
+      },
+      "sha256": "7dd835520a5280c1fc1032aae5ce20b3e94c02ce5a0835d91d7c3af6a881bc6b"
+    },
+    "DATA02E": {
+      "source_selections_equal": 180,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA02C",
+        "DATA02D",
+        "ADMIN01"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 39539,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2231,
+          "ticket_full_reread": 2231,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3954,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 104955,
+        "headroom_to_target": -15355,
+        "headroom_to_half_boundary": 23045,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 103922
+      },
+      "sha256": "1dff6cfd31fbe6cde4fc91c755b34c85df7f69157b85f8adae62550a407fb0ad"
+    },
+    "DATA04C": {
+      "source_selections_equal": 202,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA04A",
+        "DATA04B",
+        "ADMIN01"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 40230,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2313,
+          "ticket_full_reread": 2313,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4023,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 105879,
+        "headroom_to_target": -16279,
+        "headroom_to_half_boundary": 22121,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 106220
+      },
+      "sha256": "b1989333d2be05ae7707ad7bdb2298269471d3cc998bd087cc0b451abe91b89b"
+    },
+    "DATA04D": {
+      "source_selections_equal": 72,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA04B",
+        "ADMIN01",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 21634,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2169,
+          "ticket_full_reread": 2169,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 85472,
+        "headroom_to_target": 4128,
+        "headroom_to_half_boundary": 42528,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 58,
+        "prior_total": 86061
+      },
+      "sha256": "c560fc1591c71614e12dbdf36c9e7aa24a0024be07c39d20ce4892c50186012e"
+    },
+    "DATA00J0": {
+      "source_selections_equal": 114,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "FUND02",
+        "SEM00F"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 22401,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 516,
+          "ticket_full_reread": 516,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 82933,
+        "headroom_to_target": 6667,
+        "headroom_to_half_boundary": 45067,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution."
+      },
+      "sha256": "ce2652d7081ec513e0bd9b2402840341c5d90a5b3f25461ca9895fa544b7f673"
+    },
+    "DATA00J1": {
+      "source_selections_equal": 4,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA00J0",
+        "SEM00F",
+        "SEM02B",
+        "SEM04E"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 19860,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 554,
+          "ticket_full_reread": 554,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 80468,
+        "headroom_to_target": 9132,
+        "headroom_to_half_boundary": 47532,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution."
+      },
+      "sha256": "71ba52dd904c352938612ecc6fb3c4f77d79a4fdd766b580e6efcb936543407e"
+    },
+    "DATA00J2": {
+      "source_selections_equal": 12,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA00J0",
+        "SEM00F",
+        "DISC03",
+        "DATA02B"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 10109,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 550,
+          "ticket_full_reread": 550,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 70709,
+        "headroom_to_target": 18891,
+        "headroom_to_half_boundary": 57291,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution."
+      },
+      "sha256": "bafa6df1dc7e46e092280a451a6cba7556e4bd9166079e2e06b9b73f44f04598"
+    },
+    "DATA00J3": {
+      "source_selections_equal": 10,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA00J1",
+        "DATA00J2",
+        "RES01A",
+        "RES01B",
+        "DATA02D",
+        "RES01C",
+        "RES04C",
+        "RES01E",
+        "RES01D"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 13391,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 595,
+          "ticket_full_reread": 595,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 74081,
+        "headroom_to_target": 15519,
+        "headroom_to_half_boundary": 53919,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution."
+      },
+      "sha256": "bd1c848679d1ab34e0cb264e0f256319046aa4a9dafa029e0347dafb82a2bcf1"
+    },
+    "RES01D": {
+      "source_selections_equal": 161,
+      "wrong_run_ids": [
+        "RES01C"
+      ],
+      "wrong_companion_ids": [
+        "RES01C"
+      ],
+      "dependencies": [
+        "RES01C"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 35306,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2151,
+          "ticket_full_reread": 2151,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 3531,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 100139,
+        "headroom_to_target": -10539,
+        "headroom_to_half_boundary": 27861,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 0,
+        "prior_total": 123694
+      },
+      "sha256": "801b3e215ff6e7d65617cfa56686cb8a9794d5e08d0d502f5782e1c85554cf35"
+    },
+    "DATA06D": {
+      "source_selections_equal": 145,
+      "wrong_run_ids": [
+        "DATA06B"
+      ],
+      "wrong_companion_ids": [
+        "DATA06B"
+      ],
+      "dependencies": [
+        "DATA06B",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 42990,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2562,
+          "ticket_full_reread": 2562,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4299,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 109413,
+        "headroom_to_target": -19813,
+        "headroom_to_half_boundary": 18587,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 0,
+        "prior_total": 129945
+      },
+      "sha256": "89110ae3daa05d49b810b3ca37ab2db726a4ec56edd2e7473e96fe76dced83f8"
+    },
+    "DATA05B": {
+      "source_selections_equal": 172,
+      "wrong_run_ids": [
+        "DATA05"
+      ],
+      "wrong_companion_ids": [
+        "DATA05"
+      ],
+      "dependencies": [
+        "DATA05",
+        "DATA04A",
+        "DATA04D",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 43845,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2668,
+          "ticket_full_reread": 2668,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4385,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 110566,
+        "headroom_to_target": -20966,
+        "headroom_to_half_boundary": 17434,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 0,
+        "prior_total": 115899
+      },
+      "sha256": "c9acc708e9c69fe45f7a8e6f93e5922734ddc64f5cefb1b86573c0c2d9657f95"
+    },
+    "RES04E": {
+      "source_selections_equal": 237,
+      "wrong_run_ids": [
+        "RES04B"
+      ],
+      "wrong_companion_ids": [
+        "RES04B"
+      ],
+      "dependencies": [
+        "RES04B",
+        "ADMIN01",
+        "DATA00F1"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 47144,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2666,
+          "ticket_full_reread": 2666,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4715,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 114191,
+        "headroom_to_target": -24591,
+        "headroom_to_half_boundary": 13809,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 0,
+        "prior_total": 123349
+      },
+      "sha256": "2ed862914430048b92190223ce78787ee20126746027d01d5ec9ecd3fc0d56f3"
+    },
+    "RES01E": {
+      "source_selections_equal": 189,
+      "wrong_run_ids": [
+        "RES01B"
+      ],
+      "wrong_companion_ids": [
+        "RES01B"
+      ],
+      "dependencies": [
+        "RES01B",
+        "ADMIN01"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 47724,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 2352,
+          "ticket_full_reread": 2352,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 4773,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 114201,
+        "headroom_to_target": -24601,
+        "headroom_to_half_boundary": 13799,
+        "status": "size-rejected",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution.",
+        "root_requirement_packet_tokens": 0,
+        "prior_total": 128525
+      },
+      "sha256": "5ca5cafddec6b24a1b10249e07f6147bd79e7c0f01685ae0a3192e480f1b1c2f"
+    },
+    "DATA00F0": {
+      "source_selections_equal": 129,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "FUND02",
+        "SEM00F"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 19919,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 409,
+          "ticket_full_reread": 409,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 80237,
+        "headroom_to_target": 9363,
+        "headroom_to_half_boundary": 47763,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution."
+      },
+      "sha256": "2595d68d00c4578a1a0cfd6635d89fdc59db7ebd04b6ab472d773d17b539e542"
+    },
+    "DATA00F1": {
+      "source_selections_equal": 30,
+      "wrong_run_ids": [],
+      "wrong_companion_ids": [],
+      "dependencies": [
+        "DATA00F0",
+        "SEM00F"
+      ],
+      "budget": {
+        "schema": "enargeia-v09-full-run-budget/1",
+        "baseline_context": 256000,
+        "target": 89600,
+        "strict_well_below_half_boundary": 128000,
+        "root_suggested_exception_max": 102400,
+        "tokenizers": [
+          "cl100k_base",
+          "o200k_base"
+        ],
+        "actual_worker_tokenizer": "unknown",
+        "count_rule": "Maximum measured proxy per serialized required file. Every unique factored value is read; exact duplicates factored losslessly. Full ticket initial+reread counted. Relevant companion rereads explicitly reserved.",
+        "mandatory_companions_measured_tokens": 14985,
+        "fixed_instructions_memory": {
+          "installed_implement_spec": 9430,
+          "installed_self_review": 3411,
+          "canonical_AGENTS": 3830,
+          "current_manifest_DEFERRALS_LEDGER_provisional": 12000,
+          "other_agent_harness_margin": 1329
+        },
+        "work_allowances": {
+          "ticket_initial_read": 409,
+          "ticket_full_reread": 409,
+          "relevant_code_read_allowance": 4000,
+          "implementation_generated_code_and_reasoning": 6000,
+          "tool_output_and_debugging": 2000,
+          "tests_and_downstream_verification": 4000,
+          "self_review_and_gap_analysis": 3000,
+          "gap_repair_allowance": 3000,
+          "relevant_companion_reread_allowance": 2500,
+          "PR_CI_evidence_build_memory_closeout": 2500,
+          "unknown_tokenizer_margin": 2500
+        },
+        "estimated_complete_run": 75303,
+        "headroom_to_target": 14297,
+        "headroom_to_half_boundary": 52697,
+        "status": "target-fit-estimate",
+        "qualification": "Installed skill costs supplied by root calibration. Current final manifest/DEFERRALS/ledger, runtime source/tests, tool output, repairs and final CI not yet measurable; all allowances remain explicit planning estimates, not measured future execution."
+      },
+      "sha256": "26151bb0885030ac14faad199f744563e388aa7471704a1b009c5a9a13149aac"
+    }
+  },
+  "all_source_selections_equal": 4557,
+  "D203_full_assembly_equal": true,
+  "internal_DAG": true
+}

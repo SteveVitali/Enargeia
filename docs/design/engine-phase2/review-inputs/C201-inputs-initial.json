@@ -1,0 +1,358 @@
+{
+  "unit": "C201",
+  "schema": "enargeia.phase2.inputs/1",
+  "author": "/root/phase2_discovery_design",
+  "state": "candidate_pending_B201_and_review",
+  "created_at": "2026-11-12T22:25:22.368894Z",
+  "root": "/Users/stevenvitali/Enargeia",
+  "read_boundary": "Only exact assigned design files; no repository inventory, held data/metadata, raw captures or source rows.",
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "Current phase authority and exact-path restrictions",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "e2644193f711a4dd138f82d31f43243f27850bf002dffbdcd214848922394e8c",
+      "read_scope": "Current state, C201/B201 and ER decisions",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "d0990cb4be3efe04e7f579b14b46df767675bc5ad7d79064e25bd0f1888c49f6",
+      "read_scope": "Full phase2 intent/workflow/acceptance",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/execution.json",
+      "sha256": "681801ddb883315da41afe0e260b5409545388f5b1d059950e7a065729011454",
+      "read_scope": "C201 dispatch context; combined read output truncated elsewhere, not relied on for proof",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "read_scope": "Exact C201 row extracted",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/inherited-evidence-locators.json",
+      "sha256": "e103bd9d5e6ef276f40b0ae3c2fa12b9bf2725988d943545ed20857d07feba9d",
+      "read_scope": "Exact F1/F2/G3/G4/G5 locators; not source payloads",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "read_scope": "Full founder vision",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/FOUNDER_AMENDMENT_2026-11-12.md",
+      "sha256": "edbff7d3ae842b79c52b008481fa4c559592c7a7457ef3186f903f29d9a4eaf2",
+      "read_scope": "Full verbatim amendment",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_ASSESSMENT.md",
+      "sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "read_scope": "Engine mismatch, initial architecture table, gap map and evidence limits; combined display had some truncation",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "read_scope": "Full finding/requirement/evidence conventions, as amended by phase2",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "read_scope": "Admission principles, \u00a7\u00a71\u20134 inspected; combined output not a full-file review",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_source-contracts-and-reproducible-acquisition.md",
+      "sha256": "7ee8a7e5b05a48273b2c78d1734d9b443b9aaed14e14b258d3df7e10302846e2",
+      "read_scope": "\u00a7\u00a72\u20138 and emitted requirements; exact typed/native/completeness/replay seams",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "read_scope": "\u00a76 and emitted requirements",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "read_scope": "\u00a7\u00a72\u20134 and emitted requirements",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G5_infrastructure-reliability-and-recovery.md",
+      "sha256": "4e60ef85731cff49abb9e3ec8c2478d9004d70d942b60ee30e536ccfcf5495ae",
+      "read_scope": "\u00a7\u00a73/5 selected current-authority/restore controls and emitted requirements; no full physical-stack audit",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.5_draft.md",
+      "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "read_scope": "\u00a7\u00a76/7/14/16/17 selected extraction, followed \u00a7\u00a77.3\u20137.4 and14.1\u201314.4; no full742KB document audit",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "read_scope": "Full accepted comparative synthesis; attributed underlying probes, no re-probe",
+      "hash_observed_at": "2026-11-12T22:25:22.368894Z",
+      "note": "Exact named design file only; hash after content read, non-atomic observation."
+    }
+  ],
+  "web_inputs": [
+    {
+      "id": "P01",
+      "url": "https://www.w3.org/TR/vocab-dcat-3/",
+      "status": "read",
+      "scope": "W3C Recommendation2024-08-22; \u00a7\u00a76.5/6.8; metadata/dataset/distribution distinctions",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P02",
+      "url": "https://docs.ckan.org/en/latest/api/",
+      "status": "read",
+      "scope": "2.13.0a0 development guide; list/search/show, response envelope, API version",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P03",
+      "url": "https://dev.socrata.com/docs/other/discovery",
+      "status": "unusable",
+      "scope": "Rendered page only footer; no technical conclusion from this page",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "unusable",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P04",
+      "url": "https://dev.socrata.com/docs/paging.html",
+      "status": "inaccessible",
+      "scope": "404; no conclusion",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "inaccessible",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P05",
+      "url": "https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/",
+      "status": "read",
+      "scope": "Query description and capability/token sections; one-million object-ID limit; live deployment unknown",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P06",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "status": "read",
+      "scope": "\u00a7\u00a713.1\u201313.2; selected-representation conditional/range semantics",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P07",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309.html",
+      "status": "read",
+      "scope": "\u00a7\u00a71\u20132; robots is not authorization; rules and retrieval",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P08",
+      "url": "https://www.openarchives.org/rs/1.1/resourcesync",
+      "status": "read",
+      "scope": "ANSI/NISO Z39.99-2017, \u00a712; ordered closed/open change lists",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P09",
+      "url": "https://www.sitemaps.org/protocol.html",
+      "status": "read",
+      "scope": "URL and optional modification/frequency fields; hints",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P10",
+      "url": "https://support.socrata.com/hc/en-us/articles/43491231777047-Using-the-SODA3-API",
+      "status": "read",
+      "scope": "Vendor updated2026-10-09; SODA1/2/3, auth/export/query/paging differences",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P11",
+      "url": "https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html",
+      "status": "read",
+      "scope": "Quality/segmentation input sensitivities; no measured accuracy",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P12",
+      "url": "https://www.loc.gov/standards/alto/techcenter/",
+      "status": "inaccessible",
+      "scope": "Tool could not access; no ALTO normative assertion",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "inaccessible",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P13",
+      "url": "https://playwright.dev/docs/locators",
+      "status": "read",
+      "scope": "Built-in locators/DOM reresolution; no browser performance inference",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P14",
+      "url": "https://www.w3.org/TR/annotation-model/",
+      "status": "read",
+      "scope": "\u00a7\u00a74.2\u20134.3 text/byte/fragment selectors and state",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "primary_documentary",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P15",
+      "url": "https://dev.socrata.com/consumers/getting-started",
+      "status": "search_excerpt_only",
+      "scope": "Primary search navigation: catalog Discovery API mention; no detailed API contract relied on",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "search_excerpt_only",
+      "raw_body_retained": false,
+      "content_hash": null
+    },
+    {
+      "id": "P16",
+      "url": "https://dev.socrata.com/",
+      "status": "search_excerpt_only",
+      "scope": "Primary search navigation: Discovery API mention; no detailed API contract relied on",
+      "retrieved_date": "2026-11-12",
+      "session_retrieval_end_upper_bound": "2026-11-12T22:13:18Z",
+      "evidence_class": "search_excerpt_only",
+      "raw_body_retained": false,
+      "content_hash": null
+    }
+  ],
+  "web_scope_accounting": {
+    "direct_open_unique_urls": 14,
+    "usable_primary_documents": 11,
+    "unusable_or_inaccessible": 3,
+    "additional_primary_search_navigation_urls": 2,
+    "total_primary_urls_including_failed_and_navigation": 16,
+    "secondary_search_snippets": "not relied on"
+  },
+  "restrictions": {
+    "dataset_api_requests": 0,
+    "source_rows_acquired": 0,
+    "held_metadata_reads": 0,
+    "installs": 0,
+    "accounts": 0,
+    "spend": 0,
+    "application_implementation": 0,
+    "canonical_writes": 0
+  },
+  "dependency": {
+    "A204": {
+      "state": "accepted_read",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "expected_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92"
+    },
+    "B201": {
+      "state": "pending_accepted_root_handoff",
+      "closure_blocked": true
+    }
+  },
+  "outputs": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201.md",
+      "sha256": "455d451841bff66335700af583153f441ee96ec9c2b70fb21d148458936bdb06",
+      "bytes": 67923,
+      "state": "candidate_not_final_frozen"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201-contracts.json",
+      "sha256": "f15bdabea80e19a6a8d9f8f7242ae43367a394db26385639a6ace32df2c6c9e1",
+      "bytes": 88124,
+      "state": "candidate_not_final_frozen"
+    }
+  ],
+  "verification": {
+    "json_parse": "passed using standard Python json for generated companion",
+    "semantic_validation": "not run; design only",
+    "runtime_or_live_tests": "none",
+    "benchmark": "none",
+    "money_tokens_compute": "unknown; no inferred costs"
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "reviewer": "v05_review_evaluation_conservation",
+  "reviewed_at": "2026-11-12T08:11:32.806957+00:00",
+  "review_kind": "affected-only recheck within the original integrated substantive review",
+  "candidate": {
+    "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+    "sha256": "793fdb4a5b642a43ef4eecd884f3a395fa01db021d8b07ed825be1b5bb992fe0",
+    "bytes": 742562
+  },
+  "packet_index": {
+    "path": "docs/design/platform_v0_5/packet-index.json",
+    "sha256": "a10c1299cec860a1c23074d2bf4619c6308f2018ecb067b5d61a5e9c1be83730"
+  },
+  "manifest": {
+    "path": "docs/planning/resynthesis/recheck-candidate.json",
+    "sha256": "46bd3dad810691e25f76251eee5811d89ab920ad67e1f81981de38601b17d080"
+  },
+  "verified_companion_pins": [
+    {
+      "path": "docs/design/platform_v0_5/product-policy.schema.json",
+      "sha256": "b44a96f0573210cba68fb8db82cc7a81c04573c46c3994b3b2d76ae876b097e9",
+      "bytes": 32995,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/policy-validation.md",
+      "sha256": "ddeeaf7cf295191d0ca359141d7f4f9f8dd9526dcb536c2bdd13058d120906be",
+      "bytes": 12363,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation.schema.json",
+      "sha256": "37aefb39eda8beb6bcb956d41fc69f83e312255f1a0f81f6a8e0558a88b11737",
+      "bytes": 50732,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation.sql",
+      "sha256": "86eb5104bbcc6abef3b210907db3ab23e2ad7196cee58f05163743a6ed4be769",
+      "bytes": 60999,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/account.openapi.json",
+      "sha256": "a2805b84ccaf455d3ab96194441b306a559a16d96e3d28b39f7827b9f2e314d1",
+      "bytes": 70039,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/account-operations.json",
+      "sha256": "334dae65f32731de598159234ee710039f206025a19020d637c0f050b87d1f44",
+      "bytes": 3351,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/requirement-contracts.json",
+      "sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "bytes": 450900,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/obligation-contracts.json",
+      "sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "bytes": 1891996,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation-protocol.md",
+      "sha256": "3555ae4e2b04fe710fa4b65ded3e5a426a90f8a569449c7f4c1d66a6db239523",
+      "bytes": 22642,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-security.md",
+      "sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+      "bytes": 13517,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.schema.json",
+      "sha256": "ed7cc988dbff069122a820a7987ffd67e3d70ff9cc8adbd988c53883ee72ff7c",
+      "bytes": 25202,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.sql",
+      "sha256": "f37166a3c9f893befd35d3fd7529de383590b1779f3e8416920273a88838a9f1",
+      "bytes": 25539,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.md",
+      "sha256": "7e7397638f31dcca441e9bf9b68fe1f342f76e36984dafa860c921a9bf7b2775",
+      "bytes": 26241,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.schema.json",
+      "sha256": "ee295cd10dae909c7c771286c495431740ef8c1a435b649171b8be49ead86d1f",
+      "bytes": 23987,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.openapi.json",
+      "sha256": "d9c8ff9448da521d46e8ae38fd07ef87845d1811aceb7a85de7a506f98df59d7",
+      "bytes": 128526,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery-operations.json",
+      "sha256": "ea4228a7be3dc54f9ab15e15d6cb298b85b7b732e0d0c31aaa3c5ae12683ad08",
+      "bytes": 11153,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.sql",
+      "sha256": "ef96dc61e5f71919764d71618de01423e5049c312e8a0e744f83db90240f43e7",
+      "bytes": 28856,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery-protocol.md",
+      "sha256": "661e68c8931295935b5044dd5c6ea209c3fd8f80b34fc6574cdad1ae5488f3e6",
+      "bytes": 23952,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+      "sha256": "247c4e715dab7b17035920805d5cec73c1aacde7b451d0deaf74c82c9da650e5",
+      "bytes": 30355,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    },
+    {
+      "path": "docs/design/platform_v0_5/service.openapi.json",
+      "sha256": "8fd8fae8b4a5ad0cd0c5cb7c0e96f5ba288b41c3dea677d73bb0c02b101be62f",
+      "bytes": 24891,
+      "normative": true,
+      "selectors": [
+        "entire document"
+      ]
+    }
+  ],
+  "verdict": "PASS_BOUNDED_DESIGN_EV_01_03",
+  "findings": [
+    {
+      "id": "EV-01",
+      "status": "closed_design",
+      "severity": "P1",
+      "locations": [
+        "docs/2_canonical_design_spec_v0.5_draft.md \u00a7\u00a721.1,21.6",
+        "docs/design/platform_v0_5/evaluation-extension.schema.json $defs/ThresholdPreimage,ProductThresholdBinding,ReadoutPolicyContext",
+        "docs/design/platform_v0_5/evaluation-extension.sql product_threshold,assert_binding,readout_policy,assert_readout,readout_guard",
+        "docs/design/platform_v0_5/evaluation-extension.md ProductPolicy threshold/readout contract",
+        "docs/design/platform_v0_5/policy-validation.md Exact evaluation bridge and timing validation"
+      ],
+      "original_expected": "Existing J1 ThresholdPolicy, adopted exact limits/method/scope and locked-readout authority must remain controlling; changed ProductPolicy conditions cannot inherit an old achievement verdict. Independent noncommercial and null-policy descriptive work remain possible.",
+      "counterexample_recheck": "P2 changes a loss/yield/work/uncertainty child, root version, frame, method or profile. ETB-1 changes; the P1/T1 report cannot satisfy expected P2 binding. Expected binding comes from the requested operation/current applicable policy, never the cached report. A noncommercial context cannot satisfy a non-null product binding.",
+      "closure": "Closed schema fixes every ETB-1 preimage field and PPJ-1 bytes; exact ProductPolicy and typed child graph, charter/frame/profile/method and distinct product/threshold adoptions are joined. Composite readout FK and actual readout/platform/context/reliance triggers bind the report, while mandatory trusted writer checks supply full schema/pin-set/canonical/current-authority validation. Current lifecycle is independent of serving; quality freeze does not require active commerce. Noncommercial_threshold retains original J1 adoption/current guards without ProductPolicy/offer/provider. Null-policy descriptive reports have no context row and cannot allow QUALITY/LAUNCH/SCALE.",
+      "limitations": "Design closure only. SQL is explicitly an additive unexecuted design; current owner/generation/permissions and canonical codec checks remain specified implementation obligations, not demonstrated runtime passes."
+    },
+    {
+      "id": "EV-02",
+      "status": "closed_design",
+      "severity": "P1",
+      "locations": [
+        "docs/2_canonical_design_spec_v0.5_draft.md \u00a721.4",
+        "docs/design/platform_v0_5/product-policy.schema.json $defs/TimingContract,YieldPolicy",
+        "docs/design/platform_v0_5/evaluation-extension.schema.json $defs/ClockInterval,ActionDelay,ArmTimingRecord",
+        "docs/design/platform_v0_5/evaluation-extension.md timing contract and adverse vectors"
+      ],
+      "original_expected": "Original B3-OPS \u00a73, B3-P P5 and REQ-TIME-0004 retain per-arm boundary, required action delay, deadline/headroom, uncertainty and native clock meanings.",
+      "counterexample_recheck": "Receipt11:59 + required delay7200s yields completion13:59 against inclusive noon, hence delivery headroom60s but action headroom-7140s and certainly late. Unknown delay yields unknown_actionability and unresolved usefulness. Completion exactly noon is timely under inclusive semantics and late under exclusive semantics; open bound cases are distinguished.",
+      "closure": "Frozen common endpoint semantics select availability, recipient receipt or action start; all clocks remain separate. Delay is independently supported nonnegative duration with actual-null bounds, flags and evidence. Exact interval arithmetic, inclusive/exclusive decision semantics, open endpoints, unknown/uncertain states, strict earlier rank and neutral descriptive fallback are fully specified. Record timing_contract and explicit deadline_inclusivity must agree; no zero-delay default or after-outcome endpoint selection.",
+      "limitations": "Adverse vectors were reasoned through as hypothetical contract cases, not executed timing tests or actual buyer observations."
+    },
+    {
+      "id": "EV-03",
+      "status": "closed_design",
+      "severity": "P2",
+      "locations": [
+        "docs/2_canonical_design_spec_v0.5_draft.md \u00a7\u00a722.2\u201322.3",
+        "docs/design/platform_v0_5/evaluation-extension.schema.json $defs/ProfileBuildPlan,ProfileBuildRecord,WorkMember,CashMember,ReuseReadouts",
+        "docs/design/platform_v0_5/evaluation-extension.sql profile_build_plan,sequence_assignment,sequence_key,profile_build_record,accounting_member,accounting_guard,build_guard",
+        "docs/design/platform_v0_5/evaluation-extension.md profile build and once-only accounting contract"
+      ],
+      "original_expected": "Actual first/second/third platform and semantic-domain reuse remain separate; failures, work/cash, maintenance, nondegradation, incremental customer benefit and retained contribution use original G6/J1 authorities.",
+      "counterexample_recheck": "A source5/platform3/domain1 cannot masquerade as domain3. A failed platform2 retains its slot. Repeating one WorkEntry in revised readouts does not create another physical work interval or sum alternate allocation views. Missing nondegradation or synthetic source3 cannot yield SCALE allow.",
+      "closure": "Closed plan reserves immutable three-axis PBS-1 sequence identities and ordinals before outcomes. Three locks/serializable allocation, uniqueness and exact retry rules fix ordinary implementation decisions; failure slots and prior sequence relationships persist. Immutable record revisions have exact lineage, artifact sets and original typed work/cash/metric/budget/readout pins. Existing work_activity/cash_entry identities and original allocation view/target/weights control accounting; no duplicate amounts or duration ledger is introduced. D-SCALE resolves current latest records and all first three platform/domain slots including failures, actual evidence and original source-cycle/work/budget conditions.",
+      "limitations": "Actual build results, source permissions, labor/cash, buyer contribution and counterfactual retention remain empirical prerequisites. No actual reuse/economics result is claimed."
+    }
+  ],
+  "remaining_grouped_findings": [],
+  "checks": [
+    "Exact SHA256 and registered bytes independently matched for final canonical, packet index and all20 exact manifest companions. No repository traversal.",
+    "Read corrected policy/evaluation schema and SQL/protocol plus affected main sections, activation typed policy/profile/lifecycle keys and discovery wire-versus-semantic joins.",
+    "Final AppendixE accepted dispositions and \u00a723 corrected companion/composition joins inspected. Root described final-only delta as ledger/routing; no old-file diff is claimed.",
+    "Original accepted conservation/research assurance reused; no repeated112REQ/552OL/native/OBS/RC/fulltail audit, fresh research, build or runtime execution."
+  ],
+  "cold6_affected_extraction": {
+    "descriptive": "Freeze exact task/frame/units and separate input/gold/output snapshots, independent labels, followups and manifest under retained same-frame joins. Query wire0.2/current-set-v2 lives in the discovery sidecar, separate from native/core semantic0.1 identity. Null J1 policy + not_adopted_descriptive_only + no readout_policy row produces an honest retained descriptive report; no QUALITY/LAUNCH/SCALE allow. Existing scenario6 bounded pass retained.",
+    "policy_continuation": "A prospective policy-backed successor freezes the concrete ProductPolicy and children, method, profile vector, exact frame, distinct actual product/threshold adoptions and ETB-1 bridge before outcome exposure. It inserts J1 readout + Platform binding + product_policy context atomically. Requested P2 derives expected B2 independently of cached P1 and must reject P1/T1. A separate noncommercial_threshold study can use its independently adopted J1 threshold without commercial activation. New conditions require new charter/frame/bridge/readout or scoped nonachievement; an old descriptive result is not retrospectively promoted.",
+    "ordinary_decisions_resolved": [
+      "codec/preimage and exact reference projection",
+      "policy context dispatch and expected-binding source",
+      "timing boundary/action-delay/inclusive/open/unknown calculation",
+      "sequence identity/allocation, immutable lineage and once-only accounting membership",
+      "stage install order and descriptive/noncommercial exits"
+    ],
+    "actual_prerequisites": [
+      "actual authorized adoption/actors/generation and chosen numerical policy",
+      "current source/use/processor/retention/control permissions",
+      "prospectively frozen study and real independent observation/label evidence",
+      "actual build/work/cash/customer/native-source-cycle evidence for scale",
+      "separate live/human/public/commercial acceptance gates"
+    ]
+  },
+  "integration": "F0 installs corrected activation then discovery0.2 then evaluation-extension over original J1/platform/evaluation composition. F3 permits descriptive evaluation; F4 requires start readiness or explicit gated disposition; F5 earns observations; F6-L can hold; F7 carries actual owed evidence. No empirical prerequisite cycle is introduced by these fixes.",
+  "evidence_limits": "Static design/contract recheck only. No SQL/schema engine execution, deployment, live source/provider interaction, actual human acceptance, actual quality/launch/scale result or COMPLETE implement-spec run claimed."
+}

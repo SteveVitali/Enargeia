@@ -1,0 +1,2865 @@
+{
+  "work": "G7-P01",
+  "contract_version": "1.0.0",
+  "status": "candidate design only; no publication/acceptance authority",
+  "prepared_at": "2026-11-11T12:54:01.109694+00:00",
+  "primary": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+  "original_contract": {
+    "id": "G7",
+    "title": "Open-source boundary release strategy and stewardship",
+    "stream": "Software and operations",
+    "wave": 5,
+    "kind": "design",
+    "owner": "A",
+    "depends_on": [
+      "E2",
+      "E4",
+      "G1",
+      "F2",
+      "F6"
+    ],
+    "required_decisions": [
+      "Q-3"
+    ],
+    "questions": [
+      "Which schemas, code, SDKs, examples and runnable tools should become public, which commercial capabilities stay private, and why?",
+      "What distinct licenses and restrictions govern code, dependencies, documentation, source data and derived examples, including redistribution and privacy?",
+      "What evidence and timing justify publication or an explicit deferral, and what versioning, security, maintenance and community support commitments follow?",
+      "How will the proposed release create testable distribution or ecosystem value without undermining the paid product or imposing unbounded founder work?"
+    ],
+    "deliverables": [
+      "Public/private component and code-versus-data rights matrix",
+      "Runnable release contents, dependency/license constraints, sanitized examples and security review contract",
+      "Publication/defer gate, versioning and bounded stewardship plan with cost/workload estimates and distribution hypothesis"
+    ],
+    "acceptance": [
+      "Every public artifact has a justified purpose and explicit rights/maintenance treatment",
+      "Source access or an open-source code license never implies permission to redistribute source or derived data",
+      "An evidenced deferral names owner, trigger and required evidence; this design pass does not publish anything",
+      "Support and distribution assumptions flow into G6 economics and J2 growth testing"
+    ],
+    "output": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+    "strategy_sections": [
+      "19",
+      "20",
+      "21",
+      "25"
+    ]
+  },
+  "accepted_G5_companion_sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87",
+  "original_duties": {
+    "a2": [
+      {
+        "id": "OL-A2-0193",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0193]",
+        "original_object_sha256": "006d6e2ead0dfcabd6049016bee4f30050a695f4f17bd2090fb6ac3ca3a0aa10",
+        "complete_original": {
+          "id": "OL-A2-0193",
+          "parent_id": "OL-USER-04",
+          "source_path": "docs/planning/DECISIONS.md",
+          "source_locator": "docs/planning/DECISIONS.md:17 — eventual growth/expansion plan",
+          "source_excerpt": "> On 1., I agree with your recommendation, but I believe we should go deep on alternative entry markets as well and  try to understand the landscape and our eventual growth/expansion plan so that the system we design for Florida and then Chicago generalizes as we scale, and additionally, we may find that Florida and then Chicago is not the best starting point, though they likely are. In other words, I take your recommendation, but I want to go deep on alternative entry markets as well.",
+          "obligation": "Research growth/generalization before architecture freezes, with initial build breadth chosen later",
+          "authority_evidence_class": "operator report/current program authority",
+          "disposition": "current operator/program constraint",
+          "mapped_units": "E2,E4,F2,F3,G4,G7,J2",
+          "needed_closure_evidence": "Documentary evidence/authority/trace audit; no empirical claim inferred",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3/Q-4/Q-5 at established gate"
+        },
+        "contribution": "§§2/5/7 growth option versus initial kit",
+        "remaining_full_closure": "Documentary evidence/authority/trace audit; no empirical claim inferred",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0206",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0206]",
+        "original_object_sha256": "b0527603e5feeccab33e9ab5c1c216cac49634d272f064d065e18e2a25818b1d",
+        "complete_original": {
+          "id": "OL-A2-0206",
+          "parent_id": "OL-USER-01",
+          "source_path": "docs/1_meta_plan.md",
+          "source_locator": "docs/1_meta_plan.md:96 — Every selected subsystem needs",
+          "source_excerpt": "Every selected subsystem needs responsibility, alternatives considered, typed interfaces, data/storage model, state transitions, producer/consumer ownership, dependencies, failure and recovery behavior, security/policy obligations, resource expectations, acceptance criteria and build-stage placement.",
+          "obligation": "Every selected subsystem needs responsibility, alternatives, typed interfaces/storage/states/ownership/dependencies/failure/security/resources/acceptance/build placement",
+          "authority_evidence_class": "operator report/current program authority",
+          "disposition": "current operator/program constraint",
+          "mapped_units": "F1,F2,F3,F4,F5,F6,G1,G2,G3,G4,G5,G6,G7,H1,H2,H3,H4,H5,H6,H7,I1,I2,I3,I4,J1,O4",
+          "needed_closure_evidence": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3/Q-4/Q-5 at established gate"
+        },
+        "contribution": "§§2–7 interfaces/register keys/states/owners/failure/resources/acceptance/placement",
+        "remaining_full_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0237",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0237]",
+        "original_object_sha256": "27cee8416590719bb99350571eeee099f460c251e4cd0b1e636aa8561474613f",
+        "complete_original": {
+          "id": "OL-A2-0237",
+          "parent_id": "OL-SEC-22",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1548 — §22; | W20 |",
+          "source_excerpt": "| W20 | Factory extraction/OSS release. | G6. | License review; useful runnable example; no private/licensed data leaks. |",
+          "obligation": "W20 seed: Factory extraction/OSS release. Acceptance legs: License review; useful runnable example; no private/licensed data leaks. Historical dependencies: G6. Reconcile with current research/design graph; not a ticket or completion record.",
+          "authority_evidence_class": "documented design proposal",
+          "disposition": "proposed design; compare and decide after selected scope",
+          "mapped_units": "E2,G7,J2,I4",
+          "needed_closure_evidence": "Reviewed component/data/dependency licenses and public/private boundary; runnable sanitized example plus executed leak/rights/security checks, separately authorized release and bounded support evidence. G6 commercial reuse remains separate.",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§3–5 future runnable/leak/license/security contract; actual W20 execution remains",
+        "remaining_full_closure": "Reviewed component/data/dependency licenses and public/private boundary; runnable sanitized example plus executed leak/rights/security checks, separately authorized release and bounded support evidence. G6 commercial reuse remains separate.",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0247",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0247]",
+        "original_object_sha256": "1b7a55bc81adaaf0fbf5eb762fbbd7bf18ff119f72961d01fe71427f8b65e5b7",
+        "complete_original": {
+          "id": "OL-A2-0247",
+          "parent_id": "OL-SEC-23",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1628 — §23.3; | ADR-10 |",
+          "source_excerpt": "| ADR-10 | Code openness and data licensing remain separate. | New licenses are reviewed explicitly. |",
+          "obligation": "ADR-10: Code openness and data licensing remain separate. Revisit: New licenses are reviewed explicitly. Neither proposed label nor 'do not remove' is independent founder ratification.",
+          "authority_evidence_class": "documented strategic constraint; not independently ratified",
+          "disposition": "working strategic safeguard; proposed normative adoption",
+          "mapped_units": "B1,F6,G7",
+          "needed_closure_evidence": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§1–3 code/data separation, not ratification",
+        "remaining_full_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0341",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0341]",
+        "original_object_sha256": "69735ebe79b38938482185f5b2ec4627eb886aa197f818b0ccd693e0ae442869",
+        "complete_original": {
+          "id": "OL-A2-0341",
+          "parent_id": "OL-SEC-06",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:326 — §6.1; Human-user track",
+          "source_excerpt": "**Human-user track:** high-intent search and narrowly relevant content lead to a territory-specific sample and paid feed. Candidate query themes include food-service license updates, new restaurant activity in a named covered region, and restaurant-opening leads. These are query hypotheses; no keyword-volume dataset was purchased or measured here.",
+          "obligation": "Human search/sample acquisition and developer documentation/examples/SDK/permitted data are separate demand hypotheses",
+          "authority_evidence_class": "documented historical claim/hypothesis",
+          "disposition": "hypothesis; unproved",
+          "mapped_units": "B2,D1,D2,D3,D4,D5,D6,D7,D8,H2,H4,G7",
+          "needed_closure_evidence": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§7 developer distribution versus human search/sample hypothesis",
+        "remaining_full_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0411",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0411]",
+        "original_object_sha256": "7b29a065ea7d6181a585227bf90743a36e4a51ca0f778046fbde8aa58afcf4ae",
+        "complete_original": {
+          "id": "OL-A2-0411",
+          "parent_id": "OL-SEC-20",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1401 — §20.1; schemas",
+          "source_excerpt": "A sensible open layer would expose the canonical public schemas, event envelopes, source-contract format, adapter SDK, deterministic transformation utilities, local replay CLI, synthetic fixtures, and selected connectors whose publication is permitted. Small working examples are more valuable than a broad framework that cannot reproduce one source end to end.",
+          "obligation": "Public schemas/envelopes/contracts/SDK/utilities/replay/fixtures/connectors must offer coherent runnable value; release remains proposed",
+          "authority_evidence_class": "documented design proposal",
+          "disposition": "proposed design; compare and decide after selected scope",
+          "mapped_units": "G7,J2",
+          "needed_closure_evidence": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§2/4 coherent runnable value; initial schema/demo versus factory SDK",
+        "remaining_full_closure": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0412",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0412]",
+        "original_object_sha256": "c2ca81c4039c528ab1623157b98d3118db9f51a6c27f25004f595f557a18c15c",
+        "complete_original": {
+          "id": "OL-A2-0412",
+          "parent_id": "OL-SEC-20",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1403 — §20.1; license",
+          "source_excerpt": "Choose licenses deliberately for code and schemas, such as a permissive code license and an appropriate schema/documentation license. Verify every dependency's actual license at the pinned revision. Do not infer that data extracted by open-source code is itself unrestricted.",
+          "obligation": "Choose code/schema/docs/dependency licenses separately from third-party data rights",
+          "authority_evidence_class": "documented strategic constraint; not independently ratified",
+          "disposition": "working strategic safeguard; proposed normative adoption",
+          "mapped_units": "B1,G1,G7",
+          "needed_closure_evidence": "Current permitted source/policy capture and profile; exact semantics/rights resolved or gated; OBS-A1-03 remains open",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§1–3 exact code/docs/dependency/fixture constraints and full-lock gate",
+        "remaining_full_closure": "Current permitted source/policy capture and profile; exact semantics/rights resolved or gated; OBS-A1-03 remains open",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0413",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0413]",
+        "original_object_sha256": "d02498e93a2890e1c2c99d03b58982c8299a44cabb1d5638e2c2b9eac5709f9b",
+        "complete_original": {
+          "id": "OL-A2-0413",
+          "parent_id": "OL-SEC-20",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1407 — §20.2; licensed",
+          "source_excerpt": "Do not publish licensed bulk data, personal information, proprietary test records, paid competitor samples, private correction reports, source credentials, customer account lists or terms-restricted document snapshots. Source-registry metadata can be public without distributing the underlying records.",
+          "obligation": "Exclude restricted/licensed/personal/proprietary/competitor/customer/credential/private correction materials from public release",
+          "authority_evidence_class": "documented strategic constraint; not independently ratified",
+          "disposition": "working strategic safeguard; proposed normative adoption",
+          "mapped_units": "G3,G7,F6",
+          "needed_closure_evidence": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§2/5 private/real/research/history/hidden-metadata exclusions",
+        "remaining_full_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0414",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0414]",
+        "original_object_sha256": "bf050c8b5f08a1c2d00681d60ad396161297f422bfc22952820991cb48b2b549",
+        "complete_original": {
+          "id": "OL-A2-0414",
+          "parent_id": "OL-SEC-20",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1407 — §20.2; paid",
+          "source_excerpt": "Do not publish licensed bulk data, personal information, proprietary test records, paid competitor samples, private correction reports, source credentials, customer account lists or terms-restricted document snapshots. Source-registry metadata can be public without distributing the underlying records.",
+          "obligation": "Maintained service/history/identity/quality/corrections/interpretation value is hypothesis; parser secrecy is not proven moat",
+          "authority_evidence_class": "documented historical claim/hypothesis",
+          "disposition": "hypothesis; unproved",
+          "mapped_units": "D8,G7,E1,E3",
+          "needed_closure_evidence": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§1/7 maintenance-value/paid-moat hypothesis unproved",
+        "remaining_full_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0416",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0416]",
+        "original_object_sha256": "d46ee20d9a7783c9386794c15002da9edbc9fd8bc00f2a631576db530398a878",
+        "complete_original": {
+          "id": "OL-A2-0416",
+          "parent_id": "OL-SEC-20",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1415 — §20.3; OpenSanctions",
+          "source_excerpt": "OpenSanctions demonstrates a commercial model around reconciled sourced data, but its data licensing differs from its software ecosystem. Its bulk data is offered under noncommercial terms unless an appropriate commercial license is obtained. Do not import the dataset into this business under the assumption that open tooling makes the data free for resale. [S035] [S036]",
+          "obligation": "Software and dataset rights separate; noncommercial dataset terms do not authorize commercial import",
+          "authority_evidence_class": "documented strategic constraint; not independently ratified",
+          "disposition": "working strategic safeguard; proposed normative adoption",
+          "mapped_units": "B1,G1,G7",
+          "needed_closure_evidence": "Current permitted source/policy capture and profile; exact semantics/rights resolved or gated; OBS-A1-03 remains open",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§1/2 no dataset import under code licence",
+        "remaining_full_closure": "Current permitted source/policy capture and profile; exact semantics/rights resolved or gated; OBS-A1-03 remains open",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0420",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0420]",
+        "original_object_sha256": "0f34661fb437dfa82fb560ea8e1cab28c759f8399e302dbe60c2a9e93cd25a20",
+        "complete_original": {
+          "id": "OL-A2-0420",
+          "parent_id": "OL-SEC-20",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1433 — §20.5; after the first",
+          "source_excerpt": "Open-source a small coherent base after the first end-to-end slice has proved its contracts, not before the business is understood. Maintain one public repository and one product identity initially. Seven independent websites, SDKs and communities can create more support and marketing work than the shared backend saves.",
+          "obligation": "Release a coherent open layer after proving relevant slice; one public repo/product identity is candidate stewardship choice",
+          "authority_evidence_class": "documented sequencing proposal subject to Q-1/Q-2",
+          "disposition": "deferred implementation branch; research permitted now",
+          "mapped_units": "G7,E4,J2",
+          "needed_closure_evidence": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§5 coherent-slice timing and one product/repository",
+        "remaining_full_closure": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0421",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0421]",
+        "original_object_sha256": "72bd1d021810f474a91faef550c7cbb524e08ecdd5a709b3c3a9aa2ff0032670",
+        "complete_original": {
+          "id": "OL-A2-0421",
+          "parent_id": "OL-SEC-20",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1435 — §20.5; support policy",
+          "source_excerpt": "The open layer should have an explicit support policy. Community users must not become an unbounded free consulting obligation. Issues can inform the roadmap, but source admission and production guarantees remain controlled.",
+          "obligation": "Bound OSS community support; issues do not override admission or production promises",
+          "authority_evidence_class": "documented design proposal",
+          "disposition": "proposed design; compare and decide after selected scope",
+          "mapped_units": "G7,G6,H5",
+          "needed_closure_evidence": "Specified invariant plus later repeated/staging/live operation evidence; protocol alone cannot close performance claim",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§6 bounded scope/versions/queue, measured work tail",
+        "remaining_full_closure": "Specified invariant plus later repeated/staging/live operation evidence; protocol alone cannot close performance claim",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0431",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0431]",
+        "original_object_sha256": "8e05ec83d8fcddc5bc502aa1ea5e8cdf380c1f3dd5d720f5a1535be31daa252a",
+        "complete_original": {
+          "id": "OL-A2-0431",
+          "parent_id": "OL-SEC-21",
+          "source_path": "docs/0_commercial_event_factory_strategy.md",
+          "source_locator": "docs/0_commercial_event_factory_strategy.md:1493 — §21; Phase 6",
+          "source_excerpt": "### Phase 6 — Extract the factory and publish a useful open layer",
+          "obligation": "Phase 6 common machinery from working domains plus third-source economic evidence; defer source marketplace/arbitrary ontology builder",
+          "authority_evidence_class": "documented sequencing proposal subject to Q-1/Q-2",
+          "disposition": "deferred implementation branch; research permitted now",
+          "mapped_units": "E2,G7,J2,I3",
+          "needed_closure_evidence": "Researched contrasts/design stress tests now; later second/third source/product work log, quality and marginal operations/revenue evidence",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3 scope / Q-4 consequential design / Q-5 ratification as applicable"
+        },
+        "contribution": "§§5/7 two-domain extraction and original third-source economics/reuse gate",
+        "remaining_full_closure": "Researched contrasts/design stress tests now; later second/third source/product work log, quality and marginal operations/revenue evidence",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      },
+      {
+        "id": "OL-A2-0466",
+        "original_path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0466]",
+        "original_object_sha256": "09abc8605bc708249d89224a96bbbc91d0c137fea51f53e94fd8d4b2a37572fb",
+        "complete_original": {
+          "id": "OL-A2-0466",
+          "parent_id": "OL-APP-D",
+          "source_path": "docs/research/A1_artifacts/recovered_bundle/README.md",
+          "source_locator": "docs/research/A1_artifacts/recovered_bundle/README.md:40 — confers no rights",
+          "source_excerpt": "No credentials or network access are required. All scenario inputs are illustrative. Code/examples in the dossier are proposed contracts, not a deployable system. Re-check source URLs, terms, schemas, pricing and library versions before implementation. This bundle confers no rights to third-party source material or data.",
+          "obligation": "Bundle possession provides no third-party data rights; local material is a research seed, not underlying licensed datasets/production proof",
+          "authority_evidence_class": "documented strategic constraint; not independently ratified",
+          "disposition": "working strategic safeguard; proposed normative adoption",
+          "mapped_units": "B1,F1,G7",
+          "needed_closure_evidence": "Documentary evidence/authority/trace audit; no empirical claim inferred",
+          "coverage_status": "proposed mapping; unimplemented/unvalidated",
+          "decision_timing": "Q-3/Q-4/Q-5 at established gate"
+        },
+        "contribution": "§§2/8 bundle possession supplies no data rights/production proof",
+        "remaining_full_closure": "Documentary evidence/authority/trace audit; no empirical claim inferred",
+        "status": "G7 design contribution only; original gate/layers unchanged"
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-06",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-SEC-06 | Strategy §6, line 322 | Go-to-market as an instrumented system | B2, D1, D2, D3, D4, D5, D6, D7, D8, H2, I3, B1, E4, F2, G3, G6, G7, H3, H4, D1a, D1e, D1f, C17, D3a | open | D1 split contribution only: D1a, D1e, D1f; D1 integrates; original closure evidence, other owners and gates remain open. INT06/US26: C17 bounded paired source leg accepted 2026-11-10 (research/C17_toronto_sf_permit_sources.md); D3a full bounded contractor supplement accepted 2026-11-10 (research/D3a_sf_contractor_associations.md); D2a full Toronto/SF/England construction supplement accepted 2026-11-10 (research/D2a_toronto_sf_construction_comparison.md); relevant D8 application depth remains open. Original compound closure and C8 repairs are not passed. |",
+        "original_row_sha256": "221e9fff0f8f131f1dd064efc68f1870ec61970babad0bdd2866e6645e99adc3",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-SEC-19",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-SEC-19 | Strategy §19, line 1336 | Agent-assisted engineering and the reusable factory | G4, G6, G7, E2, J2, F1, F2, F4, F6, G1, G3, H2, H5, I1, I2, I3, I4 | open |  |",
+        "original_row_sha256": "a62f2aa93bd616a1494958f7b5a07827f589f37f7deafda675a26e206c59cb67",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-SEC-20",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-SEC-20 | Strategy §20, line 1397 | Open-source base layer and buy-versus-build strategy | G1, G7, E2, J2, B1, D8, E1, E3, E4, F1, F4, F6, G3, G6, H5, I1, C16, C17, D2a, D3a, C18 | open | INT07 C16 source contribution activated 2026-11-10; exact current/history/profile/rights/work depth and D8 third-app supplement remain open. Original compound owners/closure and no universal corporate-parent requirement retained. INT06/US26: C17 bounded paired source leg accepted 2026-11-10 (research/C17_toronto_sf_permit_sources.md); D3a full bounded contractor supplement accepted 2026-11-10 (research/D3a_sf_contractor_associations.md); D2a full Toronto/SF/England construction supplement accepted 2026-11-10 (research/D2a_toronto_sf_construction_comparison.md); relevant D8 application depth remains open. Original compound closure and C8 repairs are not passed. INT03: C18 bounded actual Camden/Leeds source leg accepted 2026-11-10 (research/C18_england_planning_sources.md); full England D2a accepted 2026-11-10 (research/D2a_toronto_sf_construction_comparison.md); relevant D8 comparison remains open. Original compound duties, failed frames and stronger-claim limits retained. |",
+        "original_row_sha256": "d315b66eabf08ba7bcac40a052c8b5d9be2be1da0d35fc5796375d274ff59ed1",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-SEC-21",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-SEC-21 | Strategy §21, line 1441 | Phased implementation plan with decision gates | E1, E2, E4, I3, I4, J3, O4, B1, B2, B3, C1, C10, C11, C2, C3, C4, C5, C9, D1, D4, D5, D6, F1, F2, F3, F4, F5, G2, G4, G5, G6, G7, H2, H3, H4, I1, I2, J2, O6, D1e, D1f | open | D1 split contribution only: D1e, D1f; D1 integrates; original closure evidence, other owners and gates remain open. |",
+        "original_row_sha256": "fd2df0c0b7f588d17adb60544abfd5af295f2f75517a3fcfd1620558e3669f0b",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-SEC-22",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-SEC-22 | Strategy §22, line 1523 | Concrete work packages for a future implementation specification | F2, G2, J1, O1, O4, O6, A4, B1, B3, C1, C2, C3, C4, C5, E2, E4, F1, F3, F4, F5, F6, G1, G3, G4, G5, G6, G7, H1, H2, H3, H4, H5, H7, I1, I2, I3, I4, J2, J3 | open |  |",
+        "original_row_sha256": "47ac48ff72d3e9d2aa7a99d36ed88b095de17455c773b5bcab9c0217c445fee5",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-SEC-23",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-SEC-23 | Strategy §23, line 1591 | Risks, stop conditions and architectural decisions | E3, E4, G6, J3, B1, B2, B3, D8, E1, E2, F2, F3, F4, F5, F6, G1, G2, G3, G4, G7, H1, H2, H5, I2, I3, I4, J2, C16, C18, D2a | open | INT07 C16 source contribution activated 2026-11-10; exact current/history/profile/rights/work depth and D8 third-app supplement remain open. Original compound owners/closure and no universal corporate-parent requirement retained. INT03: C18 bounded actual Camden/Leeds source leg accepted 2026-11-10 (research/C18_england_planning_sources.md); full England D2a accepted 2026-11-10 (research/D2a_toronto_sf_construction_comparison.md); relevant D8 comparison remains open. Original compound duties, failed frames and stronger-claim limits retained. |",
+        "original_row_sha256": "f04fe49670ec588b8f1ec1ca280013207a303c416579e2226dde6ee6c1b54e6f",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-APP-D",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-APP-D | Strategy Appendix D | Bibliography preserves retrievable source identity and current verification needs | A1, A3, B1, A4, B2, C9, D1, D2, D6, D8, F1, F2, F3, F4, F5, G1, G7, I1, D1a, D1b, D1c, D1d, D1e, D1f, C14, D1g | open | A1: accepted input/provenance inventory at docs/research/A1_input_inventory.md; downstream obligations remain open. D1 split contribution only: D1a, D1b, D1c, D1d, D1e, D1f; D1 integrates; original closure evidence, other owners and gates remain open.; D1b actual state-case contribution accepted 2026-11-07T08:28:42.086690+00:00: research/D1b_florida_state_cases.md#original-compound-obligations-and-decision-gates; full compound duty remains open.; D1c actual local source-view contribution accepted 2026-11-07T09:03:53.359985+00:00: research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; full compound duty remains open.; INT01 C14/D1g activated 2026-11-07T10:14:20.618735+00:00: actual UK source work and full14-section/two-or-three-job supplement remain open; D1/E1/E2 acceptance dependencies installed. D1d current contribution: research/D1d_chicago_uk_comparison.md#original-obligations-owners-and-decision-gates. |",
+        "original_row_sha256": "c9a61dd64eea8cfbcd4410b84c7491e6712c579ab6590b70206c5685638e0747",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-USER-01",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-USER-01 | Current session Q-1/Q-2 and founding request | Create an executable meta-plan and shared-ledger research/design program | A1, A2, A4, O4, B3, E4, F1, F2, F3, F4, F5, F6, G1, G2, G3, G4, G5, G6, G7, H1, H2, H3, H4, H5, H6, H7, I1, I2, I3, I4, J1, J3, O1, O2, O3, O5, O6 | open | A1: accepted input/provenance inventory at docs/research/A1_input_inventory.md; downstream obligations remain open. |",
+        "original_row_sha256": "ee4cecdc42b63a3e3b409ad2aeaef9b6fad185defcf16abd4536d24cf3cb87e7",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-USER-04",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-USER-04 | Current session Q-1/Q-2 and founding request | Understand landscape and growth so initial design generalizes | E2, F2, F3, G4, G7, J2, E4 | open |  |",
+        "original_row_sha256": "48ae9eaf7eb8fd3a65fdd8b60b0150bed93e5fb65402ab4f0e0b083293266794",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0193",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0193 | docs/planning/DECISIONS.md:17 — eventual growth/expansion plan | Research growth/generalization before architecture freezes, with initial build breadth chosen later | E2, E4, F2, F3, G4, G7, J2 | open | current operator/program constraint; parent OL-USER-04; closure: Documentary evidence/authority/trace audit; no empirical claim inferred A3 qualification/routing accepted: docs/research/A3_market_source_sampling_inventory.md (F1/F5/F7; AM-A3-03–08); original empirical/design closure remains open. |",
+        "original_row_sha256": "5029cb52f22fd5a1671c947721f0aa179e14227a8495eb9a0313a91a0f98f36e",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0206",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0206 | docs/1_meta_plan.md:96 — Every selected subsystem needs | Every selected subsystem needs responsibility, alternatives, typed interfaces/storage/states/ownership/dependencies/failure/security/resources/acceptance/build placement | F1, F2, F3, F4, F5, F6, G1, G2, G3, G4, G5, G6, G7, H1, H2, H3, H4, H5, H6, H7, I1, I2, I3, I4, J1, O4 | open | current operator/program constraint; parent OL-USER-01; closure: Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed |",
+        "original_row_sha256": "966cf05b09656e36eae24985889d024296ad504a696c136abb8c3073b40002e1",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0237",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0237 | docs/0_commercial_event_factory_strategy.md:1548 — §22; &#124; W20 &#124; | W20 seed: Factory extraction/OSS release. Acceptance legs: License review; useful runnable example; no private/licensed data leaks. Historical dependencies: G6. Reconcile with current research/design graph; not a ticket or completion record. | E2, G7, J2, I4 | open | proposed design; compare and decide after selected scope; parent OL-SEC-22; closure: Reviewed component/data/dependency licenses and public/private boundary; runnable sanitized example plus executed leak/rights/security checks, separately authorized release and bounded support evidence. G6 commercial reuse remains separate. |",
+        "original_row_sha256": "2dff1e8965351a8cf4028c3a2acf484920a17d0177d0a84d74c175a5d2dad38f",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0247",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0247 | docs/0_commercial_event_factory_strategy.md:1628 — §23.3; &#124; ADR-10 &#124; | ADR-10: Code openness and data licensing remain separate. Revisit: New licenses are reviewed explicitly. Neither proposed label nor 'do not remove' is independent founder ratification. | B1, F6, G7 | open | working strategic safeguard; proposed normative adoption; parent OL-SEC-23; closure: Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed; B1 framework leg accepted: research/B1_artifacts/obligation_routing.json; source-use, commercial, implementation and decision legs remain open. |",
+        "original_row_sha256": "ec554b79a54a33cbbe1efc9f3fbd1b122b67f64bc4b230a744ea7104bc975af9",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0341",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0341 | docs/0_commercial_event_factory_strategy.md:326 — §6.1; Human-user track | Human search/sample acquisition and developer documentation/examples/SDK/permitted data are separate demand hypotheses | B2, D1, D2, D3, D4, D5, D6, D7, D8, H2, H4, G7, D1a, D1e, D1f | open | hypothesis; unproved; parent OL-SEC-06; closure: Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open; B2 comparison-method leg accepted: research/B2_artifacts/obligation_routing.json; source/buyer/economic/runtime/decision proof remains open. D1 split contribution only: D1a, D1e, D1f; D1 integrates; original closure evidence, other owners and gates remain open.; D1a descriptive/map/charter foundation accepted 2026-11-07T07:55:35.424848+00:00: research/D1a_buyer_jobs.md#all-24-assigned-a2-duties-and-retained-parent-trace; full compound duty remains open. |",
+        "original_row_sha256": "b603774e896571066d80e8900ff0f6dc0e6fe1ac02f03c66e5654c9fd25f5720",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0411",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0411 | docs/0_commercial_event_factory_strategy.md:1401 — §20.1; schemas | Public schemas/envelopes/contracts/SDK/utilities/replay/fixtures/connectors must offer coherent runnable value; release remains proposed | G7, J2 | open | proposed design; compare and decide after selected scope; parent OL-SEC-20; closure: Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification A3 qualification/routing accepted: docs/research/A3_market_source_sampling_inventory.md (F7 / A4 handoff); original empirical/design closure remains open. |",
+        "original_row_sha256": "b1aa3484d4cd33c98e744663421a99e917c9105fd9ede366734ddb52b4ae5988",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0412",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0412 | docs/0_commercial_event_factory_strategy.md:1403 — §20.1; license | Choose code/schema/docs/dependency licenses separately from third-party data rights | B1, G1, G7 | open | working strategic safeguard; proposed normative adoption; parent OL-SEC-20; closure: Current permitted source/policy capture and profile; exact semantics/rights resolved or gated; OBS-A1-03 remains open; B1 framework leg accepted: research/B1_artifacts/obligation_routing.json; source-use, commercial, implementation and decision legs remain open. |",
+        "original_row_sha256": "d96a96c620181f1fbb319a855f0a5a4e87b598a53644de8238fac42a289aa180",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0413",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0413 | docs/0_commercial_event_factory_strategy.md:1407 — §20.2; licensed | Exclude restricted/licensed/personal/proprietary/competitor/customer/credential/private correction materials from public release | G3, G7, F6 | open | working strategic safeguard; proposed normative adoption; parent OL-SEC-20; closure: Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence |",
+        "original_row_sha256": "acefdf1a99d9d8d7953034d20ebd6e9600732082ff9a9076992c870501614e00",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0414",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0414 | docs/0_commercial_event_factory_strategy.md:1407 — §20.2; paid | Maintained service/history/identity/quality/corrections/interpretation value is hypothesis; parser secrecy is not proven moat | D8, G7, E1, E3 | open | hypothesis; unproved; parent OL-SEC-20; closure: Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open |",
+        "original_row_sha256": "53cb28896f67bf7f6f097eb66f1ba8cc72ac33134e5a15e325578a39dcb7cf96",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0416",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0416 | docs/0_commercial_event_factory_strategy.md:1415 — §20.3; OpenSanctions | Software and dataset rights separate; noncommercial dataset terms do not authorize commercial import | B1, G1, G7 | open | working strategic safeguard; proposed normative adoption; parent OL-SEC-20; closure: Current permitted source/policy capture and profile; exact semantics/rights resolved or gated; OBS-A1-03 remains open; B1 framework leg accepted: research/B1_artifacts/obligation_routing.json; source-use, commercial, implementation and decision legs remain open. |",
+        "original_row_sha256": "cdbd3be313142a6d2d964c54df65eae9a44f5a7cfbb6698dda0c96b45a4ef3a0",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0420",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0420 | docs/0_commercial_event_factory_strategy.md:1433 — §20.5; after the first | Release a coherent open layer after proving relevant slice; one public repo/product identity is candidate stewardship choice | G7, E4, J2 | open | deferred implementation branch; research permitted now; parent OL-SEC-20; closure: Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification |",
+        "original_row_sha256": "ff66df2f2a17e70ee61d536ec1e405dbe548e1d75ef5526d80c01d7e4c3a8617",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0421",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0421 | docs/0_commercial_event_factory_strategy.md:1435 — §20.5; support policy | Bound OSS community support; issues do not override admission or production promises | G7, G6, H5 | open | proposed design; compare and decide after selected scope; parent OL-SEC-20; closure: Specified invariant plus later repeated/staging/live operation evidence; protocol alone cannot close performance claim |",
+        "original_row_sha256": "b6207671d031dcf48caa781b02e809da64cd5b87f0885bb82e62172baa9e67f1",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0431",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0431 | docs/0_commercial_event_factory_strategy.md:1493 — §21; Phase 6 | Phase 6 common machinery from working domains plus third-source economic evidence; defer source marketplace/arbitrary ontology builder | E2, G7, J2, I3 | open | deferred implementation branch; research permitted now; parent OL-SEC-21; closure: Researched contrasts/design stress tests now; later second/third source/product work log, quality and marginal operations/revenue evidence |",
+        "original_row_sha256": "0c982da19d38f1d60aa5854bf3560e60ea1e94833672e373510ae6db23538c0b",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      },
+      {
+        "id": "OL-A2-0466",
+        "path": "docs/OUTLINE_TRACE.md",
+        "complete_original_row": "| OL-A2-0466 | docs/research/A1_artifacts/recovered_bundle/README.md:40 — confers no rights | Bundle possession provides no third-party data rights; local material is a research seed, not underlying licensed datasets/production proof | B1, F1, G7 | open | working strategic safeguard; proposed normative adoption; parent OL-APP-D; closure: Documentary evidence/authority/trace audit; no empirical claim inferred; B1 framework leg accepted: research/B1_artifacts/obligation_routing.json; source-use, commercial, implementation and decision legs remain open. |",
+        "original_row_sha256": "b47897abf617b9e61b2216e3c5016e08f32f6e84b14fadd7b4b23cc72dc045d0",
+        "contribution": "G7 primary §§1–8; complete original mapping/other-owner/remaining evidence preserved",
+        "status": "design contribution only"
+      }
+    ],
+    "packet": [
+      {
+        "id": "AC-A2-01",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "complete_original": {
+          "duty_id": "AC-A2-01",
+          "unit_id": "A2",
+          "outline_ids": "OL-SEC-01;OL-SEC-05;OL-SEC-19;OL-HANDOFF-12;OL-USER-02;OL-USER-04",
+          "decision_ids": "Q-1;Q-2;Q-3",
+          "note_anchor": "docs/research/A2_strategy_disposition.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "Documentary scope audit at E4/O4; Q-5 ratification",
+          "disposition": "proposed packet acceptance duty; not a product requirement; Q-3 selects actual breadth; A2 selects none",
+          "acceptance_duty": "The canonical packet must identify separately the selected initial buyer/job/event/geography, delivery product(s), internal reusable machinery, and each expansion/future branch, with adopted/deferred/rejected status, owner, trigger and evidence gate."
+        },
+        "original_object_sha256": "f1e862c8bc2bb4689a7501e0ca0bcf0bfa653c19826f8070ac6a71870cc426e3",
+        "contribution": "G7 §8 full compound duty retained; §§2/6/7 scope/rights/costs/support/gates",
+        "status": "packet-wide closure remains with original owners"
+      },
+      {
+        "id": "AC-A2-02",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "complete_original": {
+          "duty_id": "AC-A2-02",
+          "unit_id": "A2",
+          "outline_ids": "OL-HANDOFF-01;OL-HANDOFF-02;OL-HANDOFF-03;OL-SEC-17",
+          "decision_ids": "Q-1;Q-3;Q-4",
+          "note_anchor": "docs/research/A2_strategy_disposition.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "Trace/contract review and later source/fixture/live/field layer appropriate to claim",
+          "disposition": "proposed packet acceptance duty; not a product requirement; Q-3/Q-4 adoption; no option fixed by ID",
+          "acceptance_duty": "Every load-bearing price, source capability, field/key/chronology, quality threshold, stack/framework, geography and commercial claim must identify evidence class, current verification and decision disposition; unknowns remain explicit gates rather than defaults."
+        },
+        "original_object_sha256": "f03d64474813dce4778af96ab9e0a7a9435c0148643b44cde89c35df5f32a039",
+        "contribution": "G7 §8 full compound duty retained; §§2/6/7 scope/rights/costs/support/gates",
+        "status": "packet-wide closure remains with original owners"
+      },
+      {
+        "id": "AC-A2-03",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "complete_original": {
+          "duty_id": "AC-A2-03",
+          "unit_id": "A2",
+          "outline_ids": "OL-USER-02;OL-USER-03;OL-USER-04;OL-USER-07",
+          "decision_ids": "Q-1;Q-2;Q-6;Q-3",
+          "note_anchor": "docs/research/A2_strategy_disposition.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "A3/B2/D/E evidence audit at E4; later J2 design stress tests",
+          "disposition": "proposed packet acceptance duty; not a product requirement; Research requirement now; rollout only by Q-3",
+          "acceptance_duty": "Scope rationale must preserve comparable deep alternative-market evidence and growth constraints, using US-centered deep comparison plus international screening and explicit deepening/depth-exception dispositions."
+        },
+        "original_object_sha256": "4d5dcbe563ddfbf812715c33f27221d27b4c6035e25c1bc9b70de553f09800b9",
+        "contribution": "G7 §8 full compound duty retained; §§2/6/7 scope/rights/costs/support/gates",
+        "status": "packet-wide closure remains with original owners"
+      },
+      {
+        "id": "AC-A2-04",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "complete_original": {
+          "duty_id": "AC-A2-04",
+          "unit_id": "A2",
+          "outline_ids": "OL-SEC-05;OL-SEC-07;OL-USER-05",
+          "decision_ids": "Q-2;Q-4",
+          "note_anchor": "docs/research/A2_strategy_disposition.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "B2/G6 model/instrument contract plus sensitivity and later actual operations; unknown is not zero",
+          "disposition": "proposed packet acceptance duty; not a product requirement; Hundreds/month and mature ten-hour target are preferences/hypotheses; Q-4 resolves tradeoffs",
+          "acceptance_duty": "Cost/workload contracts must distinguish source/product/company and data/event economics, show total monthly cash including research/build/model tools, source fees, acquisition and operations with recurring subtotal and one-offs when paid, avoid double counting, and separately report founder noncash time and any valuation."
+        },
+        "original_object_sha256": "7b73b18cefd69b3f44db41b355998bf11be8a00b3236c0cf684f9a9e2733d402",
+        "contribution": "G7 §8 full compound duty retained; §§2/6/7 scope/rights/costs/support/gates",
+        "status": "packet-wide closure remains with original owners"
+      },
+      {
+        "id": "AC-A2-05",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "complete_original": {
+          "duty_id": "AC-A2-05",
+          "unit_id": "A2",
+          "outline_ids": "OL-SEC-02;OL-SEC-04;OL-HANDOFF-08;OL-HANDOFF-09;OL-USER-06",
+          "decision_ids": "Q-2;Q-3;Q-4",
+          "note_anchor": "docs/research/A2_strategy_disposition.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "E4 scope decision, H journeys/operator walkthrough, G6 workload model and later actual use/support evidence",
+          "disposition": "proposed packet acceptance duty; not a product requirement; Specific product exclusions require scope disposition; no work-unit exclusion authorized",
+          "acceptance_duty": "The selected operating model must explicitly disposition standard self-service purchase/use, bounded ongoing support/review and every working business exclusion; current active founder participation must coexist with measured mature operating workload rather than an invented cap or silent bespoke-service expansion."
+        },
+        "original_object_sha256": "e9272a03f4bc639dbd0da9ffad5a4a28428d173709e21af2355cfc9fb2cf2c54",
+        "contribution": "G7 §8 full compound duty retained; §§2/6/7 scope/rights/costs/support/gates",
+        "status": "packet-wide closure remains with original owners"
+      },
+      {
+        "id": "AC-A2-06",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "complete_original": {
+          "duty_id": "AC-A2-06",
+          "unit_id": "A2",
+          "outline_ids": "OL-SEC-17;OL-SEC-21;OL-SEC-25;OL-USER-01",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "note_anchor": "docs/research/A2_strategy_disposition.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "I3/I4/O4 evidence-layer audit; actual source/live/field/elapsed evidence later",
+          "disposition": "proposed packet acceptance duty; not a product requirement; Experimental specification can be ratified with explicit surviving gates; no false gate passage",
+          "acceptance_duty": "Specification readiness, source/engineering readiness, buyer-actionability/demand/economic validation, commercial launch and demonstrated reuse must have separate verdicts; each retained empirical gate names owner, earliest defensible readout, evidence and withheld claim/capability, with no fixture substitution."
+        },
+        "original_object_sha256": "f2caea0792b52a0dbbf88e8c544c871defec5371020a54651b4f0073121a55ab",
+        "contribution": "G7 §8 full compound duty retained; §§2/6/7 scope/rights/costs/support/gates",
+        "status": "packet-wide closure remains with original owners"
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A1-01",
+          "question": "Can exact original-chat ZIP lineage be established?",
+          "owner": "Coordinator",
+          "earliest_readout": "When ordinary source-chat access works or authentic original transfer/checksum evidence is supplied",
+          "required_evidence": "Original ZIP bytes or trusted transfer record plus hash comparison and dated reconciliation",
+          "blocks": "Claim of exact authenticated original-chat recovery only; independent research and use of inspected local bytes remain unblocked",
+          "landing": "docs/research/A1_input_inventory.md#missing-evidence-and-recovery-register (M-A1-01); docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "dc1ab2cafaf55121bdef18fd4153e8e8686fbfcb4c3f2c41f9a5f44502b9c8ef",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A1-02",
+          "question": "Can the original sampled observations be reproduced, or must new dated source evidence replace them?",
+          "owner": "A4/B3 protocol owners with C4 source worker",
+          "earliest_readout": "When original captures are supplied or an admitted new retrieval is possible",
+          "required_evidence": "Original raw sample rows, request/query/sampling logs and denominators; if unavailable, a new dated permitted capture with explicit non-equivalence to historical observation",
+          "blocks": "Independent verification of original Chicago sample claims; representative quality and population assertions",
+          "landing": "docs/research/A1_input_inventory.md#missing-evidence-and-recovery-register (M-A1-02); docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "8c83c068b30567af94b6a35bc9d62e1bf42bd0cbb9d612cc400aba2c5cd2f951",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-03",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A1-03",
+          "question": "Do current admitted sources yield usable actual files, keys, populations and rights evidence?",
+          "owner": "B1 and applicable C1–C13 workers; F1/F2 consume; C14 added for its exact UK resource/field/use probe at INT01 activation",
+          "earliest_readout": "During each source-specific admitted feasibility probe",
+          "required_evidence": "Current official resource/policy locators, permitted raw capture/hash, schema/profile/sampling and intended-use evidence with unresolved points retained",
+          "blocks": "Source feasibility/admission and exact adapter/schema contracts; no inferred global outage from prior download failures",
+          "landing": "docs/research/A1_input_inventory.md#missing-evidence-and-recovery-register (M-A1-03/M-A1-04/M-A1-07); A3 reconciliation: docs/research/A3_artifacts/register_proposals.json (no duplicate general obligation; status remains open); docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; D1e-P01 documentary package/use qualification: docs/research/D1e_matched_comparisons.md; actual source/commercial evidence still owed, no status change.; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "729fa4b713ad8d9c4d5954a797e4da09c72e50a7aaa1a2beca3d510e8ed10ba4",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-04",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A1-04",
+          "question": "What do repeated real observations establish about source timing, yield, quality and workload?",
+          "owner": "B3/C workers with I1/I3/G6",
+          "earliest_readout": "After sufficient actual source update cycles and target-specific evaluation; no invented date",
+          "required_evidence": "Timestamped repeated captures, frozen as-delivered records, representative labels, review/repair minutes, denominators and uncertainty",
+          "blocks": "Freshness/lead-time, quality, operating burden and forecast claims; simulations cannot discharge",
+          "landing": "docs/research/A1_input_inventory.md#missing-evidence-and-recovery-register (M-A1-05); A3 reconciliation: docs/research/A3_artifacts/register_proposals.json (no duplicate general obligation; status remains open); docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "278f68d445392ba1cb52af8e88f7f59492cdcab0d22e653b8b090c2169d770a9",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A1-05",
+          "question": "Is buyer actionability, self-service demand and acquisition/retention economics supported?",
+          "owner": "B2/D/E/I3 with founder for separately authorized field work",
+          "earliest_readout": "After a concrete admitted offer and appropriately authorized customer/field observations",
+          "required_evidence": "Documented buyer needs/timing/contact use, authorized actual conversion/payment/renewal evidence and measured costs; comparisons on matching geography/event/task",
+          "blocks": "Demand, achievable customer totals, paid actionability and realized unit economics; does not block research/specification of explicitly experimental scope",
+          "landing": "docs/research/A1_input_inventory.md#missing-evidence-and-recovery-register (M-A1-06/M-A1-08); A3 reconciliation: docs/research/A3_artifacts/register_proposals.json (no duplicate general obligation; status remains open); docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; D1e-P01 documentary package/use qualification: docs/research/D1e_matched_comparisons.md; actual source/commercial evidence still owed, no status change.; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "3deff5dd49bde3d84b09fc968ec584eba6565302326b37bd7735980fa52b56da",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-06",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A1-06",
+          "question": "Can accepted research be restored independently of this local working copy?",
+          "owner": "Coordinator",
+          "earliest_readout": "When a deliberate private persistence arrangement is selected and exercised",
+          "required_evidence": "Reviewed local version history and independent backup/restore evidence; remote visibility/access recorded before relying on remote storage",
+          "blocks": "Claim that untracked planning packet and research captures are durably backed up",
+          "landing": "docs/research/A1_input_inventory.md#missing-evidence-and-recovery-register (M-A1-09); docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "ac2744ce7b4a2f4328325e5327ed9526c93137bff49edc4775ca147121af89cd",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A2-01",
+          "question": "Do implemented source-to-customer, tenancy, delivery/usage/billing, suppression and recovery capabilities work in their actual runtime/environment?",
+          "owner": "G5/I4 design owners; later build verification owner assigned at O6",
+          "earliest_readout": "After selected capabilities exist in appropriate staging/live environments and authorized provider/customer paths are available",
+          "required_evidence": "Composed source-to-serving-to-UI/export/digest/webhook and usage/provider reconciliation traces; failure/retry/correction/security/restore/release rehearsals; actual mounted UI/runtime proof; distinguish synthetic provider fixtures from live transactions",
+          "blocks": "Claims of production capability, reliable recurring delivery or launch readiness; does not block honest experimental specification",
+          "landing": "docs/research/A2_strategy_disposition.md#observation-duties; docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "acad0d957e28bc99808afc15422b4b5f9fe74f09fd348775f7b2a71af660c6a0",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A2-02",
+          "question": "Does a second/third source or related product actually reuse machinery with bounded added operating cost and supported incremental value?",
+          "owner": "E2/J2 research-design owners; G6/I3 empirical follow-through; later build owner assigned at O6",
+          "earliest_readout": "After related selected sources/products are implemented and sufficient operations/customer follow-up are observed",
+          "required_evidence": "Separate platform-family and domain work logs; implementation/review/maintenance hours, test and quality evidence, useful cases, incidents, incremental retained contribution and overlap/saturation; researched stress cases alone are design evidence",
+          "blocks": "Claim of demonstrated factory reuse/economic generalization and passing historical G6; research/design option preservation remains permitted now",
+          "landing": "docs/research/A2_strategy_disposition.md#observation-duties; A3 reconciliation: docs/research/A3_artifacts/register_proposals.json (no duplicate general obligation; status remains open); docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "cf7de85b65bb176bbe8c23120b4acf15d1d9897822eacc9281780259d6b9cdbb",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A3-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "complete_original": {
+          "obligation_id": "OBS-A3-05",
+          "question": "Corporate resource and linkage uncertainty",
+          "owner": "C13 owner with B1/B3",
+          "earliest_readout": "At C13 actual two-regime profile acceptance",
+          "required_evidence": "Sunbiz scope/history/events and Companies House snapshot/native identity; conservative company/agent/office/site relationships; rights/cost/date profiles",
+          "blocks": "Blocks corporate-supply/identity claims in D8 and dependent E/F; does not block unrelated food work",
+          "landing": "docs/research/A3_market_source_sampling_inventory.md#f6--corporate-source-materiality-activates-a-distinct-investigation; specific child of OBS-A1-03; docs/research/D1a_buyer_jobs.md#nine-observations-owners-evidence-readouts-and-remedies (D1a foundation accepted 2026-11-07T07:55:35.424848+00:00; observation remains open); D1b descriptive case contribution (obligation remains open): docs/research/D1b_florida_state_cases.md#nine-observations-retained-owners-evidence-readouts-and-remedies; D1c retrospective source-view contribution (obligation remains open): docs/research/D1c_florida_local_increment.md#original-obligations-gates-and-observation-ownership; D1d case/discovery contribution and INT01 C14/D1g activation (obligation remains open): docs/research/D1d_chicago_uk_comparison.md#nine-observations-all-open-unsatisfied-and-unwaived; docs/research/C10_government_intent_sources.md#nine-observations-preserved-owners-and-reliance-gates",
+          "status": "open"
+        },
+        "original_object_sha256": "57356edda22f0dfdae4993996e25bad508babaf8e32cccca33dea0b9fba1ff2e",
+        "contribution": "No observation closed; G7-DIST-01 and G7-REUSE-01 feed existing exact duties",
+        "status": "open"
+      }
+    ],
+    "rc": [
+      {
+        "id": "RC-1",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "complete_original_row": "| RC-1: Review any material novel finding from an unaccepted legacy worker output when a current claim depends on it. This pass did not exhaustively read those outputs. | Root + affected unit author/reviewer, before acceptance of the dependent claim; D1a closeout checks that all material findings used or known are dispositioned. | No assertion that every archive finding was validated or conserved into the new record. No blanket legacy-output acceptance. |",
+        "original_row_sha256": "c01be54a28182e55183c341aefeb67cd1b58594dbb25afb73aea5f8116c4dc87",
+        "status": "retained at original reliance gate"
+      },
+      {
+        "id": "RC-2",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "complete_original_row": "| RC-2: Resolve exact evidence locators/availability and current use authority, including the four C8 references, only where needed. | Source owner/root before dependent evidentiary reliance or source action. | No replay, source-completeness or permission claim from tracked-path checks. |",
+        "original_row_sha256": "77e5b0f1ed0336c1e4ac62f4a6c949f60124b6d2081b66eae7e055d7054034b8",
+        "status": "retained at original reliance gate"
+      },
+      {
+        "id": "RC-3",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "complete_original_row": "| RC-3: Adopt/reject/defer proposed requirements and link exact normative/spec destinations. | Unit closeout and O1/O2 before canonical assembly/validation. | No automatic conversion of research recommendations into canonical requirements. |",
+        "original_row_sha256": "5bf6146f804afb51386af42329bcaf101b4af068149198c8542684b2341241ee",
+        "status": "retained at original reliance gate"
+      },
+      {
+        "id": "RC-4",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "complete_original_row": "| RC-4: Consult full original definitions for a detailed inherited field, compound condition or source/rehearsal gate being used. | Affected author/reviewer before reliance; current protocol controls routine administration. | This compressed index alone cannot prove field-level completeness, source readiness or empirical acceptance. |",
+        "original_row_sha256": "56e02b36210e44f2d32987d8e872af4cc164f98426fb8f3c2448272279f26c4a",
+        "status": "retained at original reliance gate"
+      }
+    ]
+  },
+  "existing_requirements": [
+    {
+      "req_id": "REQ-POL-0001",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0001",
+        "complete_original_table_row": "| REQ-POL-0001 | Store enforceable, versioned per-resource/field/act/purpose/channel policy decisions; acquisition and serving may proceed only within evidenced allowed conditions. Unknown unrelated dimensions do not block independent allowed acts. | F1/F2/F6/G4; engineered contract; fixture-verified blocked/allowed matrix; staging-verified composed paths; live-executed exact admitted source path. |"
+      },
+      "original_definition_sha256": "c49dc762676754226b6933b5812a6b63a63364f610fbcf5f98b8e1a4b739c0d1",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "c49dc762676754226b6933b5812a6b63a63364f610fbcf5f98b8e1a4b739c0d1"
+    },
+    {
+      "req_id": "REQ-POL-0002",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0002",
+        "complete_original_table_row": "| REQ-POL-0002 | Carry all input policy and transform lineage through assertions, matches, events, extracts and outputs; enforce applicable restrictions across each selected delivery surface and external processor disclosure. | F6/G2/G3; engineered lineage; fixture-verified conflicting-input and independent-source cases; staging-verified UI/export/digest/API paths. |"
+      },
+      "original_definition_sha256": "644f1e41135b7d32d1551585a9328a2fb20ea7f27c8a4f406e29832c80fd8d64",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "644f1e41135b7d32d1551585a9328a2fb20ea7f27c8a4f406e29832c80fd8d64"
+    },
+    {
+      "req_id": "REQ-POL-0003",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0003",
+        "complete_original_table_row": "| REQ-POL-0003 | Enforce authorized lifecycle transitions and purpose-scoped delegation, with actor, rationale, policy history, review owner/expiry; automated collectors cannot widen admission. | F1/G4/G5/I2; engineered model; fixture-verified invalid transitions; staging-verified authorization/history. |"
+      },
+      "original_definition_sha256": "911235c89c55f15793cc1b1e12023d9b82e60792a0573c0ed0d31601ec773bd4",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "911235c89c55f15793cc1b1e12023d9b82e60792a0573c0ed0d31601ec773bd4"
+    },
+    {
+      "req_id": "REQ-POL-0004",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0004",
+        "complete_original_table_row": "| REQ-POL-0004 | Classify and minimize personal/restricted fields before sharing; block excluded fields/purposes and require a recorded separate policy for contact enrichment or eligibility/campaign uses. | F1/F6/G3/H2; engineered classification; fixture-verified hidden-field/sole-proprietor/derived leakage; staging-verified all selected output surfaces. |"
+      },
+      "original_definition_sha256": "a0feb661e89b83e8744d5563bf940304d820bec6d842fb91d334a0d34820a2f1",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "a0feb661e89b83e8744d5563bf940304d820bec6d842fb91d334a0d34820a2f1"
+    },
+    {
+      "req_id": "REQ-POL-0005",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0005",
+        "complete_original_table_row": "| REQ-POL-0005 | Apply source-specific retention/erasure to controlled raw and derived copies; invalidate/recompute outputs, preserve only permitted tombstones and record replay limits and feasible downstream corrections. | F6/G2/G5/I4; engineered lifecycle; fixture-verified propagation; staging-verified composed erase/restore/correction; live-executed actual authorized controlled-store workflow. |"
+      },
+      "original_definition_sha256": "c9200fd8c084072c15345da2760aafdbc260e24482dae81bb1cf4ce02eb9208b",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "c9200fd8c084072c15345da2760aafdbc260e24482dae81bb1cf4ce02eb9208b"
+    },
+    {
+      "req_id": "REQ-POL-0006",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0006",
+        "complete_original_table_row": "| REQ-POL-0006 | Deliver required source/licence/date/nonendorsement notices and evidence links per field/output policy, including rating/currentness constraints when selected. | F6/H3/H4/G7; engineered rendering rules; fixture-verified attribution permutations; staging-verified exports/digests/API; public exact release when separately authorized. |"
+      },
+      "original_definition_sha256": "ca88a824714b0745b63e3e0f73d35e8d5939bcf7cfb6af8fdcee56d652993af3",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "ca88a824714b0745b63e3e0f73d35e8d5939bcf7cfb6af8fdcee56d652993af3"
+    },
+    {
+      "req_id": "REQ-POL-0007",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0007",
+        "complete_original_table_row": "| REQ-POL-0007 | Detect or receive material policy changes/withdrawals/expiry, preserve prior decisions, quarantine affected reliance, and require review before resumed use without silently treating old terms as current. | F1/G5; engineered trigger/impact contract; fixture-verified change/expiry; staging-verified suspend/resume and downstream notification. |"
+      },
+      "original_definition_sha256": "917d32717516d73ed1713e4f09c11303716a37911b94559148fd288ea69d13a8",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "917d32717516d73ed1713e4f09c11303716a37911b94559148fd288ea69d13a8"
+    },
+    {
+      "req_id": "REQ-POL-0008",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0008",
+        "complete_original_table_row": "| REQ-POL-0008 | Bind acquisition to exact approved transport/auth/resource/rate/limits; classify challenges/failures and require reassessment before browser/API/host fallback. | F2/G3/G4; engineered access envelope; fixture-verified login/403/rate-limit/fallback; staging-verified stop behavior; live-executed authorized actual interface. |"
+      },
+      "original_definition_sha256": "afe8313534872f58dcfb667c668994845a4a6ad68a06120868cab84a27aad185",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "afe8313534872f58dcfb667c668994845a4a6ad68a06120868cab84a27aad185"
+    },
+    {
+      "req_id": "REQ-POL-0009",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0009",
+        "complete_original_table_row": "| REQ-POL-0009 | Express customer internal-use, download, embedding and resale rights no broader than applicable upstream decisions; propagate correction/suppression obligations and record delivery versions where permitted. | F1/F6/H2/H4; engineered entitlement/use contract; fixture-verified prohibited resale/channel; staging-verified delivery/revocation; human-completed actual required agreement/decision when applicable. |"
+      },
+      "original_definition_sha256": "16fa18925079f1ac547dc7bf0e765feb8b9d0b5d2afe27bf32634bf2c8735991",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "16fa18925079f1ac547dc7bf0e765feb8b9d0b5d2afe27bf32634bf2c8735991"
+    },
+    {
+      "req_id": "REQ-POL-0010",
+      "original_definition": {
+        "source": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0010",
+        "complete_original_table_row": "| REQ-POL-0010 | Keep code/schema/docs/dependency licences separate from data/fixture licences and gate public artefacts against restricted data, secret-bearing locators and unpermitted samples. | G1/G3/G7/I4; engineered release inventory; fixture-verified prohibited-content cases; staging-verified release review; public authorized artefact; human-completed actual required release/permission decision. |"
+      },
+      "original_definition_sha256": "284cdebbaa6c6687d2004456ceb463acebe7f7c35bf52af520dbd556a5718432",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "g7_original_definition_sha256": "284cdebbaa6c6687d2004456ceb463acebe7f7c35bf52af520dbd556a5718432"
+    },
+    {
+      "req_id": "REQ-TIME-0001",
+      "original_definition": {
+        "source": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0001]",
+        "definition": {
+          "req_id": "REQ-TIME-0001",
+          "text": "Selected source/case outputs preserve distinct occurrence/effective, publication, actual observation and inference clocks with original precision/timezone, scoped evidence, nullable/interval bounds and version history; no fabricated first-publication instant.",
+          "outline_ids": "OL-A2-0017;OL-A2-0018;OL-A2-0019;OL-A2-0020;OL-A2-0145",
+          "owner": "F2/F3/G2",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Typed storage/API contracts; date-only/unknown/timezone/late-source fixtures on actual code; composed staging import/query; actual admitted source capture traces.",
+          "disposition": "proposed",
+          "all_layers_status": "unpassed",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+        }
+      },
+      "original_definition_sha256": "8d476c7edaf3248d021f2eae4f8b2d1fcfe99f217a33e48f3db6b2edfeea309f",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "g7_original_definition_sha256": "8d476c7edaf3248d021f2eae4f8b2d1fcfe99f217a33e48f3db6b2edfeea309f"
+    },
+    {
+      "req_id": "REQ-TIME-0002",
+      "original_definition": {
+        "source": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0002]",
+        "definition": {
+          "req_id": "REQ-TIME-0002",
+          "text": "When evaluating or explaining a delivered case, preserve its policy-permitted original input/output/identity/model/rule versions and actual delivery state; later evidence/corrections append linked versions and cannot silently replace what was known or delivered. Erasure retains only permitted tombstones and explicit replay limitations.",
+          "outline_ids": "OL-A2-0020;OL-A2-0142;OL-A2-0228",
+          "owner": "F3/F5/F6/G2/H3/H4",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Versioned storage/serving/delivery contract; actual code leakage/replay/correction/erasure tests; staged end-to-end recovery of original view and corrected view; actual authorized delivery and correction evidence.",
+          "disposition": "proposed",
+          "all_layers_status": "unpassed",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+        }
+      },
+      "original_definition_sha256": "c725c09db6df9d2ac7080b83a49a820077f4e3b7247d2759be36d4f9af5df714",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "g7_original_definition_sha256": "c725c09db6df9d2ac7080b83a49a820077f4e3b7247d2759be36d4f9af5df714"
+    },
+    {
+      "req_id": "REQ-TIME-0003",
+      "original_definition": {
+        "source": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0003]",
+        "definition": {
+          "req_id": "REQ-TIME-0003",
+          "text": "Selected live feeds distinguish newly observed historical additions, administrative conversions and unsupported disappearances from new economic events: suppress or explicitly label backfill under the adopted materiality policy, and never infer closure from partial/failed acquisition.",
+          "outline_ids": "OL-A2-0025;OL-A2-0144;OL-A2-0398",
+          "owner": "F2/F3/F5/H3/H4",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Explicit event/version policy; real and synthetic backfill/ID-reuse/migration/partial fixtures on implemented logic; staged UI/API/export/notification propagation; repeated actual source evidence for live semantics.",
+          "disposition": "proposed",
+          "all_layers_status": "unpassed",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+        }
+      },
+      "original_definition_sha256": "3601cdf9842b39185b7413f80746308d1b36c7d267862e330f870d95f9e6247e",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "g7_original_definition_sha256": "3601cdf9842b39185b7413f80746308d1b36c7d267862e330f870d95f9e6247e"
+    },
+    {
+      "req_id": "REQ-TIME-0004",
+      "original_definition": {
+        "source": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0004]",
+        "definition": {
+          "req_id": "REQ-TIME-0004",
+          "text": "Selected user-facing timing and evaluation claims distinguish collector discovery headroom, each channel/arm’s actual availability or receipt, buyer decision/action headroom and economic-transition lead; show scope, unknown/bounded timing and evidence, and withhold unsupported earliest/real-time/actionability/forecast assertions.",
+          "outline_ids": "OL-A2-0143;OL-A2-0303;OL-A2-0304;OL-A2-0289;OL-A2-0312",
+          "owner": "F3/H2/H3/H4/I1/I3",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;public;human-completed",
+          "proof": "Contract and copy review; implemented interval/late procurement cases; mounted staging displays/delivery semantics; actual delivery/elapsed observations; exact authorized public claim matches evidence; actual human buyer deadline/action evidence when that assertion is made, not generic agent labeling.",
+          "disposition": "proposed",
+          "all_layers_status": "unpassed",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+        }
+      },
+      "original_definition_sha256": "cd07d38d962259597aff2f0df6af31c8a818b281f12ceedd7439b5d12a56f561",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "g7_original_definition_sha256": "cd07d38d962259597aff2f0df6af31c8a818b281f12ceedd7439b5d12a56f561"
+    },
+    {
+      "req_id": "REQ-GROWTH-0001",
+      "original_definition": {
+        "source": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0001",
+        "complete_original_table_row": "| <a id=\"req-growth-0001\"></a>**REQ-GROWTH-0001 — Isolate source semantics while preserving shared evidence.** A selected source extension must preserve the admitted retained native record/version/resource representation and typed assertions/relations, clock/missingness and permission lineage. When originals expire, are deleted or require suppression, preserve only permitted provenance/tombstones and disclose replay limits; no indefinite raw retention, reconstruction or retention of suppressed values. Adding a source must not silently change another source's meaning or force unresolved entity/case equivalence. | F1/F4; C17 revision/cardinality, C18 conflicts, C14/D1g scheme/date contrasts; OL-A2-0002/0003/0077/0187/0188. F2/F3/F4/G4/J2 own selected contracts. | **Proposed; all applicable layers unpassed:** `engineered`—F2/F3/F4/G4 selected native/semantic/policy contracts implemented by the later O6-assigned build owner; `fixture-verified`—J2/I2 S1–S4 and unrelated-output/correction/merge-reversal/retention tests; `staging-verified`—G5/I4 composed source-to-output adverse paths; `live-executed`—G5/I4 actual admitted source/output correction and suppression behavior. Q3 selects types, Q4 tradeoffs. `public` is not required: no publication is proposed. No independent `human-completed` layer is created by this technical invariant; any actual human adjudication or source-authority gate retains its original owner. |"
+      },
+      "original_definition_sha256": "449d9861e206e49b9c6fc98beb81048da78ae9cfd7c605c76731bc96f71369cc",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/research/E2_growth_generalization_requirements.md#req-growth-0001",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "g7_original_definition_sha256": "449d9861e206e49b9c6fc98beb81048da78ae9cfd7c605c76731bc96f71369cc"
+    },
+    {
+      "req_id": "REQ-GROWTH-0002",
+      "original_definition": {
+        "source": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0002",
+        "complete_original_table_row": "| <a id=\"req-growth-0002\"></a>**REQ-GROWTH-0002 — Make expansion increment explicit.** Before promoting a source/job/geography/delivery extension, identify the exact customer decision, distinct useful coverage versus confidence, purchaser/receipt overlap, permitted output, added source/product/company work/cash, counterfactual and strongest substitute; preserve no-addition and stop/revisit options. | F2/F3; E01–18; D8 P04/D1g/D3a sensitivities; OL-A2-0295/0357/0392/0393/0459/0463. E4/G6/I3 with relevant D/B1 owners. | **Proposed; all applicable layers unpassed:** `engineered`—G6 expansion-decision and cost/work instruments, later build owner at O6; `fixture-verified`—G6/I2 invoice/budget union, allocation, paid-month and unknown-input checks; `live-executed`—I3/G6 actual source/use, work/cash and cohort records under X1–X5 before value/promotion claims; `human-completed`—D/I3 actual authorized buyer decision/prior-knowledge/benefit evidence and E4's founder scope disposition. No paid-user quota for research acceptance; Q3/Q4 select promotion conditions. A distinct `staging-verified` layer is not needed for this decision/accounting duty; composed runtime remains with requirements 0001/0003. `public` is excluded because a private admitted test can supply the evidence. |"
+      },
+      "original_definition_sha256": "796b4280c136c47ee1ed53232b9d75b9cbb811c22f047e57185bf03cd080a73b",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/research/E2_growth_generalization_requirements.md#req-growth-0002",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "g7_original_definition_sha256": "796b4280c136c47ee1ed53232b9d75b9cbb811c22f047e57185bf03cd080a73b"
+    },
+    {
+      "req_id": "REQ-GROWTH-0003",
+      "original_definition": {
+        "source": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0003",
+        "complete_original_table_row": "| <a id=\"req-growth-0003\"></a>**REQ-GROWTH-0003 — Separate portability evidence from demonstrated reuse.** Record first/second/third-source results separately by platform family and semantic domain, including new/reused implementation and review, quality/regressions, recurring incidents/support, weekly founder burden and incremental retained/new contribution. Claim demonstrated reuse only against explicitly adopted conditions with actual operations/customer evidence and no first-product degradation. | F5/S1–S5; OL-A2-0189/0190/0254/0264/0464; OBS-A2-02. J2/G6/I3, later build owner at O6. | **Proposed; all applicable layers unpassed:** `engineered`—J2/G6 source/domain work and outcome instruments, implemented by the O6-assigned owner; `fixture-verified`—J2/I2 source-addition regression and attribution/accounting controls; `staging-verified`—G5/I4 composed second/third-source failure, correction and first-product non-degradation; `live-executed`—G6/I3 actual repeated operations, incidents, cash and weekly work across source cycles; `human-completed`—D/I3 actual buyer usefulness, independently purchasing budgets and eligible renewal/retained-contribution evidence, with actual founder work records. Research examples pass none. Unset thresholds cannot pass; Q4 resolves bounds/fallback. `public` is not required to prove private operational reuse; G7 separately owns publication. |"
+      },
+      "original_definition_sha256": "e58367d345fa33c1272fef3526293de2f1e5aced7f27148e51e90663a87dee42",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/research/E2_growth_generalization_requirements.md#req-growth-0003",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "g7_original_definition_sha256": "e58367d345fa33c1272fef3526293de2f1e5aced7f27148e51e90663a87dee42"
+    },
+    {
+      "req_id": "REQ-ACQ-0001",
+      "original_definition": {
+        "source": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0001]",
+        "definition": {
+          "req_id": "REQ-ACQ-0001",
+          "title": "Reconstructable bounded acquisition and atomic acceptance",
+          "text": "Preserve immutable declared plans, every partition/attempt, safe counters, exact request/observation/provenance and admitted object/hash identities; stage privately and publish an accepted batch only through current-policy and lease-fenced atomic acceptance. Retry/crash/duplicate effects are idempotent; failed or missing required partitions cannot disappear or publish a partial canonical batch.",
+          "owner": "F2/G2/G3/G4/G5",
+          "support": "Primary §§1–8; admitted C17/C14 profiles; A4 manifest and original OL selectors",
+          "outline_ids": "OL-A2-0031;OL-A2-0032;OL-A2-0033;OL-A2-0034;OL-A2-0040;OL-A2-0135;OL-A2-0154;OL-A2-0221;OL-A2-0266;OL-A2-0267",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented bounded manifest/lease/store/commit contracts; partial/truncation/crash/fence/retry fixtures; composed staging storage-publication recovery; authorized actual source attempts and runtime traces.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; no canonical adoption; RC3/O1/O2/O5 remain",
+          "note_anchor": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#4-fetch-staging-and-acceptance-state-machines",
+          "spec_anchor": "",
+          "unit_id": "F2",
+          "nonduplication": "POL owns permission/retention, TIME owns clocks/backfill/economic-event assertions, GROWTH owns isolation/reuse; this adds concrete acquisition transaction, native parser or multidimensional capability enforcement."
+        }
+      },
+      "original_definition_sha256": "ce582a1ed15e4b90a33e1ef6511ab183e0bf06861ea299480570e0050ae475e9",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#4-fetch-staging-and-acceptance-state-machines",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "g7_original_definition_sha256": "ce582a1ed15e4b90a33e1ef6511ab183e0bf06861ea299480570e0050ae475e9"
+    },
+    {
+      "req_id": "REQ-ACQ-0002",
+      "original_definition": {
+        "source": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0002]",
+        "definition": {
+          "req_id": "REQ-ACQ-0002",
+          "title": "Versioned source-native parsing and scoped deduplication",
+          "text": "Preserve resource/epoch/native key and row grain, actual type/value/missingness/precision, schema/profile/parser lineage and separate object/projection/semantic identities. Unknown field/key/representation/meaning changes produce explicit quarantine or supported narrower acceptance, with permitted replay and impact review; no last-row-wins conflict, coerced ID/date or mapping-only false event.",
+          "owner": "F2/F3/F4/F5/G2/I2",
+          "support": "Primary §§1–8; admitted C17/C14 profiles; A4 manifest and original OL selectors",
+          "outline_ids": "OL-A2-0009;OL-A2-0044;OL-A2-0045;OL-A2-0046;OL-A2-0050;OL-A2-0078;OL-A2-0079;OL-A2-0084;OL-A2-0180;OL-A2-0183;OL-A2-0184;OL-A2-0222;OL-A2-0241;OL-A2-0272",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented source profiles and lineage; permitted real Toronto/SF/XML cases plus synthetic field/key/encoding/meaning changes; staged replay and unrelated-output regression; authorized actual source/profile/mapping evidence.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; no canonical adoption; RC3/O1/O2/O5 remain",
+          "note_anchor": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#3-typed-records-and-adapter-interface",
+          "spec_anchor": "",
+          "unit_id": "F2",
+          "nonduplication": "POL owns permission/retention, TIME owns clocks/backfill/economic-event assertions, GROWTH owns isolation/reuse; this adds concrete acquisition transaction, native parser or multidimensional capability enforcement."
+        }
+      },
+      "original_definition_sha256": "a07bbda9d561a950cedd9690df67f2d096844be9e0e7710635962336058eccde",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#3-typed-records-and-adapter-interface",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "g7_original_definition_sha256": "a07bbda9d561a950cedd9690df67f2d096844be9e0e7710635962336058eccde"
+    },
+    {
+      "req_id": "REQ-ACQ-0003",
+      "original_definition": {
+        "source": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0003]",
+        "definition": {
+          "req_id": "REQ-ACQ-0003",
+          "title": "Evidence-scoped completeness and replay capabilities",
+          "text": "Persist independent transport, declared-frame, snapshot-consistency, semantic-universe, comparison and retained-replay verdicts with denominators/bounds/evidence. Consumers must enforce the exact permitted claim; partial/filtered/prefix/mutable-sweep observations cannot be promoted to complete absence, historical completeness or reproducible original bytes. Resource/fiscal/migration epochs require supported comparison or explicit rebaseline/reset and replay limits.",
+          "owner": "F2/F5/G2/G5/I1/I2/H3/H4",
+          "support": "Primary §§1–8; admitted C17/C14 profiles; A4 manifest and original OL selectors",
+          "outline_ids": "OL-A2-0035;OL-A2-0037;OL-A2-0039;OL-A2-0041;OL-A2-0042;OL-A2-0048;OL-A2-0115;OL-A2-0140;OL-A2-0223;OL-A2-0249;OL-A2-0390;OL-A2-0409",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented independent verdicts and claim gate; known prefix/filter/omission and synthetic mutable-pagination/fiscal/replacement/retention fixtures; staged baseline-reset/coverage/cursor/restore; admitted actual comparable observations and honest replay/cycle limitations.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; no canonical adoption; RC3/O1/O2/O5 remain",
+          "note_anchor": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#5-completeness-history-and-comparison-eligibility",
+          "spec_anchor": "",
+          "unit_id": "F2",
+          "nonduplication": "POL owns permission/retention, TIME owns clocks/backfill/economic-event assertions, GROWTH owns isolation/reuse; this adds concrete acquisition transaction, native parser or multidimensional capability enforcement."
+        }
+      },
+      "original_definition_sha256": "4a0afc3334a2b72410c2e8e95b6f7d0d255921d7a2695f17dcac63b96f38ef7c",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#5-completeness-history-and-comparison-eligibility",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "g7_original_definition_sha256": "4a0afc3334a2b72410c2e8e95b6f7d0d255921d7a2695f17dcac63b96f38ef7c"
+    },
+    {
+      "req_id": "REQ-IDENT-0001",
+      "original_definition": {
+        "source": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0001]",
+        "definition": {
+          "req_id": "REQ-IDENT-0001",
+          "unit_id": "F3",
+          "title": "Stable typed identity and scoped mappings",
+          "text": "Separate resource-scoped native occurrences, typed source-described/canonical anchors and public bindings; preserve issuer/program/type/native formatting, resource/reuse epochs, unresolved identity and evidence-backed mappings. Never recycle IDs, derive real-world identity irreversibly from mutable names/addresses, or equate permit/project/site/operator/licence/term/episode.",
+          "owner": "F3/F4/G2/I2",
+          "outline_ids": "OL-A2-0002;OL-A2-0004;OL-A2-0005;OL-A2-0007;OL-A2-0009;OL-A2-0010;OL-A2-0058;OL-A2-0242",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "note_anchor": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented exact typed contracts; permitted actual A01–A09 and synthetic S01–S06 executed with expected outputs; composed API/console/CSV/cursor correction, concurrency/tenant/policy/restore traces; actual admitted source and runtime evidence before live identity/history claims.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+          "support": "Primary §§1–7; original F3 contract; admitted C17/C14 and Q3; exact upstream TIME/POL/GROWTH/ACQ interfaces",
+          "nonduplication": "Adds canonical/public identity invariants; F2 ACQ retains native parser/key mechanics, POL exact permission, TIME clocks and GROWTH isolation."
+        }
+      },
+      "original_definition_sha256": "88d3ab224f8b3944811427e214c810359ca2a6091e4ff14b35e2f9933c939eaf",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "g7_original_definition_sha256": "88d3ab224f8b3944811427e214c810359ca2a6091e4ff14b35e2f9933c939eaf"
+    },
+    {
+      "req_id": "REQ-IDENT-0002",
+      "original_definition": {
+        "source": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0002]",
+        "definition": {
+          "req_id": "REQ-IDENT-0002",
+          "unit_id": "F3",
+          "title": "Reversible resolution and coherent public correction",
+          "text": "Preserve versioned typed resolution decisions and original anchors through merge, split, reversal and reassignment; ambiguous one-to-many successors remain explicit. Publish bounded affected assertion/case/event/binding changes coherently and idempotently, preserving event identity for a corrected same claim and explicit lineage for genuinely distinct successors.",
+          "owner": "F3/F4/F5/G2/H5/I2",
+          "outline_ids": "OL-A2-0026;OL-A2-0098;OL-A2-0109;OL-A2-0226",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "note_anchor": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented exact typed contracts; permitted actual A01–A09 and synthetic S01–S06 executed with expected outputs; composed API/console/CSV/cursor correction, concurrency/tenant/policy/restore traces; actual admitted source and runtime evidence before live identity/history claims.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+          "support": "Primary §§1–7; original F3 contract; admitted C17/C14 and Q3; exact upstream TIME/POL/GROWTH/ACQ interfaces",
+          "nonduplication": "Adds reversible identity-transition/public successor invariants; TIME0002 remains original what-was-known/delivered retention authority and G2 final transaction owner."
+        }
+      },
+      "original_definition_sha256": "904905e2ecaf96ca1fb732855ca4c903b3f164a02fdcd5f9379a926965c6c67f",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "g7_original_definition_sha256": "904905e2ecaf96ca1fb732855ca4c903b3f164a02fdcd5f9379a926965c6c67f"
+    },
+    {
+      "req_id": "REQ-IDENT-0003",
+      "original_definition": {
+        "source": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0003]",
+        "definition": {
+          "req_id": "REQ-IDENT-0003",
+          "unit_id": "F3",
+          "title": "Explicit temporal identity queries",
+          "text": "Queries name knowledge/resolution snapshot and source-valid/publication/delivery/recomputed mode, preserve unknown/possible/conflicting time and availability, and apply current authorization without leaking tenant-private references into shared evidence. Return scoped no-match, ambiguous, restricted and unavailable history distinctly; historical queries cannot fabricate past knowledge or recover erased payloads.",
+          "owner": "F3/F6/G2/G3/H3/H4/I2",
+          "outline_ids": "OL-A2-0015;OL-A2-0017;OL-A2-0018;OL-A2-0019;OL-A2-0020;OL-A2-0021;OL-A2-0024;OL-A2-0224",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "note_anchor": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented exact typed contracts; permitted actual A01–A09 and synthetic S01–S06 executed with expected outputs; composed API/console/CSV/cursor correction, concurrency/tenant/policy/restore traces; actual admitted source and runtime evidence before live identity/history claims.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+          "support": "Primary §§1–7; original F3 contract; admitted C17/C14 and Q3; exact upstream TIME/POL/GROWTH/ACQ interfaces",
+          "nonduplication": "Adds composed temporal identity-query contract/result states, not duplicate clock/privacy/acquisition requirements; TIME/POL/ACQ original definitions remain."
+        }
+      },
+      "original_definition_sha256": "8474f2d3dbb1195ecafa053fe20438b6a797b1cfb319323c99d7140ca47e23ed",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "g7_original_definition_sha256": "8474f2d3dbb1195ecafa053fe20438b6a797b1cfb319323c99d7140ca47e23ed"
+    },
+    {
+      "req_id": "REQ-NORM-0001",
+      "original_definition": {
+        "source": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0001]",
+        "definition": {
+          "req_id": "REQ-NORM-0001",
+          "unit_id": "F4",
+          "title": "Evidence-scoped semantic mapping",
+          "text": "Version source/representation/period-specific mapping rules into registered typed predicates, preserving literal/state/precision and exact/broader/narrower/approximate/unmapped meaning; keep syntax, source interpretation and inference distinct, and prevent mapping-only changes or unsupported coercions from becoming source/business events.",
+          "owner": "F4/F5/G2/I2",
+          "outline_ids": "OL-A2-0049;OL-A2-0050;OL-A2-0051;OL-A2-0052;OL-A2-0053;OL-A2-0125;OL-A2-0184",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented MappingProfile/Rule and predicate registry; actual D01-D06 plus synthetic unknown/drift/codebook/precision tests; composed correction/recompute/visibility tests; actual admitted native/source semantics before live claim.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+          "support": "Primary §§1-7; originalF4; admitted C17/C14 diagnostic D01-D07; accepted F1-F3/B3; actualQ3",
+          "nonduplication": "Adds semantic mapping relations and predicate interpretation; ACQ retains parsing/native mechanics, IDENT typed identity and TIME clocks."
+        }
+      },
+      "original_definition_sha256": "676c83ceadae72b6d593889f7e3a2782ad4734a93a7a2c2cfa19eb554f7bd34a",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "g7_original_definition_sha256": "676c83ceadae72b6d593889f7e3a2782ad4734a93a7a2c2cfa19eb554f7bd34a"
+    },
+    {
+      "req_id": "REQ-NORM-0002",
+      "original_definition": {
+        "source": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0002]",
+        "definition": {
+          "req_id": "REQ-NORM-0002",
+          "unit_id": "F4",
+          "title": "Bounded relation-specific candidate and constraint decisions",
+          "text": "Record candidate frame/method/completeness and every block/cap exclusion; apply relation/type/time/whole-membership constraints before proposing links, with native-only/abstention fallback and finite adopted execution/review budgets. Uncalibrated or unsupported real-world matching cannot enter automatic merge, and stale/partial impact cannot commit.",
+          "owner": "F4/F3/G2/H5/I1/I2",
+          "outline_ids": "OL-A2-0086;OL-A2-0087;OL-A2-0088;OL-A2-0089;OL-A2-0095;OL-A2-0096;OL-A2-0097;OL-A2-0099;OL-A2-0225",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+          "proof": "Implemented CandidateSet/ConstraintReport/budget enforcement; actual native fanout and synthetic bridge/branch/unit/reuse/missingfield/zero-budget tests; staged stale-head/partial-impact/policy failure and atomic correction; actual runtime/review measurements before operational limit claims.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+          "support": "Primary §§1-7; originalF4; admitted C17/C14 diagnostic D01-D07; accepted F1-F3/B3; actualQ3",
+          "nonduplication": "Adds generation/constraint/budget decision policy; IDENT0002 remains actual reversible identity/transaction contract, POL exact-use authority."
+        }
+      },
+      "original_definition_sha256": "6380004c4bf981e40dafa7e9e8facf027659204d66c55c5e621a4389330d26c2",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "g7_original_definition_sha256": "6380004c4bf981e40dafa7e9e8facf027659204d66c55c5e621a4389330d26c2"
+    },
+    {
+      "req_id": "REQ-NORM-0003",
+      "original_definition": {
+        "source": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0003]",
+        "definition": {
+          "req_id": "REQ-NORM-0003",
+          "unit_id": "F4",
+          "title": "Separated resolution-quality and review evidence",
+          "text": "Version target labels, provenance/trust, independent sampling/holdouts and evaluation artifacts; measure normalization, blocking, pair, cluster, case quality, abstention/yield and review burden separately. Numerical probability requires compatible target calibration, while unknown/undecidable truth and dependence remain explicit; corrections invalidate affected labels/evaluations without rewriting history.",
+          "owner": "F4/I1/F5/H5/G6",
+          "outline_ids": "OL-A2-0090;OL-A2-0091;OL-A2-0100;OL-A2-0101;OL-A2-0104;OL-A2-0106;OL-A2-0124;OL-A2-0125;OL-A2-0126;OL-A2-0127;OL-A2-0250;OL-A2-0258",
+          "decision_ids": "Q-3;Q-4;Q-5",
+          "note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;human-completed",
+          "proof": "Implemented versioned labels/spec/readouts/calibration compatibility; meaningful zero-positive/outside-block/unknown-label/leakage/correlated-cluster tests; composed staged correction/invalidation; actual independently adjudicated admitted target holdouts, quality/work evidence and human label decisions before achieved-quality/calibration claims.",
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+          "support": "Primary §§1-7; originalF4; admitted C17/C14 diagnostic D01-D07; accepted F1-F3/B3; actualQ3",
+          "nonduplication": "Adds relation evaluation/score/label semantics; TIME/B3 retain historical timing/leakage originals, GROWTH empirical reuse/economics and POL retention."
+        }
+      },
+      "original_definition_sha256": "32814dcdcc65724872bd4f8d21fdcecbfb05d0b15e1b5d8afc217690384b748e",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "g7_original_definition_sha256": "32814dcdcc65724872bd4f8d21fdcecbfb05d0b15e1b5d8afc217690384b748e"
+    },
+    {
+      "req_id": "REQ-EVENT-0001",
+      "original_definition": {
+        "source": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0001]",
+        "definition": {
+          "req_id": "REQ-EVENT-0001",
+          "title": "Versioned scoped case and event meaning",
+          "text": "Version typed case/event rule inputs, profiles, identity/evidence/exclusions/time/materiality/tests/output claims; retain separate case semantic/source/interpretation/identity/coverage/visibility/private-usefulness axes and labelled observed/system/inferred/forecast claims. Withhold unsupported opening/closure/physical progress/lapse implications.",
+          "owners": "F5/F3/F4/H1/H3/I1/I2",
+          "outline_ids": [
+            "OL-A2-0107",
+            "OL-A2-0108",
+            "OL-A2-0110",
+            "OL-A2-0111",
+            "OL-A2-0112"
+          ],
+          "note_anchor": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md#spec-requirements-emitted",
+          "decision_ids": [
+            "Q-3",
+            "Q-4",
+            "Q-5"
+          ],
+          "acceptance_layers": [
+            "engineered",
+            "fixture-verified",
+            "staging-verified",
+            "live-executed"
+          ],
+          "disposition": "proposed",
+          "all_layers_status": "unpassed",
+          "new_delta": "Event/case/rule/materiality semantics only; existing policy/clock/acquisition/identity/normalization requirements retain exact definitions and layers."
+        }
+      },
+      "original_definition_sha256": "6d0871da3e08ccc5eeca6ccb2c1cd967855bb8786e9174619b811f8a45967b93",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "g7_original_definition_sha256": "6d0871da3e08ccc5eeca6ccb2c1cd967855bb8786e9174619b811f8a45967b93"
+    },
+    {
+      "req_id": "REQ-EVENT-0002",
+      "original_definition": {
+        "source": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0002]",
+        "definition": {
+          "req_id": "REQ-EVENT-0002",
+          "title": "Cause-aware event equivalence and correction",
+          "text": "Classify baseline/historical/newly observed/source/mapping/identity/policy/private causes from evidence; preserve same-claim ID and explicit distinct successors through bounded coherent corrections with expected heads and original knowledge/delivery history.",
+          "owners": "F5/F3/F6/G2/H3/H4/I2",
+          "outline_ids": [
+            "OL-A2-0026",
+            "OL-A2-0105",
+            "OL-A2-0119",
+            "OL-A2-0226",
+            "OL-A2-0227"
+          ],
+          "note_anchor": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md#spec-requirements-emitted",
+          "decision_ids": [
+            "Q-3",
+            "Q-4",
+            "Q-5"
+          ],
+          "acceptance_layers": [
+            "engineered",
+            "fixture-verified",
+            "staging-verified",
+            "live-executed"
+          ],
+          "disposition": "proposed",
+          "all_layers_status": "unpassed",
+          "new_delta": "Event/case/rule/materiality semantics only; existing policy/clock/acquisition/identity/normalization requirements retain exact definitions and layers."
+        }
+      },
+      "original_definition_sha256": "cdf720f9815745dc262fdb383e122359a012a31d2ff318ffbd5e8d551eb2edda",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "g7_original_definition_sha256": "cdf720f9815745dc262fdb383e122359a012a31d2ff318ffbd5e8d551eb2edda"
+    },
+    {
+      "req_id": "REQ-EVENT-0003",
+      "original_definition": {
+        "source": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0003]",
+        "definition": {
+          "req_id": "REQ-EVENT-0003",
+          "title": "Separate synchronization attention and subscription meaning",
+          "text": "Independently version developer synchronization, task-specific human attention and required correction decisions; deduplicate by publication/event/delivery history, isolate private preferences and distinguish transport/acknowledgement/human receipt. Q3 no extra event/poll/empty/retry/correction charge; ordinary quota cannot silently block necessary admitted corrective action.",
+          "owners": "F5/G2/H2/H3/H4/G6/I2/I4",
+          "outline_ids": [
+            "OL-A2-0083",
+            "OL-A2-0116",
+            "OL-A2-0117",
+            "OL-A2-0119",
+            "OL-A2-0323"
+          ],
+          "note_anchor": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md#spec-requirements-emitted",
+          "decision_ids": [
+            "Q-3",
+            "Q-4",
+            "Q-5"
+          ],
+          "acceptance_layers": [
+            "engineered",
+            "fixture-verified",
+            "staging-verified",
+            "live-executed"
+          ],
+          "disposition": "proposed",
+          "all_layers_status": "unpassed",
+          "new_delta": "Event/case/rule/materiality semantics only; existing policy/clock/acquisition/identity/normalization requirements retain exact definitions and layers."
+        }
+      },
+      "original_definition_sha256": "62bea0242585bddd4007a2719182133e593f5a023aa8635a1c1c40a791663022",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "g7_original_definition_sha256": "62bea0242585bddd4007a2719182133e593f5a023aa8635a1c1c40a791663022"
+    },
+    {
+      "req_id": "REQ-SEC-0001",
+      "original_definition": {
+        "source": "docs/design/G3_security-tenancy-accounts-and-access.md",
+        "selector": "Spec requirements emitted / REQ-SEC-0001",
+        "complete_original_bullet": "- **REQ-SEC-0001 — Bound authenticated account authority and recovery.** Bind each session/API credential to a current principal, one tenant and explicit permitted scopes; implement purpose-bound single-use verification/recovery and atomic generation/revocation on sensitive changes, with independently justified recovery proof and safe notice/audit handling. Owners G3/G2/G5/H2/H5/I2/I4. Proposed layers: engineered typed/auth implementation; fixture-verified wrong-tenant/stale/replayed/recovery-conflict cases on actual code; staging-verified mounted signup/session/key/recovery/closure and concurrent revoke; live-executed separately authorized actual provider/credential/recovery workflow. No public/human-demand layer claimed by synthetic checks."
+      },
+      "original_definition_sha256": "494112f5b3a670be87fec6af7b9c9b64b53658de0e5ef97cbda4b26bbad27b00",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/G3_security-tenancy-accounts-and-access.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "g7_original_definition_sha256": "494112f5b3a670be87fec6af7b9c9b64b53658de0e5ef97cbda4b26bbad27b00"
+    },
+    {
+      "req_id": "REQ-SEC-0002",
+      "original_definition": {
+        "source": "docs/design/G3_security-tenancy-accounts-and-access.md",
+        "selector": "Spec requirements emitted / REQ-SEC-0002",
+        "complete_original_bullet": "- **REQ-SEC-0002 — Enforce separate runtime authority and private release boundaries.** Keep serving, acquisition, parser, validated writer, policy, billing/notice, support and deployment credentials/capabilities separate; reject arbitrary tenant context and privilege escalation; apply current tenant/principal/policy/retention controls to data, evidence, export, indirect metadata and recovery paths with truthful already-released/unknown-copy limits. Owners G3/G2/G4/G5/G7/I2/I4. Proposed layers: engineered roles/gateway/storage boundaries; fixture-verified privilege/tenant/injection negatives on actual code; staging-verified actual roles/pool/egress/sandbox/revocation/restore; live-executed admitted runtime containment/rotation/recovery. This adds operational principal/privilege isolation to existing POL source-use duties; it does not replace their complete definitions/layers."
+      },
+      "original_definition_sha256": "2dead7901c3ebe396ed867ce900a6f1dd4eaf4889b645a531a629f538b25a00a",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/G3_security-tenancy-accounts-and-access.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "g7_original_definition_sha256": "2dead7901c3ebe396ed867ce900a6f1dd4eaf4889b645a531a629f538b25a00a"
+    },
+    {
+      "req_id": "REQ-JOB-0001",
+      "original_definition": {
+        "source": "docs/design/G4_production-jobs-and-agent-assistance.md",
+        "selector": "Spec requirements emitted / REQ-JOB-0001",
+        "complete_original_bullet": "- **REQ-JOB-0001 — Bound durable job orchestration across recovery.** Persist dependency predicates, monotonic lease fences, cancellation ordering, logical effect identity and cumulative time/attempt/data/tool/cash reservations across retries, restarts and child work; reconcile unknown effects before resubmission and expose exhausted/dead-letter/pending duties without silently dropping required correction. This adds cross-worker scheduling and cumulative recovery semantics beyond source-specific ACQ and authentication SEC. Owners G4/G2/G3/G5/G6/H5/I2/I4. Proposed layers: engineered job/ledger/transition implementation; fixture-verified adversarial interleavings/budget/permission cases on actual code; staging-verified multiprocess crash/cancel/current-gate/unknown-provider recovery; live-executed separately admitted actual worker/provider behavior. All unpassed."
+      },
+      "original_definition_sha256": "2e3dcced520152860ca5e4fcc218327a642988c4b7268e4a8b7335424cd7eaee",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "original_note_anchor": "docs/design/G4_production-jobs-and-agent-assistance.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "g7_original_definition_sha256": "2e3dcced520152860ca5e4fcc218327a642988c4b7268e4a8b7335424cd7eaee"
+    },
+    {
+      "req_id": "REQ-JOB-0002",
+      "original_definition": {
+        "source": "docs/design/G4_production-jobs-and-agent-assistance.md",
+        "selector": "Spec requirements emitted / REQ-JOB-0002",
+        "complete_original_bullet": "- **REQ-JOB-0002 — Bind bounded repair proposals to tested, authorized releases.** Commission task-scoped optional agent assistance with evidence/tool/budget/abstention limits, then bind proposal, immutable tests, authorized retained-input replay, complete semantic/policy impact and independent approval to the exact deployed artifact/base/version and reversible recovery plan; changed artifacts or authority invalidate approval. No agent self-admission, threshold relaxation, merge or deploy. This adds the owned artifact/evidence approval chain, not new source permission or a recurring inference requirement. Owners G4/F2/F4/F5/F6/G3/G5/G6/H5/I1/I2/I4. Proposed layers: engineered task/proposal/release contracts; fixture-verified prompt/tool/semantic/changed-artifact rejection on actual code; staging-verified isolated proposal-to-release and rollback rehearsal; live-executed authorized actual repair/release behavior; human-completed actual required independent semantic/policy/release decisions. All unpassed."
+      },
+      "original_definition_sha256": "97093caa95c60d8ae6f1ec8912b46fdda6f89272d98cbac16526c408bb771aea",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/design/G4_production-jobs-and-agent-assistance.md#spec-requirements-emitted",
+      "contribution": "G7 §§2–7 release/licence/stewardship/distribution specialization; original definition/layers unchanged",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "g7_original_definition_sha256": "97093caa95c60d8ae6f1ec8912b46fdda6f89272d98cbac16526c408bb771aea"
+    },
+    {
+      "req_id": "REQ-OPS-0001",
+      "original_definition": {
+        "source": "docs/design/G5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-OPS-0001]",
+        "definition": {
+          "req_id": "REQ-OPS-0001",
+          "unit_id": "G5",
+          "full_definition": "- **REQ-OPS-0001 — Prove current authority before recovery releases.** Keep an independently controlled, freshness-verifiable, retention-permitted current-control witness outside restored application/database snapshots; serialize normal control mutations with explicit pending/unknown outcomes, fence old incarnations and reconcile current policy, identity, entitlement, budgets and uncertain external effects before any restored release. Missing trust/coverage/residual permission keeps the containing scope offline until fresh authorized readmission. Owners G5/G2/G3/G4/F6/H5/I2/I4. Proposed layers: engineered witness/restore/role implementation; fixture-verified decisive mutation and crash-order tests on actual code; staging-verified isolated old-snapshot/current-control/unknown-effect/credential-loss and real transport rehearsals; live-executed separately authorized recovery/rotation; human-completed actual recovery/readmission/cutover decisions. All unpassed. This adds external restore authority and deployment-incarnation semantics, not a replacement for POL/SEC/JOB.",
+          "owners": "G5/G2/G3/G4/F6/G6/G7/H5/I2/I3/I4",
+          "outline_ids": [
+            "OL-A2-0171",
+            "OL-A2-0172",
+            "OL-A2-0170"
+          ],
+          "decision_ids": [
+            "Q-3",
+            "Q-4",
+            "Q-5"
+          ],
+          "note_anchor": "docs/design/G5_infrastructure-reliability-and-recovery.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;human-completed",
+          "layers": [
+            "engineered",
+            "fixture-verified",
+            "staging-verified",
+            "live-executed",
+            "human-completed"
+          ],
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption required"
+        }
+      },
+      "original_definition_sha256": "8fbe2b32793feee2347021761f78efd3eb6199784a2dfd15d5cb68bbf662a3b2",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/design/G5_infrastructure-reliability-and-recovery.md#spec-requirements-emitted",
+      "contribution": "G7 preserves current recovery/release evidence",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87",
+      "g7_original_definition_sha256": "8fbe2b32793feee2347021761f78efd3eb6199784a2dfd15d5cb68bbf662a3b2"
+    },
+    {
+      "req_id": "REQ-OPS-0002",
+      "original_definition": {
+        "source": "docs/design/G5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-OPS-0002]",
+        "definition": {
+          "req_id": "REQ-OPS-0002",
+          "unit_id": "G5",
+          "full_definition": "- **REQ-OPS-0002 — Bind operational objectives and recovery to observed service evidence.** Version the deployed artifact/configuration/schema/role boundaries and reversible-or-explicit-forward migration plan; measure source, processing, release, availability, backup and work-tail signals with exact denominators/unknowns, and require owned containment/restore/canary evidence before recurring dependence or public performance claims. Owners G5/G6/G7/H5/I2/I3/I4. Proposed layers: engineered deployment/metric/runbook implementation; fixture-verified failure/clock/denominator/migration cases on actual code; staging-verified mounted release/rollback/restore and actionable-alert rehearsals; live-executed actual admitted service/incident/work observations; human-completed actual incident/release decisions. All unpassed. Public performance wording separately requires actual authorized claim review; no achieved SLA or demand layer is inferred.",
+          "owners": "G5/G2/G3/G4/F6/G6/G7/H5/I2/I3/I4",
+          "outline_ids": [
+            "OL-A2-0171",
+            "OL-A2-0172",
+            "OL-A2-0170"
+          ],
+          "decision_ids": [
+            "Q-3",
+            "Q-4",
+            "Q-5"
+          ],
+          "note_anchor": "docs/design/G5_infrastructure-reliability-and-recovery.md#spec-requirements-emitted",
+          "spec_anchor": "",
+          "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;human-completed",
+          "layers": [
+            "engineered",
+            "fixture-verified",
+            "staging-verified",
+            "live-executed",
+            "human-completed"
+          ],
+          "all_layers_status": "unpassed",
+          "disposition": "proposed; RC3/O1/O2/O5 adoption required"
+        }
+      },
+      "original_definition_sha256": "9e251568015b3f47a7bb15947a135a5cf20384d6b09ec6cfa1f7bbd18e044bef",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "original_note_anchor": "docs/design/G5_infrastructure-reliability-and-recovery.md#spec-requirements-emitted",
+      "contribution": "G7 preserves current recovery/release evidence",
+      "all_layers_status": "unpassed",
+      "adoption": "proposed; RC3/O1/O2/O5",
+      "original_source_sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87",
+      "g7_original_definition_sha256": "9e251568015b3f47a7bb15947a135a5cf20384d6b09ec6cfa1f7bbd18e044bef"
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-OSS-0001..0099",
+  "schema_imports": [
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/type_system/schema",
+      "artifact_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "schema_uri": "urn:enargeia:schema:F1:1.0.0"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "schema_uri": "urn:enargeia:schema:F2:1.0.0"
+    },
+    {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "schema_uri": "urn:enargeia:schema:F3:1.0.0"
+    },
+    {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "schema_uri": "urn:enargeia:schema:F4:1.0.0"
+    },
+    {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "schema_uri": "urn:enargeia:schema:F5:1.0.0"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "schema_uri": "urn:enargeia:schema:F6:1.0.0"
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "schema_uri": "urn:enargeia:schema:G2:1.0.0"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "schema_uri": "urn:enargeia:schema:G3:1.0.0"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "schema_uri": "urn:enargeia:schema:G4:1.0.0"
+    }
+  ],
+  "future_package": {
+    "status": "specified unbuilt unpublished",
+    "version": "0.1.0 proposed",
+    "contents": [
+      "README.md",
+      "docs/quickstart.md",
+      "docs/coverage-and-rights.md",
+      "docs/compatibility.md",
+      "CHANGELOG.md",
+      "schemas/api.schema.json",
+      "schemas/openapi.json",
+      "schemas/source-contract.schema.json",
+      "demo/replay.py",
+      "demo/csv_export.py",
+      "fixtures/scenario.json",
+      "fixtures/expected-state.json",
+      "fixtures/expected-export.csv",
+      "fixtures/PROVENANCE.json",
+      "tests/test_demo.py",
+      "tests/test_contract.py",
+      "LICENSES/Apache-2.0.txt",
+      "LICENSES/CC-BY-4.0.txt",
+      "NOTICE",
+      "RIGHTS.json",
+      "RELEASE.json",
+      "SECURITY.md",
+      "SUPPORT.md",
+      "CONTRIBUTING.md"
+    ],
+    "runtime": "independently installed Python3.13.18 candidate; stdlib-only owned code; no bundled interpreter/external runtime package",
+    "verification_owner": "G7/H4/I2 exact later archive/environment/run/security/rights proof",
+    "wire_authority": {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs",
+      "hash": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "classes": [
+        "BaselinePage",
+        "ChangePage",
+        "PublicationGroup",
+        "Change",
+        "LookupItem",
+        "Error"
+      ],
+      "csv": {
+        "encoding": "UTF-8, RFC4180 quoting, CRLF records; one header; no BOM; media text/csv; schema1.0",
+        "columns": [
+          "schema_version",
+          "snapshot_id",
+          "input_index",
+          "status",
+          "permit_num_json",
+          "revision_num_json",
+          "case_json",
+          "reason_codes_json",
+          "coverage_json"
+        ],
+        "rows": "One row per resolved case; explicit null-case row for no_match/partial/ambiguous/unavailable. input_index preserves input order. Each *_json column is a complete JSON value, including quoted native strings and null, preserving lexical identifiers/missingness without spreadsheet formula-leading raw strings. JSON escaping and CSV quoting both apply.",
+        "nulls": "Literal JSON null differs from empty JSON string; all native cell states retained within case_json. No missing-column coercion.",
+        "provenance": "Same snapshot/projection/coverage and admitted case/evidence versions as JSON; never hidden broader export scope or new licence.",
+        "limits": "Manifest identifies row count/bytes/hash at actual generated time; generated != downloaded. Receipt per permitted transport, unknown onward copies retained."
+      },
+      "compatibility": {
+        "version": "v1 path / contract1.0; per-record imported semantic versions independent",
+        "policy": "Unknown query fields rejected; only listed filters. Adding required fields, changing native meaning, removals, narrower enums or making outputs nullable requires new major/projection and explicit rebaseline. Additive optional fields only in negotiated schema variant; strict additionalProperties:false clients are not silently broken.",
+        "cursor": "Bound to projection/schema/auth/watchlist/scope/policy; no migration of opaque old checkpoint into new semantics. Expiry/reset explicit.",
+        "deprecation": "Proposed90day notice/support overlap after separately admitted service notice, unless immediate rights/security withdrawal requires safe stop. H4/G7/G6 verify affordable commitment/Q4. No support guarantee adopted here.",
+        "sandbox": "Clearly synthetic/offline examples only unless U01/U05 and explicit publication authorization. No source data licence inferred from schema/code openness.",
+        "deferred": "Webhooks/digests: G3/H4 must specify pinned signature algorithm/key rotation, timestamp/replay tolerance, stable delivery ID, bounded backoff/replay/cursor, duplicate suppression, failure isolation and actual transport tests before activation. No webhook path or automatic event meter now."
+      }
+    }
+  },
+  "publication_register": {
+    "authority": "Additive future G7 human publication register; not existing G2 source publication/outbox implementation",
+    "candidate_key": [
+      "product",
+      "target",
+      "version"
+    ],
+    "attempt_key": [
+      "candidate_id",
+      "attempt_number"
+    ],
+    "immutability": "Same key/different digest conflicts; state separate; published version never overwritten",
+    "permissions_addition": [
+      "release.publish",
+      "release.review_rights",
+      "release.review_security"
+    ],
+    "upstream": "G3 deployer:release.deploy insufficient; G4/G5 product deployment chain required separately",
+    "storage": "Restricted release evidence with own retention; safe metadata public; no new G2 rows/enums/FKs or staging_bundle",
+    "future_automated_upload": "Deferred J1/G4/G5 exact external-effect/reconciliation mapping before automation",
+    "unknown_upload": "reconciliation_hold; no inferred successful receipt or duplicate upload",
+    "state_authority": "Trusted current register, authenticated signer generation, actual artifact/rights/support evidence; synthetic control does not create these",
+    "inventory_binding": "Candidate includes canonical dependency_manifest_digest and build_manifest_digest; include every exact version/artifact digest/role/dependency edge/licence decision/notice obligation and actual build/runtime/platform identity. Current manifest must match; changed dependency/build invalidates all old candidate approvals even if each component is individually approved."
+  },
+  "guard_claim": "Finite synthetic governance model, not permission/signature/leak detector/build/product runtime",
+  "decisive_input_families": [
+    "candidate state/immutable identity",
+    "staged inventory/content digest",
+    "independent provenance/rights scope/current revision",
+    "signer identity/generation/permissions/independence",
+    "current control availability/epoch",
+    "dependency closure/individual licence disposition",
+    "security report/open findings",
+    "implemented-slice/factory-specific evidence",
+    "support/cost plan and work budget",
+    "already-published exact receipt diagnostic-only path"
+  ],
+  "consumed_interfaces": {
+    "G2_sql": {
+      "path": "docs/design/G2_artifacts/P01_schema.sql",
+      "sha256": "99294ad12930f96e56aaccec7d777b10dc1574999702d23722b21aa9c1750162",
+      "unchanged_constraints": [
+        "UNIQUE(scope_id,effect_key)",
+        "one current staging_bundle per logical effect",
+        "accepted immutability",
+        "existing worker_lease/outbox/provider keys"
+      ]
+    },
+    "G4_release": {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/release_guard",
+      "complete_guard": {
+        "proposal_digest_fields": [
+          "proposal_id",
+          "author_id",
+          "task_id",
+          "base_release_digest",
+          "artifact_digest",
+          "source_contract_digest",
+          "test_manifest_digest",
+          "replay_manifest_digest",
+          "impact_manifest_digest",
+          "classification",
+          "semantic_evidence_ref",
+          "impact_complete",
+          "failing_results_preserved"
+        ],
+        "serialization": "SHA256 of UTF-8 JSON sorted keys, compact separators, ensure_ascii=true; lifecycle state excluded; all listed fields required",
+        "predeploy_states": {
+          "proposal": "approved",
+          "decision": "approved",
+          "actual_deployed_artifact_digest": null
+        },
+        "postdeploy_states": {
+          "proposal": "released",
+          "decision": "deployed"
+        },
+        "binding": "Resolve exact proposal ID and computed digest; bind source/test/replay/impact/base/artifact and actual registered approvals. No nonempty reference or model boolean constitutes approval.",
+        "approval_guard": "Both actual semantic and policy ApprovalEvidence must be approved/unrevoked, valid at parsed now, bind exact proposal digest/source/test/replay/impact/current-control+epoch, and resolve active authenticated signer current generation with appropriate permission. Independent reviewer is semantic signer and differs from proposer; release owner current active authenticated release.deploy. Any unknown rejects.",
+        "current_guard": "Current control independently available, policy+retention allowed; exact control_ref/epoch, current source contract and accepted test/replay/impact versions match; expected installed base before deploy or actual installed artifact after deploy; decision time valid. Actual deployed digest null before, exact tested/intended after.",
+        "time_guard": "Parse timezone-aware ISO8601/RFC3339 instants; invalid/naive values reject; compare instants rather than lexical strings.",
+        "limits": "Finite design guard supplied trusted registries is not deployed identity verification or signed evidence proof; G3/G5/I4 actual proof remains."
+      },
+      "bridge_sha256": "1a9551205beb28ce2ce5ce14a6faee6e2ed1371fd324cd37d4a819283f242510"
+    },
+    "G5_recovery": "Selective continuity needs trustworthy still-live original-primary intent frontier; loss forces reset-only/offline.96.60vs71.60 illustrative before unknowns"
+  },
+  "consumer_contracts": [
+    {
+      "id": "G6",
+      "title": "Economics workload and operational controls",
+      "stream": "Software and operations",
+      "wave": 5,
+      "kind": "design",
+      "owner": "P",
+      "depends_on": [
+        "G1",
+        "G4",
+        "G5",
+        "E1",
+        "G7"
+      ],
+      "required_decisions": [
+        "Q-3"
+      ],
+      "questions": [
+        "What are initial and marginal costs by source/product/customer including storage, model use, acquisition and human review?",
+        "Which workload/incident tails threaten the desired business model?",
+        "What controls and design alternatives change the cost/quality/workload frontier?",
+        "How do territory saturation, nonexclusive customer overlap, and open-source support/distribution choices affect revenue and operating burden?"
+      ],
+      "deliverables": [
+        "Parameterized cost and founder-work model",
+        "Operational budget/meter/dashboard requirements",
+        "Combined monthly cash-flow view for research/build/initial operation, with source fees, model/tool subscriptions, acquisition, one-off costs and unknown usage explicit; noncash founder time separate"
+      ],
+      "acceptance": [
+        "Measured values and assumptions are distinct with sensitivity ranges",
+        "Research/build/recurring and acquisition costs are separated",
+        "Above-preference options are raised with tradeoffs rather than silently rejected",
+        "Component costs and total monthly cash requirements are both visible; saturation and support assumptions trace to market and release-design evidence"
+      ],
+      "output": "docs/design/G6_economics-workload-and-operational-controls.md",
+      "strategy_sections": [
+        "5",
+        "6",
+        "7",
+        "19",
+        "23"
+      ]
+    },
+    {
+      "id": "H2",
+      "title": "Discovery purchase and activation",
+      "stream": "Product and UI UX",
+      "wave": 5,
+      "kind": "design",
+      "owner": "D",
+      "depends_on": [
+        "H1",
+        "G3",
+        "G6"
+      ],
+      "required_decisions": [
+        "Q-3"
+      ],
+      "questions": [
+        "How do prospects assess real coverage and permitted examples before payment?",
+        "How do plan selection, signup, onboarding, activation, cancellation and support work?",
+        "Which growth/SEO experiments have defensible claims and measurement?",
+        "How is the selected exclusivity or nonexclusivity promise made clear before purchase, including territory overlap and coverage limitations?"
+      ],
+      "deliverables": [
+        "Public-to-paid journey wireframes and copy contracts",
+        "Funnel instrumentation and pricing/entitlement interaction states"
+      ],
+      "acceptance": [
+        "Claims agree with source/evaluation evidence",
+        "Error and payment failure paths are designed",
+        "Self-service assumptions are testable and founder interventions are counted",
+        "Offer copy and entitlements match the market saturation model and selected exclusivity promise"
+      ],
+      "output": "docs/design/H2_discovery-purchase-and-activation.md",
+      "strategy_sections": [
+        "4",
+        "5",
+        "6",
+        "18",
+        "24"
+      ]
+    },
+    {
+      "id": "H4",
+      "title": "Exports digests and developer experience",
+      "stream": "Product and UI UX",
+      "wave": 5,
+      "kind": "design",
+      "owner": "D",
+      "depends_on": [
+        "H1",
+        "G2",
+        "F5"
+      ],
+      "required_decisions": [
+        "Q-3"
+      ],
+      "questions": [
+        "Which delivery channels and developer products are actually in scope?",
+        "How do saved filters, exports, digests, sync cursors and webhooks explain changes and failures?",
+        "How do docs, metering, quotas and support allow independent activation?"
+      ],
+      "deliverables": [
+        "Selected delivery journeys, schema examples and documentation plan",
+        "Retry/correction/entitlement states"
+      ],
+      "acceptance": [
+        "Future channels are explicitly deferred rather than accidentally mandatory",
+        "Metering and retries do not charge duplicate economic events",
+        "Export correction limitations are communicated"
+      ],
+      "output": "docs/design/H4_exports-digests-and-developer-experience.md",
+      "strategy_sections": [
+        "4",
+        "5",
+        "16",
+        "18"
+      ]
+    },
+    {
+      "id": "H5",
+      "title": "Operator workflows and bounded maintenance",
+      "stream": "Product and UI UX",
+      "wave": 5,
+      "kind": "design",
+      "owner": "D",
+      "depends_on": [
+        "G4",
+        "G5",
+        "G6",
+        "F6"
+      ],
+      "required_decisions": [
+        "Q-3"
+      ],
+      "questions": [
+        "How does the founder admit sources, review ambiguous cases, correct identities and manage policy?",
+        "How are drift, replay impact, workload, costs and customer delivery incidents triaged?",
+        "Which work can be safely automated and what requires a deliberate decision?"
+      ],
+      "deliverables": [
+        "Operator console state diagrams and wireframes",
+        "Triage and workload instrumentation contracts"
+      ],
+      "acceptance": [
+        "All manual work assumed elsewhere has a concrete workflow",
+        "Destructive/high-impact actions are reversible or explicitly governed",
+        "Reviewer effort is measured rather than treated as free"
+      ],
+      "output": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+      "strategy_sections": [
+        "7",
+        "8",
+        "15",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "id": "J2",
+      "title": "Expansion stress tests and growth sequence",
+      "stream": "Cross-system convergence",
+      "wave": 6,
+      "kind": "review",
+      "owner": "A",
+      "depends_on": [
+        "J1",
+        "E2"
+      ],
+      "required_decisions": [
+        "Q-3"
+      ],
+      "questions": [
+        "Can the proposed core express at least two contrasting expansion domains and publishing regimes without semantic distortion?",
+        "What extensions and costs would the first three expansion moves actually require?",
+        "Which generalizations are justified now and which should wait for evidence?"
+      ],
+      "deliverables": [
+        "Worked expansion scenarios with contract deltas",
+        "Ranked conditional growth sequence and architecture revisit triggers"
+      ],
+      "acceptance": [
+        "Transfer is demonstrated with actual researched differences",
+        "No broad universal company/event schema erases necessary distinctions",
+        "Generalization costs and future gates are explicit",
+        "Public/private release boundaries, publication triggers and stewardship cost are consistent with G7 and the growth sequence"
+      ],
+      "output": "docs/research/J2_expansion-stress-tests-and-growth-sequence.md",
+      "strategy_sections": [
+        "9",
+        "10",
+        "11",
+        "14",
+        "19",
+        "20",
+        "21",
+        "25"
+      ]
+    },
+    {
+      "id": "J3",
+      "title": "Founder design and evaluation tradeoffs",
+      "stream": "Cross-system convergence",
+      "wave": 6,
+      "kind": "decision",
+      "owner": "S",
+      "depends_on": [
+        "J1",
+        "J2"
+      ],
+      "required_decisions": [
+        "Q-3"
+      ],
+      "questions": [
+        "Which stack, quality/yield, scope, UX, cost and workload tradeoffs remain consequential?",
+        "What precise recommended decisions and alternatives does the evidence support?",
+        "Do the founder answers create new obligations before synthesis?"
+      ],
+      "deliverables": [
+        "Q-4 decision packet with options and consequences",
+        "Verbatim rulings and updated research/design landings"
+      ],
+      "acceptance": [
+        "Q-4 has explicit founder resolution for material open choices",
+        "New obligations become work units before O1",
+        "Delegated routine design is not needlessly re-approved"
+      ],
+      "output": "docs/research/J3_founder-design-and-evaluation-tradeoffs.md",
+      "strategy_sections": [
+        "7",
+        "17",
+        "18",
+        "21",
+        "23",
+        "26"
+      ],
+      "closes_decision": "Q-4"
+    },
+    {
+      "id": "O1",
+      "title": "Assemble canonical specification draft",
+      "stream": "Final synthesis and review",
+      "wave": 7,
+      "kind": "synthesis",
+      "owner": "S",
+      "depends_on": [
+        "J3"
+      ],
+      "required_decisions": [
+        "Q-3",
+        "Q-4"
+      ],
+      "questions": [
+        "How does every accepted finding and adopted requirement become one authoritative coherent specification?",
+        "Which executable contracts and normative companions must remain accessible?",
+        "How are decisions, evidence, glossary, requirement index and growth gates represented?"
+      ],
+      "deliverables": [
+        "docs/2_canonical_design_spec.md draft and indexed normative companions",
+        "Full outline/requirement/acceptance trace"
+      ],
+      "acceptance": [
+        "All non-O work is complete or explicitly reconciled authorized exclusion",
+        "No source locators or promised appendices disappear",
+        "Spec status remains Draft for operator review"
+      ],
+      "output": "docs/research/O1_assemble-canonical-specification-draft.md",
+      "strategy_sections": [
+        "26"
+      ]
+    },
+    {
+      "id": "O4",
+      "title": "Audit decomposition readiness",
+      "stream": "Final synthesis and review",
+      "wave": 7,
+      "kind": "review",
+      "owner": "S",
+      "depends_on": [
+        "O3"
+      ],
+      "required_decisions": [
+        "Q-3",
+        "Q-4"
+      ],
+      "questions": [
+        "Can a fresh agent implement the chosen design using only the packet?",
+        "Do all references, requirements, acceptance layers, dependencies and human prerequisites exist and agree?",
+        "Are remaining experimental claims and gated future scope represented honestly?"
+      ],
+      "deliverables": [
+        "Decomposition-readiness report with evidence for each meta-plan criterion",
+        "Final traceability and unresolved-obligation audit"
+      ],
+      "acceptance": [
+        "All eight readiness criteria in meta-plan section 10 are assessed",
+        "Structural checks pass and substance is independently reviewed",
+        "No implementation-critical ambiguity is deferred to decompose-spec"
+      ],
+      "output": "docs/research/O4_audit-decomposition-readiness.md",
+      "strategy_sections": [
+        "21",
+        "22",
+        "26"
+      ]
+    }
+  ],
+  "distribution_hypotheses": [
+    {
+      "id": "G7-DIST-01",
+      "owner": "H2/H4/I3/G6",
+      "status": "proposed unexecuted",
+      "arms": [
+        "same docs/schema only",
+        "same docs/schema plus offline kit"
+      ],
+      "readout": "eligible/assigned/started/completed/abandoned; correctness/independent task time/all assistance/repeat task; payment and renewal separate",
+      "numerical_thresholds": "unset; I3/G6/Q4 before pass/fail",
+      "original_observations": [
+        "OBS-A1-05",
+        "OBS-A1-04"
+      ],
+      "countercase": "mature direct adapter/support cost; stars/downloads not buyers"
+    },
+    {
+      "id": "G7-REUSE-01",
+      "owner": "E2/J2/G6/I3",
+      "status": "original S1–S5 preserved; unexecuted here",
+      "original_observation": "OBS-A2-02",
+      "readout": "separate first/second/third platform/domain work, quality, incidents, value, retained/new contribution, first-product nondegradation",
+      "gate": "actual operations/customer evidence; not three parsers"
+    }
+  ],
+  "gates": [
+    "Phase0",
+    "F1 U01–U06",
+    "Q4/J3",
+    "exact-version O5/Q5",
+    "accepted O6",
+    "separate implementation authority",
+    "exact artifact rights/security/runtime/claim/maintenance review",
+    "separate publication authorization"
+  ],
+  "resource_use": {
+    "source_actions": 16,
+    "search_queries": 0,
+    "documentary_requests": 16,
+    "native_requests": 0,
+    "software_downloads": 0,
+    "inference_requests": 0,
+    "account_payment_outreach_publication": 0,
+    "local_validation_seconds": "actual results",
+    "tokens_cash_active_compute_founder_time": "unknown",
+    "root_accounting": "actual preparation-inclusive wall/allocated windows separate"
+  },
+  "review_corrections": [
+    {
+      "id": "R1",
+      "at": "2026-11-11T13:01:44.445173+00:00",
+      "finding": "Independent reviewer added approved-looking new dependency to current inventory without changing candidate or approval; original guard returned eligible_model_only. This is a real finite-model defect, not a passing test.",
+      "failed_counterexample": {
+        "added_dependency": {
+          "name": "new-runtime-package",
+          "exact_version": "99.0",
+          "artifact_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "licence_disposition": "approved",
+          "obligations_satisfied": true
+        },
+        "expected": "reject changed dependency inventory",
+        "observed_pre_fix": "eligible_model_only"
+      },
+      "correction": "Bind canonical complete dependency inventory AND build manifest digests into immutable candidate fingerprint and every bound review/authorization. Recompute actual current inventory/build digests on new and already-published diagnostic paths. Add add/remove/replace/build/stale-approval negative controls and fully reapproved positive control.",
+      "proof_limit": "Synthetic inventory identity; actual completeness/licence/security audit and actual build remain later."
+    },
+    {
+      "id": "C1",
+      "at": "2026-11-11T13:01:44.445173+00:00",
+      "finding": "Unpriced invented hosting range incorrectly called source-currency dollars",
+      "correction": "Explicit hypothetical USD scenario, not a quote or observed denomination"
+    }
+  ],
+  "construction_history": [
+    {
+      "event": "First inline companion-construction command had a Python syntax error before execution; no file/source action; corrected by splitting construction",
+      "at": "2026-11-11T12:54:01.110948+00:00"
+    }
+  ],
+  "design_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:enargeia:schema:G7:1.0.0",
+    "title": "Synthetic governance record, not runnable kit/product authority",
+    "type": "object",
+    "properties": {
+      "candidate_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "product": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1
+      },
+      "proposer_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "state": {
+        "enum": [
+          "draft",
+          "review_ready",
+          "approved",
+          "published",
+          "rejected",
+          "invalidated",
+          "withdrawn",
+          "upload_unknown"
+        ]
+      },
+      "release_class": {
+        "enum": [
+          "product_onboarding",
+          "factory"
+        ]
+      },
+      "schema_variant": {
+        "type": "string",
+        "minLength": 1
+      },
+      "support_plan_digest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "cost_plan_digest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "estimated_work_minutes": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "control_epoch": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "manifest": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "artifact_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "license": {
+              "enum": [
+                "Apache-2.0",
+                "CC-BY-4.0"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "code",
+                "schema",
+                "docs",
+                "synthetic_fixture"
+              ]
+            }
+          },
+          "required": [
+            "artifact_id",
+            "path",
+            "sha256",
+            "license",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "dependency_manifest_digest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "build_manifest_digest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "required": [
+      "candidate_id",
+      "product",
+      "target",
+      "version",
+      "proposer_id",
+      "state",
+      "release_class",
+      "schema_variant",
+      "support_plan_digest",
+      "cost_plan_digest",
+      "estimated_work_minutes",
+      "control_epoch",
+      "manifest",
+      "dependency_manifest_digest",
+      "build_manifest_digest"
+    ],
+    "additionalProperties": false
+  },
+  "synthetic_control": {
+    "candidate": {
+      "candidate_id": "C-SYNTH-01",
+      "product": "synthetic-governance-test",
+      "target": "public-demo-target",
+      "version": "0.1.0",
+      "proposer_id": "author-synthetic",
+      "state": "approved",
+      "release_class": "product_onboarding",
+      "schema_variant": "v1-contract1.0",
+      "support_plan_digest": "f9ba0e504c4f8cf142788a3091f76b9a4dcc16cf7468f111992f1b8e1169bd41",
+      "cost_plan_digest": "21cdb2800039c68e6dbdda846c0faa2d58861b0ff5d789d5345d820aeb7c83fa",
+      "estimated_work_minutes": 30,
+      "control_epoch": 4,
+      "manifest": [
+        {
+          "artifact_id": "A-DEMO-DOC",
+          "path": "README.md",
+          "sha256": "9a19e2c033ec99698ab4c20a3a07c77ac9393b4263a9577c11ea96692369d690",
+          "license": "CC-BY-4.0",
+          "kind": "docs"
+        },
+        {
+          "artifact_id": "A-DEMO-FIXTURE",
+          "path": "fixtures/scenario.json",
+          "sha256": "f35a635007844f621eef63e7c319515e15f306eeb1338143e0d5b6d6f5ab191e",
+          "license": "CC-BY-4.0",
+          "kind": "synthetic_fixture"
+        }
+      ],
+      "dependency_manifest_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "build_manifest_digest": "298889f89b213cfd9f90627891449527dc4414cca509120af95d4a40079eb2fe"
+    },
+    "context": {
+      "now": "2026-11-11T12:00:00+00:00",
+      "control_available": true,
+      "control_epoch": 4,
+      "artifact_registry": {
+        "A-DEMO-DOC": {
+          "path": "README.md",
+          "kind": "docs",
+          "content": "G7 invented governance example. This is not a runnable release.\n",
+          "license": "CC-BY-4.0",
+          "provenance": "authored_clean",
+          "rights_id": "R-DOC",
+          "owner_id": "synthetic-owner",
+          "file_type": "regular",
+          "lineage": [],
+          "sha256": "9a19e2c033ec99698ab4c20a3a07c77ac9393b4263a9577c11ea96692369d690"
+        },
+        "A-DEMO-FIXTURE": {
+          "path": "fixtures/scenario.json",
+          "kind": "synthetic_fixture",
+          "content": "{\"universe\":\"SYNTH-DEMO\",\"example\":\"wholly invented\"}\n",
+          "license": "CC-BY-4.0",
+          "provenance": "synthetic_from_scratch",
+          "rights_id": "R-FIX",
+          "owner_id": "synthetic-owner",
+          "file_type": "regular",
+          "lineage": [],
+          "sha256": "f35a635007844f621eef63e7c319515e15f306eeb1338143e0d5b6d6f5ab191e"
+        }
+      },
+      "staged_ids": [
+        "A-DEMO-DOC",
+        "A-DEMO-FIXTURE"
+      ],
+      "allowed_paths": [
+        "README.md",
+        "fixtures/scenario.json"
+      ],
+      "rights_registry": {
+        "R-DOC": {
+          "artifact_id": "A-DEMO-DOC",
+          "artifact_digest": "9a19e2c033ec99698ab4c20a3a07c77ac9393b4263a9577c11ea96692369d690",
+          "owner_id": "synthetic-owner",
+          "state": "allowed",
+          "act": "public_release",
+          "recipient": "public",
+          "license": "CC-BY-4.0",
+          "valid_until": "2026-11-12T00:00:00+00:00",
+          "revision": 1,
+          "basis": "Invented positive-control authority, not actual licence/operator decision"
+        },
+        "R-FIX": {
+          "artifact_id": "A-DEMO-FIXTURE",
+          "artifact_digest": "f35a635007844f621eef63e7c319515e15f306eeb1338143e0d5b6d6f5ab191e",
+          "owner_id": "synthetic-owner",
+          "state": "allowed",
+          "act": "public_release",
+          "recipient": "public",
+          "license": "CC-BY-4.0",
+          "valid_until": "2026-11-12T00:00:00+00:00",
+          "revision": 1,
+          "basis": "Invented positive-control authority, not actual licence/operator decision"
+        }
+      },
+      "principal_registry": {
+        "author-synthetic": {
+          "active": true,
+          "authenticated": true,
+          "generation": 1,
+          "kind": "agent",
+          "permissions": [
+            "agent.propose"
+          ]
+        },
+        "reviewer-synthetic": {
+          "active": true,
+          "authenticated": true,
+          "generation": 2,
+          "kind": "human",
+          "permissions": [
+            "release.review_rights",
+            "release.review_security"
+          ]
+        },
+        "owner-synthetic": {
+          "active": true,
+          "authenticated": true,
+          "generation": 3,
+          "kind": "human",
+          "permissions": [
+            "release.publish"
+          ]
+        }
+      },
+      "review_registry": {
+        "RV-RIGHTS": {
+          "id": "RV-RIGHTS",
+          "kind": "rights",
+          "candidate_digest": "0d39a4e9ebe520ed01f82a10c866297d787a9bc2ea2473152ac2a220c68d41fc",
+          "state": "approved",
+          "revoked": false,
+          "signer_id": "reviewer-synthetic",
+          "signer_generation": 2,
+          "control_epoch": 4,
+          "rights_revisions": {
+            "R-DOC": 1,
+            "R-FIX": 1
+          },
+          "valid_until": "2026-11-12T00:00:00+00:00"
+        },
+        "RV-SECURITY": {
+          "id": "RV-SECURITY",
+          "kind": "security",
+          "candidate_digest": "0d39a4e9ebe520ed01f82a10c866297d787a9bc2ea2473152ac2a220c68d41fc",
+          "state": "approved",
+          "revoked": false,
+          "signer_id": "reviewer-synthetic",
+          "signer_generation": 2,
+          "control_epoch": 4,
+          "rights_revisions": {
+            "R-DOC": 1,
+            "R-FIX": 1
+          },
+          "valid_until": "2026-11-12T00:00:00+00:00"
+        }
+      },
+      "review_ids": [
+        "RV-RIGHTS",
+        "RV-SECURITY"
+      ],
+      "authorization": {
+        "candidate_digest": "0d39a4e9ebe520ed01f82a10c866297d787a9bc2ea2473152ac2a220c68d41fc",
+        "target": "public-demo-target",
+        "state": "approved",
+        "revoked": false,
+        "signer_id": "owner-synthetic",
+        "signer_generation": 3,
+        "control_epoch": 4,
+        "act": "public_release",
+        "valid_until": "2026-11-12T00:00:00+00:00"
+      },
+      "registered_identity": {
+        "candidate_id": "C-SYNTH-01",
+        "product": "synthetic-governance-test",
+        "target": "public-demo-target",
+        "version": "0.1.0",
+        "digest": "0d39a4e9ebe520ed01f82a10c866297d787a9bc2ea2473152ac2a220c68d41fc",
+        "state": "approved"
+      },
+      "dependencies_complete": true,
+      "dependency_entries": [],
+      "rights_current": true,
+      "security_report_digest": "0d39a4e9ebe520ed01f82a10c866297d787a9bc2ea2473152ac2a220c68d41fc",
+      "security_findings_open": 0,
+      "implemented_slice_evidence": true,
+      "two_domain_evidence": false,
+      "support_plan_digest": "f9ba0e504c4f8cf142788a3091f76b9a4dcc16cf7468f111992f1b8e1169bd41",
+      "cost_plan_digest": "21cdb2800039c68e6dbdda846c0faa2d58861b0ff5d789d5345d820aeb7c83fa",
+      "work_remaining_minutes": 60,
+      "budget_authorized": true,
+      "receipt": null,
+      "fixture_only": true,
+      "build_manifest": {
+        "kind": "entirely_invented_governance_fixture",
+        "runtime": "synthetic-python-3.13.18",
+        "platform": "synthetic-platform",
+        "build_tools": [],
+        "artifact_identity": "synthetic-not-built"
+      }
+    }
+  }
+}

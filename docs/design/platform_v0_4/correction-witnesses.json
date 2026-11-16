@@ -1,0 +1,2536 @@
+{
+  "projection_reads": [
+    {
+      "kind": "event",
+      "request": {
+        "semantic_ref": {
+          "id": "event-update-permit",
+          "version": "1"
+        },
+        "projection_ref": {
+          "id": "projection-event-update-permit-1",
+          "version": "1"
+        }
+      },
+      "response": {
+        "projection_ref": {
+          "id": "projection-event-update-permit-1",
+          "version": "1"
+        },
+        "publication_ref": {
+          "id": "publication-permit-update",
+          "version": "1"
+        },
+        "event": {
+          "event_ref": {
+            "id": "event-update-permit",
+            "version": "1"
+          },
+          "case_ref": {
+            "id": "case-permit",
+            "version": "2"
+          },
+          "occurrence_id": "occurrence-update-permit",
+          "profile_ref": {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          "rule_ref": {
+            "id": "synthetic.permit.rule.update",
+            "version": "0.1"
+          },
+          "claim_class": "observed_administrative_activity",
+          "label": "permit_administrative_change",
+          "operation": "upsert",
+          "cause": "source_observation",
+          "before_assertion_refs": [
+            {
+              "id": "assertion-permit",
+              "version": "1"
+            }
+          ],
+          "after_assertion_refs": [
+            {
+              "id": "assertion-permit-update",
+              "version": "1"
+            }
+          ],
+          "evidence_refs": [
+            {
+              "id": "evidence-permit",
+              "version": "1",
+              "projection_ref": {
+                "id": "projection-evidence-permit",
+                "version": "1"
+              }
+            },
+            {
+              "id": "evidence-permit-update",
+              "version": "1",
+              "projection_ref": {
+                "id": "projection-evidence-permit-update",
+                "version": "1"
+              }
+            }
+          ],
+          "coverage_refs": [
+            {
+              "id": "coverage-permit",
+              "version": "1"
+            }
+          ],
+          "comparison_frame_ref": {
+            "id": "comparison-permit",
+            "version": "1"
+          },
+          "supersedes_event_ref": null,
+          "materiality": "meaningful_administrative_update",
+          "source_effective_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "first_observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "inferred_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "inference"
+          },
+          "publication_ref": {
+            "id": "publication-permit-update",
+            "version": "1"
+          },
+          "limitations": [
+            "not a newly occurring opportunity"
+          ],
+          "buyer_window": "unknown"
+        }
+      },
+      "current_policy": "allow",
+      "expected": "exact_equal"
+    },
+    {
+      "kind": "event",
+      "request": {
+        "semantic_ref": {
+          "id": "event-update-permit",
+          "version": "2"
+        },
+        "projection_ref": {
+          "id": "projection-event-update-permit-2",
+          "version": "1"
+        }
+      },
+      "response": {
+        "projection_ref": {
+          "id": "projection-event-update-permit-2",
+          "version": "1"
+        },
+        "publication_ref": {
+          "id": "publication-permit-correction",
+          "version": "1"
+        },
+        "event": {
+          "event_ref": {
+            "id": "event-update-permit",
+            "version": "2"
+          },
+          "case_ref": {
+            "id": "case-permit",
+            "version": "3"
+          },
+          "occurrence_id": "occurrence-update-permit",
+          "profile_ref": {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          "rule_ref": {
+            "id": "synthetic.permit.rule.correction",
+            "version": "0.1"
+          },
+          "claim_class": "system_interpretation",
+          "label": "system_correction",
+          "operation": "correct",
+          "cause": "source_correction",
+          "before_assertion_refs": [
+            {
+              "id": "assertion-permit-update",
+              "version": "1"
+            }
+          ],
+          "after_assertion_refs": [
+            {
+              "id": "assertion-permit-correction",
+              "version": "1"
+            }
+          ],
+          "evidence_refs": [
+            {
+              "id": "evidence-permit",
+              "version": "2",
+              "projection_ref": {
+                "id": "projection-evidence-permit-correction",
+                "version": "1"
+              }
+            }
+          ],
+          "coverage_refs": [
+            {
+              "id": "coverage-permit",
+              "version": "1"
+            }
+          ],
+          "comparison_frame_ref": {
+            "id": "comparison-permit",
+            "version": "1"
+          },
+          "supersedes_event_ref": {
+            "id": "event-update-permit",
+            "version": "1",
+            "projection_ref": {
+              "id": "projection-event-update-permit-1",
+              "version": "1"
+            }
+          },
+          "materiality": "required_correction",
+          "source_effective_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "first_observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "inferred_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "inference"
+          },
+          "publication_ref": {
+            "id": "publication-permit-correction",
+            "version": "1"
+          },
+          "limitations": [
+            "not a newly occurring opportunity"
+          ],
+          "buyer_window": "unknown"
+        }
+      },
+      "current_policy": "allow",
+      "expected": "exact_equal"
+    },
+    {
+      "kind": "evidence",
+      "request": {
+        "semantic_ref": {
+          "id": "evidence-permit",
+          "version": "1"
+        },
+        "projection_ref": {
+          "id": "projection-evidence-permit",
+          "version": "1"
+        }
+      },
+      "response": {
+        "projection_ref": {
+          "id": "projection-evidence-permit",
+          "version": "1"
+        },
+        "publication_ref": {
+          "id": "publication-permit-baseline",
+          "version": "1"
+        },
+        "evidence": {
+          "evidence_ref": {
+            "id": "evidence-permit",
+            "version": "1"
+          },
+          "profile_ref": {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          "native_record_ref": {
+            "profile_ref": {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            "resource_ref": {
+              "id": "resource-permit",
+              "version": "1"
+            },
+            "epoch": "fictional-epoch",
+            "record_kind": "permit_revision_membership",
+            "native_key": {
+              "kind": "synthetic_permit_v1",
+              "permit_number": "FICTIONAL-P41",
+              "revision_number": {
+                "state": "present",
+                "value": "01"
+              }
+            },
+            "record_version_ref": {
+              "id": "native-permit",
+              "version": "1"
+            }
+          },
+          "native_payload": {
+            "profile_kind": "synthetic_permit_v1",
+            "key": {
+              "kind": "synthetic_permit_v1",
+              "permit_number": "FICTIONAL-P41",
+              "revision_number": {
+                "state": "present",
+                "value": "01"
+              }
+            },
+            "resource_membership": "active_view",
+            "native_status": {
+              "state": "present",
+              "value": "issued"
+            },
+            "decision_date": {
+              "state": "present",
+              "value": "2030-01-01"
+            },
+            "address_roles": [
+              {
+                "address_token": "fictional-A",
+                "role": "project_site"
+              },
+              {
+                "address_token": "fictional-B",
+                "role": "mailing"
+              }
+            ],
+            "party_roles": [
+              {
+                "party_token": "fictional-party-0",
+                "role_code": "role-0"
+              },
+              {
+                "party_token": "fictional-party-1",
+                "role_code": "role-1"
+              },
+              {
+                "party_token": "fictional-party-2",
+                "role_code": "role-2"
+              },
+              {
+                "party_token": "fictional-party-3",
+                "role_code": "role-3"
+              },
+              {
+                "party_token": "fictional-party-4",
+                "role_code": "role-4"
+              }
+            ],
+            "source_revision": "fixture-1",
+            "project_area": {
+              "state": "present",
+              "value": "fictional-district"
+            }
+          },
+          "observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "source_published_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "retention_state": "synthetic_retained",
+          "locator": null,
+          "limitations": [
+            "fictional data; not original source bytes"
+          ]
+        }
+      },
+      "current_policy": "allow",
+      "expected": "exact_equal"
+    },
+    {
+      "kind": "evidence",
+      "request": {
+        "semantic_ref": {
+          "id": "evidence-permit",
+          "version": "2"
+        },
+        "projection_ref": {
+          "id": "projection-evidence-permit-correction",
+          "version": "1"
+        }
+      },
+      "response": {
+        "projection_ref": {
+          "id": "projection-evidence-permit-correction",
+          "version": "1"
+        },
+        "publication_ref": {
+          "id": "publication-permit-correction",
+          "version": "1"
+        },
+        "evidence": {
+          "evidence_ref": {
+            "id": "evidence-permit",
+            "version": "2"
+          },
+          "profile_ref": {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          "native_record_ref": {
+            "profile_ref": {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            "resource_ref": {
+              "id": "resource-permit",
+              "version": "1"
+            },
+            "epoch": "fictional-epoch",
+            "record_kind": "permit_revision_membership",
+            "native_key": {
+              "kind": "synthetic_permit_v1",
+              "permit_number": "FICTIONAL-P41",
+              "revision_number": {
+                "state": "present",
+                "value": "01"
+              }
+            },
+            "record_version_ref": {
+              "id": "native-permit-correction",
+              "version": "1"
+            }
+          },
+          "native_payload": {
+            "profile_kind": "synthetic_permit_v1",
+            "key": {
+              "kind": "synthetic_permit_v1",
+              "permit_number": "FICTIONAL-P41",
+              "revision_number": {
+                "state": "present",
+                "value": "01"
+              }
+            },
+            "resource_membership": "cleared_view",
+            "native_status": {
+              "state": "present",
+              "value": "administrative-correction"
+            },
+            "decision_date": {
+              "state": "present",
+              "value": "2030-01-01"
+            },
+            "address_roles": [
+              {
+                "address_token": "fictional-A",
+                "role": "project_site"
+              },
+              {
+                "address_token": "fictional-B",
+                "role": "mailing"
+              }
+            ],
+            "party_roles": [
+              {
+                "party_token": "fictional-party-0",
+                "role_code": "role-0"
+              },
+              {
+                "party_token": "fictional-party-1",
+                "role_code": "role-1"
+              },
+              {
+                "party_token": "fictional-party-2",
+                "role_code": "role-2"
+              },
+              {
+                "party_token": "fictional-party-3",
+                "role_code": "role-3"
+              },
+              {
+                "party_token": "fictional-party-4",
+                "role_code": "role-4"
+              }
+            ],
+            "source_revision": "fixture-1",
+            "project_area": {
+              "state": "present",
+              "value": "fictional-district"
+            }
+          },
+          "observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "source_published_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "retention_state": "synthetic_retained",
+          "locator": null,
+          "limitations": [
+            "fictional data; not original source bytes"
+          ]
+        }
+      },
+      "current_policy": "allow",
+      "expected": "exact_equal"
+    }
+  ],
+  "projection_negative": [
+    {
+      "mutation": "wrong semantic version",
+      "expected": "reject_no_latest_substitution"
+    },
+    {
+      "mutation": "wrong projection version",
+      "expected": "reject_no_other_projection"
+    },
+    {
+      "mutation": "current policy revoked",
+      "expected": "safe_error_no_payload"
+    }
+  ],
+  "window_progression": [
+    {
+      "request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-baseline-window",
+          "snapshot_ref": {
+            "id": "snapshot-1",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 2,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      },
+      "response_session": {
+        "session_id": "fictional-two-profile-updates-window",
+        "tenant_id": "fictional-tenant",
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "snapshot_ref": {
+          "id": "snapshot-2",
+          "version": "1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "expires_at": "2030-01-03T10:00:00Z",
+        "status": "active",
+        "policy_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "policy_generation": 1
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "policy_generation": 1
+          }
+        ],
+        "publication_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "publication_sequence": 2
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "publication_sequence": 2
+          }
+        ],
+        "window_kind": "changes",
+        "predecessor_session_id": "fictional-baseline-window",
+        "predecessor_checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-baseline-window",
+          "snapshot_ref": {
+            "id": "snapshot-1",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 2,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "baseline_complete": true
+      },
+      "next_request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-two-profile-updates-window",
+          "snapshot_ref": {
+            "id": "snapshot-2",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 4,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      }
+    },
+    {
+      "request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-two-profile-updates-window",
+          "snapshot_ref": {
+            "id": "snapshot-2",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 4,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      },
+      "response_session": {
+        "session_id": "fictional-two-profile-corrections-window",
+        "tenant_id": "fictional-tenant",
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "snapshot_ref": {
+          "id": "snapshot-3",
+          "version": "1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "expires_at": "2030-01-03T10:00:00Z",
+        "status": "active",
+        "policy_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "policy_generation": 1
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "policy_generation": 1
+          }
+        ],
+        "publication_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "publication_sequence": 3
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "publication_sequence": 3
+          }
+        ],
+        "window_kind": "changes",
+        "predecessor_session_id": "fictional-two-profile-updates-window",
+        "predecessor_checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-two-profile-updates-window",
+          "snapshot_ref": {
+            "id": "snapshot-2",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 4,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "baseline_complete": true
+      },
+      "next_request": {
+        "checkpoint": {
+          "token": "fictional-unusable-token",
+          "session_id": "fictional-two-profile-corrections-window",
+          "snapshot_ref": {
+            "id": "snapshot-3",
+            "version": "1"
+          },
+          "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+          "schema_ref": {
+            "id": "urn:enargeia:platform:0.1",
+            "version": "0.1"
+          },
+          "profile_refs": [
+            {
+              "id": "synthetic-permit",
+              "version": "0.1"
+            },
+            {
+              "id": "synthetic-licence",
+              "version": "0.1"
+            }
+          ],
+          "policy_generation": 1,
+          "projection_generation": 1,
+          "position": 6,
+          "expires_at": "2030-01-03T10:00:00Z"
+        },
+        "page_size": 100,
+        "include_required_corrections": true
+      }
+    }
+  ],
+  "mapping_cases": [
+    {
+      "profile": "synthetic-permit",
+      "input_selector": "/native_status",
+      "input": {
+        "state": "present",
+        "value": " issued "
+      },
+      "expected": {
+        "state": "present",
+        "value": " issued "
+      }
+    },
+    {
+      "profile": "synthetic-licence",
+      "input_selector": "/business_key",
+      "input": {
+        "state": "unavailable",
+        "reason": "conflicting linkage"
+      },
+      "expected": {
+        "state": "unavailable",
+        "reason": "conflicting linkage"
+      }
+    }
+  ],
+  "mapping_negative": [
+    {
+      "mutation": "trim issued literal",
+      "expected": "reject"
+    },
+    {
+      "mutation": "convert renewal to opening",
+      "expected": "reject"
+    },
+    {
+      "mutation": "unknown to empty string",
+      "expected": "reject"
+    },
+    {
+      "mutation": "unsupported code to world state",
+      "expected": "reject"
+    }
+  ],
+  "rule_negative": [
+    {
+      "mutation": "baseline rule used for update",
+      "expected": "reject"
+    },
+    {
+      "mutation": "licence predicate dispatched to permit rule",
+      "expected": "reject"
+    },
+    {
+      "mutation": "partial comparison emits change",
+      "expected": "reject"
+    },
+    {
+      "mutation": "renewal is new opening",
+      "expected": "reject"
+    }
+  ],
+  "page_progression": {
+    "first_page": {
+      "session": {
+        "session_id": "fictional-partial-baseline-window",
+        "tenant_id": "fictional-tenant",
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "snapshot_ref": {
+          "id": "snapshot-many",
+          "version": "1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "expires_at": "2030-01-03T10:00:00Z",
+        "status": "active",
+        "policy_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "policy_generation": 1
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "policy_generation": 1
+          }
+        ],
+        "publication_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "publication_sequence": 2
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "publication_sequence": 2
+          }
+        ],
+        "window_kind": "baseline",
+        "predecessor_session_id": null,
+        "predecessor_checkpoint": null,
+        "baseline_complete": false
+      },
+      "groups": [
+        {
+          "publication_ref": {
+            "id": "publication-licence-second-application",
+            "version": "1"
+          },
+          "order": 1,
+          "complete": true,
+          "case_versions": [
+            {
+              "case_ref": {
+                "id": "case-licence-A10",
+                "version": "1"
+              },
+              "public_id": "public-licence-A10",
+              "binding_version": "1",
+              "profile_ref": {
+                "id": "synthetic-licence",
+                "version": "0.1"
+              },
+              "domain_kind": "licence_activity",
+              "semantic_state": "provisional",
+              "identity_state": "direct",
+              "successor_public_ids": [],
+              "subject_refs": [
+                {
+                  "entity_ref": {
+                    "id": "application-A10",
+                    "version": "1"
+                  },
+                  "entity_kind": "application",
+                  "relation": "native_subject",
+                  "support": "supported",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-application-A10",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-application-A10",
+                        "version": "1"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "native_record_refs": [
+                {
+                  "profile_ref": {
+                    "id": "synthetic-licence",
+                    "version": "0.1"
+                  },
+                  "resource_ref": {
+                    "id": "resource-licence",
+                    "version": "1"
+                  },
+                  "epoch": "fictional-epoch",
+                  "record_kind": "licence_application",
+                  "native_key": {
+                    "kind": "synthetic_licence_v1",
+                    "record_kind": "application",
+                    "application_number": {
+                      "state": "present",
+                      "value": "FICTIONAL-A10"
+                    },
+                    "licence_number": {
+                      "state": "unavailable",
+                      "reason": "application only"
+                    },
+                    "term_key": {
+                      "state": "unavailable",
+                      "reason": "application has no term"
+                    }
+                  },
+                  "record_version_ref": {
+                    "id": "native-application-A10",
+                    "version": "1"
+                  }
+                }
+              ],
+              "domain_payload": {
+                "profile_kind": "synthetic_licence_v1",
+                "application_ref": {
+                  "id": "application-A10",
+                  "version": "1"
+                },
+                "licence_ref": null,
+                "term_ref": null,
+                "application_link_state": "unknown",
+                "business_identity_state": "unknown",
+                "episode_continuity": "unknown",
+                "administrative_cause": "issue",
+                "opening_state": "not_established"
+              },
+              "assertions": [],
+              "event_refs": [
+                {
+                  "id": "event-licence-A10",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-event-licence-A10-1",
+                    "version": "1"
+                  }
+                }
+              ],
+              "evidence_refs": [
+                {
+                  "id": "evidence-application-A10",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-application-A10",
+                    "version": "1"
+                  }
+                }
+              ],
+              "coverage_refs": [
+                {
+                  "id": "coverage-licence",
+                  "version": "1"
+                }
+              ],
+              "geography": {
+                "state": "unknown",
+                "reason": "application does not establish location"
+              },
+              "first_observed_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "observation"
+              },
+              "inferred_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "inference"
+              },
+              "publication_ref": {
+                "id": "publication-licence-second-application",
+                "version": "1"
+              },
+              "publication_visibility": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "publication_visibility_bound"
+              },
+              "limitations": [
+                "administrative activity only; continuity unresolved"
+              ],
+              "commercial_relevance": "not_established"
+            }
+          ],
+          "events": [
+            {
+              "event_ref": {
+                "id": "event-licence-A10",
+                "version": "1"
+              },
+              "case_ref": {
+                "id": "case-licence-A10",
+                "version": "1"
+              },
+              "occurrence_id": "occurrence-application-A10",
+              "profile_ref": {
+                "id": "synthetic-licence",
+                "version": "0.1"
+              },
+              "rule_ref": {
+                "id": "synthetic.licence.rule.new-application",
+                "version": "0.1"
+              },
+              "claim_class": "observed_administrative_activity",
+              "label": "licence_activity_observed",
+              "operation": "upsert",
+              "cause": "source_observation",
+              "before_assertion_refs": [],
+              "after_assertion_refs": [],
+              "evidence_refs": [
+                {
+                  "id": "evidence-application-A10",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-application-A10",
+                    "version": "1"
+                  }
+                }
+              ],
+              "coverage_refs": [
+                {
+                  "id": "coverage-licence",
+                  "version": "1"
+                }
+              ],
+              "comparison_frame_ref": {
+                "id": "comparison-licence",
+                "version": "1"
+              },
+              "supersedes_event_ref": null,
+              "materiality": "meaningful_administrative_update",
+              "source_effective_at": {
+                "state": "unknown",
+                "reason": "not supplied in fictional fixture"
+              },
+              "first_observed_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "observation"
+              },
+              "inferred_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "inference"
+              },
+              "publication_ref": {
+                "id": "publication-licence-second-application",
+                "version": "1"
+              },
+              "limitations": [
+                "not a newly occurring opportunity"
+              ],
+              "buyer_window": "unknown"
+            }
+          ],
+          "required_corrections": [],
+          "group_digest": "e325b393380efd8233cc666d03b77b59fb15e7467cacd9bcded8338f06255687",
+          "order_scope_ref": {
+            "id": "scope-synthetic-licence",
+            "version": "1"
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "coverage_ref": {
+            "id": "coverage-permit",
+            "version": "1"
+          },
+          "profile_ref": {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          "resource_refs": [
+            {
+              "id": "resource-permit",
+              "version": "1"
+            }
+          ],
+          "scope_kind": "synthetic_declared_frame",
+          "authority_area": {
+            "state": "supported",
+            "kind": "coverage_authority",
+            "area_id": "fictional-authority",
+            "role": "authority_coverage",
+            "precision": "authority",
+            "evidence_refs": [
+              {
+                "id": "evidence-permit",
+                "version": "1",
+                "projection_ref": {
+                  "id": "projection-evidence-permit",
+                  "version": "1"
+                }
+              }
+            ]
+          },
+          "record_location_capability": "declared_area",
+          "population_description": "explicit fictional frame, not any real jurisdiction",
+          "collection_state": "complete_declared_frame",
+          "comparison_state": "baseline_only",
+          "frame_ref": {
+            "id": "frame-permit",
+            "version": "1"
+          },
+          "required_partitions": [
+            "fictional-all"
+          ],
+          "missing_partitions": [],
+          "count": {
+            "state": "known",
+            "value": 1,
+            "basis": "declared_frame"
+          },
+          "observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "source_updated_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "history": "retained_synthetic",
+          "exclusions": [
+            "no real source, customer, opening or contact claim"
+          ],
+          "filter_capabilities": [
+            "coverage_authority",
+            "activity_class",
+            "observed_since",
+            "observed_until",
+            "record_area"
+          ],
+          "use_state": "synthetic_internal",
+          "policy_generation": 1
+        },
+        {
+          "coverage_ref": {
+            "id": "coverage-licence",
+            "version": "1"
+          },
+          "profile_ref": {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          },
+          "resource_refs": [
+            {
+              "id": "resource-licence",
+              "version": "1"
+            }
+          ],
+          "scope_kind": "synthetic_declared_frame",
+          "authority_area": {
+            "state": "supported",
+            "kind": "coverage_authority",
+            "area_id": "fictional-authority",
+            "role": "authority_coverage",
+            "precision": "authority",
+            "evidence_refs": [
+              {
+                "id": "evidence-licence",
+                "version": "1",
+                "projection_ref": {
+                  "id": "projection-evidence-licence",
+                  "version": "1"
+                }
+              }
+            ]
+          },
+          "record_location_capability": "unavailable",
+          "population_description": "explicit fictional frame, not any real jurisdiction",
+          "collection_state": "complete_declared_frame",
+          "comparison_state": "baseline_only",
+          "frame_ref": {
+            "id": "frame-licence",
+            "version": "1"
+          },
+          "required_partitions": [
+            "fictional-all"
+          ],
+          "missing_partitions": [],
+          "count": {
+            "state": "known",
+            "value": 1,
+            "basis": "declared_frame"
+          },
+          "observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "source_updated_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "history": "retained_synthetic",
+          "exclusions": [
+            "no real source, customer, opening or contact claim"
+          ],
+          "filter_capabilities": [
+            "coverage_authority",
+            "activity_class",
+            "observed_since",
+            "observed_until"
+          ],
+          "use_state": "synthetic_internal",
+          "policy_generation": 1
+        }
+      ],
+      "excluded_profiles": [],
+      "count": {
+        "state": "known",
+        "value": 1,
+        "basis": "returned_page"
+      },
+      "empty_reason": "not_empty",
+      "next_cursor": {
+        "token": "fictional-unusable-token",
+        "session_id": "fictional-partial-baseline-window",
+        "snapshot_ref": {
+          "id": "snapshot-many",
+          "version": "1"
+        },
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "position": 1,
+        "expires_at": "2030-01-03T10:00:00Z"
+      },
+      "checkpoint": {
+        "token": "fictional-unusable-token",
+        "session_id": "fictional-partial-baseline-window",
+        "snapshot_ref": {
+          "id": "snapshot-many",
+          "version": "1"
+        },
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "position": 1,
+        "expires_at": "2030-01-03T10:00:00Z"
+      },
+      "has_more": true,
+      "baseline_label": "observation_baseline_not_new_opportunity",
+      "service_notices": []
+    },
+    "next_request": {
+      "cursor": {
+        "token": "fictional-unusable-token",
+        "session_id": "fictional-partial-baseline-window",
+        "snapshot_ref": {
+          "id": "snapshot-many",
+          "version": "1"
+        },
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "position": 1,
+        "expires_at": "2030-01-03T10:00:00Z"
+      },
+      "page_size": 100
+    },
+    "terminal_page": {
+      "session": {
+        "session_id": "fictional-partial-baseline-window",
+        "tenant_id": "fictional-tenant",
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "snapshot_ref": {
+          "id": "snapshot-many",
+          "version": "1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "expires_at": "2030-01-03T10:00:00Z",
+        "status": "active",
+        "policy_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "policy_generation": 1
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "policy_generation": 1
+          }
+        ],
+        "publication_scope_versions": [
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-licence",
+              "version": "1"
+            },
+            "publication_sequence": 2
+          },
+          {
+            "scope_ref": {
+              "id": "scope-synthetic-permit",
+              "version": "1"
+            },
+            "publication_sequence": 2
+          }
+        ],
+        "window_kind": "baseline",
+        "predecessor_session_id": null,
+        "predecessor_checkpoint": null,
+        "baseline_complete": true
+      },
+      "groups": [
+        {
+          "publication_ref": {
+            "id": "publication-permit-baseline",
+            "version": "1"
+          },
+          "order": 1,
+          "complete": true,
+          "case_versions": [
+            {
+              "case_ref": {
+                "id": "case-permit",
+                "version": "1"
+              },
+              "public_id": "public-permit",
+              "binding_version": "1",
+              "profile_ref": {
+                "id": "synthetic-permit",
+                "version": "0.1"
+              },
+              "domain_kind": "permit_activity",
+              "semantic_state": "disputed",
+              "identity_state": "direct",
+              "successor_public_ids": [],
+              "subject_refs": [
+                {
+                  "entity_ref": {
+                    "id": "permit-subject",
+                    "version": "1"
+                  },
+                  "entity_kind": "permit",
+                  "relation": "native_subject",
+                  "support": "supported",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-permit",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-permit",
+                        "version": "1"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "native_record_refs": [
+                {
+                  "profile_ref": {
+                    "id": "synthetic-permit",
+                    "version": "0.1"
+                  },
+                  "resource_ref": {
+                    "id": "resource-permit",
+                    "version": "1"
+                  },
+                  "epoch": "fictional-epoch",
+                  "record_kind": "permit_revision_membership",
+                  "native_key": {
+                    "kind": "synthetic_permit_v1",
+                    "permit_number": "FICTIONAL-P41",
+                    "revision_number": {
+                      "state": "present",
+                      "value": "01"
+                    }
+                  },
+                  "record_version_ref": {
+                    "id": "native-permit",
+                    "version": "1"
+                  }
+                },
+                {
+                  "profile_ref": {
+                    "id": "synthetic-permit",
+                    "version": "0.1"
+                  },
+                  "resource_ref": {
+                    "id": "resource-permit",
+                    "version": "1"
+                  },
+                  "epoch": "fictional-epoch",
+                  "record_kind": "permit_revision_membership",
+                  "native_key": {
+                    "kind": "synthetic_permit_v1",
+                    "permit_number": "FICTIONAL-P41",
+                    "revision_number": {
+                      "state": "present",
+                      "value": "00"
+                    }
+                  },
+                  "record_version_ref": {
+                    "id": "native-permit-old",
+                    "version": "1"
+                  }
+                }
+              ],
+              "domain_payload": {
+                "profile_kind": "synthetic_permit_v1",
+                "permit_occurrence_ref": {
+                  "id": "permit-occurrence",
+                  "version": "1"
+                },
+                "revision_refs": [
+                  {
+                    "id": "revision-00",
+                    "version": "1"
+                  },
+                  {
+                    "id": "revision-01",
+                    "version": "1"
+                  }
+                ],
+                "resource_memberships": [
+                  "active_view",
+                  "cleared_view"
+                ],
+                "decision_date_state": "conflicting",
+                "physical_project_state": "not_established",
+                "role_association_count": 5,
+                "project_count_claim": "not_established"
+              },
+              "assertions": [
+                {
+                  "assertion_ref": {
+                    "id": "assertion-permit",
+                    "version": "1"
+                  },
+                  "predicate": "permit.native_status",
+                  "value": {
+                    "state": "present",
+                    "value": "issued"
+                  },
+                  "support": "supported",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-permit",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-permit",
+                        "version": "1"
+                      }
+                    }
+                  ],
+                  "source_effective": {
+                    "state": "unknown",
+                    "reason": "not supplied in fictional fixture"
+                  }
+                },
+                {
+                  "assertion_ref": {
+                    "id": "date-assertion-0",
+                    "version": "1"
+                  },
+                  "predicate": "permit.decision_date",
+                  "value": {
+                    "state": "present",
+                    "value": "2030-01-01"
+                  },
+                  "support": "uncertain",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-permit",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-permit",
+                        "version": "1"
+                      }
+                    }
+                  ],
+                  "source_effective": {
+                    "state": "unknown",
+                    "reason": "conflicting dates are not resolved by ordering"
+                  }
+                },
+                {
+                  "assertion_ref": {
+                    "id": "date-assertion-1",
+                    "version": "1"
+                  },
+                  "predicate": "permit.decision_date",
+                  "value": {
+                    "state": "present",
+                    "value": "2030-01-03"
+                  },
+                  "support": "uncertain",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-permit-old",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-permit-old",
+                        "version": "1"
+                      }
+                    }
+                  ],
+                  "source_effective": {
+                    "state": "unknown",
+                    "reason": "conflicting dates are not resolved by ordering"
+                  }
+                }
+              ],
+              "event_refs": [
+                {
+                  "id": "event-permit",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-event-permit-1",
+                    "version": "1"
+                  }
+                }
+              ],
+              "evidence_refs": [
+                {
+                  "id": "evidence-permit",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-permit",
+                    "version": "1"
+                  }
+                },
+                {
+                  "id": "evidence-permit-old",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-permit-old",
+                    "version": "1"
+                  }
+                }
+              ],
+              "coverage_refs": [
+                {
+                  "id": "coverage-permit",
+                  "version": "1"
+                }
+              ],
+              "geography": {
+                "state": "supported",
+                "kind": "record_area",
+                "area_id": "fictional-district",
+                "role": "project_site",
+                "precision": "declared_area",
+                "evidence_refs": [
+                  {
+                    "id": "evidence-permit",
+                    "version": "1",
+                    "projection_ref": {
+                      "id": "projection-evidence-permit",
+                      "version": "1"
+                    }
+                  }
+                ]
+              },
+              "first_observed_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "observation"
+              },
+              "inferred_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "inference"
+              },
+              "publication_ref": {
+                "id": "publication-permit-baseline",
+                "version": "1"
+              },
+              "publication_visibility": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "publication_visibility_bound"
+              },
+              "limitations": [
+                "administrative activity only; continuity unresolved"
+              ],
+              "commercial_relevance": "not_established"
+            }
+          ],
+          "events": [
+            {
+              "event_ref": {
+                "id": "event-permit",
+                "version": "1"
+              },
+              "case_ref": {
+                "id": "case-permit",
+                "version": "1"
+              },
+              "occurrence_id": "occurrence-permit",
+              "profile_ref": {
+                "id": "synthetic-permit",
+                "version": "0.1"
+              },
+              "rule_ref": {
+                "id": "synthetic.permit.rule.baseline",
+                "version": "0.1"
+              },
+              "claim_class": "observed_administrative_activity",
+              "label": "baseline_observed",
+              "operation": "baseline",
+              "cause": "initial_baseline",
+              "before_assertion_refs": [],
+              "after_assertion_refs": [
+                {
+                  "id": "assertion-permit",
+                  "version": "1"
+                }
+              ],
+              "evidence_refs": [
+                {
+                  "id": "evidence-permit",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-permit",
+                    "version": "1"
+                  }
+                },
+                {
+                  "id": "evidence-permit-old",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-permit-old",
+                    "version": "1"
+                  }
+                }
+              ],
+              "coverage_refs": [
+                {
+                  "id": "coverage-permit",
+                  "version": "1"
+                }
+              ],
+              "comparison_frame_ref": null,
+              "supersedes_event_ref": null,
+              "materiality": "baseline",
+              "source_effective_at": {
+                "state": "unknown",
+                "reason": "not supplied in fictional fixture"
+              },
+              "first_observed_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "observation"
+              },
+              "inferred_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "inference"
+              },
+              "publication_ref": {
+                "id": "publication-permit-baseline",
+                "version": "1"
+              },
+              "limitations": [
+                "not a newly occurring opportunity"
+              ],
+              "buyer_window": "unknown"
+            }
+          ],
+          "required_corrections": [],
+          "group_digest": "bfe4672c1d1ba0afb45d01bd0d2ecba11224ee85200cc35f28a7cddeb7a92291",
+          "order_scope_ref": {
+            "id": "scope-synthetic-permit",
+            "version": "1"
+          }
+        },
+        {
+          "publication_ref": {
+            "id": "publication-licence-update",
+            "version": "1"
+          },
+          "order": 2,
+          "complete": true,
+          "case_versions": [
+            {
+              "case_ref": {
+                "id": "case-licence",
+                "version": "2"
+              },
+              "public_id": "public-licence",
+              "binding_version": "1",
+              "profile_ref": {
+                "id": "synthetic-licence",
+                "version": "0.1"
+              },
+              "domain_kind": "licence_activity",
+              "semantic_state": "disputed",
+              "identity_state": "direct",
+              "successor_public_ids": [],
+              "subject_refs": [
+                {
+                  "entity_ref": {
+                    "id": "licence-subject",
+                    "version": "1"
+                  },
+                  "entity_kind": "licence",
+                  "relation": "native_subject",
+                  "support": "supported",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-licence",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-licence",
+                        "version": "1"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "native_record_refs": [
+                {
+                  "profile_ref": {
+                    "id": "synthetic-licence",
+                    "version": "0.1"
+                  },
+                  "resource_ref": {
+                    "id": "resource-licence",
+                    "version": "1"
+                  },
+                  "epoch": "fictional-epoch",
+                  "record_kind": "licence_term",
+                  "native_key": {
+                    "kind": "synthetic_licence_v1",
+                    "record_kind": "licence_term",
+                    "application_number": {
+                      "state": "present",
+                      "value": "FICTIONAL-A9"
+                    },
+                    "licence_number": {
+                      "state": "present",
+                      "value": "FICTIONAL-L9"
+                    },
+                    "term_key": {
+                      "state": "present",
+                      "value": "TERM-2"
+                    }
+                  },
+                  "record_version_ref": {
+                    "id": "native-licence",
+                    "version": "1"
+                  }
+                },
+                {
+                  "profile_ref": {
+                    "id": "synthetic-licence",
+                    "version": "0.1"
+                  },
+                  "resource_ref": {
+                    "id": "resource-licence",
+                    "version": "1"
+                  },
+                  "epoch": "fictional-epoch",
+                  "record_kind": "licence_application",
+                  "native_key": {
+                    "kind": "synthetic_licence_v1",
+                    "record_kind": "application",
+                    "application_number": {
+                      "state": "present",
+                      "value": "FICTIONAL-A9"
+                    },
+                    "licence_number": {
+                      "state": "present",
+                      "value": "FICTIONAL-L9"
+                    },
+                    "term_key": {
+                      "state": "present",
+                      "value": "TERM-2"
+                    }
+                  },
+                  "record_version_ref": {
+                    "id": "native-application",
+                    "version": "1"
+                  }
+                },
+                {
+                  "profile_ref": {
+                    "id": "synthetic-licence",
+                    "version": "0.1"
+                  },
+                  "resource_ref": {
+                    "id": "resource-licence",
+                    "version": "1"
+                  },
+                  "epoch": "fictional-epoch",
+                  "record_kind": "licence_term",
+                  "native_key": {
+                    "kind": "synthetic_licence_v1",
+                    "record_kind": "licence_term",
+                    "application_number": {
+                      "state": "present",
+                      "value": "FICTIONAL-A9"
+                    },
+                    "licence_number": {
+                      "state": "present",
+                      "value": "FICTIONAL-L9"
+                    },
+                    "term_key": {
+                      "state": "present",
+                      "value": "TERM-3"
+                    }
+                  },
+                  "record_version_ref": {
+                    "id": "native-licence-update",
+                    "version": "1"
+                  }
+                }
+              ],
+              "domain_payload": {
+                "profile_kind": "synthetic_licence_v1",
+                "application_ref": {
+                  "id": "application-A9",
+                  "version": "1"
+                },
+                "licence_ref": {
+                  "id": "licence-L9",
+                  "version": "1"
+                },
+                "term_ref": {
+                  "id": "term-3",
+                  "version": "1"
+                },
+                "application_link_state": "conflicting",
+                "business_identity_state": "conflicting",
+                "episode_continuity": "unknown",
+                "administrative_cause": "renewal",
+                "opening_state": "not_established"
+              },
+              "assertions": [
+                {
+                  "assertion_ref": {
+                    "id": "assertion-licence",
+                    "version": "1"
+                  },
+                  "predicate": "licence.native_status",
+                  "value": {
+                    "state": "present",
+                    "value": "renewed"
+                  },
+                  "support": "supported",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-licence",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-licence",
+                        "version": "1"
+                      }
+                    }
+                  ],
+                  "source_effective": {
+                    "state": "unknown",
+                    "reason": "not supplied in fictional fixture"
+                  }
+                },
+                {
+                  "assertion_ref": {
+                    "id": "business-assertion-0",
+                    "version": "1"
+                  },
+                  "predicate": "licence.business_key",
+                  "value": {
+                    "state": "present",
+                    "value": "CONFLICT-B"
+                  },
+                  "support": "uncertain",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-licence",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-licence",
+                        "version": "1"
+                      }
+                    }
+                  ],
+                  "source_effective": {
+                    "state": "unknown",
+                    "reason": "link conflict retained"
+                  }
+                },
+                {
+                  "assertion_ref": {
+                    "id": "business-assertion-1",
+                    "version": "1"
+                  },
+                  "predicate": "licence.business_key",
+                  "value": {
+                    "state": "present",
+                    "value": "CONFLICT-A"
+                  },
+                  "support": "uncertain",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-application",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-application",
+                        "version": "1"
+                      }
+                    }
+                  ],
+                  "source_effective": {
+                    "state": "unknown",
+                    "reason": "link conflict retained"
+                  }
+                },
+                {
+                  "assertion_ref": {
+                    "id": "assertion-licence-update",
+                    "version": "1"
+                  },
+                  "predicate": "licence.native_status",
+                  "value": {
+                    "state": "present",
+                    "value": "renewed-next-term"
+                  },
+                  "support": "supported",
+                  "evidence_refs": [
+                    {
+                      "id": "evidence-licence-update",
+                      "version": "1",
+                      "projection_ref": {
+                        "id": "projection-evidence-licence-update",
+                        "version": "1"
+                      }
+                    }
+                  ],
+                  "source_effective": {
+                    "state": "unknown",
+                    "reason": "not supplied in fictional fixture"
+                  }
+                }
+              ],
+              "event_refs": [
+                {
+                  "id": "event-licence",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-event-licence-1",
+                    "version": "1"
+                  }
+                },
+                {
+                  "id": "event-update-licence",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-event-update-licence-1",
+                    "version": "1"
+                  }
+                }
+              ],
+              "evidence_refs": [
+                {
+                  "id": "evidence-licence",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-licence",
+                    "version": "1"
+                  }
+                },
+                {
+                  "id": "evidence-application",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-application",
+                    "version": "1"
+                  }
+                },
+                {
+                  "id": "evidence-licence-update",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-licence-update",
+                    "version": "1"
+                  }
+                }
+              ],
+              "coverage_refs": [
+                {
+                  "id": "coverage-licence",
+                  "version": "1"
+                }
+              ],
+              "geography": {
+                "state": "unknown",
+                "reason": "authority area does not establish establishment site"
+              },
+              "first_observed_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "observation"
+              },
+              "inferred_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "inference"
+              },
+              "publication_ref": {
+                "id": "publication-licence-update",
+                "version": "1"
+              },
+              "publication_visibility": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "publication_visibility_bound"
+              },
+              "limitations": [
+                "administrative activity only; continuity unresolved"
+              ],
+              "commercial_relevance": "not_established"
+            }
+          ],
+          "events": [
+            {
+              "event_ref": {
+                "id": "event-update-licence",
+                "version": "1"
+              },
+              "case_ref": {
+                "id": "case-licence",
+                "version": "2"
+              },
+              "occurrence_id": "occurrence-update-licence",
+              "profile_ref": {
+                "id": "synthetic-licence",
+                "version": "0.1"
+              },
+              "rule_ref": {
+                "id": "synthetic.licence.rule.renewal",
+                "version": "0.1"
+              },
+              "claim_class": "observed_administrative_activity",
+              "label": "licence_term_update",
+              "operation": "upsert",
+              "cause": "source_observation",
+              "before_assertion_refs": [
+                {
+                  "id": "assertion-licence",
+                  "version": "1"
+                }
+              ],
+              "after_assertion_refs": [
+                {
+                  "id": "assertion-licence-update",
+                  "version": "1"
+                }
+              ],
+              "evidence_refs": [
+                {
+                  "id": "evidence-licence",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-licence",
+                    "version": "1"
+                  }
+                },
+                {
+                  "id": "evidence-licence-update",
+                  "version": "1",
+                  "projection_ref": {
+                    "id": "projection-evidence-licence-update",
+                    "version": "1"
+                  }
+                }
+              ],
+              "coverage_refs": [
+                {
+                  "id": "coverage-licence",
+                  "version": "1"
+                }
+              ],
+              "comparison_frame_ref": {
+                "id": "comparison-licence",
+                "version": "1"
+              },
+              "supersedes_event_ref": null,
+              "materiality": "meaningful_administrative_update",
+              "source_effective_at": {
+                "state": "unknown",
+                "reason": "not supplied in fictional fixture"
+              },
+              "first_observed_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "observation"
+              },
+              "inferred_at": {
+                "state": "known",
+                "value": "2030-01-02T10:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "basis": "inference"
+              },
+              "publication_ref": {
+                "id": "publication-licence-update",
+                "version": "1"
+              },
+              "limitations": [
+                "not a newly occurring opportunity"
+              ],
+              "buyer_window": "unknown"
+            }
+          ],
+          "required_corrections": [],
+          "group_digest": "f8d11e969800d922455584fd3fa81b80e583ad11010a5cd91c0e423092dbd4d5",
+          "order_scope_ref": {
+            "id": "scope-synthetic-licence",
+            "version": "1"
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "coverage_ref": {
+            "id": "coverage-permit",
+            "version": "1"
+          },
+          "profile_ref": {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          "resource_refs": [
+            {
+              "id": "resource-permit",
+              "version": "1"
+            }
+          ],
+          "scope_kind": "synthetic_declared_frame",
+          "authority_area": {
+            "state": "supported",
+            "kind": "coverage_authority",
+            "area_id": "fictional-authority",
+            "role": "authority_coverage",
+            "precision": "authority",
+            "evidence_refs": [
+              {
+                "id": "evidence-permit",
+                "version": "1",
+                "projection_ref": {
+                  "id": "projection-evidence-permit",
+                  "version": "1"
+                }
+              }
+            ]
+          },
+          "record_location_capability": "declared_area",
+          "population_description": "explicit fictional frame, not any real jurisdiction",
+          "collection_state": "complete_declared_frame",
+          "comparison_state": "baseline_only",
+          "frame_ref": {
+            "id": "frame-permit",
+            "version": "1"
+          },
+          "required_partitions": [
+            "fictional-all"
+          ],
+          "missing_partitions": [],
+          "count": {
+            "state": "known",
+            "value": 1,
+            "basis": "declared_frame"
+          },
+          "observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "source_updated_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "history": "retained_synthetic",
+          "exclusions": [
+            "no real source, customer, opening or contact claim"
+          ],
+          "filter_capabilities": [
+            "coverage_authority",
+            "activity_class",
+            "observed_since",
+            "observed_until",
+            "record_area"
+          ],
+          "use_state": "synthetic_internal",
+          "policy_generation": 1
+        },
+        {
+          "coverage_ref": {
+            "id": "coverage-licence",
+            "version": "1"
+          },
+          "profile_ref": {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          },
+          "resource_refs": [
+            {
+              "id": "resource-licence",
+              "version": "1"
+            }
+          ],
+          "scope_kind": "synthetic_declared_frame",
+          "authority_area": {
+            "state": "supported",
+            "kind": "coverage_authority",
+            "area_id": "fictional-authority",
+            "role": "authority_coverage",
+            "precision": "authority",
+            "evidence_refs": [
+              {
+                "id": "evidence-licence",
+                "version": "1",
+                "projection_ref": {
+                  "id": "projection-evidence-licence",
+                  "version": "1"
+                }
+              }
+            ]
+          },
+          "record_location_capability": "unavailable",
+          "population_description": "explicit fictional frame, not any real jurisdiction",
+          "collection_state": "complete_declared_frame",
+          "comparison_state": "baseline_only",
+          "frame_ref": {
+            "id": "frame-licence",
+            "version": "1"
+          },
+          "required_partitions": [
+            "fictional-all"
+          ],
+          "missing_partitions": [],
+          "count": {
+            "state": "known",
+            "value": 1,
+            "basis": "declared_frame"
+          },
+          "observed_at": {
+            "state": "known",
+            "value": "2030-01-02T10:00:00Z",
+            "precision": "instant",
+            "timezone": "UTC",
+            "basis": "observation"
+          },
+          "source_updated_at": {
+            "state": "unknown",
+            "reason": "not supplied in fictional fixture"
+          },
+          "history": "retained_synthetic",
+          "exclusions": [
+            "no real source, customer, opening or contact claim"
+          ],
+          "filter_capabilities": [
+            "coverage_authority",
+            "activity_class",
+            "observed_since",
+            "observed_until"
+          ],
+          "use_state": "synthetic_internal",
+          "policy_generation": 1
+        }
+      ],
+      "excluded_profiles": [],
+      "count": {
+        "state": "known",
+        "value": 2,
+        "basis": "returned_page"
+      },
+      "empty_reason": "not_empty",
+      "next_cursor": null,
+      "checkpoint": {
+        "token": "fictional-unusable-token",
+        "session_id": "fictional-partial-baseline-window",
+        "snapshot_ref": {
+          "id": "snapshot-many",
+          "version": "1"
+        },
+        "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+        "schema_ref": {
+          "id": "urn:enargeia:platform:0.1",
+          "version": "0.1"
+        },
+        "profile_refs": [
+          {
+            "id": "synthetic-permit",
+            "version": "0.1"
+          },
+          {
+            "id": "synthetic-licence",
+            "version": "0.1"
+          }
+        ],
+        "policy_generation": 1,
+        "projection_generation": 1,
+        "position": 3,
+        "expires_at": "2030-01-03T10:00:00Z"
+      },
+      "has_more": false,
+      "baseline_label": "observation_baseline_not_new_opportunity",
+      "service_notices": []
+    },
+    "same_cursor_retry_expected_same_group_digest": true,
+    "premature_changes": "reject before terminal complete-stream authority",
+    "server_completion_is_not_client_or_human_receipt": true
+  },
+  "window_negative": [
+    {
+      "mutation": "reuse predecessor session_id with different snapshot/vector",
+      "expected": "reject_immutable_identity"
+    },
+    {
+      "mutation": "changes from nonterminal baseline checkpoint",
+      "expected": "reject_incomplete_baseline"
+    },
+    {
+      "mutation": "fabricate publication in empty scope",
+      "expected": "reject_no_membership"
+    },
+    {
+      "mutation": "drop second same-scope publication",
+      "expected": "reject_incomplete_projection"
+    }
+  ]
+}

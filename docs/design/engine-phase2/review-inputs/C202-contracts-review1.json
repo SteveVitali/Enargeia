@@ -1,0 +1,3128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:design:phase2:C202:contracts:1",
+  "title": "C202 proposed semantic artifact contracts",
+  "status": "complete_design_candidate_pending_independent_review; no runtime or standards validation",
+  "generated_at": "2026-11-12T22:30:17Z",
+  "root_contract": {
+    "oneOf": [
+      {
+        "$ref": "#/$defs/SemanticEvidenceView"
+      },
+      {
+        "$ref": "#/$defs/SemanticMappingProfile"
+      },
+      {
+        "$ref": "#/$defs/DomainKnowledgePackage"
+      },
+      {
+        "$ref": "#/$defs/JoinabilityProposal"
+      },
+      {
+        "$ref": "#/$defs/TaskInvocation"
+      },
+      {
+        "$ref": "#/$defs/TaskResult"
+      },
+      {
+        "$ref": "#/$defs/SemanticProgram"
+      },
+      {
+        "$ref": "#/$defs/PromotionDecision"
+      },
+      {
+        "$ref": "#/$defs/SemanticAssuranceRecord"
+      }
+    ]
+  },
+  "$defs": {
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "kind",
+        "schema_version",
+        "digest"
+      ]
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "representation_versions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "relation_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "consequence_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "required": [
+        "task_kind",
+        "family_ids",
+        "source_refs",
+        "jurisdictions",
+        "representation_versions",
+        "relation_class",
+        "consequence_class",
+        "population_ref"
+      ]
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capture_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "representation_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_system": {
+          "type": "string",
+          "enum": [
+            "native_cell",
+            "document_page_region",
+            "extracted_text_offset",
+            "json_pointer",
+            "html_selector",
+            "metadata_field"
+          ]
+        },
+        "extraction_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_class": {
+          "type": "string",
+          "enum": [
+            "publisher_documentation",
+            "publisher_observation",
+            "third_party_documentation",
+            "human_adjudication",
+            "model_hypothesis"
+          ]
+        },
+        "uncertainties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "current_use_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "required": [
+        "capture_ref",
+        "representation_ref",
+        "locator",
+        "coordinate_system",
+        "extraction_version",
+        "evidence_class",
+        "uncertainties",
+        "current_use_ref"
+      ]
+    },
+    "SampleDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "type": "string",
+          "enum": [
+            "admitted",
+            "not_admitted",
+            "unavailable",
+            "expired",
+            "restricted"
+          ]
+        },
+        "frame_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selection_method": {
+          "type": "string",
+          "enum": [
+            "census",
+            "probability_sample",
+            "purposive",
+            "publisher_example",
+            "unknown",
+            "none"
+          ]
+        },
+        "selected_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "population_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "coverage_limits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "missing_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "availability",
+        "frame_ref",
+        "selection_method",
+        "selected_count",
+        "population_count",
+        "seed",
+        "truncated",
+        "coverage_limits",
+        "missing_reason"
+      ]
+    },
+    "MeaningClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "grain",
+            "key",
+            "namespace",
+            "time_role",
+            "unit",
+            "missingness",
+            "codebook",
+            "source_population",
+            "change_regime",
+            "relationship",
+            "identity_criterion"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "documented",
+            "observed_pattern",
+            "hypothesis",
+            "unresolved",
+            "contradicted"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "contrary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "claim_id",
+        "dimension",
+        "statement",
+        "basis",
+        "scope",
+        "support",
+        "contrary",
+        "alternatives",
+        "unknowns"
+      ]
+    },
+    "SemanticEvidenceView": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "source_contracts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "sample": {
+          "$ref": "#/$defs/SampleDescriptor"
+        },
+        "extraction_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "coverage_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "current_use_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "retention_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "parent_packet_ref": {
+          "$ref": "#/$defs/C201Ref"
+        },
+        "parent_packet_kind": {
+          "enum": [
+            "source_understanding",
+            "native_batch_ready"
+          ]
+        },
+        "parent_packet_fingerprint": {
+          "$ref": "C201-contracts.json#/$defs/Digest"
+        },
+        "consumer_receipt_ref": {
+          "$ref": "#/$defs/C201Ref"
+        },
+        "excluded_scope_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "workload_binding": {
+          "$ref": "#/$defs/WorkloadBinding"
+        }
+      },
+      "required": [
+        "artifact",
+        "scope",
+        "evidence",
+        "source_contracts",
+        "sample",
+        "extraction_versions",
+        "coverage_refs",
+        "current_use_refs",
+        "retention_refs",
+        "limits",
+        "parent_packet_ref",
+        "parent_packet_kind",
+        "parent_packet_fingerprint",
+        "consumer_receipt_ref",
+        "excluded_scope_reasons",
+        "workload_binding"
+      ]
+    },
+    "SemanticMappingProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "packet_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MeaningClaim"
+          },
+          "minItems": 1
+        },
+        "required_unresolved_claims": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "source_semantics_effective_interval": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assurance_policy_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "mapping_proposal_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          }
+        },
+        "joinability_proposal_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          }
+        },
+        "review_state": {
+          "enum": [
+            "draft",
+            "proposed",
+            "needs_evidence",
+            "rejected",
+            "reviewed"
+          ]
+        },
+        "review_decision_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "activation_binding_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workload_binding": {
+          "$ref": "#/$defs/WorkloadBinding"
+        }
+      },
+      "required": [
+        "artifact",
+        "packet_ref",
+        "scope",
+        "claims",
+        "required_unresolved_claims",
+        "source_semantics_effective_interval",
+        "assurance_policy_ref",
+        "mapping_proposal_refs",
+        "joinability_proposal_refs",
+        "review_state",
+        "review_decision_ref",
+        "activation_binding_ref",
+        "workload_binding"
+      ]
+    },
+    "DomainKnowledgePackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "ontology_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "definition_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "source_overlay_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "rule_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "positive_example_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "counterexample_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "rubric_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "prohibited_inferences": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "incompatibilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "retrieval_manifest_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "required": [
+        "artifact",
+        "ontology_refs",
+        "definition_refs",
+        "source_overlay_refs",
+        "rule_refs",
+        "positive_example_refs",
+        "counterexample_refs",
+        "rubric_refs",
+        "prohibited_inferences",
+        "incompatibilities",
+        "retrieval_manifest_ref"
+      ]
+    },
+    "IRExpression": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "read"
+              ]
+            },
+            "selector": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "op",
+            "selector"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "literal"
+              ]
+            },
+            "value": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "preserve_native"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/IRExpression"
+            }
+          },
+          "required": [
+            "op",
+            "input"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "parse_decimal"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/IRExpression"
+            },
+            "grammar_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "invalid_behavior": {
+              "type": "string",
+              "enum": [
+                "abstain",
+                "retain_unparsed"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "grammar_ref",
+            "invalid_behavior"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "parse_date"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/IRExpression"
+            },
+            "grammar_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "precision": {
+              "type": "string",
+              "enum": [
+                "day",
+                "month",
+                "year",
+                "local_datetime",
+                "instant"
+              ]
+            },
+            "timezone_basis": {
+              "type": "string",
+              "enum": [
+                "documented",
+                "unknown",
+                "not_applicable"
+              ]
+            },
+            "invalid_behavior": {
+              "type": "string",
+              "enum": [
+                "abstain",
+                "retain_unparsed"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "grammar_ref",
+            "precision",
+            "timezone_basis",
+            "invalid_behavior"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "convert_unit"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/IRExpression"
+            },
+            "conversion_rule_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "source_unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "conversion_rule_ref",
+            "source_unit",
+            "target_unit",
+            "basis"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "lookup_codebook"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/IRExpression"
+            },
+            "codebook_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "unknown_behavior": {
+              "type": "string",
+              "enum": [
+                "abstain",
+                "preserve_unmapped"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "input",
+            "codebook_ref",
+            "unknown_behavior"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "compose_key"
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IRExpression"
+              },
+              "minItems": 1
+            },
+            "namespace_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "epoch_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            }
+          },
+          "required": [
+            "op",
+            "components",
+            "namespace_ref",
+            "epoch_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "case"
+              ]
+            },
+            "condition_rule_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "then": {
+              "$ref": "#/$defs/IRExpression"
+            },
+            "else": {
+              "$ref": "#/$defs/IRExpression"
+            }
+          },
+          "required": [
+            "op",
+            "condition_rule_ref",
+            "then",
+            "else"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "model_extract",
+                "model_classify"
+              ]
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IRExpression"
+              },
+              "minItems": 1
+            },
+            "model_program_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "task_policy_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "result_schema_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "failure_behavior": {
+              "type": "string",
+              "enum": [
+                "abstain"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "inputs",
+            "model_program_ref",
+            "task_policy_ref",
+            "result_schema_ref",
+            "failure_behavior"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "abstain"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "op",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "MappingEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "edge_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_expression": {
+          "$ref": "#/$defs/IRExpression"
+        },
+        "target_predicate_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relation": {
+          "type": "string",
+          "enum": [
+            "equivalent_in_scope",
+            "source_narrower_than_target",
+            "source_broader_than_target",
+            "approximate",
+            "no_supported_mapping",
+            "not_representable"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "condition_rule_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "contrary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "counterexample_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "native_preservation_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "emission_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "unresolveds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "edge_id",
+        "source_expression",
+        "target_predicate_ref",
+        "relation",
+        "scope",
+        "condition_rule_refs",
+        "support",
+        "contrary",
+        "counterexample_refs",
+        "native_preservation_rule_ref",
+        "emission_rule_ref",
+        "unresolveds"
+      ]
+    },
+    "JoinabilityProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "left_grain_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "right_grain_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "left_key_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "right_key_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "namespace_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "cardinality": {
+          "type": "string",
+          "enum": [
+            "one_one",
+            "one_many",
+            "many_one",
+            "many_many",
+            "unknown"
+          ]
+        },
+        "temporal_predicate": {
+          "type": "string",
+          "enum": [
+            "same_snapshot",
+            "overlapping_valid_intervals",
+            "as_of",
+            "explicit_source_relation",
+            "unknown"
+          ]
+        },
+        "temporal_rule_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_relation_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "null_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "ambiguity_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "multiplicity_aggregation_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "diagnostic_manifest_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "counterexample_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "opportunity_only",
+            "proposed",
+            "needs_evidence",
+            "rejected"
+          ]
+        },
+        "source_profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "workload_binding": {
+          "$ref": "#/$defs/WorkloadBinding"
+        }
+      },
+      "required": [
+        "artifact",
+        "left_grain_ref",
+        "right_grain_ref",
+        "left_key_components",
+        "right_key_components",
+        "namespace_evidence",
+        "cardinality",
+        "temporal_predicate",
+        "temporal_rule_ref",
+        "output_relation_ref",
+        "null_rule_ref",
+        "ambiguity_rule_ref",
+        "multiplicity_aggregation_rule_ref",
+        "diagnostic_manifest_ref",
+        "counterexample_refs",
+        "scope",
+        "status",
+        "source_profile_refs",
+        "workload_binding"
+      ]
+    },
+    "BudgetProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "wall_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "model_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidate_pairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "child_jobs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cash_minor_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "charge_bound_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "human_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incident_reserved_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_queue_limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "artifact",
+        "wall_seconds",
+        "attempts",
+        "model_calls",
+        "tool_calls",
+        "input_tokens",
+        "output_tokens",
+        "evidence_bytes",
+        "output_records",
+        "candidate_pairs",
+        "child_jobs",
+        "currency",
+        "cash_minor_units",
+        "charge_bound_ref",
+        "human_seconds",
+        "incident_reserved_seconds",
+        "review_queue_limit",
+        "expires_at"
+      ]
+    },
+    "TaskInvocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "task_policy_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "packet_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "package_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "result_schema_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "model_program_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowed_tool_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "current_authority_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "budget_root_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "budget_profile_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancellation_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effect_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_sink": {
+          "type": "string",
+          "enum": [
+            "proposal_registry",
+            "evaluation_staging",
+            "typed_judgment_staging"
+          ]
+        },
+        "canonical_write_authority": {
+          "const": false
+        }
+      },
+      "required": [
+        "task_id",
+        "scope",
+        "task_policy_ref",
+        "packet_ref",
+        "package_ref",
+        "result_schema_ref",
+        "model_program_ref",
+        "allowed_tool_operations",
+        "current_authority_ref",
+        "budget_root_id",
+        "budget_profile_ref",
+        "deadline",
+        "cancellation_generation",
+        "effect_fingerprint",
+        "output_sink",
+        "canonical_write_authority"
+      ]
+    },
+    "TaskResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "completed_typed_judgment",
+            "abstained",
+            "needs_evidence",
+            "blocked_policy",
+            "budget_exhausted",
+            "failed_transient",
+            "failed_contract",
+            "cancelled",
+            "outcome_unknown"
+          ]
+        },
+        "output_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "contrary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "checkable_rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unresolveds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "trace_manifest_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "usage_receipt_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accepted_by": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "task_id",
+        "status",
+        "output_refs",
+        "support",
+        "contrary",
+        "checkable_rationale",
+        "unresolveds",
+        "trace_manifest_ref",
+        "usage_receipt_ref",
+        "error_code",
+        "accepted_by"
+      ]
+    },
+    "SemanticProgram": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "source_profile_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "mapping_proposal_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "ontology_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "compiler_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "runtime_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "transform_library_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "input_schema_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "output_schema_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "mapping_edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MappingEdge"
+          },
+          "minItems": 1
+        },
+        "deterministic": {
+          "type": "boolean"
+        },
+        "model_program_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "validation_manifest_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "budget_profile_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "emission_rule_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "artifact",
+        "source_profile_ref",
+        "mapping_proposal_ref",
+        "ontology_refs",
+        "compiler_ref",
+        "runtime_ref",
+        "transform_library_ref",
+        "input_schema_ref",
+        "output_schema_ref",
+        "mapping_edges",
+        "deterministic",
+        "model_program_refs",
+        "validation_manifest_ref",
+        "budget_profile_ref",
+        "emission_rule_refs"
+      ]
+    },
+    "PromotionDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny",
+            "inconclusive"
+          ]
+        },
+        "program_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "proposal_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "dependency_manifest_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "readout_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1
+        },
+        "replay_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "impact_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "current_control_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authority_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "required_approval_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "prior_binding_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discretion_mode": {
+          "type": "string",
+          "enum": [
+            "D0",
+            "D1",
+            "D2",
+            "D3",
+            "D4"
+          ]
+        },
+        "allowed_effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "emit_proposal",
+              "emit_typed_judgment",
+              "activate_safe_class"
+            ]
+          },
+          "minItems": 0
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rollback_plan_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "required": [
+        "artifact",
+        "scope",
+        "decision",
+        "program_ref",
+        "proposal_ref",
+        "dependency_manifest_ref",
+        "readout_refs",
+        "replay_ref",
+        "impact_ref",
+        "policy_ref",
+        "current_control_generation",
+        "authority_ref",
+        "required_approval_refs",
+        "prior_binding_ref",
+        "discretion_mode",
+        "allowed_effects",
+        "expires_at",
+        "rollback_plan_ref"
+      ]
+    },
+    "SemanticAssuranceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "profile_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "method_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "assessed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "due_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "valid",
+            "due",
+            "expired",
+            "invalidated"
+          ]
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "trigger_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        },
+        "dependent_binding_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "artifact",
+        "profile_ref",
+        "claim_ids",
+        "evidence_refs",
+        "method_ref",
+        "assessed_at",
+        "due_at",
+        "expires_at",
+        "state",
+        "limits",
+        "trigger_refs",
+        "dependent_binding_refs"
+      ]
+    },
+    "EmissionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "action": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "emit_assertion"
+                  ]
+                },
+                "subject_expression": {
+                  "$ref": "#/$defs/IRExpression"
+                },
+                "predicate_ref": {
+                  "$ref": "#/$defs/ArtifactRef"
+                },
+                "value_expression": {
+                  "$ref": "#/$defs/IRExpression"
+                },
+                "valid_extent_rule_ref": {
+                  "$ref": "#/$defs/ArtifactRef"
+                },
+                "support_selector_refs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ArtifactRef"
+                  },
+                  "minItems": 1
+                },
+                "contrary_selector_refs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ArtifactRef"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "op",
+                "subject_expression",
+                "predicate_ref",
+                "value_expression",
+                "valid_extent_rule_ref",
+                "support_selector_refs",
+                "contrary_selector_refs"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "emit_native_relation"
+                  ]
+                },
+                "subject_expression": {
+                  "$ref": "#/$defs/IRExpression"
+                },
+                "relation_ref": {
+                  "$ref": "#/$defs/ArtifactRef"
+                },
+                "target_expression": {
+                  "$ref": "#/$defs/IRExpression"
+                },
+                "valid_extent_rule_ref": {
+                  "$ref": "#/$defs/ArtifactRef"
+                },
+                "support_selector_refs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ArtifactRef"
+                  },
+                  "minItems": 1
+                },
+                "contrary_selector_refs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ArtifactRef"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "op",
+                "subject_expression",
+                "relation_ref",
+                "target_expression",
+                "valid_extent_rule_ref",
+                "support_selector_refs",
+                "contrary_selector_refs"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "abstain"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "op",
+                "reason"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "artifact",
+        "action"
+      ]
+    },
+    "C201Packet": {
+      "$ref": "C201-contracts.json#/$defs/SemanticPacket"
+    },
+    "C201Ref": {
+      "$ref": "C201-contracts.json#/$defs/Ref"
+    },
+    "ConsumerReceipt": {
+      "$ref": "C201-contracts.json#/$defs/ConsumerReceipt"
+    },
+    "EvidenceNeed": {
+      "$ref": "C201-contracts.json#/$defs/EvidenceNeed"
+    },
+    "WorkloadBinding": {
+      "$ref": "C201-contracts.json#/$defs/WorkloadBinding"
+    }
+  },
+  "semantic_constraints_not_proved_by_json_schema": [
+    "Every ref resolves the exact kind/schema/version/digest and current permitted scope; a matching string or existing ID is insufficient.",
+    "No required claim can be documented/supported without relevant current evidence; observed sample patterns do not establish population-wide constraints.",
+    "Cardinality/time unknown or missing key authority blocks canonical join unless the particular output explicitly preserves uncertainty and its adopted contract permits it.",
+    "No-supported/not-representable mapping has null target and abstaining emission; broader-source mapping cannot emit a narrower target as an exact fact.",
+    "All recursive IR evaluation is depth/node/record bounded; no arbitrary code/SQL/network operators; every emitted predicate exists and type/grain/time agree.",
+    "SemanticProgram.deterministic is true iff no stochastic/model-dependent node exists in the transitive program dependencies.",
+    "Typed schemas must validate serialized tool and RPC boundaries, not only in-memory results.",
+    "Budget zero model calls means no model node may dispatch. Paid dispatch requires a nonnull authorized maximum charge basis fitting root reservations.",
+    "Review/incident limits share finite root capacity; required pending correction is not silently deleted on exhaustion.",
+    "Allow decisions require current independent applicable proof, exact tested/applied artifact equality, complete impact and admissible rollback/current authority.",
+    "Descriptive-only or inconclusive readout cannot authorize an achieved-quality or autonomy grant.",
+    "At activation compare current expected head/control/cancellation generations inside owning transaction and atomically append activation/audit/outbox.",
+    "All retry/cache/completed-result paths recheck current authority; expired retained evidence cannot be restored by digest.",
+    "Assessed/due/expiry dates parse as timezone-aware instants and follow the adopted policy; unchanged schema does not refresh semantic assurance.",
+    "No invented production timestamps, IDs or knowledge intervals on proposals; accepted canonical commits are D202-owned.",
+    "Canonical digest preimage contains identity/kind/schema/version and immutable payload/dependency digests, excluding only its own artifact.digest field; no hash self-reference. Every MappingEdge emission_rule_ref belongs to SemanticProgram emission_rule_refs and resolves an EmissionRule with compatible predicate/grain/scope.",
+    "C201 SemanticPacket is immutable upstream ownership. Derived SemanticEvidenceView must match exact parent kind/schema/fingerprint and cannot upgrade evidence, admission, coverage or native continuity.",
+    "C201 ConsumerReceipt intake acceptance never means semantic activation; selective acceptance records exact exclusions without changing parent denominator. EvidenceNeed never grants fetch authority.",
+    "SemanticMappingProfile review_state is authored lifecycle snapshot, not current authority. Current activation is separate immutable binding with exact program/evaluation/replay/impact/current-control checks.",
+    "B201 Q01-Q17 and C01-C14 obligations remain; J01 cannot pass on preloaded profiles, maintenance-only, all-unresolved actual links or synthetic positive relations. F201/O201 normative oracle design precedes agent-ready handoff."
+  ],
+  "state_transitions": [
+    {
+      "from": "draft",
+      "event": "submit",
+      "to": "submitted",
+      "owner": "semantic_author",
+      "guards": [
+        "immutable_candidate",
+        "current_proposal_authority"
+      ]
+    },
+    {
+      "from": "submitted",
+      "event": "compile",
+      "to": "compiled",
+      "owner": "compiler",
+      "guards": [
+        "typed_IR_valid",
+        "all_required_dependencies_resolve",
+        "bounded_pure_operations"
+      ]
+    },
+    {
+      "from": "compiled",
+      "event": "evaluate",
+      "to": "evaluation_pending",
+      "owner": "evaluator",
+      "guards": [
+        "frozen_charter",
+        "permitted_inputs",
+        "reserved_budget"
+      ]
+    },
+    {
+      "from": "evaluation_pending",
+      "event": "readout",
+      "to": "evaluation_passed|evaluation_failed|inconclusive",
+      "owner": "independent_evaluation",
+      "guards": [
+        "locked_actual_readout",
+        "no_hidden_denominator_changes"
+      ]
+    },
+    {
+      "from": "evaluation_passed",
+      "event": "prepare_activation",
+      "to": "activation_ready",
+      "owner": "release_authority",
+      "guards": [
+        "complete_replay_impact",
+        "exact_required_approvals",
+        "current_scope"
+      ]
+    },
+    {
+      "from": "activation_ready",
+      "event": "activate",
+      "to": "active",
+      "owner": "trusted_writer",
+      "guards": [
+        "atomic_current_guards",
+        "expected_head",
+        "same_tested_program",
+        "complete_dependency_binding"
+      ]
+    },
+    {
+      "from": "active",
+      "event": "invalidate",
+      "to": "suspended",
+      "owner": "maintenance_or_policy",
+      "guards": [
+        "actual_invalidation",
+        "barrier_before_recompute"
+      ]
+    },
+    {
+      "from": "active|suspended",
+      "event": "rollback",
+      "to": "superseded_by_new_activation",
+      "owner": "release_authority",
+      "guards": [
+        "eligible_old_artifact",
+        "current_rights",
+        "new_activation_event",
+        "complete_correction_plan"
+      ]
+    },
+    {
+      "from": "packet_received",
+      "event": "consume",
+      "to": "accepted|rejected|blocked|duplicate",
+      "owner": "C202_consumer",
+      "guards": [
+        "C201_closed_packet_supported",
+        "exact_parent_fingerprint",
+        "current_allowed_purpose",
+        "no_semantic_activation_claim"
+      ]
+    },
+    {
+      "from": "profile_proposed",
+      "event": "review",
+      "to": "profile_reviewed|needs_evidence|rejected",
+      "owner": "semantic_review_authority",
+      "guards": [
+        "exact_profile_and_evidence",
+        "required_independent_reviewer",
+        "no_acquisition_activation"
+      ]
+    },
+    {
+      "from": "needs_evidence",
+      "event": "propose_evidence_need",
+      "to": "C201_admission_review",
+      "owner": "C201_admission_owner",
+      "guards": [
+        "no_implicit_fetch",
+        "scoped_selectors_and_budget_proposal"
+      ]
+    }
+  ],
+  "designed_examples": [
+    {
+      "id": "SEM-T03",
+      "given": "permit grain joins address and role children",
+      "mutation": "two addresses and five roles",
+      "expected": {
+        "rows": 10,
+        "projects_inferred": 0,
+        "valuation_summed_as_independent": false,
+        "meaning": "native_associations_only"
+      },
+      "status": "proposed_oracle_not_executed"
+    },
+    {
+      "id": "SEM-T09",
+      "given": "source category is broader than target",
+      "mutation": "model chooses narrower label",
+      "expected": {
+        "exact_emission": "reject",
+        "source_value": "preserve",
+        "mapping_relation": "source_broader_than_target"
+      },
+      "status": "proposed_oracle_not_executed"
+    },
+    {
+      "id": "SEM-T12",
+      "given": "artifact A verified",
+      "mutation": "repair yields artifact B",
+      "expected": {
+        "activation": "refuse",
+        "required": "verify_evaluate_approve_exact_B"
+      },
+      "status": "proposed_oracle_not_executed"
+    },
+    {
+      "id": "SEM-T14",
+      "given": "cached allowed model judgment",
+      "mutation": "current evidence use withdrawn",
+      "expected": {
+        "cache_return": "deny_or_scope_narrow",
+        "invalidation": "dependent_bindings",
+        "fresh_observation": false
+      },
+      "status": "proposed_oracle_not_executed"
+    },
+    {
+      "id": "SEM-T19",
+      "given": "approved stable deterministic mapping and eligible unchanged input",
+      "mutation": "scheduled next row",
+      "expected": {
+        "requires_human_row_approval": false,
+        "new_observation_provenance": true,
+        "duplicate_semantic_event": false
+      },
+      "status": "proposed_oracle_not_executed"
+    }
+  ],
+  "b201_binding": {
+    "charter_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+    "workloads_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+    "query_ids": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13",
+      "Q14",
+      "Q15",
+      "Q16",
+      "Q17"
+    ],
+    "correction_ids": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14"
+    ],
+    "journey_id": "J01",
+    "temporal_modes": [
+      "currently_asserted",
+      "observed",
+      "known",
+      "as_published",
+      "as_delivered",
+      "recomputed_history",
+      "availability"
+    ],
+    "oracle_status": "expected_design_pending_F201_O201",
+    "actual_integrated_exit": "unexecuted_unpassed"
+  },
+  "schema_instance_checks": [
+    {
+      "id": "SEAM-PACKET-POS",
+      "schema_def": "C201Packet",
+      "instance": {
+        "envelope": {
+          "id": "synthetic-packet-1",
+          "schema_version": "synthetic_fixture",
+          "recorded_at": "2026-11-12T00:00:00Z",
+          "producer_id": "synthetic_fixture",
+          "retention_ref": {
+            "kind": "synthetic_fixture",
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "digest": {
+              "algorithm": "sha256",
+              "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+              "subject": "original_bytes"
+            }
+          },
+          "input_refs": []
+        },
+        "kind": "source_understanding",
+        "stream_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "schema_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "projection_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "accepted_batch": null,
+        "catalog_refs": [],
+        "evidence_refs": [],
+        "locator_ids": [],
+        "extraction_refs": [],
+        "support": [],
+        "contrary": [],
+        "candidate_family_ids": [],
+        "coverage_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "admission": {
+          "contract_owner": "F1.UseEvaluation",
+          "id": "synthetic_fixture",
+          "evidence_locator": "synthetic_fixture"
+        },
+        "policy_epoch": "synthetic_fixture",
+        "effect_key": "synthetic-intake-effect-1",
+        "fingerprint": {
+          "algorithm": "sha256",
+          "hex": "1111111111111111111111111111111111111111111111111111111111111111",
+          "subject": "manifest"
+        },
+        "semantic_truth_claim": false,
+        "workload_binding": {
+          "charter_path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+          "charter_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+          "manifest_path": "docs/design/engine-phase2/B201-workloads.json",
+          "manifest_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+          "workload_ids": [
+            "Q14"
+          ],
+          "correction_ids": [],
+          "horizon_ids": [
+            "H3"
+          ],
+          "oracle_status": "expected_design_pending_F201_O201",
+          "oracle_refs": []
+        },
+        "discovery_lineage_refs": [],
+        "native_continuity": {
+          "namespace": "synthetic_fixture",
+          "source_epoch": "synthetic_fixture",
+          "key_selectors": [],
+          "reuse_discriminator": null,
+          "state": "unknown",
+          "evidence_refs": [],
+          "reason": "No source data observed in synthetic fixture"
+        },
+        "temporal_evidence_refs": [],
+        "allowed_evidence_purpose": "synthetic_schema_contract_check_only",
+        "extraction_unknown_refs": [],
+        "packet_schema_version": "1"
+      },
+      "expected_valid": true,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Metadata-only source-understanding intake; no actual source truth"
+    },
+    {
+      "id": "SEAM-RECEIPT-POS",
+      "schema_def": "ConsumerReceipt",
+      "instance": {
+        "envelope": {
+          "id": "synthetic-receipt-1",
+          "schema_version": "synthetic_fixture",
+          "recorded_at": "2026-11-12T00:00:00Z",
+          "producer_id": "synthetic_fixture",
+          "retention_ref": {
+            "kind": "synthetic_fixture",
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "digest": {
+              "algorithm": "sha256",
+              "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+              "subject": "original_bytes"
+            }
+          },
+          "input_refs": []
+        },
+        "packet_id": "synthetic-packet-1",
+        "consumer_id": "synthetic_fixture",
+        "status": "accepted",
+        "consumed_refs": [],
+        "reason": "Accepted synthetic contract packet for proposal authoring only",
+        "next_owner_id": null,
+        "consumed_imports": [],
+        "packet_fingerprint": {
+          "algorithm": "sha256",
+          "hex": "1111111111111111111111111111111111111111111111111111111111111111",
+          "subject": "manifest"
+        },
+        "result_profile_ref": null,
+        "evidence_need_refs": [],
+        "semantic_activation_claim": false
+      },
+      "expected_valid": true,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Accepted for semantic authoring; semantic_activation_claim remains false"
+    },
+    {
+      "id": "SEAM-VIEW-POS",
+      "schema_def": "SemanticEvidenceView",
+      "instance": {
+        "artifact": {
+          "id": "synthetic-view-1",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "scope": {
+          "task_kind": "synthetic_fixture",
+          "family_ids": [
+            "synthetic_fixture"
+          ],
+          "source_refs": [],
+          "jurisdictions": [],
+          "representation_versions": [],
+          "relation_class": "synthetic_fixture",
+          "consequence_class": "synthetic_fixture",
+          "population_ref": {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "evidence": [],
+        "source_contracts": [
+          {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "sample": {
+          "availability": "not_admitted",
+          "frame_ref": null,
+          "selection_method": "none",
+          "selected_count": null,
+          "population_count": null,
+          "seed": null,
+          "truncated": false,
+          "coverage_limits": [],
+          "missing_reason": "Synthetic fixture contains no admitted source sample"
+        },
+        "extraction_versions": [],
+        "coverage_refs": [],
+        "current_use_refs": [
+          {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "retention_refs": [
+          {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "limits": [
+          "Schema fixture only; synthetic digests do not attest real objects or permission"
+        ],
+        "parent_packet_ref": {
+          "kind": "source_understanding",
+          "id": "synthetic-packet-1",
+          "version": "1",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "1111111111111111111111111111111111111111111111111111111111111111",
+            "subject": "manifest"
+          }
+        },
+        "parent_packet_kind": "source_understanding",
+        "parent_packet_fingerprint": {
+          "algorithm": "sha256",
+          "hex": "1111111111111111111111111111111111111111111111111111111111111111",
+          "subject": "manifest"
+        },
+        "consumer_receipt_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic-receipt-1",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "excluded_scope_reasons": [],
+        "workload_binding": {
+          "charter_path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+          "charter_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+          "manifest_path": "docs/design/engine-phase2/B201-workloads.json",
+          "manifest_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+          "workload_ids": [
+            "Q14"
+          ],
+          "correction_ids": [],
+          "horizon_ids": [
+            "H3"
+          ],
+          "oracle_status": "expected_design_pending_F201_O201",
+          "oracle_refs": []
+        }
+      },
+      "expected_valid": true,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Derived view binds original structured C201 digest without widening authority"
+    },
+    {
+      "id": "SEAM-PROFILE-POS",
+      "schema_def": "SemanticMappingProfile",
+      "instance": {
+        "artifact": {
+          "id": "synthetic-profile-1",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "packet_ref": {
+          "id": "synthetic-view-1",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "scope": {
+          "task_kind": "synthetic_fixture",
+          "family_ids": [
+            "synthetic_fixture"
+          ],
+          "source_refs": [],
+          "jurisdictions": [],
+          "representation_versions": [],
+          "relation_class": "synthetic_fixture",
+          "consequence_class": "synthetic_fixture",
+          "population_ref": {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "claims": [
+          {
+            "claim_id": "synthetic_fixture",
+            "dimension": "grain",
+            "statement": "Native row grain is unknown in this synthetic metadata-only case",
+            "basis": "unresolved",
+            "scope": {
+              "task_kind": "synthetic_fixture",
+              "family_ids": [
+                "synthetic_fixture"
+              ],
+              "source_refs": [],
+              "jurisdictions": [],
+              "representation_versions": [],
+              "relation_class": "synthetic_fixture",
+              "consequence_class": "synthetic_fixture",
+              "population_ref": {
+                "id": "synthetic_fixture",
+                "version": "synthetic_fixture",
+                "kind": "synthetic_fixture",
+                "schema_version": "synthetic_fixture",
+                "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            },
+            "support": [],
+            "contrary": [],
+            "alternatives": [],
+            "unknowns": [
+              "No source evidence represented"
+            ]
+          }
+        ],
+        "required_unresolved_claims": [
+          "synthetic_fixture"
+        ],
+        "source_semantics_effective_interval": null,
+        "assurance_policy_ref": {
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "mapping_proposal_refs": [],
+        "joinability_proposal_refs": [],
+        "review_state": "needs_evidence",
+        "review_decision_ref": null,
+        "activation_binding_ref": null,
+        "workload_binding": {
+          "charter_path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+          "charter_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+          "manifest_path": "docs/design/engine-phase2/B201-workloads.json",
+          "manifest_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+          "workload_ids": [
+            "Q14"
+          ],
+          "correction_ids": [],
+          "horizon_ids": [
+            "H3"
+          ],
+          "oracle_status": "expected_design_pending_F201_O201",
+          "oracle_refs": []
+        }
+      },
+      "expected_valid": true,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Unknown grain remains needs_evidence with no activation"
+    },
+    {
+      "id": "SEAM-NEED-POS",
+      "schema_def": "EvidenceNeed",
+      "instance": {
+        "envelope": {
+          "id": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "recorded_at": "2026-11-12T00:00:00Z",
+          "producer_id": "synthetic_fixture",
+          "retention_ref": {
+            "kind": "synthetic_fixture",
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "digest": {
+              "algorithm": "sha256",
+              "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+              "subject": "original_bytes"
+            }
+          },
+          "input_refs": []
+        },
+        "packet_id": "synthetic-packet-1",
+        "requester_id": "synthetic_fixture",
+        "reason": "Unknown native row grain",
+        "needed_claim": "Evidence distinguishing permit versus revision grain",
+        "existing_evidence_refs": [],
+        "proposed_act": "codebook_lookup",
+        "selectors": [],
+        "requested_scope_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "proposed_budget_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "state": "proposed",
+        "result_plan_ref": null,
+        "auto_fetch_authority": false
+      },
+      "expected_valid": true,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Typed proposal to admission owner; no fetch"
+    },
+    {
+      "id": "SEAM-BATCH-NEG",
+      "schema_def": "C201Packet",
+      "instance": {
+        "envelope": {
+          "id": "synthetic-packet-1",
+          "schema_version": "synthetic_fixture",
+          "recorded_at": "2026-11-12T00:00:00Z",
+          "producer_id": "synthetic_fixture",
+          "retention_ref": {
+            "kind": "synthetic_fixture",
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "digest": {
+              "algorithm": "sha256",
+              "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+              "subject": "original_bytes"
+            }
+          },
+          "input_refs": []
+        },
+        "kind": "native_batch_ready",
+        "stream_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "schema_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "projection_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "accepted_batch": null,
+        "catalog_refs": [],
+        "evidence_refs": [],
+        "locator_ids": [],
+        "extraction_refs": [],
+        "support": [],
+        "contrary": [],
+        "candidate_family_ids": [],
+        "coverage_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "admission": {
+          "contract_owner": "F1.UseEvaluation",
+          "id": "synthetic_fixture",
+          "evidence_locator": "synthetic_fixture"
+        },
+        "policy_epoch": "synthetic_fixture",
+        "effect_key": "synthetic-intake-effect-1",
+        "fingerprint": {
+          "algorithm": "sha256",
+          "hex": "1111111111111111111111111111111111111111111111111111111111111111",
+          "subject": "manifest"
+        },
+        "semantic_truth_claim": false,
+        "workload_binding": {
+          "charter_path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+          "charter_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+          "manifest_path": "docs/design/engine-phase2/B201-workloads.json",
+          "manifest_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+          "workload_ids": [
+            "Q14"
+          ],
+          "correction_ids": [],
+          "horizon_ids": [
+            "H3"
+          ],
+          "oracle_status": "expected_design_pending_F201_O201",
+          "oracle_refs": []
+        },
+        "discovery_lineage_refs": [],
+        "native_continuity": {
+          "namespace": "synthetic_fixture",
+          "source_epoch": "synthetic_fixture",
+          "key_selectors": [],
+          "reuse_discriminator": null,
+          "state": "unknown",
+          "evidence_refs": [],
+          "reason": "No source data observed in synthetic fixture"
+        },
+        "temporal_evidence_refs": [],
+        "allowed_evidence_purpose": "synthetic_schema_contract_check_only",
+        "extraction_unknown_refs": [],
+        "packet_schema_version": "1"
+      },
+      "expected_valid": false,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "NativeBatchReady cannot have null accepted_batch"
+    },
+    {
+      "id": "SEAM-RECEIPT-NEG",
+      "schema_def": "ConsumerReceipt",
+      "instance": {
+        "envelope": {
+          "id": "synthetic-receipt-1",
+          "schema_version": "synthetic_fixture",
+          "recorded_at": "2026-11-12T00:00:00Z",
+          "producer_id": "synthetic_fixture",
+          "retention_ref": {
+            "kind": "synthetic_fixture",
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "digest": {
+              "algorithm": "sha256",
+              "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+              "subject": "original_bytes"
+            }
+          },
+          "input_refs": []
+        },
+        "packet_id": "synthetic-packet-1",
+        "consumer_id": "synthetic_fixture",
+        "status": "accepted",
+        "consumed_refs": [],
+        "reason": "Accepted synthetic contract packet for proposal authoring only",
+        "next_owner_id": null,
+        "consumed_imports": [],
+        "packet_fingerprint": {
+          "algorithm": "sha256",
+          "hex": "1111111111111111111111111111111111111111111111111111111111111111",
+          "subject": "manifest"
+        },
+        "result_profile_ref": null,
+        "evidence_need_refs": [],
+        "semantic_activation_claim": true
+      },
+      "expected_valid": false,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Intake receipt cannot grant semantic activation"
+    },
+    {
+      "id": "SEAM-VIEW-NEG",
+      "schema_def": "SemanticEvidenceView",
+      "instance": {
+        "artifact": {
+          "id": "synthetic-view-1",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "scope": {
+          "task_kind": "synthetic_fixture",
+          "family_ids": [
+            "synthetic_fixture"
+          ],
+          "source_refs": [],
+          "jurisdictions": [],
+          "representation_versions": [],
+          "relation_class": "synthetic_fixture",
+          "consequence_class": "synthetic_fixture",
+          "population_ref": {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "evidence": [],
+        "source_contracts": [
+          {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "sample": {
+          "availability": "not_admitted",
+          "frame_ref": null,
+          "selection_method": "none",
+          "selected_count": null,
+          "population_count": null,
+          "seed": null,
+          "truncated": false,
+          "coverage_limits": [],
+          "missing_reason": "Synthetic fixture contains no admitted source sample"
+        },
+        "extraction_versions": [],
+        "coverage_refs": [],
+        "current_use_refs": [
+          {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "retention_refs": [
+          {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "limits": [
+          "Schema fixture only; synthetic digests do not attest real objects or permission"
+        ],
+        "parent_packet_kind": "source_understanding",
+        "parent_packet_fingerprint": {
+          "algorithm": "sha256",
+          "hex": "1111111111111111111111111111111111111111111111111111111111111111",
+          "subject": "manifest"
+        },
+        "consumer_receipt_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic-receipt-1",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "excluded_scope_reasons": [],
+        "workload_binding": {
+          "charter_path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+          "charter_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+          "manifest_path": "docs/design/engine-phase2/B201-workloads.json",
+          "manifest_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+          "workload_ids": [
+            "Q14"
+          ],
+          "correction_ids": [],
+          "horizon_ids": [
+            "H3"
+          ],
+          "oracle_status": "expected_design_pending_F201_O201",
+          "oracle_refs": []
+        }
+      },
+      "expected_valid": false,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Derived semantic view cannot lose exact upstream packet"
+    },
+    {
+      "id": "SEAM-PROFILE-NEG",
+      "schema_def": "SemanticMappingProfile",
+      "instance": {
+        "artifact": {
+          "id": "synthetic-profile-1",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "packet_ref": {
+          "id": "synthetic-view-1",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "scope": {
+          "task_kind": "synthetic_fixture",
+          "family_ids": [
+            "synthetic_fixture"
+          ],
+          "source_refs": [],
+          "jurisdictions": [],
+          "representation_versions": [],
+          "relation_class": "synthetic_fixture",
+          "consequence_class": "synthetic_fixture",
+          "population_ref": {
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "kind": "synthetic_fixture",
+            "schema_version": "synthetic_fixture",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "claims": [
+          {
+            "claim_id": "synthetic_fixture",
+            "dimension": "grain",
+            "statement": "Native row grain is unknown in this synthetic metadata-only case",
+            "basis": "unresolved",
+            "scope": {
+              "task_kind": "synthetic_fixture",
+              "family_ids": [
+                "synthetic_fixture"
+              ],
+              "source_refs": [],
+              "jurisdictions": [],
+              "representation_versions": [],
+              "relation_class": "synthetic_fixture",
+              "consequence_class": "synthetic_fixture",
+              "population_ref": {
+                "id": "synthetic_fixture",
+                "version": "synthetic_fixture",
+                "kind": "synthetic_fixture",
+                "schema_version": "synthetic_fixture",
+                "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            },
+            "support": [],
+            "contrary": [],
+            "alternatives": [],
+            "unknowns": [
+              "No source evidence represented"
+            ]
+          }
+        ],
+        "required_unresolved_claims": [
+          "synthetic_fixture"
+        ],
+        "source_semantics_effective_interval": null,
+        "assurance_policy_ref": {
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "kind": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "mapping_proposal_refs": [],
+        "joinability_proposal_refs": [],
+        "review_state": "self_approved_active",
+        "review_decision_ref": null,
+        "activation_binding_ref": null,
+        "workload_binding": {
+          "charter_path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+          "charter_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+          "manifest_path": "docs/design/engine-phase2/B201-workloads.json",
+          "manifest_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+          "workload_ids": [
+            "Q14"
+          ],
+          "correction_ids": [],
+          "horizon_ids": [
+            "H3"
+          ],
+          "oracle_status": "expected_design_pending_F201_O201",
+          "oracle_refs": []
+        }
+      },
+      "expected_valid": false,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Unsupported author-controlled activation state rejected"
+    },
+    {
+      "id": "SEAM-NEED-NEG",
+      "schema_def": "EvidenceNeed",
+      "instance": {
+        "envelope": {
+          "id": "synthetic_fixture",
+          "schema_version": "synthetic_fixture",
+          "recorded_at": "2026-11-12T00:00:00Z",
+          "producer_id": "synthetic_fixture",
+          "retention_ref": {
+            "kind": "synthetic_fixture",
+            "id": "synthetic_fixture",
+            "version": "synthetic_fixture",
+            "digest": {
+              "algorithm": "sha256",
+              "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+              "subject": "original_bytes"
+            }
+          },
+          "input_refs": []
+        },
+        "packet_id": "synthetic-packet-1",
+        "requester_id": "synthetic_fixture",
+        "reason": "Unknown native row grain",
+        "needed_claim": "Evidence distinguishing permit versus revision grain",
+        "existing_evidence_refs": [],
+        "proposed_act": "codebook_lookup",
+        "selectors": [],
+        "requested_scope_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "proposed_budget_ref": {
+          "kind": "synthetic_fixture",
+          "id": "synthetic_fixture",
+          "version": "synthetic_fixture",
+          "digest": {
+            "algorithm": "sha256",
+            "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "subject": "original_bytes"
+          }
+        },
+        "state": "proposed",
+        "result_plan_ref": null,
+        "auto_fetch_authority": true
+      },
+      "expected_valid": false,
+      "evidence_class": "synthetic_schema_fixture_unexecuted",
+      "reason": "Evidence gap cannot authorize acquisition"
+    }
+  ],
+  "semantic_test_pairs": [
+    {
+      "id": "SEAM-FINGERPRINT-MISMATCH",
+      "from_schema_case": "SEAM-VIEW-POS",
+      "mutation": "Change parent_packet_fingerprint.hex to 222... while retaining packet/ref digest 111...",
+      "schema_valid": true,
+      "semantic_expected": "reject exact-parent mismatch before authoring",
+      "owner": "C202 consumer"
+    },
+    {
+      "id": "SEAM-REVIEW-UNSUPPORTED",
+      "from_schema_case": "SEAM-PROFILE-POS",
+      "mutation": "Set review_state=reviewed while grain remains required unresolved and no review decision exists",
+      "schema_valid": true,
+      "semantic_expected": "no activation; required semantic review and suitability missing",
+      "owner": "semantic review/trusted writer"
+    },
+    {
+      "id": "SEAM-STALE-PERMISSION",
+      "from_schema_case": "SEAM-VIEW-POS",
+      "mutation": "Current use denied after receipt accepted",
+      "schema_valid": true,
+      "semantic_expected": "block subsequent evidence use; invalidate scoped dependents",
+      "owner": "trusted policy broker"
+    },
+    {
+      "id": "SEAM-J01-FALSE-PASS",
+      "from_schema_case": "SEAM-PROFILE-POS",
+      "mutation": "Supply preloaded final profile and only synthetic positive relation",
+      "schema_valid": true,
+      "semantic_expected": "J01 production/review/actual-relation steps unpassed",
+      "owner": "F201 journey evaluator"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "unit": "B204",
+  "accepted_at": "2026-11-15T21:36:22Z",
+  "accepted_by": "/root",
+  "status": "accepted bounded NYC recommendation research only",
+  "primary": {
+    "path": "docs/research/engine-phase2/14_nyc_first_workload.md",
+    "sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1",
+    "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-synthesis.md",
+    "byte_identical": true
+  },
+  "installed_artifacts": [
+    {
+      "path": "docs/research/engine-phase2/14_nyc_first_workload.md",
+      "sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-synthesis.md",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B204-synthesis-inputs.json",
+      "sha256": "357520f76a3129cf8e186f567d034e0615222437b3bbb16140c9435688565872",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-synthesis-inputs.json",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B204-bridge.md",
+      "sha256": "9f5ce3e0a9e24727fd07a9aa0bace4583d4330bee43038167d924a8dba84a83f",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-bridge.md",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B204-bridge-inputs.json",
+      "sha256": "55923c0518afff31c6dc5ab126b750e0e7927b27360a88320f7c5feee908f259",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-bridge-inputs.json",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B204-root-inputs.json",
+      "sha256": "81fa105249507467eebfda201d1309a354b6d473ea6a377616ebc15c29080e40",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-root-inputs.json",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B204-review.md",
+      "sha256": "90bd210115d67fba36f63834a79b3a3ba9c8787dbb7c05182a19b64a0c7a5690",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-review.md",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B204-review-inputs.json",
+      "sha256": "31be86ab1f0da8f0e0e8d68e7f6599c681728888dd10e282e1194ed16344d959",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-review-inputs.json",
+      "byte_identical": true
+    }
+  ],
+  "independent_review": {
+    "agent": "/root/b204_independent_review",
+    "verdict": "PASS",
+    "material_findings": [],
+    "report_sha256": "90bd210115d67fba36f63834a79b3a3ba9c8787dbb7c05182a19b64a0c7a5690",
+    "inputs_sha256": "31be86ab1f0da8f0e0e8d68e7f6599c681728888dd10e282e1194ed16344d959",
+    "affected_recheck": "not needed; synthesis installed unchanged"
+  },
+  "recommendation": "Recommend NYC building/parcel context plus permitting activity first; performance and operating-business/POI relations remain subsequent candidates. U.S.-only and NYC-first are actual founder direction; this particular workload is not yet selected.",
+  "model_effort": {
+    "author": "gpt-6-astra high",
+    "reviewer": "gpt-6-astra high",
+    "escalation": null
+  },
+  "conservation": [
+    "U.S.-only/NYC-first founder preference",
+    "complete J01",
+    "separate within-ontology identity and prospective untouched US holdouts",
+    "H1-H8",
+    "original112/552/9OBS/RC1-4/C16",
+    "complete CAP/GATE/REC/DOC current-state tail"
+  ],
+  "limits": [
+    "No new dataset/API payloads, actual joins/independent labels/corrections or measured costs/demand",
+    "No workload/source adoption, source renewal, held/raw/expired artifact access, build/external acts",
+    "Current normative packet and accepted B203 bytes unchanged",
+    "Incidental navigation row/export/community snippets excluded; no clean-search assertion"
+  ],
+  "unchanged_reviewed_identities": {
+    "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+    "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+    "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+  },
+  "mutable_planning_amendments": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "previous_sha256": "56e556020dd73a8dcb5097d6ca06b7326e7691b30a7c3ea7d8f1dcd7e7302513",
+      "sha256": "bf6d79d1ab13368427a4f15f810fdbe7a050431d79944c7faa313c7fc9574b96"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "previous_sha256": "a628a3c84c5acf9fc3973abef8800548b89897956b74e86b34bc1f5d5a34593d",
+      "sha256": "eec990557b3440618acce42a2fc166d75daa9372ee14eeb6f3a734cbabd75ec5"
+    },
+    {
+      "path": "docs/design/engine-phase2/14_founder_adoption.md",
+      "previous_sha256": "ab40d6c61306a54f2e09165e180d153f2670d04a4b9a10028a6643599d2ac63a",
+      "sha256": "169fcc4b00ffa540051befc0e95597862d1f5a39fcfe865d235366b176e21d43"
+    },
+    {
+      "path": "docs/planning/REVIEW_INDEX.md",
+      "previous_sha256": "7d2dfd5f72aea64ac892176bf44975ded9ba259f7fae996d99bd0e860264672a",
+      "sha256": "80291357dbd281a5c1ad83ebafabdadfac073e07a4e9f7e5ee86a5b8ebe5a17d"
+    },
+    {
+      "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "previous_sha256": "7f4ecd539d137f21b92ea2e0fe5b3d778209dfd6418e6ef40fc94b791db58bbe",
+      "sha256": "8cfffed91c5c0122d3dae37ae0a5f979374da23386f3650ee0ff09fc889a77a4"
+    }
+  ],
+  "source_envelope_usage": {
+    "author_primary_targets": 5,
+    "author_substantive": 4,
+    "root_primary_targets": 2,
+    "root_substantive": 1,
+    "reviewer_primary_targets": 5,
+    "dataset_api_requests": 0
+  },
+  "cost_accounting": {
+    "clock_start": "2026-11-15T21:25:50Z",
+    "accepted_at": "2026-11-15T21:36:22Z",
+    "allocation_method": "Conservative role windows start at common preflight; include recovery/wait; money/tokens/active compute unknown",
+    "role_window_ends": {
+      "author": "2026-11-15T21:30:44Z",
+      "review": "2026-11-15T21:34:31.152635+00:00",
+      "coordinator": "2026-11-15T21:36:22Z"
+    }
+  },
+  "historical_assurance": "Previous O203/planning validation snapshots retain their exact historic scope. Explicit B204/interactive amendments change live planning, not the frozen normative packet or accepted research bytes.",
+  "planning_validation": {
+    "status": "PASS; zero violations/warnings",
+    "report": "B204-planning-validation.json",
+    "report_sha256": "27f49decceb5152d991b5b5a6115a3d65300114e081dbd67368413fab1835c11",
+    "inputs": "B204-validation-inputs.json",
+    "inputs_sha256": "fedf011ea9fdd1f44d1ce52fc10f19162da30117a4435eed5427a3a8a5533b90",
+    "scope": "Isolated ledger planning and exact named unit/dependency/status/identity/geography/link checks only; no repository scan or source/runtime/subsystem audit"
+  }
+}

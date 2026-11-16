@@ -1,0 +1,1345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:product-policy:0.1",
+  "title": "Enargeia prospective product-policy design contract",
+  "$comment": "Closed design schema; exact semantic/current-authority checks in canonical v0.5 \u00a7\u00a719\u201320 and activation.sql are mandatory. Registration is not adoption or a source/external-action grant. Draft working values do not validate as an executable policy.",
+  "$defs": {
+    "OpaqueId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "Decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "Ratio": {
+      "type": "string",
+      "pattern": "^(0(\\.[0-9]+)?|1(\\.0+)?)$"
+    },
+    "Currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "CAD",
+        "GBP"
+      ]
+    },
+    "PolicyRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "$ref": "#/$defs/Hex64"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ]
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "digest": {
+          "$ref": "#/$defs/Hex64"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ]
+    },
+    "Money": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        }
+      },
+      "required": [
+        "amount_minor",
+        "currency"
+      ]
+    },
+    "Window": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "starts_at",
+        "ends_at"
+      ]
+    },
+    "BuyerJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "permitted_decision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "excluded_decisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "job_id",
+        "version",
+        "permitted_decision",
+        "excluded_decisions"
+      ]
+    },
+    "ProviderPriceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "const": "stripe"
+        },
+        "price_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "unit_amount_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "interval": {
+          "const": "month"
+        },
+        "verification_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "required": [
+        "provider",
+        "price_id",
+        "currency",
+        "unit_amount_minor",
+        "interval",
+        "verification_ref"
+      ]
+    },
+    "Price": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minor_units": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "interval": {
+          "const": "month"
+        },
+        "provider_price_ref": {
+          "$ref": "#/$defs/ProviderPriceRef"
+        }
+      },
+      "required": [
+        "minor_units",
+        "interval",
+        "provider_price_ref"
+      ]
+    },
+    "Quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "meter": {
+          "const": "unique_case_semantic_version"
+        },
+        "included_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "hard_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "overage_enabled": {
+          "const": false
+        }
+      },
+      "required": [
+        "meter",
+        "included_units",
+        "hard_limit",
+        "overage_enabled"
+      ]
+    },
+    "RegisteredCapability": {
+      "type": "string",
+      "enum": [
+        "listProfiles",
+        "listCoverage",
+        "createDiscovery",
+        "readDiscoveryPage",
+        "readChanges",
+        "readCase",
+        "readEvent",
+        "readEvidence",
+        "createExport",
+        "readExport",
+        "downloadExport",
+        "listFilters",
+        "createFilter",
+        "replaceFilter",
+        "deleteFilter",
+        "readAttention",
+        "writeAttention",
+        "deleteAttention"
+      ]
+    },
+    "ProductPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "product_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "effective_not_before": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "buyer_job": {
+          "$ref": "#/$defs/BuyerJob"
+        },
+        "production_profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "deliverable_capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RegisteredCapability"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "price": {
+          "$ref": "#/$defs/Price"
+        },
+        "quota": {
+          "$ref": "#/$defs/Quota"
+        },
+        "refund_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "support_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "compatibility_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "loss_policy_ref": {
+              "$ref": "#/$defs/PolicyRef"
+            },
+            "yield_policy_ref": {
+              "$ref": "#/$defs/PolicyRef"
+            },
+            "frame_scope_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "method_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            }
+          },
+          "required": [
+            "loss_policy_ref",
+            "yield_policy_ref",
+            "frame_scope_ref",
+            "method_ref"
+          ]
+        },
+        "experiment_envelope_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "work_budget_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "cash_budget_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "usage_budget_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "uncertainty_policy_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        }
+      },
+      "required": [
+        "policy_id",
+        "version",
+        "document_digest",
+        "product_id",
+        "effective_not_before",
+        "buyer_job",
+        "production_profile_refs",
+        "deliverable_capabilities",
+        "currency",
+        "price",
+        "quota",
+        "refund_policy_ref",
+        "support_policy_ref",
+        "compatibility_policy_ref",
+        "quality",
+        "experiment_envelope_ref",
+        "work_budget_ref",
+        "cash_budget_ref",
+        "usage_budget_ref",
+        "uncertainty_policy_ref"
+      ]
+    },
+    "LossPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "LossPolicy"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "buyer_job": {
+          "$ref": "#/$defs/BuyerJob"
+        },
+        "decision_class": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "material_error_rubric_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "loss_unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "safe_abstention_loss": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "material_error_loss": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "expected_loss_ceiling": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "hard_invariants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "current_permission",
+              "tenant_isolation",
+              "no_silent_incompleteness",
+              "no_unsupported_merge_or_forecast",
+              "no_fabricated_provenance",
+              "owned_required_correction"
+            ]
+          },
+          "minItems": 6,
+          "uniqueItems": true
+        },
+        "automation_class": {
+          "type": "string",
+          "enum": [
+            "source_qualified_display",
+            "reversible_native_update",
+            "human_review_required"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "buyer_job",
+        "decision_class",
+        "material_error_rubric_ref",
+        "loss_unit",
+        "safe_abstention_loss",
+        "material_error_loss",
+        "expected_loss_ceiling",
+        "hard_invariants",
+        "automation_class"
+      ]
+    },
+    "YieldPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "YieldPolicy"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "buyer_job": {
+          "$ref": "#/$defs/BuyerJob"
+        },
+        "opportunity_definition_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "minimum_joint_yield": {
+          "$ref": "#/$defs/Ratio"
+        },
+        "fallback_action": {
+          "type": "string",
+          "enum": [
+            "visible_exception",
+            "withhold_dependent_claim"
+          ]
+        },
+        "nondegradation_rubric_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "timing_contract": {
+          "$ref": "#/$defs/TimingContract"
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "buyer_job",
+        "opportunity_definition_ref",
+        "minimum_joint_yield",
+        "fallback_action",
+        "timing_contract",
+        "nondegradation_rubric_ref"
+      ]
+    },
+    "UncertaintyPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "UncertaintyPolicy"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "estimand_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "design": {
+          "type": "string",
+          "enum": [
+            "finite_census",
+            "probability_sample",
+            "descriptive_only"
+          ]
+        },
+        "sampling_design_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dependence_definition_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "unresolved_rule": {
+          "const": "whole_frame_worst_case_bounds"
+        },
+        "alpha_allocations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "endpoint_id": {
+                "$ref": "#/$defs/OpaqueId"
+              },
+              "alpha": {
+                "$ref": "#/$defs/Ratio"
+              }
+            },
+            "required": [
+              "endpoint_id",
+              "alpha"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "minimum_exposure_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "stopping_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "readout_schedule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "descriptive_fallback": {
+          "const": true
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "estimand_ref",
+        "design",
+        "sampling_design_ref",
+        "dependence_definition_ref",
+        "unresolved_rule",
+        "alpha_allocations",
+        "minimum_exposure_ref",
+        "stopping_rule_ref",
+        "readout_schedule_ref",
+        "descriptive_fallback"
+      ]
+    },
+    "ExperimentEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ExperimentEnvelope"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "scope_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "actor_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpaqueId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "action_class": {
+          "type": "string",
+          "enum": [
+            "offline_synthetic",
+            "admitted_observation",
+            "human_task",
+            "bounded_paid_trial",
+            "acquisition_experiment",
+            "reuse_study"
+          ]
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "permission_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "duration_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "requests": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "records": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "recipients": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "spend": {
+              "$ref": "#/$defs/Money"
+            },
+            "review_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "duration_seconds",
+            "requests",
+            "records",
+            "recipients",
+            "spend",
+            "review_seconds"
+          ]
+        },
+        "containment_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "withdrawal_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "continuity_owner_id": {
+          "$ref": "#/$defs/OpaqueId"
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "scope_ref",
+        "actor_ids",
+        "action_class",
+        "authorization_refs",
+        "permission_refs",
+        "window",
+        "limits",
+        "containment_ref",
+        "withdrawal_ref",
+        "continuity_owner_id"
+      ]
+    },
+    "WorkBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "WorkBudget"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "research",
+            "build",
+            "setup",
+            "mature_operations",
+            "acquisition",
+            "public_distribution"
+          ]
+        },
+        "role_limits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role_id": {
+                "$ref": "#/$defs/OpaqueId"
+              },
+              "capacity_seconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "role_id",
+              "capacity_seconds",
+              "paid"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "mandatory_reserve_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ordinary_queue_capacity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "overflow_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "contain_exposure",
+              "prioritize_correction",
+              "narrow_coverage",
+              "narrow_support",
+              "request_funded_change"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "window",
+        "phase",
+        "role_limits",
+        "mandatory_reserve_seconds",
+        "ordinary_queue_capacity",
+        "overflow_actions"
+      ]
+    },
+    "CashBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "CashBudget"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "root_budget_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "limit": {
+          "$ref": "#/$defs/Money"
+        },
+        "unknown_effect_maximum": {
+          "$ref": "#/$defs/Money"
+        },
+        "funding_owner_id": {
+          "$ref": "#/$defs/OpaqueId"
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "root_budget_id",
+        "currency",
+        "window",
+        "limit",
+        "unknown_effect_maximum",
+        "funding_owner_id"
+      ]
+    },
+    "UsageBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "UsageBudget"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "root_budget_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attempts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "requests": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "input_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "decoded_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "output_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "records": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "model_calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "model_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "tool_calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "child_jobs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "effect_units": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "review_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "attempts",
+            "requests",
+            "input_bytes",
+            "decoded_bytes",
+            "output_bytes",
+            "records",
+            "model_calls",
+            "model_tokens",
+            "tool_calls",
+            "child_jobs",
+            "effect_units",
+            "review_seconds"
+          ]
+        },
+        "accumulation": {
+          "const": "original_root_across_retries_restarts_children"
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "root_budget_id",
+        "window",
+        "limits",
+        "accumulation"
+      ]
+    },
+    "SupportPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "SupportPolicy"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "account_support_form",
+              "service_email"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "hours_description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "response_aim_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "binding_response_commitment": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "standard_product_use",
+              "billing",
+              "data_correction",
+              "security_incident",
+              "account_access"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "priority_order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "security_rights",
+              "required_correction",
+              "billing_liability",
+              "availability",
+              "ordinary_support"
+            ]
+          },
+          "minItems": 5,
+          "uniqueItems": true
+        },
+        "owner_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "bespoke_research_included": {
+          "const": false
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "channels",
+        "hours_description",
+        "response_aim_seconds",
+        "binding_response_commitment",
+        "scope",
+        "priority_order",
+        "owner_id",
+        "bespoke_research_included"
+      ]
+    },
+    "CompatibilityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "CompatibilityPolicy"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "schema_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "api_variants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "deprecation_notice_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "support_overlap_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reset_policy": {
+          "const": "explicit_new_binding_and_baseline_on_incompatible_meaning"
+        },
+        "rights_security_emergency_stop": {
+          "const": true
+        },
+        "maintenance_budget_ref": {
+          "$ref": "#/$defs/PolicyRef"
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "schema_refs",
+        "api_variants",
+        "deprecation_notice_seconds",
+        "support_overlap_seconds",
+        "reset_policy",
+        "rights_security_emergency_stop",
+        "maintenance_budget_ref"
+      ]
+    },
+    "RefundPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "RefundPolicy"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/OpaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "calculation": {
+          "const": "j1_gross_available_balance_and_excess_v1"
+        },
+        "withdrawal_trigger": {
+          "type": "string",
+          "enum": [
+            "service_withdrawn",
+            "material_entitlement_reduction",
+            "both"
+          ]
+        },
+        "material_reduction_rubric_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "invoice_base": {
+          "const": "gross_captured_and_settled"
+        },
+        "tax_treatment": {
+          "const": "same_gross_tax_inclusive_base"
+        },
+        "fee_deduction": {
+          "const": false
+        },
+        "cumulative_cap": {
+          "const": "gross_captured_and_settled_less_prior_refunds"
+        },
+        "voluntary_cancellation": {
+          "type": "string",
+          "enum": [
+            "end_of_paid_period",
+            "immediate_with_policy_refund"
+          ]
+        },
+        "eligibility_authority_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "formula_contract_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "required": [
+        "kind",
+        "policy_id",
+        "version",
+        "document_digest",
+        "calculation",
+        "withdrawal_trigger",
+        "material_reduction_rubric_ref",
+        "invoice_base",
+        "tax_treatment",
+        "fee_deduction",
+        "cumulative_cap",
+        "voluntary_cancellation",
+        "eligibility_authority_ref",
+        "formula_contract_ref"
+      ]
+    },
+    "PolicyDocument": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ProductPolicy"
+        },
+        {
+          "$ref": "#/$defs/LossPolicy"
+        },
+        {
+          "$ref": "#/$defs/YieldPolicy"
+        },
+        {
+          "$ref": "#/$defs/UncertaintyPolicy"
+        },
+        {
+          "$ref": "#/$defs/ExperimentEnvelope"
+        },
+        {
+          "$ref": "#/$defs/WorkBudget"
+        },
+        {
+          "$ref": "#/$defs/CashBudget"
+        },
+        {
+          "$ref": "#/$defs/UsageBudget"
+        },
+        {
+          "$ref": "#/$defs/SupportPolicy"
+        },
+        {
+          "$ref": "#/$defs/CompatibilityPolicy"
+        },
+        {
+          "$ref": "#/$defs/RefundPolicy"
+        }
+      ]
+    },
+    "TimingContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "B3-action-interval-1"
+        },
+        "boundary": {
+          "enum": [
+            "supported_availability",
+            "recipient_receipt",
+            "action_start"
+          ]
+        },
+        "required_action_delay_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "deadline_rule_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "completion_at_inclusive_deadline": {
+          "const": "timely"
+        },
+        "unknown_action_delay": {
+          "const": "unknown_actionability"
+        },
+        "per_arm_key": {
+          "const": [
+            "arm_id",
+            "job_id",
+            "buyer_purchasing_unit_id",
+            "output_version_id"
+          ]
+        },
+        "deadline_inclusivity": {
+          "enum": [
+            "inclusive",
+            "exclusive"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "boundary",
+        "required_action_delay_rule_ref",
+        "deadline_rule_ref",
+        "completion_at_inclusive_deadline",
+        "unknown_action_delay",
+        "per_arm_key",
+        "deadline_inclusivity"
+      ]
+    }
+  },
+  "$ref": "#/$defs/PolicyDocument"
+}

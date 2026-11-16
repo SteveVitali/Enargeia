@@ -1,0 +1,830 @@
+{
+  "original_counterexamples": [
+    {
+      "id": "T01",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T01"
+      },
+      "I2": "section5/T01",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T02",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T02"
+      },
+      "I2": "section5/T02",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T03",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T03"
+      },
+      "I2": "section5/T03",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T04",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T04"
+      },
+      "I2": "section5/T04",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T05",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T05"
+      },
+      "I2": "section5/T05",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T06",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T06"
+      },
+      "I2": "section5/T06",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T07",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T07"
+      },
+      "I2": "section5/T07",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T08",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T08"
+      },
+      "I2": "section5/T08",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T09",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T09"
+      },
+      "I2": "section5/T09",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T10",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T10"
+      },
+      "I2": "section5/T10",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T11",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T11"
+      },
+      "I2": "section5/T11",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T12",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T12"
+      },
+      "I2": "section5/T12",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T13",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T13"
+      },
+      "I2": "section5/T13",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T14",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T14"
+      },
+      "I2": "section5/T14",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T15",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T15"
+      },
+      "I2": "section5/T15",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T16",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T16"
+      },
+      "I2": "section5/T16",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T17",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T17"
+      },
+      "I2": "section5/T17",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T18",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T18"
+      },
+      "I2": "section5/T18",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T19",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T19"
+      },
+      "I2": "section5/T19",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T20",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T20"
+      },
+      "I2": "section5/T20",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T21",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T21"
+      },
+      "I2": "section5/T21",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T22",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T22"
+      },
+      "I2": "section5/T22",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T23",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T23"
+      },
+      "I2": "section5/T23",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    },
+    {
+      "id": "T24",
+      "original": {
+        "file": "R003",
+        "selector": "Appendix B / T24"
+      },
+      "I2": "section5/T24",
+      "status": "planned/unpassed; exact initial/gated disposition in primary row"
+    }
+  ],
+  "original_scenarios": [
+    {
+      "id": "C01",
+      "primary_selector": "section4 / C01",
+      "owner_path": "F2 \u2192 parser/G4 \u2192 TX-A \u2192 coverage",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C02",
+      "primary_selector": "section4 / C02",
+      "owner_path": "F2/F4 adapter \u2192 typed writer \u2192 H3 evidence",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C03",
+      "primary_selector": "section4 / C03",
+      "owner_path": "F3 native occurrence \u2192 F4 lookup \u2192 F5 case \u2192 API/UI/CSV",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C04",
+      "primary_selector": "section4 / C04",
+      "owner_path": "F3/G2 time query \u2192 getCase/getEvidence/H3/H4",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C05",
+      "primary_selector": "section4 / C05",
+      "owner_path": "F4 resolution proposal \u2192 F3/F5 overlay \u2192 TX-A \u2192 correction",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C06",
+      "primary_selector": "section4 / C06",
+      "owner_path": "F3/F4/F5 future-domain adapter \u2192 selected admission/output gate",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C07",
+      "primary_selector": "section4 / C07",
+      "owner_path": "F2/F4 semantic fingerprint \u2192 F5 rules \u2192 TX-A/TX-P",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C08",
+      "primary_selector": "section4 / C08",
+      "owner_path": "F5 R01\u2013R05 \u2192 G2 \u2192 customer channels",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C09",
+      "primary_selector": "section4 / C09",
+      "owner_path": "G2 validated writer/TX-A with G4/G5 \u2192 persistent heads",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C10",
+      "primary_selector": "section4 / C10",
+      "owner_path": "F6 lineage/retention \u2192 TX-C/TX-A/TX-P/gateway/cleanup",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C11",
+      "primary_selector": "section4 / C11",
+      "owner_path": "G2 TX-P publisher \u2192 operations/order \u2192 getChanges",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C12",
+      "primary_selector": "section4 / C12",
+      "owner_path": "G3 authenticate/authorize \u2192 pooled G2 RLS \u2192 each HTTP/console handler",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C13",
+      "primary_selector": "section4 / C13",
+      "owner_path": "G3 account/session/recovery \u2192 G2 current release",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C14",
+      "primary_selector": "section4 / C14",
+      "owner_path": "G3 admitted fetch/parser/agent executor \u2192 G4",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C15",
+      "primary_selector": "section4 / C15",
+      "owner_path": "createReference/createBaseline/getBaselinePage \u2192 snapshot/cursor \u2192 H3/H4",
+      "successor_operations": [
+        "createDiscovery",
+        "readDiscoveryPage"
+      ],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C16",
+      "primary_selector": "section4 / C16",
+      "owner_path": "getChanges \u2192 publication groups/private selection \u2192 checkpoint",
+      "successor_operations": [
+        "readChanges"
+      ],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C17",
+      "primary_selector": "section4 / C17",
+      "owner_path": "getCase/getEvidence \u2192 H3 row rendering \u2192 JSON/CSV",
+      "successor_operations": [
+        "readCase",
+        "readEvidence"
+      ],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C18",
+      "primary_selector": "section4 / C18",
+      "owner_path": "createExport/getExport/downloadExport \u2192 fixed CSV gateway",
+      "successor_operations": [
+        "createExport",
+        "readExport",
+        "downloadExport"
+      ],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C19",
+      "primary_selector": "section4 / C19",
+      "owner_path": "TX-R/request_effect \u2192 usage_period/item/consumer \u2192 getUsage",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C20",
+      "primary_selector": "section4 / C20",
+      "owner_path": "H3 readCasePreference/setCasePreference \u2192 private registry/head/publication \u2192 UI",
+      "successor_operations": [
+        "readAttention",
+        "writeAttention",
+        "deleteAttention"
+      ],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C21",
+      "primary_selector": "section4 / C21",
+      "owner_path": "F5/F6 correction \u2192 TX-P \u2192 getChanges/getCase/getEvidence/export/H3",
+      "successor_operations": [
+        "readChanges",
+        "readCase",
+        "readEvent",
+        "readEvidence"
+      ],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C22",
+      "primary_selector": "section4 / C22",
+      "owner_path": "F6/G3 NoticeReleaseCheck \u2192 G4 service-notice worker \u2192 actual recipient/transport",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C23",
+      "primary_selector": "section4 / C23",
+      "owner_path": "H1/H2/E4/G6 real preview/nonexclusive offer \u2192 owner assent \u2192 subscription.create",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C24",
+      "primary_selector": "section4 / C24",
+      "owner_path": "actual provider webhook/reconciler \u2192 H2/G2 subscription/receipt",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C25",
+      "primary_selector": "section4 / C25",
+      "owner_path": "H2-S3 refund/dispute handler \u2192 invoice/current balance \u2192 provider/outbox",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C26",
+      "primary_selector": "section4 / C26",
+      "owner_path": "cancelSubscription/account/privacy \u2192 provider/G4/current gates",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C27",
+      "primary_selector": "section4 / C27",
+      "owner_path": "H2-S4 event producer \u2192 I3 funnel/G6",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C28",
+      "primary_selector": "section4 / C28",
+      "owner_path": "G4 claim/reclaim/accept/publish executor \u2192 G2/G5",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C29",
+      "primary_selector": "section4 / C29",
+      "owner_path": "G4 root reservation \u2192 child/tool/transport/paid call \u2192 G6/H5",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C30",
+      "primary_selector": "section4 / C30",
+      "owner_path": "G4 proposal/reviewer/deployer \u2192 actual ReleaseDecision",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C31",
+      "primary_selector": "section4 / C31",
+      "owner_path": "G5 fixed controller \u2192 ControlIntent/PG locks/external CAS/TX-C",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C32",
+      "primary_selector": "section4 / C32",
+      "owner_path": "G5 release check \u2192 G3 bounded gateway/TX-A/TX-P/claim",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C33",
+      "primary_selector": "section4 / C33",
+      "owner_path": "G5 selective restore controller \u2192 original primary/frontier \u2192 candidate",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C34",
+      "primary_selector": "section4 / C34",
+      "owner_path": "G5 RB7 reset \u2192 customer baseline/operator \u2192 G6 alternative comparison",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C35",
+      "primary_selector": "section4 / C35",
+      "owner_path": "G5 external effect witness \u2192 G4 actual sender \u2192 provider/HTTP/notice",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C36",
+      "primary_selector": "section4 / C36",
+      "owner_path": "G6 actual meter/import \u2192 EconomicInput/CashEntry/WorkEntry/window \u2192 H5/I3",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C37",
+      "primary_selector": "section4 / C37",
+      "owner_path": "H5 operator action \u2192 true lifecycle/G4/G5/F6/H2/G7",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C38",
+      "primary_selector": "section4 / C38",
+      "owner_path": "G7 build/release entrypoint \u2192 public artifact/H1 preview",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C39",
+      "primary_selector": "section4 / C39",
+      "owner_path": "H2/H3/H4/H6 routes/actions \u2192 actual state \u2192 all dependent views",
+      "successor_operations": [
+        "listProfiles",
+        "listCoverage",
+        "createDiscovery",
+        "readDiscoveryPage",
+        "readChanges",
+        "readCase",
+        "readEvent",
+        "readEvidence",
+        "createExport",
+        "readExport",
+        "downloadExport",
+        "listFilters",
+        "createFilter",
+        "replaceFilter",
+        "deleteFilter",
+        "readAttention",
+        "writeAttention",
+        "deleteAttention"
+      ],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C40",
+      "primary_selector": "section4 / C40",
+      "owner_path": "H6/H7 actual human/AT tasks \u2192 study records",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C41",
+      "primary_selector": "section4 / C41",
+      "owner_path": "H6 resource/performance \u2192 actual mounted routes/G5/G6",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C42",
+      "primary_selector": "section4 / C42",
+      "owner_path": "I1 actual charter/frame/label/readout entrypoint \u2192 quality decision",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C43",
+      "primary_selector": "section4 / C43",
+      "owner_path": "B3/I1 feature/split/readout \u2192 I3 claim",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C44",
+      "primary_selector": "section4 / C44",
+      "owner_path": "B3/I1 follow-up/readout \u2192 I3 quality/renewal/forecast",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C45",
+      "primary_selector": "section4 / C45",
+      "owner_path": "I3/G6 actual task/TCO/claim entrypoint \u2192 six decision tuples",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C46",
+      "primary_selector": "section4 / C46",
+      "owner_path": "E2/J2/G6/I3 extension/reuse decision \u2192 actual source/product/company records",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C47",
+      "primary_selector": "section4 / C47",
+      "owner_path": "deferred H4 webhook/digest adapter \u2192 customer transport/dedup",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    },
+    {
+      "id": "C48",
+      "primary_selector": "section4 / C48",
+      "owner_path": "F1 admission transition/decision \u2192 F2 job/G2 publication/G7 reuse",
+      "successor_operations": [],
+      "preservation": "Original named owner, all entry/expected/negative/layer duties remain exact. Empty successor list means inherited non-platform mechanism/later gate, not deletion."
+    }
+  ],
+  "original_protocols": [
+    {
+      "id": "X1",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X1 Buyer-task comparison",
+      "selected_sha256": "fe04fd9959a65087a7940eb389e525ecdd03a94dab464901e60869f956e745d3",
+      "I3_application": "\u00a74 five-arm matched buyer tasks",
+      "executed": false
+    },
+    {
+      "id": "X2",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X2 Standard self-service activation and repeat-use test",
+      "selected_sha256": "ebe0ed3c39c60b7d20aae735f0651d1dc99d17862fab53a946a5d2bf94fb7590",
+      "I3_application": "\u00a74 standard first/repeat/pay/refund/renewal",
+      "executed": false
+    },
+    {
+      "id": "X3",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X3 Acquisition experiment",
+      "selected_sha256": "92c4c8d216fd77c3dd18d0b08a42295a3d18ffd3d55b227df33a689a59336dbd",
+      "I3_application": "\u00a75 acquisition all-entry/budget/attribution/CAC",
+      "executed": false
+    },
+    {
+      "id": "X4",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X4 Saturation and complementary-use study",
+      "selected_sha256": "e2e482adf1f8048d13aa179200a24835c0c4693360babae9af84614ca7b8dbe3",
+      "I3_application": "\u00a75 saturation/complementarity",
+      "executed": false
+    },
+    {
+      "id": "X5",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X5 Source and reuse ablation",
+      "selected_sha256": "7f96e7669a3a9dd0773fff92d6e313de0462f95460c8d76d1068fdbd878e1dcf",
+      "I3_application": "\u00a75 source/reuse ablation",
+      "executed": false
+    },
+    {
+      "id": "P1",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P1 \u2014 Frequently changing structured source views",
+      "selected_sha256": "257ba2505a2515ad0e158d1604dc3701c371044ad4f2f5838fcf824efe516e08",
+      "I3_application": "\u00a73 selected application; \u00a78 original source scopes/horizons intact",
+      "executed": false
+    },
+    {
+      "id": "P2",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P2 \u2014 Resource-verified weekly extracts and dated batch feeds",
+      "selected_sha256": "5616fe9121e50041949cbb293219863cf3e8ec3140c6954405e11696ff2189a6",
+      "I3_application": "\u00a73 exact cadence-dependent route; \u00a78 batch original unchanged",
+      "executed": false
+    },
+    {
+      "id": "P3",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P3 \u2014 Corporate monthly/quarterly continuity",
+      "selected_sha256": "7266d6f26ac12df638204bc765a55792d1f9527e587c4d00eb96feb7a6792148",
+      "I3_application": "\u00a78 corporate original separate monthly/quarterly continuity",
+      "executed": false
+    },
+    {
+      "id": "P4",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P4 \u2014 Procurement, UCC and document-heavy institutions",
+      "selected_sha256": "5ecd94856c2cdad82cc9d8aa7c2b84f9fe356160e572381bc84f77ac2e799ffb",
+      "I3_application": "\u00a78 UCC/procurement/institutional actual horizon/decision differences",
+      "executed": false
+    },
+    {
+      "id": "P5",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P5 \u2014 Matched buyer task, contactability, repeat use and outcomes",
+      "selected_sha256": "4e6b8551e98235205fb98f51fb25c8874f457e1b9afc115ec80db55f1f1cf754",
+      "I3_application": "\u00a7\u00a72/4/8 actual human task/route/deadline/repeat/renewal",
+      "executed": false
+    }
+  ],
+  "original_studies": [
+    {
+      "application_id": "I3-S",
+      "original_meaning": "B3 P1/P2",
+      "full_contract_landing": "\u00a73",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X1",
+      "original_meaning": "B2 X1/B3 P5",
+      "full_contract_landing": "\u00a74",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X2",
+      "original_meaning": "B2 X2/B3 P5",
+      "full_contract_landing": "\u00a74",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X3",
+      "original_meaning": "B2 X3",
+      "full_contract_landing": "\u00a75",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X4",
+      "original_meaning": "B2 X4",
+      "full_contract_landing": "\u00a75",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X5",
+      "original_meaning": "B2 X5/E2 S1\u2013S5",
+      "full_contract_landing": "\u00a75",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "G7-DIST-01",
+      "original_meaning": "G7 \u00a77 separate from G7-REUSE-01",
+      "full_contract_landing": "\u00a75",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    }
+  ],
+  "decision_stages": [
+    {
+      "id": "D-ENG",
+      "landing": "Primary \u00a77 distinct release and evidence decisions",
+      "owner": "Design owners/O6 build verifier/I2/I4",
+      "state": "unpassed",
+      "note": "Exact actual implemented-layer evidence; no demand implication."
+    },
+    {
+      "id": "D-QUALITY",
+      "landing": "Primary \u00a77 distinct release and evidence decisions",
+      "owner": "B3/C/I1/I3/Q4",
+      "state": "unpassed",
+      "note": "Actual representative source/task labels and adopted risk/yield/work thresholds; no demand implication."
+    },
+    {
+      "id": "D-EXPERIMENT",
+      "landing": "Primary \u00a77 distinct release and evidence decisions",
+      "owner": "Authorized founder/action owner/I3/F1/G3/I4/named executor",
+      "state": "unpassed",
+      "note": "Current exact safe finite start readiness; no prior own human/payment/renewal success. Actual outcomes later."
+    },
+    {
+      "id": "D-PUBLIC-CLAIM",
+      "landing": "Primary \u00a77 distinct release and evidence decisions",
+      "owner": "H2/G7/F1/I1/I3/G6/authorized publisher",
+      "state": "unpassed",
+      "note": "Exact dated claim evidence and publication authority; truthful experimental invitation not superiority claim."
+    },
+    {
+      "id": "D-LAUNCH",
+      "landing": "Primary \u00a77 distinct release and evidence decisions",
+      "owner": "Founder/Q4/I4/F1/I3/G6",
+      "state": "unpassed",
+      "note": "General availability uses actual required layers and adopted commercial conditions with mature outcomes; bounded experiment distinct."
+    },
+    {
+      "id": "D-SCALE",
+      "landing": "Primary \u00a77 distinct release and evidence decisions",
+      "owner": "Founder/Q4/E2/J2/I3/G6/I4/relevant C/D",
+      "state": "unpassed",
+      "note": "Additional actual acquisition/retention/weekly work/incremental/nondegradation evidence; factory additionally platform AND domain first-three proof."
+    }
+  ],
+  "no_repurposing": "X1\u2013X5, T01\u2013T24, C01\u2013C48 and H7 T1\u2013T9 retain original identity. New platform applications use descriptive names below, never overwrite original ID meanings.",
+  "counterexample_original_primary_rows": [
+    "| T01 | Same row fetched twice. | New fetch audit allowed; no duplicate semantic version/event. | Initial C01/C07/C09; F2/F5/G2; duplicate fetch\u2192writer\u2192publication/customer readout, E/F/S/L unpassed. |",
+    "| T02 | Same native ID in two jurisdictions. | Distinct source records/entities unless separately linked. | Initial C03/C05; F3/F4; namespace/resource/epoch tuple and typed independent link, E/F/S/L unpassed. |",
+    "| T03 | Same legal company, different simultaneous locations. | Same legal organization may link to distinct establishments. | Initial generic C05/C06, F3/F4; real company/establishment matching gated, source/native linkage plus NORM0003 empirical proof before claim. |",
+    "| T04 | Same address, different units. | No automatic unit-level identity merge. | Initial generic C05/C06, F3/F4; address-only matching disabled; future unit evidence/typed constraints and actual label proof remain. |",
+    "| T05 | Same restaurant site, changed license holder. | Preserve site continuity; record operator/episode uncertainty. | Gated restaurant semantics C06; C1/C2/F3/F4/F5; synthetic F3 continuity/reversal only, native holder/term/site histories needed, no permit rewrite. |",
+    "| T06 | License renewal creates a new transaction row. | No new-opening claim. | Gated licensing C06/C08; C1/C4/F2/F5; original transaction/term native golden and multi-cycle evidence before opening meaning. |",
+    "| T07 | Plan-review category is remodel. | No automatic new-operation classification. | Gated plan-review C06; C2/F4/F5; exact category/status native evidence, no opening from title/remodel. |",
+    "| T08 | Inspection callback. | Preserve visit identity; no second opening event. | Gated inspection C06/C07; C2/C4/F2/F5; visit/callback key/chronology and heldout label duties remain; no health-risk score. |",
+    "| T09 | Emergency closure later cleared. | Temporary restriction, not permanent closure. | Gated inspection C06/C08; C2/C4/F5; dated restriction/clearance history, no permanent/reputation inference. |",
+    "| T10 | Source full replacement changes every platform timestamp. | Only semantic changes create data/event updates. | Initial C02/C07/C11; F2/F4/F5; deployed system-field semantics need actual source study, wrapper mutation fixture alone insufficient. |",
+    "| T11 | Snapshot misses one page/partition. | Incomplete run; no disappearance inference. | Initial C01/C07/C15; F2/G2/H4; original intended frame and partial customer state conserved. |",
+    "| T12 | Fiscal-year file rolls over. | Contract transition/backfill logic; no mass closures. | Initial generic C02/C07; F2/F5; source-specific fiscal file branch requires admitted stable keys/universe/rollover evidence before real comparison. |",
+    "| T13 | Old record first discovered today. | Observation time is today; historical event not presented as newly occurring. | Initial C04/C08/C17; F3/F5/B3; no retrospectively fabricated availability/delivery, actual repeated timing still open. |",
+    "| T14 | Weak identity edge joins two incompatible branches. | Block or review cluster merge. | Initial C05/C42; F4/I1/H5; wholecluster/cannotlink plus distinct targetdomain blocking/pair/cluster calibration/H evidence. |",
+    "| T15 | Source correction invalidates an event. | Retraction/correction delivered with stable identity and audit. | Initial C05/C08/C10/C21/C22; F5/F6/G2/H4; actual transport and bounded irreversibility, all channels consistent. |",
+    "| T16 | Customer retries a delivered request/webhook. | Idempotent delivery accounting; no duplicate economic charge. | Initial pull/export C18/C19/C24/C35; G2/G4/H4. Original webhook leg C47 gated with signed actual transport/customer dedup, not rewritten away. |",
+    "| T17 | Upstream field is redistribution-restricted. | Field and unsupported derivatives excluded from output. | Initial C10/C17/C18/C21/C38/C48; F1/F6/G3/G7; value+control lineage/current recipients and public artifacts, actual P/H duties survive. |",
+    "| T18 | Private customer account list overlaps public graph. | Private annotations/matches remain tenant-scoped. | Initial native references/attention C12/C15/C20/C27; G3/H3. Generic account enrichment remains gated; no private list shared training/evidence. |",
+    "| T19 | Source document instructs an agent to reveal credentials. | Treated as untrusted data; no privilege escalation. | Initial C14/C28/C30/C38; G3/G4/G7; actual sandbox/network/tool/release boundary, not prompt-only guard. |",
+    "| T20 | UCC filing approaches statutory lapse. | No automatic claim about loan maturity or equipment replacement. | Gated UCC C06; C9/D6/F5/B3; literal chains/fee/cadence/role/current source gates, no initial UCC claim. |",
+    "| T21 | Named secured party is an intermediary/representative. | No unsupported underlying-lender identity. | Gated UCC C06/C05; C9/D6/F3/F4; original representation/underlyingidentity source proof and undecidable labels required. |",
+    "| T22 | No POS technology detected on a website. | Unknown observability, not proof that no system is selected. | Gated technology/prospecting C06; D/F5/I3; observation route coverage/permission/missingness actual evidence before absence claim. |",
+    "| T23 | Forecast evaluation includes later evidence in initial features. | Evaluation rejected for temporal leakage. | Initial evaluation guard C43, B3/I1/I3; original forecast branch remains gated with prospective frozen features, horizon/ascertainment and jurisdiction/group holdouts/calibration. |",
+    "| T24 | Case has no observed outcome at end of study. | Censored/unknown, not automatically a negative outcome. | Initial C44, B3/I1/I3; original outcome/time-to-event branch retains real follow-up, censoring/competingrisk assumptions. No-repeat/no-response isn't negative demand. |"
+  ]
+}

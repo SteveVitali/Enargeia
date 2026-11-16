@@ -1,0 +1,66 @@
+[
+  {
+    "ticket": "FUND01.1",
+    "json_source_selections": 5,
+    "prose_and_sql_extracts": 5,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 0,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND01.2",
+    "json_source_selections": 5,
+    "prose_and_sql_extracts": 5,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 0,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND02",
+    "json_source_selections": 78,
+    "prose_and_sql_extracts": 3,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 121,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "OPS01",
+    "json_source_selections": 89,
+    "prose_and_sql_extracts": 10,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-OPS-0001"
+    ],
+    "literal_edges": 159,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND06",
+    "json_source_selections": 15,
+    "prose_and_sql_extracts": 5,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 4,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "OPS02",
+    "json_source_selections": 139,
+    "prose_and_sql_extracts": 3,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-JOB-0001"
+    ],
+    "literal_edges": 257,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  }
+]

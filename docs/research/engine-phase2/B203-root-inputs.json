@@ -1,0 +1,66 @@
+{
+  "unit": "B203",
+  "coordinator": "/root",
+  "recorded_at": "2026-11-15T20:56:00Z",
+  "source_purpose": "Resolve documentary source-record key/grain relationship for Chicago candidate proof; no individual records or rights renewal",
+  "source_acts": {
+    "navigation_queries": 4,
+    "unique_primary_catalogue_pages_opened": 3,
+    "dataset_api_requests": 0,
+    "downloads": 0,
+    "denied_terms_or_Q8_retry": false
+  },
+  "web_evidence": [
+    {
+      "url": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5",
+      "status": "PARTIAL indexed primary description; direct body only #",
+      "scope": "Indexed About description, row grain/ID and duplicate/time-of-inspection limitation; no actual rows used",
+      "claim": "Source describes inspections, acknowledges remaining duplicates and limits results to inspection time",
+      "limits": "Not current row quality, refresh observation or independent truth of licensing relation"
+    },
+    {
+      "url": "https://data.cityofchicago.org/Community-Economic-Development/Business-Licenses/r5kz-chrr",
+      "status": "PARTIAL indexed primary description; direct body only #",
+      "scope": "Indexed field descriptions distinguish license ID, public license number, account and site; no entity names or rows used",
+      "claim": "License ID is per internal record; license number is public reference; renewed/other transactions create multiple records",
+      "limits": "No current field layout fetched or actual relation tested; main reliance remains accepted C4 original-scope note"
+    },
+    {
+      "url": "https://data.cityofchicago.org/Community-Economic-Development/Business-Licenses-Current-Active/uupf-x98q",
+      "status": "PARTIAL indexed primary description; direct body only #",
+      "scope": "Indexed view lineage and future-expiration selection plus field descriptions",
+      "claim": "Current-active is a view of Business Licenses; documentation selection concerns future expiration",
+      "limits": "Not independent corroboration or actual current operational state; no stronger rights or temporal completeness claim"
+    }
+  ],
+  "incidental_search_content": "Navigation returned unrelated third-party analyses and source-row/export snippets. They were not opened, extracted, copied into this record, used as labels or relied upon. Search terms/site hints did not guarantee exclusion; subsequent navigation used domains restriction. No clean-search/no-row-content claim is made.",
+  "local_design_inputs": [
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "scope": "\u00a79 and exact J01 lines229\u2013271; earlier \u00a73.3 retained"
+    },
+    {
+      "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "scope": "\u00a74 and selected \u00a75/general gate duties; earlier full bounded reads retained, no full re-audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "scope": "\u00a74.1/4.2 full join/transform/extension contract"
+    },
+    {
+      "path": "docs/design/engine-phase2/09_resolution_maintenance.md",
+      "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+      "scope": "Join clause line133 and unit-conversion signature; surrounding display partly truncated, not relied upon as full read"
+    }
+  ],
+  "design_findings": [
+    "Existing platform already supports typed scoped joins, exact unit transforms and extension governance; measurement challenge requires complete domain semantics/oracles/admin, not an assumed new data platform.",
+    "Existing-module proof still requires concrete source profiles, relation/temporal oracles, full J01 and separate actual identity duties; lower extension burden is not zero remaining design.",
+    "Same transport/platform demonstration does not prove heterogeneous-platform or held-out-domain generalization; inspected codebooks/previous studied sources are exposed development evidence.",
+    "Direct adapter baseline can be cheaper for the first task without disqualifying a reusable-engine experiment; it challenges unsupported model complexity and commercial value claims."
+  ],
+  "retention_scope": "Minimal research notes/locators and local input identities only; web bodies not downloaded/hashed; no automatic source-use renewal"
+}

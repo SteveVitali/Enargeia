@@ -1,0 +1,3191 @@
+{
+  "checked_at": "2026-11-13T02:46:21Z",
+  "status": "FAIL",
+  "inputs": [
+    {
+      "path": "docs/design/engine-phase2/F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "path": "docs/design/platform_v0_5/requirement-contracts.json",
+      "sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc"
+    },
+    {
+      "path": "docs/design/platform_v0_5/obligation-contracts.json",
+      "sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2"
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements.json",
+      "sha256": "6ea82ff89696f6e33ff65f88fae1a7e90dd7e483613e7fbc74f5fcbaa8f3cee6"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c"
+    }
+  ],
+  "checks": [
+    {
+      "check": "original112 unique IDs equal exact preserved predecessor set",
+      "passed": true
+    },
+    {
+      "check": "REQ-POL-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-MKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0011 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-INSTPROJECT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-INSTPROJECT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-INSTMKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CONSMKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CONTRACTORMKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GOVINTENT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GOVINTENT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GROWTH-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GROWTH-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GROWTH-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-ACQ-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-ACQ-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-ACQ-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-IDENT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-IDENT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-IDENT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NORM-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NORM-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NORM-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-EVENT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-EVENT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-EVENT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEC-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEC-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-JOB-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-JOB-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-OPS-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-OPS-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UX-0500 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UX-0501 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-QUALITY-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "original552 unique outline IDs equal predecessor set",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-01 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-02 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-03 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-04 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-05 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-06 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-07 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-08 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-09 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-10 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-11 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-12 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-13 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-14 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-15 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-16 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-17 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-18 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-19 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-20 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-21 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-22 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-23 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-24 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-25 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-SEC-26 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-APP-A exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-APP-B exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-APP-C exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-APP-D exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T01 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T02 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T03 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T04 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T05 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T06 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T07 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T08 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T09 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T10 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T11 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T12 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T13 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T14 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T15 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T16 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T17 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T18 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T19 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T20 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T21 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T22 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T23 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-T24 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-01 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-02 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-03 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-04 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-05 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-06 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-07 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-08 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-09 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-10 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-11 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-HANDOFF-12 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-USER-01 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-USER-02 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-USER-03 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-USER-04 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-USER-05 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-USER-06 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-USER-07 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0001 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0002 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0003 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0004 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0005 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0006 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0007 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0008 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0009 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0010 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0011 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0012 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0013 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0014 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0015 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0016 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0017 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0018 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0019 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0020 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0021 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0022 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0023 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0024 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0025 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0026 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0027 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0028 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0029 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0030 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0031 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0032 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0033 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0034 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0035 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0036 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0037 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0038 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0039 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0040 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0041 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0042 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0043 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0044 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0045 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0046 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0047 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0048 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0049 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0050 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0051 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0052 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0053 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0054 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0055 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0056 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0057 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0058 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0059 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0060 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0061 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0062 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0063 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0064 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0065 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0066 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0067 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0068 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0069 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0070 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0071 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0072 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0073 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0074 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0075 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0076 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0077 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0078 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0079 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0080 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0081 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0082 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0083 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0084 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0085 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0086 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0087 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0088 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0089 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0090 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0091 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0092 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0093 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0094 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0095 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0096 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0097 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0098 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0099 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0100 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0101 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0102 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0103 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0104 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0105 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0106 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0107 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0108 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0109 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0110 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0111 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0112 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0113 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0114 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0115 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0116 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0117 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0118 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0119 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0120 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0121 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0122 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0123 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0124 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0125 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0126 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0127 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0128 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0129 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0130 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0131 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0132 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0133 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0134 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0135 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0136 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0137 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0138 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0139 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0140 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0141 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0142 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0143 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0144 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0145 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0146 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0147 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0148 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0149 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0150 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0151 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0152 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0153 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0154 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0155 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0156 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0157 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0158 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0159 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0160 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0161 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0162 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0163 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0164 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0165 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0166 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0167 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0168 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0169 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0170 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0171 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0172 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0173 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0174 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0175 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0176 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0177 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0178 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0179 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0180 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0181 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0182 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0183 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0184 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0185 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0186 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0187 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0188 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0189 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0190 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0191 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0192 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0193 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0194 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0195 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0196 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0197 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0198 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0199 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0200 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0201 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0202 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0203 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0204 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0205 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0206 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0207 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0208 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0209 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0210 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0211 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0212 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0213 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0214 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0215 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0216 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0217 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0218 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0219 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0220 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0221 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0222 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0223 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0224 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0225 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0226 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0227 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0228 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0229 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0230 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0231 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0232 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0233 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0234 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0235 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0236 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0237 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0238 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0239 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0240 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0241 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0242 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0243 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0244 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0245 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0246 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0247 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0248 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0249 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0250 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0251 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0252 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0253 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0254 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0255 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0256 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0257 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0258 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0259 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0260 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0261 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0262 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0263 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0264 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0265 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0266 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0267 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0268 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0269 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0270 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0271 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0272 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0273 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0274 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0275 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0276 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0277 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0278 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0279 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0280 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0281 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0282 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0283 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0284 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0285 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0286 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0287 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0288 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0289 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0290 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0291 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0292 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0293 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0294 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0295 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0296 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0297 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0298 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0299 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0300 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0301 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0302 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0303 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0304 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0305 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0306 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0307 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0308 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0309 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0310 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0311 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0312 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0313 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0314 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0315 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0316 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0317 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0318 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0319 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0320 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0321 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0322 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0323 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0324 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0325 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0326 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0327 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0328 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0329 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0330 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0331 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0332 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0333 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0334 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0335 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0336 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0337 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0338 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0339 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0340 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0341 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0342 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0343 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0344 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0345 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0346 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0347 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0348 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0349 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0350 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0351 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0352 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0353 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0354 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0355 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0356 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0357 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0358 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0359 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0360 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0361 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0362 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0363 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0364 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0365 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0366 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0367 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0368 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0369 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0370 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0371 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0372 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0373 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0374 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0375 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0376 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0377 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0378 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0379 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0380 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0381 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0382 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0383 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0384 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0385 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0386 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0387 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0388 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0389 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0390 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0391 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0392 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0393 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0394 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0395 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0396 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0397 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0398 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0399 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0400 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0401 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0402 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0403 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0404 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0405 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0406 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0407 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0408 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0409 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0410 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0411 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0412 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0413 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0414 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0415 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0416 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0417 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0418 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0419 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0420 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0421 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0422 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0423 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0424 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0425 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0426 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0427 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0428 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0429 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0430 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0431 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0432 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0433 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0434 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0435 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0436 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0437 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0438 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0439 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0440 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0441 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0442 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0443 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0444 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0445 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0446 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0447 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0448 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0449 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0450 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0451 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0452 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0453 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0454 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0455 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0456 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0457 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0458 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0459 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0460 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0461 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0462 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0463 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0464 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0465 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0466 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0467 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0468 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0469 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0470 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0471 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0472 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0473 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0474 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0475 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0476 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0477 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0478 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "OL-A2-0479 exact original child/condition/owner",
+      "passed": true
+    },
+    {
+      "check": "six exact packet acceptance duties",
+      "passed": true
+    },
+    {
+      "check": "four exact original RC rows",
+      "passed": true
+    },
+    {
+      "check": "nine retained observations",
+      "passed": true
+    },
+    {
+      "check": "92 exact complete producer proposal rows retained",
+      "passed": true
+    },
+    {
+      "check": "REQ-P2-EVAL-0001 complete F proposal",
+      "passed": true
+    },
+    {
+      "check": "REQ-P2-EVAL-0002 complete F proposal",
+      "passed": true
+    },
+    {
+      "check": "REQ-P2-EVAL-0003 complete F proposal",
+      "passed": true
+    },
+    {
+      "check": "REQ-P2-EVAL-0004 complete F proposal",
+      "passed": true
+    },
+    {
+      "check": "96 unique current phase2 proposals and complete conserved union",
+      "passed": true
+    },
+    {
+      "check": "full ordered nine-step tail IDs",
+      "passed": true
+    },
+    {
+      "check": "all20new outline IDs in main",
+      "passed": true
+    },
+    {
+      "check": "no unaccepted source-unit dependencies",
+      "passed": true
+    }
+  ],
+  "failures": [
+    {
+      "check": "REQ-POL-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-POL-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-MKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-TIME-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLIFE-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-FLFOOD-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-LOCAL-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHI-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CHIPERMIT-0011 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEAAUS-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0005 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0006 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0007 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0008 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0009 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NYCPERMIT-0010 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CAWA-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-INSTPROJECT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-INSTPROJECT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-INSTMKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CONSMKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-CONTRACTORMKT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UCC-0004 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GOVINTENT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GOVINTENT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GROWTH-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GROWTH-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-GROWTH-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-ACQ-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-ACQ-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-ACQ-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-IDENT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-IDENT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-IDENT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NORM-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NORM-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-NORM-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-EVENT-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-EVENT-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-EVENT-0003 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEC-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-SEC-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-JOB-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-JOB-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-OPS-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-OPS-0002 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UX-0500 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-UX-0501 original identity/hooks/layers/definition pointer",
+      "passed": false
+    },
+    {
+      "check": "REQ-QUALITY-0001 original identity/hooks/layers/definition pointer",
+      "passed": false
+    }
+  ],
+  "limits": "Exact structural identity/copy/selector/ordered-ID checks only; substantive inherited meaning/applicability/layer conservation relies on accepted F201 review plus pending integrated review. No gate satisfaction, current CI/source/runtime/human proof."
+}

@@ -1,0 +1,2482 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Enargeia general platform candidate",
+    "version": "0.1.0",
+    "description": "Private synthetic design only; never silently changes old Toronto /v1. All current source/human/paid/public gates survive."
+  },
+  "paths": {
+    "/platform/v0.1/profiles": {
+      "get": {
+        "operationId": "listProfiles",
+        "summary": "Return only visible registered synthetic profiles; no source existence leak.",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.read",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/ProfileList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/coverage": {
+      "get": {
+        "operationId": "listCoverage",
+        "summary": "Return admitted coverage, unknowns and supported filters; coverage geography is not record location.",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.read",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/CoverageList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/discoveries": {
+      "post": {
+        "operationId": "createDiscovery",
+        "summary": "No native IDs. Validate all profile predicates; freeze query fingerprint/snapshot/profile/schema/policy generations; first complete groups and checkpoint atomically.",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.discover",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/CreateDiscoveryRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/discoveries/{session_id}/pages": {
+      "post": {
+        "operationId": "readDiscoveryPage",
+        "summary": "Compare stored authority tuple on every replay; do not split publication groups; whole-page replay before client checkpoint is idempotent.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.discover",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/ReadPageRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/discoveries/{session_id}/changes": {
+      "post": {
+        "operationId": "readChanges",
+        "summary": "From committed checkpoint, deliver complete later groups including previously delivered-case corrections even if filter now excludes them; lost comparability resets.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.discover",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/ReadChangesRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/cases/{case_public_id}": {
+      "get": {
+        "operationId": "readCase",
+        "summary": "Resolve current permitted public binding; no match/existence leakage; explicit ambiguous/withdrawn successor states only where independently permitted.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_public_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.read",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Case"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/exports": {
+      "post": {
+        "operationId": "createExport",
+        "summary": "Bind exact complete snapshot/checkpoint/query/projection and current policy; reserve finite bytes/work idempotently, no export from partial group.",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.export",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/ExportManifest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/CreateExportRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/exports/{export_id}": {
+      "get": {
+        "operationId": "readExport",
+        "summary": "Current authority for every manifest; generated/downloaded/unknown remain distinct.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.export",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/ExportManifest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/exports/{export_id}/content": {
+      "get": {
+        "operationId": "downloadExport",
+        "summary": "Stream ready authorized immutable CSV bundle only; recheck policy before each committed chunk and stop on withdrawal; partial bytes are unusable; client verifies full manifest hashes.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.export",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Complete immutable application/zip with manifest.json and declared CSV files; no range resume.",
+            "headers": {
+              "Digest": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            },
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/console/platform/v0.1/filters": {
+      "get": {
+        "operationId": "listFilters",
+        "summary": "Tenant-private owner session only; stable bounded pagination; no inserted state on reads.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.preferences.read",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/FilterList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createFilter",
+        "summary": "Validate supported query, create tenant-private versioned filter and immutable request result atomically.",
+        "parameters": [],
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.preferences.write",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/SavedFilter"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/CreateFilterRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/console/platform/v0.1/filters/{filter_id}": {
+      "put": {
+        "operationId": "replaceFilter",
+        "summary": "Compare current revision/query/profile authority; a changed filter requires a new discovery baseline, never reinterpret old cursor.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.preferences.write",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/SavedFilter"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/ReplaceFilterRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteFilter",
+        "summary": "Versioned deletion invalidates associated filter-derived sessions; preserve required correction duty and retention-permitted audit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.preferences.write",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/MutationReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/DeleteFilterRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/console/platform/v0.1/cases/{case_public_id}/attention": {
+      "get": {
+        "operationId": "readAttention",
+        "summary": "No reference-list prerequisite; absent returns null plus opaque absence ETag, no implicit watching insert.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_public_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.preferences.read",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/AttentionRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "writeAttention",
+        "summary": "Compare actual case/public binding/publication membership/current head and ETag even on completed retry; reviewed state binds real visible publication; shared truth unchanged.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_public_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.preferences.write",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Attention"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/WriteAttentionRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAttention",
+        "summary": "Same current authorization/head/publication guards; remove private preference by versioned deletion; required correction is independent.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_public_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.preferences.write",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/MutationReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/DeleteAttentionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/events/{event_id}/versions/{event_version}": {
+      "get": {
+        "operationId": "readEvent",
+        "summary": "Exact requested semantic id/version AND immutable projection id/version; response equality mandatory under current policy; never substitute latest. Missing permitted version=404, lost projection/snapshot=409 reset or503 unavailable without stale payload.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "projection_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "projection_version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.read",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/EventProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/v0.1/evidence/{evidence_id}/versions/{evidence_version}": {
+      "get": {
+        "operationId": "readEvidence",
+        "summary": "Exact requested semantic id/version AND immutable projection id/version; response equality mandatory under current policy; never substitute latest. Missing permitted version=404, lost projection/snapshot=409 reset or503 unavailable without stale payload.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "projection_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "projection_version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.read",
+        "x-contract-semantics": "authority-joins.json and protocol.md are normative candidate companions",
+        "responses": {
+          "200": {
+            "description": "Current authorized result; schema-valid is not proof of authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/EvidenceProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported filter/profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated capability denied without subject leakage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or tenant/object visibility concealed identically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Current head conflict or reset required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired retained session/export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response/group/export finite byte cap exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota/rate exhausted; required corrections retain separate admitted route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Policy/current control or dependency unavailable; no stale positive authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:platform:0.1#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Tenant API key; cannot call owner-only preference operations."
+      },
+      "ownerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "enargeia_session",
+        "description": "Secure HttpOnly same-site session, current authenticated tenant owner; never tenant from body."
+      },
+      "csrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "Bound owner-session CSRF/origin guard."
+      }
+    }
+  }
+}

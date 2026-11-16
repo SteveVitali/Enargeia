@@ -1,0 +1,10 @@
+req_id,unit_id,outline_ids,decision_ids,note_anchor,spec_anchor,acceptance_layer,disposition
+REQ-SEAAUS-0001,C6,OL-A2-0370;OL-A2-0204,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f1,,engineered;human-completed,proposed
+REQ-SEAAUS-0002,C6,OL-A2-0384;OL-A2-0404;OL-A2-0405,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f3,,engineered;fixture-verified;staging-verified,proposed
+REQ-SEAAUS-0003,C6,OL-A2-0035;OL-A2-0272,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f6,,engineered;fixture-verified;staging-verified;live-executed,proposed
+REQ-SEAAUS-0004,C6,OL-A2-0036;OL-A2-0385,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f6,,engineered;fixture-verified;staging-verified;live-executed,proposed
+REQ-SEAAUS-0005,C6,OL-A2-0272;OL-A2-0405,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f7,,engineered;fixture-verified;human-completed,proposed
+REQ-SEAAUS-0006,C6,OL-A2-0272,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f8,,engineered;fixture-verified;human-completed,proposed
+REQ-SEAAUS-0007,C6,OL-A2-0377,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f9,,engineered;fixture-verified;human-completed,proposed
+REQ-SEAAUS-0008,C6,OL-A2-0272;OL-A2-0370,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f10,,engineered;fixture-verified;staging-verified,proposed
+REQ-SEAAUS-0009,C6,OL-A2-0192;OL-A2-0204;OL-A2-0460,Q-3;Q-4;Q-5,docs/research/C6_seattle_austin_permits.md#f11,,human-completed;live-executed,proposed

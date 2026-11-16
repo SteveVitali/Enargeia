@@ -1,0 +1,1262 @@
+{
+  "schema": "F201-economics/1",
+  "created_at": "2026-11-12T23:13:46.420605+00:00",
+  "status": "dimensional design and explicit sensitivity only",
+  "actual_prices": null,
+  "actual_measurements": null,
+  "founder_budgets": null,
+  "scenarios": {
+    "P": {
+      "evidence_class": "B201 invented sensitivity, not measurement or adopted budget",
+      "currency": "USD_hypothetical",
+      "native_occurrences": 500000,
+      "changed_fraction_day": 0.005,
+      "meaningful_versions_day": 2500.0,
+      "assertions_version": 15,
+      "assertions_day": 37500.0,
+      "assertions_365days": 13687500.0,
+      "streams": 4,
+      "modules": 2,
+      "jurisdictions": 2,
+      "native_bytes_version": 2000,
+      "assertion_bytes": 250,
+      "baseline_logical_bytes": 2875000000,
+      "increment_logical_bytes_day": 14375000.0,
+      "document_pages_day": 500,
+      "document_bytes_page": 100000,
+      "document_retention_days": 90,
+      "document_bytes_retained": 4500000000,
+      "fullscan_bytes_day": 1000000000,
+      "incremental_bytes_day": 5000000.0,
+      "query_day": 1000,
+      "concurrent_queries": 5,
+      "semantic_tasks_month": 400,
+      "escalation_fraction": 0.1,
+      "minutes_per_review": 8,
+      "review_hours_month": 5.333333333333333,
+      "operations_hours_month": 4,
+      "platform_hours_month": 4,
+      "support_hours_month": 4,
+      "scoped_routine_hours_month": 17.333333333333332,
+      "incident_week_added_hours": 8,
+      "illustrative_even_week_plus_incident": 12.333333333333332,
+      "hypothetical_fixed_cash_month": 150,
+      "task_cost_sensitivity": [
+        {
+          "USD_per_all_attempted_task": 0.02,
+          "scoped_cash_subtotal_month": 158.0
+        },
+        {
+          "USD_per_all_attempted_task": 0.2,
+          "scoped_cash_subtotal_month": 230.0
+        },
+        {
+          "USD_per_all_attempted_task": 2,
+          "scoped_cash_subtotal_month": 950
+        }
+      ],
+      "whole_program_cash_month": null,
+      "actual_adopted_cash_cap": null,
+      "actual_adopted_human_cap": null
+    },
+    "G": {
+      "evidence_class": "B201 invented sensitivity, not measurement or adopted budget",
+      "currency": "USD_hypothetical",
+      "native_occurrences": 20000000,
+      "changed_fraction_day": 0.01,
+      "meaningful_versions_day": 200000.0,
+      "assertions_version": 25,
+      "assertions_day": 5000000.0,
+      "assertions_365days": 1825000000.0,
+      "streams": 80,
+      "modules": 8,
+      "jurisdictions": 20,
+      "native_bytes_version": 2000,
+      "assertion_bytes": 250,
+      "baseline_logical_bytes": 165000000000,
+      "increment_logical_bytes_day": 1650000000.0,
+      "document_pages_day": 20000,
+      "document_bytes_page": 100000,
+      "document_retention_days": 90,
+      "document_bytes_retained": 180000000000,
+      "fullscan_bytes_day": 40000000000,
+      "incremental_bytes_day": 400000000.0,
+      "query_day": 100000,
+      "concurrent_queries": 100,
+      "semantic_tasks_month": 10000,
+      "escalation_fraction": 0.05,
+      "minutes_per_review": 10,
+      "review_hours_month": 83.33333333333333,
+      "operations_hours_month": 40,
+      "platform_hours_month": 24,
+      "support_hours_month": 24,
+      "scoped_routine_hours_month": 171.33333333333331,
+      "incident_week_added_hours": 40,
+      "illustrative_even_week_plus_incident": 82.83333333333333,
+      "hypothetical_fixed_cash_month": 1500,
+      "task_cost_sensitivity": [
+        {
+          "USD_per_all_attempted_task": 0.02,
+          "scoped_cash_subtotal_month": 1700.0
+        },
+        {
+          "USD_per_all_attempted_task": 0.2,
+          "scoped_cash_subtotal_month": 3500.0
+        },
+        {
+          "USD_per_all_attempted_task": 2,
+          "scoped_cash_subtotal_month": 21500
+        }
+      ],
+      "whole_program_cash_month": null,
+      "actual_adopted_cash_cap": null,
+      "actual_adopted_human_cap": null
+    }
+  },
+  "models": [
+    {
+      "id": "attempts",
+      "units": "attempt",
+      "equation": "A=sum(task_id, attempt_id) 1; every failed/cancelled/unknown/retried/child attempt counted once; logical effect IDs separately deduplicated",
+      "constraints": "provider receipt joins reconcile estimates; unknown effect reserves maximum allowed amount until reconciled"
+    },
+    {
+      "id": "cash",
+      "units": "currency_minor/paid_month",
+      "equation": "C_paid=sum(unique invoice line/payment event actual amount); C_commit separately; C_all=hosting+storage+requests+network+OCR+model+browser+geocode+source_fees+backfill+backup+security+tools+research_build+support+acquisition+tax_FX+oneoffs",
+      "constraints": "unknown category means total unknown; only subtotal with explicit exclusions may be numeric; no netting unknown credits"
+    },
+    {
+      "id": "model",
+      "units": "currency/task",
+      "equation": "C_model=sum_attempts[(input_tokens*price_input+cached_tokens*price_cached+output_tokens*price_output)/token_price_unit + tool_calls*price_tool + browser_seconds*price_browser]; retries and rejected outputs remain",
+      "constraints": "prices effective-dated quoted/actual/scenario; cached tokens are disjoint from noncached input; no vendor price asserted"
+    },
+    {
+      "id": "human",
+      "units": "person_hour/week",
+      "equation": "H=sum(unique physical actor task intervals)/3600; classify setup+review+adjudication+rights+recovery+support+evaluation+platform+sales+admin+OSS; allocation weights within each reporting view sum1",
+      "constraints": "agent walltime not founder time; paid labor in cash once, optional noncash valuation separate"
+    },
+    {
+      "id": "coverage",
+      "units": "supported_opportunity/assigned_opportunity",
+      "equation": "yield=correct_useful_outputs/all_assigned; discovery recall=supported_expected_sources_found/independently_enumerated_expected_sources; without frame recall=null",
+      "constraints": "list supported sources, unsearched cells and unknown universe; mirror lineage is one cluster"
+    },
+    {
+      "id": "latency",
+      "units": "second",
+      "equation": "L_total=L_source_publication+L_detection+L_acquire+L_queue+L_interpret_review+L_commit+L_publish+L_delivery; component clocks may be interval/unknown",
+      "constraints": "quantiles use all eligible assigned attempts, failures/timeouts/censoring explicit; cannot subtract unrelated quantiles"
+    },
+    {
+      "id": "correction",
+      "units": "assertion_dependency; second; hour",
+      "equation": "W_correction=sum(unique affected dependency edges scanned)+replayed assertions+rebuilt projections+recipient obligations; cost=compute+reads+writes+review+support+notice; critical propagation=max causal path duration",
+      "constraints": "fanout distribution and sourcewide scenario separate; current release barrier must precede asynchronous repair completion"
+    },
+    {
+      "id": "deletion",
+      "units": "byte_copy; dependency; second",
+      "equation": "D_bytes=sum(permitted affected physical copies incl raw,staging,canonical,index,cache,export,backup,eval/model evidence); D_work=enumeration+barrier+delete_or_cryptoerase+verify+recipient notification",
+      "constraints": "no remote erasure promise; unavailable body/tombstone scope explicit; restore must not resurrect; policy can forbid backup retention"
+    },
+    {
+      "id": "backfill",
+      "units": "native_version; currency; hour",
+      "equation": "B_work=eligible historical partitions*attempt_factor*parse_map_cost + versions*assertions_version*write_cost + review+coverage_reconciliation; B_peak=existing_current_work+B_work/window_seconds",
+      "constraints": "backfill source-effective history is not new economic event; actual paid history fee/window unknown"
+    },
+    {
+      "id": "storage",
+      "units": "byte_month",
+      "equation": "S=sum_family integral(physical_bytes_copies(t) dt)/month; current+history+document+index+replicas+backup+temp+control+logs+eval counted separately",
+      "constraints": "physical amplification measured; no dedup/compaction credit without permission and observed bytes"
+    },
+    {
+      "id": "query",
+      "units": "second; CPU_second; byte",
+      "equation": "Q_work=sum_query_class count*(scan_rows*row_cost+join_edges*edge_cost+policy_checks+serialization); burst separately from average concurrency",
+      "constraints": "Q01–Q17 fixed mix, cold/warm caches, historic/current, correction/restore and policy checks remain enabled"
+    },
+    {
+      "id": "false_positive_propagation",
+      "units": "wrong_assertion; affected_output",
+      "equation": "E_base=N_emitted*p_error; expected_dependency_exposure=sum_i Pr(error_i)*fanout_i; union distinct affected IDs for measured harm; expected recovery work=sum_i Pr(error_i)*repair_cost_i",
+      "constraints": "dependence changes uncertainty and joint tail, not linearity of expectation; do not multiply independent survival probabilities for correlated copy witnesses"
+    },
+    {
+      "id": "utility",
+      "units": "supported_correct_useful_output; currency",
+      "equation": "net_useful=correct actionable outputs minus adopted loss-weighted errors minus independently adopted missed/late/abstention losses; cash_per_useful=C_all/correct_useful; zero useful=>undefined",
+      "constraints": "loss weights are task/founder policy, not invented economic truth; report components before any scalar"
+    },
+    {
+      "id": "reuse",
+      "units": "hour; currency; retained_contribution",
+      "equation": "Delta=incremental_retained_contribution - new_cash - valued_new_work - migration_exit_cost; setup and recurring first/second/third within platform and separately domain",
+      "constraints": "same buyer/source ablation for commercial value; technical portability can be evaluated earlier without claiming paid contribution"
+    }
+  ],
+  "growth_error_sensitivity": [
+    {
+      "assertions_year": 1825000000,
+      "error_rate": 0.001,
+      "expected_wrong_assertions": 1825000.0,
+      "interpretation": "arithmetic sensitivity, not independence, measured rate or tolerated loss"
+    },
+    {
+      "assertions_year": 1825000000,
+      "error_rate": 1e-05,
+      "expected_wrong_assertions": 18250.0,
+      "interpretation": "arithmetic sensitivity, not independence, measured rate or tolerated loss"
+    },
+    {
+      "assertions_year": 1825000000,
+      "error_rate": 1e-06,
+      "expected_wrong_assertions": 1825.0,
+      "interpretation": "arithmetic sensitivity, not independence, measured rate or tolerated loss"
+    }
+  ],
+  "sensitivity_axes": {
+    "scan_amplification": [
+      1,
+      10,
+      100,
+      200
+    ],
+    "physical_storage_amplification": [
+      1,
+      3,
+      10
+    ],
+    "model_task_cost_USD": [
+      0.02,
+      0.2,
+      2
+    ],
+    "review_fraction": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "review_minutes": [
+      2,
+      10,
+      30
+    ],
+    "correction_fanout": [
+      1,
+      100,
+      100000
+    ],
+    "retry_attempt_factor": [
+      1,
+      1.2,
+      2
+    ],
+    "document_fraction": [
+      0,
+      0.1,
+      0.5
+    ],
+    "retention_days": [
+      7,
+      30,
+      90,
+      365
+    ],
+    "hypothetical_non_cash_hour_value_USD": [
+      0,
+      50,
+      100
+    ]
+  },
+  "query_mix": {
+    "lookup_lineage": 0.6,
+    "typed_geo_time": 0.2,
+    "one_to_three_hop": 0.15,
+    "aggregate": 0.05
+  },
+  "latency_comparisons_seconds": {
+    "lookup_p95": [
+      1,
+      3
+    ],
+    "join_p95": [
+      3,
+      10
+    ],
+    "adopted_SLA": null
+  },
+  "money_rules": [
+    "Never add different currencies without explicit dated rate and fee treatment",
+    "One actual payment once; paid-month and accrual views separately labelled",
+    "Founder valuation excluded from paid cash; paid staff counted once",
+    "Oneoff source prepayments shown actual paid month and forward commitments",
+    "Provider/model benchmarks not performed; no quote needed for this assumption-only comparison"
+  ],
+  "accounting_cases": [
+    {
+      "id": "EC01",
+      "inputs": {
+        "task": "t1",
+        "attempts": [
+          {
+            "id": "a1",
+            "cost": 2,
+            "state": "failed"
+          },
+          {
+            "id": "a2",
+            "cost": 3,
+            "state": "success"
+          }
+        ],
+        "logical_effect": "e1"
+      },
+      "expected": {
+        "attempts": 2,
+        "logical_effects": 1,
+        "cost": 5
+      }
+    },
+    {
+      "id": "EC02",
+      "inputs": {
+        "routine_hours_month": 171.3333333333,
+        "incident_week_hours": 40,
+        "weeks": 4
+      },
+      "expected": {
+        "illustrative_peak_week_hours": 82.833333333325,
+        "measured_p95": null
+      }
+    },
+    {
+      "id": "EC03",
+      "inputs": {
+        "known_paid_USD": 230,
+        "source_fee": null
+      },
+      "expected": {
+        "known_subtotal_USD": 230,
+        "whole_program_USD": null
+      }
+    },
+    {
+      "id": "EC04",
+      "inputs": {
+        "payment_id": "pay1",
+        "amount_USD": 100,
+        "source_allocations": [
+          0.4,
+          0.6
+        ],
+        "product_allocations": [
+          1
+        ]
+      },
+      "expected": {
+        "company_cash_USD": 100,
+        "source_cash_USD": [
+          40,
+          60
+        ],
+        "product_cash_USD": [
+          100
+        ]
+      }
+    },
+    {
+      "id": "EC05",
+      "inputs": {
+        "cost": 100,
+        "correct_useful": 0
+      },
+      "expected": {
+        "cost_per_correct_useful": null,
+        "reason": "zero_denominator"
+      }
+    }
+  ],
+  "E201_binding": {
+    "schema": "E201-contracts.json#/$defs/EconomicScenario",
+    "propose_operation": "e201_economicscenario_propose",
+    "inspect_operation": "e201_economicscenario_inspect",
+    "readout_schema": "E201-contracts.json#/$defs/CostReadout",
+    "comparison_schema": "E201-contracts.json#/$defs/EvaluationComparison",
+    "scenario_unit_mapping": {
+      "semantic_tasks_month": "Legacy name means ALL attempted_task including retries; exact owner dimension attempted_task, unit attempt, period_days30. One matching volume joins exactly one semantic rate per scenario; retry_multiplier1 prevents double counting.",
+      "review_hours_month": "dimension review; unit person_hour",
+      "incident_week_added_hours": "incident_hours with week scope explicitly in assumption",
+      "whole_program_cash_month": "null when any category unpriced; known subtotal not whole cost",
+      "actual_prices": "null; rates basis assumed/unknown only"
+    },
+    "attempt_effect_rule": "CostReadout.lines attempt_id counts every attempt, effect_key deduplicates logical effects; receipt_ref only for actual receipt, never scenario number; whole_cost_known false when any required category unknown",
+    "currency_rule": "Rates/amounts retain explicit unit and currency; no addition across currencies or scenario+actual without labelled view",
+    "evidence_gate": "Er03 null budgets valid for design/adoption; dependent paid effect requires actual finite currency cap/current authority; promotion also requires actual work and propagation limits",
+    "static_profiles": [
+      {
+        "scenario": "P",
+        "branch": "low",
+        "owner_fields": {
+          "name": "F201-P-semantic-low",
+          "version": "2",
+          "workload_ref": {
+            "schema_uri": "docs/design/engine-phase2/B201-workloads.json",
+            "kind": "B201.WorkloadScenario",
+            "id": "P",
+            "version": "1",
+            "digest": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+          },
+          "basis": "scenario_not_actual",
+          "period_days": 30,
+          "volumes": [
+            {
+              "dimension": "attempted_task",
+              "amount": 400,
+              "unit": "attempt",
+              "assumption_basis": "Assumed all attempted semantic tasks in30days INCLUDING retries/failed/unknown outcomes; legacy semantic_tasks_month is this exact all-attempt quantity."
+            }
+          ],
+          "rates": [
+            {
+              "stage": "semantic",
+              "denominator_dimension": "attempted_task",
+              "cash_per_unit": 0.02,
+              "currency": "USD",
+              "human_seconds_per_unit": null,
+              "price_observed_at": null,
+              "basis": "assumed"
+            }
+          ],
+          "retry_multiplier": 1,
+          "incident_hours": 8,
+          "founder_value_per_hour": null,
+          "founder_value_currency": null,
+          "expected_previous": null
+        },
+        "scenario_ref": {
+          "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+          "kind": "EconomicScenario",
+          "id": "F201-P-semantic-low",
+          "version": "2",
+          "digest": "539a2a5c5eafe84009b388149a067af1dd28a0e84f2036c74338eebb8ce779f2"
+        },
+        "reference_identity_rule": "Offline fixture identity: digest is SHA256 of sorted compact UTF8 JSON body. Actual registration returns the owner identity; compare exact body and retain branch identity in scenario_ref. No registration/execution claimed.",
+        "expected_readout": {
+          "basis": "scenario",
+          "period_start": "2026-01-01T00:00:00Z",
+          "period_end": "2026-01-31T00:00:00Z",
+          "root_refs": [
+            {
+              "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+              "kind": "EconomicScenario",
+              "id": "F201-P-semantic-low",
+              "version": "2",
+              "digest": "539a2a5c5eafe84009b388149a067af1dd28a0e84f2036c74338eebb8ce779f2"
+            }
+          ],
+          "lines": [
+            {
+              "line_id": "F201-P-semantic-low:semantic",
+              "effect_key": null,
+              "attempt_id": null,
+              "scenario_ref": {
+                "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+                "kind": "EconomicScenario",
+                "id": "F201-P-semantic-low",
+                "version": "2",
+                "digest": "539a2a5c5eafe84009b388149a067af1dd28a0e84f2036c74338eebb8ce779f2"
+              },
+              "stage": "semantic",
+              "cash": 8.0,
+              "currency": "USD",
+              "active_seconds": null,
+              "wait_seconds": null,
+              "basis": "scenario",
+              "receipt_ref": null
+            }
+          ],
+          "known_subtotals": [
+            {
+              "currency": "USD",
+              "amount": 8.0
+            }
+          ],
+          "unpriced_categories": [
+            "source_fees",
+            "independent_evaluation",
+            "onboarding",
+            "tax_FX",
+            "paid_human_staff",
+            "incidents_other_than_stipulated_hours",
+            "recovery",
+            "deletion",
+            "backfill",
+            "fixed_overhead_not_in_semantic_only_owner_scenario",
+            "all_other_stages"
+          ],
+          "whole_cost_known": false,
+          "correct_useful_count": null,
+          "cost_per_correct_useful": null,
+          "allocation_policy_ref": {
+            "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+            "kind": "EvaluationComparison",
+            "id": "F201-separate-price-branches-v2"
+          }
+        },
+        "expected_semantic_subtotal_USD": 8.0,
+        "separate_assumed_fixed_cash_USD": 150,
+        "expected_scoped_table_subtotal_USD": 158.0,
+        "unpriced_categories": [
+          "source_fees",
+          "independent_evaluation",
+          "onboarding",
+          "tax_FX",
+          "paid_human_staff",
+          "incidents_other_than_stipulated_hours",
+          "recovery",
+          "deletion",
+          "backfill"
+        ],
+        "active": false
+      },
+      {
+        "scenario": "P",
+        "branch": "mid",
+        "owner_fields": {
+          "name": "F201-P-semantic-mid",
+          "version": "2",
+          "workload_ref": {
+            "schema_uri": "docs/design/engine-phase2/B201-workloads.json",
+            "kind": "B201.WorkloadScenario",
+            "id": "P",
+            "version": "1",
+            "digest": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+          },
+          "basis": "scenario_not_actual",
+          "period_days": 30,
+          "volumes": [
+            {
+              "dimension": "attempted_task",
+              "amount": 400,
+              "unit": "attempt",
+              "assumption_basis": "Assumed all attempted semantic tasks in30days INCLUDING retries/failed/unknown outcomes; legacy semantic_tasks_month is this exact all-attempt quantity."
+            }
+          ],
+          "rates": [
+            {
+              "stage": "semantic",
+              "denominator_dimension": "attempted_task",
+              "cash_per_unit": 0.2,
+              "currency": "USD",
+              "human_seconds_per_unit": null,
+              "price_observed_at": null,
+              "basis": "assumed"
+            }
+          ],
+          "retry_multiplier": 1,
+          "incident_hours": 8,
+          "founder_value_per_hour": null,
+          "founder_value_currency": null,
+          "expected_previous": null
+        },
+        "scenario_ref": {
+          "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+          "kind": "EconomicScenario",
+          "id": "F201-P-semantic-mid",
+          "version": "2",
+          "digest": "c65dcf8fa77ef11660a4a945589df83de9956c1cf57f7417abbc06cde2159f41"
+        },
+        "reference_identity_rule": "Offline fixture identity: digest is SHA256 of sorted compact UTF8 JSON body. Actual registration returns the owner identity; compare exact body and retain branch identity in scenario_ref. No registration/execution claimed.",
+        "expected_readout": {
+          "basis": "scenario",
+          "period_start": "2026-01-01T00:00:00Z",
+          "period_end": "2026-01-31T00:00:00Z",
+          "root_refs": [
+            {
+              "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+              "kind": "EconomicScenario",
+              "id": "F201-P-semantic-mid",
+              "version": "2",
+              "digest": "c65dcf8fa77ef11660a4a945589df83de9956c1cf57f7417abbc06cde2159f41"
+            }
+          ],
+          "lines": [
+            {
+              "line_id": "F201-P-semantic-mid:semantic",
+              "effect_key": null,
+              "attempt_id": null,
+              "scenario_ref": {
+                "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+                "kind": "EconomicScenario",
+                "id": "F201-P-semantic-mid",
+                "version": "2",
+                "digest": "c65dcf8fa77ef11660a4a945589df83de9956c1cf57f7417abbc06cde2159f41"
+              },
+              "stage": "semantic",
+              "cash": 80.0,
+              "currency": "USD",
+              "active_seconds": null,
+              "wait_seconds": null,
+              "basis": "scenario",
+              "receipt_ref": null
+            }
+          ],
+          "known_subtotals": [
+            {
+              "currency": "USD",
+              "amount": 80.0
+            }
+          ],
+          "unpriced_categories": [
+            "source_fees",
+            "independent_evaluation",
+            "onboarding",
+            "tax_FX",
+            "paid_human_staff",
+            "incidents_other_than_stipulated_hours",
+            "recovery",
+            "deletion",
+            "backfill",
+            "fixed_overhead_not_in_semantic_only_owner_scenario",
+            "all_other_stages"
+          ],
+          "whole_cost_known": false,
+          "correct_useful_count": null,
+          "cost_per_correct_useful": null,
+          "allocation_policy_ref": {
+            "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+            "kind": "EvaluationComparison",
+            "id": "F201-separate-price-branches-v2"
+          }
+        },
+        "expected_semantic_subtotal_USD": 80.0,
+        "separate_assumed_fixed_cash_USD": 150,
+        "expected_scoped_table_subtotal_USD": 230.0,
+        "unpriced_categories": [
+          "source_fees",
+          "independent_evaluation",
+          "onboarding",
+          "tax_FX",
+          "paid_human_staff",
+          "incidents_other_than_stipulated_hours",
+          "recovery",
+          "deletion",
+          "backfill"
+        ],
+        "active": false
+      },
+      {
+        "scenario": "P",
+        "branch": "high",
+        "owner_fields": {
+          "name": "F201-P-semantic-high",
+          "version": "2",
+          "workload_ref": {
+            "schema_uri": "docs/design/engine-phase2/B201-workloads.json",
+            "kind": "B201.WorkloadScenario",
+            "id": "P",
+            "version": "1",
+            "digest": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+          },
+          "basis": "scenario_not_actual",
+          "period_days": 30,
+          "volumes": [
+            {
+              "dimension": "attempted_task",
+              "amount": 400,
+              "unit": "attempt",
+              "assumption_basis": "Assumed all attempted semantic tasks in30days INCLUDING retries/failed/unknown outcomes; legacy semantic_tasks_month is this exact all-attempt quantity."
+            }
+          ],
+          "rates": [
+            {
+              "stage": "semantic",
+              "denominator_dimension": "attempted_task",
+              "cash_per_unit": 2.0,
+              "currency": "USD",
+              "human_seconds_per_unit": null,
+              "price_observed_at": null,
+              "basis": "assumed"
+            }
+          ],
+          "retry_multiplier": 1,
+          "incident_hours": 8,
+          "founder_value_per_hour": null,
+          "founder_value_currency": null,
+          "expected_previous": null
+        },
+        "scenario_ref": {
+          "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+          "kind": "EconomicScenario",
+          "id": "F201-P-semantic-high",
+          "version": "2",
+          "digest": "d3ae5cbdcb6a249f8ecea7c2b4ea5f068b3097409e1c5e682f775efada9c72f9"
+        },
+        "reference_identity_rule": "Offline fixture identity: digest is SHA256 of sorted compact UTF8 JSON body. Actual registration returns the owner identity; compare exact body and retain branch identity in scenario_ref. No registration/execution claimed.",
+        "expected_readout": {
+          "basis": "scenario",
+          "period_start": "2026-01-01T00:00:00Z",
+          "period_end": "2026-01-31T00:00:00Z",
+          "root_refs": [
+            {
+              "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+              "kind": "EconomicScenario",
+              "id": "F201-P-semantic-high",
+              "version": "2",
+              "digest": "d3ae5cbdcb6a249f8ecea7c2b4ea5f068b3097409e1c5e682f775efada9c72f9"
+            }
+          ],
+          "lines": [
+            {
+              "line_id": "F201-P-semantic-high:semantic",
+              "effect_key": null,
+              "attempt_id": null,
+              "scenario_ref": {
+                "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+                "kind": "EconomicScenario",
+                "id": "F201-P-semantic-high",
+                "version": "2",
+                "digest": "d3ae5cbdcb6a249f8ecea7c2b4ea5f068b3097409e1c5e682f775efada9c72f9"
+              },
+              "stage": "semantic",
+              "cash": 800.0,
+              "currency": "USD",
+              "active_seconds": null,
+              "wait_seconds": null,
+              "basis": "scenario",
+              "receipt_ref": null
+            }
+          ],
+          "known_subtotals": [
+            {
+              "currency": "USD",
+              "amount": 800.0
+            }
+          ],
+          "unpriced_categories": [
+            "source_fees",
+            "independent_evaluation",
+            "onboarding",
+            "tax_FX",
+            "paid_human_staff",
+            "incidents_other_than_stipulated_hours",
+            "recovery",
+            "deletion",
+            "backfill",
+            "fixed_overhead_not_in_semantic_only_owner_scenario",
+            "all_other_stages"
+          ],
+          "whole_cost_known": false,
+          "correct_useful_count": null,
+          "cost_per_correct_useful": null,
+          "allocation_policy_ref": {
+            "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+            "kind": "EvaluationComparison",
+            "id": "F201-separate-price-branches-v2"
+          }
+        },
+        "expected_semantic_subtotal_USD": 800.0,
+        "separate_assumed_fixed_cash_USD": 150,
+        "expected_scoped_table_subtotal_USD": 950.0,
+        "unpriced_categories": [
+          "source_fees",
+          "independent_evaluation",
+          "onboarding",
+          "tax_FX",
+          "paid_human_staff",
+          "incidents_other_than_stipulated_hours",
+          "recovery",
+          "deletion",
+          "backfill"
+        ],
+        "active": false
+      },
+      {
+        "scenario": "G",
+        "branch": "low",
+        "owner_fields": {
+          "name": "F201-G-semantic-low",
+          "version": "2",
+          "workload_ref": {
+            "schema_uri": "docs/design/engine-phase2/B201-workloads.json",
+            "kind": "B201.WorkloadScenario",
+            "id": "G",
+            "version": "1",
+            "digest": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+          },
+          "basis": "scenario_not_actual",
+          "period_days": 30,
+          "volumes": [
+            {
+              "dimension": "attempted_task",
+              "amount": 10000,
+              "unit": "attempt",
+              "assumption_basis": "Assumed all attempted semantic tasks in30days INCLUDING retries/failed/unknown outcomes; legacy semantic_tasks_month is this exact all-attempt quantity."
+            }
+          ],
+          "rates": [
+            {
+              "stage": "semantic",
+              "denominator_dimension": "attempted_task",
+              "cash_per_unit": 0.02,
+              "currency": "USD",
+              "human_seconds_per_unit": null,
+              "price_observed_at": null,
+              "basis": "assumed"
+            }
+          ],
+          "retry_multiplier": 1,
+          "incident_hours": 40,
+          "founder_value_per_hour": null,
+          "founder_value_currency": null,
+          "expected_previous": null
+        },
+        "scenario_ref": {
+          "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+          "kind": "EconomicScenario",
+          "id": "F201-G-semantic-low",
+          "version": "2",
+          "digest": "f219b6071935896ef79b26d82209505dd06a07e16d6e334624cb97b933af43d3"
+        },
+        "reference_identity_rule": "Offline fixture identity: digest is SHA256 of sorted compact UTF8 JSON body. Actual registration returns the owner identity; compare exact body and retain branch identity in scenario_ref. No registration/execution claimed.",
+        "expected_readout": {
+          "basis": "scenario",
+          "period_start": "2026-01-01T00:00:00Z",
+          "period_end": "2026-01-31T00:00:00Z",
+          "root_refs": [
+            {
+              "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+              "kind": "EconomicScenario",
+              "id": "F201-G-semantic-low",
+              "version": "2",
+              "digest": "f219b6071935896ef79b26d82209505dd06a07e16d6e334624cb97b933af43d3"
+            }
+          ],
+          "lines": [
+            {
+              "line_id": "F201-G-semantic-low:semantic",
+              "effect_key": null,
+              "attempt_id": null,
+              "scenario_ref": {
+                "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+                "kind": "EconomicScenario",
+                "id": "F201-G-semantic-low",
+                "version": "2",
+                "digest": "f219b6071935896ef79b26d82209505dd06a07e16d6e334624cb97b933af43d3"
+              },
+              "stage": "semantic",
+              "cash": 200.0,
+              "currency": "USD",
+              "active_seconds": null,
+              "wait_seconds": null,
+              "basis": "scenario",
+              "receipt_ref": null
+            }
+          ],
+          "known_subtotals": [
+            {
+              "currency": "USD",
+              "amount": 200.0
+            }
+          ],
+          "unpriced_categories": [
+            "source_fees",
+            "independent_evaluation",
+            "onboarding",
+            "tax_FX",
+            "paid_human_staff",
+            "incidents_other_than_stipulated_hours",
+            "recovery",
+            "deletion",
+            "backfill",
+            "fixed_overhead_not_in_semantic_only_owner_scenario",
+            "all_other_stages"
+          ],
+          "whole_cost_known": false,
+          "correct_useful_count": null,
+          "cost_per_correct_useful": null,
+          "allocation_policy_ref": {
+            "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+            "kind": "EvaluationComparison",
+            "id": "F201-separate-price-branches-v2"
+          }
+        },
+        "expected_semantic_subtotal_USD": 200.0,
+        "separate_assumed_fixed_cash_USD": 1500,
+        "expected_scoped_table_subtotal_USD": 1700.0,
+        "unpriced_categories": [
+          "source_fees",
+          "independent_evaluation",
+          "onboarding",
+          "tax_FX",
+          "paid_human_staff",
+          "incidents_other_than_stipulated_hours",
+          "recovery",
+          "deletion",
+          "backfill"
+        ],
+        "active": false
+      },
+      {
+        "scenario": "G",
+        "branch": "mid",
+        "owner_fields": {
+          "name": "F201-G-semantic-mid",
+          "version": "2",
+          "workload_ref": {
+            "schema_uri": "docs/design/engine-phase2/B201-workloads.json",
+            "kind": "B201.WorkloadScenario",
+            "id": "G",
+            "version": "1",
+            "digest": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+          },
+          "basis": "scenario_not_actual",
+          "period_days": 30,
+          "volumes": [
+            {
+              "dimension": "attempted_task",
+              "amount": 10000,
+              "unit": "attempt",
+              "assumption_basis": "Assumed all attempted semantic tasks in30days INCLUDING retries/failed/unknown outcomes; legacy semantic_tasks_month is this exact all-attempt quantity."
+            }
+          ],
+          "rates": [
+            {
+              "stage": "semantic",
+              "denominator_dimension": "attempted_task",
+              "cash_per_unit": 0.2,
+              "currency": "USD",
+              "human_seconds_per_unit": null,
+              "price_observed_at": null,
+              "basis": "assumed"
+            }
+          ],
+          "retry_multiplier": 1,
+          "incident_hours": 40,
+          "founder_value_per_hour": null,
+          "founder_value_currency": null,
+          "expected_previous": null
+        },
+        "scenario_ref": {
+          "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+          "kind": "EconomicScenario",
+          "id": "F201-G-semantic-mid",
+          "version": "2",
+          "digest": "81a4f7184e7400b9fdf3e8a0e72cd168bb62bf396b7f35839c0477b4c94f838a"
+        },
+        "reference_identity_rule": "Offline fixture identity: digest is SHA256 of sorted compact UTF8 JSON body. Actual registration returns the owner identity; compare exact body and retain branch identity in scenario_ref. No registration/execution claimed.",
+        "expected_readout": {
+          "basis": "scenario",
+          "period_start": "2026-01-01T00:00:00Z",
+          "period_end": "2026-01-31T00:00:00Z",
+          "root_refs": [
+            {
+              "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+              "kind": "EconomicScenario",
+              "id": "F201-G-semantic-mid",
+              "version": "2",
+              "digest": "81a4f7184e7400b9fdf3e8a0e72cd168bb62bf396b7f35839c0477b4c94f838a"
+            }
+          ],
+          "lines": [
+            {
+              "line_id": "F201-G-semantic-mid:semantic",
+              "effect_key": null,
+              "attempt_id": null,
+              "scenario_ref": {
+                "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+                "kind": "EconomicScenario",
+                "id": "F201-G-semantic-mid",
+                "version": "2",
+                "digest": "81a4f7184e7400b9fdf3e8a0e72cd168bb62bf396b7f35839c0477b4c94f838a"
+              },
+              "stage": "semantic",
+              "cash": 2000.0,
+              "currency": "USD",
+              "active_seconds": null,
+              "wait_seconds": null,
+              "basis": "scenario",
+              "receipt_ref": null
+            }
+          ],
+          "known_subtotals": [
+            {
+              "currency": "USD",
+              "amount": 2000.0
+            }
+          ],
+          "unpriced_categories": [
+            "source_fees",
+            "independent_evaluation",
+            "onboarding",
+            "tax_FX",
+            "paid_human_staff",
+            "incidents_other_than_stipulated_hours",
+            "recovery",
+            "deletion",
+            "backfill",
+            "fixed_overhead_not_in_semantic_only_owner_scenario",
+            "all_other_stages"
+          ],
+          "whole_cost_known": false,
+          "correct_useful_count": null,
+          "cost_per_correct_useful": null,
+          "allocation_policy_ref": {
+            "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+            "kind": "EvaluationComparison",
+            "id": "F201-separate-price-branches-v2"
+          }
+        },
+        "expected_semantic_subtotal_USD": 2000.0,
+        "separate_assumed_fixed_cash_USD": 1500,
+        "expected_scoped_table_subtotal_USD": 3500.0,
+        "unpriced_categories": [
+          "source_fees",
+          "independent_evaluation",
+          "onboarding",
+          "tax_FX",
+          "paid_human_staff",
+          "incidents_other_than_stipulated_hours",
+          "recovery",
+          "deletion",
+          "backfill"
+        ],
+        "active": false
+      },
+      {
+        "scenario": "G",
+        "branch": "high",
+        "owner_fields": {
+          "name": "F201-G-semantic-high",
+          "version": "2",
+          "workload_ref": {
+            "schema_uri": "docs/design/engine-phase2/B201-workloads.json",
+            "kind": "B201.WorkloadScenario",
+            "id": "G",
+            "version": "1",
+            "digest": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+          },
+          "basis": "scenario_not_actual",
+          "period_days": 30,
+          "volumes": [
+            {
+              "dimension": "attempted_task",
+              "amount": 10000,
+              "unit": "attempt",
+              "assumption_basis": "Assumed all attempted semantic tasks in30days INCLUDING retries/failed/unknown outcomes; legacy semantic_tasks_month is this exact all-attempt quantity."
+            }
+          ],
+          "rates": [
+            {
+              "stage": "semantic",
+              "denominator_dimension": "attempted_task",
+              "cash_per_unit": 2.0,
+              "currency": "USD",
+              "human_seconds_per_unit": null,
+              "price_observed_at": null,
+              "basis": "assumed"
+            }
+          ],
+          "retry_multiplier": 1,
+          "incident_hours": 40,
+          "founder_value_per_hour": null,
+          "founder_value_currency": null,
+          "expected_previous": null
+        },
+        "scenario_ref": {
+          "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+          "kind": "EconomicScenario",
+          "id": "F201-G-semantic-high",
+          "version": "2",
+          "digest": "57e2a69aea1cd44ebca66e016fad0e1dfd3d0e89f729a2746f2a87e5855a5372"
+        },
+        "reference_identity_rule": "Offline fixture identity: digest is SHA256 of sorted compact UTF8 JSON body. Actual registration returns the owner identity; compare exact body and retain branch identity in scenario_ref. No registration/execution claimed.",
+        "expected_readout": {
+          "basis": "scenario",
+          "period_start": "2026-01-01T00:00:00Z",
+          "period_end": "2026-01-31T00:00:00Z",
+          "root_refs": [
+            {
+              "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+              "kind": "EconomicScenario",
+              "id": "F201-G-semantic-high",
+              "version": "2",
+              "digest": "57e2a69aea1cd44ebca66e016fad0e1dfd3d0e89f729a2746f2a87e5855a5372"
+            }
+          ],
+          "lines": [
+            {
+              "line_id": "F201-G-semantic-high:semantic",
+              "effect_key": null,
+              "attempt_id": null,
+              "scenario_ref": {
+                "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+                "kind": "EconomicScenario",
+                "id": "F201-G-semantic-high",
+                "version": "2",
+                "digest": "57e2a69aea1cd44ebca66e016fad0e1dfd3d0e89f729a2746f2a87e5855a5372"
+              },
+              "stage": "semantic",
+              "cash": 20000.0,
+              "currency": "USD",
+              "active_seconds": null,
+              "wait_seconds": null,
+              "basis": "scenario",
+              "receipt_ref": null
+            }
+          ],
+          "known_subtotals": [
+            {
+              "currency": "USD",
+              "amount": 20000.0
+            }
+          ],
+          "unpriced_categories": [
+            "source_fees",
+            "independent_evaluation",
+            "onboarding",
+            "tax_FX",
+            "paid_human_staff",
+            "incidents_other_than_stipulated_hours",
+            "recovery",
+            "deletion",
+            "backfill",
+            "fixed_overhead_not_in_semantic_only_owner_scenario",
+            "all_other_stages"
+          ],
+          "whole_cost_known": false,
+          "correct_useful_count": null,
+          "cost_per_correct_useful": null,
+          "allocation_policy_ref": {
+            "schema_uri": "urn:enargeia:phase2:E201:contracts:1",
+            "kind": "EvaluationComparison",
+            "id": "F201-separate-price-branches-v2"
+          }
+        },
+        "expected_semantic_subtotal_USD": 20000.0,
+        "separate_assumed_fixed_cash_USD": 1500,
+        "expected_scoped_table_subtotal_USD": 21500.0,
+        "unpriced_categories": [
+          "source_fees",
+          "independent_evaluation",
+          "onboarding",
+          "tax_FX",
+          "paid_human_staff",
+          "incidents_other_than_stipulated_hours",
+          "recovery",
+          "deletion",
+          "backfill"
+        ],
+        "active": false
+      }
+    ],
+    "owner_contract_pin": {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "status": "E-owned R1 successor candidate; EconomicScenario/CostReadout shapes unchanged"
+    },
+    "inspection_projection": "Wire_e201_economicscenario_inspect.document: EconomicScenario; Wire_e201_comparison_inspect.document: EvaluationComparison; Wire_e201_cost_inspect.document: CostReadout",
+    "authoring_and_gate": "Create complete EconomicScenario via e201_economicscenario_propose; reusable sample/confidence/promotion policies through e201_authoring_create. Actual quote/measurement and adopted caps remain separate from the assumed static P/G sensitivity profiles. Retry reconciliation uses the original operation/effect/budget root; lookup alone allocates none.",
+    "branch_rules": {
+      "alternative_not_additive": "P-low/P-mid/P-high and G-low/G-mid/G-high are separate versioned EconomicScenario bodies. Never add their rate rows or readout totals. Each CostReadout.line.scenario_ref binds one exact branch.",
+      "semantic_only_owner_scope": "The six owner scenarios isolate the attempted-task price comparison. The hypothetical fixed monthly overhead remains a separately named table component, not silently assigned to storage or another stage. Whole program cash and paid labor remain unknown.",
+      "retry_convention": "All-attempt volume includes first attempts, retries, failed and unsettled attempts. multiplier=1. If a future input is pre-retry, create a new scenario version with explicit expansion to attempted_task OR multiplier, never both. No actual attempt or fee is fabricated.",
+      "unit_counterexample": {
+        "attempted_task": 1,
+        "prices_USD": [
+          0.02,
+          0.2,
+          2
+        ],
+        "expected_separate_cash_USD": [
+          0.02,
+          0.2,
+          2
+        ],
+        "forbidden_combined_cash_USD": 2.22
+      },
+      "retry_counterexample": {
+        "initial_tasks": 10,
+        "additional_retry_attempts": 2,
+        "attempted_task": 12,
+        "multiplier": 1,
+        "price_USD": 0.2,
+        "expected_cash_USD": 2.4,
+        "forbidden_double_retry_cash_USD": 2.88
+      },
+      "branch_checks": [
+        {
+          "id": "F201-P-semantic-low",
+          "attempted_task": 400,
+          "price_USD": 0.02,
+          "retry_multiplier": 1,
+          "expected_semantic_cash_USD": 8.0,
+          "expected_scoped_table_cash_USD": 158.0,
+          "actual_price": null,
+          "whole_program_cash": null,
+          "adopted_cap": null
+        },
+        {
+          "id": "F201-P-semantic-mid",
+          "attempted_task": 400,
+          "price_USD": 0.2,
+          "retry_multiplier": 1,
+          "expected_semantic_cash_USD": 80.0,
+          "expected_scoped_table_cash_USD": 230.0,
+          "actual_price": null,
+          "whole_program_cash": null,
+          "adopted_cap": null
+        },
+        {
+          "id": "F201-P-semantic-high",
+          "attempted_task": 400,
+          "price_USD": 2.0,
+          "retry_multiplier": 1,
+          "expected_semantic_cash_USD": 800.0,
+          "expected_scoped_table_cash_USD": 950.0,
+          "actual_price": null,
+          "whole_program_cash": null,
+          "adopted_cap": null
+        },
+        {
+          "id": "F201-G-semantic-low",
+          "attempted_task": 10000,
+          "price_USD": 0.02,
+          "retry_multiplier": 1,
+          "expected_semantic_cash_USD": 200.0,
+          "expected_scoped_table_cash_USD": 1700.0,
+          "actual_price": null,
+          "whole_program_cash": null,
+          "adopted_cap": null
+        },
+        {
+          "id": "F201-G-semantic-mid",
+          "attempted_task": 10000,
+          "price_USD": 0.2,
+          "retry_multiplier": 1,
+          "expected_semantic_cash_USD": 2000.0,
+          "expected_scoped_table_cash_USD": 3500.0,
+          "actual_price": null,
+          "whole_program_cash": null,
+          "adopted_cap": null
+        },
+        {
+          "id": "F201-G-semantic-high",
+          "attempted_task": 10000,
+          "price_USD": 2.0,
+          "retry_multiplier": 1,
+          "expected_semantic_cash_USD": 20000.0,
+          "expected_scoped_table_cash_USD": 21500.0,
+          "actual_price": null,
+          "whole_program_cash": null,
+          "adopted_cap": null
+        }
+      ]
+    }
+  }
+}

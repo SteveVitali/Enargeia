@@ -1,0 +1,556 @@
+{
+  "status": "PASS",
+  "checks": 135,
+  "failed": [],
+  "checks_detail": [
+    {
+      "name": "closed schema/$defs/Task",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/Task/properties/task_ref",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/Task/properties/assigned_window",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/Task/properties/alternative_method_ref/oneOf/0",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/RecordPin",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/RecordPin/properties/record_ref",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/RecordPin/properties/profile_ref",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/RecordPin/properties/body_sha256",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/RecordPin/properties/semantic_sha256",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/RecordPin/properties/publication_ref/oneOf/0",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/RecordPin/properties/projection_ref/oneOf/0",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/Snapshot",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/Snapshot/properties/as_of",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/Snapshot/properties/records/items",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/Snapshot/properties/manifest_sha256",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/Snapshot/properties/publication_refs/items",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/PlatformEvaluationUnit",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/PlatformEvaluationUnit/properties/task_ref",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/PlatformEvaluationUnit/properties/query_fingerprint",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/PlatformEvaluationUnit/properties/schema_ref",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/PlatformEvaluationUnit/properties/query",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/PlatformEvaluationUnit/properties/session_snapshot_ref/oneOf/0",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/PlatformEvaluationUnit/properties/profile_refs/items",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/PlatformEvaluationLabel",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/PlatformEvaluationLabel/properties/task_ref",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/PlatformFollowup",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/PlatformLabelManifest",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/ReadoutBinding",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/ReadoutBinding/properties/input_manifest_sha256",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/ReadoutBinding/properties/gold_manifest_sha256",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/ReadoutBinding/properties/output_manifest_sha256",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/ReadoutBinding/properties/task_refs/items",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/ReadoutBinding/properties/profile_refs/items",
+      "pass": true
+    },
+    {
+      "name": "ref schema/$defs/ReadoutBinding/properties/query_fingerprints/items",
+      "pass": true
+    },
+    {
+      "name": "closed schema/$defs/VersionRef",
+      "pass": true
+    },
+    {
+      "name": "all18 exact operations",
+      "pass": true
+    },
+    {
+      "name": "exact wire listProfiles",
+      "pass": true
+    },
+    {
+      "name": "exact wire listCoverage",
+      "pass": true
+    },
+    {
+      "name": "exact wire createDiscovery",
+      "pass": true
+    },
+    {
+      "name": "request fields createDiscovery",
+      "pass": true
+    },
+    {
+      "name": "exact wire readDiscoveryPage",
+      "pass": true
+    },
+    {
+      "name": "request fields readDiscoveryPage",
+      "pass": true
+    },
+    {
+      "name": "exact wire readChanges",
+      "pass": true
+    },
+    {
+      "name": "request fields readChanges",
+      "pass": true
+    },
+    {
+      "name": "exact wire readCase",
+      "pass": true
+    },
+    {
+      "name": "exact wire readEvent",
+      "pass": true
+    },
+    {
+      "name": "exact wire readEvidence",
+      "pass": true
+    },
+    {
+      "name": "exact wire createExport",
+      "pass": true
+    },
+    {
+      "name": "request fields createExport",
+      "pass": true
+    },
+    {
+      "name": "exact wire readExport",
+      "pass": true
+    },
+    {
+      "name": "exact wire downloadExport",
+      "pass": true
+    },
+    {
+      "name": "exact wire listFilters",
+      "pass": true
+    },
+    {
+      "name": "exact wire createFilter",
+      "pass": true
+    },
+    {
+      "name": "request fields createFilter",
+      "pass": true
+    },
+    {
+      "name": "exact wire replaceFilter",
+      "pass": true
+    },
+    {
+      "name": "request fields replaceFilter",
+      "pass": true
+    },
+    {
+      "name": "exact wire deleteFilter",
+      "pass": true
+    },
+    {
+      "name": "request fields deleteFilter",
+      "pass": true
+    },
+    {
+      "name": "exact wire readAttention",
+      "pass": true
+    },
+    {
+      "name": "exact wire writeAttention",
+      "pass": true
+    },
+    {
+      "name": "request fields writeAttention",
+      "pass": true
+    },
+    {
+      "name": "exact wire deleteAttention",
+      "pass": true
+    },
+    {
+      "name": "request fields deleteAttention",
+      "pass": true
+    },
+    {
+      "name": "all authority joins",
+      "pass": true
+    },
+    {
+      "name": "scenario operation closure",
+      "pass": true
+    },
+    {
+      "name": "scenario all18 coverage",
+      "pass": true
+    },
+    {
+      "name": "manual28 preserved",
+      "pass": true
+    },
+    {
+      "name": "counterexample24 primary rows",
+      "pass": true
+    },
+    {
+      "name": "scenario48 originals",
+      "pass": true
+    },
+    {
+      "name": "originalX1toX5",
+      "pass": true
+    },
+    {
+      "name": "six decisions",
+      "pass": true
+    },
+    {
+      "name": "predecessor F5",
+      "pass": true
+    },
+    {
+      "name": "predecessor H1",
+      "pass": true
+    },
+    {
+      "name": "predecessor H2",
+      "pass": true
+    },
+    {
+      "name": "predecessor H3",
+      "pass": true
+    },
+    {
+      "name": "predecessor H4",
+      "pass": true
+    },
+    {
+      "name": "predecessor H5",
+      "pass": true
+    },
+    {
+      "name": "predecessor H6",
+      "pass": true
+    },
+    {
+      "name": "predecessor H7",
+      "pass": true
+    },
+    {
+      "name": "predecessor I1",
+      "pass": true
+    },
+    {
+      "name": "predecessor I2",
+      "pass": true
+    },
+    {
+      "name": "predecessor I3",
+      "pass": true
+    },
+    {
+      "name": "predecessor I4",
+      "pass": true
+    },
+    {
+      "name": "predecessor J1",
+      "pass": true
+    },
+    {
+      "name": "no opaque JSON declaration",
+      "pass": true
+    },
+    {
+      "name": "scoped policy guard declarations",
+      "pass": true
+    },
+    {
+      "name": "FK relation j1_contract.document",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document_type",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document",
+      "pass": true
+    },
+    {
+      "name": "FK relation j1_contract.evaluation_frame",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_task",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.query_version",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.discovery_session",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_unit",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.record_version",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.record_version",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.publication",
+      "pass": true
+    },
+    {
+      "name": "FK relation j1_contract.document",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_unit",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_label",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_label",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_followup",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_unit",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document",
+      "pass": true
+    },
+    {
+      "name": "FK relation j1_contract.evaluation_frame",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.label_manifest",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_label",
+      "pass": true
+    },
+    {
+      "name": "FK relation j1_contract.evaluation_readout",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.label_manifest",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_document",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_readout_binding",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_unit",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_readout_binding",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_followup",
+      "pass": true
+    },
+    {
+      "name": "FK relation j1_contract.label_manifest",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.label_manifest",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_manifest_authority",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.evaluation_snapshot",
+      "pass": true
+    },
+    {
+      "name": "FK relation platform_contract.public_projection",
+      "pass": true
+    }
+  ],
+  "scope": "Exact JSON parsing; closed object/declared local reference structure; operation/request/authority identity; scenario coverage; preserved count/exact file hash; SQL FK relation-name/guard text presence only. No schema standards engine, SQL parser/DDL/runtime, trigger/RLS/race, mounted UI, source, human, public or commercial validation.",
+  "not_run": [
+    "JSON Schema standards validation",
+    "OpenAPI validation",
+    "PostgreSQL parse/application/constraints/triggers/RLS/races",
+    "mounted consumers/accessibility/AT",
+    "source/human/public/commercial evidence"
+  ],
+  "permissions_renewed": false
+}

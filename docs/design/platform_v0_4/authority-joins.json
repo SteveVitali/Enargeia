@@ -1,0 +1,157 @@
+{
+  "candidate_version": "0.1.0",
+  "joins": {
+    "profile_registration": {
+      "key": [
+        "profile_ref.id",
+        "profile_ref.version"
+      ],
+      "owner": "F2/F4/F5 design registry; G2 validates immutable schema digests",
+      "guard": "profile/schema/domain identity consistent; synthetic_only cannot authorize real-source or customer serving"
+    },
+    "case_event_evidence": {
+      "key": [
+        "record id",
+        "record version"
+      ],
+      "owner": "F3/F4/F5 semantic writer -> G2 validated atomic commit",
+      "guard": "profile_ref/domain_kind/payload discriminator/native key/schema/evidence refs agree; all refs same accepted permitted lineage; schema enum alone not meaning; schema-registrations exact profile rule/mapping/materiality/activity-family registration required"
+    },
+    "discovery_membership": {
+      "key": [
+        "publication_ref",
+        "profile_ref",
+        "case_ref",
+        "queryable predicate version"
+      ],
+      "owner": "G2 publication projection, F4 predicate semantics, F6 control/value lineage",
+      "guard": "shared admitted population, never private references; visibility/current policy before counts/results; typed unsupported predicate explicit"
+    },
+    "discovery_session": {
+      "key": [
+        "tenant_id",
+        "session_id"
+      ],
+      "fields": [
+        "query_fingerprint",
+        "snapshot_ref",
+        "schema_ref",
+        "profile_refs",
+        "policy_generation",
+        "projection_generation",
+        "expires_at"
+      ],
+      "owner": "G2/G3 request authority",
+      "guard": "all stored values must match cursor and actual current scope on first call, retry and completed result; token bound to principal/tenant/purpose; clients cannot supply authority"
+    },
+    "saved_filter": {
+      "key": [
+        "tenant_id",
+        "filter_id"
+      ],
+      "head": "revision",
+      "owner": "H3 owner-session -> G3 -> G2",
+      "guard": "append-only revisions, compare expected revision, query/profile capability validation; delete/version change invalidates derived sessions; no shared truth influence"
+    },
+    "case_attention": {
+      "key": [
+        "tenant_id",
+        "case_public_id"
+      ],
+      "head": "revision or opaque absence ETag",
+      "owner": "H3 owner-session -> G3 -> G2/F5",
+      "guard": "NO mandatory tenant-reference FK; expected actual public binding/current case/publication membership and current head; completed retries recheck; reviewed publication exact; atomic state/knowledge closure/result"
+    },
+    "export": {
+      "key": [
+        "tenant_id",
+        "export_id"
+      ],
+      "owner": "G2/G4 export worker; G5 current control",
+      "guard": "snapshot/query/schema/profile/policy/generation pinned and current; complete bytes + manifest + usage result atomic; unknown transport separate; new withdrawal revokes future serving and owns correction"
+    },
+    "correction": {
+      "key": [
+        "original occurrence_id",
+        "event version"
+      ],
+      "owner": "F5 occurrence; F6 propagation; G2 publication/notice",
+      "guard": "same-claim keeps occurrence; explicit successor if different; required repair survives filter exclusion/quota/cancellation; no forbidden identifiers in coarse notice"
+    },
+    "usage": {
+      "key": [
+        "tenant_id",
+        "logical request id",
+        "public case id",
+        "case version"
+      ],
+      "owner": "G2 existing usage semantics",
+      "guard": "reserve once for exact authorized delivery, retries/polls/empty/correction no extra money; required correction independent admitted route; budget cannot erase duty"
+    },
+    "evaluation": {
+      "key": [
+        "study charter/frame/readout",
+        "profile/task/query versions"
+      ],
+      "owner": "I1/I3/J1 convergence",
+      "guard": "eligibility, semantic correctness and buyer relevance separate; no synthetic human/live/economic pass"
+    }
+  },
+  "SQL_status": "Exact authored companion storage overlay and R1/R2/R3/R5 corrections are pinned by root integration index; affected review pending, not implementation",
+  "global_guard_order": [
+    "actual current principal/tenant/role/use",
+    "current independent G5 control/witness and scope generation",
+    "current profile/schema/projection",
+    "exact snapshot/query/head/lineage",
+    "original budget/lease/idempotent result identity",
+    "atomic commit/publication/complete response or fail closed"
+  ],
+  "private_test_access": "Explicit synthetic internal test realm only; production paid/source gates stay disabled. Never bypass old paid predicate globally.",
+  "partial_transport": "No full-page acceptance/checkpoint from partial body. Interrupted mutation response is outcome_unknown; safe same-key retry repeats current guards.",
+  "unknown_current_policy": "No payload/count/subject/existence clue; unavailable error with no invented grant.",
+  "policy_vector": {
+    "scalar_policy_generation": "server-issued immutable version of complete sorted scope_ref+policy_generation vector, never MAX",
+    "stored_vector": "Session.policy_scope_versions and CursorAuthorityRecord.policy_scope_versions; SQL session_publication stores exact source-scope epochs",
+    "change": "any constituent change invalidates old authority and requires current reevaluation/reset; scalar from client never sufficient",
+    "currentness": "whole vector, profile/schema/projection and independent witness checked on reads, retries, completed responses and each export chunk"
+  },
+  "event_occurrence": "F5 semantic event occurrence identity; distinct from F3 native record occurrence. Preserve original semantic family and initial transition through correction; case reassignment versioned, not destructive.",
+  "window_authority": {
+    "identity": "new immutable session_id for every baseline/change window",
+    "scope_high_water": "session_scope row even zero-publication scope; many session_publication and discovery memberships",
+    "predecessor": "predecessor_session_id and exact predecessor_checkpoint token digest+stored authority; changes require terminal complete-stream checkpoint",
+    "completion": "baseline_complete is read-only monotone projection of separately committed terminal page authority; not mutation of frozen session snapshot or proof of client/human receipt",
+    "selected_group": "complete immutable query-selected policy-permitted projection with explicit manifest; no partial selected group checkpoint",
+    "storage_contract": "separately reviewed platform storage overlay exact session_scope/session_publication/discovery_member guards"
+  },
+  "exact_projection_reads": {
+    "request": "semantic Ref(id,version)+projection_ref; path id/version plus projection_id/version query",
+    "response": "EventProjection/EvidenceProjection returns exact projection_ref/publication_ref/semantic object; all must match authoritative binding",
+    "authority": "current policy/profile/tenant/control before lookup or completed result; unavailable version/projection never substitutes latest",
+    "schema_typed_projection_ref_nodes": [
+      "SubjectRef.evidence_refs",
+      "Geography.evidence_refs",
+      "Assertion.evidence_refs",
+      "Case.event_refs",
+      "Case.evidence_refs",
+      "Event.evidence_refs",
+      "Event.supersedes_event_ref",
+      "PublicationGroup.required_corrections",
+      "RepairNotice.event_ref"
+    ],
+    "semantic_digest": "erase ONLY projection_ref at these typed nodes; retain semantic id/version and all other refs"
+  },
+  "edge_roles": {
+    "reciprocal_membership": [
+      "Case.event_refs <-> Event.case_ref"
+    ],
+    "must_validate": "same semantic case/event and permitted publication projection; membership cycle is allowed",
+    "acyclic": [
+      "evidence_derivation",
+      "identity_equivalence_successor",
+      "event_supersession",
+      "correction_derivation"
+    ],
+    "forbidden": "treating membership backreferences as evidence derivation or globally disabling cycle checks"
+  }
+}

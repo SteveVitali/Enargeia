@@ -1,0 +1,398 @@
+[
+  {
+    "ticket": "FUND01.1",
+    "json_source_selections": 5,
+    "prose_and_sql_extracts": 5,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 0,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND01.2",
+    "json_source_selections": 5,
+    "prose_and_sql_extracts": 5,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 0,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND02.1",
+    "json_source_selections": 5,
+    "prose_and_sql_extracts": 4,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 0,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND02",
+    "json_source_selections": 78,
+    "prose_and_sql_extracts": 3,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 121,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND05",
+    "json_source_selections": 78,
+    "prose_and_sql_extracts": 6,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-ONT-0001",
+      "REQ-P2-ONT-0002"
+    ],
+    "literal_edges": 160,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND03",
+    "json_source_selections": 17,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-SEC-0001",
+      "REQ-SEC-0002"
+    ],
+    "literal_edges": 6,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND04",
+    "json_source_selections": 23,
+    "prose_and_sql_extracts": 12,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-POL-0001",
+      "REQ-POL-0003",
+      "REQ-POL-0004",
+      "REQ-POL-0009"
+    ],
+    "literal_edges": 90,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "OPS01",
+    "json_source_selections": 89,
+    "prose_and_sql_extracts": 10,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-OPS-0001"
+    ],
+    "literal_edges": 159,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "FUND06",
+    "json_source_selections": 15,
+    "prose_and_sql_extracts": 5,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 4,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "OPS02",
+    "json_source_selections": 139,
+    "prose_and_sql_extracts": 3,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-JOB-0001"
+    ],
+    "literal_edges": 257,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "OPS03",
+    "json_source_selections": 66,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-POL-0002",
+      "REQ-POL-0005"
+    ],
+    "literal_edges": 159,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "OPS04",
+    "json_source_selections": 78,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-POL-0010",
+      "REQ-JOB-0002",
+      "REQ-OPS-0002"
+    ],
+    "literal_edges": 117,
+    "declared_closed_union_edges": 4,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC01A",
+    "json_source_selections": 132,
+    "prose_and_sql_extracts": 12,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-DISC-0001"
+    ],
+    "literal_edges": 335,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC01B",
+    "json_source_selections": 77,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-POL-0007",
+      "REQ-P2-DISC-0004"
+    ],
+    "literal_edges": 165,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC02",
+    "json_source_selections": 109,
+    "prose_and_sql_extracts": 9,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-DISC-0002",
+      "REQ-P2-DISC-0003",
+      "REQ-P2-ADMIN-0007"
+    ],
+    "literal_edges": 264,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC03A",
+    "json_source_selections": 140,
+    "prose_and_sql_extracts": 9,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-DISC-0005"
+    ],
+    "literal_edges": 304,
+    "declared_closed_union_edges": 4,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC03B",
+    "json_source_selections": 172,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-POL-0008",
+      "REQ-ACQ-0001",
+      "REQ-ACQ-0002",
+      "REQ-P2-DISC-0006",
+      "REQ-P2-DISC-0010"
+    ],
+    "literal_edges": 387,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC03C",
+    "json_source_selections": 124,
+    "prose_and_sql_extracts": 9,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-ACQ-0003",
+      "REQ-P2-ELE-0001",
+      "REQ-P2-DISC-0007"
+    ],
+    "literal_edges": 255,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC04",
+    "json_source_selections": 92,
+    "prose_and_sql_extracts": 9,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-DISC-0008",
+      "REQ-P2-DISC-0009"
+    ],
+    "literal_edges": 195,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "DISC05",
+    "json_source_selections": 131,
+    "prose_and_sql_extracts": 9,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-DISC-0012",
+      "REQ-P2-DISC-0013"
+    ],
+    "literal_edges": 278,
+    "declared_closed_union_edges": 6,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM01A",
+    "json_source_selections": 109,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-DISC-0011",
+      "REQ-P2-SEM-0001"
+    ],
+    "literal_edges": 217,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM01B",
+    "json_source_selections": 115,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-SEM-0002",
+      "REQ-P2-SEM-0004"
+    ],
+    "literal_edges": 277,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM01C",
+    "json_source_selections": 129,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-EVENT-0001",
+      "REQ-P2-ALE-0001",
+      "REQ-P2-SEM-0005"
+    ],
+    "literal_edges": 366,
+    "declared_closed_union_edges": 4,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM02B",
+    "json_source_selections": 151,
+    "prose_and_sql_extracts": 12,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-NORM-0001",
+      "REQ-P2-ELE-0002",
+      "REQ-P2-SEM-0003"
+    ],
+    "literal_edges": 403,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM03A",
+    "json_source_selections": 141,
+    "prose_and_sql_extracts": 9,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-ADMIN-0012"
+    ],
+    "literal_edges": 400,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM03B",
+    "json_source_selections": 151,
+    "prose_and_sql_extracts": 9,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-SEM-0007"
+    ],
+    "literal_edges": 427,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM04A",
+    "json_source_selections": 130,
+    "prose_and_sql_extracts": 11,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-SEM-0006",
+      "REQ-P2-SEM-0009",
+      "REQ-P2-ADMIN-0006"
+    ],
+    "literal_edges": 300,
+    "declared_closed_union_edges": 2,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM04B",
+    "json_source_selections": 118,
+    "prose_and_sql_extracts": 8,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [
+      "REQ-P2-ALE-0002",
+      "REQ-P2-EPI-0004",
+      "REQ-P2-ONT-0011",
+      "REQ-P2-SEM-0008"
+    ],
+    "literal_edges": 268,
+    "declared_closed_union_edges": 4,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM02A",
+    "json_source_selections": 145,
+    "prose_and_sql_extracts": 11,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 452,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM00F",
+    "json_source_selections": 13,
+    "prose_and_sql_extracts": 2,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 0,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM04E",
+    "json_source_selections": 58,
+    "prose_and_sql_extracts": 6,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 170,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  },
+  {
+    "ticket": "SEM05",
+    "json_source_selections": 79,
+    "prose_and_sql_extracts": 5,
+    "exact_value_identity": true,
+    "owner_requirement_ids": [],
+    "literal_edges": 111,
+    "declared_closed_union_edges": 0,
+    "unresolved_or_uncontained_edges": []
+  }
+]

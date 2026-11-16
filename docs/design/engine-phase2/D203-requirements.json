@@ -1,0 +1,111 @@
+{
+  "unit": "D203",
+  "reserved_range": "REQ-P2-NYC-0001..0040",
+  "unused_reserved": "REQ-P2-NYC-0014..0040",
+  "requirements": [
+    {
+      "id": "REQ-P2-NYC-0001",
+      "origin_unit": "D203",
+      "proposal": "Preserve U.S.-only NYC-first scope with H2/H3 source-described property context and administrative permitting as initial actual workload; implement typed H1/H4 listing and permission/reference workflows now and retain the separately owed actual business/property extension, without making it an invented prerequisite or an indefinite omission.",
+      "evidence_acceptance_dependencies": "D203 sections1,6,10; B204/B205; frozen initial J01 and separate extension readouts",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0002",
+      "origin_unit": "D203",
+      "proposal": "Produce finite admitted source profiles with exact metadata/schema/codebook/resource epochs, native grain/key/reuse/multiplicity/time/coverage and field binding tests; preserve observation-local occurrences when durable continuity is unproved, and refuse dependent activation or persistent counts on unresolved required binding rather than fabricate keys or uniqueness.",
+      "evidence_acceptance_dependencies": "D203 section2; profile fixtures and actual C201/C202 production/review gates",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0003",
+      "origin_unit": "D203",
+      "proposal": "Distinguish PLUTO source context, condo billing aggregate, physical Parcel, footprint feature and Building; preserve base/unit/billing references, placeholder/sentinel/multiple-feature cases and dependent NumBldgs lineage; permit source-reference associations without silently asserting physical existence, occupancy or identity.",
+      "evidence_acceptance_dependencies": "D203 sections2\u20134; typed registry, source-link guard, independent reference/physical labels",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0004",
+      "origin_unit": "D203",
+      "proposal": "Preserve native LandUse/building-class/permit codes and source namespaces; version source-specific concepts and directional partial mappings with explicit unknown/nonmapping states; do not convert context classification to building/unit/POI actual use or treat codebook reinterpretation as source change.",
+      "evidence_acceptance_dependencies": "D203 sections4\u20135; exact lookup IR and schema/version mismatch negatives",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0005",
+      "origin_unit": "D203",
+      "proposal": "Register every new type/predicate/profile/rule through existing C202/E201 closed contracts, D201 storage and owner transactions; use source-record transport envelopes with exact registered target-type checks, retain existing physical entity types, and reject incompatible schemas, ranges or unclosed dependencies without alternate JSON stores or privileged writer paths.",
+      "evidence_acceptance_dependencies": "D203 sections3\u20134,8; owner-schema checks, registry/ABI negatives and actual writer/API parity",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0006",
+      "origin_unit": "D203",
+      "proposal": "Qualify native joins under exact namespace/epoch/null/sentinel/ambiguity/multiplicity/evidence/time contracts, retain all legitimate witnesses and explicit contradictions/unresolved candidates, and prohibit reference or geometry equality from granting transitive same-identity, physical membership or historical applicability.",
+      "evidence_acceptance_dependencies": "D203 sections4,9; separately labeled source-reference, physical and temporal frames",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0007",
+      "origin_unit": "D203",
+      "proposal": "Answer general canonical population queries at one explicit knowledge/release vector through supported AST operations with complete cursor/domain coverage; preserve unassigned contexts/permits/categories/times, distinguish retrospective source-reference from historical membership, count exact native grains and distinct pairs without join inflation, and refuse negative/zero claims from partial or restricted components.",
+      "evidence_acceptance_dependencies": "D203 section5; exact query schemas and positive/partial/vector/policy/multiplicity oracles",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0008",
+      "origin_unit": "D203",
+      "proposal": "Propagate supported reference/classification/metadata/policy corrections through all value/selection/join/negative-coverage/query/evaluation/control dependencies, expected heads, owed repair and release barriers; retain permitted old-known answers, coherent retry/history/accounting, and no invented physical change or operating episode.",
+      "evidence_acceptance_dependencies": "D203 section7; correction oracle, full recomputation comparator and actual interruption/current-policy tests",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0009",
+      "origin_unit": "D203",
+      "proposal": "Represent DCWP permissions/applications and Overture source listings with separate identity/term/release/name/category/brand/administrative-premises meanings and property-level lineage; enforce exact selected schema projections and explicit omitted capabilities, distinguish existence/property/match confidence, and retain same-point different brands and mobile-service counterexamples without legal/operator/tenant inference.",
+      "evidence_acceptance_dependencies": "D203 section6; B205 exact field/root addendum, selected projection tests, independent actual extension gate",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0010",
+      "origin_unit": "D203",
+      "proposal": "Expose all new registry/profile/query/proposal/review/retraction/correction/evaluation controls through exact existing HTTP operations and usable admin panels with current-policy/expected-version checks, evidence/history, blocked/partial/conflict/retry states, preserving the full capability-role-state denominator and separate actual browser/accessibility duties.",
+      "evidence_acceptance_dependencies": "D203 section8; x_api_admin_bindings and mounted E201 parity acceptance",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0011",
+      "origin_unit": "D203",
+      "proposal": "Freeze independent task-specific discovery/profile/relation/physical/time/query/correction/admin/work frames before outcomes, preserve source dependence and exposed challenge versus untouched holdout roles, include negatives/unavailable truth/retrieval misses and complete accounting, and compare a competent direct SQL/GIS/expert baseline and domain ablations without circular labels.",
+      "evidence_acceptance_dependencies": "D203 section9; F201/E201 StudyProtocolV1 and independent actual human/source labels",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0012",
+      "origin_unit": "D203",
+      "proposal": "Retain full cumulative actual J01 discovery/profile/general query/complementary relation/negative/unresolved/correction/admin/history/accounting obligations and separate within-ontology ER gates; synthetic positives, supplied-key maintenance, all-unresolved links or design checks cannot complete them or support public/commercial claims.",
+      "evidence_acceptance_dependencies": "D203 sections9\u201311; B201/F201 Q/C/J01 and original acceptance tail",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0013",
+      "origin_unit": "D203",
+      "proposal": "Package complete standalone normative dependency closures for future implementation under a fresh non-compacted 256000-token full-run budget including repeated reads, verification/repair/closeout; preserve all original literal requirements, outline meanings, OBS/RC/source/C16/full-tail obligations and reserve unused NYC IDs separately.",
+      "evidence_acceptance_dependencies": "D203 sections1,10\u201311; full-run compatibility contract and root conservation/packaging checks",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    }
+  ]
+}

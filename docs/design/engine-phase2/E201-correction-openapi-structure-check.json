@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-11-13T01:34:06Z",
+  "handoff": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-correction-handoff.json",
+  "handoff_sha256": "550addd1601224081a9d1fc7f2e898a52c0cbf0b7d4052910e179b2bf86b8013",
+  "document": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-openapi.json",
+  "document_sha256": "abec098ed08f3ec0111b4c3b4642a3d3f9e7907b1ac4db5152509f22ffe4dfc4",
+  "official_schema_url": "https://spec.openapis.org/oas/3.1/schema/2026-08-03",
+  "official_schema_sha256": "59f106413cb48c31299f96f024c938d3628aed6cd02cd14bcfb2fcaae7a130b6",
+  "status": "PASS",
+  "schema_errors": [],
+  "operation_count": 478,
+  "unique_nonempty_operation_ids": true,
+  "path_parameter_errors": [],
+  "input_hashes_verified": 19,
+  "limits": "Official informational OpenAPI3.1 document structure only, does not validate SchemaObjects; separate typed schema/owner checks required. No API semantics/security/runtime/browser/source/human proof; format annotations not asserted. Same substantive reviewer affected recheck remains."
+}

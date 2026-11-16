@@ -1,0 +1,49 @@
+{
+  "status": "completed_design_handoff_pending_exact_founder_ratification",
+  "recorded_at": "2026-11-12T08:18:35.449901+00:00",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+    "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+    "bytes": 747680
+  },
+  "packet_index": {
+    "path": "docs/design/platform_v0_5/packet-index.json",
+    "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+    "bytes": 197126
+  },
+  "review": {
+    "path": "docs/design/platform_v0_5/review.md",
+    "sha256": "84f788c94a77a3bcce3c256b7caee9f7768a82a719744bd922a44a7e8801e2f8",
+    "bytes": 6839
+  },
+  "review_structured": {
+    "path": "docs/design/platform_v0_5/review.json",
+    "sha256": "e6ec2a4989c9475305f5df524bb6d39802a0981537349b7209550c247b3a8e3e",
+    "bytes": 7921
+  },
+  "validation": {
+    "path": "docs/design/platform_v0_5/validation.json",
+    "sha256": "b90d2c3b69e0cde6212f339babb3a67c4d713c4b5e137ed30798dfcd529e20d8",
+    "bytes": 4359
+  },
+  "guide": {
+    "path": "docs/design/platform_v0_5/review-guide.md",
+    "sha256": "d918515f75a602a316df1f896641c548aac90b28f7146d7a07522fc1025f0457",
+    "bytes": 3561
+  },
+  "handoff": {
+    "path": "docs/design/platform_v0_5/handoff.md",
+    "sha256": "25d4d29da7a2c914403574353011ea5e6f53c86ecce8462dac39099967bb092c",
+    "bytes": 6703
+  },
+  "normative_pin_count": {
+    "inherited": 98,
+    "retained_platform": 34,
+    "new": 20
+  },
+  "remaining_material_design_findings": 0,
+  "ratification": "not_answered",
+  "implementation": "not_started",
+  "source_and_external_action_authorization": "not_expanded",
+  "review_copy_root": "/tmp/Enargeia-decomposition-review-12j1k1x1"
+}

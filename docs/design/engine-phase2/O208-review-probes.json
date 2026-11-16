@@ -1,0 +1,138 @@
+{
+  "scope": "Independent mutations of published refusal oracle and independently composed effective closed schemas; not runtime bypass or actual milestone pass. Unchanged schema imports reused only for changed closure.",
+  "baseline_reasons": [
+    "actual_supported_correction_unproved",
+    "all_attempt_cost_unproved",
+    "api_admin_unproved",
+    "business_study_not_eligible_locked",
+    "current_scope_not_eligible",
+    "query_increment_ablation_unproved",
+    "synthetic_not_actual",
+    "unpassed_inherited_or_business_duty"
+  ],
+  "business_threshold_rows": 0,
+  "cases": [
+    {
+      "case": "business study swapped to draft study with consistent aggregate rehash",
+      "schema_valid": true,
+      "new_refusal_reasons": [],
+      "actual_pass_claimed": false
+    },
+    {
+      "case": "business nested current dependency stale",
+      "schema_valid": true,
+      "new_refusal_reasons": [],
+      "actual_pass_claimed": false
+    },
+    {
+      "case": "supported business assertion ref replaced by unresolved exact-looking same-kind ref",
+      "schema_valid": true,
+      "new_refusal_reasons": [],
+      "actual_pass_claimed": false
+    },
+    {
+      "case": "business metric policy swapped to draft policy with consistent aggregate rehash",
+      "schema_valid": true,
+      "new_refusal_reasons": [],
+      "actual_pass_claimed": false
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/D203-execution-journey.json",
+      "sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/D203-population-contract.json",
+      "sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/D203-population-fixtures.json",
+      "sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-check.py",
+      "sha256": "ef76110a64fe54fc59c260df3cf2857549a1255c68ef3380671d5d3c34d04629"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "7dd2a2e18535c20e2c24c1a1fb78adbedd9bf3ba00d7801b8235bbf7296138c3"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "a888a7189277f6e2aa4fa63bfe64ea3f04a9f889d8f061c7ce4d9fcffed7071c"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "f0cd1b64e823f99feb3114e672e655a26683262ff6089d0a32306da33010802e"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/candidate/docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    }
+  ]
+}

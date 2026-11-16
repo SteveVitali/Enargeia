@@ -1,0 +1,26 @@
+{
+  "roots": [
+    {
+      "path": "docs/design/engine-phase2/D203-population-contract.json",
+      "source_sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "effective_sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "effective_derivation_index": "effective-index.json#/files/102",
+      "selector": "",
+      "role": "interpreted",
+      "value_sha256": "3d8c6e1956ae3058520b13225cf4138ac29a7238f072f07dfd5864ee7d547686",
+      "root_index": 0
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-fixtures.json",
+      "source_sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+      "effective_sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+      "effective_derivation_index": "effective-index.json#/files/103",
+      "selector": "",
+      "role": "fixture",
+      "value_sha256": "4e764dc2b7c5cc89a3983fb51db76ef0fa2e5cd68ffa350fc4e759ac1a0baf3e",
+      "root_index": 1
+    }
+  ],
+  "reconstruction": "factor_probe.decode(normative.json)[root_index] equals exact effective RFC6901 selected value; source object hashes include types, array order and nulls.",
+  "unresolved_schema_refs": []
+}

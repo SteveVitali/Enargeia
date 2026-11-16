@@ -1,0 +1,57 @@
+{
+  "findings": [
+    "R1 registration join",
+    "R2",
+    "R3 projection join",
+    "R4 registration join",
+    "R5"
+  ],
+  "changed_files": [
+    {
+      "path": "README.md",
+      "prior_reviewed_sha256": "4949ddc2a2baf6fce22c2353c86a85d9eabe29d5676203ad3e43634d546225cc",
+      "corrected_sha256": "8e753f84aeb18677ff1d4fb40d8316cac18a7b48bd380319081aed6a7c8329ac"
+    },
+    {
+      "path": "platform_overlay.sql",
+      "prior_reviewed_sha256": "d3e31a6a0166b045b264900458789f51317474e2c4a5b7120f6b9504596c5cf8",
+      "corrected_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1"
+    },
+    {
+      "path": "transactions.md",
+      "prior_reviewed_sha256": "7e8dba550983b7be730629687460dc9a79d1add4bbd2b3f9d365803875340b64",
+      "corrected_sha256": "d3cb01864590315e43836b775b7ee7ec317e28b53e0eb99c5ca5220a404d8dab"
+    },
+    {
+      "path": "inputs.json",
+      "prior_reviewed_sha256": "7274f5fb53247c12ad13d0dc227fe937134ab499992d5a43579e8533ae35e7c0",
+      "corrected_sha256": "f0639b80507e3cef8657bd5634558877af1478569b0ba9ad3908434bceb9b49d"
+    },
+    {
+      "path": "schema-bindings.json",
+      "prior_reviewed_sha256": "d40f6952d9d96d0d549741bf0d880e93bfbb7b208d973414cd73cb7ec85b32d5",
+      "corrected_sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f"
+    },
+    {
+      "path": "check_design.py",
+      "prior_reviewed_sha256": "f4667d2d4b7cc916e0e318c226ffe5cfc12a1d7b5aab67d877c1e97fd67e2a46",
+      "corrected_sha256": "3241178a407195bff1cd137e0cf7828d5526c0b7a3a9913d152ec4b875e328a6"
+    },
+    {
+      "path": "static-checks.json",
+      "prior_reviewed_sha256": "a9ea0e2af7c6c76f7541d4a9ec154d4cf148e0d8da53e0e7d41e3350d7ee933d",
+      "corrected_sha256": "223a8f47a89b7203884010ec4832f189913dfda00a054fd94eb71ab0dc8bc0af"
+    },
+    {
+      "path": "check_corrections.py",
+      "prior_reviewed_sha256": null,
+      "corrected_sha256": "0e6f3802f0a697eef43875c585656581b76e9473749d16eb89f5d4a40c1ec34d"
+    },
+    {
+      "path": "correction-checks.json",
+      "prior_reviewed_sha256": null,
+      "corrected_sha256": "abd1e06b38424f008afc123f3ad7a0cf9b69912f384e824a27f65c0275008282"
+    }
+  ],
+  "no_other_root_or_author_files_written": true
+}

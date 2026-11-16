@@ -1,0 +1,123 @@
+[
+  {
+    "req_id": "REQ-CHIPERMIT-0001",
+    "text": "Keep exact source/view/authority/schema, source notice conflicts, defined policy dimensions and named field/actor/act admission; refresh before new purpose.",
+    "finding": "F1",
+    "outline_ids": "OL-A2-0272;OL-A2-0384",
+    "acceptance_layer": "human-completed;engineered;fixture-verified",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0002",
+    "text": "Expose each issued, preapproval, limited lookup and violation-based inspection universe separately; preserve missing pending/completion coverage and no inferred start.",
+    "finding": "F2",
+    "outline_ids": "OL-A2-0204;OL-A2-0460",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0003",
+    "text": "Preserve native prefix and source version; migration/backfill or system-only change must not create a new commercial event.",
+    "finding": "F3",
+    "outline_ids": "OL-A2-0035;OL-A2-0384",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0004",
+    "text": "Separate application review, readiness/fee-dependent issuance, status/milestone, observation and buyer deadlines; label start and procurement unknown without evidence.",
+    "finding": "F4",
+    "outline_ids": "OL-A2-0272;OL-A2-0460",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0005",
+    "text": "Keep independently addressable permit records and typed candidate references; same address/description/party or mention of another permit cannot establish one project or parent.",
+    "finding": "F5",
+    "outline_ids": "OL-A2-0236;OL-A2-0264;OL-A2-0429",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0006",
+    "text": "Retain source valuation basis/currency/scope/missingness; block parent/trade/revision summation without proven additivity; party joins cannot multiply permit values.",
+    "finding": "F6",
+    "outline_ids": "OL-A2-0236;OL-A2-0272;OL-A2-0429",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0007",
+    "text": "Preserve applicant/owner/contractor/design roles and project-site versus mailing geography; lexical name equality and listed role prove neither legal party nor actual performer/contact authority.",
+    "finding": "F7",
+    "outline_ids": "OL-A2-0377;OL-A2-0403;OL-A2-0429",
+    "acceptance_layer": "engineered;fixture-verified;human-completed",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0008",
+    "text": "Capture explicit deployed system fields, complete selected frames, failures and drift limits; count equality and stable metadata cannot confer snapshot isolation or first-publication history.",
+    "finding": "F8",
+    "outline_ids": "OL-A2-0035;OL-A2-0272;OL-A2-0384",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0009",
+    "text": "Preserve violation and inspection grains; missing violation cannot be no inspection or completion; administrative complete cannot establish work completion without corroboration.",
+    "finding": "F9",
+    "outline_ids": "OL-A2-0272;OL-A2-0460",
+    "acceptance_layer": "engineered;fixture-verified;human-completed",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0010",
+    "text": "Evaluate the5 matched buyer arms with case/time/rights/deadline alignment, source versus useful-case denominators, failures/censoring and full workload; unmeasured alternatives never become zeros.",
+    "finding": "F10",
+    "outline_ids": "OL-A2-0192;OL-A2-0204;OL-A2-0460",
+    "acceptance_layer": "human-completed;live-executed",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  },
+  {
+    "req_id": "REQ-CHIPERMIT-0011",
+    "text": "Carry contrasting native identity/value/stage research controls into selected implementation and separately measure no-fork reuse, quality, marginal operations and incremental retained value.",
+    "finding": "F11",
+    "outline_ids": "OL-A2-0236;OL-A2-0264;OL-A2-0403;OL-A2-0429",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;human-completed",
+    "disposition": "proposed",
+    "spec_anchor": "",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "all_layers": "unpassed"
+  }
+]

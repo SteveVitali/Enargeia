@@ -1,0 +1,35 @@
+{
+  "frozen_at": "2026-11-16T05:43:07.395454+00:00",
+  "before_author_draft_read": true,
+  "inputs": [
+    {
+      "path": "baseline/docs/planning/engine-phase2/units.json",
+      "sha256": "2c0f42742d49ac49eafa4745f1dfcee42567dd20ca2c63172ab30a3cb1e96025"
+    },
+    {
+      "path": "adopted/docs/2_canonical_design_spec_v0.9.md",
+      "sha256": "7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f"
+    },
+    {
+      "path": "baseline/docs/decomposition-prompt.md",
+      "sha256": "99554a81a26196bab5971e09af8c9ee7044aae191444630fcb6e28188757137c"
+    },
+    {
+      "path": "baseline/docs/design/engine-phase2/O208-verification-handoff.md",
+      "sha256": "d4035daccf36e3c5369594027a521544c09860fedb0d2f8527437bd9cc5963aa"
+    },
+    {
+      "path": "adopted/docs/planning/engine-phase2/O204-acceptance.json",
+      "sha256": "bcea4e0ed64d77ccdb9dfc2396929d9a91d4241b2bfe1e5493725ced388f8470"
+    },
+    {
+      "path": "/Users/stevenvitali/agent-skills/skills/decompose-spec/SKILL.md",
+      "sha256": "d934116f8f502230b46b5ded2807433d5398afcfa9e8c88b4753b64ec325a84b"
+    },
+    {
+      "path": "/Users/stevenvitali/agent-skills/skills/build-memory/layout.md",
+      "sha256": "c2bf2107b52f5091a36b56c7e88fdb56b80ed0ccec80c28f7ccbc73c42ad53b5"
+    }
+  ],
+  "criteria_sha256": "15453c13bfa02def2165df30ed8d974c286bccbf27127bbb6a5638f62d4a44e4"
+}

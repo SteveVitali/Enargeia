@@ -1,0 +1,433 @@
+{
+  "schema": "enargeia.E201.requirements/1",
+  "requirements": [
+    {
+      "id": "REQ-P2-ADMIN-0001",
+      "title": "Complete engine action parity",
+      "new_duty": "For every accepted producer resource, command, state and failure branch, maintain an operation-level HTTP/UI/evidence/history/test binding; no privileged CLI-only/backend-only path.",
+      "capability_ids": [
+        "ONT-C01",
+        "ONT-C03",
+        "ARCH-C01"
+      ],
+      "prior_requirements_retained": "REQ-UX-0500; A204 EPI/ELE admin duties",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0002",
+      "title": "Versioned capability denominator",
+      "new_duty": "Freeze producer and operation registry before a parity/J01 readout; retain failed/unknown/blocked rows and version additions.",
+      "capability_ids": [
+        "ARCH-C01",
+        "E201-EVAL"
+      ],
+      "prior_requirements_retained": "B201 J01; REQ-QUALITY-0001",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0003",
+      "title": "One shared engine transport",
+      "new_duty": "All engine UI and engineering API commands/reads use identical scoped handlers and exact producer schemas with current checks.",
+      "capability_ids": [
+        "E201-OPS"
+      ],
+      "prior_requirements_retained": "REQ-SEC-0001/0002; G3/J1",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0004",
+      "title": "Shell and rich-client boundary",
+      "new_duty": "Django shell renders authentication/bootstrap only; React domain interactions use shared HTTP and cannot use privileged SSR/admin ORM mutation.",
+      "capability_ids": [
+        "E201-ACCESS"
+      ],
+      "prior_requirements_retained": "G3/J1; REQ-UX-0500",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0005",
+      "title": "Explicit route successors",
+      "new_duty": "Map every proposed producer route and immutable artifact ABI to one canonical operation without silently dropping controls or widening authority.",
+      "capability_ids": [
+        "ARCH-C01"
+      ],
+      "prior_requirements_retained": "C201/C202/D201/D202 producer contracts",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0006",
+      "title": "Native-to-ontology authoring",
+      "new_duty": "Provide full grain/key/epoch/time/code/evidence/unknown/nonmapping and typed mapping/rule editing, compile/diff/review/impact/activation.",
+      "capability_ids": [
+        "ONT-C01",
+        "ONT-C02",
+        "SEM-C02",
+        "SEM-C04",
+        "SEM-C05"
+      ],
+      "prior_requirements_retained": "REQ-NORM-0001..0003",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0007",
+      "title": "Discovery steering",
+      "new_duty": "Expose candidate-producing seeded campaigns/frontiers, ranking/exploration/stop budgets and current provenance, separately from refresh schedules.",
+      "capability_ids": [
+        "C201-UI05",
+        "C201-UI06",
+        "C201-UI08"
+      ],
+      "prior_requirements_retained": "C201 acquisition requirements",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0008",
+      "title": "Canonical population query workbench",
+      "new_duty": "Expose across/within ontology population AST queries, aggregate/traverse/spatial/temporal plans, coverage and typed uncertainty with all17 workloads.",
+      "capability_ids": [
+        "ONT-C03",
+        "ARCH-C06",
+        "ARCH-C07"
+      ],
+      "prior_requirements_retained": "B201 Q01-Q17; D201 query contract",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0009",
+      "title": "Bounded graph with equivalent table",
+      "new_duty": "Expose bounded node/edge/frontier expansion and every graph action via accessible paged tables; partial graph is never complete impact.",
+      "capability_ids": [
+        "ARCH-C09",
+        "RES-C10"
+      ],
+      "prior_requirements_retained": "REQ-UX-0500; D202 lineage",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0010",
+      "title": "Temporal spatial presentation",
+      "new_duty": "Expose seven temporal modes and explicit availability/uncertain endpoints/geometry precision without synthetic historical substitution.",
+      "capability_ids": [
+        "ONT-C03",
+        "ARCH-C09",
+        "RES-C13"
+      ],
+      "prior_requirements_retained": "REQ-TIME original compound duties; B201 Q11",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0011",
+      "title": "Resolution steering",
+      "new_duty": "Expose blocking partitions, assessments, full membership proofs, relation contracts and reversible merge/split decisions with exact evidence/constraints.",
+      "capability_ids": [
+        "RES-C02",
+        "RES-C03",
+        "RES-C04",
+        "RES-C05",
+        "RES-C06",
+        "RES-C07"
+      ],
+      "prior_requirements_retained": "REQ-IDENT-0001..0003",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0012",
+      "title": "Model prompt knowledge editing",
+      "new_duty": "Expose versioned model/task/prompt/domain-knowledge configuration and safe traces, compiled dependencies, omissions and retirement impacts.",
+      "capability_ids": [
+        "SEM-C03",
+        "SEM-C06",
+        "SEM-C11"
+      ],
+      "prior_requirements_retained": "C202 semantic requirements",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0013",
+      "title": "Experiment-to-autonomy workflow",
+      "new_duty": "Expose frozen baseline/challenger arms, independent truth/readouts, quality-yield-cost unknowns and exact promotion/downgrade/expiry through same owners.",
+      "capability_ids": [
+        "SEM-C07",
+        "SEM-C09",
+        "SEM-C10",
+        "EVAL-C01",
+        "EVAL-C04"
+      ],
+      "prior_requirements_retained": "REQ-QUALITY-0001; C202 autonomy",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0014",
+      "title": "Immutable CRUD semantics",
+      "new_duty": "Distinguish proposal revision and retirement from immutable facts/results; route correction/retraction/purge to actual owners and preserve safe unavailable history.",
+      "capability_ids": [
+        "C201-UI01",
+        "ARCH-C02",
+        "RES-C09"
+      ],
+      "prior_requirements_retained": "REQ-NORM; F6/J1 original correction duties",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0015",
+      "title": "Bounded source-group control",
+      "new_duty": "Freeze group membership and per-member authority/budget; bulk pause/resume/cancel/retry preserves partial outcomes, same-effect identity and owed duties.",
+      "capability_ids": [
+        "C201-UI04",
+        "E201-BULK"
+      ],
+      "prior_requirements_retained": "REQ-JOB-0001/0002",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0016",
+      "title": "Durable uncertainty interaction",
+      "new_duty": "Display pause/cancel requests versus observed state and reconcile transport-unknown effects with original key; aborting fetch does not cancel job.",
+      "capability_ids": [
+        "ARCH-C11",
+        "E201-OPS"
+      ],
+      "prior_requirements_retained": "REQ-JOB-0001/0002; G4",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0017",
+      "title": "Engine version impact review",
+      "new_duty": "Show exact base/intervening versions and dependencies before semantic or operational activation; stale preview never applies silently.",
+      "capability_ids": [
+        "ARCH-C04",
+        "RES-C11",
+        "SEM-C09"
+      ],
+      "prior_requirements_retained": "G4/G5 full approval/cutover duties",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0018",
+      "title": "Complete operation and storage tools",
+      "new_duty": "Expose current components, compatibility, commits/generations/releases/indexes/copies, maintenance/migration/restore barriers and all failures.",
+      "capability_ids": [
+        "ARCH-C01",
+        "ARCH-C02",
+        "ARCH-C03",
+        "ARCH-C04",
+        "ARCH-C10",
+        "ARCH-C13",
+        "ARCH-C14",
+        "ARCH-C15",
+        "ARCH-C16",
+        "ARCH-C17"
+      ],
+      "prior_requirements_retained": "REQ-OPS original full duties; G5",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0019",
+      "title": "Inherited work integration",
+      "new_duty": "Every H5 M01-M28 remains discoverable with complete trigger/evidence/authority/effect/owner/work/failure/readout fields; UI closure resolves current upstream effect.",
+      "capability_ids": [
+        "E201-ACCESS",
+        "C201-UI16"
+      ],
+      "prior_requirements_retained": "H5/J1 operator_origin_protocol; no renumbering",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0020",
+      "title": "Mounted engine acceptance",
+      "new_duty": "Test every operation with successful and adverse browser/API paths, concrete three workflows and actual task/a11y evidence kept separate from static proof.",
+      "capability_ids": [
+        "E201-EVAL",
+        "E201-OPS"
+      ],
+      "prior_requirements_retained": "REQ-UX-0500/0501; H7/I4; B201 J01",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0021",
+      "title": "Workbench accompanies engine buildout",
+      "new_duty": "Land the authenticated shared shell, resource/action registry and job/evidence/history observability early; each new supported backend capability supplies usable shared HTTP and appropriate admin inspection/control/history/error paths before operational activation. Foundational internals may land disabled; a long headless implementation followed by a final UI batch is not conformant.",
+      "capability_ids": [
+        "ARCH-C01",
+        "E201-OPS",
+        "E201-ACCESS"
+      ],
+      "prior_requirements_retained": "Founder engine vision complete workbench during buildout; REQ-P2-ADMIN-0001/0003/0004; no new deployment permission",
+      "acceptance_layers": [
+        "design/decomposition slice contract",
+        "engineered shared API/admin integration",
+        "mounted feature activation parity check"
+      ],
+      "status": "proposed; implementation/decomposition not performed"
+    }
+  ],
+  "reserved_unused": "REQ-P2-ADMIN-0022..0120",
+  "rule": "Existing compound security/a11y/source/ops/evaluation duties remain original IDs; these add engine-workbench scope only",
+  "data_core_correction_trace": {
+    "R1": "ARCH-C03/ARCH-C09 exact V2 occurrence and original identity; no legacy substitution",
+    "R2": "ARCH-C03/04/05/06 complete atomic group/current participants and causal vector",
+    "R3": "ARCH-C07/08/19/20 exact result/parts/delivery/receipts/current-use temporal qualification",
+    "R4": "ARCH-C03/11 and RES-C09 exact effect profiles/current attempts/retained prior repair identity",
+    "evaluation_truth_conservation": "Original J1/I1 six truth states retained in LabelDecision independently from operational verdict; no new truth authority"
+  }
+}

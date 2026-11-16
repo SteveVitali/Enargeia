@@ -1,0 +1,204 @@
+{
+  "schema": "enargeia.v09.decomposition-state/1",
+  "status": "COMPLETE",
+  "started_at": "2026-11-16T05:51:40Z",
+  "updated_at": "2026-11-16T08:54:58Z",
+  "coordinator": "/root",
+  "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r",
+  "handoff_acceptance": "docs/planning/engine-phase2/O205-acceptance.json",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9.1.md",
+    "sha256": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9",
+    "bytes": 394991
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.1-canonical.json",
+    "sha256": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8"
+  },
+  "next": "STOP at handoff. A separately authorized build starts SETUP from the current manifest.",
+  "stages": {
+    "bounded_decomposition": "COMPLETE",
+    "independent_review_and_affected_corrections": "PASS",
+    "final_full_run_context_and_tail": "QUALIFIED_PASS",
+    "actual_isolated_build_memory_checker": "EXIT_0_ZERO_WARNINGS",
+    "canonical_installation": "COMPLETE after exact-byte copy verification",
+    "implementation": "NOT_STARTED"
+  },
+  "workers": [
+    {
+      "agent": "/root/v09_discovery_semantic_partition",
+      "scope": "discovery/semantic ownership and closure",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "status": "Contribution complete; all affected corrections independently accepted at final handoff"
+    },
+    {
+      "agent": "/root/v09_data_partition",
+      "scope": "data/query/resolution ownership and closure",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "status": "Contribution complete; all affected corrections independently accepted at final handoff"
+    },
+    {
+      "agent": "/root/v09_admin_proof_partition",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "status": "Contribution complete; all affected corrections independently accepted at final handoff",
+      "scope": "admin/evaluation/milestone/original conditional obligations"
+    },
+    {
+      "agent": "/root/v09_packaging_resolution",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "status": "Contribution complete; all affected corrections independently accepted at final handoff",
+      "scope": "Recorded exact closure/context/tail cross-system issue, bounded resolution"
+    },
+    {
+      "agent": "/root/v09_foundation_partition",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "status": "Contribution complete; all affected corrections independently accepted at final handoff",
+      "scope": "Inherited runtime/security/current-control/SQL foundation;10min extension for full47k J1SQL read"
+    },
+    {
+      "agent": "/root/v09_requirement_routing",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "status": "Contribution complete; all affected corrections independently accepted at final handoff",
+      "scope": "Full226 definitions/compound layers/currentapplicability and owner routing"
+    }
+  ],
+  "efficiency": "One coherent partition and one substantive fresh independent review, grouped affected correction; no upstream research/audit restart; reassess30min without concrete progress",
+  "stop": "Completed reviewed decomposition handoff; no implementation or orchestrate-build",
+  "restrictions": "Exact documentary allowlist; no held data/metadata, source access/renewal, paid calls, accounts/messages/deploy/publish",
+  "escalation": {
+    "at": "2026-11-16T06:00:42Z",
+    "model": "gpt-6-astra",
+    "effort": "xhigh",
+    "reason": "Consequential cross-system packaging issue remains after High seam analysis: measured literal JSON $ref closure alone is110173 tokens for native atomic acceptance and91435 for repair, before prose/SQL/skills/repeated reads/work. Need faithful owned-interface/fixture/operation boundaries without dropping transitive meaning or declaring monoliths free. Resolve finite packaging strategy and exact corrected roots; no architecture redesign/research restart.",
+    "window": "20\u201325min bounded first result",
+    "source_targets": 0
+  },
+  "measurement_reports": [
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/tokenizer-baseline.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/analysis/data-schema-size-probe.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/analysis/more-schema-size-probe.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/analysis/final-context-measurements.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/analysis/seed-index.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/analysis/seed-check-initial.json"
+  ],
+  "contract_authors": [
+    {
+      "agent": "/root/v09_discovery_contracts",
+      "status": "Contribution and affected correction complete; final accepted canonical seed installed by coordinator",
+      "outputs": "drafting/discovery; analysis/discovery-contracts.json"
+    },
+    {
+      "agent": "/root/v09_admin_contracts",
+      "status": "Contribution and affected correction complete; final accepted canonical seed installed by coordinator",
+      "outputs": "drafting/admin; analysis/admin-contracts.json"
+    },
+    {
+      "agent": "/root/v09_data_remaining_fit",
+      "status": "Contribution and affected correction complete; final accepted canonical seed installed by coordinator",
+      "outputs": "drafting/data-fit; analysis/data-fit-contracts.json"
+    },
+    {
+      "agent": "/root/v09_data_fixture_boundaries",
+      "status": "Contribution and affected correction complete; final accepted canonical seed installed by coordinator",
+      "outputs": "drafting/data/O207F*,RES05,RES06*; analysis/o207-contracts.json"
+    },
+    {
+      "agent": "/root",
+      "status": "Contribution and affected correction complete; final accepted canonical seed installed by coordinator",
+      "outputs": "drafting/foundation; drafting/coordination; tools/unify_candidates.py"
+    }
+  ],
+  "open_concrete_duties": [],
+  "bounded_escalations": [
+    {
+      "at": "2026-11-16T07:08:37Z",
+      "agent": "/root/v09_data_fixture_boundaries",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "reason": "Specific consequential dependency/packaging issue remains after High author materialized29 data candidates:15 reject full-run fit; complete O207397-edge/58-record identity-lineage starting state and D201 acceptance/repair fixtures induce oversized semantic dependency closures. Resolve faithful producer/interface/case boundaries without severing global DAG/current authority or hiding normative bodies. No upstream research/design decisions reopened.",
+      "bounded_deliverable": "Concrete affected fixture producer/case/group recipes and measured exact packages; firstresult20min, integration handoff30min; no general architecture/research audit."
+    },
+    {
+      "at": "2026-11-16T07:49:33Z",
+      "agent": "/root/v09_generation_binding",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "reason": "Specific consequential semantic fixture/consumer dependency unresolved after High author and independent reviewer: E201 A3 validates record150 containing historical scope_vector with4 missing fixture-content refs and current A2/B2 release_candidate. Need source-grounded determination of exact current validation field/authority, not invented body or silently chosen selector. Does not reopen research; finite accepted design interpretation or concrete contradiction report.",
+      "bounded_deliverable": "Exact source/selector witness and negative boundary obligation, or load-bearing design gap;15-20min max."
+    },
+    {
+      "at": "2026-11-16T08:09:50Z",
+      "agent": "/root/v09_normalization_fit_boundary",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "reason": "Specific consequential F3\u2194C202/D202 normalization ownership/acceptance dependency remains after repeated boundedHigh materialization: RES01B full-run125052 with whole F3TIME/IDENT schema/prose/oracles vs mandatory wellbelow128k. Need faithful earlier producer or later whole-oracle ownership while retaining full original meanings and exact same-current guarded semantics; no reserve-shaving or opaque compression. Largest issue unchanged while four other fit corrections landed; explicit intervention replaces repeated broad sizing passes.",
+      "bounded_deliverable": "Concrete source-grounded minimal affected normalization/F3 cut(s) or precise irreducibility finding, full token measurement;20min finite."
+    }
+  ],
+  "live_workers": [],
+  "A3_approval": "docs/build/planning/v09/amendments/A3-approval.json",
+  "A3_source_amendment": {
+    "status": "Installed and fully reconciled; source-package and all affected-consumer reviews PASS",
+    "approval": "docs/build/planning/v09/amendments/A3-approval.json",
+    "review": "docs/build/planning/v09/amendments/A3-amendment-review.json",
+    "source_fixture_bytes": "unchanged",
+    "prompt_sha256": "a63dabc8da9258e0c80700fa1edbf46825f1477b2fbad9457867c7b97066b32a",
+    "consumer_review": "docs/build/planning/v09/review/fit-recheck-2.json"
+  },
+  "current_work": "Reviewed, validated decomposition handoff complete; implementation not started",
+  "remaining_duties": [],
+  "final_acceptance": "docs/build/planning/v09/final-acceptance.json",
+  "handoff": "docs/build/planning/v09/HANDOFF.md",
+  "manifest": "docs/tickets/00_MANIFEST.md",
+  "build_ledger": "docs/build/LEDGER.md",
+  "final_counts": {
+    "engineering": 99,
+    "total_rows": 133,
+    "requirements": 226,
+    "active_requirement_owners": 162,
+    "deferred_whole_requirements": 64,
+    "sole_operation_owners": 478
+  },
+  "validation": {
+    "exit": 0,
+    "violations": 0,
+    "warnings": 0,
+    "tool_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+    "input_digest": "4a85d7d4dd40f41f6e20da8be5f4f3bfb63a73683779d74fdeb68db292d1f795",
+    "read_at": "2026-11-16T08:53:03Z",
+    "report": "reports/final-build-memory-check.json",
+    "scope": "exact isolated saved-tree; no canonical enumeration/held metadata, runtime, actual CI, Git history or source access"
+  },
+  "context": "15 target estimates/84 independently reviewed coupling exceptions;73481\u2013115035 full-run tokens on256k. Separate reviewer53050\u201395479. Actual future harness/tokenizer/code/CI/skills/fullinput preflight required. No cost/noncompaction/execution guarantee.17 tail/gate-assistance conditional reservations preserve all duties.",
+  "historical_progress": [
+    "O204 exact adoption and independently accepted O205 handoff complete; all24 phase2units done; isolatedplanning checker0violations0warnings",
+    "Three subsystem seam reports complete; fresh foundation and exact compoundrouting contributions in progress",
+    "EffectiveJSON projection checked251 exact packetpins and131 documentary/ownerchanges; originalbytes unchanged",
+    "Measured two proxy tokenizers; oversized roots identified incl nativeacceptance110173,repair91435,initialadmin274221,milestone581658 JSONtokens alone; not fit-certified",
+    "NYC originalpermit obligations are active whereapplicable;73 oldconditionalcount not mechanically carriedforward",
+    "CAP1 fullspec/context conflict has recordedboundedExtraHigh resolution; preserve entirelogicaltail and independentcomposedassessment",
+    "Exact all226 full definition routing complete:64 whole deferred homes, active NYC originals,15 foundation bindings resolved; no requirement or acceptance pass inferred.",
+    "Literal reference resolver corrected embedded anonymous-schema local bases; no canonical change.",
+    "Materialized candidate companion packets with exact source/effective identities and lossless duplicate factoring with reconstruction equality; oversized candidates remain rejected.",
+    "Shared earlier SEM04E eligibility library keeps C202 original guards in DATA caller current/pinned transaction; DATA retains full ActivationBinding/body/sidecar checks. No new approval artifact or cached authority.",
+    "Root preliminary integrated union has79 engine candidates, all478 registered operations with soleowners/no missing/no extras, all162 active requirement owners bound plus64 explicit deferred homes; DAG acyclic before final replacement packets. This is structural candidate evidence, not substantive acceptance.",
+    "Root25 human/gate/skeleton and all9 full-tail artifacts materialized with current-state evidence duties; full162 requirement owner companion bodies/compound layers factored losslessly for final sizing.",
+    "Foundation12 and admin18 complete draft packages; discovery20 nearing final. Original data29 has rejected packets being corrected in separate data-fit area; O207 fixture integration separately bounded ExtraHigh.",
+    "Saved isolated candidate98engine132totalrows; all478operationsoleowners and226requirementowners/64deferred, DAGacyclic; maincandidate notaccepted/installed. Roottools materialize_seed.py unify_candidates.py materialize_req_owners.py reproduce.",
+    "One substantive independent review complete partsA/B/C. A/B fivegroupedfindings corrected; affectedrechecksPASS. C1wrongnewadapterRun/Load normalization and C3 D203projection/finalquerybinding corrected inrootbuilder/deps; C2actualcontextfit and C4A3generationfieldbinding remain.",
+    "Actual unmodified seed checker initial exit0,0violations3warnings: parser skips table REQ-IDENT rows dueheader regex bug; changing all226indexentries to supportedliteralbullet format, no checkerweakening. Finalrerunrequired afterstablecandidate.",
+    "Final measuredfixedpool30742 withcurrentACTIVE_WORK/EXECUTION_PROTOCOL source restrictions, allrequiredinputs+ticket2reads+fullworkreserves+10%reread+8%unknown-tokenizer.17targetfit66exceptioncandidates15rejectedover115200; max125052RES01B. Nofitaccepted; freshboundedHigh final-fit author active.",
+    "Readablefield-layoutlosslessprobe tools/readable_shape_probe.py reconstructedallprobedinputsexactly, savings<=3443tokens; NOTADOPTED yet, no automaticmeaning/fitclaim."
+  ],
+  "concrete_progress": [
+    "Adopted v0.9.1 exact source/A3 package reconciled; original normative bodies and all fixture bytes conserved.",
+    "Final99 engineering/133-row plan installed;226 requirements and478 operations conserved; no implementation.",
+    "One independent review plus affected corrections passed; measured full runs73481\u2013115035 on256k; actual unmodified saved-tree checker exit0,zero violations,zero warnings."
+  ]
+}

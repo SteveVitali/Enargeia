@@ -1,0 +1,369 @@
+{
+  "schema": "F201-review-inputs/1",
+  "recorded_at": "2026-11-13T00:23:44.808863+00:00",
+  "phase": "original-first-baseline",
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/planning/RESUME.md",
+      "sha256": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "read_scope": "complete current recovery and historical boundaries"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "bc33feaff7ce4cea353c62f76c41609d5181acef93b1a7fef84dae53e73f8018",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "cdc00a461954a597a160e05608c7c5d6ebe91583dea254dce3b1c364b6a1e06a",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "97d0d2bf891f6a32fe5104e8d9f7a3a82a14cbc918e29cc22c5dbe9c39c062fc",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "sha256": "ac0bb2aaad01a17961ec156b3637cec28e240ce51cad7bab39f781450e70bfc8",
+      "read_scope": "partial visible current F201/reviewer ownership; aggregate output truncated, not full read"
+    },
+    {
+      "path": "docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/planning/engine-phase2/FOUNDER_AMENDMENT_2026-11-12.md",
+      "sha256": "edbff7d3ae842b79c52b008481fa4c559592c7a7457ef3186f903f29d9a4eaf2",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "first whole-file output truncated; \u00a7\u00a71\u20133.1 visible, exact lines145\u2013305 and315\u2013345, final \u00a7\u00a79\u201310/requirements/affected corrections visible; no full-file claim"
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "read_scope": "top-level structure; selected horizons/queries/corrections/proof output partially truncated; visible Q11\u2013Q17/C01\u2013C14; full semantic corpus requirements read in charter"
+    },
+    {
+      "path": "docs/planning/engine-phase2/B201-acceptance.json",
+      "sha256": "242d8afb0759204b08ddc1c4092a628ff4feca271adb5077e9b613aecc1453de",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/planning/engine-phase2/C201-C202-acceptance.json",
+      "sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "read_scope": "complete"
+    },
+    {
+      "path": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "read_scope": "substantive reuse/economic/downstream conclusions visible; initial whole-file output partially truncated; no comparator reprobe"
+    },
+    {
+      "path": "docs/design/engine-phase2/06_discovery_acquisition.md",
+      "sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "read_scope": "\u00a712 exact lines285\u2013310; targeted evaluation/cost/admin/conservation matches with truncation; accepted assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "read_scope": "\u00a78.2/9 exact lines225\u2013285; selected evaluation/cost/autonomy headings/matches; no full review"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "read_scope": "top-level structure only; accepted design assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "read_scope": "top-level structure; x_abi_ownership; $defs EvaluationBinding/PromotionDecision/BudgetProfile"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+      "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "read_scope": "lines1763\u20131815,1872\u20131928,2311\u20132375 selected; output truncation within threshold bridge explicitly uncredited; \u00a7\u00a720.1/20.2/21.1/25 and AppendixA introduction visible"
+    },
+    {
+      "path": "docs/design/platform_v0_5/packet-index.json",
+      "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "read_scope": "top-level structure/conservation and selected I/G/H/J registered entries, some output truncated; no full index read"
+    },
+    {
+      "path": "docs/design/platform_v0_5/requirement-contracts.json",
+      "sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "read_scope": "structure/counts and requirements0\u20131/full_definition keys; no112 semantic row audit"
+    },
+    {
+      "path": "docs/design/platform_v0_5/obligation-contracts.json",
+      "sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "read_scope": "structure/counts; observation_landings and rc_original_rows"
+    },
+    {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "read_scope": "dataset_contract/proposed_policy/arithmetic/customer_advantage/decision_stages"
+    },
+    {
+      "path": "docs/design/I2_artifacts/P01_contract.json",
+      "sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "read_scope": "counterexamples/scenario_index/source_study_boundary"
+    },
+    {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "read_scope": "protocol_originals/gates/customer_advantage_contract/decision_stages"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "read_scope": "evaluation_convergence"
+    },
+    {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "read_scope": "future_owners/gates/objectives"
+    },
+    {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "read_scope": "operational_contract/control_demand/expansion/gates"
+    },
+    {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999",
+      "read_scope": "future_package/publication_register/gates"
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_contract.json",
+      "sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+      "read_scope": "study/downstream/gates"
+    },
+    {
+      "path": "docs/research/J3_artifacts/P01_contract.json",
+      "sha256": "920718972fdd3b0c132405fac6705c3bf67efddd74dc788c24037c29534c9b3e",
+      "read_scope": "all5clauses id/title/exact_clause/before_use"
+    },
+    {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "f345c14d7dbd511e3e3681d7f77bb79bd1572785b10e796c53a92a3092ada9a4",
+      "read_scope": "complete9 original rows"
+    },
+    {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3",
+      "read_scope": "exact RC1\u20134 rows and matching reliance/limitations passages"
+    },
+    {
+      "path": "docs/tickets/00_MANIFEST.md",
+      "sha256": "9957b800043bf2d4bf24fee78f33142d9c6fe640c3b13216031771d9d84c2d58",
+      "read_scope": "full-tail rows51\u201359 and milestone/activation/GATE-ACCEPT notes lines80\u2013112; matching tail passages"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_decomposition-handoff.md",
+      "sha256": "db4fc20f62c554fb826d8cc1b0ecdae48984e40965d43741ee5bd9de8f4e323b",
+      "read_scope": "full-tail/current-state/conservation passages selected by exact CAP/REC/DOC patterns"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-inputs.json",
+      "sha256": "c064195f8936f426d0c28415d2fb85949035351c7d82c3721193270f0cfed7f1",
+      "read_scope": "locator aid only; no candidate conclusions relied upon"
+    }
+  ],
+  "frozen_baseline_hash_matches": {
+    "docs/2_canonical_design_spec_v0.5_draft.md": true,
+    "docs/design/platform_v0_5/packet-index.json": true
+  },
+  "limitations": "Await root exact final F201 freeze with accepted D201/D202/E201 producer identities; then one bounded substantive review and affected corrections only.",
+  "primary_external_documents_opened": 0,
+  "candidate_substance_read": false,
+  "source_payload_or_held_access": false,
+  "runtime_or_human_or_model_proof": false,
+  "final_review": {
+    "recorded_at": "2026-11-13T02:04:03.224082+00:00",
+    "handoff": {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-final-handoff.json",
+      "sha256": "2e1f6ed4637aff310e59a3f7d05b40fa6ff5ce63173ca7cc116ccb75d369a698"
+    },
+    "inputs": [
+      {
+        "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201.md",
+        "sha256": "3535d018f4de41a5fcf8cad18155bd44a33d25350324222927f7d7a20ddd34e4",
+        "read_scope": "Complete narrative; original-first review of study/truth/denominators/holdout/inference/arms/promotion/economics/J01/conservation/current-state tail."
+      },
+      {
+        "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-inputs.json",
+        "sha256": "ef0d7cfed8957c0ab13397dcd37d579e518ecef935fd4fd5e92821d7ee8fb35f",
+        "read_scope": "Input/dependency/check structure and exact named locators; final handoff producer pins independently rehashed. Author assertions are not substituted for reviewer proof."
+      },
+      {
+        "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-oracles.json",
+        "sha256": "4e53d79482e32aac92b79f877801d454c9acf9864b6a6bf64d0f6ed7ba72624e",
+        "read_scope": "All 17 query input/parameter/expected sets; all 14 corrections and 14 temporal cases; global rules; seven additional component cases; J01 and all ER04 variants; owner-composed starting states; within-ontology identity gate; complete evaluation-method/reference/authoring/readout binding. Exact operation rows mechanically compared; schema selectors resolved. Generic common query bindings inspected in full for Q01/Q02/Q09 and common fields across corpus; not executed."
+      },
+      {
+        "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-economics.json",
+        "sha256": "7a070d59c003dc3dfd11bb55fbc0b9cc0792e780f618b7202dfabade9c5e11a1",
+        "read_scope": "Complete, including models, both profiles, sensitivities, accounting examples, actual E201 scenario/readout binding. Independent arithmetic recalculation of P/G derived counts/storage/human work and growth-error sensitivities."
+      },
+      {
+        "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-conservation.json",
+        "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+        "read_scope": "All 112 original requirement rows,552 outline rows,9 OBS rows,4 RC rows,6 packet duties and92 proposal rows mechanically compared to pinned originals; selected full original definitions and applicability/layers, all Q4 clause dispositions/source-hold/full-tail structures read. Not a semantic rereview of every historical document."
+      },
+      {
+        "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-convergence.md",
+        "sha256": "fd52f7a947427283258b7a639d0967b7a205ad43c6247a82a2e19cac2afcf32a",
+        "read_scope": "Complete; historical checkpoints distinguished from final accepted freeze."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+        "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+        "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+        "read_scope": "Exact hash; accepted EvaluationBinding/PromotionDecision/ActivationBinding and referenced producer types; ABI ownership reused."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+        "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "read_scope": "Exact hash; QueryRequest/QueryOutcome/TemporalSelection/Extent/NativeHandlePlan/SourceRecordHandleV2 plus selectors imported by F201."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-fixtures.json",
+        "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-schema.sql",
+        "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-contracts.json",
+        "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-fixtures.json",
+        "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+        "read_scope": "Exact hash; selected scenarios R01,R14,R15,R25,R29; selectors imported by F201 resolved. No replay."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-contracts.json",
+        "sha256": "ffe8992151144c5d7af08ec72793fdb478f990b325673ca23c6c9cf32c5e845e",
+        "read_scope": "Exact hash; selected closed evaluation, authoring, artifact, Problem, EconomicScenario/CostReadout schemas, operation rows, author/read/protocol ownership and guards. Complete fields for schemas cited in findings."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-openapi.json",
+        "sha256": "993244c317a1a73c202c1c695cfe2d4264e2470a16ef00bea028be4ca6e2574b",
+        "read_scope": "Exact hash; selected evaluation/economics/query operation request/success-response ownership resolution."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-capabilities.json",
+        "sha256": "d2470e29312ddebc47a8ea27c804be66ceb3f4a97c289726f8ae6baf81b2db92",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-journeys.json",
+        "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-backend-fixture-state.json",
+        "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-requirements.json",
+        "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/D201-D202-acceptance.json",
+        "sha256": "dcef95082975ac7c3a498751644f57e442f8c125d2904c5aad8badca82991f8a",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-correction-handoff.json",
+        "sha256": "550addd1601224081a9d1fc7f2e898a52c0cbf0b7d4052910e179b2bf86b8013",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/proposed-requirements.json",
+        "sha256": "895ff393bcb6993e25f0814e88e114a86f0e5c8c7e14bc8388b84f91b0fc2c62",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/E201-acceptance.json",
+        "sha256": "ab96663fa0b9dc0e65cf01e9c35d84ac31a9c48b7d917122da35a8309aa7de59",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-narrow-correction-check.json",
+        "sha256": "49a6d7dd40077be6c27dbbdaee7f6c98bef3d1b31c1c51488a166bada256655e",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-input-reconciliation.json",
+        "sha256": "3a4f66316cb39ed306f81f86d5c7d81de75d849da8458ae1227cfa929f5ebd8e",
+        "read_scope": "Exact hash verification and accepted handoff reuse; no repeated full upstream audit."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/10_admin_api.md",
+        "sha256": "c8921861a51a7f0fafe7254d771d7a988b280a1a80b41a907d116939928a0678",
+        "read_scope": "Selected evaluation, source/admin proof and artifact-authoring paragraphs, especially lines122/166 closed typed ownership."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/platform_v0_5/requirement-contracts.json",
+        "sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+        "read_scope": "Pinned originals; full selected CONTRACTORMKT and GOVINTENT definitions plus previously scoped baseline definitions; all112 row/pointer comparisons."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/design/platform_v0_5/obligation-contracts.json",
+        "sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+        "read_scope": "Pinned originals; all552 exact child-definition comparison; original-first baseline selected duties retained."
+      },
+      {
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/proposed-requirements.json",
+        "sha256": "895ff393bcb6993e25f0814e88e114a86f0e5c8c7e14bc8388b84f91b0fc2c62",
+        "read_scope": "All92 full exact accepted rows compared; no candidate proposal elevated to adopted status."
+      }
+    ],
+    "read_failures": [
+      {
+        "path": "docs/design/engine-phase2/08_identity_storage_time.md",
+        "result": "Exact attempted path absent; no substitute search/read. No conclusion relies on it; actual D201 contract supplied decisive fields."
+      }
+    ],
+    "checks": [
+      "Six frozen output hashes and19 producer-input pins match the handoff.",
+      "406 exact component JSON pointers resolve;31 query/temporal operation rows match accepted E201 registry. These are static checks, not semantic execution.",
+      "112 full requirement rows/pointers and552 exact outline child definitions,9 OBS,4 RC,6 packet duties and92 full accepted proposal rows preserved;4 F201 proposals remain unratified. Counts/hashes are not the semantic verdict.",
+      "Independent selected original-duty review found no erased source/native/human/observation/current-state layers, Q4 changed-applicability clauses or CAP.1/CAP.2/CAP.3/GATE-ACCEPT/REC.1/REC.2/REC.3/DOC.1/DOC.2 tail.",
+      "P/G derived arithmetic and all stated growth error sensitivities recalculate. Zero-error one-sided bound at alpha=.025,n=368 is .009974054826946355; this does not prove applicability or independence.",
+      "J01 synthetic/actual-source/independent-human/within-ontology identity gates remain distinct; zero-anchor source associations are not claimed to prove entity equality.",
+      "ER03 undecided money/human budgets and unadopted quality numbers remain valid design disposition; they block only dependent acts/promotion. ER04 remains unanswered; exact successor adoption and source holds remain."
+    ],
+    "limitations": [
+      "No implementation, service, API, browser, model, source, held metadata, provider, actual human study or benchmark executed. No external methodology documents opened.",
+      "Accepted upstream assurance was reused. Original historical contracts were read at exact decisive registered selectors; no500-document or748KB whole-history rereview.",
+      "Synthetic scenarios are exposed proposed oracle specifications, not empirical accuracy or actual J01 proof.",
+      "All finding acceptance is design-only. Actual source/runtime/independent truth, adopted budgets and exact authority remain separately owed."
+    ],
+    "source_payload_or_held_access": false,
+    "runtime_or_human_or_model_proof": false,
+    "primary_external_documents_opened": 0
+  }
+}

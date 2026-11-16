@@ -1,0 +1,146 @@
+[
+  {
+    "req_id": "REQ-SEAAUS-0001",
+    "text": "Prospective exact source/actor/field/purpose/act rights disposition with commercially motivated use and separate customer-serving decision.",
+    "note_anchor": "f1",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "human-completed"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0002",
+    "text": "Source-qualified population/view predicate and common-lineage representation; no mirror corroboration or issued-to-application inference.",
+    "note_anchor": "f3",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "fixture-verified",
+      "staging-verified"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0003",
+    "text": "Explicit system fields, semantic content comparison and separate capture/publication/business clocks; repeated observations required.",
+    "note_anchor": "f6",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "fixture-verified",
+      "staging-verified",
+      "live-executed"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0004",
+    "text": "Deployed count/ID/page manifest, exact field typing, finite partition limits, drift handling and snapshot limitations.",
+    "note_anchor": "f6",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "fixture-verified",
+      "staging-verified",
+      "live-executed"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0005",
+    "text": "Source-native permit/PR/site/revision/trade edges retain grain and conflicting types; ambiguous physical project and missing parent abstain.",
+    "note_anchor": "f7",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "fixture-verified",
+      "human-completed"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0006",
+    "text": "Estimate/fee/invoice/paid measures retain units and lexical types; sum only after explicit additivity adjudication.",
+    "note_anchor": "f8",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "fixture-verified",
+      "human-completed"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0007",
+    "text": "Effective administrative authority separate from dataset host, site boundary and mailing/postal labels.",
+    "note_anchor": "f9",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "fixture-verified",
+      "human-completed"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0008",
+    "text": "Private originals and safe derivative contracts require explicit output-field allowlists, numeric controls and negative injected tests.",
+    "note_anchor": "f10",
+    "acceptance_layer_proposal": [
+      "engineered",
+      "fixture-verified",
+      "staging-verified"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  },
+  {
+    "req_id": "REQ-SEAAUS-0009",
+    "text": "Two or three buyer jobs and matched five-arm evidence with unique-case/timing/contact constraints; no activity-to-demand substitution.",
+    "note_anchor": "f11",
+    "acceptance_layer_proposal": [
+      "human-completed",
+      "live-executed"
+    ],
+    "passed_layers": [],
+    "decision_dependencies": [
+      "Q-3",
+      "Q-4",
+      "Q-5"
+    ]
+  }
+]

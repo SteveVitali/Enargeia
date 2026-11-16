@@ -1,0 +1,562 @@
+{
+  "schema": "enargeia-v09-normalization-fit/1",
+  "status": "proposed coherent boundary within conservative exception ceiling; target not met; independent review and root final inclusive remeasurement required",
+  "scope": "F3/normalization context escalation only; no canonical, other packet, source, network, implementation or A3 amendment writes",
+  "source_measurements_sha256": "8b797a9b66f7a6ac1b74ac03ce99557476595ef87006e269809c6da7df186ab2",
+  "corrections": [
+    {
+      "key": "RES01B",
+      "status": "proposed-fit-independent-review-required",
+      "before_full_run": 125052,
+      "after_full_run": 114927,
+      "target": 89600,
+      "conservative_exception_ceiling": 115200,
+      "fixed_total": 30742,
+      "fixed_pool": {
+        "implement_spec": 9430,
+        "self_review": 3117,
+        "general_checklist": 451,
+        "AGENTS": 3401,
+        "DEFERRALS": 1835,
+        "worker_context": 698,
+        "current_manifest_global": 2876,
+        "current_ledger": 1446,
+        "current_source_authority": 4488,
+        "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+      },
+      "current_own_dependency_requirement_rows": 345,
+      "work_reserves": {
+        "relevant_code_read_allowance": 4000,
+        "implementation_generated_code_and_reasoning": 6000,
+        "tool_output_and_debugging": 2000,
+        "tests_and_downstream_verification": 4000,
+        "self_review_and_gap_analysis": 3000,
+        "gap_repair_allowance": 3000,
+        "PR_CI_evidence_build_memory_closeout": 2500
+      },
+      "companion_tokens": 43232,
+      "ticket_initial_and_reread": 5628,
+      "complete_companion_reread_reserve": 4324,
+      "unknown_tokenizer_margin": 6156,
+      "required_inputs": [
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES01B/companion.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/RES01B/companion.json",
+          "replacement": true,
+          "sha256": "c7360da9cc99897492579bf5fe2d70b044b551f16be19e2444005cac7e8f01bc",
+          "bytes": 132545,
+          "tokens": 31511
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES01B/owning-sections.md",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/RES01B/owning-sections.md",
+          "replacement": false,
+          "sha256": "b561141646c881d0d4a605ea048d75b4b1eea4f49b43fdc20c0c0624f876d528",
+          "bytes": 56142,
+          "tokens": 10629
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES01B/schema.sql",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/RES01B/schema.sql",
+          "replacement": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "tokens": 0
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/RES01B/requirements-owner.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/RES01B/requirements-owner.json",
+          "replacement": true,
+          "sha256": "a72d59e95756974ad7814d65a5f09160300722ef87571724316b127e9702a5a0",
+          "bytes": 4407,
+          "tokens": 1092
+        }
+      ],
+      "replacement_files": {
+        "docs/build/planning/v09/packets/RES01B/companion.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/RES01B/companion.json",
+        "docs/build/planning/v09/packets/RES01B/requirements-owner.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/RES01B/requirements-owner.json"
+      },
+      "ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/RES01B/ticket.md",
+      "final_ticket_path": "docs/tickets/152_RES01B__admitted-native-normalization-and-semantic-execution.md",
+      "normalized_ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/tickets/152_RES01B__admitted-native-normalization-and-semantic-execution.md",
+      "depends_on": [
+        "ADMIN01B",
+        "DATA00F1",
+        "DATA02B",
+        "RES01A",
+        "SEM04E"
+      ],
+      "operations_unchanged": [],
+      "accountable_requirements": [
+        "REQ-P2-RES-0001",
+        "REQ-P2-RES-0002"
+      ],
+      "headroom_to_ceiling": 273,
+      "headroom_to_target": -25327,
+      "baseline_context": 256000,
+      "strict_half_boundary": 128000,
+      "ticket_exact_duplicate_prose_factoring": {
+        "duplicate_complete_final_boundary_was_substring_of_goal": true,
+        "full_boundary_retained_in_goal": true
+      },
+      "exception_rationale": "Complete native normalization request/result/current-admission body with local runtime tests remains indivisible here."
+    },
+    {
+      "key": "DATA07",
+      "status": "proposed-fit-independent-review-required",
+      "before_full_run": 99126,
+      "after_full_run": 114117,
+      "target": 89600,
+      "conservative_exception_ceiling": 115200,
+      "fixed_total": 30742,
+      "fixed_pool": {
+        "implement_spec": 9430,
+        "self_review": 3117,
+        "general_checklist": 451,
+        "AGENTS": 3401,
+        "DEFERRALS": 1835,
+        "worker_context": 698,
+        "current_manifest_global": 2876,
+        "current_ledger": 1446,
+        "current_source_authority": 4488,
+        "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+      },
+      "current_own_dependency_requirement_rows": 684,
+      "work_reserves": {
+        "relevant_code_read_allowance": 4000,
+        "implementation_generated_code_and_reasoning": 6000,
+        "tool_output_and_debugging": 2000,
+        "tests_and_downstream_verification": 4000,
+        "self_review_and_gap_analysis": 3000,
+        "gap_repair_allowance": 3000,
+        "PR_CI_evidence_build_memory_closeout": 2500
+      },
+      "companion_tokens": 42504,
+      "ticket_initial_and_reread": 5334,
+      "complete_companion_reread_reserve": 4251,
+      "unknown_tokenizer_margin": 6102,
+      "required_inputs": [
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA07/companion.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/DATA07/companion.json",
+          "replacement": true,
+          "sha256": "bc36f1e3f1fb456593f75aeb176952f69f60f2dfe5dca7f37ad65c0439cfa3aa",
+          "bytes": 95060,
+          "tokens": 23824
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA07/owning-sections.md",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA07/owning-sections.md",
+          "replacement": false,
+          "sha256": "fb302756ecba1c15493eb51c41b80a13dc7d0db703ef4d9e2cbf9dba37a988bf",
+          "bytes": 76910,
+          "tokens": 14748
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA07/schema.sql",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/build/planning/v09/packets/DATA07/schema.sql",
+          "replacement": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "tokens": 0
+        },
+        {
+          "canonical_path": "docs/build/planning/v09/packets/DATA07/requirements-owner.json",
+          "read_path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/DATA07/requirements-owner.json",
+          "replacement": true,
+          "sha256": "880ee16a7d6316dc001cf5f2cbead00cd5361126f1c7e7c18d7384124a35e372",
+          "bytes": 15803,
+          "tokens": 3932
+        }
+      ],
+      "replacement_files": {
+        "docs/build/planning/v09/packets/DATA07/companion.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/DATA07/companion.json",
+        "docs/build/planning/v09/packets/DATA07/requirements-owner.json": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/DATA07/requirements-owner.json"
+      },
+      "ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/normalization-fit/DATA07/ticket.md",
+      "final_ticket_path": "docs/tickets/185_DATA07__composed-reversal-withdrawal-and-denied-history-journey.md",
+      "normalized_ticket_source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/candidate/docs/tickets/185_DATA07__composed-reversal-withdrawal-and-denied-history-journey.md",
+      "depends_on": [
+        "DATA04B",
+        "DATA05",
+        "DATA05B",
+        "DATA06B",
+        "DATA06D",
+        "RES03",
+        "RES04A",
+        "RES04D"
+      ],
+      "operations_unchanged": [
+        "res_c13_1",
+        "res_c13_2",
+        "res_c13_3",
+        "res_c13_5"
+      ],
+      "accountable_requirements": [
+        "REQ-P2-RES-0013",
+        "REQ-P2-ADMIN-0011",
+        "REQ-TIME-0001",
+        "REQ-IDENT-0001"
+      ],
+      "headroom_to_ceiling": 1083,
+      "headroom_to_target": -24517,
+      "baseline_context": 256000,
+      "strict_half_boundary": 128000,
+      "ticket_exact_duplicate_prose_factoring": {
+        "duplicate_complete_final_boundary_was_substring_of_goal": true,
+        "full_boundary_retained_in_goal": true
+      },
+      "exception_rationale": "One later complete F3 query/correction/identity/current-policy oracle runs across already mounted ancestor services without moving their authority; split case fragments would not prove complete expected outputs."
+    }
+  ],
+  "transfer": {
+    "from": "RES01B",
+    "to": "DATA07",
+    "complete_source": "docs/design/F3_artifacts/P01_contract.json",
+    "selectors": [
+      "/acceptance",
+      "/actual_worked_examples",
+      "/original_duties",
+      "/synthetic_worked_examples"
+    ],
+    "all_cases": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "A09",
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06"
+    ],
+    "full_requirement_definitions_preserved": [
+      "REQ-TIME-0001",
+      "REQ-IDENT-0001"
+    ],
+    "sole_accountable_owner": "DATA07",
+    "retained_RES01B": [
+      "every other exact companion selection",
+      "every complete prose section",
+      "all F3 semantic_invariants",
+      "all F3 lifecycle_contracts",
+      "all D202 native and cut-zero request/result cases",
+      "current/pinned admission and actual inference clocks",
+      "all original local implementation duties"
+    ],
+    "operations_moved": [],
+    "earlier_interpreter_unchanged": "RES01A",
+    "mounted_adapter_unchanged": "RES01E",
+    "full_ActivationBinding_equality_owner_unchanged": "DATA02D"
+  },
+  "case_owner_matrix": [
+    {
+      "case": "A01",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01B",
+        "RES01E",
+        "DATA04B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/0"
+    },
+    {
+      "case": "A02",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01A",
+        "RES01B",
+        "RES01E"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/1"
+    },
+    {
+      "case": "A03",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01B",
+        "RES01E",
+        "DATA04B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/2"
+    },
+    {
+      "case": "A04",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "DATA04A",
+        "DATA04B",
+        "DATA05B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/3"
+    },
+    {
+      "case": "A05",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01B",
+        "RES01C",
+        "RES01E"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/4"
+    },
+    {
+      "case": "A06",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01C",
+        "RES01D",
+        "DATA04B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/5"
+    },
+    {
+      "case": "A07",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01D",
+        "DATA04B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/6"
+    },
+    {
+      "case": "A08",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01B",
+        "RES01E",
+        "DATA04B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/7"
+    },
+    {
+      "case": "A09",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01B",
+        "RES01E",
+        "DATA05B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/actual_worked_examples/8"
+    },
+    {
+      "case": "S01",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "DATA04A",
+        "DATA04B",
+        "DATA05B",
+        "RES04C"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/synthetic_worked_examples/0"
+    },
+    {
+      "case": "S02",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES03",
+        "RES04C",
+        "DATA05B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/synthetic_worked_examples/1"
+    },
+    {
+      "case": "S03",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES03",
+        "RES04C",
+        "DATA05B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/synthetic_worked_examples/2"
+    },
+    {
+      "case": "S04",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "RES01D",
+        "RES04C",
+        "DATA04B"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/synthetic_worked_examples/3"
+    },
+    {
+      "case": "S05",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "DATA02B",
+        "RES01B",
+        "RES01E",
+        "RES04D"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/synthetic_worked_examples/4"
+    },
+    {
+      "case": "S06",
+      "sole_complete_oracle_owner": "DATA07",
+      "existing_contributors": [
+        "OPS01",
+        "OPS03",
+        "DATA04B",
+        "DATA05B",
+        "DATA06B",
+        "DATA06D",
+        "RES04C"
+      ],
+      "case_body": "docs/design/F3_artifacts/P01_contract.json#/synthetic_worked_examples/5"
+    }
+  ],
+  "dependencies_proof": {
+    "every_contributor_is_existing_DATA07_ancestor": true,
+    "DATA07_ancestors": [
+      "ADMIN01A",
+      "ADMIN01B",
+      "ADMIN02",
+      "DATA00F0",
+      "DATA00F1",
+      "DATA02A",
+      "DATA02B",
+      "DATA02C",
+      "DATA02D",
+      "DATA03A",
+      "DATA03B",
+      "DATA04A",
+      "DATA04B",
+      "DATA04D",
+      "DATA05",
+      "DATA05B",
+      "DATA06A",
+      "DATA06B",
+      "DATA06D",
+      "DISC01A",
+      "DISC03A",
+      "DISC03B",
+      "DISC03C",
+      "DISC04",
+      "EVAL01A",
+      "EVAL01B",
+      "EVAL02A",
+      "EVAL02B",
+      "EVAL02C",
+      "EVAL03",
+      "FUND01.1",
+      "FUND01.2",
+      "FUND02",
+      "FUND02.1",
+      "FUND03",
+      "FUND04",
+      "FUND05",
+      "FUND06",
+      "OPS01",
+      "OPS02",
+      "OPS03",
+      "PROOF01A",
+      "PROOF03A",
+      "RES01A",
+      "RES01B",
+      "RES01C",
+      "RES01D",
+      "RES01E",
+      "RES02A",
+      "RES02B",
+      "RES03",
+      "RES04A",
+      "RES04B",
+      "RES04C",
+      "RES04D",
+      "RES04E",
+      "SEM00F",
+      "SEM01A",
+      "SEM01B",
+      "SEM01C",
+      "SEM02A",
+      "SEM02B",
+      "SEM03A",
+      "SEM03B",
+      "SEM04A",
+      "SEM04E"
+    ]
+  },
+  "requirements_preservation": [
+    {
+      "id": "REQ-TIME-0001",
+      "original_full_row_sha256": "566c3f3e80e4324d24272138c4e86a1570b8bfffb039a9ad5b00498ff7168a6d",
+      "replacement_full_row_sha256": "8fa65c118533e32352681e5307425bd5db18c7297efd06733c8e66511398d216",
+      "only_mutation": "final_accountable_owner RES01B -> DATA07",
+      "all_other_fields_equal": true
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original_full_row_sha256": "91fc6ae97917618a57a186c850883713f5ce9a5b7e4958fee9224a8991351af1",
+      "replacement_full_row_sha256": "68a3a4211ab7b4b9ed3cfd2f6088c4f655a70745857ddb91bc6b42902ebca2d4",
+      "only_mutation": "final_accountable_owner RES01B -> DATA07",
+      "all_other_fields_equal": true
+    }
+  ],
+  "verification_qualification": "Static documentary ownership/equality/budget only. No implementation, source evidence, runtime/staging/live or independent-review passage. Root must remeasure inclusive final pool and reconcile owner index/manifest/contribution/return-pass duties.",
+  "measurement_method": {
+    "tokenizers": [
+      "cl100k_base",
+      "o200k_base"
+    ],
+    "per_file_measure": "maximum of both proxy token counts for complete serialized mandatory file",
+    "fixed_total": 30742,
+    "all_work_reserves_unchanged": true,
+    "complete_companion_reread": "max(2500, ceil(companion_tokens * 0.10))",
+    "unknown_tokenizer_margin": "max(2500, ceil((companion_tokens + ticket_initial_and_reread + fixed_pool + current_own_dependency_requirement_rows - 3000) * 0.08))",
+    "not_counted_free": "All typed values, cases, source bodies, full definitions and contribution ports are mandatory human reading. Metadata closure is audit, not replacement content."
+  },
+  "root_installation_obligations": [
+    "Install both packages atomically; moving only RES01B would orphan original duties.",
+    "Move only REQ-TIME-0001 and REQ-IDENT-0001 whole-requirement accountability RES01B -> DATA07 in final owner/conservation/manifest indexes; preserve all definitions, compound clauses and conditional layers.",
+    "Record RES01B and named prior API/service owners as contributors, DATA07 as sole complete F3 oracle/remaining actual-layer return-pass owner.",
+    "Preserve all prior dependencies and operations; no new dependency, ticket or runtime API is introduced.",
+    "Keep all unchanged prose/schema and prior owned-body/current-eligibility edges. Root should remeasure final requirement-summary/common-state growth; present margins are finite and not a dispatch guarantee.",
+    "Obtain affected independent semantic ownership/closure review; this bounded author analysis is not its own review approval."
+  ],
+  "author_verification": {
+    "independent_decoder": "manual recursive exact $pack and same-key dictionary/override decoder, including index/key/cycle checks",
+    "all_original_RES01B_selections_retained_except_four_complete_F3_oracle_roots": true,
+    "all_original_DATA07_selections_retained": true,
+    "all_four_transferred_roots_exact": true,
+    "all_semantic_invariants_and_lifecycle_remain_in_RES01B_and_DATA07": true,
+    "all_original_owned_edges_and_closed_variants_unchanged": true,
+    "full_requirement_rows_preserved_except_sole_owner": true,
+    "all_required_input_hashes_match": true,
+    "whole_requirement_owner_counts": {
+      "REQ-TIME-0001": 1,
+      "REQ-IDENT-0001": 1
+    },
+    "complete_actual_case_ids": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "A09"
+    ],
+    "complete_synthetic_case_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06"
+    ],
+    "not_claimed": [
+      "independent human/agent semantic-review approval",
+      "runtime/staging/live acceptance",
+      "source/held access",
+      "final inclusive pool fit after root integration"
+    ]
+  }
+}

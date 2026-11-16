@@ -1,0 +1,620 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:csv:0.1",
+  "$defs": {
+    "cases.csv": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "case_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "public_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "binding_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "domain_kind": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "semantic_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "identity_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "first_observed_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "first_observed_value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "first_observed_precision": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "publication_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "publication_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "geography_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "geography_kind": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "geography_area_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "commercial_relevance": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "case_id",
+        "case_version",
+        "public_id",
+        "binding_version",
+        "profile_id",
+        "profile_version",
+        "domain_kind",
+        "semantic_state",
+        "identity_state",
+        "first_observed_state",
+        "first_observed_value",
+        "first_observed_precision",
+        "publication_id",
+        "publication_version",
+        "geography_state",
+        "geography_kind",
+        "geography_area_id",
+        "commercial_relevance"
+      ],
+      "additionalProperties": false
+    },
+    "events.csv": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "event_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "occurrence_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "case_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "case_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "rule_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "rule_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "claim_class": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "operation": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "cause": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "materiality": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "observed_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "observed_value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "effective_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "effective_value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "buyer_window": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "event_id",
+        "event_version",
+        "occurrence_id",
+        "case_id",
+        "case_version",
+        "profile_id",
+        "profile_version",
+        "rule_id",
+        "rule_version",
+        "claim_class",
+        "label",
+        "operation",
+        "cause",
+        "materiality",
+        "observed_state",
+        "observed_value",
+        "effective_state",
+        "effective_value",
+        "buyer_window"
+      ],
+      "additionalProperties": false
+    },
+    "evidence.csv": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "evidence_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "record_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "record_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "resource_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "resource_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "native_field": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "field_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "field_value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "observed_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "observed_value": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "evidence_id",
+        "evidence_version",
+        "profile_id",
+        "profile_version",
+        "record_id",
+        "record_version",
+        "resource_id",
+        "resource_version",
+        "native_field",
+        "field_state",
+        "field_value",
+        "observed_state",
+        "observed_value"
+      ],
+      "additionalProperties": false
+    },
+    "permit_profile.csv": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "case_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "permit_occurrence_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "permit_occurrence_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "revision_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "revision_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "resource_membership": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "decision_date_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "physical_project_state": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "case_id",
+        "case_version",
+        "profile_id",
+        "profile_version",
+        "permit_occurrence_id",
+        "permit_occurrence_version",
+        "revision_id",
+        "revision_version",
+        "resource_membership",
+        "decision_date_state",
+        "physical_project_state"
+      ],
+      "additionalProperties": false
+    },
+    "licence_profile.csv": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "case_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "application_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "application_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "licence_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "licence_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "term_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "term_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "application_link_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "business_identity_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "episode_continuity": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "administrative_cause": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "opening_state": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "case_id",
+        "case_version",
+        "profile_id",
+        "profile_version",
+        "application_id",
+        "application_version",
+        "licence_id",
+        "licence_version",
+        "term_id",
+        "term_version",
+        "application_link_state",
+        "business_identity_state",
+        "episode_continuity",
+        "administrative_cause",
+        "opening_state"
+      ],
+      "additionalProperties": false
+    },
+    "coverage.csv": {
+      "type": "object",
+      "properties": {
+        "coverage_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "coverage_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "profile_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "frame_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "frame_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "collection_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "comparison_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "count_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "count_value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "authority_area_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "authority_area_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "record_location_capability": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "observed_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "observed_value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "policy_generation": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "coverage_id",
+        "coverage_version",
+        "profile_id",
+        "profile_version",
+        "frame_id",
+        "frame_version",
+        "collection_state",
+        "comparison_state",
+        "count_state",
+        "count_value",
+        "authority_area_state",
+        "authority_area_id",
+        "record_location_capability",
+        "observed_state",
+        "observed_value",
+        "policy_generation"
+      ],
+      "additionalProperties": false
+    },
+    "links.csv": {
+      "type": "object",
+      "properties": {
+        "from_kind": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "from_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "from_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "relation": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "to_kind": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "to_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "to_version": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "from_kind",
+        "from_id",
+        "from_version",
+        "relation",
+        "to_kind",
+        "to_id",
+        "to_version"
+      ],
+      "additionalProperties": false
+    },
+    "assertions.csv": {
+      "type": "object",
+      "properties": {
+        "assertion_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "assertion_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "case_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "case_version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "predicate": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "value_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "support": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "effective_state": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "effective_value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "effective_precision": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "assertion_id",
+        "assertion_version",
+        "case_id",
+        "case_version",
+        "predicate",
+        "value_state",
+        "value",
+        "support",
+        "effective_state",
+        "effective_value",
+        "effective_precision"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

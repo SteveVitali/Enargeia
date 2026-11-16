@@ -1,0 +1,1032 @@
+{
+  "checked_at": "2026-11-15T23:26:54.415303+00:00",
+  "status": "PASS",
+  "scope": "Affected offline JSON Schema and declared synthetic wire/evidence composition only; no OpenAPI certification, engine handler/runtime, database transaction, provider/source/human or milestone pass.",
+  "jsonschema_version": "4.17.3",
+  "network": "ssl preloaded, socket denied; local exact registry only; no FormatChecker",
+  "checks": [
+    {
+      "id": "alias-source-/x-imports/0/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "alias-target-/x-imports/0/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "alias-source-/x-imports/1/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "alias-target-/x-imports/1/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "alias-source-/x-imports/2/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "alias-target-/x-imports/2/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "alias-source-/x-imports/3/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "alias-target-/x-imports/3/path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/AuthoringArtifactInput/oneOf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/AuthoredDocument/oneOf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/EvaluationCharter/properties/milestone_protocol_ref",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/EvaluationRunRequest/properties/milestone_protocol_ref",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Input_sem_c07_6/oneOf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Wire_sem_c07_2/properties/milestone_readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/x-authoring-kind-permissions/MilestoneProtocolV1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/x-milestone-enforcement",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/x-milestone-storage",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Wire_sem_c06_2/properties/draft_production",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Input_sem_c07_4/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Input_sem_c06_4/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Input_sem_c07_6/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Input_sem_c09_5/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Input_sem_c09_4/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/$defs/Input_arch_c04_5/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1tasks/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1tasks/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1evaluations/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1authoring-artifacts/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/x-milestone-schema",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/19/operations/7/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/19/operations/8/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/23/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/23/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/24/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/24/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/24/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/26/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/26/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/34/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/69/operations/7/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/69/operations/8/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/77/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/77/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/77/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/78/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/78/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/78/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/79/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/79/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/81/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/81/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/capabilities/81/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "overlay-old-/milestone_protocol_binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-C201",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-C202",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-D201",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-D202",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-E201",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-F1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-F2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-F3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-G4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-G5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-input-J1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "metaschema-O207",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-author",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-inspect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-task",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-task_read",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-charter",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-run",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-lock",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "wire-promotion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-O207-document",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-O207-production",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-O207-production",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-O207-protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-O207-protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-label-dev",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-label-dev",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-label-cal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-label-cal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-label-u1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-label-u1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-label-u2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-label-u2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-label-challenge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-label-challenge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-O207-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-shape-O207-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-O207-charter",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-O207-run",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "record-hash-O207-study-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-resolution_task",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-candidate_run",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-membership_plan",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-manual_policy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-compile",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-program",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-execution_request",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-emission_batch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "pair-0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "pair-1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "pair-2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "D201-reused-association-receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-AUTHOR-e201_authoring_create",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-AUTHOR-e201_authoring_create",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-RUN-sem_c07_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-RUN-sem_c07_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-RUN-sem_c06_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-RUN-sem_c06_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-PRODUCE-sem_c06_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-PRODUCE-sem_c06_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-PRODUCE-sem_c06_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-PRODUCE-sem_c06_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-LOCK-sem_c07_6",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-LOCK-sem_c07_6",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-CLAIM-sem_c09_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-CLAIM-sem_c09_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-CLAIM-sem_c09_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-CLAIM-sem_c09_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-CLAIM-arch_c04_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-CLAIM-arch_c04_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-READ-sem_c07_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-READ-sem_c07_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-READ-e201_authoring_read",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-READ-e201_authoring_read",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-route-MP-READ-sem_c06_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "guard-capability-MP-READ-sem_c06_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "route-count-preserved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "closed-readout-writer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "author-inspect-byte-equality",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "next-commands-bind-protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "readout-whole-protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "lock-trusted-readout-identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "task-input-output-identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "packet-consumer-fingerprint",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "packet-profile-task-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "task-policy-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "mapping-produced-by-task",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "output-manifest-closure",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "bounded-draft-content-derived-from-native-document",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "derived-fixed-denominators-recall-edit-accounting",
+      "pass": true,
+      "detail": "{'draft_all_opportunities': 5, 'draft_potentially_useful': 2, 'major_rewrite': 1, 'failed': 1, 'abstained': 1, 'known_positive_opportunities': 2, 'retrieved_known_positives': 1, 'candidate_recall': 0.5, 'unknown_truth': 2, 'actual_milestone_eligible': False}"
+    },
+    {
+      "id": "positive-plan-whole-group-proof",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-answer_leak",
+      "pass": true,
+      "detail": "target_answer_in_input"
+    },
+    {
+      "id": "adverse-manual_substitution",
+      "pass": true,
+      "detail": "manual_is_baseline_only"
+    },
+    {
+      "id": "adverse-universal_abstention",
+      "pass": true,
+      "detail": "no_useful_draft"
+    },
+    {
+      "id": "adverse-discard_failed",
+      "pass": true,
+      "detail": "denominator_mismatch"
+    },
+    {
+      "id": "adverse-major_rewrite_success",
+      "pass": true,
+      "detail": "rewrite_not_first_draft_yield"
+    },
+    {
+      "id": "adverse-mirror_independence",
+      "pass": true,
+      "detail": "false_independence"
+    },
+    {
+      "id": "adverse-matcher_only_frame",
+      "pass": true,
+      "detail": "retrieval_denominator_mismatch"
+    },
+    {
+      "id": "adverse-same_key_truth",
+      "pass": true,
+      "detail": "not_independent_identity_truth"
+    },
+    {
+      "id": "adverse-transitive_chain",
+      "pass": true,
+      "detail": "whole_group_proof_incomplete"
+    },
+    {
+      "id": "adverse-stale_locked_pass",
+      "pass": true,
+      "detail": "current_dependency_mismatch"
+    },
+    {
+      "id": "adverse-protocol_omission",
+      "pass": true,
+      "detail": "mandatory_protocol_missing"
+    },
+    {
+      "id": "adverse-protocol_substitution",
+      "pass": true,
+      "detail": "protocol_mismatch"
+    },
+    {
+      "id": "adverse-synthetic_actual",
+      "pass": true,
+      "detail": "synthetic_not_actual"
+    },
+    {
+      "id": "adverse-client_readout_author",
+      "pass": true,
+      "detail": "closed_authoring_kind"
+    },
+    {
+      "id": "adverse-client_pass_flag",
+      "pass": true,
+      "detail": "unknown_field"
+    },
+    {
+      "id": "adverse-authority_unknown",
+      "pass": true,
+      "detail": "current_authority_unknown"
+    },
+    {
+      "id": "charter-run-content-identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "run-readout-content-identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "binding-study-milestone-identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-lock-readout-content-identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "identity-content-manifest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "identity-accepted-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "D202-content-D201-effect-receipt-join",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-unrelated-valid-receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-association-is-not-identity-acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "accepted-member-set-and-history-projection",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "controlled-unsupported_merge-surviving-partition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "controlled-unsupported_merge-historical-retention",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "controlled-changed_support-surviving-partition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "controlled-changed_support-historical-retention",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "transitive-chain-does-not-merge-whole-group",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "purpose-preliminary_scoped_activation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "purpose-premature_complete_claim",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "total": 197,
+    "passed": 197,
+    "failed": 0
+  },
+  "derived_fixture_accounting": {
+    "draft_all_opportunities": 5,
+    "draft_potentially_useful": 2,
+    "major_rewrite": 1,
+    "failed": 1,
+    "abstained": 1,
+    "known_positive_opportunities": 2,
+    "retrieved_known_positives": 1,
+    "candidate_recall": 0.5,
+    "unknown_truth": 2,
+    "actual_milestone_eligible": false
+  },
+  "milestone_claim_rejection_reasons": [
+    "synthetic_not_actual",
+    "unadopted_thresholds",
+    "unpassed_cumulative_duties"
+  ],
+  "effective_owner_digests": {
+    "docs/design/engine-phase2/E201-contracts.json": "d6f19acf823db42814d7ba81be8d0f2c08a8a509916be24019182ab53b55c334",
+    "docs/design/engine-phase2/E201-openapi.json": "915c6f8880a658e2a4841525ab2a46980e77dcb21c21e9b9c50ed36b25aba733",
+    "docs/design/engine-phase2/E201-capabilities.json": "9f529699a4fd25db7a5c554c1fb62d0e7bf83d01ef9080c3f9551f9c6c5e04cb"
+  },
+  "effective_digest_codec": "sha256 of sorted compact ASCII JSON in-memory effective object; not original file SHA256",
+  "unchanged_assurance": "Prior baseline assurance reused at its original scope; no broad audit",
+  "unperformed": [
+    "actual useful automated drafts",
+    "independent real-source same-entity truth",
+    "actual D201 accepted identity effects",
+    "actual controlled runtime reversal",
+    "mounted API/admin/human proof",
+    "current policy and source authority",
+    "complete milestone release"
+  ]
+}

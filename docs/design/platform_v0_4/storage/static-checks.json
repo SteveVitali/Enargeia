@@ -1,0 +1,730 @@
+{
+  "overlay_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+  "checked_at": "2026-11-12T04:41:24.665264+00:00",
+  "kind": "bounded static structural inspection, not PostgreSQL grammar or runtime proof",
+  "checks": [
+    {
+      "check": "frozen J1 baseline hash",
+      "passed": true
+    },
+    {
+      "check": "only additive own namespace mutations",
+      "passed": true
+    },
+    {
+      "check": "no duplicate table declarations",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.schema_revision forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.profile_registration forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.profile_scope forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.semantic_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.record_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.semantic_head forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.case_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.event_occurrence forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.event_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.record_dependency forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.publication forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.publication_member forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.publication_event_member forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.query_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.policy_vector forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.policy_vector_member forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.discovery_session forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.session_scope forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.session_publication forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.discovery_member forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.saved_filter_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.saved_filter_head forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.case_attention_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.case_attention_head forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.export_manifest forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.session_filter forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.cursor_authority forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.page_result forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.scope_revision forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.scope_head forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.public_identity forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.binding_version forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.binding_head forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.record_edge forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.publication_coverage forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.transport_attempt forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.filter_closure forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.attention_closure forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.export_file forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.window_completion forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.binding_successor forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.publication_evidence forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.public_projection forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.semantic_definition forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.profile_semantic_binding forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.profile_rule_registration forced RLS",
+      "passed": true
+    },
+    {
+      "check": "platform_contract.mapping_predicate forced RLS",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration g2_contract.commit_point",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration g2_contract.control_scope",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration g2_contract.request_effect",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration g2_contract.staging_bundle",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration g2_contract.tenant",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration g2_contract.validated_record",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration j1_contract.job",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration j1_contract.outbox_binding",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration j1_contract.principal",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.binding_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.case_attention_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.case_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.cursor_authority",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.discovery_session",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.event_occurrence",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.event_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.export_manifest",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.page_result",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.policy_vector",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.policy_vector_member",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.profile_registration",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.profile_scope",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.profile_semantic_binding",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.public_identity",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.publication",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.publication_member",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.query_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.record_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.saved_filter_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.schema_revision",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.scope_revision",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.semantic_definition",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.semantic_version",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.session_publication",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.session_scope",
+      "passed": true
+    },
+    {
+      "check": "FK target declaration platform_contract.window_completion",
+      "passed": true
+    },
+    {
+      "check": "case_attention_version has no mandatory native-reference join",
+      "passed": true
+    },
+    {
+      "check": "case_attention_head has no mandatory native-reference join",
+      "passed": true
+    },
+    {
+      "check": "saved_filter_version has no mandatory native-reference join",
+      "passed": true
+    },
+    {
+      "check": "saved_filter_head has no mandatory native-reference join",
+      "passed": true
+    },
+    {
+      "check": "discovery_member has no mandatory native-reference join",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_record_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_case_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_event_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_semantic_head",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_publication_member",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_session_scope",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_session_publication",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_attention",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_export",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_page_tokens",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.immutable_session_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.publication_lifecycle",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_related_publication",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_related_publication",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.head_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.head_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.head_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.head_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.head_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_record_edge",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_transport_token",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.export_immutable_identity",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_export_file",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_window_completion",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_public_projection",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_publication_evidence",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_registered_event_rule",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared platform_contract.check_registered_event_rule",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "trigger function declared j1_contract.deny_evidence_update",
+      "passed": true
+    },
+    {
+      "check": "SQL dollar quote pairs",
+      "passed": true
+    },
+    {
+      "check": "no external SQL calls",
+      "passed": true
+    },
+    {
+      "check": "synthetic profile hard constraint",
+      "passed": true
+    },
+    {
+      "check": "cross-profile native-key equality",
+      "passed": true
+    },
+    {
+      "check": "no production role grants",
+      "passed": true
+    },
+    {
+      "check": "schema catalog exact digest FK",
+      "passed": true
+    },
+    {
+      "check": "F5 event family distinct from F3 native identity",
+      "passed": true
+    },
+    {
+      "check": "whole policy vector exists",
+      "passed": true
+    },
+    {
+      "check": "balanced outer DDL parentheses",
+      "passed": true
+    }
+  ],
+  "passed": 166,
+  "failed": 0,
+  "unperformed": [
+    "PostgreSQL grammar parse",
+    "DDL installation",
+    "constraint/trigger/RLS execution",
+    "lock and replay races",
+    "complete JSON Schema validation",
+    "source/product/runtime evidence"
+  ],
+  "tables": [
+    "platform_contract.schema_revision",
+    "platform_contract.profile_registration",
+    "platform_contract.profile_scope",
+    "platform_contract.semantic_version",
+    "platform_contract.record_version",
+    "platform_contract.semantic_head",
+    "platform_contract.case_version",
+    "platform_contract.event_occurrence",
+    "platform_contract.event_version",
+    "platform_contract.record_dependency",
+    "platform_contract.publication",
+    "platform_contract.publication_member",
+    "platform_contract.publication_event_member",
+    "platform_contract.query_version",
+    "platform_contract.policy_vector",
+    "platform_contract.policy_vector_member",
+    "platform_contract.discovery_session",
+    "platform_contract.session_scope",
+    "platform_contract.session_publication",
+    "platform_contract.discovery_member",
+    "platform_contract.saved_filter_version",
+    "platform_contract.saved_filter_head",
+    "platform_contract.case_attention_version",
+    "platform_contract.case_attention_head",
+    "platform_contract.export_manifest",
+    "platform_contract.session_filter",
+    "platform_contract.cursor_authority",
+    "platform_contract.page_result",
+    "platform_contract.scope_revision",
+    "platform_contract.scope_head",
+    "platform_contract.public_identity",
+    "platform_contract.binding_version",
+    "platform_contract.binding_head",
+    "platform_contract.record_edge",
+    "platform_contract.publication_coverage",
+    "platform_contract.transport_attempt",
+    "platform_contract.filter_closure",
+    "platform_contract.attention_closure",
+    "platform_contract.export_file",
+    "platform_contract.window_completion",
+    "platform_contract.binding_successor",
+    "platform_contract.publication_evidence",
+    "platform_contract.public_projection",
+    "platform_contract.semantic_definition",
+    "platform_contract.profile_semantic_binding",
+    "platform_contract.profile_rule_registration",
+    "platform_contract.mapping_predicate"
+  ]
+}

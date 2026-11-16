@@ -1,0 +1,3150 @@
+{
+  "work": "I3-P01",
+  "status": "grouped_repair_candidate_for_affected_review",
+  "prepared_at": "2026-11-11T16:59:47.159030+00:00",
+  "primary": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+  "original_contract": {
+    "id": "I3",
+    "title": "Commercial and prospective validation gates",
+    "stream": "Evaluation and acceptance",
+    "wave": 5,
+    "kind": "design",
+    "owner": "P",
+    "depends_on": [
+      "E4",
+      "B3",
+      "E1",
+      "H1"
+    ],
+    "required_decisions": [
+      "Q-3"
+    ],
+    "questions": [
+      "Which source latency, buyer timing, contactability, acquisition, payment and renewal claims need elapsed-time evidence?",
+      "What experiments, cohorts, baselines and stop/revise conditions are credible?",
+      "Which prerequisites can agents prepare and which require people, spending or observation?"
+    ],
+    "deliverables": [
+      "Commercial/source prospective experiment contracts",
+      "Gate and observation-obligation schedule with owners and claims withheld"
+    ],
+    "acceptance": [
+      "Payments/renewals cannot be fabricated by fixture success",
+      "Every real-world prerequisite has an evidence route and earliest readout",
+      "Scope permits experimental engineering without pretending commercial validation"
+    ],
+    "output": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+    "strategy_sections": [
+      "6",
+      "7",
+      "17",
+      "21",
+      "25"
+    ]
+  },
+  "contract_landings": {
+    "Q1": "§§2–8",
+    "Q2": "§§2–6",
+    "Q3": "§7",
+    "D1": "§§2–6",
+    "D2": "§§7–8",
+    "A1": "§§4/7",
+    "A2": "§§7–8",
+    "A3": "§7 V13/§9"
+  },
+  "hash_convention": "File hashes are exact bytes. Selected structured objects/CSV DictReader rows use JSON UTF8 sorted keys, ensure_ascii=False and compact separators. Trace rows and original requirement definition lines are exact UTF8 without newline. Hashes prove identity only; original full meanings/layers require substantive review.",
+  "references": [
+    {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/planning/registers/requirement-map.csv",
+      "sha256": "badb8c92afa5b168df437f375be64c30e73d825ceba75733e302c149607f823b",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "929db84cde6480ab6fb6c327d00da351cb84df022593d3a1487a1c2ede478daa",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/planning/units.json",
+      "sha256": "4c46acf27e01bf53f27e790002fcbf0cff29d689517f4f818f711bdae30b330a",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/E1_entry_market_portfolio.md",
+      "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "sha256": "c3bf31f07cdf19566877e48ec4b24f366af0c2613738f16a2b7e234265711862",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "sha256": "ddbbcce6ee4fd09fbab57f4334c8be2b04351f24b86ab15013377f9cc7472fe2",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B2_artifacts/matched_task_protocol.md",
+      "sha256": "0c4aa8079d7c8bfc89c755c02b747f2bf07b66321ad1fcfc2b652ac9be6e6420",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B3_temporal_evaluation_protocol.md",
+      "sha256": "ae27b8696d7bd627e89efb7f4e8e00a017e80ddc9b6aa5aa3889381bb6103497",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "sha256": "bcff5d708ec81614c9bf8f58ed0f6617b14495fdbfae4c1fb046c827d8395d52",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B3_artifacts/operating_protocol.md",
+      "sha256": "c3826107e7ba1ac32cc1aa027875a842e65cbe1a8e766d9ed7eea7b9579b8fd5",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_template.json",
+      "sha256": "be0886702b6fa603e7a1402075a6999bc91993f1a21268f4321aa27669d10660",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B3_artifacts/metrics.md",
+      "sha256": "550d00e5948e1ac7c908d474d712c9cc753acebd3fd32e7379d963047ab7a26b",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+      "sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/H2_discovery-purchase-and-activation.md",
+      "sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+      "sha256": "cf46041c88c59dcffb081b9b5cc3e7574f2de3222caf4d7cbaa4906219686d58",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/G6_economics-workload-and-operational-controls.md",
+      "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+      "sha256": "cc6d8c9af4090dc8f99dacb702bf739d47cbc915ba95e30379e2195877de0671",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/design/H6_artifacts/P01_contract.json",
+      "sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/1_meta_plan.md",
+      "sha256": "4c95dc4f458fc12c61244cf77b2555a32a60a0d27f6b8a7c62cabcb13b204d59",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "c99875d2e06e0f1ba7c5fea046c1d0b30350d103cad1ec7c3b67e8827e44b691",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/planning/ACTIVE_WORK.md",
+      "sha256": "57d4442009219b004c9fbd6806c66de4595e0ac7ebff53ec6c554dea02b61963",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    },
+    {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "use": "Exact named local input; original scope/selected sections only, no permission or whole-archive completeness inferred."
+    }
+  ],
+  "original_duties": {
+    "A2": [
+      {
+        "id": "OL-A2-0073",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0073]",
+        "selected_sha256": "ca638267251b628881c4b3ca90402b92dab691741fbd9513ab7f3a3cc004a46f",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0121",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0121]",
+        "selected_sha256": "85b5cde387093e4317de30e1cc0580610b5e5d117f3256315e07c8c41a7386fa",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0122",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0122]",
+        "selected_sha256": "9c630c0926441ff569229f9060b5a767d71c37838d909c2725ac4ae2f960d6d2",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0129",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0129]",
+        "selected_sha256": "99f27268c6e2290a00b4b1683b13c80eb05d2edf2b8f082912ea42b7557cfd68",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0130",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0130]",
+        "selected_sha256": "ed6d0086aa1aace4c99b0a97a9236fbcd16144b73f7988365ec1cb72da4b2c62",
+        "application_ref": "A3"
+      },
+      {
+        "id": "OL-A2-0131",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0131]",
+        "selected_sha256": "7779d082ea39100013871c1c231c4d8390d9b71cfa60a57771831764cf0c4ced",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0143",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0143]",
+        "selected_sha256": "bfce3ceb9d265376fddd305e2d3bd179ec95d55863f8fc51497b04e2a26399b7",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0144",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0144]",
+        "selected_sha256": "d745dd91144a9c9830638a6566ee5323fb82ea44be0e566e7f8aa2b5d46535d9",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0147",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0147]",
+        "selected_sha256": "2f6a0021988dc79fbfd9a84c72ec92872f1793f2c343337f6ca2d1d43c352443",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0148",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0148]",
+        "selected_sha256": "d8287dfc55b89165a00522faa326a7ab3b0de726e131f09ba99dde3a557a1c6b",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0149",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0149]",
+        "selected_sha256": "b1057feab9828250bb7406636989295329e2f7bb4dd71b369bee72112cc4b5d7",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0169",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0169]",
+        "selected_sha256": "59a254f1fbb1e03142f5e1989e59705d3db7de1dd5fe6aa858ac4282b0a21ee8",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0189",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0189]",
+        "selected_sha256": "ddf6aee6ea5aee1e08914a0c900c6186fe75e3da84aba98e18027bd895f7b74f",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0190",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0190]",
+        "selected_sha256": "ba61116cb8e49c8a4fcf233439d48873f6c760c3397452da42ad2ded73f297da",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0196",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0196]",
+        "selected_sha256": "a66cbce8aa183284eb07c96b029f0678e5da5d92de4a6570930456c79c0555c6",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0205",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0205]",
+        "selected_sha256": "db08e57710832b2e87509b1b175c2098073afb73c4c5e3f4fc3a788d6a269405",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0206",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0206]",
+        "selected_sha256": "9ab32bbfb29b6277d37dab35d461c191971386167307adfb8bad8fdef8251b0e",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0215",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0215]",
+        "selected_sha256": "cf699740df9aa9ff869b06711f23274580ff8103c01e023b13d6e77d53cf5a29",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0234",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0234]",
+        "selected_sha256": "c9ff201a2a30eee3cc6007ea55c1cc07cb2a4a7d8cf346bc1329c41766859c35",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0235",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0235]",
+        "selected_sha256": "8b64bfc6595f8aca8b28c62ee0523842130a641e292fb5688a8c25a713937379",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0244",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0244]",
+        "selected_sha256": "12610def9af69f4a5b7e1e978cae2f2f815e9ac8c4c625aa01d8d88ac9f4b3ed",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0251",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0251]",
+        "selected_sha256": "43f75147cb7fd0ae69244c8f1971bea1b7deb54ec93073fa8e3b34874b160988",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0252",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0252]",
+        "selected_sha256": "7424af394704e2cd35a701f97e8fe7ae6fc57e161b232c0287c4e0ee10ce20b0",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0253",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0253]",
+        "selected_sha256": "7783bb56bb66675cc7bfd2b154fd87e141e7e44bcbdeaab4b5a35ae92a21b0b8",
+        "application_ref": "A3"
+      },
+      {
+        "id": "OL-A2-0254",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0254]",
+        "selected_sha256": "366e4cefcdcc636c7d61e5e30800db07578c3fef4eb5f98347f2102e9a2783a7",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0256",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0256]",
+        "selected_sha256": "ca5670cb08bf709273abaef7d02317f0762122b7d3b5452605720fe076b1c74c",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0257",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0257]",
+        "selected_sha256": "0068db544deb19ccf3c950071f4d53279d9d22005a3f63fff32f8ab898678544",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0259",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0259]",
+        "selected_sha256": "d3a7d3decd5d7dfbae0fd622c4150bd83142aa93f01c7adaf3df0fe4175219f1",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0260",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0260]",
+        "selected_sha256": "532c7269129a78cdd3cb792780939831074e933ba2a526bb754c978d54c6c8b1",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0261",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0261]",
+        "selected_sha256": "ec79976583e16445576ff9dfd63c4b5dbbdb121a9b879a8d5aa50d8bb08eb8df",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0263",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0263]",
+        "selected_sha256": "ee044de421acf92f217fedda48196c2d619ed8e41dfcc5d0ade2892093b600b2",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0274",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0274]",
+        "selected_sha256": "0b97b2b9c32a889868b1f8ac20c2c5e969ff65858e244740f5f6303d9e94e0f9",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0281",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0281]",
+        "selected_sha256": "414201ad116a3d4c53f1e1bc6774b0d49ec3d31c200fbd278d1379425b911fde",
+        "application_ref": "A3"
+      },
+      {
+        "id": "OL-A2-0282",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0282]",
+        "selected_sha256": "f8264f0ae6e1ccb5ad4d318bb5b2decda098721570dac2a9cb98aa70001279f2",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0286",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0286]",
+        "selected_sha256": "f5b12dd431dc738e71bb9f73b2e4c2728c6e0029eeef3ad577f8d22040f83b67",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0288",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0288]",
+        "selected_sha256": "fc08f172c2689f26f16c12c3051421769b66e718e5adba816a08fe3a0302ff72",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0289",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0289]",
+        "selected_sha256": "796a2eb4b689f16c7c9eb9049034c7de66fd359afaaec2f384a5ba126d5c1b62",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0292",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0292]",
+        "selected_sha256": "9ac75bb9ed82dc54493b74cd6d85e4f8dc0402d8ed521ddb5e035fe59c5a9d75",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0293",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0293]",
+        "selected_sha256": "c9472cfa49be122474eadf9ea952dcc09e792753331252990236fb1b458048cb",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0297",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0297]",
+        "selected_sha256": "722455f6a00c1b09a35ff7c03c9cef5e66cf942bd288f3e44ca89698f324ac54",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0298",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0298]",
+        "selected_sha256": "23537f4a3526bae54fa24e1d5e7fbf73465639fe5ced64a46a4944858ed8a1ed",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0299",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0299]",
+        "selected_sha256": "070ba9a81ce0620ec08cd72847b4e452f49a4e8d4ea7e8fe770088e31b68d93a",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0300",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0300]",
+        "selected_sha256": "79faffaffbd4c52fbc4bd15b4ea30c003df5fb5afdf5c65769f2508dd5cf7b3e",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0301",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0301]",
+        "selected_sha256": "a0b77524b15d90eed8e4825c9bacaa7a4f3739f5f5451985e97c9f7bdf9fd298",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0302",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0302]",
+        "selected_sha256": "ea21f1e7215f615b40872d74a3df52a2ba3e440573aa1d0a0995242925a3b11b",
+        "application_ref": "A3"
+      },
+      {
+        "id": "OL-A2-0303",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0303]",
+        "selected_sha256": "41acac05124731e34c5db55449c135327a6fd91ef00408aef70b6552d707ff9a",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0305",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0305]",
+        "selected_sha256": "d89f8b56c360d5157691a4ebcbf2a3306f838004a9252c8aa9b21c2507426d25",
+        "application_ref": "A3"
+      },
+      {
+        "id": "OL-A2-0306",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0306]",
+        "selected_sha256": "8d42fdbf9bc7dcf87f7b25205396916df873022a5b168eb0c65cfbbcb9fa67cb",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0308",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0308]",
+        "selected_sha256": "1bd7a7a7bca9cddb2b59f5f3f3f855a5a2157528986a78fc8d097b9b787340a0",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0312",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0312]",
+        "selected_sha256": "49746b0b92f09dfd46d94791ac515b734e95ffbacf278c90e6f5e1eb5064e3d7",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0315",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0315]",
+        "selected_sha256": "02d3996641bb6ee77e056bfcdc4f53025ba3edb0875bdc156c14d083368c164d",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0316",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0316]",
+        "selected_sha256": "3d6f4e7eb40a4f7992f179beb349886db4d9e8f9960bbcddb400001a82fd5266",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0328",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0328]",
+        "selected_sha256": "8939044879d829d392bdc3e44244c6be9eeaf42bdc9d63abe5ad9626fa32221d",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0330",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0330]",
+        "selected_sha256": "0230babc3021be609f1b7ef92fd96f79a14f2f8def2af2d2b698d75a513dd91f",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0331",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0331]",
+        "selected_sha256": "28891c7d3a6abb4925cee8d0afb1b0745f5e0e645f70470981ba9ab4eb13024f",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0332",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0332]",
+        "selected_sha256": "20fe7a8c19f47c28cd0421ec89940049625c4265e7e0c4f8ee672ad806318e68",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0333",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0333]",
+        "selected_sha256": "f084ad614aa89ffe26efc4319cc88569b6b202aa2a48773f88ed12c78369e1ed",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0334",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0334]",
+        "selected_sha256": "5f24fcb102b8434ada20e292b81410236460ac79f3407abc5ba06251d405486c",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0343",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0343]",
+        "selected_sha256": "2280ab8fe7edd8d8726baf434e9cbfdacf323f19cf62fa9cb843a89c46b5c469",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0345",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0345]",
+        "selected_sha256": "6353bd73688bda50a2c450e3c61dc8f92aaaad5fdf1905a2ce99c906d3575a27",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0346",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0346]",
+        "selected_sha256": "785dc05ca92393778a7ad4525b6a8a8b267491b4c992121e186bbeedcbba7309",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0347",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0347]",
+        "selected_sha256": "6453d32807563c21c6bb1b0e77ed98f0fecb4753b8bfbfe45207b374edb02cdb",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0348",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0348]",
+        "selected_sha256": "167f10ef13627bc0e4471d10534a71cdf1b60f8c837ca10fce8a00ae79c7ab74",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0349",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0349]",
+        "selected_sha256": "3f8d01c7912ddf8f5677a494bd5ad2ac24e6d2ef4abbf0fffa00b24afb68f50f",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0350",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0350]",
+        "selected_sha256": "3d1236aaa219e1222d42c1efa6ac6514eda39a891e931fab0cbbe3137dd90c51",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0351",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0351]",
+        "selected_sha256": "629333f7aea890b96422ce5cbfb4de9456558ced9e51e9a3ecc248f1a0f25b49",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0355",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0355]",
+        "selected_sha256": "1525d03592d5506d7563a37efc875eb1277b6d646d14bbbd44c0147cecd4d06b",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0360",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0360]",
+        "selected_sha256": "a2e72d76ce3fc14329d42aae3d7f8a457a365cc65493b0c8bfe1e1d7ee3426b6",
+        "application_ref": "A3"
+      },
+      {
+        "id": "OL-A2-0402",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0402]",
+        "selected_sha256": "ad785bc6a6f4d351d8d6f5c4dde8ef0120514f0eb6210a952b51b991ec622072",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0422",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0422]",
+        "selected_sha256": "f267619ee549f48978b1ea95a2c5d54465a1fa4e532972801f707183d4541de5",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0423",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0423]",
+        "selected_sha256": "6327d02f9e452a30edab7ec0824b60f0b30861a8e95b69141c7cc44bee76ef81",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0425",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0425]",
+        "selected_sha256": "4066d2f20adb2d1e88f528fc6797f40d8bcadcd7339813a6e2e29ca6ada39579",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0427",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0427]",
+        "selected_sha256": "628631aebb077f004ad57fc0c6c53a2529046e29252e07ee090be36268c1b6d9",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0428",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0428]",
+        "selected_sha256": "51af124e4b9b8fae1147069569d8314fe450a422a9fcf983a3c2fbec73500fa4",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0429",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0429]",
+        "selected_sha256": "fcedd371cd338d5e9d4e4e745c21d10bf7ff10702a81f7ca100316381c87b64f",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0430",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0430]",
+        "selected_sha256": "b6830d8cd2bd5d79572e5b87a370711779c824bd17c40f3d65b929596acbbd95",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0431",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0431]",
+        "selected_sha256": "de468e1a374c03a315c4830e832de2517c0ec8901caa28ae494eebe9ad3f636d",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0432",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0432]",
+        "selected_sha256": "5de4309524fe1877abe06cf32fb1bf085a91321a77b76834b3a20dd0e061b7d6",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0433",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0433]",
+        "selected_sha256": "1ee486139b7812051bbf4ae0ec7a171caa9610e75d1a95cdaec735fdace6405f",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0434",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0434]",
+        "selected_sha256": "37cfb5779b359e9b223687a72214658337b90ee3e653729b610df682aff54c1f",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0435",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0435]",
+        "selected_sha256": "df609dcd10bad64a31afe206a47c8cf66dab3ad45af9c9cb544a24f9188f605d",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0436",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0436]",
+        "selected_sha256": "40c3719568111b2090e02cd9b295e815e3e25d77e29864e189fd672185f634f3",
+        "application_ref": "A7"
+      },
+      {
+        "id": "OL-A2-0437",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0437]",
+        "selected_sha256": "9d7b39dbb29381c082df72e19e7ade35f15f17dea12170fc633912bc84c7fc93",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0438",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0438]",
+        "selected_sha256": "004f218a12c18023f907e54b9f98bab92a1532767f95a89a4e1629563d337411",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0439",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0439]",
+        "selected_sha256": "64ab3bbe1d76d3651161978860a1d4cbab8f123f2d7e74ce872f2e2f24dbdad7",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0440",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0440]",
+        "selected_sha256": "a62910b5cbe83028f6367958273798f20f03d01f888e8506318bc90ccad4c15e",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0441",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0441]",
+        "selected_sha256": "293b4e7d6e63200c54a996e189130a7b75f62d0abdc43b493f8c6addab96948a",
+        "application_ref": "A3"
+      },
+      {
+        "id": "OL-A2-0442",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0442]",
+        "selected_sha256": "48fcd0c40fe8c7c1431d2e7fcf727027f2732c988a0fa6be9a42710f9aeb5e65",
+        "application_ref": "A2"
+      },
+      {
+        "id": "OL-A2-0448",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0448]",
+        "selected_sha256": "34a7638346b7e622dba7f470eae97d551f2ad95fc56a06328b80d853d45be76c",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0454",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0454]",
+        "selected_sha256": "398f1deb272d1a5bf0dc4a58ea164a6a3d3c752a3cbfa3be55a74630c8f11350",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0456",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0456]",
+        "selected_sha256": "c51bab096fa350bd4c47cfba55aad544845a7ad1271f5b1bdca0bebea2f32232",
+        "application_ref": "A1"
+      },
+      {
+        "id": "OL-A2-0460",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0460]",
+        "selected_sha256": "76fe0dad63eda12c356556e112a47d9357fbd153604da5d301453a0d5f27409b",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0461",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0461]",
+        "selected_sha256": "a230508bf80d4b946285fa0fc289f983524f81a7b0363702b98e346bbad58023",
+        "application_ref": "A5"
+      },
+      {
+        "id": "OL-A2-0462",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0462]",
+        "selected_sha256": "428a4f7e1604eb587cdbb3241c38a7d3739fef14eef798729b5fbaf8b01f8463",
+        "application_ref": "A4"
+      },
+      {
+        "id": "OL-A2-0463",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0463]",
+        "selected_sha256": "22421b0c380c080274b1270ac3817e6d2f647d00b322311680e17fdc5de98854",
+        "application_ref": "A6"
+      },
+      {
+        "id": "OL-A2-0465",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0465]",
+        "selected_sha256": "63fdb38d4d88a08a3d7e97c41b1be3b28642174c24a79672c1b31062baff9558",
+        "application_ref": "A4"
+      }
+    ],
+    "trace": [
+      {
+        "id": "OL-SEC-01",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-01",
+        "selected_sha256": "57d641f372780314fd9d1ca60f02186797b537b696e10babacb6094b1e4cf497",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-02",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-02",
+        "selected_sha256": "488b69b74b667016a74dc2cb338d8d12d46d773b5d3b52a8c24f88d5a7427f8a",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-03",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-03",
+        "selected_sha256": "1d82e551e292c33b115434ece9ff1a4d7adf86057eff3476d748f42259419647",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-04",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-04",
+        "selected_sha256": "4fbd37bdd3a76338208641b2c29137f0bdaee09b253a7f826930a7823a20fd63",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-05",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-05",
+        "selected_sha256": "cd57a2504ad8d0974e4f194c4aadab5ab66b0a34ce45e27ac6eaab62c5a231ae",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-06",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-06",
+        "selected_sha256": "221e9fff0f8f131f1dd064efc68f1870ec61970babad0bdd2866e6645e99adc3",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-07",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-07",
+        "selected_sha256": "3997d998d2ed100035886fdcbc320afb5ad7111f1660866b8626ed34478b04fb",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-10",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-10",
+        "selected_sha256": "a1928db4c5510237e00ba4fd076952552d0b55ae08957b7530e268ad5b912e12",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-14",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-14",
+        "selected_sha256": "1cf5ababb2fdda78faeb9a734f0b90b2af62a5ce9c3f9270062a538cb3f8b89a",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-16",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-16",
+        "selected_sha256": "998dfd1257b25f22f66b0b587e4866d3ff896bf50e37fa2cbb05973a8c447a7c",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-17",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-17",
+        "selected_sha256": "1078bd399c8c994f55528fe77ab5b7ae97e618d430803989ce8fe1fc383f4626",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-18",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-18",
+        "selected_sha256": "15d64f7414bf25303ca65411549c75e9d4846ab6c74d1988471de05185e4df40",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-19",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-19",
+        "selected_sha256": "a62f2aa93bd616a1494958f7b5a07827f589f37f7deafda675a26e206c59cb67",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-21",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-21",
+        "selected_sha256": "fd2df0c0b7f588d17adb60544abfd5af295f2f75517a3fcfd1620558e3669f0b",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-22",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-22",
+        "selected_sha256": "47ac48ff72d3e9d2aa7a99d36ed88b095de17455c773b5bcab9c0217c445fee5",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-23",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-23",
+        "selected_sha256": "f04fe49670ec588b8f1ec1ca280013207a303c416579e2226dde6ee6c1b54e6f",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-24",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-24",
+        "selected_sha256": "0ee67b63fcbc0905370fc46b706aee16e5ca8bebd0322db93349f2ff7876cdff",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-25",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-25",
+        "selected_sha256": "ec0d9b509f8e6a8e3c7a1605d58bea7a7462ac77ff207d3cec1cb12e3f046d92",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-SEC-26",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-SEC-26",
+        "selected_sha256": "25902dfcff597425d50cd43b12011e242f418610ed684913793d84294d0df153",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-APP-A",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-APP-A",
+        "selected_sha256": "13da86b653cbdb32157d36d081c2c974180f2acd4c466eea4f1a35cdf6363b28",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-APP-C",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-APP-C",
+        "selected_sha256": "e8498d4486239c0a56029a1ba64e423d5bb0ba4400e3842dc10728f797102bab",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-HANDOFF-03",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-HANDOFF-03",
+        "selected_sha256": "272959c71c7395ec785514af6b9f7e4e680acf8d9551f4e7654863f8c609576b",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-USER-01",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-USER-01",
+        "selected_sha256": "ee4cecdc42b63a3e3b409ad2aeaef9b6fad185defcf16abd4536d24cf3cb87e7",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-USER-05",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-USER-05",
+        "selected_sha256": "5c892e9543df8b1c71ff7f0bab251e751f961cd7a0493f3a843737003deea81d",
+        "application_ref": "T1"
+      },
+      {
+        "id": "OL-A2-0073",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0073",
+        "selected_sha256": "aae4ac1bc47c72f30a9564148a1d2ae57afeb457367ece9bef7c44b2b3103037",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0121",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0121",
+        "selected_sha256": "2ead9e40fabc25cb313957ae312d57583a3629ec0634e9d0386450fdf25a9242",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0122",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0122",
+        "selected_sha256": "aafcfc6666d33883a1253f4463cf5a2361cf19dadaf722bcf95e43f5a1f2459b",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0129",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0129",
+        "selected_sha256": "6d0a417dfad5137a8f8e483b5d20babdebd7e85676382e41c39d3eea3e2c3166",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0130",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0130",
+        "selected_sha256": "1b802e309deca2ece884a82b4d1b583daff57c619bfe8eb1bb7027c84b9f8fd4",
+        "application_ref": "T4"
+      },
+      {
+        "id": "OL-A2-0131",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0131",
+        "selected_sha256": "c75f547001d477233d5c7b136dc7bd5d11e208e6855885f4d324232e011894af",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0143",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0143",
+        "selected_sha256": "85b20ff6598204e02cb87b66a27d4655671b84887116b8e423366c0002b1cee7",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0144",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0144",
+        "selected_sha256": "ca16e7d567ba4d3ba646111fed66858b2abe2a882ce6f1ce7599f47db59e78f4",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0147",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0147",
+        "selected_sha256": "1c434f1cc55d0a3210d8f3fbb284dcec584ceea716f657ab1e1fb76ce8b75762",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0148",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0148",
+        "selected_sha256": "96856f7d136806743c433c8adeee7d1ff7fa07e27fa1e3a2622d7225891b0a3e",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0149",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0149",
+        "selected_sha256": "e23d3d1d7f1f1ebf8b3299a881d84d77212d25c32807762a668c43177095617c",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0169",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0169",
+        "selected_sha256": "ad2f127539f7edcebcade4dc37a8d7fa1687138055277ac9b5a0affbb0e16dc5",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0189",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0189",
+        "selected_sha256": "482c33c935fa948c7fa10c3200c1343bd6ce1734b60ab306a375f6c3c90e8c1b",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0190",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0190",
+        "selected_sha256": "2561f53ccd30d6c9941ec946083e8b546dad5c3ee494e8328e1087df04b96a81",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0196",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0196",
+        "selected_sha256": "20fdc1b8aa06e12b2df8246cc96146708443c487210b3b4baa563e86bf7dc959",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0205",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0205",
+        "selected_sha256": "32d11bb202d87a5413352311fe34a5224e57044fee0b42a28bc22177d9446cb7",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0206",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0206",
+        "selected_sha256": "966cf05b09656e36eae24985889d024296ad504a696c136abb8c3073b40002e1",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0215",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0215",
+        "selected_sha256": "0e23b3536806a7e112780e5c72dd7576f8ba7eaf75da641e4f04b0db2cd62db4",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0234",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0234",
+        "selected_sha256": "61da3ca7ff868a7caf0ab7be89902f411f024c504b05585b470f47827e708dab",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0235",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0235",
+        "selected_sha256": "58fc77ca9752997b487d0f490dada2db9ac6df2876a13ba1d7eb24f10d11b4e2",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0244",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0244",
+        "selected_sha256": "b11bce7bfd5a02863dce00f7687cb1d0b8b76e6509260b6d51e75aa0d3cc18d0",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0251",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0251",
+        "selected_sha256": "150c837b5d2681407b8a6cac46a387f52eabd64288fe5872f010526bd88cddc3",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0252",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0252",
+        "selected_sha256": "22ae44d635c23e5bfd852f8109bf6774a1fc0505ebb23d30e0334716a82ba84c",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0253",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0253",
+        "selected_sha256": "adcb5f3826e74cf96032115cced87bb296918eebf8b14a07cdb023a48a4b914b",
+        "application_ref": "T4"
+      },
+      {
+        "id": "OL-A2-0254",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0254",
+        "selected_sha256": "f37508a5ac3d50c22a7e41713a9c4a67a914442284b9a7763867d7b842013b4b",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0256",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0256",
+        "selected_sha256": "3f709f430a6906935d6e7f3b4bf15b310da0783eefd4452a6b3436e897dd1c24",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0257",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0257",
+        "selected_sha256": "b84bce1944e26a5b9afbbfc53e96064b1b184a290be555d3240c8ff9e0c8838e",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0259",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0259",
+        "selected_sha256": "5b34b30b65cfed0f280a84db784eddd75375ccf14e7bbf22319ae84b14c33553",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0260",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0260",
+        "selected_sha256": "0e8573ea5c9e15b0cf366f2d3c50634346fe9adee39de70021aca8fb4d63a0b5",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0261",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0261",
+        "selected_sha256": "5a351f2749fff941fcccdb458d579c2b32c9974020c654d3e71a87c19f1fedd6",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0263",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0263",
+        "selected_sha256": "8962bc19104b9bee3d3f154a95db59781bf63794cef595c0b556e30dd4101fb6",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0274",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0274",
+        "selected_sha256": "239f2010d671517780620bdb9c5be9db57e5f6a7c646f30e719b335c676cc661",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0281",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0281",
+        "selected_sha256": "5197b3444d1432cd810124acea180ffa56881ee25ef53bb6001f2885d6f72165",
+        "application_ref": "T4"
+      },
+      {
+        "id": "OL-A2-0282",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0282",
+        "selected_sha256": "929c8c198da14f17d1b5802bdd5836808e4fe92d0eac3d6d4beba352a12d800e",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0286",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0286",
+        "selected_sha256": "8ef72bddb51974583b7adee4998f74d6b9f551bb18ffe114b499dda45988670a",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0288",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0288",
+        "selected_sha256": "c0ceb2460d9b6a6e4e6b53cb1171bca31d9b3482d23ccf39aa2acacaa5b116f9",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0289",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0289",
+        "selected_sha256": "d3e8d852291fb8c9ce44e77a94d8ab5a583f7d2879cc8463ba82db25de48dbd9",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0292",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0292",
+        "selected_sha256": "24fe045fbe8cfbed755c815123fcce96eb191528fb1bbcfb3d4cdbe8a51162aa",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0293",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0293",
+        "selected_sha256": "17d6b58927d0a28b0aa47f62973c74a43ceeb46bd587b2370c21ef2429e89135",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0297",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0297",
+        "selected_sha256": "51221e7fe9bb8370d7f0497281f0fc6a051a83b2b329f3d6a7737f2ecbcc477e",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0298",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0298",
+        "selected_sha256": "df201eae2d1f41cd6a53729e162f39476aa248ad53976ce84f5c2fbfd5290e87",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0299",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0299",
+        "selected_sha256": "6bdb68a30269b3e2d519f6b4d2191ea901d0679c60ce71dec409b8f88d9c4e4d",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0300",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0300",
+        "selected_sha256": "8d40e7455274b5076d3362f8b629286fd7e55a6d268a676b42a82ee8a12fa055",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0301",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0301",
+        "selected_sha256": "70780057132d411f94239409f6991ccd36de12a9c144a4821fb8afec44426b9f",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0302",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0302",
+        "selected_sha256": "ff8a35ad488f97fe70bc0e19528f12b66acd2b89a84d9a88c2d1529ed55c8438",
+        "application_ref": "T4"
+      },
+      {
+        "id": "OL-A2-0303",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0303",
+        "selected_sha256": "c1990abef531c30ef1d6563b3c1732a66c332f4aa05740234196099778653c83",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0305",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0305",
+        "selected_sha256": "f5c489762e0a870419939aca84a0fcaf090e94a5e54e079e79977e3e157b62fb",
+        "application_ref": "T4"
+      },
+      {
+        "id": "OL-A2-0306",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0306",
+        "selected_sha256": "0fe39e9abe25c9578db0c64beaaba5fcabe5fa4ad14ca7dab2e9b4d0b898a6b2",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0308",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0308",
+        "selected_sha256": "40ffc484873ca4254f1ad9e919cce0068298220497ec694dc78520323f2c2bc9",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0312",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0312",
+        "selected_sha256": "2e8a093244b8223373cd1b406d1f88d5c17e7844041d35ac96c1c4ed172a9372",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0315",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0315",
+        "selected_sha256": "fa97fd7451666198c3904a21875f77d88dbffa6e079ff1a73a4ef1cad3955397",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0316",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0316",
+        "selected_sha256": "104c258c492f3abbca0978cb6c4c4fef356ed0b3a73c03bf08199cf914dc6b17",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0328",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0328",
+        "selected_sha256": "863196752c08c3d493a0ad7912faed04d98bfa9baadfc12f9dd94e92c81c13b0",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0330",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0330",
+        "selected_sha256": "0e4bc060f4fd378c5888696c8f3a3c86338ad207b8ccca0d3aa732feb28283d1",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0331",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0331",
+        "selected_sha256": "f5019cec3d1bb4c5ab86479676d20a58fd03d4c7e41d8d80e657d8f7c31df3ed",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0332",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0332",
+        "selected_sha256": "26b6ef9fd453da26af993fdaacff9d52463433f6900c67583dcf9417f83a8079",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0333",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0333",
+        "selected_sha256": "badc5530dd26fddedff87f78851a1e6a5eb0b848de091e3c064cb3ceb547392b",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0334",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0334",
+        "selected_sha256": "3ac784e62ab93f48bf9f474494e7d67edef2ecd17b53e0cc4939756469c8f25f",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0343",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0343",
+        "selected_sha256": "43a1eebdaeeb74f39d2901fc662703b05498e416fd85cf599819c7ee4693d0cc",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0345",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0345",
+        "selected_sha256": "0331379f80cfe90f28cab58d663f4706b047878acd887e556a12415b937bddc1",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0346",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0346",
+        "selected_sha256": "d1f71f0caaed32cbac29d30cd0c2663298c1811561754061ed341c1a4198b855",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0347",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0347",
+        "selected_sha256": "cfc7f6a93b61297ae8257340898e5b8e9922da1e1747fef79bf8a63885656856",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0348",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0348",
+        "selected_sha256": "f9d5beef2ecb9c8708e2a8fd8360a9dbe19ba475ade7eb3779e55a04c8587f41",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0349",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0349",
+        "selected_sha256": "b781c6e7babb9f7b1019e7a3f3fc05d79bb93350e5edd65a6b74e80a2ce09b6c",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0350",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0350",
+        "selected_sha256": "633cf7b130c39d307ba02d00e399caed07c17d32f73585b4ff695e7bc154f533",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0351",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0351",
+        "selected_sha256": "bee2897ef40f1ae4e53c8635836d9fe9891949507a8484ee93d8dd10022d033b",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0355",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0355",
+        "selected_sha256": "48506c39fb89cb4582aaee798739436603a4d39a163760b45af80c2f5dcf1cec",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0360",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0360",
+        "selected_sha256": "06265cb594cd1af2ca74d1ebdd3852832ec60e9011ecc90caa277c8f8a58c086",
+        "application_ref": "T4"
+      },
+      {
+        "id": "OL-A2-0402",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0402",
+        "selected_sha256": "17df252b4e30cf9c832c4fa62a1335311e1a35fb643f5794b5c32a217600be72",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0422",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0422",
+        "selected_sha256": "8c6a2551943e5e361d418bb4cc92de946ad44b4441f991589653c6d153d5466f",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0423",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0423",
+        "selected_sha256": "846515f8c45aab49b526a26a55ac3a54d625d86ab38c2a67f2769a71929b4c6e",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0425",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0425",
+        "selected_sha256": "98fdeedb80f543d5e173f2363d7827b940df60d56f97fa7fe9d34c2c76ee057b",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0427",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0427",
+        "selected_sha256": "5b73e75a2fa66177d0d7f9dbdabe30471ef333c962f66b4ca9605776d3f2b34d",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0428",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0428",
+        "selected_sha256": "1f376326c4201bf67bb43a385d87b23c2cf4076a3bb8ebf1e2105527910301fe",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0429",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0429",
+        "selected_sha256": "c200ddc5b3fbb9bf22c7d23add7ff0decec07a748954d79b90ea147c6e1944e6",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0430",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0430",
+        "selected_sha256": "d5623a9e65fb70544c1f718b551e07019a79330f608d59f49a706940be5949a9",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0431",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0431",
+        "selected_sha256": "0c982da19d38f1d60aa5854bf3560e60ea1e94833672e373510ae6db23538c0b",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0432",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0432",
+        "selected_sha256": "c7a19107a6c4f53ac059b7435e81f36f9b0bb1fe4d8842bae220f4a3a57d5f8a",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0433",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0433",
+        "selected_sha256": "c178ac12cfa0f4d8f1c5f0697740e914fe8c98c821c94dce7bbd5e6020c9f72a",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0434",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0434",
+        "selected_sha256": "398fdbb434b779b342e0beb00512bc93677bed5968f0def3200a0e9729f35845",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0435",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0435",
+        "selected_sha256": "d02469d2f6383d744189ebc1fdd1d41982e59e3f31b6d73d1c0735ed41bc764a",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0436",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0436",
+        "selected_sha256": "75014aaecf23a6ef9a79a7afce46ab7e39279cfc971796ec1d12607063486aab",
+        "application_ref": "T8"
+      },
+      {
+        "id": "OL-A2-0437",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0437",
+        "selected_sha256": "a2be1e4f1eae73ce579113ee6eec132cc87056a4e2dc96ff7b6d06aa8ebb09c5",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0438",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0438",
+        "selected_sha256": "808337ac495421fbfce9d0cea1d887e501863c00bd889a4c5033c7d9a66eb78c",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0439",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0439",
+        "selected_sha256": "c8aea7ee9005beba0d583280b3aa430c8828e78d1b1e99523343eefe5d5c86a5",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0440",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0440",
+        "selected_sha256": "9766f2e77148d978c3897bec6203612e6c6580d43a365d2759ae67cfd56bcae5",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0441",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0441",
+        "selected_sha256": "7220163c9ac6984cc60d5bd788940395223ef4ff5ef3e402622efb0b7dba8d17",
+        "application_ref": "T4"
+      },
+      {
+        "id": "OL-A2-0442",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0442",
+        "selected_sha256": "e1c56bffaadd86dbb2e6af1740d81bf757a2d0da22938bad9de349963af1dd11",
+        "application_ref": "T3"
+      },
+      {
+        "id": "OL-A2-0448",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0448",
+        "selected_sha256": "fab977f56e4ba034c939fc2594490f907d60b0afde85d952ab1155d55cc2dbf5",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0454",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0454",
+        "selected_sha256": "71b69f0885ba487668ba3a2360d680ddb6ebc7b36ff832bbbc1ea80e99444b06",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0456",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0456",
+        "selected_sha256": "2eea5261cdfca494ee994ddb6bd0475f90ba19e355769967daf482c660dba965",
+        "application_ref": "T2"
+      },
+      {
+        "id": "OL-A2-0460",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0460",
+        "selected_sha256": "ca1f7d999ac6845db37771faeb287e8c0bdcd0ad5a9ae3c4c3a775ea2a41b4db",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0461",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0461",
+        "selected_sha256": "d221013b024aa91b688f8e5d1276d59fab56c927dbc19e2610b23e0709958a14",
+        "application_ref": "T6"
+      },
+      {
+        "id": "OL-A2-0462",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0462",
+        "selected_sha256": "24ed65b7256077262ded610b44b072a7d20fceb02f18517c5a1ac92b21d43a86",
+        "application_ref": "T5"
+      },
+      {
+        "id": "OL-A2-0463",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0463",
+        "selected_sha256": "197f850d2723fd5e965c10188911107a91b0bbe095230e318894fbd34264400d",
+        "application_ref": "T7"
+      },
+      {
+        "id": "OL-A2-0465",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row OL-A2-0465",
+        "selected_sha256": "4781e7ac8b9abb78be8771e5d9c0a320f15312e8e8a87b7eb895b0b3d4dd9353",
+        "application_ref": "T5"
+      }
+    ],
+    "AC": [
+      {
+        "id": "AC-A2-01",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-01]",
+        "selected_sha256": "f1e862c8bc2bb4689a7501e0ca0bcf0bfa653c19826f8070ac6a71870cc426e3",
+        "original_acceptance_layer": "Documentary scope audit at E4/O4; Q-5 ratification",
+        "I3_application": "§§1/5/8: selected Toronto buyer/job/event/geography/API-CSV-private console, internal machinery and E2 future branches distinguished; actual Q3 governs adopted/deferred/excluded scope with owners/triggers/gates."
+      },
+      {
+        "id": "AC-A2-02",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-02]",
+        "selected_sha256": "f03d64474813dce4778af96ab9e0a7a9435c0148643b44cde89c35df5f32a039",
+        "original_acceptance_layer": "Trace/contract review and later source/fixture/live/field layer appropriate to claim",
+        "I3_application": "§§1–7: price/source/key/clock/quality/runtime/commercial evidence classes, actual verification and Q4 choices explicit; unknown parameters block dependent binary verdicts or acts."
+      },
+      {
+        "id": "AC-A2-03",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-03]",
+        "selected_sha256": "4d5dcbe563ddfbf812715c33f27221d27b4c6035e25c1bc9b70de553f09800b9",
+        "original_acceptance_layer": "A3/B2/D/E evidence audit at E4; later J2 design stress tests",
+        "I3_application": "§§5/8: accepted equal-depth E1/E2 alternatives and US/international scope preserved with exact Q9/Q11/Q15/Q16/Q17 and ABN/Philadelphia dispositions; no new shallow ranking."
+      },
+      {
+        "id": "AC-A2-04",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-04]",
+        "selected_sha256": "7b73b18cefd69b3f44db41b355998bf11be8a00b3236c0cf684f9a9e2733d402",
+        "original_acceptance_layer": "B2/G6 model/instrument contract plus sensitivity and later actual operations; unknown is not zero",
+        "I3_application": "§6: full source/product/company and data/event useful-task accounting, all paid research/build/operating months, recurring/oneoffs, failures, no duplication and separate founder noncash/optional valuation."
+      },
+      {
+        "id": "AC-A2-05",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-05]",
+        "selected_sha256": "e9272a03f4bc639dbd0da9ffad5a4a28428d173709e21af2355cfc9fb2cf2c54",
+        "original_acceptance_layer": "E4 scope decision, H journeys/operator walkthrough, G6 workload model and later actual use/support evidence",
+        "I3_application": "§§2/4/6: standard offer/self-service and all exclusions, active founder and support/assistance/weekly burden; representative H7 walkthrough distinct from buyer evidence; no invented fixed cap."
+      },
+      {
+        "id": "AC-A2-06",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-06]",
+        "selected_sha256": "f2caea0792b52a0dbbf88e8c544c871defec5371020a54651b4f0073121a55ab",
+        "original_acceptance_layer": "I3/I4/O4 evidence-layer audit; actual source/live/field/elapsed evidence later",
+        "I3_application": "§7 V01–V13: specification, source, engineering, human commercial, launch and demonstrated reuse each separate, exact owner/evidence/readout/claim withheld; no fixture or date substitution."
+      }
+    ],
+    "OBS": [
+      {
+        "id": "OBS-A1-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-01]",
+        "selected_sha256": "dc1ab2cafaf55121bdef18fd4153e8e8686fbfcb4c3f2c41f9a5f44502b9c8ef",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A1-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-02]",
+        "selected_sha256": "8c83c068b30567af94b6a35bc9d62e1bf42bd0cbb9d612cc400aba2c5cd2f951",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A1-03",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-03]",
+        "selected_sha256": "d08fac6b297ec209b397903acd6bbf23e9aa54f1949fb7620c66b81700c79470",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A1-04",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-04]",
+        "selected_sha256": "278f68d445392ba1cb52af8e88f7f59492cdcab0d22e653b8b090c2169d770a9",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A1-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-05]",
+        "selected_sha256": "3deff5dd49bde3d84b09fc968ec584eba6565302326b37bd7735980fa52b56da",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A1-06",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-06]",
+        "selected_sha256": "ac2744ce7b4a2f4328325e5327ed9526c93137bff49edc4775ca147121af89cd",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A2-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A2-01]",
+        "selected_sha256": "acad0d957e28bc99808afc15422b4b5f9fe74f09fd348775f7b2a71af660c6a0",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A2-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A2-02]",
+        "selected_sha256": "cf7de85b65bb176bbe8c23120b4acf15d1d9897822eacc9281780259d6b9cdbb",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      },
+      {
+        "id": "OBS-A3-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A3-05]",
+        "selected_sha256": "57356edda22f0dfdae4993996e25bad508babaf8e32cccca33dea0b9fba1ff2e",
+        "I3_application": "§8 exact named observation row; §7 corresponding actual prerequisite/evidence/readout schedule. Original owner, required_evidence, earliest_readout, blocks and landing preserved; all open/unfulfilled/unwaived.",
+        "no_status_change": true
+      }
+    ],
+    "RC": [
+      {
+        "id": "RC-1",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-1",
+        "I3_application": "No novel unaccepted legacy finding relied on; no archive completeness certification."
+      },
+      {
+        "id": "RC-2",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-2",
+        "I3_application": "Actual source locators/current use checked only at concrete reliance; held material untouched, no path/hash implies permission."
+      },
+      {
+        "id": "RC-3",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-3",
+        "I3_application": "Zero new requirements; all37 proposed originals await explicit adopt/reject/defer and normative destinations at O1/O2/O5."
+      },
+      {
+        "id": "RC-4",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-4",
+        "I3_application": "Full original compound requirements/obligations consulted for actual reliance; exact selectors preserve complete definitions/layers."
+      }
+    ]
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0001",
+        "selected_sha256": "29285ea0ded2ddc540fb9d50ed63f5b90e4318b95d2d120fad42929b2217916b",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0001]",
+      "current_register_row_sha256": "89b6370b0956ba07b1b9b449c56b87afc975da649597bca3dea45c3153f22a38",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "V01–03 exact resource/field/act/purpose/channel admission before collection/offer/serving; unrelated unknowns do not universally block allowed acts.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0002",
+        "selected_sha256": "d99d4119a1e0d63f87c036b97edb7759f9c509ec2a174925df55b2a85d73553a",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0002]",
+      "current_register_row_sha256": "781a81b1bb01f5dbd97528e4a3dfffcb062103adb6accc39c369b8d0080d6844",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I3_application": "All input/transform lineage and every API/UI/CSV/processor recipient stays separately admitted; no preview/kit laundering.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0003",
+        "selected_sha256": "89f63602ed11a06cf7dfc21a7b1a3401d76d1ca9b76e1ccb8e59d25e65e42109",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0003]",
+      "current_register_row_sha256": "c533cb0f4f31b4eb59e623ee5e917b007e02f7c828f89694c0d556bac7657c22",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I3_application": "Actual authorization/assigned actor/expiry and charter history; research lifecycle cannot widen policy or product authority.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0004",
+        "selected_sha256": "8985e3800494b2f0e064a4a826f305d65e13e50c4ddf59a81a49bb98c16c63ae",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0004]",
+      "current_register_row_sha256": "3103c9e07cb414963b0d8b95834ca4986e2dfaafadfc879589a945a22cd58d95",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I3_application": "Minimal permitted recruitment/analytics/native input and all sensitive-field stops; contact-free selected job does not waive future contact admission.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0005",
+        "selected_sha256": "03eedffb6c9bacb4127209b3639387691915671f3fa7f7e8ccc126f05a2398ac",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0005]",
+      "current_register_row_sha256": "faf61104612a99c3e6e8882e49abbb3d172bcd33977b0f3a8e83e308630a262c",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Consent/source retention withdrawal propagates; only allowed aggregate/tombstone survives and replay limits are explicit.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0006",
+        "selected_sha256": "7fa2336a3d728e715e811530d3d54714c8187b4d41876959ea3edbd2009b6706",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0006]",
+      "current_register_row_sha256": "98a733f5f270fed44d8fbea2c3a83f086de50b57daf8ebf3a2267cb3adcb42b4",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "I3_application": "Exact admitted real preview/offer/evidence attribution, licence/date/nonendorsement on every selected output; public layer remains separate.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0007",
+        "selected_sha256": "26f5cc37d2b12c807ef905497ddab24501e87bb1921e108a21514384f31ea35b",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0007]",
+      "current_register_row_sha256": "7ccd4bd78a3ff388c6384cb924050d1e8d5a8ae630f5c559f700d39b9d1d031e",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I3_application": "Changed rights/expiry invalidates current dependent use and even old completed-result reuse; dated prior reports preserved, resumed use reviewed.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0008",
+        "selected_sha256": "799e453af896e3a1a74f9c3ad8e5372febdaab9f5192f593ce6288fd2bc5f2cb",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0008]",
+      "current_register_row_sha256": "13e730cfa5d6ce450fe8adeff2cba947801e241456ede93643b090e5cf3d9032",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Source application requires exact actual permitted transport/resource/rate/limits; no source actions or held/denied fallback here.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0009",
+        "selected_sha256": "b9cf520590f5bc854482b4520a242abcab6fd4801618dfc07d4ae4900e5c6289",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0009]",
+      "current_register_row_sha256": "25d73cd1ef171fa26088ed6ff31c0574152c752677ff73f475f4c4606fff203b",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "I3_application": "Actual customer internal/copy/embedding rights and required agreement before input/use/offer; purchase and nonexclusivity do not grant resale.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0010",
+        "selected_sha256": "716905fd1295813d532ca8d7798d1fa05d255a88aeb717ecf77d9b6329e2cf3c",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0010]",
+      "current_register_row_sha256": "b6df7e99bec50f31909e4d9ffdba13c2b1933c7929110a49001da567a9458635",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "I3_application": "G7 docs/kit/data/dependency licences/release checks separate; no publication and no download=demand inference.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0001]",
+        "selected_sha256": "79ae52dab12f9f9bff7f1a8374817bf7336e693212d3bcd7f700b58b7b5d118d",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0001]",
+      "current_register_row_sha256": "b2dd1bccf5b971012e05030a5a942675a7488230ebb5a75b6be3798211b1594c",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Distinct effective/publication/observation/inference clocks with native precision/timezone/bounds preserved in I3-S and all tasks.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0002]",
+        "selected_sha256": "723dbd08d5e870d9cfe3b8f9ae6a390ef646d744a2530dbc8d0741ecbbadb421",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0002]",
+      "current_register_row_sha256": "96119b617039f5d24f106a66a0019b6133c009eaca270731f1b828f75722d572",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Frozen as-delivered input/output/identity/rule/model and later appended correction/late evidence; no rewriting earlier feature/denominator history.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0003]",
+        "selected_sha256": "583c78e096ac056e73a3096f2628372a5a207552074ba6c4ba2a487f9018eac0",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0003]",
+      "current_register_row_sha256": "7f3bb28f0ff32929ced22c351e1dbd99704035ee4c75f98ea68f852ccf4ea917",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Backfill/no-change/partial/source migration/ID reuse distinct, no disappearance=closure or old baseline=new opportunity.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0004]",
+        "selected_sha256": "70f58755c4b3f4c6069375747c8cbd35d28adb5a63436f89de9a5580fd34bf67",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0004]",
+      "current_register_row_sha256": "84d09528d4038a04ca3499c040edf6ce6ef8f8d52015153127a1ead5c14bc573",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I3_application": "V05/V06/V12 separate source, collector, availability/delivery, actual human deadline/action headroom and public claims; all six native layers survive.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original": {
+        "path": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0001",
+        "selected_sha256": "2d35396f5090eac266a6aaf7d497b74b71b93f29af58e5c31b9e14eaa1881cf8",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-GROWTH-0001]",
+      "current_register_row_sha256": "b04996d14821ca85239dd793284d538499188e9101228eb61c1342e4df3687d4",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "X5/E2 source/regime semantics, retention and unrelated-output isolation before claims; actual runtime remains I4.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original": {
+        "path": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0002",
+        "selected_sha256": "7430c2b0259c581c6d88be49a93d4cc6c56d384317f32a8b08493c20f45888ac",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-GROWTH-0002]",
+      "current_register_row_sha256": "c2214471784eb6c6f7f1fc7383f8c4dd7d956d0079d63724409deb70bf9190a1",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I3_application": "X5 exact buyer decision, unique coverage/confidence/budget/receipt/overlap/cash/work and no-addition counterfactual; actual live/human contribution needed.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original": {
+        "path": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0003",
+        "selected_sha256": "09c610dc5e6913c508a9158af1a0bfe52280ca5a7827daf0f9e542036ece60e3",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-GROWTH-0003]",
+      "current_register_row_sha256": "9b68abdb695806d21102178ac28f001f102bac6e3433b290bdc58e0c7a6fae6d",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I3_application": "First/second/third ordinal in both platform and domain, implementation/review/tests/weekly incidents/support, incremental contribution and first-product nondegradation; actual human/root-budget and runtime layers.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "original": {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0001]",
+        "selected_sha256": "699469e292a39dfa84008dfdbf26df50c8f903de6ea3e97fa474ad841b035532",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-ACQ-0001]",
+      "current_register_row_sha256": "b9d20cf9b04c43127291e2badcaae73a46d7f72c159c36bbb6bf642f60f90e30",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "V05 complete admitted plan/partition/attempt evidence, safe failure counters and no partial accepted comparison; actual atomic implementation remains upstream.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "original": {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0002]",
+        "selected_sha256": "755a3373d4e60a3117a6fa8a7e9885ca998e079e55f236efd1a8f4fe8801dfef",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-ACQ-0002]",
+      "current_register_row_sha256": "b8059063fb27ace0ed56a6a263d90086db54e338db869149bdc47eefb45ec0c9",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Exact native revision/resource/key/field/precision and parser/mapping lineage; no coerced identifiers, conflicts or mapping-only false changes.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "original": {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0003]",
+        "selected_sha256": "872752cecacaf9fe6c7ad714c857a197257083b06bb706d82862bfd68dd24194",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-ACQ-0003]",
+      "current_register_row_sha256": "5e02c507f09b75115858527e186d1c75811218b7b5d2262fb673b99dc268bd7f",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Independent completeness/consistency/universe/comparison/replay verdicts; historical prefix and mutable sweep do not supply complete history or absence.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original": {
+        "path": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0001]",
+        "selected_sha256": "002ec4b2dd7d8801b1585c7a9fe967c2f4fbca7524ad5cba5eb56ef9c5caedf5",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-IDENT-0001]",
+      "current_register_row_sha256": "b33df76520a35954f0bcbd5e140ea17aa4a5b449017118de6b7939716a59c509",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Native permit/reference/revision/resource and purchasing budget distinct from project/site/legal-party; no inferred canonical or budget identity.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "original": {
+        "path": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0002]",
+        "selected_sha256": "16ce08243cb30790b1ee3bad8198649d1d7927b4d73be27c19e4e4bdcffd5e04",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-IDENT-0002]",
+      "current_register_row_sha256": "2c64e7fb324d1a053f3da237fd5cf1f66c3fcac70f720eb4b987c355332ae35e",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Corrected/merged cases retain versions and explicit uncertainty; readout/as-delivered evidence remains linked, no silent reassignment.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "original": {
+        "path": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0003]",
+        "selected_sha256": "92089f61d376bd30223110150c798c1e3d5bd50fadc6f9545efe5b72b57ad9dd",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-IDENT-0003]",
+      "current_register_row_sha256": "ce9472d2beb79ac950a0b36f7b667985e1e04606728d4e0cd27a7019ecc95f74",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Actual scope and cutoff/current authorization constrain queries and evidence; restricted/ambiguous/no-match/history-unavailable remain separate.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "original": {
+        "path": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0001]",
+        "selected_sha256": "01b6fb107a4f8d5cd21d68f41d4e50824383295a274e8681cc9b50c46cf7ebd2",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-NORM-0001]",
+      "current_register_row_sha256": "167aa150b19104c1bc4ec6371be20c46af41165f351ae39dfaabd8c2ad45f8e6",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Native source meanings and missingness retained; source administrative changes not physical/commercial forecasts.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "original": {
+        "path": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0002]",
+        "selected_sha256": "fa97a40d4a2f1f249cc3d5ec78a55eb628282f137e5b3281fb75743a5c0008e1",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-NORM-0002]",
+      "current_register_row_sha256": "fc9d02087649442a0654f198c0295c2a1c229b1b26cd9a2fa0945b1fc81beeae",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "No unsupported automatic merges or manual rescue hidden by caps; I1 supplies justified risk/yield/review thresholds.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "original": {
+        "path": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0003]",
+        "selected_sha256": "4286fe4e5c041dfd4e020cab6c91ad2daf1c229ca3e8e4e3ba5e3f79e08c2947",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-NORM-0003]",
+      "current_register_row_sha256": "e4e12fb7a0db6d5c979c4a25e05655e3153e0fc7ecc44ae6d8103526d189a6b7",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I3_application": "I3-Q gives buyer loss/work/deadline to I1 for independent labels/frames/holdouts/calibration/unknowns; actual human quality evidence remains mandatory.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "original": {
+        "path": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0001]",
+        "selected_sha256": "4a9830ad524044521be6511ae6e0858d1a0c1a113492d5a1e66a200654a9ff10",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-EVENT-0001]",
+      "current_register_row_sha256": "895203488ecf558db45a4edaac72bd2e48645d1acac47f775b20ea5d9f6bac3a",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Separate source/case/evidence/coverage/private usefulness; first and repeat useful tasks require actual supported meanings, no project-progress implication.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "original": {
+        "path": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0002]",
+        "selected_sha256": "2852c3a9bf3b2bf8ae9eac4c02d24db5227658bd192c6edf028270086ee32080",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-EVENT-0002]",
+      "current_register_row_sha256": "712bae22e6d03eb69e789d4cad0a0af42803ad9d5cbccea6adc0f18f460fafea",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Baseline/historical/source/mapping/identity/policy/private causes remain distinct; complete correction grouping and original delivery evidence needed.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "original": {
+        "path": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0003]",
+        "selected_sha256": "5edec9a91f08c56aaae608909396da8d723999eaadf6ecf340f3b000629bc2f8",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-EVENT-0003]",
+      "current_register_row_sha256": "792db270f7787cca8c39fd396adf7fbb4be08c70c40e0d82c33d297c387b32c1",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Poll/transport/private acknowledgment not human receipt or useful repeat; required correction separate from ordinary quota, zero extra monetary charge.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "original": {
+        "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+        "selector": "Spec requirements emitted / REQ-SEC-0001",
+        "selected_sha256": "87553f140e47e7e2b549c8e3486e3c723ec7483eebde3a107de868136029b474",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-SEC-0001]",
+      "current_register_row_sha256": "3b4bf49407c3424c2a3e1b974a3a820f322d0a63489b568f33f8b107a651fe7f",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "V03/V04 actual principal/tenant/import authority and recovery; mailbox/key creation no buyer/input authorization or activation.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "original": {
+        "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+        "selector": "Spec requirements emitted / REQ-SEC-0002",
+        "selected_sha256": "623946c78392ccf363e050f83e82362d5da733cc5e71c494cd5457e6a47aeb84",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-SEC-0002]",
+      "current_register_row_sha256": "f6cd24c72aa506a7af6d91d1f7dd585e0939bef5b2c655176fe25983889ab060",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Analytics/source/serving/support/payment roles remain exact independent authorities; no private raw reference/other-tenant roster disclosure.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "original": {
+        "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+        "selector": "Spec requirements emitted / REQ-JOB-0001",
+        "selected_sha256": "181c349cf0870af3740539eba88108de4d40965147565d3f259bdbc3eef35526",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-JOB-0001]",
+      "current_register_row_sha256": "7d1d1e0e5fefd44b77a8959aebc9c2ed123fc5a6b25c79cd002e3fd5b3a5f735",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "Actual original-root budgets conserve attempts/reservations/unknown effects across retry/restart; study progress cannot reset exposure.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "original": {
+        "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+        "selector": "Spec requirements emitted / REQ-JOB-0002",
+        "selected_sha256": "8a36a2339c4fda0b86c5733de5d03682887bdf08c621ce3d24358f3073f75041",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-JOB-0002]",
+      "current_register_row_sha256": "b9ad60fc988674dc907b7ba73bd7abf7a85ff5b135f1c297da9660a527121f73",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I3_application": "Repair/change creates exact new version/evidence and independent authorized decision, not agent self-admission; actual human release duty survives.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "original": {
+        "path": "docs/design/G5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-OPS-0001]",
+        "selected_sha256": "3420b002bfe9ab8508ac7d24bb9a4226e90d9ce968ad05c026be44b8ca371642",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-OPS-0001]",
+      "current_register_row_sha256": "0530ebe52cdbd1a6b32fd70c0a4a2698963b0c697241a426086d02994cc8d5c2",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I3_application": "V04 actual current-control/restore authority and human readmission; old accepted report cannot authorize revoked current release.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "original": {
+        "path": "docs/design/G5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-OPS-0002]",
+        "selected_sha256": "ddf50c5ce09069952741f83a52356a81758c2f88237b2ac2c1db6779db3e40be",
+        "hash_basis": "canonical_json"
+      },
+      "current_register_selector": "[req_id=REQ-OPS-0002]",
+      "current_register_row_sha256": "f3357c73cc58c255a47713524b4ed095964610b477397bc5791057dda82cb264",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I3_application": "V04/V09 actual deployment/recovery/source/processing/availability/work-tail evidence; no fixture SLA or scenario p95; actual human incident decisions.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-UX-0500",
+      "original": {
+        "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+        "selector": "Spec requirements emitted / REQ-UX-0500",
+        "selected_sha256": "afcc48c4d1949ff49864188ebb82e1016f540d1b488febf55d0330e784cf894b",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-UX-0500]",
+      "current_register_row_sha256": "4e131b42a46626098ceecbaeb73d2aed13f9f416681c692a2e7e8e0cecfb2713",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "I3_application": "V04/H7 actual representative founder walkthrough separately from actual buyer/AT comprehension; no49KB/browser/design→human acceptance; all accessible adverse-state duties remain.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    },
+    {
+      "id": "REQ-UX-0501",
+      "original": {
+        "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+        "selector": "Spec requirements emitted / REQ-UX-0501",
+        "selected_sha256": "1ad20f04e32054c4fc024679f0e0fc6a7a6519846e1d70f65146e245cdbcbb79",
+        "hash_basis": "exact_definition_line_utf8"
+      },
+      "current_register_selector": "[req_id=REQ-UX-0501]",
+      "current_register_row_sha256": "532c0b9ec0d7a48498b977d8cf6e7c8d03a4d0d759761d607a412767c329ac79",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I3_application": "V04 mounted and actual live device/network/transport/failed-attempt performance; synthetic prototype size is no production percentile or SLA.",
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged"
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-VALIDATE-0001..0099",
+  "protocol_originals": [
+    {
+      "id": "X1",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X1 Buyer-task comparison",
+      "selected_sha256": "fe04fd9959a65087a7940eb389e525ecdd03a94dab464901e60869f956e745d3",
+      "I3_application": "§4 five-arm matched buyer tasks",
+      "executed": false
+    },
+    {
+      "id": "X2",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X2 Standard self-service activation and repeat-use test",
+      "selected_sha256": "ebe0ed3c39c60b7d20aae735f0651d1dc99d17862fab53a946a5d2bf94fb7590",
+      "I3_application": "§4 standard first/repeat/pay/refund/renewal",
+      "executed": false
+    },
+    {
+      "id": "X3",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X3 Acquisition experiment",
+      "selected_sha256": "92c4c8d216fd77c3dd18d0b08a42295a3d18ffd3d55b227df33a689a59336dbd",
+      "I3_application": "§5 acquisition all-entry/budget/attribution/CAC",
+      "executed": false
+    },
+    {
+      "id": "X4",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X4 Saturation and complementary-use study",
+      "selected_sha256": "e2e482adf1f8048d13aa179200a24835c0c4693360babae9af84614ca7b8dbe3",
+      "I3_application": "§5 saturation/complementarity",
+      "executed": false
+    },
+    {
+      "id": "X5",
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "selector": "X5 Source and reuse ablation",
+      "selected_sha256": "7f96e7669a3a9dd0773fff92d6e313de0462f95460c8d76d1068fdbd878e1dcf",
+      "I3_application": "§5 source/reuse ablation",
+      "executed": false
+    },
+    {
+      "id": "P1",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P1 — Frequently changing structured source views",
+      "selected_sha256": "257ba2505a2515ad0e158d1604dc3701c371044ad4f2f5838fcf824efe516e08",
+      "I3_application": "§3 selected application; §8 original source scopes/horizons intact",
+      "executed": false
+    },
+    {
+      "id": "P2",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P2 — Resource-verified weekly extracts and dated batch feeds",
+      "selected_sha256": "5616fe9121e50041949cbb293219863cf3e8ec3140c6954405e11696ff2189a6",
+      "I3_application": "§3 exact cadence-dependent route; §8 batch original unchanged",
+      "executed": false
+    },
+    {
+      "id": "P3",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P3 — Corporate monthly/quarterly continuity",
+      "selected_sha256": "7266d6f26ac12df638204bc765a55792d1f9527e587c4d00eb96feb7a6792148",
+      "I3_application": "§8 corporate original separate monthly/quarterly continuity",
+      "executed": false
+    },
+    {
+      "id": "P4",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P4 — Procurement, UCC and document-heavy institutions",
+      "selected_sha256": "5ecd94856c2cdad82cc9d8aa7c2b84f9fe356160e572381bc84f77ac2e799ffb",
+      "I3_application": "§8 UCC/procurement/institutional actual horizon/decision differences",
+      "executed": false
+    },
+    {
+      "id": "P5",
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "selector": "P5 — Matched buyer task, contactability, repeat use and outcomes",
+      "selected_sha256": "4e6b8551e98235205fb98f51fb25c8874f457e1b9afc115ec80db55f1f1cf754",
+      "I3_application": "§§2/4/8 actual human task/route/deadline/repeat/renewal",
+      "executed": false
+    }
+  ],
+  "studies": [
+    {
+      "application_id": "I3-S",
+      "original_meaning": "B3 P1/P2",
+      "full_contract_landing": "§3",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X1",
+      "original_meaning": "B2 X1/B3 P5",
+      "full_contract_landing": "§4",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X2",
+      "original_meaning": "B2 X2/B3 P5",
+      "full_contract_landing": "§4",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X3",
+      "original_meaning": "B2 X3",
+      "full_contract_landing": "§5",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X4",
+      "original_meaning": "B2 X4",
+      "full_contract_landing": "§5",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "I3-X5",
+      "original_meaning": "B2 X5/E2 S1–S5",
+      "full_contract_landing": "§5",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    },
+    {
+      "application_id": "G7-DIST-01",
+      "original_meaning": "G7 §7 separate from G7-REUSE-01",
+      "full_contract_landing": "§5",
+      "state": "planned",
+      "actual_start": null,
+      "actual_executor": null,
+      "actual_buyer": null,
+      "actual_authorization": null,
+      "all_claims_unpassed": true
+    }
+  ],
+  "consumer_interfaces": {
+    "I3-Q": "Primary §3; I1 target/frame/error-unit/labels/risk/holdout/uncertainty/version; I3 buyer deadline/loss/work; Q4 adopts consequential threshold and J1 binds exact scope. I1 not dependency or assumed accepted.",
+    "H2-S4/G6": "Primary §§5–7: minimal analytics/research records reference G2/G3 business authority and exact G6 accounting; J1 resolves concrete persisted joins/immutability/retention, no new public endpoint.",
+    "H7": "Actual representative founder tasks after accepted H6/I3; quotes distinct from agents and buyer/AT validation; repair ownership before J3.",
+    "I2/I4": "Primary §7 V04/V07/V08/V13 separates start readiness from earned evidence; six distinct decision tuples and decisive-input mutation cases. Actual source/live/provider/mounted/human proof remains; no circular study start or executed product tests.",
+    "J2/G7": "Primary §5 retains exact E2 routes and separate docs-versus-kit, initial docs versus later factory gates.",
+    "J3/O": "Primary §§4/7 customer TCO/materiality separate from provider economics; exact consequential price/limits/terms/quality/work/exposure and stage conditions remain Q4. Q5 exact O5 and accepted O6; no build or commercial validation."
+  },
+  "gates": {
+    "all_empirical": "unpassed",
+    "actual_actor_ids": null,
+    "actual_T0": null,
+    "continuity_arrangement": null,
+    "source_and_field_authorization": null,
+    "experimental_design": "proposed_only",
+    "original_OBS_closed": [],
+    "actual_quality_thresholds": null,
+    "offer_price_adopted": false,
+    "study_activated": false,
+    "implementation_authorized": false
+  },
+  "resource_use": {
+    "source_actions": 0,
+    "search_queries": 0,
+    "documentary_requests": 0,
+    "native_requests": 0,
+    "inference_requests": 0,
+    "downloads": 0,
+    "accounts": 0,
+    "payments": 0,
+    "outreach": 0,
+    "publication": 0,
+    "implementation": 0,
+    "held_file_or_metadata_actions": 0
+  },
+  "resource_unknowns": [
+    "actual tokens",
+    "billed model cash",
+    "active attention"
+  ],
+  "accounting_owner": "Root existing execution-state; actual elapsed and conservative role windows include waiting.",
+  "limitations": "All actual population/quality/demand/revenue/retention/CAC/work/performance/reuse outcomes unknown; exploratory proposals no statistical sufficiency or grant. All exact source-depth/OBS/RC/Q4/Q5/O6 gates retained.",
+  "growth_originals": [
+    {
+      "id": "E01",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E01]",
+      "selected_sha256": "a957c3b5bc78e2b059109dd30d342146fda0e7ebe8fea3e4cbab8c6bc70accc2",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E02",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E02]",
+      "selected_sha256": "a356b05689bba2b0d130f5114ed2cd543625d9071b1b36737dbbb67ccd79f150",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E03",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E03]",
+      "selected_sha256": "a7f2231ab7839855038d06605fc7c791b810b71cf38dd735e7580805993bff42",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E04",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E04]",
+      "selected_sha256": "ca54af94efc92384b1d7e0800a575804bd4fe574d3b14780793f6736f4ce5719",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E05",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E05]",
+      "selected_sha256": "4537d31e4f57484e8da3bf573cbb15ed8499b8cc4f6a4acb2577222ebf1937b0",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E06",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E06]",
+      "selected_sha256": "59186cc91b6c054ed4219262013dae172c691703982346c6cdc2ebbf0f7d3156",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E07",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E07]",
+      "selected_sha256": "b504b0679bec62f161cdbb0cd8ae14c88b6f3c67d86c6d5ed64f98f82fe21d05",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E08",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E08]",
+      "selected_sha256": "ab258dde9fbab7c0e2cd136ebff116f2360c2ba6a1ea60a3457aca364a3b0c7b",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E09",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E09]",
+      "selected_sha256": "974052c20bbf82473032f31fc2681b5a0f07b8783595ffc1dd953788d537233c",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E10",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E10]",
+      "selected_sha256": "0be3afda778657d8d43564fcab1aa29c295712596eb62b4b803795ab61439031",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E11",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E11]",
+      "selected_sha256": "e22864b82abad545e1e3a43bfab0c0e7d3efbf08ac0e8f736a5f533a66af116a",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E12",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E12]",
+      "selected_sha256": "a594255cea015774bbda2f3d73376026284f4bd705e98ca8b379ecfd0941da18",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E13",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E13]",
+      "selected_sha256": "88445f51e80673a8991532b3ee6d182c8a227da9f5fb0b248a043fa7c2539418",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E14",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E14]",
+      "selected_sha256": "5978a3d4dde19a7911ff0b62f086ad72ff166e7037fd8dbb22b03f6b06afb979",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E15",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E15]",
+      "selected_sha256": "4820193aab86b2598a8b4f5c7eb98918d85b5427e63cb86c7cbc838fa596c5ad",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E16",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E16]",
+      "selected_sha256": "97096eb461fea4f2c3f23add6f06aca213ba32949258bdda60356997dde99be1",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E17",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E17]",
+      "selected_sha256": "dff2a7b5c46d16a8b6677e44a3fb8910b2b426fdfa56657f4fac197103759ab1",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "E18",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/edges[id=E18]",
+      "selected_sha256": "40a4fcfff3ee46f063d72748a463e8cff9c5f532440b65b8d31808c89711ed30",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "S1",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/stress_tests[id=S1]",
+      "selected_sha256": "d30156c9e03ee75b8c451cbc7a161e009ff5441eb588b2752c67a62c9f5ece07",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "S2",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/stress_tests[id=S2]",
+      "selected_sha256": "0d6406550317a12fcb91e9cd0b46a0f6febb1582fcace0740d6c4c9c15565d13",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "S3",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/stress_tests[id=S3]",
+      "selected_sha256": "b499027b2916db8a0d6e25027b1b9e80e45545dd7112b67273b42e14b4b37657",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "S4",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/stress_tests[id=S4]",
+      "selected_sha256": "9e939a96224631399d5971e8cc925eb58a932d3b71ebbc925c169f4925d42fdc",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    },
+    {
+      "id": "S5",
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "selector": "/stress_tests[id=S5]",
+      "selected_sha256": "4c9a7ec01d81d46b99875c4cdf15409539829f2d9587aa84d4fb5a717c567cdd",
+      "I3_application": "§5 X5 full actual buyer/source/domain/rights/incremental-cost/work/evidence route; §8 exact future-source repairs and no automatic rollout."
+    }
+  ],
+  "candidate_primary_sha256": "c6946f2d5d2f4a4375c864c88431ef2fa1dbdc1834c9edf867e8e70a2d0f4d8a",
+  "A2_applications": {
+    "A1": {
+      "landing": "§8 conditional contact/forecast/domain duties",
+      "application": "Initial native-reference task has no prospect-contact requirement; exact conditional buyer/route/role/deadline/action and defined forecast horizon/calibration/holdout duties remain with original C/D/B1/B3/I1/I3 owners. No source label implies financial/physical/commercial outcome; no named company is qualified or contacted."
+    },
+    "A2": {
+      "landing": "§§2/4/6 X1 matched task and X2 recurring value",
+      "application": "Known-reference three-task rubric, full five arms and COMMON/NATURAL coverage retain all assigned/returned/delivered cases, valid/unknown/duplicate/contact/action/citation and cost legs. New/mature direct strata, independent budget roots, unassisted/assisted and genuine repeat versus no-change assurance; correctness/abstention is separate from usefulness and paid value. Whole-task countercase may stop offer."
+    },
+    "A3": {
+      "landing": "§§6–7 full cash, work and operating decisions",
+      "application": "Reuse exact G6 CashEntry/WorkEntry/EconomicInput/MetricWindow/BudgetDecision and H5 queue duty instruments. Every paid month/source/product/company, failed acquisition/setup/delivery/model/review/support and shared incident allocation; separate noncash, active/elapsed, weekly tails/missing/open work. Flexible mature-hours preference not cap or achieved forecast. Revise price/scope/staffing or stop with evidence."
+    },
+    "A4": {
+      "landing": "§§4–6/7 actual offer, acquisition and renewal",
+      "application": "Proposed CAD99 single monthly cohort is unadopted; all historical prices/SKUs/5pay3renew2developer examples remain hypotheses. Exact admitted useful real preview/offer/terms precede charge. Minimal all-entry/account/budget funnel, actual provider reconciliation, pay/refund/dispute/use/due-renewal and full acquisition cash/work retain failures/unknown/censoring. No requests/clicks/fixtures/steady-state scenario or MRR/customer forecast substitutes."
+    },
+    "A5": {
+      "landing": "§§2–4/7 source, timing and quality",
+      "application": "I3-S freezes exact Toronto view/reference and actual clock/cycle/frame/label/work evidence; first pair supports only scoped transition. I3-Q requires I1 target-specific thresholds/uncertainty and actual human timing; deadline, source publication, collector and delivered/action headroom stay distinct. Unknown/partial/backfill cannot pass quality, freshness or useful-yield gates."
+    },
+    "A6": {
+      "landing": "§§5–7 X4/X5, source/domain and docs-kit separation",
+      "application": "Exact X5 same-window with/without source/no-addition and E2 first/second/third platform-family AND semantic-domain records, quality/nondegradation, useful coverage/confidence/timing, review/incidents/weekly work, budget union and incremental retained/new contribution; X4 overlap/saturation, G7-DIST-01 separate. No Florida/next-domain commitment, parser count/code percent/factory success."
+    },
+    "A7": {
+      "landing": "§§1/7–9 authority, separate stages and preserved scope",
+      "application": "Exact Q3 selected Toronto scope and Phase0/current-use source/preview/input/field gates; owned prerequisites/readout/withheld claims, original subsystem/quality/replay contracts and actual source/fixture/staging/live/public/human layers. No national/prediction/passive/business validation; no calendar deadline or invented completion. Q4/Q5/O1–O6 and exact source-depth/OBS/RC hold; experiment failures do not silently switch geography or exempt research."
+    }
+  },
+  "original_duties_common_remainder": "Full original needed_closure_evidence, owner mappings, authority/disposition and decision timing preserved; no empirical closure or normative adoption.",
+  "trace_applications": {
+    "T1": "§§1–9 selected experiment, conditional alternatives, exact source/decision/readiness and full empirical/economic gates; all original other owners and full-row meanings preserved.",
+    "T2": "§8 conditional contact/forecast/domain duties",
+    "T3": "§§2/4/6 X1 matched task and X2 recurring value",
+    "T4": "§§6–7 full cash, work and operating decisions",
+    "T5": "§§4–6/7 actual offer, acquisition and renewal",
+    "T6": "§§2–4/7 source, timing and quality",
+    "T7": "§§5–7 X4/X5, source/domain and docs-kit separation",
+    "T8": "§§1/7–9 authority, separate stages and preserved scope"
+  },
+  "trace_common_status": "I3 contribution only; complete original row and all other owners/closure gates preserved.",
+  "resource_use_scope": "Author only; not a claim about reviewer discovery.",
+  "control_disclosure": {
+    "reviewer_bootstrap": "Root reported prohibited filtered rg --files enumeration; stopped, exact paths resumed.",
+    "held_content": "No held content opened reported.",
+    "metadata_extent": "unknown",
+    "investigation": "No extra discovery or investigation by author. Root/reviewer existing records own incident."
+  },
+  "frozen_at": "2026-11-11T17:08:27.054481+00:00",
+  "author_result": "One full independent review found R1/R2; grouped affected repair only, no repeated full review/source study/runtime test. Corrected formula checked by explicit dimensional illustration and affected gate tuples inspected.",
+  "previous_freeze": {
+    "frozen_at": "2026-11-11T17:00:23.461569+00:00",
+    "primary_sha256": "b96dfa83ea09b4b5fa492a2d9681970ea23a59d365095b2cebc40f96ad1310be",
+    "companion_sha256": "0c796d8252ba4521cc22cc6d890abd5646f6b7194b5e8f6f03a1965861b02d22"
+  },
+  "review_corrections": [
+    {
+      "id": "I3-R1",
+      "review": "docs/design/I3_P01_review.md",
+      "review_freeze_sha256": "3f35d02f1c851398d21bc14662a61132acda23d21dd9b0b8765f4608b29f39bf",
+      "landing": "Primary §4 Meaningful margin and decision",
+      "repair": "Explicit two-arm customer TCO over common H/currency, recurring avoidable cash plus forward setup and role-valued customer work; fee once, provider margin separate, mature sunk setup excluded forward but reported historically. Signed A-minus-E monthly advantage compared to predeclared same-unit positive materiality floor; hours floor separate and missing valuation blocks monetized verdict. 130−(20+99)=11 illustration checks sign/boundary, not empirical evidence.",
+      "status": "author_repaired_pending_affected_review"
+    },
+    {
+      "id": "I3-R2",
+      "review": "docs/design/I3_P01_review.md",
+      "review_freeze_sha256": "3f35d02f1c851398d21bc14662a61132acda23d21dd9b0b8765f4608b29f39bf",
+      "landing": "Primary §7 V04/V07/V08/V13 and distinct decision tuples",
+      "repair": "Separates scoped start readiness from earned human/pay/renewal evidence; recruitment never requires previous paying/renewed cohort, human study never requires its own completed human acceptance. D-ENG/D-QUALITY/D-EXPERIMENT/D-PUBLIC-CLAIM/D-LAUNCH/D-SCALE each names owner, exact prerequisite/evidence, actual relative readout and withheld claim/consequence. All original layers unpassed; no whole-commercial-success prerequisite for bounded paid experiment.",
+      "status": "author_repaired_pending_affected_review"
+    }
+  ],
+  "customer_advantage_contract": {
+    "landing": "§4",
+    "unit": "supported common currency/month, H>0 in months",
+    "arms": "Actual alternative A and Enargeia E; same forward decision horizon",
+    "formula": "TCO_a(H)=H*customer_recurring_avoidable_cash_a+forward_setup_cash_a+sum_role(r_role*(H*customer_recurring_hours_a_role+forward_setup_hours_a_role)); monthly_advantage=(TCO_A-TCO_E)/H",
+    "fee": "Once inside E customer cash; no duplicate residual work or provider delivery cost.",
+    "decision": "signed advantage >= predeclared positive same-unit buyer materiality m; independent I1 correctness/deadline/nondegradation gates. Hours floors separate unless supported valuation. Unknown inputs/floor/valuation prohibit monetized pass.",
+    "mature_adapter": "Historical sunk setup reported separately; zero forward sunk setup. Actual first-cycle and common1/3/12 sensitivities retain explicit retrospective versus forward bases.",
+    "actual_inputs": null,
+    "achieved": false
+  },
+  "decision_stages": [
+    {
+      "id": "D-ENG",
+      "landing": "Primary §7 distinct release and evidence decisions",
+      "owner": "Design owners/O6 build verifier/I2/I4",
+      "state": "unpassed",
+      "note": "Exact actual implemented-layer evidence; no demand implication."
+    },
+    {
+      "id": "D-QUALITY",
+      "landing": "Primary §7 distinct release and evidence decisions",
+      "owner": "B3/C/I1/I3/Q4",
+      "state": "unpassed",
+      "note": "Actual representative source/task labels and adopted risk/yield/work thresholds; no demand implication."
+    },
+    {
+      "id": "D-EXPERIMENT",
+      "landing": "Primary §7 distinct release and evidence decisions",
+      "owner": "Authorized founder/action owner/I3/F1/G3/I4/named executor",
+      "state": "unpassed",
+      "note": "Current exact safe finite start readiness; no prior own human/payment/renewal success. Actual outcomes later."
+    },
+    {
+      "id": "D-PUBLIC-CLAIM",
+      "landing": "Primary §7 distinct release and evidence decisions",
+      "owner": "H2/G7/F1/I1/I3/G6/authorized publisher",
+      "state": "unpassed",
+      "note": "Exact dated claim evidence and publication authority; truthful experimental invitation not superiority claim."
+    },
+    {
+      "id": "D-LAUNCH",
+      "landing": "Primary §7 distinct release and evidence decisions",
+      "owner": "Founder/Q4/I4/F1/I3/G6",
+      "state": "unpassed",
+      "note": "General availability uses actual required layers and adopted commercial conditions with mature outcomes; bounded experiment distinct."
+    },
+    {
+      "id": "D-SCALE",
+      "landing": "Primary §7 distinct release and evidence decisions",
+      "owner": "Founder/Q4/E2/J2/I3/G6/I4/relevant C/D",
+      "state": "unpassed",
+      "note": "Additional actual acquisition/retention/weekly work/incremental/nondegradation evidence; factory additionally platform AND domain first-three proof."
+    }
+  ]
+}

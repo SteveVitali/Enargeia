@@ -1,0 +1,37 @@
+# GATE-G104 — Prospective finite actual-study activation
+
+- **Kind:** gate · **Phase:** actual-study
+- **Depends on:** GATE-G103, HUMAN-H102, HUMAN-H103, HUMAN-H104, GATE-G102
+- **Blocks:** LIVE.2
+- **Readout:** `docs/build/readouts/GATE-G104.md`
+
+> **Milestone gate — NOT an implement-spec input.** The chain pauses at an active gate until the operator dispositions the readout. No agent signature, silence-as-approval, adopted-design substitution or planning-time pass. Deferred future-phase markers are activated only by their recorded scope/trigger, never silently executed.
+
+## Criterion (verbatim from the spec)
+Source: `docs/2_canonical_design_spec_v0.9.1.md` ### 18.2.1 Lossless study protocol, enforcement and inference limits, SHA256 `7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f`.
+### 18.2.1 Lossless study protocol, enforcement and inference limits
+
+E201 owns the closed `StudyProtocolV1`, `StudyOpportunity`, `StudySamplingDesign`, `StudyEstimand`, `StudyIntervalPlan`, `StudyMultiplicityPlan`, `StudyStoppingPlan`, `StudyPowerPlan` and `StudyReadout` contracts. The finite authoring union accepts StudyProtocolV1 on the existing authoring-artifacts operation; full inspection returns its immutable kind/ID/version/body/digest. F201 owns their methodological conditions and oracle expectations. No opaque methodology attachment or competing F-owned wire schema may replace these typed fields.
+
+Analytic roles are exactly `development`, `calibration`, `untouched_representative` and `purposive_challenge`, independent of physical `training`, `development` and `heldout` partitions. Every opportunity retains stratum, design, sampling unit, dependence/copy/entity/revision/correction groups, inclusion probability, analysis weight and exposure history/cutoffs. Probability sampling requires pi in (0,1] and weight exactly1/pi; census requires both1; purposive sampling has null pi/weight and descriptive-only population scope. Join complete frame IDs and split assignments exactly. Preserve unknown and excluded opportunities. Protected groups cannot cross protected roles/partitions. Previously exposed development/calibration/challenge observations cannot enter untouched estimates merely because their physical partition is heldout. Protocol freeze and candidate selection precede the first evaluation-outcome exposure. Null first-outcome-exposure time means not-yet-exposed only when the current registry establishes it; unknown exposure blocks the dependent claim.
+
+The estimand declares its population/frame/unit, selection design, outcome coding and census, IPW-Hajek, Horvitz–Thompson or descriptive estimator. Unknown-truth identification bounds remain separate from sampling confidence bounds. Interval plans carry confidence/alpha, tail, dependence/group dimensions, minimum independent groups, bootstrap seed/resamples and supporting evidence. Missing design/variance evidence or too few independent groups produces descriptive/inconclusive output. Exact-binomial intervals and power apply only to unweighted independent identically distributed binary units, never unequal-weight Hajek estimates or paired differences. Finite-census bounds cannot become wider-population confidence claims.
+
+Multiplicity allocates total alpha across every estimand and frozen look; confidence levels must agree with allocated alpha. Stopping fixes sample count/end, cash/work limits and permitted looks prospectively. Optional peeking cannot authorize success; harm stopping preserves all attempts and yields no success claim. Power is explicitly descriptive or a frozen single-rate exact-binomial rejection region with null/alternative, meaningful difference, alpha, planned count, target/achieved power, type-I error and independence/development evidence. The handler recomputes rejection sums. A noninferiority plan requires a justified frozen single-rate null boundary; it cannot invent a paired or two-arm test. Undecided actual budgets still block dependent admission or promotion.
+
+`EvaluationCharter` and `EvaluationRunRequest` bind strict StudyProtocolRef. Protocol-aware `EvaluationProtocolLockRequest` includes the complete original ReviewInput plus exact protocol and strict StudyReadoutRef. Trusted handlers generate the readout; callers cannot author a success or lock receipt. The readout embeds the complete protocol and exact charter/run/frame/split/C202 bindings, role/design-specific weighted results, uncertainty, stop/look, lock and current eligibility. Comparisons reference the exact arm readouts. Every failed/inconclusive version remains immutable and inspectable.
+
+The mandatory `/x-study-enforcement` gates SP-AUTHOR, SP-RUN, SP-LOCK, SP-CLAIM and SP-READ attach to real author/run/lock/promotion/activation/read handlers. They reject invalid weights, exposed untouched data, mismatched protocol/frame/split/candidate, changed locks, untrusted readout, invalid alpha/power and claim bypass. Protocol-bound locks reject legacy ReviewInput alone. Promotion applicability comes from stored predicate/scope and current policy, not a client flag or omitted field; existing C202 authority, independent truth and adopted-budget gates remain. Legacy payload compatibility preserves only the narrower historical scope: omitted protocol cannot earn a new inferential, untouched-transfer or protocol-based promotion claim. Optional fields do not make enforcement optional.
+
+The accepted synthetic roundtrip oracle has two separate author→inspect→charter→run→lock→readout journeys using identical dev/cal/u1/u2/challenge IDs and all four analytic roles. Both untouched outcome pairs are(1,0). Study A pi=(1,.1), weights=(1,10), gives numerator1/denominator11=1/11; study B pi=(.1,1), weights=(10,1), gives10/11. Only u1/u2 enter the estimand; the exposed challenge remains excluded despite physical heldout placement. Both have two independent groups against the required ten, null confidence bounds and inconclusive readout. Descriptive locking cannot promote either. Each protocol’s exact body/hash survives its own author/inspect/readout boundaries. These are declared schema/relationship examples, not executed guarded service journeys or statistical performance evidence.
+
+
+
+## Pre-registered thresholds
+Freeze actual authorized source/task/truth/people/time/resource/action envelope and stopping conditions before outcomes. An authorized first finite experiment does not require its own future success. The quoted canonical conditions and exact inherited scoped U01–U06/V01–V12 and consequential clauses in `docs/build/planning/v09/inherited-gates.json` and `activation-obligations.json` control. No unset numeric policy is filled with an assumed default or changed after outcomes. Those inherited conditions apply only to their original selected profiles/acts.
+
+## DEFERRALS rule
+No OPEN row scoped to the gated phase may be called satisfied. Pending human/source/evidence legs have named owner/trigger/withheld claim/compensating control and RETURN PASS home. A second deferral requires the operator's explicit disposition.
+
+## Disposition
+Record only the operator's own words, actual UTC/channel and scoped item IDs in the append-only readout/signature and LEDGER GATE DECISIONS. Status is PASSED, SKIPPED-BY-OPERATOR or NOT-PASSABLE with what would pass. Skip does not satisfy a requirement or authorize a different action. Historical Q5/O204 do not supply this decision.

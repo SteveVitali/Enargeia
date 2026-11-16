@@ -1,0 +1,291 @@
+{
+  "index_path": "docs/research/O3_artifacts/P01_packet_index.json",
+  "index_sha256": "a312611294a9cf0cd7bfd3dc9b002635ecd63c7f72fc8329ed4d2a99bdee75b2",
+  "entries": [
+    {
+      "id": "F1",
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "selectors": [
+        "/type_system",
+        "/semantic_invariants",
+        "/resources",
+        "/field_groups",
+        "/field_policy_landing",
+        "/unresolved_uses",
+        "/lifecycle_contract",
+        "/failure_recovery_contract",
+        "/acceptance_contract",
+        "/use_decisions",
+        "/requirement_refinements"
+      ]
+    },
+    {
+      "id": "F2",
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "selectors": [
+        "/design_schema",
+        "/schema_usage",
+        "/semantic_invariants",
+        "/native_profiles",
+        "/capability_gates",
+        "/f1_use_gates",
+        "/state_machines",
+        "/adapter_interfaces",
+        "/f1_bridge",
+        "/acceptance",
+        "/new_requirements"
+      ]
+    },
+    {
+      "id": "F3",
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "selectors": [
+        "/design_schema",
+        "/entity_catalog",
+        "/relationship_catalog",
+        "/predicate_catalog",
+        "/semantic_invariants",
+        "/query_algorithm",
+        "/temporal_match_rules",
+        "/lifecycle_contracts",
+        "/type_sets",
+        "/acceptance",
+        "/import_usage",
+        "/new_requirements"
+      ]
+    },
+    {
+      "id": "F4",
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "selectors": [
+        "/design_schema",
+        "/schema_usage",
+        "/predicate_registrations",
+        "/mapping_contracts",
+        "/semantic_invariants",
+        "/operation_bridge",
+        "/native_lookup_bridge",
+        "/acceptance",
+        "/import_contract",
+        "/downstream_gates",
+        "/capability_gates_ref",
+        "/new_requirements"
+      ]
+    },
+    {
+      "id": "F5",
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "selectors": [
+        "/design_schema",
+        "/rule_catalog",
+        "/rule_profile_binding",
+        "/operation_bridge",
+        "/semantic_invariants",
+        "/evaluation_contract",
+        "/predicate_bindings",
+        "/occurrence_identity_owner",
+        "/acceptance",
+        "/import_usage",
+        "/new_requirements"
+      ]
+    },
+    {
+      "id": "F6",
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "selectors": [
+        "/design_schema",
+        "/schema_usage",
+        "/operation_bridge",
+        "/semantic_invariants",
+        "/propagation_matrix",
+        "/upstream_contract_selectors",
+        "/acceptance"
+      ]
+    },
+    {
+      "id": "G2",
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "selectors": [
+        "/design_schema",
+        "/record_catalog",
+        "/wire_authority",
+        "/wire_projection_rules",
+        "/module_boundaries",
+        "/semantic_invariants",
+        "/transaction_failure_table",
+        "/proposed_limits",
+        "/compatibility",
+        "/csv_contract"
+      ]
+    },
+    {
+      "id": "G3",
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "selectors": [
+        "/design_schema",
+        "/permission_catalog",
+        "/role_permissions",
+        "/role_qualifiers",
+        "/endpoint_permissions",
+        "/lifecycle",
+        "/semantic_invariants",
+        "/proposed_limits",
+        "/threat_cases",
+        "/deferred_contracts"
+      ]
+    },
+    {
+      "id": "G4",
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "selectors": [
+        "/design_schema",
+        "/job_states",
+        "/budget_dimensions",
+        "/dependency_predicates",
+        "/consumed_interfaces",
+        "/semantic_invariants",
+        "/proposed_limits",
+        "/repair_steps",
+        "/release_guard",
+        "/g2_persistence_bridge"
+      ]
+    },
+    {
+      "id": "G5",
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "selectors": [
+        "/design_schema",
+        "/consumed_interfaces",
+        "/g2_g4_storage_bridge",
+        "/control_protocol",
+        "/deployment",
+        "/objectives",
+        "/future_owners",
+        "/gates",
+        "/new_requirements"
+      ]
+    },
+    {
+      "id": "H1",
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "selectors": [
+        "/journeys",
+        "/state_authority",
+        "/consumed_interfaces",
+        "/operations",
+        "/consumer_contracts",
+        "/gates"
+      ]
+    },
+    {
+      "id": "H3",
+      "path": "docs/design/H3_artifacts/P01_contract.json",
+      "sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+      "selectors": [
+        "/wireframes",
+        "/consumed_interfaces",
+        "/operations",
+        "/csv_contract",
+        "/consumer_contracts",
+        "/display_composition",
+        "/gates"
+      ]
+    },
+    {
+      "id": "H4",
+      "path": "docs/design/H4_artifacts/P01_contract.json",
+      "sha256": "1ac7a0f2661b8bd7888416cda0f9a65f9a49379d07611e84261e3669c49219d8",
+      "selectors": [
+        "/schema_authority",
+        "/accepted_handoffs",
+        "/gates",
+        "/synthetic_provenance",
+        "/examples",
+        "/csv_example"
+      ]
+    },
+    {
+      "id": "J1",
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "selectors": [
+        "/schema_imports",
+        "/design_schema",
+        "/effective_security_schema",
+        "/permission_extension",
+        "/seams",
+        "/inherited_record_seams",
+        "/public_operations",
+        "/public_openapi",
+        "/sql",
+        "/console_openapi",
+        "/document_schema_catalog",
+        "/provider_verifier_bindings",
+        "/storage_semantics",
+        "/typed_document_projections",
+        "/evaluation_convergence",
+        "/refund_authority_binding",
+        "/reconciliation_protocol",
+        "/operator_origin_protocol",
+        "/private_head_authority"
+      ]
+    },
+    {
+      "id": "SQL",
+      "path": "docs/research/J1_artifacts/P01_schema.sql",
+      "sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "selectors": [
+        "entire SQL document"
+      ]
+    },
+    {
+      "id": "CONSOLE",
+      "path": "docs/research/J1_artifacts/P01_openapi.json",
+      "sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "selectors": [
+        "/openapi",
+        "/info",
+        "/paths",
+        "/components"
+      ]
+    },
+    {
+      "id": "PUBLIC",
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+      "selectors": [
+        "/openapi",
+        "/info",
+        "/paths",
+        "/components"
+      ]
+    }
+  ],
+  "precedence": [
+    "Current user direction and exact source/use restrictions always first.",
+    "This candidate namespace is proposed successor only for expressly named platform interfaces, not accepted canonical authority.",
+    "F1\u2013F6 unchanged identity/time/rights/occurrence/correction semantics remain; profile-specific extensions are closed and explicit.",
+    "J1 original current-authority, transaction, tenant, provider/refund and operational duties remain except exact separately reviewed platform-storage successor seams.",
+    "Old G2 Toronto v1 /16 operations, CSV and case types remain unchanged historical contracts; no widening by profile admission.",
+    "Exact successor SQL joins must be reconciled before executable packet acceptance."
+  ],
+  "not_authorized": [
+    "implementation",
+    "source use",
+    "live human study",
+    "paid offer",
+    "external action",
+    "publication"
+  ]
+}

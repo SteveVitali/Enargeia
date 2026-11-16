@@ -1,0 +1,55 @@
+{
+  "schema": "enargeia-v09-phase4-part-B-affected-recheck/1",
+  "at": "2026-11-16T07:48:32.992503+00:00",
+  "verdict": "PASS",
+  "scope": "Bounded affected recheck of B1/B2 corrections and new common manifest/current worker context only; no whole-plan or upstream re-audit.",
+  "findings": [],
+  "closed": [
+    {
+      "id": "B1",
+      "evidence": "PROOF01A and PROOF03A deliverables/tests/AC2/AC3 now restrict early acceptance to author/profile/present-input integrity. Complete population/vector/correction/history remains PROOF01B; identity/lineage RES05/06; full role-chain PROOF03D; aggregate PROOF03B; complete composed PROOF04. All10 affected contracts have mandatory landing-boundary files in normalized required_sources. PROOF03A is an explicit dependency of SEM03B/EVAL02A/EVAL02C; normalized DAG has zero backward/missing edges. Missing milestone providers deny only dependent branches, preserve permitted ordinary constituent paths, and later providers retest same actual handlers. No future complete success gates evidence collection."
+    },
+    {
+      "id": "B2",
+      "evidence": "inherited-gates.json /full_F1_U01_U06_primary carries complete F1 §7 table AND closing scope/remedy paragraph, source path/selector and matching SHA25677a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886. Contents equal safe source section except one terminal separator newline. Original profile/act applicability and no blanket specialist/Toronto restriction preserved."
+    },
+    {
+      "id": "affected-current-context",
+      "evidence": "Initial new worker-context omitted mandatory current ACTIVE_WORK/EXECUTION_PROTOCOL authority; root corrected it during this bounded recheck. It now requires current ACTIVE_WORK intro plus six complete named authority/source/reliance/hold sections, current EXECUTION_PROTOCOL §2 and Boundaries surviving every recovery, and current relevant later amendments. Exact headings were mechanically confirmed and full selected safe-projection bodies read. Q12 expired custody/disclosure, C11/D2-P31 data AND metadata, denied routes/expiry/reliance gates survive. Current source identity/selected bytes/amendment costs must enter dispatch input pool; no static copied authority substitutes."
+    }
+  ],
+  "common_rules_check": "Full global authority/supersession, human prerequisites, prospective and earned gates, first-complete conjunction, original226/552/OBS/RC/AC/holds, API/admin parity, current per-act/operation guards, acceptance-layer distinction, original scenario obligations, fulltail/actual signature/current evidence and scoped extension constraints remain mandatory worker reads. Relevant current ledger findings/gates/return passes/ADR/debt and complete deferrals remain required.",
+  "read_limits": [
+    "Rechecked affected changed ticket scopes/tests/ACs,10 landing-boundary files (identical complete content once with exact equality), normalized deps/mandatory sources, F1 section, full new manifest-common and current worker-context.",
+    "Read only safe projected current-authority sections to confirm exact selected content and locators; future worker must read actual then-current documents/amendments.",
+    "Did not rerun original substantive audit, all226 conservation check, original source assurance or every giant normative packet; prior Part B conservation remains relied-on unchanged assurance.",
+    "Final saved-tree path/sequence/materialization, full mandatory-input/token fit, final D203 binding and installed checker remain root/other-review duties. PASS does not claim implementation/source/human/runtime/commercial evidence or any gate passage."
+  ],
+  "input_hashes": {
+    "review/AB-corrections.json": "5cd64b005beef1dc81028dd49beab5b01a7bfdb7bbf4c4a1bab2936ba9749e5b",
+    "analysis/unified-candidates.json": "077e012c15aff062eadf8397b384ce3f7dbdfc1af9e1d3b8db9c798dee775282",
+    "drafting/coordination/inherited-gates.json": "3c1dda0d7bbf790a35a05e763bdaefa36a76b9a052a9373d65101aaee9381d5c",
+    "drafting/coordination/manifest-common.md": "f8e8939a67ab1a056cbf32ae880848274bd829ba8b83a1c6844f7101aca59f7f",
+    "drafting/coordination/worker-context.md": "42b326e3880ae710fd03402931786ad2d6685ccee6ce2a8c9e11e7c35434ebe4",
+    "drafting/admin/ADMIN01B/ticket.md": "2ea69324a21f292aa2c07942396b8cb23e2a5be8f757aafbcd8ee69aa4388838",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/ADMIN01B/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/PROOF01A/ticket.md": "4f0006b5098d3658ffd171df3dc5409fac411fd1c3eadb53e13a96f898a6fd03",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/PROOF01A/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/PROOF01B/ticket.md": "3128f0df06506104a1a15f6affe8d826bcc5952371b4940ce2e73b7bb059a771",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/PROOF01B/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/PROOF03A/ticket.md": "9fa46cb8ed9c578e9ea6bab4f8af4acfb3444d3604842e0d31dcb5763571a2d3",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/PROOF03A/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/PROOF03D/ticket.md": "5db05d0b61ea728b7fd602fb95e049907cd5a244f4cbc0234e3f7f7e9f5eeabc",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/PROOF03D/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/PROOF03B/ticket.md": "3d3ac163faedb9703f45bc1172753c0a02b3b81b5ccdd36c493568be2ccc3657",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/PROOF03B/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/PROOF04/ticket.md": "02af7e27bce1da4061f3ac412c1b792712d751aaba5ec8c5a0c201e0a67944de",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/PROOF04/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/EVAL02A/ticket.md": "3266ab18307d3481e09fec0dd4a0eb91203358808f642e4f3fea640392629fe3",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/EVAL02A/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/admin/EVAL02C/ticket.md": "a7eb66c2d2d5607ece3de7893c5eeb430d56602e39ea27068ba5b75cc6e1e7d2",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/admin/EVAL02C/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+    "drafting/discovery/SEM03B/ticket.md": "f2b08bcf0c85dd7e5167cb7b3d714784674a2b78d166f5a9f3e114a6260649ac",
+    "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM03B/landing-boundary.md": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d"
+  }
+}

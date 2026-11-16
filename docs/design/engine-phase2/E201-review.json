@@ -1,0 +1,617 @@
+{
+  "schema": "enargeia.phase2.E201.independent-review/1",
+  "status": "CHANGES_REQUIRED",
+  "recorded_at": "2026-11-13T00:18:39.626927+00:00",
+  "reviewer": "/root/phase2_admin_api_review",
+  "scope": "Original-first E201 independent API/admin review; baseline only, no candidate judgment",
+  "criteria": [
+    {
+      "id": "E-AC01",
+      "title": "Complete original capability denominator",
+      "authority": "Founder ENGINE_VISION full statement; units E201; B201 \u00a77/\u00a710",
+      "acceptance": "Every actual backend capability has appropriate shared HTTP and admin inspection, control, state, evidence, history, error and recovery paths. Cover source/catalog/discovery/acquisition, ontology/schema/mapping, canonical population queries, identity/correction, prompt/knowledge/model/agent/eval, budgets/work and recovery. Unsupported/disabled operations remain visible unmet obligations. Capability grouping is allowed; route or screen count is not evidence. Administration ships alongside its backend capability.",
+      "decisive_counterexample": "A backend-only correction or an omitted disabled capability cannot vanish from the denominator.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R1",
+          "E201-R3"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC02",
+      "title": "Complete typed authoring and readout",
+      "authority": "units E201 complete contracts; C201 \u00a711; C202 \u00a710; B201 ONT-C01\u201307",
+      "acceptance": "Each supported action has an editable request body, typed validation, outcome/readout, error and UI field/interaction contract sufficient to implement without inventing domain meaning. Immutable artifacts use new revisions/retirement/correction/disposition, not generic CRUD. Referenced plans must themselves have complete authoring/inspection contracts.",
+      "decisive_counterexample": "A POST accepting only plan_ref fails if no designed form/API can create the actual plan.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R1",
+          "E201-R2"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC03",
+      "title": "Producer-to-canonical route succession",
+      "authority": "C201 \u00a711; C202 \u00a710; B201 \u00a77; final accepted D producer tables awaited",
+      "acceptance": "Map every concrete producer route and capability to a canonical HTTP operation or explicit owned retained route/disposition. Resolve producer path/name/body differences without creating alternative authorities or silently dropping suboperations. Reuse unchanged official OpenAPI structural assurance; independently inspect semantic joins.",
+      "decisive_counterexample": "Source-profile revise or evidence validate present upstream but absent from successor map is a real gap even if all capability IDs appear.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R1",
+          "E201-R3"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC04",
+      "title": "Authenticated authority and boundaries",
+      "authority": "G3 permission_catalog/role_permissions/role_qualifiers/semantic_invariants; J1 permission_extension",
+      "acceptance": "Server-authenticated role, realm, tenant/purpose and exact scoped current policy authorize both objects and operations. Cookie mutations require CSRF; sensitive actions retain reauthentication/independent owner constraints. UI affordances, SSR, Django admin and agent tools cannot bypass shared authority. No source secrets/private metadata/hidden reasoning leaks through payloads, errors, URLs, telemetry, counts or history.",
+      "decisive_counterexample": "A stale visible activation control cannot authorize a revoked actor; client realm or author-supplied policy receipt is not authority.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R4"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC05",
+      "title": "Version, fences and uncertain completion",
+      "authority": "G4 release_guard; G5 control_protocol; C201 x_invariants I07/I08; C202 semantic constraints",
+      "acceptance": "Expected head/version, effect fingerprint/idempotency, cancellation generation, budget and fence checks occur at owner transaction/effect boundary and after waits/retries, including completed-result retrieval. Unknown transport/result is distinct from failed, cancelled or complete. UI inspects original operation before any retry; cancel fetch does not cancel durable work.",
+      "decisive_counterexample": "A timed-out mutation cannot obtain a fresh effect key and bypass a possibly completed original operation.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R2"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC06",
+      "title": "Native/semantic ABI and truthful authority",
+      "authority": "C201 x_native_bridge/x_consumer_seam; C202 x_abi_ownership/x_digest_contract",
+      "acceptance": "NativeObservationV2/native-preservation profiles remain distinct from semantic profiles and canonical assertions. Exact kind/version/digest subject/import references, native handle identity and clocks survive UI/API projection. Extraction/store/derive permissions stay separate. Consumer receipt is not activation; proposal/review is not accepted knowledge. Bind final D-core corrections after acceptance.",
+      "decisive_counterexample": "Native V2-only batch cannot be coerced into legacy F2; model-supplied source_record or content hash cannot create trusted native identity.",
+      "review_disposition": {
+        "status": "design_provision_inspected_no_additional_material_finding",
+        "findings": [],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC07",
+      "title": "Population search and query truth",
+      "authority": "B201 \u00a7\u00a74\u20135 Q01\u2013Q17, ONT-C03/06; B201-workloads /queries",
+      "acceptance": "Cross/within-model population query supports type/predicate/spatial/time/coverage filters rather than requiring known IDs. Typed result grain, evidence/origin/version, support/conflict/unknown, qualified empty, partial/truncated/denied/unavailable and completeness frames remain visible. Counts and graph degrees cannot leak restricted existence.",
+      "decisive_counterexample": "Two addresses by five role assignments cannot be displayed as ten businesses; missing or truncated results cannot be a complete zero.",
+      "review_disposition": {
+        "status": "design_provision_inspected_no_additional_material_finding",
+        "findings": [],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC08",
+      "title": "Seven clocks/modes and actual delivery",
+      "authority": "B201 \u00a74 and Q11 temporal corpus; C201 I25",
+      "acceptance": "Expose currently_asserted, observed, known, as_published, as_delivered, recomputed_history and availability with distinct required inputs and exact retained projections. Source-valid filtering is separate. Current policy governs historical results. Delivery requires actual delivery/result identity; missing retained body is unavailable, never current reconstruction.",
+      "decisive_counterexample": "At t7 current A2 and published P2 must not replace actual delivered D1/P1/A1; withdrawal at t8 denies old-view access.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R3"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC09",
+      "title": "Association, identity and correction history",
+      "authority": "B201 \u00a7\u00a73\u20135 Q02/Q05/Q15/Q16 and C01\u2013C14; final D202 semantics awaited",
+      "acceptance": "Source-record association, copied observation, scoped identifier equality, entity identity and possible continuity remain separate typed relations. Immutable decisions/history and original handles survive reversible merge/split/retract/migrate workflows. Display impact, coherent old/new views, owed repairs, current restrictions and correct authority.",
+      "decisive_counterexample": "Same address or shared brand cannot cause transitive entity equality; split cannot redirect blindly to first successor.",
+      "review_disposition": {
+        "status": "design_provision_inspected_no_additional_material_finding",
+        "findings": [],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC10",
+      "title": "Operational discovery and source understanding",
+      "authority": "B201 J01; C201 UI01\u201318; C202 \u00a710",
+      "acceptance": "Operator can steer bounded seed/frontier discovery, inspect candidate provenance/admission/coverage, author semantic knowledge/profiles/mappings, review exact proposals, activate and monitor ingest/refresh with partial/drift/re-extraction semantics. Prepopulated cards or preloaded final profiles do not substitute for production of these artifacts.",
+      "decisive_counterexample": "Seed-to-source journey must not require operator to pre-supply every final dataset ID; metadata inspection must not silently fetch rows.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R1"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC11",
+      "title": "Agent/evaluation/provider controls",
+      "authority": "Founder ER-02; C202 \u00a710/semantic constraints; G4 release_guard",
+      "acceptance": "Expose prompt/config/model/provider version limitations, knowledge and retrieval traces, tasks/tools/budgets, attempts, refusal/escalation, independent evaluation/labels, exact artifact/manifest/impact binding, promotion/downgrade/rollback. Provider/source permission remains separate; model confidence/self-approval cannot authorize deployment.",
+      "decisive_counterexample": "Unchanged provider model ID is not proof of unchanged hidden weights; changed executable artifact cannot use old evaluation.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R1"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC12",
+      "title": "Budgets, required work and recovery",
+      "authority": "B201 \u00a78/\u00a710; C201 I03/I04/I17; G4 budget_dimensions; G5 control_protocol; H5/J1 operator_origin_protocol",
+      "acceptance": "Expose unknown/null versus zero limits, same-root reservation/spend/retry accounting, actual active work versus waiting, original ages/owners and required pending duties. Recovery/restore preserves current control, source rights and original-effect identity; never reopens from stale snapshot or UI closure. ER-03 scenario arithmetic is not adopted budget.",
+      "decisive_counterexample": "Closing a work projection cannot settle upstream command or remove required correction; unknown paid maximum blocks dispatch.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R1"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC13",
+      "title": "Backed complete compound journeys",
+      "authority": "B201 J01 fixed denominator; units E201 workflows and browser acceptance",
+      "acceptance": "Declared fixture starting state must contain or precisely bind every prerequisite, identity, authority and referenced version. Trace actual typed request/result bodies across the proposed 17-step journeys through success, failure, stale authority, rejection, unknown-result and same-effect retry. Negative guards have concrete expected states and no claimed execution.",
+      "decisive_counterexample": "A successful activation response backed only by a dangling plan/evaluation ref is not a complete designed journey.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R2",
+          "E201-R4"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC14",
+      "title": "Accessible usable operator interactions",
+      "authority": "H1 state_authority; H3 display_composition; H6 \u00a72/\u00a75/\u00a77; H7 /study /downstream",
+      "acceptance": "Define information architecture, component fields/states/focus/errors/confirmation/version conflicts and bounded large-table navigation. Graph has equivalent accessible table/path inspection and actions; no drag/color/hover-only dependency. Keep independent state axes and exact evidence-row provenance. Preserve actual keyboard/browser/AT/human gates.",
+      "decisive_counterexample": "A graph-only correction impact, generic JSON blob editor or assertion cells zipped to unrelated evidence rows cannot discharge the workflow.",
+      "review_disposition": {
+        "status": "material_finding",
+        "findings": [
+          "E201-R1"
+        ],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    },
+    {
+      "id": "E-AC15",
+      "title": "Evidence scope and conservation",
+      "authority": "META_PLAN; B201 \u00a710; accepted C package limits; H5/H6/H7 gates; frozen v0.5",
+      "acceptance": "Final review relies on accepted producer freeze and exact input identities. Preserve compound original source/OBS/RC/CAP/GATE/REC/DOC/current-state/human duties at actual reliance points. Design/schema/fixture/runtime/live/human/commercial proof remain distinct. ER-04 unanswered; source/jurisdiction/buyer/budget/adoption not inferred. No repeated upstream research or provisional E acceptance.",
+      "decisive_counterexample": "A structural schema pass cannot establish browser usability, actual cross-domain relation, source permission or final founder adoption.",
+      "review_disposition": {
+        "status": "design_provision_inspected_no_additional_material_finding",
+        "findings": [],
+        "scope": "Static design review only; no operational or empirical pass"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "E201-R1",
+      "priority": "P1",
+      "status": "OPEN",
+      "title": "Close the actual domain authoring and typed readout contracts behind the capability registry",
+      "criteria": [
+        "E-AC01",
+        "E-AC02",
+        "E-AC03",
+        "E-AC10",
+        "E-AC11",
+        "E-AC12",
+        "E-AC14"
+      ],
+      "finding": "Several operational features have route names and prose editors but no complete editable domain request or typed readout. PlanInput is only target/policy/input-manifest/head/output-contract references; no writable manifest endpoint or per-operation closed manifest schema closes the demonstrated cases. StatusDocument similarly provides status/progress and references, not the claimed domain fields. The generic artifact-content reader is read-only and does not create missing manifests or specify how an ordinary resource response exposes its owner-shaped body.",
+      "counterexamples": [
+        {
+          "trace": "Create connector K via c201_ui03_15 with ConnectorDraft(max_response_bytes=1024, parser_ref=P1). GET c201_ui03_13 requires document:PlanInput, so the created ConnectorDraft cannot be returned. POST c201_ui03_16 to change max_response_bytes to2048 or parser_ref toP2 also accepts only PlanInput. Its closed schema rejects those editable fields; there is no declared manifest authoring port completing the revision.",
+          "impact": "The advertised connector version editor cannot round-trip even an already typed configuration."
+        },
+        {
+          "trace": "POST sem_c11_4 assurance-policies accepts PlanInput, while the assurance record GET sem_c11_9 returns StatusDocument. No typed assurance-policy authoring body specifies cadence/expiry/triggers/claim scope, and the read contract cannot return the accepted C202 SemanticAssuranceRecord assessed_at/due_at/expires_at/limits fields.",
+          "impact": "The promised operator assurance controls and currentness readout require implementers to invent contracts."
+        },
+        {
+          "trace": "D201 ARCH-C13 supplies collection commands /maintenance/compact, /verify, /purge. E201 changes these to /maintenance/{id}/compact|verify|purge with ControlInput/ReviewInput, but /maintenance is GET-only and no maintenance-plan creation command exists. Starting from no maintenance action, the operator cannot author the affected file/snapshot/read-lease scope and obtain the action ID through this API.",
+          "impact": "Nominal producer-row mapping loses the ability to initiate the supported maintenance capability."
+        },
+        {
+          "trace": "GET /inherited-duties and /work-items returns generic StatusDocument, whereas the M01\u2013M28 matrix promises current origin, first_detected_at, accountable owner, exact action/effect, active/wait/cash and next readout. No typed mapping in these routes binds the full inherited work projection and retained handler to those columns.",
+          "impact": "Keeping the duty IDs and prose column inventory alone does not supply the complete compound operational readout."
+        }
+      ],
+      "anchors": [
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/ConnectorDraft",
+          "line": 15967
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Input_c201_ui03_15"
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Input_c201_ui03_16",
+          "line": 20258
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Wire_c201_ui03_13",
+          "line": 15642
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/PlanInput",
+          "line": 971
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/StatusDocument",
+          "line": 600
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Input_sem_c11_4"
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Wire_sem_c11_9",
+          "line": 8061
+        },
+        {
+          "file": "E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1maintenance~1{id}~1compact",
+          "line": 27708
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Wire_e201_access_6",
+          "line": 15370
+        },
+        {
+          "file": "E201-route-successors.json",
+          "selector": "/mappings[capability_id=ARCH-C13]"
+        },
+        {
+          "file": "E201.md",
+          "selector": "\u00a7\u00a75\u20136,10"
+        }
+      ],
+      "affected_closure_scope": {
+        "all_PlanInput_consumers_requiring_explicit_disposition": [
+          {
+            "operation_id": "c201_ui02_7",
+            "route": "/v1/engine/catalog/migration-plans"
+          },
+          {
+            "operation_id": "c201_ui06_6",
+            "route": "/v1/engine/admission-proposals"
+          },
+          {
+            "operation_id": "c201_ui07_2",
+            "route": "/v1/engine/metadata-checks"
+          },
+          {
+            "operation_id": "c201_ui13_8",
+            "route": "/v1/engine/rebaseline-plans"
+          },
+          {
+            "operation_id": "c201_ui15_7",
+            "route": "/v1/engine/repair-proposals"
+          },
+          {
+            "operation_id": "c201_ui15_8",
+            "route": "/v1/engine/repair-proposals/{id}/revisions"
+          },
+          {
+            "operation_id": "c201_ui17_4",
+            "route": "/v1/engine/recovery-plans"
+          },
+          {
+            "operation_id": "sem_c08_9",
+            "route": "/v1/engine/semantic/impacts"
+          },
+          {
+            "operation_id": "sem_c11_4",
+            "route": "/v1/engine/semantic/assurance-policies"
+          },
+          {
+            "operation_id": "sem_c11_5",
+            "route": "/v1/engine/semantic/assurance-policies/{id}/revisions"
+          },
+          {
+            "operation_id": "sem_c12_4",
+            "route": "/v1/engine/semantic/ontology-extension-proposals"
+          },
+          {
+            "operation_id": "sem_c12_5",
+            "route": "/v1/engine/semantic/ontology-extension-proposals/{id}/revisions"
+          },
+          {
+            "operation_id": "arch_c14_7",
+            "route": "/v1/engine/migrations/plan"
+          },
+          {
+            "operation_id": "arch_c15_6",
+            "route": "/v1/engine/recovery/rehearsals"
+          },
+          {
+            "operation_id": "arch_c17_4",
+            "route": "/v1/engine/compatibility/evaluations"
+          },
+          {
+            "operation_id": "arch_c18_6",
+            "route": "/v1/engine/diagnostic-bundles"
+          },
+          {
+            "operation_id": "c201_ui03_16",
+            "route": "/v1/engine/connector-profiles/{id}/revisions"
+          },
+          {
+            "operation_id": "c201_ui03_17",
+            "route": "/v1/engine/capability-probes"
+          }
+        ],
+        "readout_families_to_bind": "Acquisition run/partition/attempt/evidence/acceptance/drift, semantic assurance/cache/trace, storage/copies, job/effect/budget/ledger, maintenance/migration/recovery/barrier, entity/reconciliation, authority/work/inherited-duty and metrics readouts using StatusDocument. A generic summary can remain if a precise owner-shaped read route and task-appropriate renderer are bound; not every summary requires a duplicate type.",
+        "additional_reference_only_editors": "Inspect FrameDraft/EvaluationSplitPolicy/EvaluationMetricPolicy and package retrieval/knowledge definitions for actual editable referenced manifests/policies, not only descriptors. Preserve accepted owner shapes."
+      },
+      "required_correction": "Close each affected family with exact existing owner schema imports or complete typed draft/result contracts and a real author/inspect/preview/control/history path. Reconcile producer successors operation by operation where a route was changed from collection to item. A valid guarded apply may consume refs after their actual authoring/inspection route is named. Bind UI fields and readout renderers to these bodies; retain current ownership and immutable history. Do not fix by accepting arbitrary JSON, exposing a generic API console, adding route counts, or deleting unsupported capabilities from the denominator.",
+      "affected_recheck": "Trace connector create\u2192read\u2192revise\u2192read with a changed concrete field; author/inspect assurance policy and exact due-state record; create first maintenance action from empty state; inspect one complete actual-origin work item. Inspect the grouped PlanInput/readout closure table and changed successor bindings once."
+    },
+    {
+      "id": "E201-R2",
+      "priority": "P1",
+      "status": "OPEN",
+      "title": "Define command precondition bootstrap and make unknown-outcome lookup a complete recovery protocol",
+      "criteria": [
+        "E-AC02",
+        "E-AC05",
+        "E-AC13"
+      ],
+      "finding": "The universal POST wrapper requires If-Match and a new guarded/budgeted202 Operation even for collection-only creation and operation lookup, but the named collection admission/configuration ETag cannot be obtained for several first-use commands. The lookup result is generic StatusDocument rather than a typed match/absence/unknown result bound to the original command. This leaves the documented timeout recovery path incomplete.",
+      "counterexamples": [
+        {
+          "trace": "A user wants their first source filter. E201.md\u00a73 requires the collection observed admission/configuration ETag, never*. POST /filters requires If-Match, but /filters has no GET/HEAD/bootstrap and /filters/{id} requires an existing filter. CapabilityDescriptor/ActionAvailability contain no target admission ETag or binding. No rule identifies another resource whose ETag is valid for this create.",
+          "impact": "The implementation must invent a bootstrap contract or bypass its specified precondition; the same pattern affects other collection-only commands."
+        },
+        {
+          "trace": "C6 loses the suspension response before the Operation ID arrives. Its declared next action is lookup key-C6+operation+fingerprint. POST /operations/lookup itself requires a new Idempotency-Key, If-Match, CommandContext/current budget and returns202 Operation for lookup, with x-result-schema StatusDocument. There is no lookup collection ETag read and no closed result discriminating original-operation found, authoritative absent, expired evidence, denied or still-unknown. No actual lookup request/result/next same-key retry appears in the stateful slices.",
+          "impact": "The central unknown-outcome recovery requires an unspecified command and unspecified absence proof, rather than resolving the original effect safely."
+        }
+      ],
+      "anchors": [
+        {
+          "file": "E201.md",
+          "selector": "\u00a73 preconditions/idempotency/timeout recovery",
+          "line": 27
+        },
+        {
+          "file": "E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1filters/post",
+          "line": 42203
+        },
+        {
+          "file": "E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1operations~1lookup/post",
+          "line": 38854
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/LookupInput",
+          "line": 1553
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Wire_e201_ops_2",
+          "line": 15194
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/CapabilityDescriptor"
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/ActionAvailability"
+        },
+        {
+          "file": "E201-journeys.json",
+          "selector": "/stateful_slices[id=C-stateful]/steps[id=C6]/failure",
+          "line": 19554
+        }
+      ],
+      "required_correction": "Specify where each collection/action obtains its exact precondition (a concrete bootstrap/admission read or explicitly bound existing resource), including first-use state. Classify lookup as a bounded current-authorized read/reconciliation operation with a complete typed response tied to original principal/realm/operation/key/fingerprint; do not require knowing the missing Operation ID or silently spend a fresh effect/root to discover the old one. If POST is retained for privacy, POST need not imply mutation/new202 command. Pin the fingerprint codec/subject clients must supply or provide an unambiguous server lookup identity. Define absent versus unknown/expired handling and same-key continuation.",
+      "affected_recheck": "From empty filter state obtain a real precondition then create. Carry a timed-out command through an actual typed lookup result and same-key retry or completed receipt; include missing/expired retention, conflict and current-revocation cases with no new owner effect."
+    },
+    {
+      "id": "E201-R3",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "Expose the accepted result and delivery capabilities through capability discovery",
+      "criteria": [
+        "E-AC01",
+        "E-AC03",
+        "E-AC08"
+      ],
+      "finding": "The final capability rows and route successors include ARCH-C19 and ARCH-C20, but the closed CapabilityDescriptor.capability_id enum still excludes both. GET /capabilities uses this descriptor. The central manifest-driven UI/command palette therefore cannot return these supported features without violating its schema or omitting them.",
+      "counterexamples": [
+        {
+          "trace": "Emit a current-authorized capability item with capability_id=ARCH-C20 (actual delivery/replay). It is rejected by the declared enum; replacing with an older capability ID loses the fixed producer identity. ARCH-C19 has the same defect.",
+          "impact": "Exact retained result/delivery inspection remains outside the runtime-discoverable capability denominator despite being listed in the static84 rows."
+        }
+      ],
+      "anchors": [
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/CapabilityDescriptor/properties/capability_id/enum",
+          "line": 1578
+        },
+        {
+          "file": "E201-contracts.json",
+          "selector": "/$defs/Wire_arch_c01_4/properties/items/items"
+        },
+        {
+          "file": "E201-capabilities.json",
+          "selector": "/capabilities[id=ARCH-C19 or ARCH-C20]"
+        },
+        {
+          "file": "E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1capabilities/get"
+        }
+      ],
+      "required_correction": "Reconcile the descriptor enum with the exact capability registry and preserve both explicit IDs for supported/disabled states. Update dependent fixtures/expected discovery cells, not the denominator.",
+      "affected_recheck": "Check registry-to-descriptor equality and two concrete capability response items, then their existing result/delivery UI routes. No data-core re-review is required."
+    },
+    {
+      "id": "E201-R4",
+      "priority": "P1",
+      "status": "OPEN",
+      "title": "Make positive stateful journeys satisfy their actual API authorization contracts",
+      "criteria": [
+        "E-AC04",
+        "E-AC13"
+      ],
+      "finding": "The new stateful bodies are substantially more concrete than the explicitly symbolic illustrations, but their declared positive actors do not possess the exact permissions demanded by the frozen API. The fixture role table uses a separate unprefixed vocabulary, and even charitable engine-prefix normalization does not supply the necessary actions. Therefore success examples currently rely on implicit grants inconsistent with the default-deny/current-auth model.",
+      "counterexamples": [
+        {
+          "trace": "A3 invokes arch_c04_4 as scenario-writer and expects success. The route requires engine.operations.validate. A_physical_state.sessions[scenario-writer].role grants only engine.knowledge.read, engine.knowledge.commit, engine.operations.publish and engine.knowledge.replay; validate is absent. A5 and D2 require engine.knowledge.execute, also absent.",
+          "impact": "These positive transitions should fail authorization before their owner request bodies are evaluated."
+        },
+        {
+          "trace": "C1 invokes sem_c07_11 under semantic_author with required engine.evaluation.create. The fixture authority role grants meaning.read/author/execute only. C3 requires engine.evaluation.lock-readout while independent_evaluator has evaluation.run/lock; B1\u2013B2R similarly requires engine.knowledge.create/pause/resume versus knowledge.repair. There is no exact alias or operation-grant binding supplying these capabilities.",
+          "impact": "The synthetic independent author/evaluator/control journey cannot serve as an executable normative request\u2192response chain."
+        }
+      ],
+      "anchors": [
+        {
+          "file": "E201-backend-fixture-state.json",
+          "selector": "/control_tables/A_physical_state/sessions",
+          "line": 17759
+        },
+        {
+          "file": "E201-backend-fixture-state.json",
+          "selector": "/control_tables/roles",
+          "line": 17682
+        },
+        {
+          "file": "E201-backend-fixture-state.json",
+          "selector": "/records[id=fixture-authority]/body/roles",
+          "line": 10351
+        },
+        {
+          "file": "E201-journeys.json",
+          "selector": "/stateful_slices[id=A-stateful]/steps[id=A3]",
+          "line": 15732
+        },
+        {
+          "file": "E201-journeys.json",
+          "selector": "/stateful_slices[id=A-stateful]/steps[id=A5]",
+          "line": 16477
+        },
+        {
+          "file": "E201-journeys.json",
+          "selector": "/stateful_slices[id=C-stateful]/steps[id=C1]",
+          "line": 18516
+        },
+        {
+          "file": "E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1generations~1{id}~1validate/post/x-current-permission",
+          "line": 22902
+        },
+        {
+          "file": "E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1queries/post/x-current-permission",
+          "line": 23774
+        }
+      ],
+      "required_correction": "Pin one exact role/operation grant vocabulary and scope in each independent fixture starting state, consistent with production contract semantics. Supply only the actions intended for each actor, preserving author/evaluator/release independence, tenant/realm and exact source grants. Resolve the actual frozen route permission for every stateful request and verify it against that starting state plus prior transitions; rejected mutations must exercise the intended guard rather than fail earlier for unrelated missing permission. Do not add broad administrator wildcards or infer grants from UI labels.",
+      "affected_recheck": "For all24 current stateful steps plus added R2 recovery steps, check exact principal/realm/tenant/route permission and prerequisites. Show designated positive requests eligible and unauthorized/self-review/current-revoked variants denied. Reuse accepted producer bodies and their scoped assurance; no D-core architecture audit."
+    }
+  ],
+  "candidate_review_started": true,
+  "assurance_reuse": "Root official current OpenAPI structural check and author schema expectations retained within their exact input scope; no semantic/runtime/browser proof inferred",
+  "pending_inputs": [],
+  "boundaries": [
+    "No canonical edits; only assigned scratch review files",
+    "No repository enumeration, held metadata/data, runtime/source/model calls, installs, external messages or general research",
+    "One substantive review then affected recheck; no duplicate per-capability audit or D-core R1\u2013R4 re-review"
+  ],
+  "substantive_review_completed_at": "2026-11-13T00:59:06.674869+00:00",
+  "candidate_freeze": "docs/planning/engine-phase2/E201-review-candidates.json",
+  "candidate_sha256": {
+    "E201.md": "2283f7063d655ff8ec4d5a5b08d72cc666c336488c7d9859672fefc83232417c",
+    "E201-inputs.json": "697a63e1749c0f69b46379c97cd57cf94bcd28e7e228a9f3ba44289cb5d71c1f",
+    "E201-capabilities.json": "7f309cac8ddce26796fd5e0954a5bca33a36235dbd1f3b13ecffd9123831c89f",
+    "E201-openapi.json": "a0501f7ff495b554a8d61ae16544b03ff82769afe946bbafe1829d3859a220ee",
+    "E201-contracts.json": "7473468cd9a892b95a08d8ea9973184f775c3260c86cf5dab9bfec454941ad1a",
+    "E201-route-successors.json": "daadc83b27619dc35062dd37e143a617928bdd4e74bb6817e2df3771093b1f8a",
+    "E201-journeys.json": "f7f8d5a9c6aee22d13a99473ce86967da71f99117f21d7fde3ec0a8ebc64794a",
+    "E201-backend-fixture-state.json": "71bee77c2956e4e02eda12d9b824078138574caefb2bdae1d32e4165b60b5ac2",
+    "E201-requirements.json": "0a1370a12efbd87ac8adeb001a93810fff376bc29189f17d18adc8a74c072bd5",
+    "E201-dcore-validation.json": "2475acc4e66d1b41fd6d9612f5f06479dc368a500f6cae71e3ad1e5f6e40b8cc",
+    "E201-dcore-checks.json": "3838da3bcabf4e6fd5a6257d920441d00913a5339384f064b59237acbd48496b"
+  },
+  "review_scope": "One complete substantive E201 API/admin design integration review after accepted D-core; grouped affected recheck remains. No provisional-candidate review is counted.",
+  "assurance_reused": [
+    {
+      "path": "E201-final-openapi-structure-check.json",
+      "scope": "Official OAS3.1 document structure, unique operation IDs and path parameters on exact a0501f... OpenAPI; not SchemaObject/API/runtime proof."
+    },
+    {
+      "path": "E201-dcore-validation.json",
+      "scope": "Author66 selected shape expectations including F1 UseEvaluation; no semantic/security authority conclusion."
+    },
+    {
+      "path": "E201-dcore-checks.json",
+      "scope": "Author14 static exact-ref/owner-body/retained-byte joins; no owner runtime semantics."
+    },
+    {
+      "path": "docs/planning/engine-phase2/D201-D202-acceptance.json",
+      "scope": "Accepted data-core R1\u2013R4 after one substantive review and affected corrections; architecture not reopened."
+    }
+  ],
+  "new_checks": {
+    "kind": "Read-only static schema/route/fixture inspection; no installed runtime or mounted API executed",
+    "capability_enum_omissions": [
+      "ARCH-C19",
+      "ARCH-C20"
+    ],
+    "plan_input_consumers": 18,
+    "examined": "All operation request/result shape classifications and capability/successor registry; decisive typed owner ports, lifecycle paths, all24 stateful step headers/roles/results/continuations, selected backing control/authority/current-use records, original criteria and compound duties.",
+    "limits": "The identified findings are design-integration defects, not observed exploits or measured runtime failures. No whole-archive or new source review."
+  },
+  "positive_assurance": [
+    "Accepted native V2/semantic execution/atomic group/causal vector/owner digest/result/delivery ports are directly imported and explicitly distinguished; no request to reopen accepted D-core.",
+    "Canonical population-query and seven temporal modes are retained, with explicit source-record association versus equality, old delivery bytes versus current display, and server-only receipt authorship.",
+    "Written current-policy/source-permission/no-secret/default-deny/CSRF/expected-head/fence/same-effect rules are strong; the flagged wire/bootstrap/fixture disagreements still prevent complete acceptance.",
+    "UI architecture places workbench alongside engine slices; includes typed expression editing, bounded tables/graphs with equivalent keyboard actions, state/focus/error/unknown handling and retained actual AT/human gates.",
+    "LabelDecision retains all six original truth states orthogonally to operational disposition; scenarios/actual cost and independent evaluation/autonomy gates are explicitly separated."
+  ],
+  "remaining": "Author grouped corrections, same reviewer affected recheck, then root-only acceptance. Final adoption and empirical gates remain separate."
+}

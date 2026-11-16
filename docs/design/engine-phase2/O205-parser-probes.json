@@ -1,0 +1,22 @@
+{
+  "checker_hash_matches": true,
+  "wrapper_hash_matches": true,
+  "function_exact_substring_of_actual_checker": true,
+  "proof_exact_set_equality": true,
+  "historical": {
+    "exit": 0,
+    "count": 112,
+    "original": 112,
+    "phase2": 0,
+    "equals_expected": false,
+    "ux_padding_preserved": true
+  },
+  "current": {
+    "exit": 0,
+    "count": 226,
+    "original": 112,
+    "phase2": 114,
+    "equals_expected": true,
+    "ux_padding_preserved": true
+  }
+}

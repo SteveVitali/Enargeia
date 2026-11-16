@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-11-13T02:58:14Z",
+  "records": [
+    {
+      "original_path": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/2_canonical_design_spec_v0.6_draft.md"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/packet-index.json",
+      "sha256": "6c8ebf56cace8438be7199c4eabb6b6c8539de6a57aeb7adf052905369a4c6f6",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/packet-index.json"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "04854606e4db7231355720ab81688308b4d8b4a76984243e6079f1e6311fae9d",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-synthesis-map.json"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O201-inputs.json",
+      "sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-inputs.json"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O201-final-handoff.json",
+      "sha256": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-final-handoff.json"
+    }
+  ],
+  "scope": "Exact frozen O202 review input bytes; current successor lookup is explicit, never newest-file selection."
+}

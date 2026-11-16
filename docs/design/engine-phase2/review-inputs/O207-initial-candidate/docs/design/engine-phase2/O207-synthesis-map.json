@@ -1,0 +1,138 @@
+{
+  "schema": "enargeia.phase2.O207.amendment/1",
+  "assembled_at": "2026-11-15T23:26:45Z",
+  "base": {
+    "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+    "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06"
+  },
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+    "sha256": "74c4a2ff3a81126e1431e77d47cfaaea41a8d02e13099639234c193c65f19adb"
+  },
+  "changed_sections": [
+    {
+      "section": "title",
+      "old": "specification v0.7",
+      "new": "specification v0.8"
+    },
+    {
+      "section": "status",
+      "old": "- **Status:** Draft for operator review \u00b7 2026-11-15 UTC \u00b7 v0.7. The accepted v0.6 foundation remains unchanged. This bounded successor incorporates the U.S.-only/NYC-first workload and business/POI plan; its integrated review and exact verification are recorded in the O206 handoff. Exact O204/O205 adoption/handoff remain pending.",
+      "new": "- **Status:** Draft for operator review \u00b7 2026-11-15 UTC \u00b7 v0.8. The frozen v0.7 packet remains intact. This bounded successor incorporates the actual ER-06 and ER-07 first-complete-milestone decisions. Its independent delta review, corrections and qualified verification are recorded in the separate O207 handoff. Exact O204/O205 adoption/handoff remain pending."
+    },
+    {
+      "section": "delta",
+      "old": "- **v0.6 \u2192 v0.7 delta:**",
+      "new": "- **v0.7 \u2192 v0.8 delta:** The first complete engine milestone requires useful system-generated source-understanding/mapping drafts and independently evaluated bounded real-source same-entity resolution, cumulatively with full J01 and applicable gates. Add exact owner-bound milestone protocol/readout, API/admin and currentness enforcement. Preserve competent manual baselines, deterministic ingestion, source restrictions, business/POI extension duties and all prior requirements/full tail.\n\n- **v0.6 \u2192 v0.7 delta:**"
+    },
+    {
+      "section": "0.1 active packet",
+      "old": "[packet index](design/engine-phase2/packet-index-v0.7.json), installed at `docs/design/engine-phase2/packet-index-v0.7.json`",
+      "new": "[packet index](design/engine-phase2/packet-index-v0.8.json), installed at `docs/design/engine-phase2/packet-index-v0.8.json`"
+    },
+    {
+      "section": "0.1 scoped maps",
+      "old": "Both are required at their stated scope.",
+      "new": "The [O207 amendment map](design/engine-phase2/O207-synthesis-map.json) and [first-complete-milestone contract](design/engine-phase2/16_first_complete_milestone.md) add only the named ER-06/ER-07 scope and typed owner extensions. All three maps apply at their stated scope."
+    },
+    {
+      "section": "0.2 family",
+      "old": "NYC from the bounded D203 workload/places amendment.",
+      "new": "NYC from the bounded D203 workload/places amendment; PROOF from the bounded O207 milestone amendment."
+    },
+    {
+      "section": "0.2 count",
+      "old": "giving221 literal IDs in the successor registry.",
+      "new": "giving221 preserved literal IDs. Appendix A.4 adds two compound milestone duties, giving223 literal IDs in the successor registry."
+    },
+    {
+      "section": "0.1 milestone overlay",
+      "old": "### 0.1.1 Portable documentary imports",
+      "new": "The O207 owner overlay is a mandatory, precisely bounded successor for its named E201 schema, operation, capability and enforcement selectors. The unchanged E201 source bytes remain historical/base authority; the registered overlay and O207 closed contracts define the one effective current revision. Apply its exact base-digest, old-value, composition and import-resolution rules, and advertise the resulting current schema digest. A client cannot request old capability semantics to omit a required milestone guard. No other producer clause, source permission or owner authority changes. Whole-file pinning does not make an unapplied base schema the effective successor contract.\n\n### 0.1.1 Portable documentary imports"
+    },
+    {
+      "section": "1.1 cumulative floor",
+      "old": "## 2. Semantic model: kernel, domain modules and source profiles",
+      "new": "The first complete milestone adds two cumulative obligations to this same journey: useful system-generated source interpretation/mapping drafts and a bounded independently evaluated real-source same-entity proof. A manual/expert-authored profile alone cannot pass the added draft-production duty; a supported cross-domain relation alone cannot pass identity. Partial J01 or preliminary deterministic runtime progress remains reportable. Section18.6 and the O207 owner-bound protocol govern the combined exit without replacing any of J01's nine categories.\n\n## 2. Semantic model: kernel, domain modules and source profiles"
+    },
+    {
+      "section": "6.6 draft floor",
+      "old": "## 7. Runtime discretion, model gateway and semantic assurance",
+      "new": "### 6.6 Useful system-generated drafts at the first complete milestone\n\nThe supported source/domain/format frame and permitted evidence are declared prospectively. The source-understanding task receives documentation, bounded samples and reusable domain knowledge, with exposure recorded; it does not receive a completed target profile/mapping disguised as input. The system must generate evidence-backed grain, key/reuse, time, code and population hypotheses; partial ontology mappings with source-native preservation; supported proposed joins or evidenced nonmapping; counterevidence, unresolved questions and uncertainty. Correct abstention on a case is valid, but empty syntax or universal abstention is not useful draft production.\n\nPreserve the generated artifact before human edits. Evaluate accepted-as-drafted, minor repair, major rewrite, rejection, evidence-needed and unavailable outcomes over the frozen opportunity frame, including failed attempts and costs. A useful final human rewrite does not retrospectively become a useful machine draft. Review quality and useful yield jointly with edit/review work, latency and total cost under prospectively adopted task-specific criteria. Competent manual and deterministic arms remain fair baselines and operational fallbacks. A deterministic automated draft producer may qualify; no model family, provider, recurrent per-row inference or unattended activation is mandated. Existing exposed NYC material remains exposed, not a fresh holdout.\n\nThe detailed milestone note and closed contracts bind this evidence to actual source packets/consumer receipts, task and program versions, proposed semantic artifacts, compiled/evaluated execution, independent review and the existing trusted acceptance path. No client-supplied generated/pass flag, unowned JSON report or manual checkbox can replace those owner records. Missing source authority, truth, thresholds or required evidence leaves the dependent duty unpassed.\n\n## 7. Runtime discretion, model gateway and semantic assurance"
+    },
+    {
+      "section": "12.6 identity floor",
+      "old": "## 13. Dependency-driven correction, lawful retention and ordinary recovery",
+      "new": "### 12.6 Bounded same-entity proof at the first complete milestone\n\nProspectively select one meaningful entity type, identity scope and temporal regime through source feasibility and independent truth evidence. Use at least two contributing source populations with explicit provenance and dependence. A mirror or alternate representation of the same publication is not independent corroboration. Record-copy/native-key deduplication and a cross-domain source-reference relation remain distinct tasks. This milestone ruling chooses neither building nor establishment, an exact source pair, a universal matching threshold, nor autonomous merging.\n\nThe opportunity frame includes independent positive, negative and ambiguous/unavailable cases. Measure retrieval/blocking misses as well as pair decisions and whole-membership correctness; volunteered candidate pairs alone do not define the denominator. Preserve abstentions, unsupported or oversized groups, no-candidate outcomes, label unavailability and all work/cost. Existing pair_complete or authority_key whole-group rules remain binding; similarity/transitive closure does not prove a cluster. Compare competent deterministic/authority-key and expert-reviewed baselines with any assisted method on the same adopted task and limits.\n\nBind the real-source readout to exact resolution tasks, pair assessments, membership plans, semantic/source versions, independent truth and accepted assignment/commit effects. Actual implemented merge/split/reversal, changed-support and dependent correction/history behavior additionally require controlled runtime proof. Adverse invented fixtures remain synthetic; they do not become observed source corrections. Deliberate false production merges are neither required nor authorized. Full actual J01 correction duties and the separate held-out transfer program remain unchanged.\n\n## 13. Dependency-driven correction, lawful retention and ordinary recovery"
+    },
+    {
+      "section": "17.9 admin floor",
+      "old": "## 18. Evaluation, generalization and earned reliance",
+      "new": "### 17.9 Milestone inspection and evidence-backed controls\n\nThe evaluation workbench must expose the exact milestone protocol, frozen source/task/truth/opportunity frames, generated-before-edit semantic output, review disposition, candidate/pair/group outcomes, real-source and controlled-runtime evidence layers, complete costs, owner receipts and independent lock. Display partial, failed, unavailable and stale duties separately. Explain the precise missing or invalid dependency and link to its owning source, semantic, resolution, job or evaluation view. A prior pass with withdrawn rights or changed versions is historical evidence, not current release authority.\n\nUse the registered O207 extension of the same shared author/read/run/lock/promotion/API capability machinery and existing command/currentness controls. Authoring or inspecting a protocol does not authorize its execution. Readouts are derived from trusted owner records under the declared contract; direct API callers cannot bypass a UI restriction or submit a pass result. The detailed overlay owns exact serialized types and handler bindings. This extends complete backend/admin parity and does not defer the interface until after the engine is built.\n\n## 18. Evaluation, generalization and earned reliance"
+    },
+    {
+      "section": "18.6 conjunctive exit",
+      "old": "## 19. Economics, applicability and conserved obligations",
+      "new": "### 18.6 Conjunctive first-complete-milestone exit\n\nThe first complete milestone is **full actual J01 AND useful system-generated source-understanding/mapping drafts AND bounded actual same-entity resolution AND every applicable source, independent-truth, human, runtime, accounting and current-authority gate**. The [detailed milestone protocol](design/engine-phase2/16_first_complete_milestone.md), `O207-contracts.json`, `O207-owner-overlay.json` and their complete fixtures define the exact producer/consumer and persisted readout composition. The resulting status is scoped to its source populations, task/type, versions, time and current validity; it is not a universal engine readiness or permission grant.\n\nComplete readiness is an acceptance claim, not a circular prerequisite to collecting its evidence. Properly authorized development, shadow, canary, profile evaluation and individually eligible constituent activation retain their existing scoped gates. The added complete-readiness guard applies through a server-owned stored purpose/claim policy when that complete claim is asserted or relied upon; a client cannot bypass it by omitting a field. Pauses, revocations, repairs, ordinary partial-progress readouts and valid preliminary operations do not require a future full-milestone pass.\n\nThese are cumulative acceptance layers. P0 synthetic contract checks and P1 implemented controlled behavior cannot stand in for P2 actual-source meaning or identity evidence. The actual draft and entity-resolution evidence may use the selected supported development scope with honest exposure; genuinely unseen publisher/domain transfer remains separately owed at P3. Correctly demonstrated ambiguity is useful evidence, but an all-empty/all-unresolved result cannot substitute for the required useful drafting and bounded actual identity demonstration. All attempts and unmet strata stay visible.\n\nREQ-P2-ONT-0011 and the existing A0-first clauses continue to require a competent reviewed deterministic/native baseline and earned autonomy. They no longer permit a solely manually authored target mapping plus exact source-reference links to be called the first *complete* milestone. Deterministic machine generation can meet the added drafting task if it passes its actual acceptance conditions. A0 remains preferable when it qualifies; no compulsory LLM or autonomous merge is introduced. This is a narrow timing/coverage successor to B201/F201/D203 initial-proof shorthand, not replacement of their algorithms, Q/C/J01 contracts or empirical gates.\n\nThe separately owed actual business/POI extension retains its explicit trigger/readout and cannot disappear into this new milestone. These additions do not make all-eight-domain activation, universal generalization, paid demand or commercial success prerequisites for the first technical milestone. Missing task-specific quality/yield/loss/work/cost policies or current source/independent-truth authority blocks the dependent execution or pass; budgets may remain undecided at design adoption. Historical passes cannot be recycled across changed scope, source/semantic/membership versions, policies or authority without the required re-evaluation.\n\n## 19. Economics, applicability and conserved obligations"
+    },
+    {
+      "section": "22 actual answers",
+      "old": "ER-03 permits pilot/growth comparisons",
+      "new": "ER-06 and ER-07 are answered: the founder requires useful system-generated drafts and bounded independently evaluated actual same-entity resolution in the first complete milestone. Sections6.6,12.6,17.9,18.6 and O207 implement those cumulative duties. The choice of a feasible actual entity/source scope, prospective task-specific thresholds and currently admitted execution remain evidence/activation prerequisites; no additional product-scope interview is needed to restate the answered decisions.\n\nER-03 permits pilot/growth comparisons"
+    },
+    {
+      "section": "A.4 requirements",
+      "old": "## Appendix B. Decision register and precedence",
+      "new": "### A.4 First-complete-milestone amendment\n\nThe complete compound duties and acceptance hooks below are additive; all221 prior literal definitions above remain unchanged.\n\n| ID | Complete obligation | Landing and acceptance |\n|---|---|---|\n|REQ-P2-PROOF-0001|The first complete engine milestone SHALL demonstrate independently evaluated useful system-generated source-meaning and partial ontology-mapping drafts within a prospectively frozen supported source/domain/format and all-opportunity frame, using admitted evidence and excluding a completed target answer; preserve native meaning, grain/key/time/code/coverage hypotheses, evidence/counterevidence, uncertainty and proposed joins or justified nonmapping; bind actual C201 packet/receipt through C202 task/policy/producer/output/review/program/evaluation and any dependent accepted effects to complete shared API/admin inspection; compare the competent manual/deterministic baseline, retain every failure/abstention/major rewrite/unknown and all edit/work/cost, and satisfy prospectively adopted quality/useful-yield/edit/work/cost criteria under current independent gates. Manual fallback, deterministic runtime and a deterministic qualifying automated draft producer remain valid; no model or automatic activation is mandated.|\u00a7\u00a76.6,12.6,17.9,18.6; complete O207-requirements.json /requirements/0 and the registered milestone protocol/owner overlay/fixtures; actual proof and exact adoption remain gated.|\n|REQ-P2-PROOF-0002|The first complete engine milestone SHALL additionally demonstrate independently evaluated real-source cross-source same-scoped-entity resolution for one prospectively defined entity/temporal scope with at least two contributing source populations and explicit origin/dependence, independently supported positive/negative/ambiguous or unavailable opportunities, candidate-retrieval misses, pair and whole-member-set correctness under existing pair_complete/authority_key rules, competent baselines and all-opportunity work/cost; bind D202 tasks/assessments/plans through D201 accepted assignment/effect/receipt and complete shared API/admin history, and demonstrate implemented merge/split/reversal with changed support and dependent repair on controlled cases without requiring a deliberate false production merge. First-complete exit SHALL conjunctively require full existing J01, REQ-P2-PROOF-0001, this actual identity and controlled-runtime proof, and all applicable gates with exact frozen protocol/readout/current-scope/authority dependencies; record partial/unpassed duties and the separately owed business extension, and never allow stale locks, client pass flags, synthetic-only evidence, deduplication or cross-domain association to substitute.|\u00a7\u00a76.6,12.6,17.9,18.6; complete O207-requirements.json /requirements/1 and the registered milestone protocol/owner overlay/fixtures; actual proof and exact adoption remain gated.|\n\n## Appendix B. Decision register and precedence"
+    },
+    {
+      "section": "B ER06 ER07 precedence",
+      "old": "|PREC-01 / C201 I23|",
+      "new": "|ER-06 / source drafting|Useful system-generated source meaning/ontology-mapping drafts are mandatory at the first complete milestone; operator review, manual baseline/fallback and deterministic execution remain. No mandatory model/provider or autonomous activation.|\n|ER-07 / identity proof|One prospectively scoped independently evaluated real-source same-entity proof with positive/negative/ambiguous opportunities and tested merge/split reversal is mandatory at the first complete milestone. No exact entity/source or autonomous merge selected.|\n|PREC-07 / complete milestone|O207 supersedes only first-complete-exit shorthand that would allow manual target profiles and cross-domain native references alone. Full J01 plus ER06 plus ER07 and applicable gates is conjunctive. Apply only the exact O207 owner overlay selectors; original requirement bodies, algorithms, source permissions, held-out and business/POI extension duties remain.|\n\n|PREC-01 / C201 I23|"
+    },
+    {
+      "section": "C note",
+      "old": "|O206|`docs/design/engine-phase2/O206-verification-handoff.md`|Exact revised packet, one integrated affected review and qualified static validation|",
+      "new": "|O206|`docs/design/engine-phase2/O206-verification-handoff.md`|Exact revised packet, one integrated affected review and qualified static validation|\n|O207|`docs/design/engine-phase2/16_first_complete_milestone.md`|Consolidated first-complete-milestone protocol, exact typed owner extension, fixtures and independent delta verification|"
+    },
+    {
+      "section": "C active packet",
+      "old": "The final successor packet uses `docs/design/engine-phase2/packet-index-v0.7.json`",
+      "new": "The final successor packet uses `docs/design/engine-phase2/packet-index-v0.8.json`"
+    },
+    {
+      "section": "E review scope",
+      "old": "O206 is the bounded NYC/workload/places successor.",
+      "new": "O207 is the additive first-complete-milestone successor for the actual ER-06/ER-07 decisions. Its fresh original-first independent delta review, grouped corrections if any, exact tested identities and remaining evidence boundaries are recorded in `docs/design/engine-phase2/O207-verification-handoff.md`. Prior v0.7 and all underlying owner bytes remain immutable; earlier assurance applies only to unchanged scope. The verification handoff is an audit record, not an additional source of implementation rules.\n\nO206 is the bounded NYC/workload/places successor."
+    },
+    {
+      "section": "F additive trace",
+      "old": "All20 phase2 obligations are covered",
+      "new": "O207 adds acceptance detail within OL-P2-003, OL-P2-006, OL-P2-007, OL-P2-008, OL-P2-011, OL-P2-012, OL-P2-018, OL-P2-019 and OL-P2-020. The source-drafting and same-entity requirements strengthen the first-complete milestone without removing any original outline obligation. Exact founder adoption remains pending.\n\nAll20 phase2 obligations are covered"
+    }
+  ],
+  "new_requirement_bindings": [
+    {
+      "id": "REQ-P2-PROOF-0001",
+      "definition": "The first complete engine milestone SHALL demonstrate independently evaluated useful system-generated source-meaning and partial ontology-mapping drafts within a prospectively frozen supported source/domain/format and all-opportunity frame, using admitted evidence and excluding a completed target answer; preserve native meaning, grain/key/time/code/coverage hypotheses, evidence/counterevidence, uncertainty and proposed joins or justified nonmapping; bind actual C201 packet/receipt through C202 task/policy/producer/output/review/program/evaluation and any dependent accepted effects to complete shared API/admin inspection; compare the competent manual/deterministic baseline, retain every failure/abstention/major rewrite/unknown and all edit/work/cost, and satisfy prospectively adopted quality/useful-yield/edit/work/cost criteria under current independent gates. Manual fallback, deterministic runtime and a deterministic qualifying automated draft producer remain valid; no model or automatic activation is mandated.",
+      "selector": "/requirements/0",
+      "owner_note": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "contract": "docs/design/engine-phase2/O207-contracts.json",
+      "overlay": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "fixtures": "docs/design/engine-phase2/O207-fixtures.json"
+    },
+    {
+      "id": "REQ-P2-PROOF-0002",
+      "definition": "The first complete engine milestone SHALL additionally demonstrate independently evaluated real-source cross-source same-scoped-entity resolution for one prospectively defined entity/temporal scope with at least two contributing source populations and explicit origin/dependence, independently supported positive/negative/ambiguous or unavailable opportunities, candidate-retrieval misses, pair and whole-member-set correctness under existing pair_complete/authority_key rules, competent baselines and all-opportunity work/cost; bind D202 tasks/assessments/plans through D201 accepted assignment/effect/receipt and complete shared API/admin history, and demonstrate implemented merge/split/reversal with changed support and dependent repair on controlled cases without requiring a deliberate false production merge. First-complete exit SHALL conjunctively require full existing J01, REQ-P2-PROOF-0001, this actual identity and controlled-runtime proof, and all applicable gates with exact frozen protocol/readout/current-scope/authority dependencies; record partial/unpassed duties and the separately owed business extension, and never allow stale locks, client pass flags, synthetic-only evidence, deduplication or cross-domain association to substitute.",
+      "selector": "/requirements/1",
+      "owner_note": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "contract": "docs/design/engine-phase2/O207-contracts.json",
+      "overlay": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "fixtures": "docs/design/engine-phase2/O207-fixtures.json"
+    }
+  ],
+  "conservation": "All221 prior literal definitions,109 registry rows, full section21 and frozen219 registered baseline files remain unchanged; meanings/layers/dependencies retain prior assurance, with explicit additive first-complete timing/coverage successor.",
+  "review_reference": "docs/design/engine-phase2/O207-verification-handoff.md",
+  "assurance": "One fresh original-first independent delta review plus affected corrections; static checks are not actual source/runtime/truth/adoption proof.",
+  "packaging": "Complete bounded normative closure and overlay composition must be materialized for future fresh256k implement-spec runs; all existing target/ceiling and source/human gates unchanged."
+}

@@ -1,0 +1,691 @@
+{
+  "checked_at": "2026-11-13T00:41:07Z",
+  "status": "PASS",
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "selector": ""
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "selector": ""
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "selector": ""
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "selector": ""
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "selector": "/design_schema"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "selector": "/design_schema"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf"
+    }
+  ],
+  "schema_expectations": [
+    {
+      "unit": "D201",
+      "id": "new-native-handle-0",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "new-native-handle-1",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "native-plan",
+      "definition": "NativeHandlePlan",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "native-registration-command",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "native-registration-group",
+      "definition": "CommitGroupReceipt",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "attach-A",
+      "definition": "NativeHandleAttachment",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "attach-B",
+      "definition": "NativeHandleAttachment",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "two-scope-proposal",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "allocation-AB",
+      "definition": "EffectAllocationManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "group-receipt",
+      "definition": "CommitGroupReceipt",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "accepted-envelope-0",
+      "definition": "AcceptedAssertionEnvelope",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "accepted-envelope-1",
+      "definition": "AcceptedAssertionEnvelope",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "vector-validation",
+      "definition": "KnowledgeVectorValidation",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "two-scope-release",
+      "definition": "EngineReleaseManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "population-query",
+      "definition": "QueryRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "result-exact-parts",
+      "definition": "EngineResultManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "shared-admin-delivery",
+      "definition": "EngineDeliveryRecord",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "actual-server-completion",
+      "definition": "EngineDeliveryReceipt",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "old-delivery-query",
+      "definition": "QueryRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "false-legacy-observation",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "observation_refs",
+            0,
+            "kind"
+          ],
+          "message": "'C201.NativeObservationV2' was expected"
+        }
+      ]
+    },
+    {
+      "unit": "D201",
+      "id": "uncommitted-native-handle",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "created_commit",
+            "sequence"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "unit": "D201",
+      "id": "missing-B-participant",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D201",
+      "id": "generated-result-not-delivery",
+      "definition": "QueryRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "temporal"
+          ],
+          "message": "{'mode': 'as_delivered', 'delivery_ref': {'kind': 'ResultManifest', 'id': 'R1', 'version': '1', 'digest': 'd6cedf5eee9a7b21b0750310fc20ac5565d230a33b4d9584ae582a2a924758b2'}} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "unit": "D201",
+      "id": "refenced-same-effect",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "shape-present",
+      "definition": "ValueResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "shape-xml-nil",
+      "definition": "ValueResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "shape-nil-with-guessed-value",
+      "definition": "ValueResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [],
+          "message": "{'state': 'native_nonpresent', 'native_state': 'xml_nil', 'reason': 'publisher nil', 'input_refs': [{'kind': 'observation', 'id': 'O1', 'version': '1', 'digest': '0000000000000000000000000000000000000000000000000000000000000000'}], 'selectors': ['/native/status'], 'operator_ref': {'kind': 'operator', 'id': 'preserve', 'version': '1', 'digest': '00000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "unit": "D202",
+      "id": "shape-candidate",
+      "definition": "CandidateRun",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "semantic-count-mismatch",
+      "definition": "CandidateRun",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "shape-rank",
+      "definition": "ScoreEvidence",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "shape-rank-with-probability",
+      "definition": "ScoreEvidence",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [],
+          "message": "{'kind': 'rank_only', 'score': 2.5, 'probability': 0.99, 'calibration_ref': None, 'meaning': 'comparison weight, not calibrated'} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "unit": "D202",
+      "id": "shape-selection-lineage",
+      "definition": "DependencyManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "accepted-c202-normalization-request",
+      "definition": "NormalizeRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "accepted-c202-normalization-result",
+      "definition": "NormalizeResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "accepted-c202-content-manifest",
+      "definition": "ContentManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "partitioned-content-manifest",
+      "definition": "ContentManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "changed-executed-program",
+      "definition": "NormalizeResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "partition-count-hidden-effect",
+      "definition": "ContentManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "literal-null-is-not-source-null",
+      "definition": "ValueResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "partition-body-0",
+      "definition": "PartitionContent",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "partition-body-1",
+      "definition": "PartitionContent",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "control-only-repair-no-semantic-commit",
+      "definition": "RepairRun",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "repair-transition-history",
+      "definition": "RepairTransition",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "stale-repair-transition",
+      "definition": "RepairTransition",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "normalize-refenced-same-effect",
+      "definition": "NormalizeRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "normalize-changed-dependency-same-key",
+      "definition": "NormalizeRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-connected-content",
+      "definition": "ContentManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-complete-allocation",
+      "definition": "EffectAllocationManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-current-attempt",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-accepted-receipt",
+      "definition": "CommitGroupReceipt",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-refenced-retry",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-changed-effect-conflict",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-wrong-owner",
+      "definition": "EffectAllocationManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-missing-participant",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "two-scope-repair-completed",
+      "definition": "RepairRun",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "repair-replan-new-effect",
+      "definition": "RepairRun",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "native-registered-normalization-request",
+      "definition": "NormalizeRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "native-registered-normalization-result",
+      "definition": "NormalizeResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "unit": "D202",
+      "id": "replan-transition-stable-history",
+      "definition": "RepairTransition",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    }
+  ],
+  "D201_digest_preimage_integrity": [
+    {
+      "id": "proposal-stable",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "proposal-refenced",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "proposal-dependency-change",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "accepted-semantic",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "accepted-record",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-manifest",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-effect",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "query-effect",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "repair-stable",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "repair-retry",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-record",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-refenced",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "query-same-key-changed-purpose",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "normalization-stable",
+      "sha256_matches": true,
+      "hex_matches": true
+    }
+  ],
+  "reused_unchanged": {
+    "SQL_grammar_statements": 109,
+    "sql_sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+    "D202_declared_preimage_SHA_agreements": 9,
+    "report": "D202-final-correction-standards-check.json"
+  },
+  "prior_failure": "D201-channel-correction-standards-check.json retained as actual FAIL of rejected shared_admin grant; current console correction replaces it.",
+  "limits": "Offline Draft202012 shape/ref checks with format annotations not asserted; declared UTF8/hex/SHA agreement, not profile projection/codec/runtime semantics. Channelpositive/negative semantic path requires independent affected review; no DB/transport/source/model/human/J01 proof."
+}

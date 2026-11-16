@@ -1,0 +1,46 @@
+{
+  "status": "PASS static narrow residual checks; no runtime",
+  "reviewed_corrected_baseline": {
+    "file": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/snapshot-manifest.json",
+    "sha256": "825c4c5c7d3f9d3dd3efe16596e2dfb5d4a619146a3dfc30c45c2df5b44a6f27"
+  },
+  "changed_selectors": {
+    "F201-oracles.json": [
+      "/corrections/6/native_identity_profile/source_contract_transition",
+      "/corrections/6/mutation",
+      "/corrections/6/after_occurrence_inventory",
+      "/corrections/6/expected",
+      "/corrections/6/required_trace",
+      "/corrections/6/closed_starting_state",
+      "/evaluation_owner_binding/schema_sha256",
+      "/evaluation_owner_binding/study_protocol_cases/owner_contract/sha256"
+    ],
+    "F201-economics.json": [
+      "/E201_binding/owner_contract_pin/sha256"
+    ],
+    "F201-inputs.json": [
+      "/dependencies",
+      "/affected_checks",
+      "/dependency_convergence_at",
+      "/outputs"
+    ]
+  },
+  "B201_clause": {
+    "file": "docs/design/engine-phase2/B201-workloads.json",
+    "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+    "selector": "/corrections/6",
+    "mutation": "native_key_reuse_grain_change",
+    "invariant": "New occurrence/epoch until supported crosswalk; incompatibility exposed."
+  },
+  "checks": [
+    "Original two occurrences retained byte-for-byte inside before/after inventories",
+    "Third occurrence changes resource epoch,record_kind,native_key_fields,resource revision and documented reuse discriminator",
+    "Breaking grain is revision row -> aggregate permit summary, with revision field absent and source-declared migration notice",
+    "Three distinct native tuples; no implicit identity/crosswalk/mass deletion; old mapping quarantined and required review remains pending",
+    "E permission registry hash updated; schema definitions/fixtures/OpenAPI unchanged per exact owner residual check",
+    "All original conservation bytes unchanged"
+  ],
+  "E_old_contract_sha256": "fab594ca078ceb3c75fcd6a696805e07e8a38de97bb0adb98c64d550fea7a58e",
+  "E_new_contract_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+  "limits": "Synthetic declared native-contract correction and static comparisons only; no actual source/mapping review/runtime proof."
+}

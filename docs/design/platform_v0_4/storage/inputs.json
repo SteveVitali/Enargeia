@@ -1,0 +1,255 @@
+{
+  "captured_at": "2026-11-12T04:15:35.083022+00:00",
+  "baseline": [
+    {
+      "id": "F6",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F6_artifacts/P01_contract.json",
+      "sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "selectors": [
+        "/design_schema",
+        "/schema_usage",
+        "/operation_bridge",
+        "/semantic_invariants",
+        "/propagation_matrix",
+        "/upstream_contract_selectors",
+        "/acceptance"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "G2",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "selectors": [
+        "/design_schema",
+        "/record_catalog",
+        "/wire_authority",
+        "/wire_projection_rules",
+        "/module_boundaries",
+        "/semantic_invariants",
+        "/transaction_failure_table",
+        "/proposed_limits",
+        "/compatibility",
+        "/csv_contract"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "G3",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G3_artifacts/P01_contract.json",
+      "sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "selectors": [
+        "/design_schema",
+        "/permission_catalog",
+        "/role_permissions",
+        "/role_qualifiers",
+        "/endpoint_permissions",
+        "/lifecycle",
+        "/semantic_invariants",
+        "/proposed_limits",
+        "/threat_cases",
+        "/deferred_contracts"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "G4",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "selectors": [
+        "/design_schema",
+        "/job_states",
+        "/budget_dimensions",
+        "/dependency_predicates",
+        "/consumed_interfaces",
+        "/semantic_invariants",
+        "/proposed_limits",
+        "/repair_steps",
+        "/release_guard",
+        "/g2_persistence_bridge"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "G5",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "selectors": [
+        "/design_schema",
+        "/consumed_interfaces",
+        "/g2_g4_storage_bridge",
+        "/control_protocol",
+        "/deployment",
+        "/objectives",
+        "/future_owners",
+        "/gates",
+        "/new_requirements"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "J1",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "selectors": [
+        "/schema_imports",
+        "/design_schema",
+        "/effective_security_schema",
+        "/permission_extension",
+        "/seams",
+        "/inherited_record_seams",
+        "/public_operations",
+        "/public_openapi",
+        "/sql",
+        "/console_openapi",
+        "/document_schema_catalog",
+        "/provider_verifier_bindings",
+        "/storage_semantics",
+        "/typed_document_projections",
+        "/evaluation_convergence",
+        "/refund_authority_binding",
+        "/reconciliation_protocol",
+        "/operator_origin_protocol",
+        "/private_head_authority"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "SQL",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_schema.sql",
+      "sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "selectors": [
+        "entire SQL document"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "CONSOLE",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_openapi.json",
+      "sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "selectors": [
+        "/openapi",
+        "/info",
+        "/paths",
+        "/components"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "PUBLIC",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G2_artifacts/P01_openapi.json",
+      "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+      "selectors": [
+        "/openapi",
+        "/info",
+        "/paths",
+        "/components"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "id": "G5-DEPLOYMENT",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G5_infrastructure-reliability-and-recovery.md",
+      "sha256": "4e60ef85731cff49abb9e3ec8c2478d9004d70d942b60ee30e536ccfcf5495ae",
+      "selectors": [
+        "## 2. Concrete conditional deployment",
+        "## 3. Current authority and independently trustworthy restore witness",
+        "## 4. Release, configuration and migrations",
+        "## 5. Backup and recovery runbooks",
+        "## 6. Objectives, observability and incidents"
+      ],
+      "read_scope": "Only consumed exact selectors and SQL objects described in transactions.md; no archive/source/proof-history review claimed"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/O3_artifacts/P01_packet_index.json",
+      "sha256": "a312611294a9cf0cd7bfd3dc9b002635ecd63c7f72fc8329ed4d2a99bdee75b2",
+      "role": "scope/procedure/index authority"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "119b9d9447bc48f276ce987d8dbdad6b06ee3f1939f28ba2c5b10732f5158a37",
+      "role": "scope/procedure/index authority"
+    },
+    {
+      "path": "/tmp/enargeia-scope-repair-20261112.md",
+      "sha256": "b3fe4e28e018e83ab1fb716babd8c86515c10b386de4d63b9439be38d9afd29e",
+      "role": "scope/procedure/index authority"
+    }
+  ],
+  "contracts_packet": {
+    "captured_inventory_path": "/tmp/enargeia-platform-contracts-20261112/inventory.json",
+    "inventory_sha256": "d9a0fbf402f633fbeb2d21c10f77a2a9dc1f0e2b2a4393a4397e6e199e150127",
+    "inputs": [
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/core.schema.json",
+        "installed_relative_path": "../core.schema.json",
+        "sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+        "role": "normative closed core/request/response schema"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/permit-profile.schema.json",
+        "installed_relative_path": "../permit-profile.schema.json",
+        "sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+        "role": "normative synthetic native/domain schema"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/licence-profile.schema.json",
+        "installed_relative_path": "../licence-profile.schema.json",
+        "sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+        "role": "normative synthetic native/domain schema"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/operations.json",
+        "installed_relative_path": "../operations.json",
+        "sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+        "role": "normative operation/auth/permission/semantic matrix"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/export-contract.json",
+        "installed_relative_path": "../export-contract.json",
+        "sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+        "role": "normative CSV/export rules"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/csv-row.schema.json",
+        "installed_relative_path": "../csv-row.schema.json",
+        "sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+        "role": "normative closed CSV row shapes"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/authority-joins.json",
+        "installed_relative_path": "../authority-joins.json",
+        "sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+        "role": "normative producer/consumer/current-authority seams; storage integration pending"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/protocol.md",
+        "installed_relative_path": "../protocol.md",
+        "sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+        "role": "normative cross-record invariants and operation semantics"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/semantic.schema.json",
+        "installed_relative_path": "../semantic.schema.json",
+        "sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+        "role": "normative closed semantic mapping/predicate/rule schemas"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/semantic-contract.json",
+        "installed_relative_path": "../semantic-contract.json",
+        "sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+        "role": "normative finite synthetic predicates/mappings/F5-compatible rules/materiality/activity-family/profile bindings"
+      },
+      {
+        "captured_candidate_path": "/tmp/enargeia-platform-contracts-20261112/schema-registrations.json",
+        "installed_relative_path": "../schema-registrations.json",
+        "sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+        "role": "normative exact schema selector/digest and rule/profile registration handoff"
+      }
+    ],
+    "installed_relative_inventory": "../inventory.json"
+  },
+  "authority": "Historical baseline unchanged. Only platform namespace and operation joins are successor. Root alone canonical writer.",
+  "path_note": "Absolute candidate paths are capture provenance only; installed_relative_path and root packet index are active locators.",
+  "final_pin_reconciliation": "Root reconciled final R4 navigation fix: complete CSV fixtures and explicit unpaired permit navigation row grain; inherited core schemas/rules/API/authority, storage SQL and consumer behavior unchanged. Exact packet index owns current installed paths."
+}

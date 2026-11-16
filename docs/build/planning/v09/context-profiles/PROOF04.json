@@ -1,0 +1,82 @@
+{
+  "ticket": "PROOF04",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 3385,
+    "DEFERRALS": 1835,
+    "worker_context": 698,
+    "current_manifest_global": 3022,
+    "current_ledger": 1458,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "current_own_dependency_requirement_rows": 3997,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/PROOF04/normative.json",
+      "sha256": "af97f1048c53449e80f5ead85584fa564b409e1b5cc208b5b3408f3f3e22c221",
+      "bytes": 69400,
+      "tokens": 19261
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF04/prose.md",
+      "sha256": "59be22f1b09d2e87c1c0c4fd8e0a0740c8f5f249327056490a29a08a231a5aa4",
+      "bytes": 24289,
+      "tokens": 4804
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF04/requirements.json",
+      "sha256": "31fbab90814f8485116e9f560c7202e7ffb9536b9dc628c0f7859fb989266064",
+      "bytes": 13471,
+      "tokens": 3757
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF04/landing-boundary.md",
+      "sha256": "efd5fe5b002c86705de8d2812a880401ebfff8b9b259b4cd43403329f5bb97f7",
+      "bytes": 2718,
+      "tokens": 532
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF04/requirements-owner.json",
+      "sha256": "634f6267f20b398c757e72ed456cd5be1baa11e52ecc495e4f173a0c3d7d22c0",
+      "bytes": 8163,
+      "tokens": 2118
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF04/A3-approved-clarification.md",
+      "sha256": "16fa622ad59d4c9f04cf022d9e1e75a313592b9bef62a70d3299655b4f1bbeae",
+      "bytes": 3722,
+      "tokens": 703
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF04/A3-fixture-consumption-binding.json",
+      "sha256": "5a24d99139f62402fcb7521bcd04ce8224b964412cfa1870b6884b221d3d6217",
+      "bytes": 12442,
+      "tokens": 2967
+    }
+  ],
+  "companion_tokens": 34142,
+  "ticket_initial_and_reread": 4862,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500
+  },
+  "complete_companion_reread_reserve": 3415,
+  "unknown_tokenizer_margin": 5670,
+  "full_run_estimate": 107454,
+  "independent_reviewer_estimate": 87093,
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow. Original instruction/layers and all mandatory inputs counted, not initial-read only."
+}

@@ -1,0 +1,104 @@
+{
+  "operations": [
+    {
+      "operation_id": "requestSignup",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/signup",
+      "request_schema": "SignupRequest",
+      "response_schema": "AcceptedRequest",
+      "success_status": 202,
+      "owner_session_required": false
+    },
+    {
+      "operation_id": "verifyMailbox",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/verify",
+      "request_schema": "VerifyMailboxRequest",
+      "response_schema": "AccountResult",
+      "success_status": 200,
+      "owner_session_required": false
+    },
+    {
+      "operation_id": "createSession",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/login",
+      "request_schema": "SessionRequest",
+      "response_schema": "AccountResult",
+      "success_status": 200,
+      "owner_session_required": false
+    },
+    {
+      "operation_id": "endSession",
+      "method": "delete",
+      "path": "/console/platform/v0.1/account/session",
+      "request_schema": "EmptyRequest",
+      "response_schema": "AccountResult",
+      "success_status": 200,
+      "owner_session_required": true
+    },
+    {
+      "operation_id": "reauthenticate",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/reauth",
+      "request_schema": "ReauthenticationRequest",
+      "response_schema": "AccountResult",
+      "success_status": 200,
+      "owner_session_required": true
+    },
+    {
+      "operation_id": "requestRecovery",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/recovery",
+      "request_schema": "RecoveryRequest",
+      "response_schema": "AcceptedRequest",
+      "success_status": 202,
+      "owner_session_required": false
+    },
+    {
+      "operation_id": "completeRecovery",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/recovery/complete",
+      "request_schema": "CompleteRecoveryRequest",
+      "response_schema": "AccountResult",
+      "success_status": 200,
+      "owner_session_required": false
+    },
+    {
+      "operation_id": "listCredentials",
+      "method": "get",
+      "path": "/console/platform/v0.1/account/credentials",
+      "request_schema": null,
+      "response_schema": "CredentialList",
+      "success_status": 200,
+      "owner_session_required": true
+    },
+    {
+      "operation_id": "issueCredential",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/credentials",
+      "request_schema": "IssueCredentialRequest",
+      "response_schema": "IssuedCredential",
+      "success_status": 201,
+      "owner_session_required": true
+    },
+    {
+      "operation_id": "revokeCredential",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/credentials/{id}/revoke",
+      "request_schema": "RevokeCredentialRequest",
+      "response_schema": "AccountResult",
+      "success_status": 200,
+      "owner_session_required": true
+    },
+    {
+      "operation_id": "createPrivacyRequest",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/privacy",
+      "request_schema": "PrivacyRequest",
+      "response_schema": "AccountResult",
+      "success_status": 202,
+      "owner_session_required": true
+    }
+  ],
+  "semantics": "Canonical \u00a7\u00a715/19.2; immutable secret-free diagnostics; exact G3/J1 current authority; no source permission"
+}

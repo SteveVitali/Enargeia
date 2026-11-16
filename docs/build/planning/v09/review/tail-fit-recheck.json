@@ -1,0 +1,78 @@
+{
+  "schema": "enargeia-v09-tail-fit-affected-recheck/1",
+  "at": "2026-11-16T08:36:24.770838+00:00",
+  "verdict": "PASS_CONDITIONAL_RESERVATIONS",
+  "scope": "Affected numerical full-tail reservation and authority/read protocol recheck only. Existing Part B substantive/affected PASS reused; no upstream audit or actual future runtime-fit certification.",
+  "findings": [],
+  "closed_clarifications": [
+    "Full own numerical envelope/read protocol and every invocation-required skill mode/reference beyond measured SKILL.md explicitly consume the declared input allowance; they are not free or omitted.",
+    "GATE-ACCEPT has a separate109767-token human_gate_recording_assistance envelope, covering complete current evidence, signature/disposition presentation and actual verbatim human record. It remains a non-implement-spec human gate; no proxy signature or fabricated approval."
+  ],
+  "mechanical": {
+    "profiles": 17,
+    "stages": [
+      "CAP.1",
+      "CAP.2",
+      "CAP.3",
+      "GATE-ACCEPT",
+      "REC.1",
+      "REC.2",
+      "REC.3",
+      "DOC.1",
+      "DOC.2"
+    ],
+    "all_arithmetic_recomputed": true,
+    "common_measured_base": 30929,
+    "global_authority_tokens": 9723,
+    "dispatch_contract_tokens": 2919,
+    "parent_input_reservations": {
+      "complete_matrix_live_registers_manifest_rows_and_handbacks": 26000,
+      "cross_seam_code_tests_and_exact_disputed_source": 6000
+    },
+    "child_input_reservation": 24000,
+    "work_reserves_each": 22000,
+    "reread_rule": "ceil(10% of global authority + dispatch contract + full assigned input allowance)",
+    "unknown_margin_rule": "ceil(8% of measured base + assigned input allowance); a proxy uncertainty estimate, not measured actual-model guarantee",
+    "coordinator_range": [
+      110616,
+      113119
+    ],
+    "bounded_contribution_range": [
+      101176,
+      103679
+    ],
+    "gate_assistance": 109767,
+    "minimum_margin_below128000": 14881,
+    "all_below115200_exception_screen": true,
+    "all_above89600_target": true,
+    "global_excerpt_exact": true,
+    "global_excerpt_hash_and_current_v091_source_hash_match": true
+  },
+  "substantive_checks": [
+    "Complete current226-row matrix with every required/achieved layer, evidence, owed leg, accepted scope and conditional disposition remains a single parent responsibility; allowances cannot authorize dropping or condensing away required fields.",
+    "Coverage/dispatch ownership remains complete over all canonical sections/appendices, full original/new definitions/compound legs/imports and affected final files. Cross-domain producer AND consumer code/seam evidence is counted and inspected.",
+    "Every initial CAP.1 requirement and seam verdict is sealed for all participants before ANY participant reads per-ticket run ledgers. Bounded integration adjudication is explicit if parent disputes exceed fit; original-first evidence cannot be erased.",
+    "CAP.1→CAP.2→CAP.3→GATE-ACCEPT→REC.1→REC.2→REC.3→DOC.1→DOC.2 sequence and duties survive. Original24/48/12/5 composed cases, owned D-ID skips, separate engineering/satisfied sums, actual signature, current REC behavior/backlog/PR graph and documentation modes remain intact.",
+    "Each stage artifact/readout requires CI for every open stack PR with read_at and authorized production probe ID/UTC/result/SHA256≤24h where described; no-production scope is verified, not invented. live_verification=false does not waive mandatory reads, and mutating probes retain separate authorization.",
+    "The current global excerpt exactly reconstructs whole selected source sections0,1,8,20,21,Appendices B/D plus complete preambles/A3 addendum from approved v0.9.1. Current source/held authority remains additional mandatory common context, not replaced by static excerpt."
+  ],
+  "tradeoff": "All profiles exceed89600 target, but retain full shared authority and one coherent whole-stage judgment. Declared coordinator reservations110616–113119, children101176–103679 and human gate109767 remain below115200 screen and at least14881 below128000. This is a consciously bounded reservation exception, not proof that actual future full226-row matrix/code/handbacks/skills fit. Every exact future input must be materialized and measured separately for parent and child. No approval to spend the outer153600 ceiling.",
+  "mandatory_runtime_conditions": [
+    "Measure all actual current mandatory instructions, full matrix/register/manifest rows, skill mode/reference docs, code/tests/evidence, rerereads and handbacks before dispatch. Unknown sizes are not zero.",
+    "If any allowance or actual complete-run screen fails, repartition complete coverage/adjudication or use reviewed scoped extension inside the same stage BEFORE dispatch/overflow. Never omit normative content, fields, original obligations or verification; never rely on compaction.",
+    "Final coordinator must still fit its complete matrix and whole judgment after additional integration levels; reducing visible fields is not a remedy.",
+    "Future CAP.3 gap volume, actual code/runtime environment and live evidence remain unknown. A reserved envelope is not implementation, actual runtime/source/human proof or a passed gate."
+  ],
+  "read_limits": [
+    "Read full updated dispatch contract, full50663-character global excerpt, every numerical row/metadata field and generator accounting; independently recomputed all17 profiles and exact excerpt/source identities.",
+    "Reused prior all9tail contract substantive review; checked affected new read/budget references and human gate accounting.",
+    "No renewed broad requirement/source audit, no model-specific tokenizer certification, no actual future code/run measurement, no canonical writes, no implementation or network/source acts."
+  ],
+  "input_sha256": {
+    "drafting/coordination/tail-dispatch-contract.json": "3b5be3f02af6a6fe43dc451eda534ec0e07544dfdc4c7e147c287e4cd95a7eb1",
+    "drafting/coordination/tail-global-authority.md": "d6122f7b0b3b33a2435e3770e63d132dc5463829c2ecc37ffc174025ea27eb3f",
+    "drafting/coordination/tail-context-envelopes.json": "fe201c8cb06539dcef7d8f34dda5ce8898a42749d68ed74608aef48283f85f23",
+    "tools/prepare_tail_budgets.py": "fc85955c7e120b000d0ae5e317f5a75bf734c9021ce252952299d16eaf1ff869",
+    "analysis/final-context-measurements.json": "1b6830fc3ec391329b5cb7a97839485498a486c83c6742c1e8d5add203cce862"
+  }
+}

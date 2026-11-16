@@ -1,0 +1,71 @@
+{
+  "recorded_at": "2026-11-15T21:23:50Z",
+  "kind": "explicit founder geography amendment; no new research unit",
+  "verbatim": "Minor note that I should have said earlier, but I should have mentioned that I want to start entirely in the U.S., so things like toronto should stay out of scope for at least a while. And similarly, I live in NYC, previously in Philadelphia, so I'd strongly prefer that we start with New York before Chicago, for example, though Chicago is still very much fair game, just as any other major city in the country is (San Francisco, etc.)",
+  "ruling": "Initial operating/proof scope is U.S.-only; Toronto and other non-U.S. jurisdictions are deferred for an unspecified period. Strong founder preference for New York before Chicago; NYC is the working first-city interpretation given the stated residence. Chicago and other major U.S. cities remain eligible later; Philadelphia is relevant personal context, not a mandated second city. No exact source, domain/workload, expansion order or date is selected by this clarification.",
+  "mutations": [
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "previous_sha256": "ab4371b1e808bb58d664b4c3a86b65a3411f97f7cd0a00c4f25bec70cdf76176",
+      "sha256": "10ffbedf1d748e7d0de44985bb0c02c4037ee269abc8cdad05556c3d95333d23"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "previous_sha256": "41f491f4291138238b8f200417d6b567300b225791630c03772edafb90e6205b",
+      "sha256": "1bac3e530cd09e4a9f631afdd712caeed7e7d5779c5dcda93f6e41bb3c8af8f5"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "previous_sha256": "c2b1aac93f9f7228219c29a6a1768a5be648e5b383f3f7873e5aef435907e315",
+      "sha256": "4e7a13406c297e9c53ff0f3d238761e5296ac9ebabf71ec12e7608c02ebfd36a"
+    },
+    {
+      "path": "docs/design/engine-phase2/14_founder_adoption.md",
+      "previous_sha256": "856f9c19363d9a852616eae856bf72e25bb3db526f65b4196e994a4e8acd9619",
+      "sha256": "ab40d6c61306a54f2e09165e180d153f2670d04a4b9a10028a6643599d2ac63a"
+    },
+    {
+      "path": "docs/planning/REVIEW_INDEX.md",
+      "previous_sha256": "cc4d8372121613c23f33940dcf6b8130b3dfc811582e6fd0c5a58f3fedf02d8d",
+      "sha256": "7d2dfd5f72aea64ac892176bf44975ded9ba259f7fae996d99bd0e860264672a"
+    },
+    {
+      "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "previous_sha256": "9a10a62e83c2da821ac8ed53035ffe67cd9ef3c9d03eb38981697c091b3b0840",
+      "sha256": "7f4ecd539d137f21b92ea2e0fe5b3d778209dfd6418e6ef40fc94b791db58bbe"
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "previous_sha256": "69fc0a29a3d8879363aea72749ee12c880040b1141cd11256e2c60b6a60c3534",
+      "sha256": "649c18168259e027660ef32e4491fa00abc2b170e40f9178e9ded374307a07ba"
+    }
+  ],
+  "unchanged_reviewed_identities": {
+    "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+    "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+    "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+  },
+  "normative_revision_status": "queued for affected integration; no exact adoption",
+  "review_scope": "Direct founder statement recorded without new substantive research/design claims; unchanged B203 assurance reused; affected future design review retained",
+  "validation": {
+    "status": "PASS",
+    "scope": "Isolated ledger planning check; exact founder wording and unchanged reviewed pins; no source/runtime/full-packet re-audit",
+    "command": [
+      "bash",
+      "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+      "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-geography-planning-z6mmjnpt",
+      "--planning",
+      "docs/planning/engine-phase2/research-ledger.md",
+      "--json",
+      "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/geography-planning-validation-2026-11-15.json"
+    ],
+    "exit_code": 0,
+    "projection": {
+      "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-geography-planning-z6mmjnpt",
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "4e7a13406c297e9c53ff0f3d238761e5296ac9ebabf71ec12e7608c02ebfd36a"
+    },
+    "report": "docs/planning/engine-phase2/geography-planning-validation-2026-11-15.json",
+    "report_sha256": "7a99d121270e709e9ebcb2c73b39eff987089c2dac0c2d949fa6e51264ded6f3"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "schema": "enargeia.phase2.O203.verification/1",
+  "checked_at": "2026-11-13T03:05:40Z",
+  "status": "Design/review/correction/static verification complete; exact founder adoption and O205 remain pending",
+  "canonical_packet": [
+    {
+      "path": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "bytes": 345541
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index.json",
+      "sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "bytes": 259601
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "245b1cd5e28964b3a48175bba096b94f32450c9aae8b7d6dc21d9a249af2a157",
+      "bytes": 380312
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-inputs.json",
+      "sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "bytes": 46168
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-documentary-relocations.json",
+      "sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+      "bytes": 13159
+    }
+  ],
+  "review_records": [
+    {
+      "path": "docs/design/engine-phase2/12_integrated_review.md",
+      "sha256": "c1605a8a143640611f27a6e0a5db0923b45efba4baa52b8487e9fd80a38af063",
+      "bytes": 15060
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-review.json",
+      "sha256": "640c0ebf1340cc7fdc4341204c04d5cdcbf8ccce0b90857c15610aeb9737ad79",
+      "bytes": 34312
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-review-inputs.json",
+      "sha256": "01927cd36c742ef3ddf1a922c86725ab28acc21e42837d78ec96399148bcba4d",
+      "bytes": 13657
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-recheck.md",
+      "sha256": "71840251e7d8d82de4b4601373d8b68d930beca2caa024911ecca3092b49ccb0",
+      "bytes": 4657
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-recheck.json",
+      "sha256": "bd29dd0803db7cbefe456297d6b2a362a01c6b71f146f59c1248f93c9e9766d9",
+      "bytes": 6465
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-recheck-inputs.json",
+      "sha256": "b4a520c201ec6768f4573f8fac7f4d24ad49ea5c7d5dac950f8dce8d0f4351bf",
+      "bytes": 11706
+    }
+  ],
+  "qualified_checks": [
+    {
+      "path": "docs/design/engine-phase2/O203-packet-identity-check.json",
+      "sha256": "e027d02c0fd293f8d4555acbae887f477a6d7c90174451f20a1c8b576075826b",
+      "bytes": 57921
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-input-reconciliation.json",
+      "sha256": "d76788152ee5b02cc4e568a8205b0eaebdfbe5aae945e24e91fd2df89b954794",
+      "bytes": 6077
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-requirement-parser-check.json",
+      "sha256": "495a5a2e36fb115867fbbf9ac0c60278675f74ca17b35d9fbdb3ea8016751989",
+      "bytes": 1443
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-conservation-check.json",
+      "sha256": "cd424c0bffb8464c9724c819bbb6265d288f4c0c42221c055c9c4dd377f26421",
+      "bytes": 88042
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-conservation-affected-check.json",
+      "sha256": "82db4b669e8a7ab44b36ff2b9ba96fb3ecc088d37744549ad323da882d231452",
+      "bytes": 1794
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-relocation-check.json",
+      "sha256": "31384c3282b57f8b0cff44b4b8356515aa6fe9ed0c22f6fdc461f43b38fd3fa2",
+      "bytes": 4451
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-document-structure-check.json",
+      "sha256": "a367d8f7425eada169e250e73947e404ecaeae371ec11b0ca27080731cd14604",
+      "bytes": 1157
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-inherited-packet-identity-check.json",
+      "sha256": "2213f1d57b91beec3f3eca28a2e03ac6c95cca6d869515fa84688fe6f247f5d9",
+      "bytes": 47869
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-accepted-core-schema-dependencies.json",
+      "sha256": "474f37f441b1373d10a04f3e41969f6a472db4e834d46d51db5b849f3e550615",
+      "bytes": 374523
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-E201-study-schema-dependencies.json",
+      "sha256": "853af39990a2fc6adbc84e71f7c856dad1f74106873c1b7bf9ab80e91d1a0370",
+      "bytes": 1217282
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-SQL-composition-grammar-check.json",
+      "sha256": "2d6fbe5d9ce8f1d54b30dd13c9045ce96d414bf0092c1231450ca25a0c75310f",
+      "bytes": 1311
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-openapi-structure-check.json",
+      "sha256": "dfc8217c090548e8cc86d80d064065e4e2ec5bdd0652e3ce0a74501a97429a0b",
+      "bytes": 662
+    }
+  ],
+  "planning": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "2ad0a0cfd0818844f54edc783223d4c04fb872ec5e825a49841f6be42c1a333d",
+      "bytes": 12286
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "97d0d2bf891f6a32fe5104e8d9f7a3a82a14cbc918e29cc22c5dbe9c39c062fc",
+      "bytes": 20737
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "sha256": "8bd3b7a8ef8bd0368d5b73de422610f2824e51f8e1b2c27e9c29bf926e92d741",
+      "bytes": 32584
+    },
+    {
+      "path": "docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "03c3fde6c3d912b6c8f5c7ede2a4728e1294c2f77944010a56b9af2847065095",
+      "bytes": 5448
+    },
+    {
+      "path": "docs/planning/engine-phase2/planning-validation.json",
+      "sha256": "b4128664c57728e727d33c40531a0aaa449b0d4902e0136bb10ab889e363c090",
+      "bytes": 489
+    },
+    {
+      "path": "docs/planning/engine-phase2/validation-inputs.json",
+      "sha256": "9a0fd3def7cc57b52e0e3638e6ba59bda9b21aa37a7a119f3262eb4bce5bfcab",
+      "bytes": 1820
+    }
+  ],
+  "baseline": {
+    "path": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/snapshot-manifest.json",
+    "sha256": "1e82466fb664d36427caf4a8bc20a42382e69cc8de0b36fc76e764a96c95d778",
+    "bytes": 1572
+  },
+  "limits": "Exact input and report identities; each report retains its own static/read scope. No database, handler, browser, source, model, human, empirical or current external-state proof. No implementation or source/external authorization."
+}

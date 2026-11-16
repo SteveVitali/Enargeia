@@ -1,0 +1,63 @@
+{
+  "unit": "B205/D203",
+  "recorded_at": "2026-11-15T21:53:13Z",
+  "purpose": "Resolve exact nested field/type design gaps from B205 handoff, within prospective root six-page documentary allowance",
+  "source_schema_version": "v2.0.0",
+  "sources": [
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/places/place/",
+      "read_scope": "field table25\u201375 and version/update; displayed examples excluded",
+      "supported_design_fact": "Place fields names/taxonomy/operating_status/id/version and type Point; source schema v2.0.0, page updated2026-09-17",
+      "read_date_utc": "2026-11-15",
+      "body_retained": false
+    },
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/common/names/",
+      "read_scope": "lines42\u201357/72; no linked CommonNames/NameRule/StrippedString definitions",
+      "supported_design_fact": "names primary required when object present, StrippedString minLength1; common optional map, rules optional list; only primary projection concretized here",
+      "read_date_utc": "2026-11-15",
+      "body_retained": false
+    },
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/places/types/taxonomy/",
+      "read_scope": "lines29\u201358, semantic examples treated illustrative only",
+      "supported_design_fact": "primary SnakeCaseString; hierarchy ordered general\u2192specific list minLength1 unique; primary equals last; alternates optional unordered list minLength1 unique, not in hierarchy and no ancestor redundancy with primary/other alternates; actual taxonomy graph/vocabulary needed for ancestor validation",
+      "read_date_utc": "2026-11-15",
+      "body_retained": false
+    },
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/system/ref/id/",
+      "read_scope": "lines37\u201349/72",
+      "supported_design_fact": "string minLength1 no whitespace pattern ^\\S+$; not a UUID-only rule; GERS membership separately established",
+      "read_date_utc": "2026-11-15",
+      "body_retained": false
+    },
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/common/feature_version/",
+      "read_scope": "lines42\u201352/71",
+      "supported_design_fact": "nonnegative int32:0..2147483647; no observed ordering/reuse guarantees",
+      "read_date_utc": "2026-11-15",
+      "body_retained": false
+    },
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/places/types/operating_status/",
+      "read_scope": "lines29\u201347",
+      "supported_design_fact": "enum open, permanently_closed, temporarily_closed; source general operating-state assertion, not current hours or independent physical truth",
+      "read_date_utc": "2026-11-15",
+      "body_retained": false
+    }
+  ],
+  "accounting": {
+    "primary_targets": 6,
+    "web_calls": 2,
+    "dataset_api_payloads": 0,
+    "new_source_admission": false,
+    "remaining_root_new_target_allowance": 0
+  },
+  "limits": [
+    "No full dataset schema claim: CommonNames/NameRule/geometry CRS/serialization and underlying SnakeCase/StrippedString definitions not opened; preserve native values and explicit partial mappings instead of invented parser semantics",
+    "Full taxonomy vocabulary/hierarchy equivalence and ancestor checks require exact versioned input; no inferred alignment to PLUTO LandUse",
+    "Place page displayed publisher example names/addresses/contact values; excluded from analysis and retained deliverables, not data or labels",
+    "No actual feature/GERS/reference links, rights renewal or operating truth established"
+  ]
+}

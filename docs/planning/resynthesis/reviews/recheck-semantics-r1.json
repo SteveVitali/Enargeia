@@ -1,0 +1,112 @@
+{
+  "reviewer": "/root/v05_review_semantics_experience",
+  "time": "2026-11-12T08:09:53.420652+00:00",
+  "scope": "Affected-only SE-1/SE-2 recheck, same integrated review; no original research or full assurance repeat",
+  "verdict": "SE-1_CLOSED_SE-2_REQUIRES_TWO_NARROW_CORRECTIONS",
+  "verified_hashes": {
+    "docs/2_canonical_design_spec_v0.5_draft.md": "793fdb4a5b642a43ef4eecd884f3a395fa01db021d8b07ed825be1b5bb992fe0",
+    "docs/design/platform_v0_5/discovery.schema.json": "ee295cd10dae909c7c771286c495431740ef8c1a435b649171b8be49ead86d1f",
+    "docs/design/platform_v0_5/discovery.openapi.json": "d9c8ff9448da521d46e8ae38fd07ef87845d1811aceb7a85de7a506f98df59d7",
+    "docs/design/platform_v0_5/discovery-operations.json": "ea4228a7be3dc54f9ab15e15d6cb298b85b7b732e0d0c31aaa3c5ae12683ad08",
+    "docs/design/platform_v0_5/discovery.sql": "ef96dc61e5f71919764d71618de01423e5049c312e8a0e744f83db90240f43e7",
+    "docs/design/platform_v0_5/discovery-protocol.md": "661e68c8931295935b5044dd5c6ea209c3fd8f80b34fc6574cdad1ae5488f3e6",
+    "docs/design/platform_v0_5/browser-security.md": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+    "docs/design/platform_v0_5/evaluation-extension.md": "7e7397638f31dcca441e9bf9b68fe1f342f76e36984dafa860c921a9bf7b2775"
+  },
+  "closed": {
+    "SE-1": "Baseline-only createExport enforced by guard_export, export_binding terminal window_completion/membership_seal FKs and ready unique-case count; UI/client explicit fresh baseline; nonempty baseline -> empty changes cannot replace with empty export.",
+    "SE-2_core": "Full current_member distinct from interval discovery_member; bounded seal equality; current-authority-first coarse exit reset; explicit existential current occurrences and Event.first_observed_at half-open predicate; possible qualification; finite root/predecessor retention; unchanged and changed member behavior are now concrete."
+  },
+  "remaining_findings": [
+    {
+      "id": "SE-2a",
+      "severity": "P1",
+      "status": "OPEN",
+      "title": "Separate correction-only delivery from current query membership application",
+      "locations": [
+        {
+          "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+          "lines": [
+            899,
+            1143,
+            1160
+          ]
+        },
+        {
+          "path": "docs/design/platform_v0_5/discovery-protocol.md",
+          "lines": [
+            62,
+            74
+          ]
+        },
+        {
+          "path": "docs/design/platform_v0_5/discovery.schema.json",
+          "selector": "/$defs/Page/properties/groups and /$defs/MembershipQualification"
+        },
+        {
+          "path": "docs/design/platform_v0_4/core.schema.json",
+          "selector": "/$defs/PublicationGroup"
+        }
+      ],
+      "counterexample": "Query current set is {A}. Case C was supplied under an earlier query, no longer belongs to this query, and receives an independently owed same-claim correction. The new window must deliver C correction but current_member remains {A}. Page.groups can carry correction events/case versions yet has no per-case query-membership classification. The client routines apply every complete group to the current query staging/update set. This can incorrectly add C; alternatively an implementer must invent a way to distinguish correction-only case content. Definite count can detect disagreement but cannot identify the intended members or complete the required correction.",
+      "minimal_correction": "Use an explicit existing-field convention if sufficient: group.case_versions are only definite query members and are the sole membership-upsert instructions; correction-only events/refs/service notices update separate semantic/delivery/repair history and never add a case to the query. Ensure correction-only case versions cannot appear as membership upserts, and preserve complete coherent correction payload/reference semantics without inventing Case\u2194Event edges. Define server set equality/stream completeness checks and client branching. If that convention cannot carry required correction payloads coherently, add a closed delivery-role/member disposition instead.",
+      "tests": [
+        "Current set {A}, unrelated previously delivered C correction -> C repair applied/owned, current set stays {A}.",
+        "Mixed group with new B plus correction-only C -> query becomes {A,B}, C repaired separately.",
+        "Baseline rebuild with correction-only C does not insert C or fail the definite-set terminal check.",
+        "Retry dedups both logical applications; no extra charge, changed shared truth or dropped correction."
+      ]
+    },
+    {
+      "id": "SE-2b",
+      "severity": "P2",
+      "status": "OPEN",
+      "title": "SQL clock predicate does not enforce strict producer timestamp components",
+      "locations": [
+        {
+          "path": "docs/design/platform_v0_5/discovery.sql",
+          "lines": [
+            132,
+            139,
+            140,
+            141,
+            145,
+            146,
+            147
+          ]
+        },
+        {
+          "path": "docs/design/platform_v0_5/discovery-protocol.md",
+          "lines": [
+            15,
+            46
+          ]
+        }
+      ],
+      "counterexample": "A producer known observation instant 2026-01-01T24:00:00Z or an interval endpoint containing seconds60 passes the SQL digit-only regex and goes directly to PostgreSQL timestamptz conversion. The strict protocol forbids 24:00/leap seconds and says malformed producer clocks are possible with a quality duty. Permissive timestamp normalization can instead turn this into a definite match at another instant, changing current membership or reset behavior.",
+      "minimal_correction": "Validate actual lexical hour00..23, minute/second00..59 and calendar/year ranges before conversion, for points and both interval endpoints; or exact round-trip against a strict parsed representation that cannot normalize forbidden values. Retain malformed producer -> possible/quality duty and malformed query ->400 distinction. Do not rely only on PostgreSQL cast exceptions.",
+      "tests": [
+        "T24:00:00Z and T23:59:60Z -> possible under a bounded observation predicate.",
+        "Either malformed interval endpoint -> possible.",
+        "Valid end-boundary instant remains excluded; valid inside instant/date/interval retains existing behavior.",
+        "Malformed query values reject before any session."
+      ]
+    }
+  ],
+  "cold_scenario_2": {
+    "status": "PASS_CORE_PENDING_CORRECTION_ONLY_CLIENT_JOIN",
+    "extraction": "Same-claim semantic correction preserves original occurrence/event identity under TX-A, creates new semantic version and exact TX-P projection. Discovery0.2 freezes full definite membership separately from the interval. Ordinary exit aborts with coarse query_membership_changed; no false semantic retraction. No-exit window retains unchanged A and streams changed/new members plus independently owed repairs. Current permission runs before comparisons and every release. Client stages full baseline replacement, retains unchanged members on changes, and exports only a sealed terminal baseline; changes export returns baseline_required. Exact semantic/projection refs, whole group commits, original delivery lineage and no correction fee remain. Correction-only group application needs SE-2a definition; strict malformed producer handling needs SE-2b.",
+    "external_prerequisites": "Actual runtime/schema/SQL/browser proof, admitted source/retention/repair recipient authority and finite adopted work limits remain unperformed; no new source/buyer/price decision is invented."
+  },
+  "other_checks": [
+    "All18 discovery0.2 OpenAPI operation IDs/methods/paths agree with operation catalog; response/request roots target explicit0.2 variants or core0.1 imports.",
+    "Wire schema/interpreter sidecars preserve semantic/native profile FK columns instead of relabelling them.",
+    "Evaluation-extension actual discovery binding explicitly consumes sidecar, session/snapshot and membership seal with retained semantic/profile identity.",
+    "Browser transport joins use method-aware Origin/Referer/Fetch-Metadata/CSRF successor, not impossible unconditional browser Origin GET.",
+    "Original cold1/3 remain accepted; they were not repeated."
+  ],
+  "limitations": [
+    "Static semantic/schema/DDL inspection and exact hashing only. No PostgreSQL execution, standards validation, concurrency/browser, source or empirical pass claimed.",
+    "Two residual findings are necessary corrected-path joins, not a new broad audit."
+  ]
+}

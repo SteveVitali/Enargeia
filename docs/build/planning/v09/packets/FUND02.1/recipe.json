@@ -1,0 +1,234 @@
+{
+  "id": "FUND02",
+  "title": "Additive platform and engine storage schema",
+  "depends_on": [
+    "FUND01.2"
+  ],
+  "accountable_requirements": [],
+  "sole_owner": [
+    "Complete exact ordered platform overlay then D201 schema installation and rollback; no runtime grants or source activation. Preserve original J1 authority and type/PK/FK/RLS/check subjects. No handler/codec/registry activation is claimed."
+  ],
+  "consumers": [
+    "ADMIN01",
+    "DATA02",
+    "DATA03",
+    "DATA04",
+    "DATA05",
+    "DATA06",
+    "DISC01",
+    "SEM01",
+    "RES01",
+    "OPS01"
+  ],
+  "acceptance_criteria": [
+    "Apply both complete exact successor SQL artifacts after FUND01.2 once; validate supported PostgreSQL/PostGIS roles, dependency order, typed constraints, rollback and no implicit grants.",
+    "New engine tables remain inaccessible to unsupported runtime writers; no install result supplies admission, current-control readiness or actual deployment qualification."
+  ],
+  "test_obligations": [
+    "Actual isolated PostgreSQL full ordered migrations; FK/type/tenant/privilege negatives, rollback/reapply and unchanged inherited table semantics."
+  ],
+  "human_and_gates": [
+    "Original source/human/admission gates apply to actual profiles; H7/H8 hold remains."
+  ],
+  "planned_code_anchors": {
+    "verified": false,
+    "rule": "Implementation module/migration/API/admin service names are planned; no source inventory or code read was performed. Root must choose concrete paths from authorized named code reads."
+  },
+  "context_fit": "NOT CERTIFIED: exact transitive inputs plus full implementation/test/review/gap/repair/CI run must be measured; target89600, well below128000, outer153600 against256000 baseline.",
+  "closure_rule": "Complete selected semantic bodies plus recursive exact schema/import refs, guards, lifecycle/storage/wire and full relevant fixture starting states/oracles. No field-only extraction, empty schema placeholder or blanket huge registry dump.",
+  "data_author_exact_additions": {
+    "schema": "D201-contracts.json#/$defs/AcceptedAssertionEnvelope",
+    "fixtures": [
+      "D201-fixtures.json#/digest_vectors/0",
+      "D201-fixtures.json#/digest_vectors/1",
+      "D201-fixtures.json#/digest_vectors/2",
+      "D201-fixtures.json#/digest_vectors/3",
+      "D201-fixtures.json#/digest_vectors/4"
+    ],
+    "prose": [
+      "D201\u00a74.2",
+      "D201\u00a74.6",
+      "D202\u00a77.5 exact hashing subjects"
+    ],
+    "ownership_limit": "Broad /x-semantic-rules are contextual constraints, not all writer implementation in FUND02. D201/D202 consumers retain their writers. ARCH-C01 belongs ADMIN01; ARCH-C17 belongs OPS04.",
+    "status": "Exact data author contribution; parent materializes full source selectors/closure."
+  },
+  "key": "FUND02.1",
+  "prose_specs": [
+    [
+      "docs/design/engine-phase2/08_data_platform.md",
+      2
+    ],
+    [
+      "docs/design/engine-phase2/08_data_platform.md",
+      3
+    ]
+  ],
+  "sql": [
+    [
+      "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      1,
+      null
+    ],
+    [
+      "docs/design/engine-phase2/D201-schema.sql",
+      1,
+      null
+    ]
+  ],
+  "json_roots": [
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/sql",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/storage_semantics",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/schema_imports",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/typed_document_projections",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/private_head_authority",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    }
+  ],
+  "prose_recipe": [
+    {
+      "path": "docs/design/engine-phase2/08_data_platform.md",
+      "sha256": "9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515",
+      "lines": [
+        24,
+        66
+      ],
+      "heading": "## 2. Evidence and actual alternatives",
+      "extract_sha256": "b1486daa89fd9887a71b2f672908cf7d7e440ccffd8920d98e7c8fad4b5d8751"
+    },
+    {
+      "path": "docs/design/engine-phase2/08_data_platform.md",
+      "sha256": "9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515",
+      "lines": [
+        67,
+        87
+      ],
+      "heading": "## 3. Processes, languages and ownership",
+      "extract_sha256": "b41952aa63e52ed284e7e47dd9ad5795e968ae0cd137a8654366d9c08c7e1c33"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "lines": [
+        1,
+        1123
+      ],
+      "output": "platform_overlay-1-1123.sql",
+      "extract_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "lines": [
+        1,
+        924
+      ],
+      "output": "D201-schema-1-924.sql",
+      "extract_sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480"
+    }
+  ],
+  "literal_ref_closure": {
+    "closed_variant_edges": [],
+    "selected_nodes": 5,
+    "maximal_selections": 5,
+    "tokens": {
+      "cl100k_base": 2523,
+      "o200k_base": 2573
+    },
+    "unresolved_refs": [],
+    "selections": [
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/sql",
+        "tokens": 186
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/storage_semantics",
+        "tokens": 414
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/schema_imports",
+        "tokens": 1218
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections",
+        "tokens": 572
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/private_head_authority",
+        "tokens": 66
+      }
+    ]
+  },
+  "measurements": {
+    "contracts.json": {
+      "sha256": "84099e2573f4258943480ecf27be5a277a2686b4d37b41f2ad31e931a13b655e",
+      "bytes": 9520,
+      "tokens": {
+        "cl100k_base": 2535,
+        "o200k_base": 2585
+      }
+    },
+    "prose.md": {
+      "sha256": "3c3f6e623aaa7b05dec12437251dcc10b8ef301a0f83575b2fdfad81acc63445",
+      "bytes": 19527,
+      "tokens": {
+        "cl100k_base": 3897,
+        "o200k_base": 3893
+      }
+    },
+    "platform_overlay-1-1123.sql": {
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "bytes": 84755,
+      "tokens": {
+        "cl100k_base": 16985,
+        "o200k_base": 17102
+      }
+    },
+    "D201-schema-1-924.sql": {
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "bytes": 64866,
+      "tokens": {
+        "cl100k_base": 14208,
+        "o200k_base": 14303
+      }
+    }
+  },
+  "companion_tokens": 37887,
+  "fit_status": "pending full run and independent semantic/protocol/fixture closure review",
+  "input_semantic_scope": "All selected JSON bodies exact after full mandatory overlays; schemas include complete transitive literal refs. Typed instance/protocol dependencies require separate semantic edge evidence.",
+  "full_run_estimate": {
+    "fixed_skill_agent_memory_allowance": 30000,
+    "code_tools_tests_review_repair_CI_closeout": 26000,
+    "ticket_two_reads_allowance": 5000,
+    "proxy_unknown_margin": 4546,
+    "total": 103433
+  }
+}

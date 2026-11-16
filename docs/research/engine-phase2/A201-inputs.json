@@ -1,0 +1,824 @@
+{
+  "unit": "A201",
+  "author": "/root/phase2_aletheia_probe",
+  "target_root": "/Users/stevenvitali/Aletheia",
+  "head_first": "e3f72c687f6126589fb4720fb41e8202a5207383",
+  "head_freeze": "e3f72c687f6126589fb4720fb41e8202a5207383",
+  "first_version_observation_utc": "2026-11-12T21:49:54Z",
+  "frozen_at_utc": "2026-11-12T21:59:02Z",
+  "target_head_drift": false,
+  "target_input_drift": [],
+  "coordination_input_drift": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "inspected_sha256": "6c2ef8d9d3ea9ec144df6fb262e185c4d258408e293db81c5d32db84428cf482",
+      "freeze_sha256": "a1e61162f442976b543afca5f1fa9431af6b90fc2b2cc88c9b509f8a763ce4e8",
+      "note": "Root-owned active plan changed; this worker did not reread altered bytes or claim they were the inspected authority snapshot."
+    }
+  ],
+  "working_tree_cleanliness": "Unknown: no git status/diff. HEAD does not prove inspected working files are committed or build-passing.",
+  "test_execution": "None. Test definitions inspected; prior pass claims are documentary reports only.",
+  "runtime_network_source_access": "None",
+  "private_design_access": "No Aletheia .docs accessed, quoted or cited.",
+  "outputs": [
+    "A201.md",
+    "A201-inputs.json"
+  ],
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/BootstrapPipeline.scala",
+      "sha256": "9edfbc0d087a11511ee9fa848b6551dfb5751ca21e178a15f292db23b71e3017",
+      "retrieved": "2026-11-12T21:50:23.046958+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "9edfbc0d087a11511ee9fa848b6551dfb5751ca21e178a15f292db23b71e3017",
+      "freeze_checked_at": "2026-11-12T21:59:01.923715+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/BootstrapService.scala",
+      "sha256": "584057bd42cded645bd1b7dbd8ea2c084387c602ef014d617d46fe39501f9f24",
+      "retrieved": "2026-11-12T21:50:23.047269+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "584057bd42cded645bd1b7dbd8ea2c084387c602ef014d617d46fe39501f9f24",
+      "freeze_checked_at": "2026-11-12T21:59:01.924043+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/EntityResolver.scala",
+      "sha256": "1af6a9079ffce5c75436ae5eacd9c7952e1cb133696c5c3f997bce5ee358687d",
+      "retrieved": "2026-11-12T21:50:23.047658+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "1af6a9079ffce5c75436ae5eacd9c7952e1cb133696c5c3f997bce5ee358687d",
+      "freeze_checked_at": "2026-11-12T21:59:01.924350+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/CatalogCrawler.scala",
+      "sha256": "ad909d5f5c6ca6abfeb4e4619d6126cb20688a266bfc07fd3643733b73dca87b",
+      "retrieved": "2026-11-12T21:50:34.836178+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "ad909d5f5c6ca6abfeb4e4619d6126cb20688a266bfc07fd3643733b73dca87b",
+      "freeze_checked_at": "2026-11-12T21:59:01.924510+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/SemanticLabeler.scala",
+      "sha256": "fa302ed3500f02440d557407ff745766075c219d05f6bab8e711d4c95d13e36c",
+      "retrieved": "2026-11-12T21:50:34.836574+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "fa302ed3500f02440d557407ff745766075c219d05f6bab8e711d4c95d13e36c",
+      "freeze_checked_at": "2026-11-12T21:59:01.924732+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/RelationshipDetector.scala",
+      "sha256": "14178ee052bc7095df68c3baec6708b957ed2a0f5227d1700834307367a4ad17",
+      "retrieved": "2026-11-12T21:50:34.836879+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "14178ee052bc7095df68c3baec6708b957ed2a0f5227d1700834307367a4ad17",
+      "freeze_checked_at": "2026-11-12T21:59:01.924991+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/DomainPackBuilder.scala",
+      "sha256": "56eaa11db332bde167904a4bf83332eec7db13b7bf325e6d3947b51b1a3bd6b2",
+      "retrieved": "2026-11-12T21:50:34.836948+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "56eaa11db332bde167904a4bf83332eec7db13b7bf325e6d3947b51b1a3bd6b2",
+      "freeze_checked_at": "2026-11-12T21:59:01.925117+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/src/main/scala/aletheia/grpc/ToolServiceImpl.scala",
+      "sha256": "9453ede9b09cac229449b4dbd8c463482e84f982980f45827b463099ee58965c",
+      "retrieved": "2026-11-12T21:50:51.127637+00:00",
+      "inspection_scope": "Graph traversal, compile RPC and proto conversion, execution/source resolution and selected validation/confidence wrappers; output partly truncated.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "9453ede9b09cac229449b4dbd8c463482e84f982980f45827b463099ee58965c",
+      "freeze_checked_at": "2026-11-12T21:59:01.925648+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/services/SqlCompilerService.scala",
+      "sha256": "0ea377221728a8e16bdf1c515a1d600af4c84bd147ecb39a225f7ca105aa3d24",
+      "retrieved": "2026-11-12T21:50:51.128017+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "0ea377221728a8e16bdf1c515a1d600af4c84bd147ecb39a225f7ca105aa3d24",
+      "freeze_checked_at": "2026-11-12T21:59:01.926470+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/proto/aletheia/v1/semantic_plan.proto",
+      "sha256": "3519151cd9b0e3eb123f36a3cea0e6015016eb8e28661f2849e8a2cafc857e43",
+      "retrieved": "2026-11-12T21:50:51.128187+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "3519151cd9b0e3eb123f36a3cea0e6015016eb8e28661f2849e8a2cafc857e43",
+      "freeze_checked_at": "2026-11-12T21:59:01.926887+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/orchestrator/orchestrator.ts",
+      "sha256": "d4cfc535498c7973ba9855c8673f6f758de8c4c33b3c9d6b89be39d0bb321e4c",
+      "retrieved": "2026-11-12T21:50:58.182255+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "d4cfc535498c7973ba9855c8673f6f758de8c4c33b3c9d6b89be39d0bb321e4c",
+      "freeze_checked_at": "2026-11-12T21:59:01.928103+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/agents/plannerLinker.ts",
+      "sha256": "c66fa0ef6394e2f247c47cb7d896c69939bd6e11ee43dc8ee0d09eb2d39bab98",
+      "retrieved": "2026-11-12T21:50:58.182648+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "c66fa0ef6394e2f247c47cb7d896c69939bd6e11ee43dc8ee0d09eb2d39bab98",
+      "freeze_checked_at": "2026-11-12T21:59:01.928296+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/agents/verifierCritic.ts",
+      "sha256": "0de10e4ecea3de01ce6de04dbdbfee3077c2a6a79e9ff21467bed1a9de7701a6",
+      "retrieved": "2026-11-12T21:50:58.182806+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "0de10e4ecea3de01ce6de04dbdbfee3077c2a6a79e9ff21467bed1a9de7701a6",
+      "freeze_checked_at": "2026-11-12T21:59:01.928471+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/test/scala/aletheia/bootstrap/CrossSourceBootstrapSpec.scala",
+      "sha256": "4e05bff7506baa137bddf021cd14625f9a40ecc97f82bdfc4883190a4e1d7e43",
+      "retrieved": "2026-11-12T21:51:11.592864+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "4e05bff7506baa137bddf021cd14625f9a40ecc97f82bdfc4883190a4e1d7e43",
+      "freeze_checked_at": "2026-11-12T21:59:01.928659+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/eval/EvalHarness.scala",
+      "sha256": "45188f70a116f82ef028f2389057afb50334b6ac90ac3603f16e7ffd56311540",
+      "retrieved": "2026-11-12T21:51:11.594122+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "45188f70a116f82ef028f2389057afb50334b6ac90ac3603f16e7ffd56311540",
+      "freeze_checked_at": "2026-11-12T21:59:01.929006+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/aletheia/api/Main.scala",
+      "sha256": "89ccb3f3ca9c0a3e7733779583d7fe68a1b38bd405030eb42977820f5ea0fc07",
+      "retrieved": "2026-11-12T21:51:11.594355+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "89ccb3f3ca9c0a3e7733779583d7fe68a1b38bd405030eb42977820f5ea0fc07",
+      "freeze_checked_at": "2026-11-12T21:59:01.929308+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/services/IncrementalRefreshService.scala",
+      "sha256": "628f3077d9897355809428353d9f294668205c42bbe3c3e360e9f0d0ff95d03e",
+      "retrieved": "2026-11-12T21:51:22.449486+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "628f3077d9897355809428353d9f294668205c42bbe3c3e360e9f0d0ff95d03e",
+      "freeze_checked_at": "2026-11-12T21:59:01.929450+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/test/scala/aletheia/SqlCompilerServiceSpec.scala",
+      "sha256": "49ab4df302279ae9df3f95384330d18e2c86b559f6781c5735490d00e68f30e1",
+      "retrieved": "2026-11-12T21:51:22.450200+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "49ab4df302279ae9df3f95384330d18e2c86b559f6781c5735490d00e68f30e1",
+      "freeze_checked_at": "2026-11-12T21:59:01.929925+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/test/scala/aletheia/EvalHarnessSpec.scala",
+      "sha256": "dff3386f86ea96046b9b8ebaf874e8239ca83bf668b76a777120f95e55c48fd3",
+      "retrieved": "2026-11-12T21:51:22.450466+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "dff3386f86ea96046b9b8ebaf874e8239ca83bf668b76a777120f95e55c48fd3",
+      "freeze_checked_at": "2026-11-12T21:59:01.930147+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/docs/architecture.md",
+      "sha256": "28167242a6ff7d14f938b6ca965e0e52a5020c40254d3b42d36ef72374669ac3",
+      "retrieved": "2026-11-12T21:51:22.450930+00:00",
+      "inspection_scope": "Selected source/maturity/navigation anchors; semantic-twin section, bootstrap and incremental description, confidence model; not a full architectural audit.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "28167242a6ff7d14f938b6ca965e0e52a5020c40254d3b42d36ef72374669ac3",
+      "freeze_checked_at": "2026-11-12T21:59:01.930680+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/docs/eval-framework.md",
+      "sha256": "33a771cda52f3e7199b9df53d86aab784a6ab38da4ace65bc66d95ae5912d50b",
+      "retrieved": "2026-11-12T21:51:22.451133+00:00",
+      "inspection_scope": "Overview and case format (lines 1-65); other sections not relied on.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "33a771cda52f3e7199b9df53d86aab784a6ab38da4ace65bc66d95ae5912d50b",
+      "freeze_checked_at": "2026-11-12T21:59:01.930872+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/aletheia/api/Routes.scala",
+      "sha256": "23640c642b271939cb4bd354cfc221aeda21baf6b6d274a5834321de772df63c",
+      "retrieved": "2026-11-12T21:51:34.687528+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "23640c642b271939cb4bd354cfc221aeda21baf6b6d274a5834321de772df63c",
+      "freeze_checked_at": "2026-11-12T21:59:01.930993+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/aletheia/api/OrchestratorEvalQueryRunner.scala",
+      "sha256": "fb695efcea8a6541e84f1d3b98ae686ca9a06eb0e677d8a329f746acb549dbe2",
+      "retrieved": "2026-11-12T21:51:34.687839+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "fb695efcea8a6541e84f1d3b98ae686ca9a06eb0e677d8a329f746acb549dbe2",
+      "freeze_checked_at": "2026-11-12T21:59:01.931129+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/eval/EvalMetrics.scala",
+      "sha256": "83257123072e8850d0ee4b55217d14ab386da0cade9ef2c6d44eb9967963fe36",
+      "retrieved": "2026-11-12T21:51:34.688079+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "83257123072e8850d0ee4b55217d14ab386da0cade9ef2c6d44eb9967963fe36",
+      "freeze_checked_at": "2026-11-12T21:59:01.931271+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/ui/AGENTS.md",
+      "sha256": "03ba89b6162103455bf6022c445f3aeb41fcc23019d846a52d925212247afb96",
+      "retrieved": "2026-11-12T21:51:34.689062+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "03ba89b6162103455bf6022c445f3aeb41fcc23019d846a52d925212247afb96",
+      "freeze_checked_at": "2026-11-12T21:59:01.932128+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/orchestrator/repair.ts",
+      "sha256": "b0fd1e110c0fc15083e059cdfac0049d1622e82a7974eb5481e60e8843301786",
+      "retrieved": "2026-11-12T21:51:50.394414+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "b0fd1e110c0fc15083e059cdfac0049d1622e82a7974eb5481e60e8843301786",
+      "freeze_checked_at": "2026-11-12T21:59:01.932328+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/agents/base.ts",
+      "sha256": "a7102103b93eda6abdbf1c0e6dc2bac52057adc465badf82eea7e96f72a85824",
+      "retrieved": "2026-11-12T21:51:50.395086+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "a7102103b93eda6abdbf1c0e6dc2bac52057adc465badf82eea7e96f72a85824",
+      "freeze_checked_at": "2026-11-12T21:59:01.932574+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/aletheia/api/SourceRoutes.scala",
+      "sha256": "2befd3629a8326bb621d460060a7a4c33713c4c463f43203ca0961b4cc4747f0",
+      "retrieved": "2026-11-12T21:51:50.395601+00:00",
+      "inspection_scope": "Bootstrap trigger/status lines 293-362, source lifecycle/navigation declarations; not full route security review.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "2befd3629a8326bb621d460060a7a4c33713c4c463f43203ca0961b4cc4747f0",
+      "freeze_checked_at": "2026-11-12T21:59:01.932935+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/aletheia/api/AdminRoutes.scala",
+      "sha256": "b5f8fb5f24b74a4ffe67f64f8ecbafe9998271b2afa169c5e3221bcf404f17ee",
+      "retrieved": "2026-11-12T21:51:50.395850+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "b5f8fb5f24b74a4ffe67f64f8ecbafe9998271b2afa169c5e3221bcf404f17ee",
+      "freeze_checked_at": "2026-11-12T21:59:01.933111+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/ui/src-tauri/src/commands/source.rs",
+      "sha256": "1e78c41f6fec872a4428f2638c126899973ffd5ee9c5dc2f6444a634144e821e",
+      "retrieved": "2026-11-12T21:52:04.887783+00:00",
+      "inspection_scope": "Source payloads, HTTP CRUD/bootstrap/status commands, progress polling and selected embedded translation/error tests; large-file output was partially truncated.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "1e78c41f6fec872a4428f2638c126899973ffd5ee9c5dc2f6444a634144e821e",
+      "freeze_checked_at": "2026-11-12T21:59:01.933792+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/ui/src-tauri/src/lib.rs",
+      "sha256": "9837f5fca53c9e41c4cc2e108efabfbacf567f8e37b699b166de03211e443be9",
+      "retrieved": "2026-11-12T21:52:04.888249+00:00",
+      "inspection_scope": "Source/eval registration and HTTP/gRPC connection-related lines only.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "9837f5fca53c9e41c4cc2e108efabfbacf567f8e37b699b166de03211e443be9",
+      "freeze_checked_at": "2026-11-12T21:59:01.934066+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/test/scala/aletheia/api/AdminRoutesSpec.scala",
+      "sha256": "6585db174f17c4017c319153103b2a97b1e5c6bcc9650ab8c64c25d6f8f59c5c",
+      "retrieved": "2026-11-12T21:52:04.888452+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "6585db174f17c4017c319153103b2a97b1e5c6bcc9650ab8c64c25d6f8f59c5c",
+      "freeze_checked_at": "2026-11-12T21:59:01.934229+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/proto/aletheia/v1/workflow.proto",
+      "sha256": "e26e23001bd4e4767f58e999800d1857490b297fc4e49b0c53586b1ba7a7c6ee",
+      "retrieved": "2026-11-12T21:52:04.888627+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "e26e23001bd4e4767f58e999800d1857490b297fc4e49b0c53586b1ba7a7c6ee",
+      "freeze_checked_at": "2026-11-12T21:59:01.934385+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/services/ConfidenceService.scala",
+      "sha256": "741ad9619cbc762009ddd829e66f0c1a6efa6b2752b7a44f8d71aed9997d57df",
+      "retrieved": "2026-11-12T21:52:19.351768+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "741ad9619cbc762009ddd829e66f0c1a6efa6b2752b7a44f8d71aed9997d57df",
+      "freeze_checked_at": "2026-11-12T21:59:01.934507+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/services/ProfilingService.scala",
+      "sha256": "dec9a7a26bbc02edb8c448e80e292c007777a9fe35c7495cef83529d2b070f40",
+      "retrieved": "2026-11-12T21:52:19.352414+00:00",
+      "inspection_scope": "Join-probe contract, implementation and tenant resolution (especially lines 192-250), query helpers and profiling/navigation anchors; not full service audit.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "dec9a7a26bbc02edb8c448e80e292c007777a9fe35c7495cef83529d2b070f40",
+      "freeze_checked_at": "2026-11-12T21:59:01.934676+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/src/main/scala/aletheia/grpc/ToolServiceWiring.scala",
+      "sha256": "39ea27e5a1e0ed3d1ff18ef895cad5507e3b0b01c8c339e5dbda0a26920f46a3",
+      "retrieved": "2026-11-12T21:52:19.352625+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "39ea27e5a1e0ed3d1ff18ef895cad5507e3b0b01c8c339e5dbda0a26920f46a3",
+      "freeze_checked_at": "2026-11-12T21:59:01.934838+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/grpc/orchestratorServer.ts",
+      "sha256": "9a6f1fe3616a8ee8b88404dd2e51b46efe87948888e64318a9f89db8ea480a4e",
+      "retrieved": "2026-11-12T21:52:19.352801+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "9a6f1fe3616a8ee8b88404dd2e51b46efe87948888e64318a9f89db8ea480a4e",
+      "freeze_checked_at": "2026-11-12T21:59:01.934981+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/ui/src-tauri/src/commands/eval.rs",
+      "sha256": "2800289c296e80fd26856cbe584a96e6db791e0b9c2321c836ca7afadc362057",
+      "retrieved": "2026-11-12T21:52:19.353073+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "2800289c296e80fd26856cbe584a96e6db791e0b9c2321c836ca7afadc362057",
+      "freeze_checked_at": "2026-11-12T21:59:01.935146+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/adapters/SourceAdapter.scala",
+      "sha256": "7a8d906b4a639c70d070e6505d38372bcc5caeab8e008168bf6bd49a9edf97f1",
+      "retrieved": "2026-11-12T21:52:48.082424+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "7a8d906b4a639c70d070e6505d38372bcc5caeab8e008168bf6bd49a9edf97f1",
+      "freeze_checked_at": "2026-11-12T21:59:01.935417+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/Profiler.scala",
+      "sha256": "f548703b252e94f385968f2732fe12541fd15ba6a2f04f037c80b221375cffbe",
+      "retrieved": "2026-11-12T21:52:48.082760+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "f548703b252e94f385968f2732fe12541fd15ba6a2f04f037c80b221375cffbe",
+      "freeze_checked_at": "2026-11-12T21:59:01.935541+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/TableClusterer.scala",
+      "sha256": "66914e93dfb0f8296e38ce6253000666aba2d8703e92e6f8743f6f5956440099",
+      "retrieved": "2026-11-12T21:52:48.082996+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "66914e93dfb0f8296e38ce6253000666aba2d8703e92e6f8743f6f5956440099",
+      "freeze_checked_at": "2026-11-12T21:59:01.935724+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/graph/GraphStore.scala",
+      "sha256": "a9ce0d07bb5a3463fe3f50a166727638701f6c0d55155b35c11f0c3f3fd8d69c",
+      "retrieved": "2026-11-12T21:52:48.083416+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "a9ce0d07bb5a3463fe3f50a166727638701f6c0d55155b35c11f0c3f3fd8d69c",
+      "freeze_checked_at": "2026-11-12T21:59:01.936153+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/index.ts",
+      "sha256": "e2eec584991765f9803f6e7b9c3cad29cf04edfe4bd8ade4957d069809abce79",
+      "retrieved": "2026-11-12T21:52:48.083755+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash computed on exact bytes captured for the source read, then rechecked at freeze.",
+      "freeze_sha256": "e2eec584991765f9803f6e7b9c3cad29cf04edfe4bd8ade4957d069809abce79",
+      "freeze_checked_at": "2026-11-12T21:59:01.936519+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "4e1776321f57b2f9765bf0c0372250e14c34928fb47ecbe111bc7f32b0a00882",
+      "retrieved": "2026-11-12T21:53:42.651922+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "4e1776321f57b2f9765bf0c0372250e14c34928fb47ecbe111bc7f32b0a00882",
+      "freeze_checked_at": "2026-11-12T21:59:01.936672+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "82f2d413a45555cadd44946c151a517360e762861037cb5bce01dcfcf6ffee00",
+      "retrieved": "2026-11-12T21:53:42.652337+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "82f2d413a45555cadd44946c151a517360e762861037cb5bce01dcfcf6ffee00",
+      "freeze_checked_at": "2026-11-12T21:59:01.936836+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "6c2ef8d9d3ea9ec144df6fb262e185c4d258408e293db81c5d32db84428cf482",
+      "retrieved": "2026-11-12T21:53:42.652485+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "a1e61162f442976b543afca5f1fa9431af6b90fc2b2cc88c9b509f8a763ce4e8",
+      "freeze_checked_at": "2026-11-12T21:59:01.936985+00:00",
+      "changed_since_first_hash": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "6fc67fd87d735ce12d16e9a717d33943bc71aad45ff6694a99adfe894e42ba28",
+      "retrieved": "2026-11-12T21:53:42.652516+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "6fc67fd87d735ce12d16e9a717d33943bc71aad45ff6694a99adfe894e42ba28",
+      "freeze_checked_at": "2026-11-12T21:59:01.937115+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "retrieved": "2026-11-12T21:53:42.652752+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "freeze_checked_at": "2026-11-12T21:59:01.937411+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "retrieved": "2026-11-12T21:53:42.653000+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "freeze_checked_at": "2026-11-12T21:59:01.937580+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-brief.json",
+      "sha256": "d85b47061d590919b48709b86efdadb3e0759801b892fcbe65f2b4a04ef03e51",
+      "retrieved": "2026-11-12T21:53:42.653131+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "d85b47061d590919b48709b86efdadb3e0759801b892fcbe65f2b4a04ef03e51",
+      "freeze_checked_at": "2026-11-12T21:59:01.937718+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/AGENTS.md",
+      "sha256": "b5723b5d364c9f5f79ce846525e7b03d37a400342dfff8abedede696a2b7473a",
+      "retrieved": "2026-11-12T21:53:42.653412+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "b5723b5d364c9f5f79ce846525e7b03d37a400342dfff8abedede696a2b7473a",
+      "freeze_checked_at": "2026-11-12T21:59:01.938042+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/README.md",
+      "sha256": "a54b53e93865e5b3d3b9eadcea53d4563e1a6d2ce25ede3ea427bf56b120d5ca",
+      "retrieved": "2026-11-12T21:53:42.653611+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "a54b53e93865e5b3d3b9eadcea53d4563e1a6d2ce25ede3ea427bf56b120d5ca",
+      "freeze_checked_at": "2026-11-12T21:59:01.938429+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/AGENTS.md",
+      "sha256": "5115feceeeddc8cfb832e08a40ce88e0b1ef313726160bece032a12d0c0b86d2",
+      "retrieved": "2026-11-12T21:53:42.653797+00:00",
+      "inspection_scope": "Substantive file content inspected; relied-on anchors stated in A201.md.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "5115feceeeddc8cfb832e08a40ce88e0b1ef313726160bece032a12d0c0b86d2",
+      "freeze_checked_at": "2026-11-12T21:59:01.938753+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/BUILD.bazel",
+      "sha256": "1d2f969ba404b44468f1d8e3b2fb9242e02893e596053cda2490a683e35e35f5",
+      "retrieved": "2026-11-12T21:53:42.653994+00:00",
+      "inspection_scope": "Pipeline and cross_source/semantic-layer/trajectory test definitions.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "1d2f969ba404b44468f1d8e3b2fb9242e02893e596053cda2490a683e35e35f5",
+      "freeze_checked_at": "2026-11-12T21:59:01.938935+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/BUILD.bazel",
+      "sha256": "5d81551fcac091d22de4dfe0eae6afc4327df58ea5b20ae8bb03a794347ff822",
+      "retrieved": "2026-11-12T21:53:42.654284+00:00",
+      "inspection_scope": "Selected module/test definitions and exact compiler/eval test source locators; output truncated, not fully reviewed.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "5d81551fcac091d22de4dfe0eae6afc4327df58ea5b20ae8bb03a794347ff822",
+      "freeze_checked_at": "2026-11-12T21:59:01.939178+00:00",
+      "changed_since_first_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/BUILD.bazel",
+      "sha256": "a3f76a9c580471ef61ea1eecd6508e5daefe1f220efc273ef75c8ee87af56fa2",
+      "retrieved": "2026-11-12T21:53:42.654465+00:00",
+      "inspection_scope": "Selected source/query/admin/eval/trajectory test definitions and locators; output truncated, not fully reviewed.",
+      "hash_timing": "Hash captured after initial read, then rechecked at freeze; not proof of no pre-hash drift.",
+      "freeze_sha256": "a3f76a9c580471ef61ea1eecd6508e5daefe1f220efc273ef75c8ee87af56fa2",
+      "freeze_checked_at": "2026-11-12T21:59:01.939363+00:00",
+      "changed_since_first_hash": false
+    }
+  ],
+  "navigation_inputs_not_source_evidence": [
+    "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+    "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+    "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md"
+  ],
+  "missing_path_attempts": [
+    "/Users/stevenvitali/Aletheia/bootstrap/AGENTS.md",
+    "/Users/stevenvitali/Aletheia/core/AGENTS.md",
+    "/Users/stevenvitali/Aletheia/api/AGENTS.md",
+    "/Users/stevenvitali/Aletheia/grpc-server/AGENTS.md",
+    "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/services/JoinReasoningService.scala",
+    "/Users/stevenvitali/Aletheia/agents/test/orchestrator/orchestrator.test.ts"
+  ],
+  "instruction_checks": [
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/src/main/scala/aletheia/grpc/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/src/main/scala/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/src/main/scala/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/src/main/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/src/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/grpc-server/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/services/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/proto/aletheia/v1/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/proto/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/proto/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/orchestrator/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/agents/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/test/scala/aletheia/bootstrap/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/test/scala/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/test/scala/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/test/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/eval/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/aletheia/api/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/scala/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/main/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/test/scala/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/test/scala/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/test/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/docs/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/ui/src-tauri/src/commands/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/ui/src-tauri/src/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/ui/src-tauri/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/test/scala/aletheia/api/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/test/scala/aletheia/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/test/scala/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/api/src/test/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/grpc/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/adapters/AGENTS.md",
+      "missing": true
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/graph/AGENTS.md",
+      "missing": true
+    }
+  ],
+  "not_relied_on_buffered_files": [
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/agents/prompts.ts",
+      "note": "Bytes buffered during exact source reads but contents not substantively reviewed or cited."
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/graph/AgeGraphStore.scala",
+      "note": "Bytes buffered during exact source reads but contents not substantively reviewed or cited."
+    }
+  ],
+  "requirements_proposed": [
+    "REQ-P2-ALE-0001",
+    "REQ-P2-ALE-0002",
+    "REQ-P2-ALE-0003"
+  ],
+  "unused_reserved_requirements": "REQ-P2-ALE-0004..0020",
+  "validation_duties": [
+    "ALE-VAL-1",
+    "ALE-VAL-2",
+    "ALE-VAL-3",
+    "ALE-VAL-4",
+    "ALE-VAL-5"
+  ],
+  "independent_review": "Pending integrated A204 review; no self-acceptance."
+}

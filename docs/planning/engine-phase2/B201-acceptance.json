@@ -1,0 +1,26 @@
+{
+  "unit": "B201",
+  "accepted_at": "2026-11-12T22:30:40Z",
+  "reviewer": "/root/phase2_charter_review",
+  "model": "gpt-6-astra",
+  "effort": "high",
+  "reviewed_candidate_sha256": "db91b33eb3cd0c657c3074b39dff240de04e03332c34a0ba162767439e1f3941",
+  "installed_path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+  "installed_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+  "annotation_only": true,
+  "companion_hashes": {
+    "B201.md": "db91b33eb3cd0c657c3074b39dff240de04e03332c34a0ba162767439e1f3941",
+    "B201-workloads.json": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+    "B201-inputs.json": "c31204e7d57d4e5a986d347f06aec7b36fb01a401686f051b5a1a983f118e2d6"
+  },
+  "review_path": "docs/design/engine-phase2/05_ontology_workload_review.md",
+  "review_sha256": "d679788cbab86710ecf59fd49ebb284993ca5726896e93a83c5e51b901836e05",
+  "findings": {
+    "R1": "closed \u2014 cumulative non-vacuous discovery/semantic/actual relation/query/correction/admin proof",
+    "R2": "closed \u2014 all7temporal modes and pre-handoff oracle design"
+  },
+  "remaining_decisions": [
+    "ER-04 technical proof structure"
+  ],
+  "limits": "Charter/design acceptance only; no actual source/permission/labels/runtime/generalization/cost proof."
+}

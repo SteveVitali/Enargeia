@@ -1,0 +1,1083 @@
+{
+  "schema": "enargeia.main-publication-independent-review/1",
+  "reviewed_at": "2026-11-16T16:30:45.592314+00:00",
+  "reviewer": "/root/main_handoff_review",
+  "verdict": "PASS_FOR_DOCUMENTARY_PUBLICATION",
+  "blockers": [],
+  "scope": "Exact approved isolated projection only. Accepted A/B/C, affected rechecks and exact-fit acceptance reused; no research/design re-review, canonical access, network, Git mutation or runtime execution.",
+  "observed": {
+    "allowlisted_files": 1734,
+    "allowlisted_identity_mismatches": 0,
+    "engineering_profiles": 99,
+    "mandatory_companion_files": 420,
+    "mandatory_companion_identity_mismatches": 0,
+    "mandatory_companion_absolute_local_path_references": 0,
+    "manifest_rows": 133,
+    "engineering_rows": 99,
+    "human_rows": 7,
+    "milestone_gates": 11,
+    "tail_gate_accept": 1,
+    "skeleton_rows": 7,
+    "other_tail_rows": 8,
+    "missing_manifest_contracts": 0,
+    "requirements": 226,
+    "active_requirement_owners": 162,
+    "deferred_whole_requirements": 64,
+    "sole_operation_owners": 478,
+    "current_wrapper_path_hash_objects_verified": 12,
+    "base_packet_path_hash_objects_verified": 287,
+    "packet_identity_mismatches": 0,
+    "acceptance_measurement_hash_matches": true,
+    "acceptance_final_fit_review_hash_matches": true,
+    "build_state": "NOT_STARTED; next SETUP; no completed build or gate decision rows; no active decomposition workers",
+    "common_authority_files_present": true,
+    "historical_unmodified_checker_receipt": "exit 0, zero violations, zero warnings; reports/final-build-memory-check.json; not rerun by this reviewer"
+  },
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9.1.md",
+    "sha256": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9"
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.1-canonical.json",
+    "sha256": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8"
+  },
+  "historical_metadata_disposition": "Temporary scratch/report locations and pending labels in frozen proposal/packet/profile evidence retain historical audit scope. Final acceptance, HANDOFF and README expressly establish completed review and current profile authority. No mandatory temp-only documentary dependency found. Preserve pinned bytes.",
+  "six_change_reconciliation": "All six actual hashes match captured projection. Five directly match current hashes in final-baseline-reconciliation.json. docs/research-ledger.md is historical program/successor navigation and not a frozen normative packet dependency; publication receipt should retain separately known status-only provenance.",
+  "safe_git_strategy": "Approved in principle: overlay only approved files plus explicitly authorized publication documents onto opaque remote-main tree; new commit must have that exact remote main as sole parent, without local research ancestry. Executor verifies delta paths/hashes, exact parent/tree and unchanged remote base, then pushes only named publication ref without tags/other refs. Opaque remote base does not authorize inspecting held paths.",
+  "before_build_prerequisites": [
+    "Separate actual build activation; start SETUP and record authorized isolated read/build boundary and exact base/branch/harness. Publication answers no implementation/source gate.",
+    "Obtain current implement-spec/self-review/checklist/build-memory tooling and all invoked references; external execution tooling is not a missing mandatory design companion. Remeasure full actual model/harness/code/memory/CI/skill inputs and retain reserves before dispatch.",
+    "Appoint actual independent runtime verifier and continuity owner, task budgets/loss/stops and applicable human truth/engineering observation roles before dependent evidence claims.",
+    "Establish exact per-act source/processor/retention and actual runtime authority at named gates; held data and metadata remain excluded.",
+    "Create and verify actual build CI at SETUP; absence of product workflows is not a documentary-publication defect. Saved static reports prove no runtime/source/human/commercial acceptance."
+  ],
+  "publication_follow_through": "Coordinator performs fresh unmodified checker on authorized isolated projection and validates concrete Git tree/ref before publication. This review does not claim subsequent actions already occurred.",
+  "affected_archival_review": {
+    "at": "2026-11-16T16:36:49.810776+00:00",
+    "verdict": "PASS_FOR_EXPANDED_DOCUMENTARY_PUBLICATION",
+    "scope": "Bounded archival completeness/read-boundary review of exact supplied additions only; current packet checks and accepted substantive research reviews reused. No canonical access or directory discovery.",
+    "primary_outputs": 106,
+    "original_outputs_excluding_C16": 82,
+    "phase2_outputs": 24,
+    "primary_output_map_equals_unit_registries": true,
+    "new_primary_documents": 40,
+    "cited_review_current_records": 95,
+    "missing_selected_documents": [],
+    "selected_paths_matching_retained_ignore_boundary": [],
+    "selected_paths_in_private_restricted_source_runtime_capture_directories": [],
+    "symlinks_or_traversal_paths": [],
+    "historical_root_ledger": "Compared supplied exact checkpoint file against projected ledger: only two insertion blocks (3 prefix lines and 14 appended lines containing three dated navigation sections); no historical line deletion/replacement. Sixth metadata discrepancy reconciled.",
+    "current_packet_identities": "Current v0.9.1 canonical and packet SHA256 unchanged; prior420 mandatory-input verification reused.",
+    "navigation": "New root README correctly identifies adopted design and NOT_STARTED implementation. Publication receipt correctly scopes snapshot ancestry, 40+95 additions and external/source gate limits. Existing .gitignore retains exclusions.",
+    "conventions_evidence": "Existing bounded three-repository conventions review reused; Rhema unavailable at exact supplied locators. No independent sibling-repo access by this reviewer.",
+    "finalization": "Initial1734 allowlist is historical snapshot. Before push, coordinator must produce final exact expanded allowlist/hash manifest including these135 additions and new publication records; all prior safeGit checks still apply.",
+    "limits": "106 primary documents plus95 cited review/current records establishes named accepted-output/review coverage, not every historical supplemental file or original Git ancestry. Authored notes may cite held locators; no such target was followed or selected.",
+    "selected_document_identities": [
+      {
+        "path": "docs/2_canonical_design_spec_v0.6_draft.md",
+        "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "bytes": 345541
+      },
+      {
+        "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+        "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+        "bytes": 360187
+      },
+      {
+        "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+        "sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc",
+        "bytes": 377352
+      },
+      {
+        "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+        "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+        "bytes": 45134
+      },
+      {
+        "path": "docs/design/F2_source-contracts-and-reproducible-acquisition.md",
+        "sha256": "7ee8a7e5b05a48273b2c78d1734d9b443b9aaed14e14b258d3df7e10302846e2",
+        "bytes": 53137
+      },
+      {
+        "path": "docs/design/F3_typed-identities-and-temporal-model.md",
+        "sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8",
+        "bytes": 60667
+      },
+      {
+        "path": "docs/design/F4_normalization-and-resolution-contracts.md",
+        "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+        "bytes": 47504
+      },
+      {
+        "path": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md",
+        "sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86",
+        "bytes": 53056
+      },
+      {
+        "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+        "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+        "bytes": 42175
+      },
+      {
+        "path": "docs/design/G2_persistence-api-and-transaction-contracts.md",
+        "sha256": "3beeef66ef63374d6434522c2c42633dae1dc4278e80b30f7732c85c0fd5340b",
+        "bytes": 56681
+      },
+      {
+        "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+        "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+        "bytes": 59013
+      },
+      {
+        "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+        "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+        "bytes": 49252
+      },
+      {
+        "path": "docs/design/G5_infrastructure-reliability-and-recovery.md",
+        "sha256": "4e60ef85731cff49abb9e3ec8c2478d9004d70d942b60ee30e536ccfcf5495ae",
+        "bytes": 67331
+      },
+      {
+        "path": "docs/design/G6_economics-workload-and-operational-controls.md",
+        "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96",
+        "bytes": 54536
+      },
+      {
+        "path": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+        "sha256": "cc6d8c9af4090dc8f99dacb702bf739d47cbc915ba95e30379e2195877de0671",
+        "bytes": 51081
+      },
+      {
+        "path": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+        "sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80",
+        "bytes": 51853
+      },
+      {
+        "path": "docs/design/H2_P01_review.md",
+        "sha256": "645e9f5eb0770ac9d8291494703f33989c7abb1d3d9e8a4c096b63de0b3a2f59",
+        "bytes": 15113
+      },
+      {
+        "path": "docs/design/H2_discovery-purchase-and-activation.md",
+        "sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+        "bytes": 57006
+      },
+      {
+        "path": "docs/design/H3_P01_review.md",
+        "sha256": "5b42c08fb74e85a63ef261ca7b0d8f6422b5e349e0e5e34321ad081ed7f4caab",
+        "bytes": 18445
+      },
+      {
+        "path": "docs/design/H3_case-work-queue-evidence-and-updates.md",
+        "sha256": "0d0e5ff830e625db0c6cfa175ecf90003657eeb2a49a633eb896a5f55b659dea",
+        "bytes": 63039
+      },
+      {
+        "path": "docs/design/H4_P01_review.md",
+        "sha256": "aeae3af618f00e6b39de6f46e77766d8697d12836fc0792f41827dbb8506d785",
+        "bytes": 21697
+      },
+      {
+        "path": "docs/design/H4_exports-digests-and-developer-experience.md",
+        "sha256": "0f36085fdcee68d3e579dc45c6a4a8c48d927e2881da33be932d45f47f030998",
+        "bytes": 48948
+      },
+      {
+        "path": "docs/design/H5_P01_review.md",
+        "sha256": "0e12f422adb7fcba6f97de520201f3b37c8fa39140fb54016f5134ce8b784ade",
+        "bytes": 33949
+      },
+      {
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "sha256": "cf46041c88c59dcffb081b9b5cc3e7574f2de3222caf4d7cbaa4906219686d58",
+        "bytes": 65031
+      },
+      {
+        "path": "docs/design/H6_P01_review.md",
+        "sha256": "7efd10803b9c0af225414292a64a027d646b9255fe044363e72bb8957e9fbb39",
+        "bytes": 25384
+      },
+      {
+        "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+        "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283",
+        "bytes": 39936
+      },
+      {
+        "path": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+        "sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+        "bytes": 54591
+      },
+      {
+        "path": "docs/design/I2_counterexamples-and-cross-system-test-matrix.md",
+        "sha256": "caf4dc21579bfe51ac830a354bedc042a0656a19a43970b525dab872daad59ae",
+        "bytes": 80404
+      },
+      {
+        "path": "docs/design/I3_P01_review.md",
+        "sha256": "e0146acf0dd20d2dd23bd4b85d2c6019e811484270b6d6ae58c81090f5521c4f",
+        "bytes": 20614
+      },
+      {
+        "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+        "sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925",
+        "bytes": 69215
+      },
+      {
+        "path": "docs/design/I4_composed-verification-and-launch-readiness.md",
+        "sha256": "2c245e14941cc3994a364a4f88cf8346b8a503cce1e28244386318b6815d8053",
+        "bytes": 61518
+      },
+      {
+        "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+        "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+        "bytes": 91437
+      },
+      {
+        "path": "docs/design/engine-phase2/06_discovery_acquisition.md",
+        "sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+        "bytes": 94457
+      },
+      {
+        "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+        "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+        "bytes": 110375
+      },
+      {
+        "path": "docs/design/engine-phase2/08_data_platform.md",
+        "sha256": "9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515",
+        "bytes": 112778
+      },
+      {
+        "path": "docs/design/engine-phase2/09_resolution_maintenance.md",
+        "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+        "bytes": 112636
+      },
+      {
+        "path": "docs/design/engine-phase2/10_admin_api.md",
+        "sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+        "bytes": 58326
+      },
+      {
+        "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+        "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+        "bytes": 39055
+      },
+      {
+        "path": "docs/design/engine-phase2/12_integrated_review.md",
+        "sha256": "c1605a8a143640611f27a6e0a5db0923b45efba4baa52b8487e9fd80a38af063",
+        "bytes": 15060
+      },
+      {
+        "path": "docs/design/engine-phase2/13_verification_handoff_candidate.md",
+        "sha256": "7cf5d2ddba19d12e2f8e176f08a645a0dac3403b3875f9d04e989a561506180a",
+        "bytes": 10511
+      },
+      {
+        "path": "docs/design/engine-phase2/14_founder_adoption.md",
+        "sha256": "0ceb0a2030a4d5bf6b9819544fb8b2a489258c58fe1c1c8f3cfafb4b46a049c8",
+        "bytes": 52650
+      },
+      {
+        "path": "docs/design/engine-phase2/15_handoff.md",
+        "sha256": "1d3d7041b73fd77294d5c3308dc21a04eddf6aaf88fd5a418c31ad041ed5d453",
+        "bytes": 9841
+      },
+      {
+        "path": "docs/design/engine-phase2/15_nyc_workload_places.md",
+        "sha256": "c62204b0b1441c1b98ac5b007dd7f29e6c28421ee07bf99dcf34803861e55a4e",
+        "bytes": 41759
+      },
+      {
+        "path": "docs/design/engine-phase2/17_adoption_refinement.md",
+        "sha256": "a0e7feb52c3dd71a5d60d59d67df6e477b7f99ae22a04b6b535f15c3f9f7de57",
+        "bytes": 23447
+      },
+      {
+        "path": "docs/planning/COMPLETION_PLAN_review.md",
+        "sha256": "80c4023e4415fc2aa42c8505618742395addb10dd03600543f78b9f5d758b9f4",
+        "bytes": 10457
+      },
+      {
+        "path": "docs/research/A1_input_inventory.md",
+        "sha256": "fa9a96582b778c5e9a9527124f627c4fa739bb52b433f14c1b2faa7f45293eaf",
+        "bytes": 41867
+      },
+      {
+        "path": "docs/research/A2_strategy_disposition.md",
+        "sha256": "18f7b9f58013566a6e2e2e4f882212c6a5c718b70f8c09121404733c3819ecca",
+        "bytes": 30026
+      },
+      {
+        "path": "docs/research/A3_market_source_sampling_inventory.md",
+        "sha256": "4d842c815e821d567bcb0bd04a6c2e823eb316dc1afb650aacbffa0b64e7149e",
+        "bytes": 45146
+      },
+      {
+        "path": "docs/research/A4_evidence_protocol.md",
+        "sha256": "db6a293c222767b7b0e30751a84a2c6f93c091040f0193fe17e7dd3ed218d964",
+        "bytes": 41253
+      },
+      {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+        "bytes": 46596
+      },
+      {
+        "path": "docs/research/B2_artifacts/independent_review_entry.md",
+        "sha256": "7d5deffe33ff3a98fce2dda4e496e91892616d83a0a73d3ffa77e14bdafe48ba",
+        "bytes": 3474
+      },
+      {
+        "path": "docs/research/B2_market_comparison_protocol.md",
+        "sha256": "eaf5d14d6e7725beef586655d7db4bb5e773cde754618248f80bdac4a187fc6f",
+        "bytes": 22594
+      },
+      {
+        "path": "docs/research/B3_artifacts/independent_review_entry.md",
+        "sha256": "050f8b10c6827a03155dc4dde2c9ffdc48fbcb0cf89dae75680aeb47560b1a03",
+        "bytes": 4175
+      },
+      {
+        "path": "docs/research/B3_temporal_evaluation_protocol.md",
+        "sha256": "ae27b8696d7bd627e89efb7f4e8e00a017e80ddc9b6aa5aa3889381bb6103497",
+        "bytes": 27651
+      },
+      {
+        "path": "docs/research/C10_P01_review.md",
+        "sha256": "9468b912c218c74e48d54b1b63cb84740f0f6459d0603293bad384e0ca907e5b",
+        "bytes": 20179
+      },
+      {
+        "path": "docs/research/C10_P02_review.md",
+        "sha256": "4f897a62b1ed89c7a6461ca107351bbe05fe400110115b6fc1fec8028ee79fc4",
+        "bytes": 25718
+      },
+      {
+        "path": "docs/research/C10_government_intent_sources.md",
+        "sha256": "50db4e44cd4fb772686da1164d614ee64cfb3460aeca2386ce23034f36aa7398",
+        "bytes": 103566
+      },
+      {
+        "path": "docs/research/C11_nonprofit_institutional_sources.md",
+        "sha256": "b145dbd3c478c27d391f753404dcacb4c50e608364b1c5242e90d97ea80fa84e",
+        "bytes": 47866
+      },
+      {
+        "path": "docs/research/C12_nonfood_regime_synthesis.md",
+        "sha256": "19e4cd65c3bfa42661e6063080c6b139cdc74b31b3b7848db83a7e45d9999452",
+        "bytes": 47393
+      },
+      {
+        "path": "docs/research/C12a_P01_review.md",
+        "sha256": "c16e468e0c8c1ee58d15502ddf69be9ead1fd5e85a7cecbe39e266a7e7fe06de",
+        "bytes": 20462
+      },
+      {
+        "path": "docs/research/C12a_statewide_nonfood_licensing.md",
+        "sha256": "d6dd432e9129a7d2fd83489b73e22b85033025ed171c16dc156dfe7c852b005e",
+        "bytes": 33242
+      },
+      {
+        "path": "docs/research/C12b_local_nonfood_licensing.md",
+        "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+        "bytes": 47800
+      },
+      {
+        "path": "docs/research/C13_P01_review.md",
+        "sha256": "c9040a1dc6a6aee051c57edb5fccb6e6794896e369d4848711a56b8969c40e1a",
+        "bytes": 20708
+      },
+      {
+        "path": "docs/research/C13_corporate_registry_feasibility.md",
+        "sha256": "fc662412f5bdce31d12156205e46a37c7644602c05879ce42d5561aad976b437",
+        "bytes": 63002
+      },
+      {
+        "path": "docs/research/C13h_P01_review.md",
+        "sha256": "b3578f7b4404905326e774fd8c4361420e6f9dab0139910b3a3706df15e2883c",
+        "bytes": 19661
+      },
+      {
+        "path": "docs/research/C13h_companies_house_feasibility.md",
+        "sha256": "44d80486924dea958ea3bb88cc358de0e91a6405b4ef68ce8baef4d9ae04ea54",
+        "bytes": 39407
+      },
+      {
+        "path": "docs/research/C13s_P01_review.md",
+        "sha256": "5d611fce5e998ffaf17e16ba44dcef5b1692eb2b0d6f72b17bec9949dd83fe5b",
+        "bytes": 33820
+      },
+      {
+        "path": "docs/research/C13s_sunbiz_feasibility.md",
+        "sha256": "db71f0a84dc82bc58697b33a5951b1619af63f68bddb516974a9a63da363fa45",
+        "bytes": 37936
+      },
+      {
+        "path": "docs/research/C14_P13_review.md",
+        "sha256": "1d45a515e39fe87aa4c28e93fedc023548ce58962e88279b5def258753a79d20",
+        "bytes": 33562
+      },
+      {
+        "path": "docs/research/C14_uk_food_hygiene_sources.md",
+        "sha256": "8683aaa6d5fb383017b80fadd8b546cb36cd86f24dfb61149751f2ab56b016bd",
+        "bytes": 24062
+      },
+      {
+        "path": "docs/research/C15_uk_canada_procurement_sources.md",
+        "sha256": "934b6418d228c8b4f0ec47003d916d7028bfbf9dc98c82f913ab1c98e4171644",
+        "bytes": 217939
+      },
+      {
+        "path": "docs/research/C17_toronto_sf_permit_sources.md",
+        "sha256": "06bce69cef4ba995b5028430cf27870ae8c2508628e74d05617940fe51b7f3d0",
+        "bytes": 31500
+      },
+      {
+        "path": "docs/research/C18_P01_review.md",
+        "sha256": "813540a3cd34e33646d530b925a6b51a56ac522fd33b746107a4e7a538e19ea2",
+        "bytes": 16385
+      },
+      {
+        "path": "docs/research/C18_england_planning_sources.md",
+        "sha256": "f802c87d5b03f4d57d7a3b252ea4989c983906aa61283f6315e012a7eeb843e7",
+        "bytes": 30457
+      },
+      {
+        "path": "docs/research/C1_florida_food_lifecycle.md",
+        "sha256": "50b4842d14f28b5445c22234cc380db66d632ebf08aaac89569fe0ac7d4dd490",
+        "bytes": 46778
+      },
+      {
+        "path": "docs/research/C2_florida_plan_review_inspections.md",
+        "sha256": "2f526a8ccd4b2ab09b0933699f0c86635d4a720c0cb25bd9858aa4c8983e4541",
+        "bytes": 39667
+      },
+      {
+        "path": "docs/research/C3_florida_local_options.md",
+        "sha256": "02e8b92e14cb22bf598a8490d6607a1388e146963320e8bba7e048903c868b5f",
+        "bytes": 41962
+      },
+      {
+        "path": "docs/research/C4_chicago_licenses_inspections.md",
+        "sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6",
+        "bytes": 37700
+      },
+      {
+        "path": "docs/research/C5_chicago_permits.md",
+        "sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e",
+        "bytes": 39655
+      },
+      {
+        "path": "docs/research/C6_seattle_austin_permits.md",
+        "sha256": "7e42cf3c805379e156fe40e0a64f92f825a1bbc2a7d53a771c61f950f7434314",
+        "bytes": 40733
+      },
+      {
+        "path": "docs/research/C7_nyc_permit_systems.md",
+        "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+        "bytes": 43594
+      },
+      {
+        "path": "docs/research/C8_contractor_ca_wa.md",
+        "sha256": "48d7d9f844b81bea19934df867e5e1facf0aee1a6bb072019c08d3dc53aa874f",
+        "bytes": 38096
+      },
+      {
+        "path": "docs/research/C9_ucc_texas_comparator.md",
+        "sha256": "906e35a679f240ac566b686d2543f0bbe71358b7af03cf91d0582e2b7b201636",
+        "bytes": 42439
+      },
+      {
+        "path": "docs/research/D1_P01_review.md",
+        "sha256": "5e5c236f8b09f6047426a792b56032c0f1eb922b0ac151ce89be61e4700bb53c",
+        "bytes": 21833
+      },
+      {
+        "path": "docs/research/D1_food_service_market.md",
+        "sha256": "40f8dfe0628de704606ace7270c1551dc5d2b440f775e5d5991a2572c5ec2cfd",
+        "bytes": 58379
+      },
+      {
+        "path": "docs/research/D1a_P01_review.md",
+        "sha256": "9b1345c751d02d9ba99856d89a7f5be174cb3a9c6bc21d70e88d0a582462e980",
+        "bytes": 8711
+      },
+      {
+        "path": "docs/research/D1a_P04_review.md",
+        "sha256": "05fe37b60b7029b4b9d70bf585c9ea9e71a831ec76e73dc981933ba159e90a42",
+        "bytes": 9745
+      },
+      {
+        "path": "docs/research/D1a_P05_review.md",
+        "sha256": "0b60b9fa17bd66125ef2234caf56ab80cce34709931826400e0bdac6e637ebcb",
+        "bytes": 4580
+      },
+      {
+        "path": "docs/research/D1a_P06_review.md",
+        "sha256": "91e5ed41b6ecad41cfceaaec44f07e71836b9c6f418065df0ebf0d98ebde8f91",
+        "bytes": 6400
+      },
+      {
+        "path": "docs/research/D1a_P07_review.md",
+        "sha256": "fbf040b2a44c6b04d75c0dee78671d9d6c14d6b15e06237f0f90d6ae354d7bdc",
+        "bytes": 9037
+      },
+      {
+        "path": "docs/research/D1a_P08_review.md",
+        "sha256": "0572ae7f22204540aacc53295fa728044cadfe877b2fcde10204db813b927dd1",
+        "bytes": 8133
+      },
+      {
+        "path": "docs/research/D1a_P09_review.md",
+        "sha256": "677c9e217a8d27b8af6f8b46f243f018f61cd7b98e72a20a26815d1413851fcd",
+        "bytes": 23196
+      },
+      {
+        "path": "docs/research/D1a_buyer_jobs.md",
+        "sha256": "28059ac55413401203e0710d4343ded1c2d68ce70602f01d782567543ce9a363",
+        "bytes": 64494
+      },
+      {
+        "path": "docs/research/D1a_current_record.md",
+        "sha256": "fed473fca3f7467b01d6939bbc06c85ffa4e997a8ce420197ccf57f837d5551f",
+        "bytes": 19664
+      },
+      {
+        "path": "docs/research/D1b_P01_review.md",
+        "sha256": "26dd823c71fc98c1b9552eefbc62b651731805a6dd192a6c94b7fa05fae2cbc2",
+        "bytes": 15546
+      },
+      {
+        "path": "docs/research/D1b_florida_state_cases.md",
+        "sha256": "42f60a63c710d85bab1a6e5cefa51dbf897373bb220d284c593142153ddf2d98",
+        "bytes": 73985
+      },
+      {
+        "path": "docs/research/D1c_florida_local_increment.md",
+        "sha256": "1e19fcacfcf94dbd5b51d9c4f6b8fb2a865f0b93208435ededdfadbbc08a2e21",
+        "bytes": 63590
+      },
+      {
+        "path": "docs/research/D1d_P01_review.md",
+        "sha256": "0e9a900b438244b0d07db0f5a296c412fa6432d220c7469a1ebcfbbdd1364c88",
+        "bytes": 18780
+      },
+      {
+        "path": "docs/research/D1d_P02_review.md",
+        "sha256": "962a90a0c73ea5761b4c4b7d1b70197106523271762ad375c6fad1551a2b6b7b",
+        "bytes": 25245
+      },
+      {
+        "path": "docs/research/D1d_chicago_uk_comparison.md",
+        "sha256": "64fcf547fa070251cb07c8aef910f42887d7a56f8c5754cb28e4045f9030887e",
+        "bytes": 95265
+      },
+      {
+        "path": "docs/research/D1e_P01_review.md",
+        "sha256": "89a3d38c5fd912a5bdee1be2fbb9fa04382eda98c7264193a49b9500bd694080",
+        "bytes": 25511
+      },
+      {
+        "path": "docs/research/D1e_P02_review.md",
+        "sha256": "86476202667cc255f80329d7617d240aadcdd4b369668b615c351870dd8c0349",
+        "bytes": 12934
+      },
+      {
+        "path": "docs/research/D1e_P03_review.md",
+        "sha256": "5e5f61cc90e24af8fa5e7b3274150a6681e869040bf91aa8f4743703270f580e",
+        "bytes": 23349
+      },
+      {
+        "path": "docs/research/D1e_P04_review.md",
+        "sha256": "67ea6f098078b0832bd3475aa1bfffd7c6a65189d9b092ac6d7eb4ae647c370a",
+        "bytes": 20863
+      },
+      {
+        "path": "docs/research/D1e_matched_comparisons.md",
+        "sha256": "07511c4fd6d3792073f4d243e074f86508d4e71676ada41f6b79400340f16b11",
+        "bytes": 88946
+      },
+      {
+        "path": "docs/research/D1f_economics_expansion.md",
+        "sha256": "0a848fefedf8e4a3e38cbbe9ad9a7d8a4611d3e6ba9195086062f33331a38888",
+        "bytes": 53809
+      },
+      {
+        "path": "docs/research/D1g_P01_review.md",
+        "sha256": "c95ad93d83eb5bfad3ca31b35feb7ba72b28db8d7f4874659eb85a58cb7ee97a",
+        "bytes": 31846
+      },
+      {
+        "path": "docs/research/D1g_uk_food_buyer_jobs.md",
+        "sha256": "da3df4a77136a06bba54f4f4167f7ef5996e54019b898c8c241b34c6ae2e10c8",
+        "bytes": 52186
+      },
+      {
+        "path": "docs/research/D2_P01_review.md",
+        "sha256": "3715d805b08e7b8606165d8aa86aa816ffd78871a63123a99ed90ed67e51afaa",
+        "bytes": 22651
+      },
+      {
+        "path": "docs/research/D2_P02_review.md",
+        "sha256": "8055a1bbf9a557f88ca7e1b81700d5de910dc36590ce95efcd2bf4b045f3794f",
+        "bytes": 22981
+      },
+      {
+        "path": "docs/research/D2_P03_review.md",
+        "sha256": "c6f633677c92491b6932de9deec20aedc46592f78f168d5fc1db08f8a1ed3482",
+        "bytes": 12743
+      },
+      {
+        "path": "docs/research/D2_P10_review.md",
+        "sha256": "f54d304cd96d01002bdab2b99130f027e322f6d554f014aebc156573db05412a",
+        "bytes": 15251
+      },
+      {
+        "path": "docs/research/D2_P11_review.md",
+        "sha256": "8f5a53006f7c8d05d31499f66ad4937ffe31cba93d93cd4482859d5b43c78c00",
+        "bytes": 17679
+      },
+      {
+        "path": "docs/research/D2_P17_review.md",
+        "sha256": "0e6c71cb172109080928baa9faf45d51ff411f635d3df8ecf5a4a1b4eded538b",
+        "bytes": 7898
+      },
+      {
+        "path": "docs/research/D2_P19_review.md",
+        "sha256": "b846fe416a367d3ea344c6c917b09266ee2a989b8240e5b4f78f2a62050c9766",
+        "bytes": 10459
+      },
+      {
+        "path": "docs/research/D2_P25_review.md",
+        "sha256": "df10b906ab47bc526f8b93f7f7146ad92fa0f8ea018baece17e662d8a2652cae",
+        "bytes": 7726
+      },
+      {
+        "path": "docs/research/D2_P26_review.md",
+        "sha256": "a9009c2729223541f614ee430fd0e2c6a26dd18603d78e8b62958c8cbbae54c6",
+        "bytes": 8215
+      },
+      {
+        "path": "docs/research/D2_P27_review.md",
+        "sha256": "9d8b1606ecc3b7dff45bfc4be1b9455306855fb629fe843d17cec698c1dfa043",
+        "bytes": 8156
+      },
+      {
+        "path": "docs/research/D2_P31_review.md",
+        "sha256": "a9d89f7326f00250d8fefbebb921830ee7f3c1b5dff2f4b6458206266ec207ef",
+        "bytes": 40601
+      },
+      {
+        "path": "docs/research/D2_P32_review.md",
+        "sha256": "30da82a6600d313f91aefe36c27d727eb234c2548fb038a706fd5538d22c29f0",
+        "bytes": 4835
+      },
+      {
+        "path": "docs/research/D2_P33_review.md",
+        "sha256": "95f50480dbf1d1793e9ea80d7acce392cb5e88063a8b8b65969e626cae708d55",
+        "bytes": 10990
+      },
+      {
+        "path": "docs/research/D2_P34_review.md",
+        "sha256": "6473f169a25f044347f458ba7b4439f7c92ad832544ffe2f41482429be680629",
+        "bytes": 10464
+      },
+      {
+        "path": "docs/research/D2_P48_review.md",
+        "sha256": "b49ea1958903334ea84bafa64ce7b67c77e4569d3e85a015a147ff066c375c5b",
+        "bytes": 17043
+      },
+      {
+        "path": "docs/research/D2_P49_review.md",
+        "sha256": "74e349de8b8fff94717789c74f9936bbc50e1baf69b1ebd5496645028b30d315",
+        "bytes": 22799
+      },
+      {
+        "path": "docs/research/D2_P65_review.md",
+        "sha256": "3c5d2eba18cc62012fe2bbf8602a5f385ac4556a8f5bca124670b2e832f09341",
+        "bytes": 20820
+      },
+      {
+        "path": "docs/research/D2_commercial_construction_market.md",
+        "sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e",
+        "bytes": 328079
+      },
+      {
+        "path": "docs/research/D2a_P01_review.md",
+        "sha256": "51ff39ff2020fe37d457f858a7611446137e53660a96159b765a7a2e542980d3",
+        "bytes": 18624
+      },
+      {
+        "path": "docs/research/D2a_toronto_sf_construction_comparison.md",
+        "sha256": "908dc109676915b9cb781128025be73364f69defd3f7cd8b36ea195c7294244b",
+        "bytes": 103152
+      },
+      {
+        "path": "docs/research/D3_P01_review.md",
+        "sha256": "e92519313de9ba04f67be42e8d1f1ebcd0c069592b1da726ae0d2743ea78c2e3",
+        "bytes": 15689
+      },
+      {
+        "path": "docs/research/D3_P02_review.md",
+        "sha256": "1abee8626762b81b337fb47be5b66050b919b06676b50447b9e7e3dcbe401acf",
+        "bytes": 12179
+      },
+      {
+        "path": "docs/research/D3_P04_review.md",
+        "sha256": "2aa2c4247327dbbd90d3c6ac9f856683d24d4134d356c1cc74b5fabffae17707",
+        "bytes": 17824
+      },
+      {
+        "path": "docs/research/D3_P05_review.md",
+        "sha256": "202730c82add42a2bbe68663b34c45defbdc13ad532a4b82c5a802f6bcb492b8",
+        "bytes": 13192
+      },
+      {
+        "path": "docs/research/D3_P19_review.md",
+        "sha256": "d72037131e9bca19dc79583f31f72a145711072990a6437d87090c1c651a4413",
+        "bytes": 9970
+      },
+      {
+        "path": "docs/research/D3_contractor_market.md",
+        "sha256": "3f97e92d31f09fc6e49e1537cbc266f97b7b8f502ec3dab260ea536d45a5135d",
+        "bytes": 191275
+      },
+      {
+        "path": "docs/research/D3a_P01_review.md",
+        "sha256": "9ef66a6174a863f872aab7cb1cbd1a5d47f56472fbb457392ada5a473470bf39",
+        "bytes": 14116
+      },
+      {
+        "path": "docs/research/D3a_sf_contractor_associations.md",
+        "sha256": "c5a628fc1744bfce43a3d22f6dccce7e16c039a1535ce3eb97cf77941dd74981",
+        "bytes": 60504
+      },
+      {
+        "path": "docs/research/D4_P03_review.md",
+        "sha256": "8b0cca270fac9ac67a117905bd8ae5c8e4eabc5f68c3a31bda3c333e06598559",
+        "bytes": 19207
+      },
+      {
+        "path": "docs/research/D4_P04_review.md",
+        "sha256": "ca7e3ddee0c7b0c7b0e250b2d8be28904dad84101d0de6c1d359dc9b085811fc",
+        "bytes": 10423
+      },
+      {
+        "path": "docs/research/D4_P05_review.md",
+        "sha256": "37dd9325b63a243addd14f9c322f0af9a331b726d37d650e8827ab849fdfaafd",
+        "bytes": 7125
+      },
+      {
+        "path": "docs/research/D4_P06_review.md",
+        "sha256": "4f548747b5a109baa40f52404365586865f9cbf83d21d0f5da11002f0d9f998f",
+        "bytes": 16853
+      },
+      {
+        "path": "docs/research/D4_P07_review.md",
+        "sha256": "cabe29b1bff7fa8d768a88019dc0130d6ee2a3e3194cf43d2186e62f895ddddb",
+        "bytes": 20653
+      },
+      {
+        "path": "docs/research/D4_government_intent_market.md",
+        "sha256": "56728a0542a9c3b74b51ffe4e2b139510fb0b6192a83591415829d34a230a250",
+        "bytes": 205962
+      },
+      {
+        "path": "docs/research/D5_P01_review.md",
+        "sha256": "2eb4cab16ac697fe1bd481a8e80e8ed6f36d75c519ab5036505702633493d19e",
+        "bytes": 14466
+      },
+      {
+        "path": "docs/research/D5_P02_review.md",
+        "sha256": "8e2e4fca5c62710ce5399fd6df22b340fc15df4fefa5e2600431a04f539c72ab",
+        "bytes": 14913
+      },
+      {
+        "path": "docs/research/D5_P04_review.md",
+        "sha256": "c553cc72dab3cbca7ac835957c6fb1b96e40eba7f4633ab9cafb3156c31f30b7",
+        "bytes": 13026
+      },
+      {
+        "path": "docs/research/D5_P05_review.md",
+        "sha256": "fc9d0512c9a2dc4acfc59d7d79cd396793137536adb0cfa8223fae8d929ff0da",
+        "bytes": 13557
+      },
+      {
+        "path": "docs/research/D5_P06_review.md",
+        "sha256": "b7460608ed2bc056f8951ab823638f084721ea8a171b131474cd7b78e7bb8c90",
+        "bytes": 12008
+      },
+      {
+        "path": "docs/research/D5_P07_review.md",
+        "sha256": "69290348bfd898983a3725a873a62d51689dbae4d71c98e6754c710c30493589",
+        "bytes": 21839
+      },
+      {
+        "path": "docs/research/D5_P08_review.md",
+        "sha256": "a94430aa4f0b1347937af4edbb36e9f31fd7f22927c232c2b483228c741acd50",
+        "bytes": 11546
+      },
+      {
+        "path": "docs/research/D5_P09_review.md",
+        "sha256": "3b68c20cf70343d9593f32270396152e869cb89e70d837061993b9f21c44cac1",
+        "bytes": 10052
+      },
+      {
+        "path": "docs/research/D5_P11_review.md",
+        "sha256": "d6d15965f91a8d14898ece622c33f8a7b21ca0b301ea3b3b5111db836cd1fdb5",
+        "bytes": 8737
+      },
+      {
+        "path": "docs/research/D5_P13_review.md",
+        "sha256": "8f059638e2c6c0220579b11a39d8c17c1b7d20b57a3034414f3396e564e125b0",
+        "bytes": 9044
+      },
+      {
+        "path": "docs/research/D5_P14_review.md",
+        "sha256": "61af2abb57d31b1bcee751f1e8a1141658625ae14b1adde1b13db939ae837df0",
+        "bytes": 21268
+      },
+      {
+        "path": "docs/research/D5_P15_review.md",
+        "sha256": "82d3990b5cbbf0701d26202637b6e9a9bbba955b182a47f111757f8576635da7",
+        "bytes": 8417
+      },
+      {
+        "path": "docs/research/D5_P16_review.md",
+        "sha256": "c0346e7a2ec749ce75e9d59bb7dc304a8a252e67e0defa402c494b35dfed1938",
+        "bytes": 7404
+      },
+      {
+        "path": "docs/research/D5_P21_review.md",
+        "sha256": "87343ad4df4b0242bd8871a1acb33449f8fe8c6d20a931a9b3dbab834a52240e",
+        "bytes": 10365
+      },
+      {
+        "path": "docs/research/D5_P22_review.md",
+        "sha256": "dc7c245e1db6523ac35dae1988f29af22f253e5547a2c5007d9dd54a7af114a5",
+        "bytes": 15675
+      },
+      {
+        "path": "docs/research/D5_P33_review.md",
+        "sha256": "86b7120f00ca9b9b4660c090135f9da009c49be331758ae3d5dcadaa170ccf71",
+        "bytes": 6649
+      },
+      {
+        "path": "docs/research/D5_P34_review.md",
+        "sha256": "525500930600d526f472743caabc74b20df8ad399a2d00c54c40d9e31b0051e4",
+        "bytes": 25634
+      },
+      {
+        "path": "docs/research/D5_institutional_market.md",
+        "sha256": "d2d9bd77f94078ae4362a6cb0cb0989623c48e55fd6100a20f8b51c043184ac7",
+        "bytes": 206365
+      },
+      {
+        "path": "docs/research/D6_P05_review.md",
+        "sha256": "39a9d662471e87b76f145de8d313e46b5db6c03938d59915891419fdfad9d229",
+        "bytes": 19616
+      },
+      {
+        "path": "docs/research/D6_ucc_market.md",
+        "sha256": "9e0a2f6e4af410a93775a16f688c067f5a8f0cb1fcd454703c05a26f46dd5c08",
+        "bytes": 91819
+      },
+      {
+        "path": "docs/research/D7_P01_review.md",
+        "sha256": "f0612c0c6e28950d4c5c853ae42062414108d24b1ee9565b24f9a81b2d4b6fd0",
+        "bytes": 26477
+      },
+      {
+        "path": "docs/research/D7_nonfood_licensing_market.md",
+        "sha256": "98b8ea3d1d24fff878e91d1c9e8610664dd4774a3e0e3987ff56f92b3c1c131c",
+        "bytes": 70512
+      },
+      {
+        "path": "docs/research/D8_P01_review.md",
+        "sha256": "79a46936a0c200f629f8bbd3235889f92fb7907a316a8cea0ff37fb41773fe73",
+        "bytes": 26462
+      },
+      {
+        "path": "docs/research/D8_P02_review.md",
+        "sha256": "5bd14854bb74f648f6fc8e412df00c41dea833113dfc55a8d55ccba2fd775961",
+        "bytes": 16533
+      },
+      {
+        "path": "docs/research/D8_P03_review.md",
+        "sha256": "2a01ba9092be9d50922a58dfc46972a12dc86830d4ab060b189860ac33934dd1",
+        "bytes": 15242
+      },
+      {
+        "path": "docs/research/D8_P04_review.md",
+        "sha256": "70d9fa2ed1940a9559a3d111bc8356b80f74334899188693d20dd24c3b8d329e",
+        "bytes": 17647
+      },
+      {
+        "path": "docs/research/D8_P05_review.md",
+        "sha256": "ee4c1110e7e7ef4611a4cd23ef90c2af7e12e767438812202335e1b51a684b3c",
+        "bytes": 13213
+      },
+      {
+        "path": "docs/research/D8_normalized_data_market.md",
+        "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e",
+        "bytes": 179879
+      },
+      {
+        "path": "docs/research/E1_P01_review.md",
+        "sha256": "7b22b037d452a53c6a96c52f135b7ad4e236f721fae18b6f55733f83cb1d4888",
+        "bytes": 23953
+      },
+      {
+        "path": "docs/research/E1_entry_market_portfolio.md",
+        "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+        "bytes": 62316
+      },
+      {
+        "path": "docs/research/E2_P01_review.md",
+        "sha256": "cc7b25d6a4910f7e65f145cd5b1235086236f0241390fd6830db3ffdac310c1a",
+        "bytes": 24453
+      },
+      {
+        "path": "docs/research/E2_growth_generalization_requirements.md",
+        "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+        "bytes": 58244
+      },
+      {
+        "path": "docs/research/E3_P01_review.md",
+        "sha256": "b57be23923bc72f11060d6be2e2d9512ffbb13012c58d6112736963c38223625",
+        "bytes": 16099
+      },
+      {
+        "path": "docs/research/E3_selection_challenge.md",
+        "sha256": "44074c4e44808129e422e0a444f7e8daa7d94efc3962cbd589c15a06716f7cbc",
+        "bytes": 37772
+      },
+      {
+        "path": "docs/research/E4_P01_review.md",
+        "sha256": "201e49ae1aa56c25e8cc4285155efd80e0db601977e1ec6d337a4015949c32be",
+        "bytes": 16999
+      },
+      {
+        "path": "docs/research/E4_initial_wedge_scope_decision.md",
+        "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb",
+        "bytes": 34690
+      },
+      {
+        "path": "docs/research/G1_P01_review.md",
+        "sha256": "022f8c7f214177c3bdd79fafa3f2972bc643d1389bb009d4cddf8fc0f63d1d5f",
+        "bytes": 27119
+      },
+      {
+        "path": "docs/research/G1_technology-and-deployment-options.md",
+        "sha256": "6d3b6ef1fbc003dca13a6acf0569e26915eb58c4f3d2b6b5cb7f78b54230789b",
+        "bytes": 59088
+      },
+      {
+        "path": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+        "sha256": "18d3aaca2f9ff47922b36d0703a827e752f9cea6cbc0c5ce3e866859ef5f47ba",
+        "bytes": 30938
+      },
+      {
+        "path": "docs/research/J1_cross-system-contract-convergence.md",
+        "sha256": "10e3ee3ae7a54de9a80183d1a5dc57150bfbeed739a31f2c3eb79a96f2f4a17d",
+        "bytes": 55202
+      },
+      {
+        "path": "docs/research/J2_expansion-stress-tests-and-growth-sequence.md",
+        "sha256": "6c25544dd69d7fdd5162942a9e5497afd9215e5d69648d1a9130276bf9b7f931",
+        "bytes": 57980
+      },
+      {
+        "path": "docs/research/J3_founder-design-and-evaluation-tradeoffs.md",
+        "sha256": "dd11e7d2fef9323563d0a33219d2614d6810615e778ab20ade46421fb2087663",
+        "bytes": 34326
+      },
+      {
+        "path": "docs/research/O1_assemble-canonical-specification-draft.md",
+        "sha256": "c83bcf248ab7d2363e20623978b7365e7e603146718dba161de6979a39be0d3a",
+        "bytes": 17990
+      },
+      {
+        "path": "docs/research/O2_P01_review.md",
+        "sha256": "78bb3a08c3b8e5655cb0e6fd21546dc668e6e2fb5254aecc390d38c703c5b22f",
+        "bytes": 13597
+      },
+      {
+        "path": "docs/research/O2_independent-specification-review.md",
+        "sha256": "f23db49dcf1ba2e78e0b800f81d463775ffdc97cb493a752fff94cdfa9663de9",
+        "bytes": 23746
+      },
+      {
+        "path": "docs/research/O3_P01_review.md",
+        "sha256": "06c15547a7773cd6de88ad011dcc8fe2147e92d1d385dc86b5ae55a13df41272",
+        "bytes": 15878
+      },
+      {
+        "path": "docs/research/O3_resolve-findings-and-resynthesize.md",
+        "sha256": "b86689784cec3d33fb6d5d1887fdaf67d723a43162e2842db7cb94a130551bb9",
+        "bytes": 15481
+      },
+      {
+        "path": "docs/research/O4_P01_review.md",
+        "sha256": "33e000c3e5136279f944d8188ca0de76ace836b7babd643a0045637b129416a7",
+        "bytes": 18045
+      },
+      {
+        "path": "docs/research/O4_audit-decomposition-readiness.md",
+        "sha256": "9ef7393bc7288df4095966b739a8ee81711fe39cea1bee31c24d27ec33353cf9",
+        "bytes": 28235
+      },
+      {
+        "path": "docs/research/O5_founder-ratification.md",
+        "sha256": "897b7aa253c83eaa3628fe45ccd1c2da9527702b69447b0a7542c62d28d4be2e",
+        "bytes": 18006
+      },
+      {
+        "path": "docs/research/O6_freeze-and-hand-off-to-decomposition.md",
+        "sha256": "4b7775500121035d1f906572617d44968b25be3db8a2094fa3ccdafc10cae517",
+        "bytes": 12755
+      },
+      {
+        "path": "docs/research/engine-phase2/01_aletheia_probe.md",
+        "sha256": "58bb38b9bb8c7af00cb1b7c41b6d1572fa87e89c38ab9ca85f6e47660abb5846",
+        "bytes": 41767
+      },
+      {
+        "path": "docs/research/engine-phase2/02_episteme_probe.md",
+        "sha256": "1372583ffdf6b6fe2959150853c2e24edc5d4198721c9624d48c257cb1d5a814",
+        "bytes": 32377
+      },
+      {
+        "path": "docs/research/engine-phase2/03_eleutheria_probe.md",
+        "sha256": "bb0ee8d2d298188d31fff2b4598e609f89bb098452eefcf0628eb5145c22600a",
+        "bytes": 43494
+      },
+      {
+        "path": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+        "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+        "bytes": 28030
+      },
+      {
+        "path": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+        "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e",
+        "bytes": 22263
+      },
+      {
+        "path": "docs/research/engine-phase2/13_first_proof_comparison.md",
+        "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+        "bytes": 21664
+      },
+      {
+        "path": "docs/research/engine-phase2/14_nyc_first_workload.md",
+        "sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1",
+        "bytes": 15014
+      },
+      {
+        "path": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+        "sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a",
+        "bytes": 16247
+      }
+    ]
+  }
+}

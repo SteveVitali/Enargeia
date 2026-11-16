@@ -1,0 +1,145 @@
+{
+  "criteria_frozen_at": "2026-11-15T20:10:31Z",
+  "candidate_read_before_criteria": false,
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "full named input"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "read_scope": "full named input"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/DECISIONS.md",
+      "sha256": "a00bc027d508fb98efd60acae87785196345b98bfc1ab4df140db831eda00ec4",
+      "read_scope": "final three founder clarification entries fully; prior portions contextual"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "48fbbb2656d4665e227115a4561bf2f7f3bd152acf4ecdb518e91052ff9447b1",
+      "read_scope": "B202 contract only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "4f74bf83632e674d126d68a7ee84fb81123354259efc7d1321e811a72fdcab87",
+      "read_scope": "full named input"
+    }
+  ],
+  "public_pages": [
+    {
+      "url": "https://www.nyc.gov/site/buildings/codes/ll84-benchmarking-law.page",
+      "read_scope": "Covered Buildings and Benchmarking Requirements, especially lines69,90-118",
+      "result": "BIN reporting versus BBL covered-list scope and stated departure from prior practice corroborated. Same page retains campus/multiple-ID guidance, so actual epoch/grain still needs later profile evidence.",
+      "retrieved_date_utc": "2026-11-15",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted documentary response only; no original-body hash or dataset acquisition."
+    },
+    {
+      "url": "https://developer.nlr.gov/docs/transportation/alt-fuel-stations-v1/all/",
+      "read_scope": "Station field definitions, especially network IDs809, open_date857, last-confirmed/update859-861, access934-937; initial parameter table",
+      "result": "Date exception, network-scoped identifiers and access/status separation corroborated. Incidental embedded documentation examples were returned but not acquired as live rows, labels or dataset.",
+      "retrieved_date_utc": "2026-11-15",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted documentary response only; no original-body hash or dataset acquisition."
+    },
+    {
+      "url": "https://docs.overturemaps.org/gers/",
+      "read_scope": "System components and identity/registry qualifications, lines24-55",
+      "result": "Registry/bridges/change reconciliation and limited ID commitment corroborated. Embedded SQL examples not executed; no registry or source lookup.",
+      "retrieved_date_utc": "2026-11-15",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted documentary response only; no original-body hash or dataset acquisition."
+    },
+    {
+      "url": "https://standard.open-contracting.org/infrastructure/latest/en/reference/schema/",
+      "read_scope": "Project fields11-60, contractingProcesses122-123 and selected contracting-process definitions1393-1413",
+      "result": "Project/process distinction, independent update scope and budget difference corroborated; version0.9.5 displayed. No publisher conformance or actual records checked.",
+      "retrieved_date_utc": "2026-11-15",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted documentary response only; no original-body hash or dataset acquisition."
+    },
+    {
+      "url": "https://www.w3.org/TR/vocab-ssn/",
+      "read_scope": "Observation/property definitions314-373; result definitions842-899; incidental nonnormative quantity discussion2038-2046",
+      "result": "Feature/property/observation/result and phenomenon/result-time distinctions corroborated. No normative recommendation to adopt RDF or a complete units/reporting model inferred.",
+      "retrieved_date_utc": "2026-11-15",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted documentary response only; no original-body hash or dataset acquisition."
+    },
+    {
+      "url": "https://www.epa.gov/frs/frs-description",
+      "read_scope": "FRS Data lines3-12 plus source/steward context",
+      "result": "Attempted site matching, registry/program relationship, refresh lag and program-source authority corroborated. No site record, linked dashboard or API opened.",
+      "retrieved_date_utc": "2026-11-15",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted documentary response only; no original-body hash or dataset acquisition."
+    }
+  ],
+  "candidate_inputs": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-synthesis.md",
+      "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e",
+      "read_scope": "full integrated candidate/manifest"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-synthesis-inputs.json",
+      "sha256": "e1d4d21947cc1c8ef9940ec43927e2227d3aaf1e761b942e06d9a941cb1f5963",
+      "read_scope": "full integrated candidate/manifest"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-opportunities.md",
+      "sha256": "dcd57e64156b12816c6a2230d6a8e17921e5ffc65dad4d1d57ed0eda5e0df2b5",
+      "read_scope": "selected contribution passages supporting synthesis and countercases; combined display truncations mean no full-file review claim"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-opportunities-inputs.json",
+      "sha256": "34a8aec9267eb79e6a504d79054ce4616bc7e9f8eee4a8322c4ec789cdd53318",
+      "read_scope": "attributed evidence manifest; source scope and limits"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-ontology-value.md",
+      "sha256": "6a67075a271c4ade1158baf803b641f48aabfcc5479948ad65ca7bc2b4341c1c",
+      "read_scope": "selected contribution passages supporting synthesis and countercases; combined display truncations mean no full-file review claim"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-ontology-value-inputs.json",
+      "sha256": "9628859866d90be85af250b19326ef8e8f9a9f2cb80911045f6baf59fc5b4eeb",
+      "read_scope": "attributed evidence manifest; source scope and limits"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-root-evidence.json",
+      "sha256": "9365261bdcb87a785170125fa4e24aa3b159ab783be18fd4fb117c9c814349c2",
+      "read_scope": "attributed evidence manifest; source scope and limits"
+    }
+  ],
+  "additional_local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "Selected kernel/horizon/alternative excerpts; full lines122-143 and229-271 separately recovered, plus347-362; not a full B201 reaudit."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "read_scope": "Lines49-83 and124-130: generalization, gate/economics and identity-convergence obligations only."
+    }
+  ],
+  "review_completed_at": "2026-11-15T20:21:15Z",
+  "verdict": "PASS for bounded B202 research acceptance; no material findings or required corrections; no adoption/source activation/empirical readiness.",
+  "material_findings": [],
+  "actions": {
+    "unique_primary_pages": 6,
+    "new_page_searches": 0,
+    "within_page_opens_finds": true,
+    "dataset_api_calls": 0,
+    "canonical_writes": 0,
+    "installs_runtime_implementation": false,
+    "source_permission_renewal": false,
+    "held_metadata_or_payloads": false,
+    "subagents": false
+  },
+  "review_scope_limits": "Full synthesis reviewed; selected contribution/evidence and six decisive documentary pages independently checked. Not every atlas citation independently reopened. Existing B201/F201 assurance reused, original archive and frozen v0.6 not reaudited. Actual document examples not empirical evidence. Precise first candidate-read clock not separately instrumented; candidate freeze20:18:21Z bounds earliest review."
+}
