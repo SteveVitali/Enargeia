@@ -13,6 +13,9 @@ Tests never share state through committed data: ``pg_cluster.database()`` and
 ``pg_cluster.role()`` create uniquely named throwaway objects that are dropped at session
 end, and per-test connections roll back. Role connections are checked to be non-superuser.
 
+``j1_db`` is a session database holding the complete integrated J1 installation (FUND01.2
+``install``), for any later ticket that builds on the J1 schema.
+
 A killed run can leave a container behind; remove it with
 ``docker rm -f $(docker ps -q --filter label=enargeia-test=1)``.
 """
@@ -61,11 +64,18 @@ class PgCluster:
         self._roles.append(name)
         return name
 
-    def database(self, prefix: str, *, owner: str | None = None) -> str:
+    def database(
+        self, prefix: str, *, owner: str | None = None, encoding: str | None = None
+    ) -> str:
+        """A throwaway database; ``encoding`` other than the default uses ``template0``/C."""
         name = f"{prefix}_{secrets.token_hex(4)}"
         stmt = sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name))
         if owner is not None:
             stmt = sql.SQL("{} OWNER {}").format(stmt, sql.Identifier(owner))
+        if encoding is not None:
+            stmt = sql.SQL("{} ENCODING {} TEMPLATE template0 LOCALE 'C'").format(
+                stmt, sql.Literal(encoding)
+            )
         self._admin.execute(stmt)
         self._databases.append(name)
         return name
@@ -174,3 +184,30 @@ def pg_cluster(pg_dsn: str) -> Iterator[PgCluster]:
             yield cluster
         finally:
             cluster.drop_all()
+
+
+@dataclass(frozen=True)
+class J1Db:
+    """A committed complete integrated J1 installation in a throwaway database.
+
+    ``migrator`` owns every installed object (NOSUPERUSER NOBYPASSRLS, so FORCE RLS binds it);
+    ``probe`` is an unrelated role with no privileges. Connect with
+    ``pg_cluster.connect(j1_db.name, role=j1_db.migrator)`` and roll back.
+    """
+
+    name: str
+    migrator: str
+    probe: str
+    evidence: Any  # engine.foundation.fund01_2.InstallationEvidence
+
+
+@pytest.fixture(scope="session")
+def j1_db(pg_cluster: PgCluster) -> J1Db:
+    from engine.foundation.fund01_2 import install
+
+    migrator = pg_cluster.role("j1_migrator")
+    probe = pg_cluster.role("j1_probe")
+    name = pg_cluster.database("j1_integrated", owner=migrator)
+    with pg_cluster.connect(name, role=migrator) as conn:
+        evidence = install(conn)
+    return J1Db(name=name, migrator=migrator, probe=probe, evidence=evidence)

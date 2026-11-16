@@ -28,3 +28,10 @@ def test_every_action_is_pinned_by_commit() -> None:
     uses = re.findall(r"uses:\s*(\S+)", workflow)
     assert uses
     assert all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in uses), uses
+
+
+def test_each_pr_head_is_checked_once() -> None:
+    """pull_request covers every branch; push is limited to main (ADR-004)."""
+    workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+    triggers = workflow.split("\non:\n", 1)[1].split("\n\n", 1)[0]
+    assert triggers == "  pull_request:\n  push:\n    branches: [main]"

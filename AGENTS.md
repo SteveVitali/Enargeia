@@ -169,3 +169,10 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   committed state from another test.
 - The J1 base SQL is canonical: `engine/foundation/fund01_1/sql/` is byte-pinned (SHA-256 in
   `artifact.py`). Never edit it; FUND01.2 consumes it via `load_base()` / `assembly_binding()`.
+- The complete J1 schema (FUND01.2, ADR-003): `engine.foundation.fund01_2.install(conn)` is the only
+  installer (one atomic transaction, refuses non-empty/incompatible targets, grants nothing). Tests
+  needing the schema use the shared `j1_db` fixture; code relying on it first calls
+  `require_complete_installation(conn)`. The tail under `engine/foundation/fund01_2/sql/` is
+  byte-pinned too. Adding objects inside `g2_contract`/`j1_contract` changes the pinned definition
+  digest and needs its own verification extension and ADR; new schemas do not.
+- CI runs once per PR head (`pull_request`); `push` runs only on `main` (ADR-004).

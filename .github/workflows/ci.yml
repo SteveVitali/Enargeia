@@ -2,9 +2,11 @@
 # Action versions are pinned by commit SHA; the PG image by digest (same as tests/conftest.py).
 name: ci
 
+# pull_request checks every PR head once; push runs only for main (ADR-004, finding F-002).
 on:
   pull_request:
   push:
+    branches: [main]
 
 permissions:
   contents: read
