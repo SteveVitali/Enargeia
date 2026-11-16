@@ -54,6 +54,9 @@ updatedAt:       2026-11-16T21:24:04Z
 - 2026-11-16T20:31:25Z · F-007 · from FUND02.1 · `engine_p2` tenant-carrying tables have no RLS (privilege isolation only), and the shared `platform_contract` tables have no writer path at all (same pattern as F-003). Owner: FUND03. · OPEN
 - 2026-11-16T20:31:25Z · F-008 · from FUND02.1 · Deployment order: J1 install, then an administrator runs `CREATE EXTENSION postgis` (3.6.x, schema public; not a trusted extension), then the storage install. Interacts with F-004 (the FUND01.2 installer refuses pre-existing extensions). Owner: OPS04. · OPEN
 - 2026-11-16T20:31:25Z · F-001 · extension · FUND02.1's new domains and row types also keep PostgreSQL's default PUBLIC USAGE. Same owner (FUND03). · OPEN
+- 2026-11-16T21:33:54Z · F-009 · from FUND02 · Source erratum candidate: `D201-contracts.json` `/x-digest-profiles` writes digest prefixes with a literal backslash-n, while the prose and every vector use a real line feed; FUND02 follows the line feed (ADR-007). Owner: operator via spec amendment, at the latest REC.2. · OPEN
+- 2026-11-16T21:33:54Z · F-010 · from FUND02 · Profiles `query-ast/1`, `knowledge-vector/1`, `selected-bytes/1` have no expected hash in any source, so their tests are self-consistency only. Owner: whoever discharges D-FUND02-2 (cross-runtime corpus), at the latest OPS04. · OPEN
+- 2026-11-16T21:33:54Z · F-011 · from FUND02 · The FUND02 packet's preimage-rebuild recipe uses Python's stdlib JSON serializer, which matches only because those payloads contain no numbers; reusing it elsewhere would mislead. Owner: REC.2. · OPEN
 
 ## GATE DECISIONS
 
