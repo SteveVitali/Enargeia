@@ -165,12 +165,12 @@ class Owner:
 def make_owner(authority: IdentityAuthority, now: datetime = T0, tag: str = "") -> Owner:
     mailbox = f"mbx_{tag}{secrets.token_hex(4)}"
     password = "synthetic-" + secrets.token_urlsafe(18)
-    delivery = authority.begin_signup(mailbox, password, now, client_key=f"ip-{mailbox}")
+    delivery = authority.begin_signup(mailbox, now, client_key=f"ip-{mailbox}")
     assert delivery is not None
-    ids = authority.verify_mailbox(delivery.code, f"rk-{mailbox}", now)
+    ids = authority.verify_mailbox(delivery.code, password, f"rk-{mailbox}", now)
     session = authority.login(mailbox, password, now, client_key=f"ip-{mailbox}").secret
     second = authority.login(mailbox, password, now, client_key=f"ip-{mailbox}").secret
-    reauth = authority.reauthenticate(second, password, now).secret
+    reauth = authority.reauthenticate(second, password, now, f"ip-{mailbox}").secret
     return Owner(mailbox, password, ids["principal_id"], ids["tenant_id"],
                  ids["membership_id"], session, reauth)  # fmt: skip
 

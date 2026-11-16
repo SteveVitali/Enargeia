@@ -34,16 +34,16 @@ def refused(fn: Any, *args: Any, **kwargs: Any) -> SafeFailure:
 
 def test_signup_is_generic_and_verification_is_single_use(authority: IdentityAuthority) -> None:
     pw = "correct horse battery staple x"
-    first = authority.begin_signup("mbx_dup", pw, T0, "ip1")
+    first = authority.begin_signup("mbx_dup", T0, "ip1")
     assert first is not None and well_formed_secret(first.code) and len(first.code) == 43
-    assert authority.begin_signup("mbx_dup", pw, T0, "ip1") is None  # no second principal
     # Neutral link: no code, id, mailbox, query or fragment anywhere in the URL.
     parts = urlsplit(first.link)
     assert (parts.scheme, parts.netloc, parts.path) == ("https", "app.example.test", "/verify")
     assert not parts.query and not parts.fragment and first.code not in first.link
-    ids = authority.verify_mailbox(first.code, "rk-1", T0)
-    assert authority.verify_mailbox(first.code, "rk-1", T0) == ids  # replay -> prior effect
-    assert refused(authority.verify_mailbox, first.code, "rk-2", T0).code == "invalid_code"
+    ids = authority.verify_mailbox(first.code, pw, "rk-1", T0)
+    assert authority.verify_mailbox(first.code, pw, "rk-1", T0) == ids  # replay -> prior effect
+    assert refused(authority.verify_mailbox, first.code, pw, "rk-2", T0).code == "invalid_code"
+    assert authority.begin_signup("mbx_dup", T0, "ip1") is None  # active mailbox: nothing sent
     principal = authority.principal_record(ids["principal_id"])
     assert principal is not None and principal["state"] == "active"
     assert authority.verified_mailbox(ids["principal_id"]) == "mbx_dup"
@@ -54,13 +54,14 @@ def test_signup_is_generic_and_verification_is_single_use(authority: IdentityAut
 
 def test_concurrent_verification_creates_exactly_one_tenant(authority: IdentityAuthority) -> None:
     """G3-SEC-23: concurrent redemptions -> one tenant/owner effect; others no new effect."""
-    delivery = authority.begin_signup("mbx_race", "a long synthetic password 1", T0, "ip")
+    delivery = authority.begin_signup("mbx_race", T0, "ip")
     assert delivery is not None
     results: list[Any] = []
 
     def redeem(i: int) -> None:
         try:
-            results.append(authority.verify_mailbox(delivery.code, f"rk-{i}", T0))
+            results.append(authority.verify_mailbox(delivery.code, f"long password {i:04}",
+                                                    f"rk-{i}", T0))  # fmt: skip
         except SafeFailure as exc:
             results.append(exc.code)
 
@@ -74,22 +75,23 @@ def test_concurrent_verification_creates_exactly_one_tenant(authority: IdentityA
 
 
 def test_verification_code_expires_and_is_purpose_bound(authority: IdentityAuthority) -> None:
-    d = authority.begin_signup("mbx_exp", "a long synthetic password 2", T0, "ip")
+    d = authority.begin_signup("mbx_exp", T0, "ip")
     assert d is not None
     late = T0 + timedelta(seconds=LIMITS.verification_token_seconds)
-    assert refused(authority.verify_mailbox, d.code, "rk", late).code == "invalid_code"
-    d2 = authority.begin_signup("mbx_exp2", "a long synthetic password 3", T0, "ip2")
+    pw = "a long synthetic password 2"
+    assert refused(authority.verify_mailbox, d.code, pw, "rk", late).code == "invalid_code"
+    d2 = authority.begin_signup("mbx_exp2", T0, "ip2")
     assert d2 is not None
     # A verification code cannot complete a password reset (purpose-bound verifier digest).
     assert refused(authority.complete_password_reset, d2.code, "new pw long enough!", "rk",
                    T0).code == "invalid_code"  # fmt: skip
     for junk in ("", "x" * 43, d2.code + "A", None):
-        assert refused(authority.verify_mailbox, junk, "rk-j", T0).code == "invalid_code"
+        assert refused(authority.verify_mailbox, junk, pw, "rk-j", T0).code == "invalid_code"
 
 
 def test_pending_principal_has_no_session_or_tenant(authority: IdentityAuthority) -> None:
     pw = "a long synthetic password 4"
-    assert authority.begin_signup("mbx_pend", pw, T0, "ip") is not None
+    assert authority.begin_signup("mbx_pend", T0, "ip") is not None
     assert refused(authority.login, "mbx_pend", pw, T0, "ip").code == "unauthenticated"
 
 
@@ -124,10 +126,10 @@ def test_reauthentication_rotates_the_session_and_logout_revokes(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
     s = authority.login(owner.mailbox, owner.password, T0, "ip").secret
-    assert refused(authority.reauthenticate, s, "bad password value xx", T0).code == (
+    assert refused(authority.reauthenticate, s, "bad password value xx", T0, "ip").code == (
         "unauthenticated"
     )
-    rotated = authority.reauthenticate(s, owner.password, later(5))
+    rotated = authority.reauthenticate(s, owner.password, later(5), "ip")
     assert rotated.secret != s
     assert refused(authority.authenticate_session, s, later(6)).code == "unauthenticated"
     c = authority.authenticate_session(rotated.secret, later(6))
@@ -323,14 +325,19 @@ def test_compromise_recovery_never_accepts_mailbox_only_proof(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
     """G3-SEC-25: insufficient proof is refused and the account is kept suspended."""
-    rec = authority.recover_compromise(owner.principal_id, "existing_mailbox", "mbx", T0)
+    rec = authority.recover_compromise(owner.principal_id, "existing_mailbox", "mbx", T0, "ip")
     assert rec["state"] == "refused" and rec["token_secret"] is None
+    # A refused attempt changes nothing: no anonymous lock-out of the victim.
     principal = authority.principal_record(owner.principal_id)
-    assert principal is not None and principal["state"] == "suspended"
-    assert refused(authority.authenticate_session, owner.session, T0).status == 401
+    assert principal is not None and principal["state"] == "active"
+    authority.authenticate_session(owner.session, T0)
     # No proof mechanism is selected (G5): even plausible proof is refused by default.
-    again = authority.recover_compromise(owner.principal_id, "enrolled_recovery_code", "rc", T0)
+    again = authority.recover_compromise(owner.principal_id, "enrolled_recovery_code", "rc", T0,
+                                         "ip")  # fmt: skip
     assert again["state"] == "refused"
+    unknown = authority.recover_compromise("prn_nobody", "enrolled_recovery_code", "rc", T0, "ip")
+    assert set(unknown) == set(again) and unknown["expected_principal_generation"] == 0
+    assert again["expected_principal_generation"] == 0  # existence is not revealed
 
 
 def test_compromise_recovery_with_verified_enrolled_proof_revokes_keys() -> None:
@@ -346,8 +353,10 @@ def test_compromise_recovery_with_verified_enrolled_proof_revokes_keys() -> None
     o = make_owner(a)
     reauth = a.authenticate_session(o.reauth_session, T0)
     key = a.issue_api_key(reauth, frozenset({"data.read"}), T0)
-    rec = a.recover_compromise(o.principal_id, "enrolled_recovery_code", "rc-synthetic", T0)
+    a.suspend_principal(o.principal_id, T0, basis="compromise")
+    rec = a.recover_compromise(o.principal_id, "enrolled_recovery_code", "rc-synthetic", T0, "ip")
     assert rec["state"] == "consumed" and rec["proof_kind"] == "enrolled_recovery_code"
+    assert rec["proof_ref"] != "rc-synthetic" and len(rec["proof_ref"]) == 64  # digest only
     assert rec["review_required"] is True
     assert refused(a.authenticate_api_key, key.secret, T0).status == 401
     assert refused(a.authenticate_session, o.session, T0).status == 401
@@ -412,3 +421,105 @@ def test_production_password_hasher_and_policy() -> None:
             passwords.validate_password(bad)
     assert passwords.validate_password("p" * 64) and passwords.validate_password("p" * 128)
     assert not passwords.verify_password("y" * 10_000, None)  # bounded before hashing
+
+
+def test_replay_needs_the_same_code_and_request_key(authority: IdentityAuthority) -> None:
+    """A guessed request key alone never returns another principal's effect."""
+    pw = "a long synthetic password 5"
+    a = authority.begin_signup("mbx_ra", T0, "ip")
+    b = authority.begin_signup("mbx_rb", T0, "ip")
+    assert a is not None and b is not None
+    first = authority.verify_mailbox(a.code, pw, "shared-key", T0)
+    second = authority.verify_mailbox(b.code, pw, "shared-key", T0)  # same key, other code
+    assert first["principal_id"] != second["principal_id"]
+    assert authority.verify_mailbox(a.code, pw, "shared-key", T0) == first
+    assert refused(authority.verify_mailbox, "A" * 43, pw, "shared-key", T0).code == (
+        "invalid_code"
+    )
+
+
+def test_account_action_keys_are_scoped_per_principal(authority: IdentityAuthority) -> None:
+    one, two = make_owner(authority, tag="1"), make_owner(authority, tag="2")
+    c1 = authority.authenticate_session(one.reauth_session, T0)
+    c2 = authority.authenticate_session(two.reauth_session, T0)
+    for c in (c1, c2):
+        rec, _ = authority.apply_account_action(
+            c, "change_password", expected_auth_generation=c.auth_generation,
+            expected_principal_generation=c.principal_generation, idempotency_key="same",
+            now=T0, new_password="another synthetic password",
+        )  # fmt: skip
+        assert rec["state"] == "committed" and rec["principal_id"] == c.principal_id
+
+
+def test_secrets_from_another_realm_never_authenticate(owner: Owner) -> None:
+    """A distinct environment (digest key) is a distinct realm: no credential crosses it."""
+    other = IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
+    assert refused(other.authenticate_session, owner.session, T0).status == 401
+
+
+def test_signup_cannot_be_pre_claimed_or_squatted(authority: IdentityAuthority) -> None:
+    """The password is set only by whoever holds the code; a re-signup cancels older codes."""
+    attacker = authority.begin_signup("mbx_victim", T0, "ip-attacker")
+    victim = authority.begin_signup("mbx_victim", later(10), "ip-victim")
+    assert attacker is not None and victim is not None and attacker.code != victim.code
+    pw = "victim chosen long password"
+    assert refused(authority.verify_mailbox, attacker.code, pw, "rk-a", later(11)).code == (
+        "invalid_code"
+    )
+    authority.verify_mailbox(victim.code, pw, "rk-v", later(11))
+    assert authority.login("mbx_victim", pw, later(12), "ip-victim").secret
+
+
+def test_step_up_password_guessing_is_throttled(authority: IdentityAuthority, owner: Owner) -> None:
+    s = authority.login(owner.mailbox, owner.password, T0, "ip-g").secret
+    for _ in range(LIMITS.auth_failures_per_account_15m):
+        refused(authority.reauthenticate, s, "wrong guess password", T0, "ip-g")
+    assert refused(authority.reauthenticate, s, owner.password, T0, "ip-g").code == "throttled"
+
+
+def test_forged_or_copied_contexts_grant_nothing_extra(
+    authority: IdentityAuthority, owner: Owner
+) -> None:
+    import dataclasses
+
+    from engine.foundation.fund03 import ReleaseRequest
+
+    ok = ReleaseRequest(owner.tenant_id, ordinary_entitlement=True, current_policy="allowed",
+                        lineage_complete=True, retention_allowed=True)  # fmt: skip
+    plain = authority.authenticate_session(owner.session, T0)
+    bumped = dataclasses.replace(plain, reauthenticated_at=T0)
+    assert authority.authorize(bumped, "cancelSubscription", ok, T0).code == "authority_changed"
+    reauth = authority.authenticate_session(owner.reauth_session, T0)
+    key = authority.issue_api_key(reauth, frozenset({"usage.read"}), T0)
+    k = authority.authenticate_api_key(key.secret, T0)
+    widened = dataclasses.replace(k, scopes=k.scopes | {"data.read"})
+    assert authority.authorize(widened, "getCase", ok, T0).code == "authority_changed"
+    assert authority.authorize(k, "getUsage", ok, T0).allowed
+    # API keys cannot list credentials; a revoked key cannot be rotated back to life.
+    assert refused(authority.list_credentials, k, T0).code == "forbidden"
+    authority.rotate_api_key(reauth, key.metadata["credential_id"], 0, T0)
+    fresh = authority.authenticate_session(owner.reauth_session, T0)
+    assert refused(authority.rotate_api_key, fresh, key.metadata["credential_id"], 0,
+                   T0).code == "not_found"  # fmt: skip
+
+
+def test_idempotent_replay_is_bound_to_the_committing_credential(
+    authority: IdentityAuthority, owner: Owner
+) -> None:
+    reauth = authority.authenticate_session(owner.reauth_session, T0)
+    key = authority.issue_api_key(reauth, frozenset({"data.read"}), T0)
+    args = {"expected_auth_generation": reauth.auth_generation,
+            "expected_principal_generation": reauth.principal_generation}  # fmt: skip
+    authority.apply_account_action(
+        reauth,
+        "revoke_key",
+        idempotency_key="b1",
+        now=T0,
+        target_credential_id=key.metadata["credential_id"],
+        **args,
+    )
+    second = authority.login(owner.mailbox, owner.password, T0, "ip-b").secret
+    other = authority.reauthenticate(second, owner.password, T0, "ip-b").secret
+    ctx = authority.authenticate_session(other, T0)
+    assert refused(authority.apply_account_action, ctx, "revoke_key", idempotency_key="b1",
+                   now=T0, **args).code == "invalid_request"  # fmt: skip

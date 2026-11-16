@@ -23,6 +23,7 @@ from engine.foundation.fund03 import (
 )
 from engine.foundation.fund03.context import ContextShapeError
 from engine.foundation.fund03.opaque import DigestKey
+from engine.foundation.fund03.services import ServicePrincipal, ServiceRegistry
 
 from .conftest import ORIGIN, T0, AlwaysAvailable, Owner, later, make_owner
 
@@ -258,9 +259,15 @@ def test_notice_release_is_independent_and_exact() -> None:
         expires_at=later(600),
     )  # fmt: skip
     live = AlwaysAvailable()
-    assert evaluate_notice("billing_notice_worker", check, live, T0).allowed
-    assert not evaluate_notice("serving_gateway", check, live, T0).allowed
-    assert not evaluate_notice("billing_notice_worker", check, UNAVAILABLE_UNTIL_OPS01, T0).allowed
+    registry = ServiceRegistry(DigestKey.generate())
+    worker = registry.authenticate(registry.issue("billing_notice_worker")[1],
+                                   "billing_notice_worker")  # fmt: skip
+    gateway = registry.authenticate(registry.issue("serving_gateway")[1], "serving_gateway")
+    forged = ServicePrincipal("x", "billing_notice_worker", frozenset({"notice.send"}))
+    assert evaluate_notice(worker, check, live, T0).allowed
+    assert not evaluate_notice(gateway, check, live, T0).allowed
+    assert not evaluate_notice(forged, check, live, T0).allowed  # not from the registry
+    assert not evaluate_notice(worker, check, UNAVAILABLE_UNTIL_OPS01, T0).allowed
     for change in (
         {"actual_payload_digest": "1" * 64},
         {"current_policy": "unknown"},
@@ -271,4 +278,4 @@ def test_notice_release_is_independent_and_exact() -> None:
         {"expires_at": T0},
     ):
         bad = dataclasses.replace(check, **change)  # type: ignore[arg-type]
-        assert not evaluate_notice("billing_notice_worker", bad, live, T0).allowed
+        assert not evaluate_notice(worker, bad, live, T0).allowed

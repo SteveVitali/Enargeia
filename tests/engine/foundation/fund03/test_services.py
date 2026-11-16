@@ -97,8 +97,8 @@ def test_support_grant_is_exact_time_bounded_and_never_secret() -> None:
 
 def test_untrusted_content_cannot_grant_agent_tools() -> None:
     """G3-SEC-11: only task-bound tools fixed outside the model; forbidden tools never bind."""
-    task = frozenset({"read_fixture", "propose_patch", "network", "deploy"})
+    task = frozenset({"read_fixture", "propose_patch", "network", "deploy", "http_get", "psql"})
     assert agent_tool_allowed("propose_patch", task)
-    for tool in ("network", "deploy", "sql", "credentials", "policy", "merge", "fetch"):
-        assert not agent_tool_allowed(tool, task)
+    for tool in ("network", "deploy", "http_get", "psql", "sql", "credentials", "merge"):
+        assert not agent_tool_allowed(tool, task)  # even when the task names it
     assert not agent_tool_allowed("read_production_db", task)  # not task-bound

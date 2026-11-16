@@ -190,3 +190,14 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   refs (`refs`), exact decimal literals (`values`) and the producer codecs (`producers`). Any code
   that computes or verifies a D201/D202 digest uses it, never a second serializer, and hashes the
   original bytes before JSONB storage. `fund02.conformance` runs the pinned source vectors.
+- Security (FUND03, ADR-008): `engine.foundation.fund03` is the sole owner of the permission/role/
+  operation catalog (`catalog`), `SecurityContext` (only its authenticator mints one),
+  ReleaseCheck/NoticeReleaseCheck (`authorization`; the shipped witness `UNAVAILABLE_UNTIL_OPS01`
+  denies everything until OPS01), principal/membership/credential/challenge generation, recovery
+  and revocation (`identity.IdentityAuthority`, in-process store until D-FUND03-2), Django 5.2.19
+  browser transport (`browser.BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS`), service
+  credentials (`services`) and database isolation (`isolation`). On an isolated database
+  (`apply_isolation`) the FUND01.2/FUND02.1 verifiers report the revoked PUBLIC defaults by design:
+  call `isolation.require_isolated_installation(conn, binding)`. Tenant-serving SQL runs inside
+  `isolation.tenant_transaction(conn, context)`. Operation owners grant EXECUTE on their fixed
+  functions to the serving-gateway role; never grant table DML to runtime roles.

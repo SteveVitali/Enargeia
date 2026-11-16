@@ -58,14 +58,24 @@ class ServiceAuthError(Exception):
     """Unknown, revoked, wrong-function or ill-formed service credential."""
 
 
+_AUTHENTICATED: Final = object()
+
+
 @dataclass(frozen=True, slots=True)
 class ServicePrincipal:
+    """A service identity; ``authenticated`` only when produced by ``ServiceRegistry``."""
+
     credential_id: str
     role: str
     permissions: frozenset[str]
+    _seal: object = field(default=None, repr=False, compare=False)
+
+    @property
+    def authenticated(self) -> bool:
+        return self._seal is _AUTHENTICATED
 
     def require(self, permission: str) -> None:
-        if permission not in self.permissions:
+        if not self.authenticated or permission not in self.permissions:
             raise ServiceAuthError("permission not held by this service function")
 
 
@@ -118,7 +128,9 @@ class ServiceRegistry:
                 or not digests_equal(cred.verifier, digest)
             ):
                 raise ServiceAuthError("unauthenticated")
-            return ServicePrincipal(cred.credential_id, cred.role, ROLE_PERMISSIONS[cred.role])
+            return ServicePrincipal(
+                cred.credential_id, cred.role, ROLE_PERMISSIONS[cred.role], _AUTHENTICATED
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,7 +154,8 @@ def support_read_allowed(
 ) -> bool:
     """Minimum scoped diagnostics only: no default impersonation, secrets or bulk export."""
     return (
-        principal.role == "support_operator"
+        principal.authenticated
+        and principal.role == "support_operator"
         and "support.read_scoped" in principal.permissions
         and grant is not None
         and bool(grant.purpose)
@@ -160,22 +173,21 @@ SECRET_FIELDS: Final = frozenset(
 
 
 def agent_tool_allowed(requested_tool: str, task_tools: frozenset[str]) -> bool:
-    """Agent sandbox: only the task-bound tools fixed outside the model; content cannot add any.
-
-    Network, credential, policy, deployment, merge, payment and database tools are never
-    task-bindable, whatever the document or model output says.
+    """Agent sandbox: only allowlisted proposal-only tool kinds that the task bound outside the
+    model. Document or model output cannot add one; network, SQL, shell, credential, policy,
+    deployment, merge, payment and recipient tools are not in the allowlist at all. This is the
+    declared capability check; the OS/network sandbox that enforces it is OPS04's (D-FUND03-1).
     """
-    return requested_tool in task_tools and requested_tool not in FORBIDDEN_AGENT_TOOLS
+    return requested_tool in task_tools and requested_tool in AGENT_TOOL_KINDS
 
 
-FORBIDDEN_AGENT_TOOLS: Final = frozenset(
-    {"network", "fetch", "sql", "shell", "credentials", "policy", "deploy", "merge", "payment",
-     "recipients", "secrets"}
-)  # fmt: skip
+AGENT_TOOL_KINDS: Final = frozenset(
+    {"read_task_input", "read_fixture", "run_sandbox_tests", "propose_patch", "explain"}
+)
 
 __all__ = [
+    "AGENT_TOOL_KINDS",
     "CAPABILITIES",
-    "FORBIDDEN_AGENT_TOOLS",
     "PRIVILEGED_FUNCTIONS",
     "SECRET_FIELDS",
     "Capability",

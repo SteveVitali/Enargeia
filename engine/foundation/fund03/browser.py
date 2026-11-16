@@ -144,7 +144,9 @@ _DEFAULT_PORTS: Final = {"https": 443, "http": 80}
 
 
 def _host(raw: str | None) -> str | None:
-    if not raw or raw.endswith("."):
+    # Non-ASCII hosts are rejected outright: IDNA mapping (e.g. U+FF0E full-width dot) must
+    # never normalize a lookalike onto the trusted host.
+    if not raw or raw.endswith(".") or not raw.isascii():
         return None
     try:
         host = raw.lower().encode("idna").decode("ascii")
@@ -179,8 +181,12 @@ def parse_origin(value: str, *, allow_local_http: bool = False) -> TrustedOrigin
 
 
 def referer_origin(value: str, *, allow_local_http: bool = False) -> TrustedOrigin | None:
-    """Origin of one absolute URL with no userinfo/fragment; relative/multiple values fail."""
-    if not value or any(c in value for c in ", \t\r\n\\"):
+    """Origin of one absolute URL with no userinfo/fragment; relative/multiple values fail.
+
+    Commas are legal in a query, so only whitespace/backslash are rejected here; a coalesced
+    list (``a, b``) contains whitespace and fails.
+    """
+    if not value or not value.isascii() or any(c in value for c in " \t\r\n\\"):
         return None
     try:
         parts = urlsplit(value)
@@ -224,8 +230,9 @@ def check_transport(
 ) -> TransportDecision:
     """Transport proof for one classified request (before current authorization).
 
-    ``headers`` maps lower-case names to every received occurrence, so duplicates are seen
-    before coalescing where the server exposes them; comma/list forms are rejected anyway.
+    ``headers`` maps lower-case names to every received occurrence. Under WSGI duplicates
+    arrive already coalesced, so the comma/whitespace rules (not the occurrence count) are what
+    rejects them there; servers that expose raw occurrences get the explicit duplicate check.
     """
 
     def one(name: str) -> str | bool | None:
@@ -302,11 +309,6 @@ DJANGO_SECURITY_SETTINGS: Final[Mapping[str, Any]] = {
     "SESSION_EXPIRE_AT_BROWSER_CLOSE": False,
     "CSRF_USE_SESSIONS": True,
     "CSRF_HEADER_NAME": "HTTP_X_CSRF_TOKEN",
-    "CSRF_COOKIE_SECURE": True,
-    "CSRF_COOKIE_HTTPONLY": True,
-    "SECURE_CONTENT_TYPE_NOSNIFF": True,
-    "SECURE_REFERRER_POLICY": "same-origin",
-    "X_FRAME_OPTIONS": "DENY",
     "USE_X_FORWARDED_HOST": False,
     "AUTH_PASSWORD_VALIDATORS": [
         {
@@ -349,11 +351,18 @@ class BrowserSecurityMiddleware:
         )
 
     def __call__(self, request: Any) -> Any:
+        from django.core.exceptions import BadRequest, SuspiciousOperation
+        from django.http import JsonResponse
+
         nonce = secrets.token_urlsafe(16)
         request.csp_nonce = nonce
-        response = self._dispatch(request)
+        try:
+            response = self._dispatch(request)
+        except (BadRequest, SuspiciousOperation):  # incl. RequestDataTooBig, bad form data
+            response = JsonResponse({"code": "invalid_request"}, status=400)
         for name in list(response.headers):
-            if name.lower().startswith("access-control-"):
+            lower = name.lower()
+            if lower.startswith("access-control-") or lower in ("etag", "last-modified"):
                 del response.headers[name]
         for name, value in security_headers(nonce).items():
             response.headers[name] = value
@@ -363,7 +372,7 @@ class BrowserSecurityMiddleware:
         from django.http import HttpResponse, JsonResponse
 
         method = request.method
-        found = self.table.match(request.path, method)
+        found = self.table.match(request.path_info, method)
         if method == "OPTIONS" and found is not None:
             allowed = found if isinstance(found, frozenset) else frozenset({found.method})
             response = HttpResponse(status=204)

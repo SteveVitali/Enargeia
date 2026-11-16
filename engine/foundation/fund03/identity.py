@@ -27,6 +27,7 @@ from .authorization import (
     CurrentControl,
     Decision,
     ReleaseRequest,
+    context_problem,
     evaluate,
     recent_reauthentication,
 )
@@ -83,6 +84,7 @@ class _Principal:
     pending_mailbox_ref: str | None
     verified_email_ref: str | None = None
     password_hash: str | None = field(default=None, repr=False)
+    suspension: str | None = None
 
 
 @dataclass
@@ -195,7 +197,9 @@ class IdentityAuthority:
         control: CurrentControl = UNAVAILABLE_UNTIL_OPS01,
         proof_verifier: ProofVerifier | None = None,
     ) -> None:
-        if not origin.startswith("https://") and not origin.startswith("http://localhost"):
+        from .browser import parse_origin
+
+        if parse_origin(origin, allow_local_http=True) is None:
             raise ValueError("origin must be the configured canonical HTTPS origin")
         self._key = digest_key
         self._origin = origin.rstrip("/")
@@ -212,7 +216,7 @@ class IdentityAuthority:
         self._challenge_by_verifier: dict[str, str] = {}
         self._mailbox_evidence: dict[str, dict[str, str]] = {}
         self._effects: dict[str, tuple[str, Any]] = {}
-        self._actions: dict[str, dict[str, Any]] = {}
+        self._actions: dict[tuple[str, str], dict[str, Any]] = {}
         self._login_account = RateWindow(LIMITS.auth_failures_per_account_15m, 900)
         self._login_ip = RateWindow(LIMITS.auth_failures_per_ip_15m, 900)
         self._send_account = RateWindow(LIMITS.recovery_sends_per_account_hour, 3600)
@@ -220,41 +224,47 @@ class IdentityAuthority:
 
     # ----- signup and mailbox verification -------------------------------------------------
 
-    def begin_signup(
-        self, mailbox_ref: str, password: str, now: datetime, client_key: str
-    ) -> Delivery | None:
+    def begin_signup(self, mailbox_ref: str, now: datetime, client_key: str) -> Delivery | None:
         """Generic outcome: the caller always shows the same response; ``Delivery`` is internal.
 
-        An existing mailbox creates nothing new. The pending principal has no tenant, no data
-        entitlement and cannot send arbitrary messages.
+        No password or other authority is attached before mailbox proof: the password is set by
+        whoever redeems the code (``verify_mailbox``), so nobody can pre-claim a mailbox. A new
+        signup for a still-pending mailbox cancels its earlier codes and sends a fresh one
+        (throttled), so a pending principal cannot be squatted. An active mailbox gets nothing.
+        The pending principal has no tenant, entitlement or messaging authority.
         """
         now = _utc(now)
-        password_hash = _hash(password)
         with self._lock:
-            if mailbox_ref in self._by_mailbox or self._sends_exceeded(
-                f"verify:{mailbox_ref}", client_key, now
-            ):
+            if self._sends_exceeded(f"verify:{mailbox_ref}", client_key, now):
                 return None
+            existing = self._principals.get(self._by_mailbox.get(mailbox_ref, ""))
+            if existing is not None:
+                if existing.state != "pending_verification":
+                    return None
+                self._cancel_challenges(existing)
+                return self._challenge(existing.principal_id, "verify_email", mailbox_ref, now,
+                                       client_key)  # fmt: skip
             principal_id = new_identifier("prn")
             self._principals[principal_id] = _Principal(
-                principal_id, "pending_verification", 0, now, mailbox_ref,
-                password_hash=password_hash,
-            )  # fmt: skip
+                principal_id, "pending_verification", 0, now, mailbox_ref
+            )
             self._by_mailbox[mailbox_ref] = principal_id
             return self._challenge(principal_id, "verify_email", mailbox_ref, now, client_key)
 
-    def verify_mailbox(self, code: str, request_key: str, now: datetime) -> dict[str, str]:
-        """Redeem a verification code once: activate the principal, create one tenant + owner.
+    def verify_mailbox(
+        self, code: str, password: str, request_key: str, now: datetime
+    ) -> dict[str, str]:
+        """Redeem a verification code once: set the password, activate, create one tenant + owner.
 
-        A replay with the same ``request_key`` returns the prior effect; any other redemption of
-        a used, expired, wrong-purpose or unknown code gets the same safe refusal.
+        A replay with the same code AND ``request_key`` returns the prior effect; any other
+        redemption of a used, expired, wrong-purpose or unknown code gets the same safe refusal.
         """
         now = _utc(now)
+        password_hash = _hash(password)  # bounded policy check + hash outside the lock
         with self._lock:
-            prior = self._effects.get(request_key)
+            replay_key = self._effect_key(code, "verify_email", request_key)
+            prior = self._effects.get(replay_key)
             if prior is not None:
-                if prior[0] != "verify_email":
-                    raise _refuse("invalid_request", 400)
                 return dict(prior[1])
             challenge = self._redeemable(code, "verify_email", now)
             principal = self._principals[challenge.principal_id]
@@ -264,6 +274,7 @@ class IdentityAuthority:
             ):
                 raise _refuse("invalid_code", 400)
             self._consume(challenge, now, "existing_mailbox", challenge.request_id)
+            principal.password_hash = password_hash
             evidence_id = new_identifier("mbv")
             self._mailbox_evidence[evidence_id] = {
                 "principal_id": principal.principal_id,
@@ -286,7 +297,7 @@ class IdentityAuthority:
                 "tenant_id": tenant_id,
                 "membership_id": membership_id,
             }
-            self._effects[request_key] = ("verify_email", result)
+            self._effects[replay_key] = ("verify_email", result)
             return dict(result)
 
     def verified_mailbox(self, principal_id: str) -> str | None:
@@ -310,33 +321,51 @@ class IdentityAuthority:
         """
         now = _utc(now)
         with self._lock:
-            if self._login_account.exceeded(mailbox_ref, now) or self._login_ip.exceeded(
-                client_key, now
-            ):
-                raise _refuse("throttled", 429)
+            self._throttle(mailbox_ref, client_key, now)
             principal = self._principals.get(self._by_mailbox.get(mailbox_ref, ""))
             encoded = principal.password_hash if principal is not None else None
-
-            def upgrade(new: str) -> None:
-                if principal is not None:
-                    principal.password_hash = new
-
-            ok = passwords.verify_password(password, encoded, upgrade)
+        upgraded: list[str] = []
+        ok = passwords.verify_password(password, encoded, upgraded.append)  # outside the lock
+        with self._lock:
+            if ok and principal is not None and upgraded and principal.password_hash == encoded:
+                principal.password_hash = upgraded[0]
             membership = self._sole_membership(principal) if principal is not None else None
-            if not ok or principal is None or principal.state != "active" or membership is None:
+            if (
+                not ok
+                or principal is None
+                or principal.state != "active"
+                or principal.password_hash != (upgraded[0] if upgraded else encoded)
+                or membership is None
+            ):
                 self._login_account.record(mailbox_ref, now)
                 self._login_ip.record(client_key, now)
                 raise _refuse()
             return self._new_session(principal, membership, now, authenticated_at=now)
 
-    def reauthenticate(self, session_secret: str, password: str, now: datetime) -> Grant:
-        """Step-up: verify the password again and rotate the session identifier."""
+    def _throttle(self, account_key: str, client_key: str, now: datetime) -> None:
+        if self._login_account.exceeded(account_key, now) or self._login_ip.exceeded(
+            client_key, now
+        ):
+            raise _refuse("throttled", 429)
+
+    def reauthenticate(
+        self, session_secret: str, password: str, now: datetime, client_key: str
+    ) -> Grant:
+        """Step-up: verify the password again (login's failure throttle); rotate the session."""
         now = _utc(now)
         with self._lock:
             cred = self._live_credential(session_secret, SESSION, now)
             principal = self._principals[cred.principal_id]
-            if not passwords.verify_password(password, principal.password_hash):
+            account_key = self.verified_mailbox(principal.principal_id) or principal.principal_id
+            self._throttle(account_key, client_key, now)
+            encoded = principal.password_hash
+        ok = passwords.verify_password(password, encoded)  # outside the lock
+        with self._lock:
+            if not ok or principal.password_hash != encoded:
+                self._login_account.record(account_key, now)
+                self._login_ip.record(client_key, now)
                 raise _refuse()
+            cred = self._live_credential(session_secret, SESSION, now)
             membership = self._memberships[cred.membership_id]
             self._revoke(cred, now)
             assert cred.authenticated_at is not None
@@ -403,6 +432,8 @@ class IdentityAuthority:
             raise _refuse("invalid_request", 400)
         with self._lock:
             old = self._own_credential(context, credential_id, API_KEY)
+            if old.state != "active" or now >= old.expires_at:
+                raise _refuse("not_found", 404)  # a revoked/expired key is never revived
             remaining = int((old.expires_at - now).total_seconds())
             grant = self.issue_api_key(
                 context, old.scopes, now,
@@ -410,13 +441,23 @@ class IdentityAuthority:
             )  # fmt: skip
             if overlap_seconds == 0:
                 self._revoke(old, now)
+                principal = self._principals[context.principal_id]
+                self._advance(principal, self._tenants[context.tenant_id])
             else:
                 old.expires_at = min(old.expires_at, now + timedelta(seconds=overlap_seconds))
             return grant
 
     def list_credentials(self, context: SecurityContext, now: datetime) -> list[dict[str, Any]]:
+        """Safe metadata of the owner's credentials: an owner session with credentials.manage."""
         with self._lock:
             self._require_current(context, _utc(now))
+            membership = self._memberships[context.membership_id]
+            if (
+                context.credential_kind != SESSION
+                or membership.role != "tenant_owner"
+                or "credentials.manage" not in context.scopes
+            ):
+                raise _refuse("forbidden", 403)
             return [
                 self._metadata(c)
                 for c in self._credentials.values()
@@ -445,11 +486,13 @@ class IdentityAuthority:
         """
         now = _utc(now)
         with self._lock:
-            prior = self._actions.get(idempotency_key)
+            action_key = (context.principal_id, idempotency_key)
+            prior = self._actions.get(action_key)
             if prior is not None:
-                if prior["action"] != action or prior["principal_id"] != context.principal_id:
+                # Only the same credential that committed may read back its own record.
+                if prior["action"] != action or prior["_actor"] != context.credential_id:
                     raise _refuse("invalid_request", 400)
-                return dict(prior), None
+                return {k: v for k, v in prior.items() if k != "_actor"}, None
             cred, membership = self._owner_step_up(context, now)
             tenant = self._tenants[context.tenant_id]
             principal = self._principals[context.principal_id]
@@ -467,7 +510,8 @@ class IdentityAuthority:
                 "result_auth_generation": None,
                 "result_principal_generation": None,
             }
-            if action in UNSUPPORTED_ACTIONS or action not in ADVANCING | {"issue_key"}:
+            # issue_key is recorded only through issue_api_key; nothing else is committed here.
+            if action in UNSUPPORTED_ACTIONS or action not in ADVANCING:
                 return {**record, "state": "refused"}, None
             if (
                 tenant.auth_generation != expected_auth_generation
@@ -482,16 +526,21 @@ class IdentityAuthority:
                 result_auth_generation=tenant.auth_generation,
                 result_principal_generation=principal.security_generation,
             )
-            self._actions[idempotency_key] = dict(record)
+            self._actions[action_key] = {**record, "_actor": context.credential_id}
             return record, rotated
 
-    def suspend_principal(self, principal_id: str, now: datetime) -> None:
-        """Immediate containment (compromise/policy), independent of billing or customer state."""
+    def suspend_principal(self, principal_id: str, now: datetime, *, basis: str = "policy") -> None:
+        """Immediate containment (``basis`` "policy" or "compromise"), independent of billing.
+
+        A policy suspension is never lifted by a customer recovery proof.
+        """
         now = _utc(now)
+        if basis not in ("policy", "compromise"):
+            raise ValueError("basis is policy or compromise")
         with self._lock:
             principal = self._principals[principal_id]
             require_transition("principal", principal.state, "suspended")
-            principal.state = "suspended"
+            principal.state, principal.suspension = "suspended", basis
             self._revoke_everything(principal, now, sessions=True, keys=True)
             self._advance(principal, None)
 
@@ -519,45 +568,52 @@ class IdentityAuthority:
         No automatic login: the result carries no session; use normal login afterwards.
         """
         now = _utc(now)
+        password_hash = _hash(new_password)  # policy check + hash outside the lock
         with self._lock:
-            prior = self._effects.get(request_key)
+            replay_key = self._effect_key(code, "reset_password", request_key)
+            prior = self._effects.get(replay_key)
             if prior is not None:
-                if prior[0] != "reset_password":
-                    raise _refuse("invalid_request", 400)
                 return dict(prior[1])
             challenge = self._redeemable(code, "reset_password", now)
             principal = self._principals[challenge.principal_id]
             if principal.state != "active":
                 raise _refuse("invalid_code", 400)
-            password_hash = _hash(new_password)
             self._consume(challenge, now, "existing_mailbox", challenge.request_id)
             principal.password_hash = password_hash
             self._revoke_everything(principal, now, sessions=True, keys=False)
             self._advance(principal, None)
             result = {"principal_id": principal.principal_id, "outcome": "password_reset"}
-            self._effects[request_key] = ("reset_password", result)
+            self._effects[replay_key] = ("reset_password", result)
             return dict(result)
 
     def recover_compromise(
-        self, principal_id: str, proof_kind: str, proof_ref: str, now: datetime
+        self, principal_id: str, proof_kind: str, proof_ref: str, now: datetime, client_key: str
     ) -> dict[str, Any]:
         """Compromise/MFA recovery: mailbox-only or new-mailbox proof is never enough.
 
         Accepted proof (enrolled recovery code/second factor or reviewed prior independent
         evidence, checked by ``proof_verifier``) revokes sessions, API keys and outstanding
-        codes and advances generations. Otherwise the request is refused and the principal is
-        kept suspended. Returns the RecoveryRequest record (``token_secret`` is null).
+        codes, advances generations and lifts only a compromise suspension. A refused attempt
+        changes nothing (recovery initiation never changes account privilege) and is throttled
+        per principal and client. Unknown and known principals get the same refused record
+        shape. Returns the RecoveryRequest record: ``token_secret`` is null and ``proof_ref`` is
+        a digest of the proof, never the proof itself.
         """
         now = _utc(now)
         with self._lock:
             principal = self._principals.get(principal_id)
+            proof_digest = self._key.digest("recovery_proof", f"{principal_id}|{proof_ref}")
             request = _Challenge(
-                new_identifier("rcv"), principal_id, "recover_compromise", "",
-                principal.security_generation if principal else 0, "pending", now,
+                new_identifier("rcv"), principal_id, "recover_compromise", "", 0, "pending", now,
                 now + timedelta(seconds=LIMITS.reset_token_seconds), verifier="",
             )  # fmt: skip
+            self._challenges[request.request_id] = request
+            throttled = self._login_account.exceeded(f"recover:{principal_id}", now) or (
+                self._login_ip.exceeded(client_key, now)
+            )
             accepted = (
-                principal is not None
+                not throttled
+                and principal is not None
                 and principal.state in ("active", "suspended")
                 and proof_kind
                 in ("enrolled_recovery_code", "enrolled_second_factor",
@@ -567,18 +623,17 @@ class IdentityAuthority:
                 and self._proof_verifier(principal_id, proof_kind, proof_ref)
             )  # fmt: skip
             if not accepted or principal is None:
-                if principal is not None and principal.state == "active":
-                    principal.state = "suspended"
-                    self._revoke_everything(principal, now, sessions=True, keys=True)
-                    self._advance(principal, None)
+                self._login_account.record(f"recover:{principal_id}", now)
+                self._login_ip.record(client_key, now)
                 request.state = "refused"
                 return self._recovery_record(request)
+            request.expected_principal_generation = principal.security_generation
             self._revoke_everything(principal, now, sessions=True, keys=True)
-            if principal.state == "suspended":
-                principal.state = "active"
+            if principal.state == "suspended" and principal.suspension == "compromise":
+                principal.state, principal.suspension = "active", None
             self._advance(principal, None)
             request.state = "proof_verified"
-            self._consume(request, now, proof_kind, proof_ref)
+            self._consume(request, now, proof_kind, proof_digest)
             return {**self._recovery_record(request), "review_required": True}
 
     @staticmethod
@@ -633,7 +688,21 @@ class IdentityAuthority:
             credential_tenant_generation=c.tenant_generation if c else None,
             credential_owner_delegation_ref=c.owner_delegation_ref if c else None,
             tenant_auth_generation=t.auth_generation if t else None,
+            credential_reauthenticated_at=c.reauthenticated_at if c else None,
+            effective_scopes=self._effective(c, m)[1] if c and m else None,
+            effective_role=self._effective(c, m)[0] if c and m else None,
+            principal_scope_ref=(
+                self._scope_ref(c, m, self._effective(c, m)[1]) if c and m else None
+            ),
         )
+
+    @staticmethod
+    def _effective(cred: _Credential, membership: _Membership) -> tuple[str, frozenset[str]]:
+        """Role and scopes a credential currently carries (never above the membership)."""
+        if cred.kind == SESSION:
+            return membership.role, ROLE_PERMISSIONS[membership.role]
+        scopes = cred.scopes & ROLE_PERMISSIONS["tenant_api"] & ROLE_PERMISSIONS[membership.role]
+        return "tenant_api", frozenset(scopes)
 
     def _authenticate(self, secret: object, kind: str, now: datetime) -> SecurityContext:
         with self._lock:
@@ -643,14 +712,8 @@ class IdentityAuthority:
             tenant = self._tenants[cred.tenant_id]
             if kind == SESSION:
                 cred.last_seen_at = now
-                scopes = ROLE_PERMISSIONS[membership.role]
-                role = membership.role
-            else:
-                # No API-key permission can exceed the current active membership.
-                scopes = (
-                    cred.scopes & ROLE_PERMISSIONS["tenant_api"] & ROLE_PERMISSIONS[membership.role]
-                )
-                role = "tenant_api"
+            # No API-key permission can exceed the current active membership.
+            role, scopes = self._effective(cred, membership)
             idle = timedelta(seconds=LIMITS.session_idle_seconds)
             expires = min(cred.expires_at, now + idle) if kind == SESSION else cred.expires_at
             return _mint(
@@ -711,19 +774,7 @@ class IdentityAuthority:
         return cred
 
     def _require_current(self, context: SecurityContext, now: datetime) -> None:
-        cur = self._current(context)
-        if (
-            now >= context.expires_at
-            or cur.principal_state != "active"
-            or cur.membership_state != "active"
-            or cur.credential_state != "active"
-            or cur.credential_expires_at is None
-            or now >= cur.credential_expires_at
-            or cur.principal_generation != context.principal_generation
-            or cur.tenant_auth_generation != context.auth_generation
-            or cur.credential_principal_generation != context.principal_generation
-            or cur.credential_tenant_generation != context.auth_generation
-        ):
+        if context_problem(context, self._current(context), now) is not None:
             raise _refuse()
 
     def _owner_step_up(
@@ -890,7 +941,7 @@ class IdentityAuthority:
             raise _refuse("invalid_request", 400)  # use request/complete_email_change
         if action == "suspend":
             require_transition("principal", principal.state, "suspended")
-            principal.state = "suspended"
+            principal.state, principal.suspension = "suspended", "policy"
         elif action == "request_erasure":
             require_transition("principal", principal.state, "erasure_pending")
             principal.state = "erasure_pending"
@@ -924,10 +975,9 @@ class IdentityAuthority:
         """
         now = _utc(now)
         with self._lock:
-            prior = self._effects.get(request_key)
+            replay_key = self._effect_key(code, "change_email", request_key)
+            prior = self._effects.get(replay_key)
             if prior is not None:
-                if prior[0] != "change_email":
-                    raise _refuse("invalid_request", 400)
                 return dict(prior[1])
             challenge = self._redeemable(code, "change_email", now)
             principal = self._principals[challenge.principal_id]
@@ -951,8 +1001,13 @@ class IdentityAuthority:
                     ch.state = "refused"
             self._advance(principal, None)
             result = {"principal_id": principal.principal_id, "notice_to": old_mailbox or ""}
-            self._effects[request_key] = ("change_email", result)
+            self._effects[replay_key] = ("change_email", result)
             return dict(result)
+
+    def _cancel_challenges(self, principal: _Principal) -> None:
+        for ch in self._challenges.values():
+            if ch.principal_id == principal.principal_id and ch.state == "pending":
+                ch.state = "refused"
 
     def _sends_exceeded(self, account_key: str, client_key: str, now: datetime) -> bool:
         if self._send_account.exceeded(account_key, now) or self._send_ip.exceeded(client_key, now):
@@ -981,6 +1036,11 @@ class IdentityAuthority:
         self._challenges[ch.request_id] = ch
         self._challenge_by_verifier[digest] = ch.request_id
         return Delivery(mailbox_ref, self.neutral_link(self._origin, purpose), code)
+
+    def _effect_key(self, code: object, purpose: str, request_key: str) -> str:
+        """Replay binds the exact code AND request key: a key alone never returns an effect."""
+        code_part = code if well_formed_secret(code) else ""
+        return self._key.digest(f"effect:{purpose}", f"{code_part}|{request_key}")
 
     def _redeemable(self, code: object, purpose: str, now: datetime) -> _Challenge:
         if not well_formed_secret(code):

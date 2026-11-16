@@ -28,6 +28,7 @@ from .catalog import (
     Purpose,
 )
 from .context import SecurityContext
+from .services import ServicePrincipal
 
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
@@ -78,6 +79,10 @@ class CurrentAuthority:
     credential_principal_generation: int | None = None
     credential_tenant_generation: int | None = None
     credential_owner_delegation_ref: str | None = None
+    credential_reauthenticated_at: datetime | None = None
+    effective_scopes: frozenset[str] | None = None
+    effective_role: str | None = None
+    principal_scope_ref: str | None = None
     tenant_auth_generation: int | None = None
 
 
@@ -149,6 +154,49 @@ def recent_reauthentication(context: SecurityContext, now: datetime) -> bool:
     )
 
 
+def context_problem(
+    context: SecurityContext, current: CurrentAuthority, now: datetime
+) -> tuple[str, str] | None:
+    """``(code, detail)`` unless every context claim equals the authoritative state *now*.
+
+    The context is never trusted on its own: scopes, role, reauthentication time, delegation and
+    scope handle are compared with the current credential/membership, so an altered or copied
+    context grants nothing beyond what the real current credential holds.
+    """
+    if now >= context.expires_at:
+        return ("unauthenticated", "context expired")
+    if not current.readable:
+        return ("unavailable", "current authority unreadable")
+    if (
+        current.principal_state != "active"
+        or current.membership_state != "active"
+        or current.credential_state != "active"
+        or current.credential_kind != context.credential_kind
+        or current.membership_tenant_id != context.tenant_id
+        or current.credential_expires_at is None
+        or now >= current.credential_expires_at
+    ):
+        return ("unauthenticated", "principal/membership/credential")
+    if context.role in DISABLED_ROLES or current.membership_role in DISABLED_ROLES:
+        return ("forbidden", "role disabled")
+    if (
+        current.principal_generation != context.principal_generation
+        or current.tenant_auth_generation != context.auth_generation
+        or current.credential_principal_generation != context.principal_generation
+        or current.credential_tenant_generation != context.auth_generation
+    ):
+        return ("authority_changed", "generation changed")
+    if (
+        current.effective_scopes != context.scopes
+        or current.effective_role != context.role
+        or current.credential_reauthenticated_at != context.reauthenticated_at
+        or current.credential_owner_delegation_ref != context.owner_delegation_ref
+        or current.principal_scope_ref != context.principal_scope_ref
+    ):
+        return ("authority_changed", "context claims differ from current credential")
+    return None
+
+
 def evaluate(
     context: SecurityContext,
     operation_id: str,
@@ -162,29 +210,9 @@ def evaluate(
     if op is None:
         return _deny("invalid_request", operation_id, now, "unknown operation")
     # 1. Context and the authoritative current state.
-    if now >= context.expires_at:
-        return _deny("unauthenticated", operation_id, now, "context expired")
-    if not current.readable:
-        return _deny("unavailable", operation_id, now, "current authority unreadable")
-    if (
-        current.principal_state != "active"
-        or current.membership_state != "active"
-        or current.credential_state != "active"
-        or current.credential_kind != context.credential_kind
-        or current.membership_tenant_id != context.tenant_id
-        or current.credential_expires_at is None
-        or now >= current.credential_expires_at
-    ):
-        return _deny("unauthenticated", operation_id, now, "principal/membership/credential")
-    if context.role in DISABLED_ROLES or current.membership_role in DISABLED_ROLES:
-        return _deny("forbidden", operation_id, now, "role disabled")
-    if (
-        current.principal_generation != context.principal_generation
-        or current.tenant_auth_generation != context.auth_generation
-        or current.credential_principal_generation != context.principal_generation
-        or current.credential_tenant_generation != context.auth_generation
-    ):
-        return _deny("authority_changed", operation_id, now, "generation changed")
+    problem = context_problem(context, current, now)
+    if problem is not None:
+        return _deny(problem[0], operation_id, now, problem[1])
     # 2. Object scope: absent and other-tenant objects are indistinguishable.
     if request.object_tenant_id is None or request.object_tenant_id != context.tenant_id:
         return _deny("not_found", operation_id, now, "object outside tenant scope")
@@ -208,9 +236,9 @@ def evaluate(
     if purpose is Purpose.ORDINARY_CONTENT and not request.ordinary_entitlement:
         return _deny("forbidden", operation_id, now, "no current entitlement")
     if purpose is Purpose.REQUIRED_CORRECTION:
-        problem = _correction_problem(context, operation_id, request, now)
-        if problem:
-            return _deny("forbidden", operation_id, now, problem)
+        correction = _correction_problem(context, operation_id, request, now)
+        if correction:
+            return _deny("forbidden", operation_id, now, correction)
     elif request.correction_authority is not None:
         return _deny("invalid_request", operation_id, now, "authority on non-corrective release")
     # 5. Step-up.
@@ -291,12 +319,13 @@ class NoticeCheck:
 
 
 def evaluate_notice(
-    service_role: str, check: NoticeCheck, control: CurrentControl, now: datetime
+    service: ServicePrincipal, check: NoticeCheck, control: CurrentControl, now: datetime
 ) -> Decision:
     """``notice.send`` only, by an authenticated billing_notice_worker; never a data read."""
     op = "notice.send"
     problems = (
-        (service_role == "billing_notice_worker", "role"),
+        (service.authenticated and service.role == "billing_notice_worker", "role"),
+        ("notice.send" in service.permissions, "permission"),
         (check.policy_action in ("notify_service", "notify_correction"), "policy action"),
         (check.subject_identifiers is None, "subject identifiers"),
         (_SHA256.match(check.approved_payload_digest) is not None, "approved digest"),

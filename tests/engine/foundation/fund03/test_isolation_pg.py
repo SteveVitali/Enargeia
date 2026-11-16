@@ -7,6 +7,7 @@ not deployed role/pool/egress qualification (OPS04, HUMAN-H101; D-FUND03-1).
 
 from __future__ import annotations
 
+import dataclasses
 import secrets
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -18,7 +19,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from engine.foundation.fund02_1 import verify_installation as verify_storage
-from engine.foundation.fund03 import IdentityAuthority
+from engine.foundation.fund03 import IdentityAuthority, ReleaseRequest
 from engine.foundation.fund03.isolation import (
     DATABASE_FUNCTIONS,
     RUNTIME_FUNCTIONS,
@@ -197,6 +198,8 @@ def test_apply_refuses_unsafe_roles_and_non_exact_targets(
             sql.Identifier(binding.role("parser"))))  # fmt: skip
         admin.execute(sql.SQL("ALTER ROLE {} INHERIT").format(
             sql.Identifier(binding.role("collector"))))  # fmt: skip
+        admin.execute(sql.SQL("ALTER ROLE {} SET app.tenant_id = 'tenant-x'").format(
+            sql.Identifier(binding.role("policy_controller"))))  # fmt: skip
         admin.execute(sql.SQL("ALTER ROLE {} IN DATABASE {} RESET search_path").format(
             sql.Identifier(binding.role("audit_reader")), sql.Identifier(db.name)))  # fmt: skip
     with pg_cluster.connect(db.name, role=db.migrator) as conn:
@@ -205,7 +208,8 @@ def test_apply_refuses_unsafe_roles_and_non_exact_targets(
         message = str(info.value)
         for needle in ("serving_gateway role has a privileged", "parser role is a member",
                        "collector role has a privileged attribute or INHERIT",
-                       "audit_reader role search_path"):  # fmt: skip
+                       "audit_reader role search_path",
+                       "policy_controller role has cluster-wide settings"):  # fmt: skip
             assert needle in message
         # Nothing changed: the storage installation is still exactly FUND02.1's.
         assert verify_storage(conn).complete
@@ -244,7 +248,15 @@ def test_isolation_is_not_reapplied_and_drift_is_reported(
 def _contexts(n: int) -> list[Any]:
     authority = IdentityAuthority(DigestKey.generate(), origin=ORIGIN, control=AlwaysAvailable())
     owners = [make_owner(authority, tag=str(i)) for i in range(n)]
-    return [authority.authenticate_session(o.session, T0) for o in owners]
+    decisions = []
+    for o in owners:
+        ctx = authority.authenticate_session(o.session, T0)
+        request = ReleaseRequest(o.tenant_id, current_policy="allowed", lineage_complete=True,
+                                 retention_allowed=True)  # fmt: skip
+        decision = authority.authorize(ctx, "getUsage", request, T0)
+        assert decision.allowed
+        decisions.append(decision)
+    return decisions
 
 
 def _seed(conn: Any, tenants: list[str]) -> None:
@@ -262,7 +274,12 @@ def _seed(conn: Any, tenants: list[str]) -> None:
 def test_pooled_connection_context_a_then_b_and_abort_then_anonymous(
     pg_cluster: Any, storage_factory: Any
 ) -> None:
-    """G3-SEC-15 on the real J1 RLS policy (owner role: NOSUPERUSER NOBYPASSRLS)."""
+    """G3-SEC-15 mechanics on the real J1 RLS policy.
+
+    Runs as the schema owner (NOSUPERUSER NOBYPASSRLS, bound by FORCE RLS) because no runtime
+    role has any granted projection yet; the owner is never a request-pool role. The same check
+    under a granted gateway role is owed when fixed serving functions land (D-FUND03-1).
+    """
     db = storage_factory("isopool")
     a, b = _contexts(2)
     conn = pg_cluster.connect(db.name, role=db.migrator)
@@ -295,3 +312,8 @@ def test_pooled_connection_context_a_then_b_and_abort_then_anonymous(
     with pytest.raises(TenantContextError, match="stale"), tenant_transaction(fresh, b):
         pass
     assert fresh.closed
+    other = pg_cluster.connect(db.name, role=db.migrator)
+    denied = dataclasses.replace(a, allowed=False, code="forbidden")
+    with pytest.raises(TenantContextError, match="allowed"), tenant_transaction(other, denied):
+        pass
+    other.close()

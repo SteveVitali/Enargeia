@@ -160,6 +160,11 @@ def test_unsafe_json_and_form_post_need_csrf_and_same_origin(client: Any) -> Non
 
 
 def test_login_rotates_session_and_old_tokens_fail(client: Any) -> None:
+    """The package CSRF check binds tokens to the current session secret.
+
+    The rotation itself is the test view's Django ``cycle_key``/``rotate_token``; binding the
+    Django session to an ``IdentityAuthority`` session is ADMIN01A's mount (D-FUND03-2).
+    """
     token = bootstrap(client)
     old_session = client.cookies[settings.SESSION_COOKIE_NAME].value
     assert client.post("/login", {"csrfmiddlewaretoken": token}, secure=True,
@@ -248,3 +253,29 @@ def test_csrf_meta_token_is_html_escaped_and_not_in_url(client: Any) -> None:
     html = page.content.decode()
     token = html.split('content="', 1)[1].split('"', 1)[0]
     assert token and "<" not in token and token not in page.wsgi_request.get_full_path()
+
+
+def test_review_hardening_referer_commas_ascii_hosts_and_error_headers(client: Any) -> None:
+    assert referer_origin(ORIGIN + "/app?ids=1,2") == TRUSTED
+    dot = chr(0xFF0E)  # full-width dot lookalike
+    assert parse_origin(f"https://app{dot}example.test") is None
+    assert referer_origin(f"https://app{dot}example.test/app") is None
+    token = bootstrap(client)
+    ok = client.get(
+        "/v1/usage",
+        secure=True,
+        HTTP_X_CSRF_TOKEN=token,
+        HTTP_REFERER=ORIGIN + "/app?ids=1,2",
+        HTTP_SEC_FETCH_SITE="same-origin",
+    )
+    assert ok.status_code == 200
+    from django.test import override_settings
+
+    with override_settings(DATA_UPLOAD_MAX_MEMORY_SIZE=10):
+        big = client.post(
+            "/form/references", {"csrfmiddlewaretoken": token, "x": "y" * 100}, secure=True, **SAME
+        )
+    assert big.status_code == 400
+    assert big.headers["Cache-Control"] == "no-store, private"
+    assert "Content-Security-Policy" in big.headers
+    assert EFFECTS == []

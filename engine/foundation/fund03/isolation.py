@@ -46,7 +46,7 @@ from engine.foundation.fund01_2.installer import MIGRATION_LOCK_KEY, Installatio
 from engine.foundation.fund02_1 import NEW_SCHEMAS, require_complete_installation
 from engine.foundation.fund02_1 import verify_installation as verify_storage
 
-from .context import SecurityContext
+from .authorization import Decision
 
 Conn = psycopg.Connection[Any]
 
@@ -314,24 +314,42 @@ def _role_problems(conn: Conn, binding: RoleBinding) -> list[str]:
             problems.append(f"{function} role has members")
         if settings != [f"search_path={RUNTIME_SEARCH_PATH}"]:
             problems.append(f"{function} role search_path is not the fixed safe path")
+        (wide,) = conn.execute(
+            "SELECT count(*) FROM pg_db_role_setting WHERE setrole = %s AND setdatabase = 0",
+            (oid,),
+        ).fetchone() or (0,)
+        if wide:
+            problems.append(f"{function} role has cluster-wide settings")
+    (db_wide,) = conn.execute(
+        "SELECT count(*) FROM pg_db_role_setting s JOIN pg_database d ON d.oid = s.setdatabase"
+        " CROSS JOIN LATERAL unnest(s.setconfig) c WHERE s.setrole = 0"
+        " AND d.datname = current_database() AND c LIKE 'app.%%'"
+    ).fetchone() or (0,)
+    if db_wide:
+        problems.append("the database sets a default app.* context for every role")
     return problems
 
 
 @contextmanager
-def tenant_transaction(conn: Conn, context: SecurityContext) -> Iterator[Conn]:
+def tenant_transaction(conn: Conn, decision: Decision) -> Iterator[Conn]:
     """One transaction with the server-derived tenant as transaction-local ``app.tenant_id``.
 
-    The tenant comes only from an authenticated ``SecurityContext``. The connection must be
+    The tenant comes only from an allowed ``Decision`` of the current ReleaseCheck (server
+    authentication and authoritative membership already checked; never a raw tenant string or a
+    bare context). The connection must be
     idle with no leftover tenant setting (a stale session-wide SET is refused and the
     connection closed); the setting is verified after it is set and verified clear afterwards.
     A failed transaction or a failed check discards the connection.
     """
+    if not decision.allowed or not decision.tenant_id:
+        raise TenantContextError("only an allowed current authorization decision sets a tenant")
+    tenant_id = decision.tenant_id
     _require_clean(conn)
     ok = False
     try:
         with conn.transaction():
-            conn.execute("SELECT set_config(%s, %s, true)", (TENANT_SETTING, context.tenant_id))
-            if _setting(conn) != context.tenant_id:
+            conn.execute("SELECT set_config(%s, %s, true)", (TENANT_SETTING, tenant_id))
+            if _setting(conn) != tenant_id:
                 raise TenantContextError("tenant context did not take effect")
             yield conn
         ok = True
