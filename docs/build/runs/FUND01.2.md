@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills e981ec5 (`e981ec57d487a2c41d416672483b5a4df15b1233`)
 - **Started:** 2026-11-16T18:01:24Z
-- **Closed:** (open)
-- **ci:** (pending)
+- **Closed:** 2026-11-16T18:45:14Z
+- **ci:** pass #4@b6b5235 (check 43931718098) · stack: #3 pass — read by ci-boundary.sh --pr 4 --stack on the code head; one `pull_request` run for the head (F-002 resolved); record docs/build/logs/ci-FUND01.2.json (gitignored)
 
 ## Deferrals read
 
