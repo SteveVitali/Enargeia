@@ -1,23 +1,25 @@
 # Build ledger — the machine-state file
 <!-- Archived exact pre-v09 ledger → docs/build/reports/ledger-archive/pre-v09-1fae47e7059eb823.md, sha256 1fae47e7059eb8239d35d72c223cf23ad1642cf53d410f4264d4c546a31ccd3e -->
+<!-- Archived exact pre-SETUP head (lines 1–39) → docs/build/reports/ledger-archive/pre-setup-cb19e6ebe5daa56b.md, sha256 cb19e6ebe5daa56b00536c822333f45884fccb1891fbde1d36276be0526300d6 -->
 
-> **OPERATING MODE.** Planning seed only. The user authorized decomposition, not build execution.
-> Stop at the reviewed decomposition handoff; a future explicit build invocation is required.
-> Recover from `AGENTS.md`, then `docs/build/planning/v09/HANDOFF.md`
-> and the relevant manifest/contract. Research Q3/Q4/Q5/O6 remain accepted.
+> **OPERATING MODE.** Build AUTHORIZED and IN_PROGRESS (operator authorization 2026-11-16, verbatim in
+> `docs/build/planning/v09/build-authorization-2026-11-16.md`). Recover from `AGENTS.md`, then
+> `docs/build/planning/v09/SETUP.md` (paths, read boundary, harness, dispatch), then this head.
+> Research, design adoption and decomposition stay DONE; do not restart them.
 > - **Orient:** read the ledger head through OPEN FINDINGS, current RETURN PASS rows, last three PHASE LOG entries, and next manifest row/contract; never read growing run ledgers wholesale.
-> - **Clock:** every new record uses actual `date -u`; source permissions and observation horizons are not advanced by a planning clock.
-> - **CI:** after separately authorized build activation, record current pushed-head checks and every open stack ancestor at each boundary; no stacking on red/pending/unknown.
+> - **Clock:** every new record uses actual `date -u`; source permissions and observation horizons are not advanced by a build clock.
+> - **CI:** record current pushed-head checks and every open stack ancestor at each boundary; no stacking on red/pending/unknown. Local-only results are `locally-green`, never hosted success.
 > - **Records:** preserve append-only history, exact gate words and per-AC evidence layers; no living-record count/status pins.
-> - **Boundary:** validators, CI and documentation tools require an established safe allowlist that excludes held payloads and metadata; use the handoff's isolated planning projection for seed validation only.
-> - **Harness:** this root session's exact model is not exposed. Substantive drafting/review uses explicitly dispatched GPT-6 Astra High; record actual future writer harness at SETUP.
-> - **Digest:** future build boundaries preserve current CI, source/rights/human owed work and achieved layers. No live account, source, probe or production authority follows from a template.
+> - **Boundary:** the isolated build checkout defined in SETUP.md (a fresh clone of published `origin/main`, no held files or held metadata) is the only authorized read/validation/CI boundary. Never read, stat or enumerate the original `/Users/stevenvitali/Enargeia` checkout.
+> - **Authority:** this build grants code and isolated testing only — no source acquisition, held data, permission renewal, paid services/model calls, deployment, publication, production mutation or messaging beyond the GitHub PR workflow. mergePolicy OPERATOR: never merge.
+> - **Harness:** record the actual harness/model in CURRENT STATE, run headers, PHASE LOG and commit trailers; switch only at a ticket boundary on the operator's words.
+> - **Digest:** boundaries preserve current CI, source/rights/human owed work and achieved layers. No live account, source, probe or production authority follows from a template.
 
 ## CURRENT STATE
 
 ```
-projectStatus:   NOT_STARTED        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      SETUP
+projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+nextTicket:      FUND01.1
 lastCompleted:   (none)
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
@@ -26,16 +28,16 @@ manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
 memoryRoot:      docs/build
 dispatchTarget:  subagent
-buildWorktree:   (set at SETUP)
-buildBranchBase: (set at SETUP)
-pinnedBaseSha:   (set at SETUP)
-chainTip:        (set at SETUP; advances per completed chained ticket)
+buildWorktree:   /Users/stevenvitali/Enargeia-v09-build
+buildBranchBase: stevenvitali/enargeia-v09
+pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
+chainTip:        stevenvitali/enargeia-v09
 benchmarkSet:    PENDING_CREATE
-autonomy:        (set at SETUP)
+autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
-harness:         codex-desktop/model-not-exposed/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-16T08:47:20Z
+harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
+updatedAt:       2026-11-16T17:06:54Z
 ```
 
 ## OPEN FINDINGS
@@ -49,6 +51,10 @@ updatedAt:       2026-11-16T08:47:20Z
      pre-authorization | confirmation | waiver | correction. A decomposition never writes a decision row. -->
 | date | ticket | gate | item | answer (verbatim) | consequence | kind |
 |---|---|---|---|---|---|---|
+| 2026-11-16T17:02:28Z | SETUP | build-authorization | B1 | "I explicitly authorize SETUP and implementation of the accepted v0.9.1 build plan, including local development, isolated test environments, required verification, commits, branch pushes and stacked GitHub pull requests. This supersedes the earlier planning-only/no-implementation restrictions for this new phase." (Claude Code chat; full text in docs/build/planning/v09/build-authorization-2026-11-16.md; received at or before the stated read time) | Recorder's reading: build may run SETUP and tickets in an isolated checkout with stacked PRs. Grants no source/held/external/paid/deploy/publish/merge act, human appointment, truth label, budget or gate answer. | decision |
+| 2026-11-16T17:02:28Z | SETUP | harness | B2 | "I want the bulk of this build to be done in Devin with their cheap SWE-2 High 256k context model (fine-tuned kimi k3, I believe from Cognition). But since it's a brand new repo, I want to do the first ticket or few with Claude Opus 5.5 1M on high effort to ensure we get the build and basic repo structure and stuff off to a good and robust start." (Claude Code chat) | Recorder's reading: initial tickets run in Claude Code on Claude Opus 5.5 (high effort); later tickets move to Devin SWE-2 High, each move a PHASE LOG harness-switch at a ticket boundary. The GPT-6 Astra/Sol allocation in the pasted resume prompt is not available in this harness and is not claimed. | decision |
+| 2026-11-16T17:02:28Z | SETUP | hosted-ci | B3 | "Add CI in FUND01.1 (Recommended)" (Claude Code AskUserQuestion; option text: "Worker adds .github/workflows with a PG18 service container, pytest and the validator. Boundaries record real hosted check results.") | Recorder's reading: FUND01.1 adds a GitHub Actions workflow; uses the plan's included Actions quota on a private repo; no other paid service. | decision |
+| 2026-11-16T17:02:28Z | SETUP | harness-scope | B4 | "FUND01.1 + FUND01.2 (Recommended)" (Claude Code AskUserQuestion; option text: "Together these produce the complete integrated J1 schema installation that everything else builds on. Natural seam to hand off at.") | Recorder's reading: the Opus 5.5 portion covers FUND01.1 and FUND01.2; the coordinator then prepares the Devin handoff and pauses at that boundary. | decision |
 
 ## RETURN PASS
 
@@ -69,3 +75,10 @@ updatedAt:       2026-11-16T08:47:20Z
 - 2026-11-12 — ROUND1 correction — Final reviewed seed replaces the preliminary count:34 engineering,8 ordinary full-tail contracts,7 gates,5 human markers,5 future skeletons;59 chain rows. Independent Phase-4 PASS and affected R1/R2/R3/C1 closures; exact reviewed inventory and full report in planning handoff. **Verify:** final saved-tree validation recorded in `planning/2026-11-12_decomposition-handoff.md`; no runtime proof. **Deferrals:** all original conditional/source/human/observation duties retained in manifest/DEFERRALS. **Deviations:** none to specification; isolated validator boundary and parser warning disposition recorded. No branch, PR, implementation or external act. chainTip → (set at SETUP) · next → SETUP · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-16 — ROUND1 correction — Reviewed v0.9.1 seed after O204/O205 and approved A3; predecessor59 contracts unchanged/inactive; 99 engineering tickets plus full tail/markers/skeletons. No branch, PR, implementation or source/external act. Verify: independent review and actual saved-tree check evidence in HANDOFF.md. Deferrals: full old duties preserved with successor routing. chainTip → (set at SETUP) · next → SETUP · harness: codex-desktop/model-not-exposed/coordinator
+- 2026-11-16 — SETUP harness-switch — codex-desktop/model-not-exposed/coordinator → claude-code/claude-opus-5-5/coordinator · reason: operator assigned the first tickets to Claude Opus 5.5 (1M, high effort) in Claude Code; bulk later in Devin SWE-2 High · operator: "I want to do the first ticket or few with Claude Opus 5.5 1M on high effort to ensure we get the build and basic repo structure and stuff off to a good and robust start." (2026-11-16T17:02:28Z, claude-code chat)
+- 2026-11-16 — SETUP done — branch stevenvitali/enargeia-v09 · PR none (base branch) · base 8dc9d694 · Durable fresh clone /Users/stevenvitali/Enargeia-v09 of published origin/main (commit, tree 6f77d2d0, 1877 tracked files and canonical/packet/prompt SHA256 all equal the handoff); worktree /Users/stevenvitali/Enargeia-v09-build; isolated read boundary recorded in planning/v09/SETUP.md. No baseline build/test exists (documentary tree). benchmarkSet left PENDING_CREATE (no agentic benchmark needed yet). **Verify:** unmodified check-build-memory.sh on the actual worktree exit 0, 0 violations, 0 warnings, before the SETUP edits. **Deferrals:** none. **Deviations:** durable clone instead of the temp /var/folders checkout (macOS sweeps it; build spans weeks); fallback the operator named. chainTip → stevenvitali/enargeia-v09 · next → FUND01.1 · ci: none-declared (locally-green) · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-16 — HUMAN-H101 gate — Scheduled at SETUP; readout readouts/HUMAN-H101.md PENDING. Isolated checkout part established under operator authorization B1; verifier/continuity owner and runtime environment not appointed. Blocks OPS04, PROOF04. Code tickets proceed under the marker's D-row rule. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-16 — HUMAN-H102 gate — Readout readouts/HUMAN-H102.md PENDING; trigger before each source act; none scheduled by isolated tickets. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-16 — HUMAN-H103 gate — Readout readouts/HUMAN-H103.md PENDING; trigger before actual label/outcome collection. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-16 — HUMAN-H104 gate — Readout readouts/HUMAN-H104.md PENDING; trigger before each budget-dependent actual act. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-16 — HUMAN-H105 gate — Readout readouts/HUMAN-H105.md PENDING; trigger at mounted workbench journeys before human/accessibility claims. · harness: claude-code/claude-opus-5-5/coordinator

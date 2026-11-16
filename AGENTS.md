@@ -1,6 +1,6 @@
 # Enargeia research and canonical specification program
 
-> Current phase (2026-11-16T08:47:21Z): **v0.9.1 adopted; decomposition handoff completed.** Read docs/build/planning/v09/HANDOFF.md and state.json, then docs/tickets/00_MANIFEST.md. Research stays DONE. Build NOT_STARTED, next SETUP; separate build authorization required. No source/held/external action is authorized.
+> Current phase (2026-11-16T17:05:12Z): **v0.9.1 build AUTHORIZED and IN_PROGRESS.** Build checkout and read boundary: docs/build/planning/v09/SETUP.md; live state: docs/build/LEDGER.md; chain: docs/tickets/00_MANIFEST.md. Research, design and decomposition stay DONE. Code and isolated testing only; no source/held/external/paid/deploy/publish/merge action is authorized.
 
 
 Canonical repository: `/Users/stevenvitali/Enargeia`.
@@ -131,3 +131,19 @@ Founder answered ER-01/ER-02 and directed proceeding with the second-phase meta-
 ## v0.9 assigned-build recovery
 
 For a separately authorized assigned v0.9 implementation ticket, follow docs/build/planning/v09/worker-context.md after this file and full current DEFERRALS. This bounded current-build exception replaces historical research-recovery loops for that assignment only. Complete manifest global rules and own/dependency/requirement rows remain mandatory current reads. No source/held/external gate is waived. Decomposition does not authorize implementation.
+
+## 2026-11-16T17:05:12Z — v0.9.1 build authorized; SETUP complete
+
+The operator authorized SETUP and implementation of the accepted v0.9.1 plan (verbatim:
+`docs/build/planning/v09/build-authorization-2026-11-16.md`). This supersedes the planning-only and
+no-implementation instructions above for the build phase only. Build workers recover in this order:
+this file → `docs/build/planning/v09/SETUP.md` → `docs/build/planning/v09/worker-context.md` → full
+`docs/tickets/DEFERRALS.md` → the ledger head → their ticket.
+
+The build runs in a fresh clone of published `origin/main` (no held files or held metadata). Inside such
+a clone, ordinary engineering reads (`git status`, `rg`, `ls`, tests, validators, CI) are allowed; the
+no-enumeration rule at the top of this file stays absolute for the original `/Users/stevenvitali/Enargeia`
+checkout, which build work never touches. The build grants code and isolated testing only: no source
+acquisition, held data, permission renewal, paid services or model calls, deployment, publication,
+production mutation, messaging beyond the GitHub PR workflow, or merging (mergePolicy OPERATOR). Human
+appointments, truth labels, budgets, observations and gate answers are never inferred.

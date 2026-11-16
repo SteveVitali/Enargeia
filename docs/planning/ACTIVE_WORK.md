@@ -1,6 +1,6 @@
 # Current work navigation
 
-> Current phase (2026-11-16T08:47:21Z): **v0.9.1 adopted; decomposition handoff completed.** Read docs/build/planning/v09/HANDOFF.md and state.json, then docs/tickets/00_MANIFEST.md. Research stays DONE. Build NOT_STARTED, next SETUP; separate build authorization required. No source/held/external action is authorized.
+> Current phase (2026-11-16T17:05:12Z): **v0.9.1 build AUTHORIZED and IN_PROGRESS.** Build checkout and read boundary: docs/build/planning/v09/SETUP.md; live state: docs/build/LEDGER.md; chain: docs/tickets/00_MANIFEST.md. Research, design and decomposition stay DONE. Code and isolated testing only; no source/held/external/paid/deploy/publish/merge action is authorized.
 
 
 Canonical repository: `/Users/stevenvitali/Enargeia`. First read exact AGENTS.md, then RESUME/EXECUTION_PROTOCOL; no discovery, repository enumeration, held-file metadata scan or `git status`. Missing path: coordinator supplies exact locator. Root alone owns shared state. This navigation is not source evidence or an archive-completeness certificate.
