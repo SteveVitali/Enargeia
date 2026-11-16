@@ -146,7 +146,9 @@ class StoragePreflightFacts:
     superuser: bool
     bypass_rls: bool
     owns_j1: bool
-    owner_members: int  # roles granted membership in the migration (owner) role
+    # Roles that can act as the owner (INHERIT or SET membership). ADMIN-only membership, which
+    # PostgreSQL 16+ gives a CREATEROLE creator, grants no access by itself and is not counted.
+    owner_members: int
     default_acl_entries: int
     j1_problems: tuple[str, ...]
     j1_definition_sha256: str  # measured by FUND01.2's verifier before any SQL ran
@@ -332,8 +334,8 @@ def preflight_problems(facts: StoragePreflightFacts) -> list[str]:
         problems.append(f"migration role {facts.role} does not own the J1 installation")
     if facts.owner_members:
         problems.append(
-            f"{facts.owner_members} roles are members of the owner role {facts.role} and would "
-            "inherit owner access to every installed table"
+            f"{facts.owner_members} roles are members of the owner role {facts.role} with INHERIT "
+            "or SET and would act with owner access on every installed table"
         )
     if facts.j1_problems:
         problems.append(
@@ -376,7 +378,8 @@ def _preflight(conn: Conn) -> StoragePreflightFacts:
         " (SELECT count(*) FROM pg_default_acl),"
         " (SELECT count(*) = 2 AND bool_and(nspowner = r.oid) FROM pg_namespace"
         "   WHERE nspname = ANY(%s)),"
-        " (SELECT count(*) FROM pg_auth_members m WHERE m.roleid = r.oid)"
+        " (SELECT count(*) FROM pg_auth_members m WHERE m.roleid = r.oid"
+        "   AND (m.inherit_option OR m.set_option))"
         " FROM pg_roles r WHERE r.rolname = current_user",
         (list(J1_SCHEMAS),),
     ).fetchone()
@@ -621,7 +624,8 @@ def _privilege_problems(conn: Conn, definition: dict[str, str]) -> list[str]:
     for (owner,) in owners:
         row = conn.execute(
             "SELECT r.rolname, r.rolsuper, r.rolbypassrls,"
-            " (SELECT count(*) FROM pg_auth_members m WHERE m.roleid = r.oid)"
+            " (SELECT count(*) FROM pg_auth_members m WHERE m.roleid = r.oid"
+            "   AND (m.inherit_option OR m.set_option))"
             " FROM pg_roles r WHERE r.oid = %s",
             (owner,),
         ).fetchone()
@@ -630,7 +634,7 @@ def _privilege_problems(conn: Conn, definition: dict[str, str]) -> list[str]:
         if superuser or bypass:
             problems.append(f"owner role {name} is SUPERUSER or BYPASSRLS (RLS no longer binds it)")
         if members:
-            problems.append(f"{members} roles are members of the owner role {name}")
+            problems.append(f"{members} roles are members of the owner role {name} (INHERIT/SET)")
     (default_acls,) = conn.execute("SELECT count(*) FROM pg_default_acl").fetchone() or (0,)
     if default_acls:
         problems.append(f"{default_acls} default privilege entries exist")
@@ -669,6 +673,13 @@ UNION ALL SELECT 'collation on '||rel.name||'.'||a.attname FROM pg_attribute a
 UNION ALL SELECT 'storage on '||rel.name||'.'||a.attname FROM pg_attribute a
   JOIN rel ON rel.oid=a.attrelid JOIN pg_type t ON t.oid=a.atttypid
   WHERE a.attnum > 0 AND NOT a.attisdropped AND a.attstorage <> t.typstorage
+UNION ALL SELECT 'compression on '||rel.name||'.'||a.attname FROM pg_attribute a
+  JOIN rel ON rel.oid=a.attrelid
+  WHERE a.attnum > 0 AND NOT a.attisdropped AND a.attcompression::text <> ''
+UNION ALL SELECT 'statistics target on '||rel.name||'.'||a.attname FROM pg_attribute a
+  JOIN rel ON rel.oid=a.attrelid
+  WHERE a.attnum > 0 AND NOT a.attisdropped AND a.attstattarget IS NOT NULL
+    AND a.attstattarget <> -1
 UNION ALL SELECT 'extended statistics '||s.stxname FROM pg_statistic_ext s
   JOIN rel ON rel.oid=s.stxrelid
 ORDER BY 1

@@ -270,6 +270,18 @@ def test_an_owner_role_with_members_is_refused(
     assert storage_objects(target_conn) == EMPTY
 
 
+def test_admin_only_membership_in_the_owner_is_not_owner_access(
+    pg_cluster: Any, target: Any, target_conn: Conn
+) -> None:
+    """PostgreSQL 16+ gives a CREATEROLE creator ADMIN-only membership; that grants no access."""
+    grant = sql.SQL("GRANT {} TO {} WITH ADMIN TRUE, INHERIT FALSE, SET FALSE").format(
+        sql.Identifier(target.migrator), sql.Identifier(target.probe)
+    )
+    pg_cluster._admin.execute(grant)
+    assert install(target_conn).committed
+    assert require_complete_installation(target_conn).complete
+
+
 def test_a_role_that_does_not_own_j1_is_refused(pg_cluster: Any, target: Any) -> None:
     with (
         pg_cluster.connect(target.name, role=target.probe) as conn,
@@ -513,6 +525,15 @@ def test_changed_artifact_bytes_are_refused_before_any_sql(
             "undeclared storage on engine_p2.generation.query_compiler",
         ),
         ("ALTER TABLE g2_contract.tenant SET (fillfactor = 70)", "undeclared relation options"),
+        (
+            "ALTER TABLE engine_p2.generation ALTER COLUMN query_compiler SET COMPRESSION pglz",
+            "undeclared compression on engine_p2.generation.query_compiler",
+        ),
+        (
+            "ALTER TABLE engine_p2.generation ALTER COLUMN state SET STATISTICS 5",
+            "undeclared statistics target on engine_p2.generation.state",
+        ),
+        ("COMMENT ON COLUMN engine_p2.generation.state IS 'x'", "definition digest"),
     ],
 )
 def test_verification_detects_drift(
