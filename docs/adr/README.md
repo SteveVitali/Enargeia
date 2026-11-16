@@ -13,3 +13,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-005](ADR-005-fund02-1-additive-storage-schema-installation.md) | FUND02.1 additive platform + engine storage schema: exact installer, J1 delta and one deferred body | FUND02.1 | Accepted |
 | [ADR-006](ADR-006-fund02-1-review-hardening-amends-adr-005.md) | FUND02.1 review hardening (amends ADR-005's verification and two of its statements) | FUND02.1 | Accepted |
 | [ADR-007](ADR-007-fund02-canonical-codec-digest-subjects-and-typed-refs.md) | FUND02 canonical codec, digest subject registry and typed references | FUND02 | Accepted |
+| [ADR-008](ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md) | FUND03 security primitives, Django browser transport and database privilege isolation | FUND03 | Accepted |
