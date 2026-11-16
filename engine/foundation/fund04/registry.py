@@ -312,12 +312,12 @@ class PolicyRegistry:
             floor = prior[-1].at if prior else self._s.recorded_at[t.resource_ref]
             if t.at > now or t.at < floor:
                 raise HistoryError("transition time is the actual recording time (no backdating)")
-            # Only narrowing (quarantine) may be exercised under a delegation; every other
-            # transition needs the role by appointment (a delegation's acts/purposes do not
-            # scope a lifecycle change).
+            # Only narrowing (quarantine, suspension) may be exercised under a delegation; every
+            # other transition needs the role by appointment (a delegation's acts/purposes do
+            # not scope a lifecycle change).
             role, delegated = self._authority(
                 t.actor, self._transition_roles(t, state), now,
-                delegable=t.to_state == "quarantined",
+                delegable=t.to_state in ("quarantined", "suspended"),
             )  # fmt: skip
             if role != t.delegated_role:
                 raise AuthorityError("delegated_role must be the role actually exercised")

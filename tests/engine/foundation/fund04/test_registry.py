@@ -480,3 +480,13 @@ def test_snapshot_decision_dimensions_are_read_only(world: World) -> None:
     entry = next(iter(world.registry.snapshot().decisions.values()))
     with pytest.raises(TypeError):
         entry.decision.dimensions["row_subset_redistribution"] = None  # type: ignore[index]
+
+
+def test_delegated_narrowing_only(world: World) -> None:
+    world.registry.record_delegation(
+        _del(delegator="evaluator", delegate="agent", role="policy_evaluator"), now=T0
+    )
+    _t(world, "discovered", "provenance_checked", "assessor", "source_assessor")
+    _t(world, "provenance_checked", "suspended", "agent", "policy_evaluator")  # narrows: allowed
+    with pytest.raises(AuthorityError):  # resuming needs an appointment
+        _t(world, "suspended", "provenance_checked", "agent", "policy_evaluator")
