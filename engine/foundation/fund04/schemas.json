@@ -1,0 +1,2810 @@
+{
+ "sources": [
+  {
+   "uri": "urn:enargeia:schema:F1:1.0.0",
+   "path": "docs/design/F1_artifacts/P01_contract.json",
+   "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+   "selectors": [
+    "/type_system/schema"
+   ]
+  },
+  {
+   "uri": "urn:enargeia:schema:F2:1.0.0",
+   "path": "docs/design/F2_artifacts/P01_contract.json",
+   "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+   "selectors": [
+    "/design_schema/$defs/PolicyBinding",
+    "/design_schema/$defs/F1UseEvaluation",
+    "/design_schema/$defs/F1UseScope",
+    "/design_schema/$defs/F1VersionRef",
+    "/design_schema/$defs/F1KnownValue",
+    "/design_schema/$defs/VersionRef"
+   ]
+  },
+  {
+   "uri": "urn:enargeia:schema:F3:1.0.0",
+   "path": "docs/design/F3_artifacts/P01_contract.json",
+   "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+   "selectors": [
+    "/design_schema/$defs/PolicyGateFailure"
+   ]
+  },
+  {
+   "uri": "urn:enargeia:schema:F6:1.0.0",
+   "path": "docs/design/F6_artifacts/P01_contract.json",
+   "sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+   "selectors": [
+    "/design_schema"
+   ]
+  }
+ ],
+ "schemas": {
+  "urn:enargeia:schema:F1:1.0.0": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$defs": {
+    "KnownValue": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "unknown_owner": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "value",
+      "unknown_owner"
+     ],
+     "additionalProperties": false
+    },
+    "VersionRef": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ],
+     "additionalProperties": false
+    },
+    "EvidenceRef": {
+     "type": "object",
+     "properties": {
+      "path_or_url": {
+       "type": "string",
+       "minLength": 1
+      },
+      "selector": {
+       "type": "string",
+       "minLength": 1
+      },
+      "capture_class": {
+       "type": "string",
+       "enum": [
+        "original_bytes",
+        "field_projection",
+        "tool_excerpt",
+        "researcher_summary",
+        "operator_decision",
+        "design_inference"
+       ]
+      },
+      "observed_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "effective_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "hash": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "hash_subject": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "limitations": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      }
+     },
+     "required": [
+      "path_or_url",
+      "selector",
+      "capture_class",
+      "observed_at",
+      "effective_at",
+      "hash",
+      "hash_subject",
+      "limitations"
+     ],
+     "additionalProperties": false
+    },
+    "UseScope": {
+     "type": "object",
+     "properties": {
+      "resource_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "field_policy_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "actors": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "act": {
+       "type": "string",
+       "enum": [
+        "access_document",
+        "acquire_once",
+        "acquire_recurring",
+        "store",
+        "extract",
+        "derive",
+        "serve",
+        "download",
+        "embed",
+        "resell",
+        "import_tenant_reference",
+        "process_external",
+        "notify_service",
+        "notify_correction",
+        "release_public"
+       ]
+      },
+      "purpose": {
+       "type": "string",
+       "minLength": 1
+      },
+      "channels": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "internal_design",
+         "internal_research",
+         "pull_api",
+         "console",
+         "json_download",
+         "csv_download",
+         "customer_embedded",
+         "docs_preview",
+         "service_notice",
+         "correction_notice",
+         "webhook_deferred",
+         "digest_deferred",
+         "public_release"
+        ]
+       },
+       "minItems": 1
+      },
+      "recipients": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "source_jurisdictions": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "actor_nexus": {
+       "$ref": "#/$defs/KnownValue"
+      },
+      "recipient_jurisdictions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/KnownValue"
+       },
+       "minItems": 1
+      },
+      "processors": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/KnownValue"
+       },
+       "minItems": 1
+      },
+      "storage_locations": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/KnownValue"
+       },
+       "minItems": 1
+      },
+      "valid_from": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "valid_until": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "resource_versions",
+      "field_policy_versions",
+      "actors",
+      "act",
+      "purpose",
+      "channels",
+      "recipients",
+      "source_jurisdictions",
+      "actor_nexus",
+      "recipient_jurisdictions",
+      "processors",
+      "storage_locations",
+      "valid_from",
+      "valid_until"
+     ],
+     "additionalProperties": false
+    },
+    "Condition": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "predicate": {
+       "type": "string",
+       "minLength": 1
+      },
+      "evidence_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "satisfied",
+        "unsatisfied",
+        "unknown"
+       ]
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "before_act": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id",
+      "predicate",
+      "evidence_refs",
+      "state",
+      "owner",
+      "before_act"
+     ],
+     "additionalProperties": false
+    },
+    "DimensionDecision": {
+     "type": "object",
+     "properties": {
+      "dimension": {
+       "type": "string",
+       "enum": [
+        "ordinary_access",
+        "automated_bulk",
+        "accounts_fees_agreements",
+        "raw_storage_cache_backup",
+        "extraction_normalization",
+        "derivative_events_aggregates",
+        "excerpt_media",
+        "row_subset_redistribution",
+        "embedding_reusable_copies_resale",
+        "contact_personal",
+        "attribution_branding_currentness",
+        "suppression_deletion_withdrawal",
+        "external_processing_release"
+       ]
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "allowed_for_defined_use",
+        "conditional",
+        "withheld",
+        "unknown",
+        "not_applicable"
+       ]
+      },
+      "allowed_scope": {
+       "type": "string",
+       "minLength": 1
+      },
+      "basis_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "interpretation": {
+       "type": "string",
+       "minLength": 1
+      },
+      "counterevidence": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "conditions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Condition"
+       },
+       "minItems": 0
+      },
+      "blocked_act": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "review_by": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "hard_expires_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "triggers": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      }
+     },
+     "required": [
+      "dimension",
+      "status",
+      "allowed_scope",
+      "basis_refs",
+      "interpretation",
+      "counterevidence",
+      "conditions",
+      "blocked_act",
+      "owner",
+      "review_by",
+      "hard_expires_at",
+      "triggers"
+     ],
+     "additionalProperties": false
+    },
+    "SourceResource": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      },
+      "issuer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "institution": {
+       "type": "string",
+       "minLength": 1
+      },
+      "jurisdiction": {
+       "type": "string",
+       "minLength": 1
+      },
+      "host": {
+       "type": "string",
+       "minLength": 1
+      },
+      "platform": {
+       "type": "string",
+       "minLength": 1
+      },
+      "dataset_namespace": {
+       "type": "string",
+       "minLength": 1
+      },
+      "resource_native_id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "aliases": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "provenance_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/EvidenceRef"
+       },
+       "minItems": 1
+      },
+      "native_schema_ref": {
+       "type": "string",
+       "minLength": 1
+      },
+      "grain": {
+       "type": "string",
+       "minLength": 1
+      },
+      "coverage_limits": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "lifecycle": {
+       "type": "string",
+       "enum": [
+        "discovered",
+        "provenance_checked",
+        "access_reviewed",
+        "rights_reviewed",
+        "sampled",
+        "qualified",
+        "active",
+        "quarantined",
+        "suspended",
+        "retired"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "version",
+      "issuer",
+      "institution",
+      "jurisdiction",
+      "host",
+      "platform",
+      "dataset_namespace",
+      "resource_native_id",
+      "aliases",
+      "provenance_refs",
+      "native_schema_ref",
+      "grain",
+      "coverage_limits",
+      "lifecycle"
+     ],
+     "additionalProperties": false
+    },
+    "AdmissionDecision": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      },
+      "supersedes": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/VersionRef"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "scope": {
+       "$ref": "#/$defs/UseScope"
+      },
+      "route": {
+       "type": "string",
+       "enum": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+       ]
+      },
+      "dimensions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/DimensionDecision"
+       },
+       "minItems": 13
+      },
+      "assessor": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reviewer": {
+       "$ref": "#/$defs/KnownValue"
+      },
+      "accountable_operator": {
+       "type": "string",
+       "minLength": 1
+      },
+      "authority_reference": {
+       "type": "string",
+       "minLength": 1
+      },
+      "assessed_at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "review_by": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "hard_expires_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "record_state": {
+       "type": "string",
+       "enum": [
+        "proposed",
+        "effective",
+        "superseded",
+        "suspended",
+        "retired"
+       ]
+      },
+      "prohibited_uses": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "retention_policy_ref": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unresolved_use_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "id",
+      "version",
+      "supersedes",
+      "scope",
+      "route",
+      "dimensions",
+      "assessor",
+      "reviewer",
+      "accountable_operator",
+      "authority_reference",
+      "assessed_at",
+      "review_by",
+      "hard_expires_at",
+      "record_state",
+      "prohibited_uses",
+      "retention_policy_ref",
+      "unresolved_use_ids"
+     ],
+     "additionalProperties": false
+    },
+    "FieldPolicy": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      },
+      "resource_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "native_fields": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "data_class": {
+       "type": "string",
+       "enum": [
+        "native_factual_linkable",
+        "derived_factual_linkable",
+        "personal_restricted",
+        "tenant_private_reference",
+        "first_party_service",
+        "excluded_unclassified"
+       ]
+      },
+      "necessity": {
+       "type": "string",
+       "minLength": 1
+      },
+      "retain_rule": {
+       "type": "string",
+       "minLength": 1
+      },
+      "extraction_transform_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "output_projection_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "decision_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "attribution_notice_refs": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "excluded_purposes": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "retention_ref": {
+       "type": "string",
+       "minLength": 1
+      },
+      "correction_route": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id",
+      "version",
+      "resource_versions",
+      "native_fields",
+      "data_class",
+      "necessity",
+      "retain_rule",
+      "extraction_transform_ref",
+      "output_projection_ref",
+      "decision_refs",
+      "attribution_notice_refs",
+      "excluded_purposes",
+      "retention_ref",
+      "correction_route"
+     ],
+     "additionalProperties": false
+    },
+    "LifecycleTransition": {
+     "type": "object",
+     "properties": {
+      "resource_ref": {
+       "$ref": "#/$defs/VersionRef"
+      },
+      "use_scope_ref": {
+       "$ref": "#/$defs/VersionRef"
+      },
+      "from_state": {
+       "type": "string",
+       "minLength": 1
+      },
+      "to_state": {
+       "type": "string",
+       "minLength": 1
+      },
+      "actor": {
+       "type": "string",
+       "minLength": 1
+      },
+      "delegated_role": {
+       "type": "string",
+       "minLength": 1
+      },
+      "at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "evidence_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/EvidenceRef"
+       },
+       "minItems": 1
+      },
+      "decision_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "reason": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "resource_ref",
+      "use_scope_ref",
+      "from_state",
+      "to_state",
+      "actor",
+      "delegated_role",
+      "at",
+      "evidence_refs",
+      "decision_versions",
+      "reason"
+     ],
+     "additionalProperties": false
+    },
+    "UseEvaluation": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "request_scope": {
+       "$ref": "#/$defs/UseScope"
+      },
+      "input_lineage_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "policy_epoch": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "evaluated_at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "valid_until": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "result": {
+       "type": "string",
+       "enum": [
+        "permit",
+        "deny",
+        "needs_review"
+       ]
+      },
+      "decision_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "allowed_projection_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "required_notice_refs": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "reason_codes": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "recheck_at_publish": {
+       "const": true
+      }
+     },
+     "required": [
+      "id",
+      "request_scope",
+      "input_lineage_refs",
+      "policy_epoch",
+      "evaluated_at",
+      "valid_until",
+      "result",
+      "decision_versions",
+      "allowed_projection_ref",
+      "required_notice_refs",
+      "reason_codes",
+      "recheck_at_publish"
+     ],
+     "additionalProperties": false
+    },
+    "ExceptionCase": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "scope": {
+       "$ref": "#/$defs/UseScope"
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "open",
+        "narrowed",
+        "resolved",
+        "rejected",
+        "expired"
+       ]
+      },
+      "question": {
+       "type": "string",
+       "minLength": 1
+      },
+      "evidence_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "blocked_operation": {
+       "type": "string",
+       "minLength": 1
+      },
+      "narrower_route": {
+       "type": "string",
+       "minLength": 1
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "required_decider": {
+       "type": "string",
+       "minLength": 1
+      },
+      "review_by": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "resolution_decision_ref": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/VersionRef"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "scope",
+      "state",
+      "question",
+      "evidence_refs",
+      "blocked_operation",
+      "narrower_route",
+      "owner",
+      "required_decider",
+      "review_by",
+      "resolution_decision_ref"
+     ],
+     "additionalProperties": false
+    },
+    "CorrectionDirective": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "policy_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "affected_lineage_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/VersionRef"
+       },
+       "minItems": 1
+      },
+      "actions": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "stop",
+         "restrict",
+         "correct",
+         "delete",
+         "recompute",
+         "replace",
+         "notify"
+        ]
+       },
+       "minItems": 1
+      },
+      "basis_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/EvidenceRef"
+       },
+       "minItems": 1
+      },
+      "issued_at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "due_at": {
+       "$ref": "#/$defs/KnownValue"
+      },
+      "controlled_copy_scope": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "tombstone_policy_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "notice_policy_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "queued",
+        "in_progress",
+        "completed_with_limits",
+        "failed",
+        "requires_decision"
+       ]
+      },
+      "uncontrolled_copy_limits": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "id",
+      "policy_versions",
+      "affected_lineage_refs",
+      "actions",
+      "basis_refs",
+      "issued_at",
+      "due_at",
+      "controlled_copy_scope",
+      "tombstone_policy_ref",
+      "notice_policy_ref",
+      "owner",
+      "state",
+      "uncontrolled_copy_limits"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "oneOf": [
+    {
+     "$ref": "#/$defs/SourceResource"
+    },
+    {
+     "$ref": "#/$defs/AdmissionDecision"
+    },
+    {
+     "$ref": "#/$defs/FieldPolicy"
+    },
+    {
+     "$ref": "#/$defs/LifecycleTransition"
+    },
+    {
+     "$ref": "#/$defs/UseEvaluation"
+    },
+    {
+     "$ref": "#/$defs/ExceptionCase"
+    },
+    {
+     "$ref": "#/$defs/CorrectionDirective"
+    }
+   ]
+  },
+  "urn:enargeia:schema:F2:1.0.0": {
+   "$defs": {
+    "PolicyBinding": {
+     "type": "object",
+     "properties": {
+      "f1_schema_contract_version": {
+       "const": "1.0.0"
+      },
+      "f1_evaluation": {
+       "$ref": "#/$defs/F1UseEvaluation"
+      },
+      "evaluation_evidence_locator": {
+       "type": "string",
+       "minLength": 1
+      },
+      "evaluation_evidence_sha256": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "retention_ref": {
+       "$ref": "#/$defs/VersionRef"
+      },
+      "current_policy_epoch_at_gate": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "gate_act": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "f1_schema_contract_version",
+      "f1_evaluation",
+      "evaluation_evidence_locator",
+      "evaluation_evidence_sha256",
+      "retention_ref",
+      "current_policy_epoch_at_gate",
+      "gate_act"
+     ],
+     "additionalProperties": false
+    },
+    "F1UseEvaluation": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "request_scope": {
+       "$ref": "#/$defs/F1UseScope"
+      },
+      "input_lineage_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/F1VersionRef"
+       },
+       "minItems": 1
+      },
+      "policy_epoch": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "evaluated_at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "valid_until": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "result": {
+       "type": "string",
+       "enum": [
+        "permit",
+        "deny",
+        "needs_review"
+       ]
+      },
+      "decision_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/F1VersionRef"
+       },
+       "minItems": 0
+      },
+      "allowed_projection_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "required_notice_refs": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "reason_codes": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "recheck_at_publish": {
+       "const": true
+      }
+     },
+     "required": [
+      "id",
+      "request_scope",
+      "input_lineage_refs",
+      "policy_epoch",
+      "evaluated_at",
+      "valid_until",
+      "result",
+      "decision_versions",
+      "allowed_projection_ref",
+      "required_notice_refs",
+      "reason_codes",
+      "recheck_at_publish"
+     ],
+     "additionalProperties": false
+    },
+    "F1UseScope": {
+     "type": "object",
+     "properties": {
+      "resource_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/F1VersionRef"
+       },
+       "minItems": 1
+      },
+      "field_policy_versions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/F1VersionRef"
+       },
+       "minItems": 1
+      },
+      "actors": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "act": {
+       "type": "string",
+       "enum": [
+        "access_document",
+        "acquire_once",
+        "acquire_recurring",
+        "store",
+        "extract",
+        "derive",
+        "serve",
+        "download",
+        "embed",
+        "resell",
+        "import_tenant_reference",
+        "process_external",
+        "notify_service",
+        "notify_correction",
+        "release_public"
+       ]
+      },
+      "purpose": {
+       "type": "string",
+       "minLength": 1
+      },
+      "channels": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "internal_design",
+         "internal_research",
+         "pull_api",
+         "console",
+         "json_download",
+         "csv_download",
+         "customer_embedded",
+         "docs_preview",
+         "service_notice",
+         "correction_notice",
+         "webhook_deferred",
+         "digest_deferred",
+         "public_release"
+        ]
+       },
+       "minItems": 1
+      },
+      "recipients": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "source_jurisdictions": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "actor_nexus": {
+       "$ref": "#/$defs/F1KnownValue"
+      },
+      "recipient_jurisdictions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/F1KnownValue"
+       },
+       "minItems": 1
+      },
+      "processors": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/F1KnownValue"
+       },
+       "minItems": 1
+      },
+      "storage_locations": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/F1KnownValue"
+       },
+       "minItems": 1
+      },
+      "valid_from": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "valid_until": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "resource_versions",
+      "field_policy_versions",
+      "actors",
+      "act",
+      "purpose",
+      "channels",
+      "recipients",
+      "source_jurisdictions",
+      "actor_nexus",
+      "recipient_jurisdictions",
+      "processors",
+      "storage_locations",
+      "valid_from",
+      "valid_until"
+     ],
+     "additionalProperties": false
+    },
+    "F1VersionRef": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ],
+     "additionalProperties": false
+    },
+    "F1KnownValue": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "unknown_owner": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "value",
+      "unknown_owner"
+     ],
+     "additionalProperties": false
+    },
+    "VersionRef": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "urn:enargeia:schema:F3:1.0.0": {
+   "$defs": {
+    "PolicyGateFailure": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "PolicyGateFailure"
+      },
+      "correlation_id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "status": {
+       "const": "unavailable"
+      },
+      "gate_state": {
+       "type": "string",
+       "enum": [
+        "unavailable",
+        "not_evaluated"
+       ]
+      },
+      "reason_code": {
+       "type": "string",
+       "enum": [
+        "policy_service_unavailable",
+        "evaluation_unavailable",
+        "current_epoch_unavailable"
+       ]
+      },
+      "stage": {
+       "type": "string",
+       "enum": [
+        "intake",
+        "commit",
+        "publication",
+        "serve",
+        "replay"
+       ]
+      },
+      "current_policy_binding": {
+       "type": "null"
+      },
+      "payload": {
+       "type": "null"
+      },
+      "uncertainty_counts": {
+       "type": "null"
+      },
+      "snapshot_commit": {
+       "type": "null"
+      },
+      "execution_eligible": {
+       "const": false
+      }
+     },
+     "required": [
+      "kind",
+      "correlation_id",
+      "status",
+      "gate_state",
+      "reason_code",
+      "stage",
+      "current_policy_binding",
+      "payload",
+      "uncertainty_counts",
+      "snapshot_commit",
+      "execution_eligible"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "urn:enargeia:schema:F6:1.0.0": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "urn:enargeia:schema:F6:1.0.0",
+   "$defs": {
+    "ArtifactRef": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "versioned_owned_record"
+        },
+        "owner_type": {
+         "type": "string",
+         "enum": [
+          "F1.SourceResource",
+          "F1.AdmissionDecision",
+          "F1.FieldPolicy",
+          "F2.RunPlan",
+          "F2.AcquisitionContract",
+          "F3.AssertionVersion",
+          "F3.ResolutionDecision",
+          "F3.PublicationRecord",
+          "F4.MappingProfile",
+          "F4.CalibrationArtifact",
+          "F4.EvaluationResult",
+          "F5.CaseVersion",
+          "F5.EventVersion",
+          "F5.MaterialityDecision",
+          "F5.TenantCasePreference",
+          "F6.LineageManifest"
+         ]
+        },
+        "ref": {
+         "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+        }
+       },
+       "required": [
+        "kind",
+        "owner_type",
+        "ref"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "unversioned_owned_record"
+        },
+        "owner_type": {
+         "type": "string",
+         "enum": [
+          "F1.UseEvaluation",
+          "F1.CorrectionDirective",
+          "F2.EvidenceObject",
+          "F2.NativeObservation",
+          "F2.AcceptedBatch",
+          "F2.CoverageRecord",
+          "F2.ReplayPlan",
+          "F3.EntityAnchor",
+          "F3.IdentityChangeSet",
+          "F3.TenantReference",
+          "F5.EventChangeSet",
+          "F5.ChangeOperation",
+          "F5.DeliveryRecord"
+         ]
+        },
+        "id": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "kind",
+        "owner_type",
+        "id"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "public_binding"
+        },
+        "owner_type": {
+         "const": "F3.PublicBindingVersion"
+        },
+        "public_id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "version": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "kind",
+        "owner_type",
+        "public_id",
+        "version"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "const": "controlled_copy"
+        },
+        "owner": {
+         "type": "string",
+         "enum": [
+          "G2",
+          "G3",
+          "G5",
+          "G7",
+          "I1",
+          "I2"
+         ]
+        },
+        "copy_ref": {
+         "type": "string",
+         "minLength": 1
+        },
+        "generation": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "kind",
+        "owner",
+        "copy_ref",
+        "generation"
+       ],
+       "additionalProperties": false
+      }
+     ]
+    },
+    "LineageInput": {
+     "type": "object",
+     "properties": {
+      "artifact": {
+       "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/ArtifactRef"
+      },
+      "parent_lineage_ref": {
+       "anyOf": [
+        {
+         "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "selectors": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "dependency_roles": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "value",
+         "selection",
+         "join",
+         "membership",
+         "inference",
+         "feature",
+         "label",
+         "model",
+         "contrary_evidence",
+         "control"
+        ]
+       },
+       "minItems": 1
+      },
+      "limits": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "artifact",
+      "parent_lineage_ref",
+      "selectors",
+      "dependency_roles",
+      "limits"
+     ],
+     "additionalProperties": false
+    },
+    "LineageManifest": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "LineageManifest"
+      },
+      "ref": {
+       "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+      },
+      "output": {
+       "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/ArtifactRef"
+      },
+      "origin": {
+       "type": "string",
+       "enum": [
+        "source_native",
+        "tenant_private",
+        "service_metadata",
+        "derived"
+       ]
+      },
+      "inputs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/LineageInput"
+       },
+       "minItems": 0
+      },
+      "source_resource_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "field_policy_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "governing_decision_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "transform_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "tenant_id": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "created_at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "staged",
+        "accepted",
+        "restricted",
+        "unavailable"
+       ]
+      },
+      "lineage_complete": {
+       "type": "boolean"
+      },
+      "retention_disposition_ref": {
+       "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+      },
+      "limitations": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "kind",
+      "ref",
+      "output",
+      "origin",
+      "inputs",
+      "source_resource_refs",
+      "field_policy_refs",
+      "governing_decision_refs",
+      "transform_refs",
+      "tenant_id",
+      "created_at",
+      "state",
+      "lineage_complete",
+      "retention_disposition_ref",
+      "limitations"
+     ],
+     "additionalProperties": false
+    },
+    "BarrierScope": {
+     "type": "object",
+     "properties": {
+      "precision": {
+       "type": "string",
+       "enum": [
+        "artifact_set",
+        "resource_use",
+        "tenant_use",
+        "product"
+       ]
+      },
+      "artifact_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/ArtifactRef"
+       },
+       "minItems": 0
+      },
+      "resource_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "tenant_id": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "use_profile_ref": {
+       "anyOf": [
+        {
+         "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "product_scope_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "withheld_fields_or_classes": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 1
+      },
+      "unknown_extent": {
+       "type": "boolean"
+      },
+      "rationale": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "precision",
+      "artifact_refs",
+      "resource_refs",
+      "tenant_id",
+      "use_profile_ref",
+      "product_scope_ref",
+      "withheld_fields_or_classes",
+      "unknown_extent",
+      "rationale"
+     ],
+     "additionalProperties": false
+    },
+    "ServingBarrier": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "ServingBarrier"
+      },
+      "ref": {
+       "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+      },
+      "directive_id": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "scope": {
+       "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/BarrierScope"
+      },
+      "learned_at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "asserted_effective_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "effective_time_basis": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "installed_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "policy_epoch": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "proposed",
+        "installed",
+        "containment_unverified",
+        "retired"
+       ]
+      },
+      "enforcement_gates": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "acquisition",
+         "storage",
+         "derivation",
+         "commit",
+         "publication",
+         "serve",
+         "replay",
+         "restore",
+         "notice"
+        ]
+       },
+       "minItems": 1
+      },
+      "control_basis_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/EvidenceRef"
+       },
+       "minItems": 1
+      },
+      "control_retention_ref": {
+       "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "containment_evidence": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "limitations": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "kind",
+      "ref",
+      "directive_id",
+      "scope",
+      "learned_at",
+      "asserted_effective_at",
+      "effective_time_basis",
+      "installed_at",
+      "policy_epoch",
+      "state",
+      "enforcement_gates",
+      "control_basis_refs",
+      "control_retention_ref",
+      "owner",
+      "containment_evidence",
+      "limitations"
+     ],
+     "additionalProperties": false
+    },
+    "RetentionDisposition": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "RetentionDisposition"
+      },
+      "ref": {
+       "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+      },
+      "policy_or_authority_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "basis_evidence": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "decision": {
+       "type": "string",
+       "enum": [
+        "retain",
+        "restrict_retained",
+        "delete",
+        "requires_decision"
+       ]
+      },
+      "retained_fields_or_classes": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "identification_precision": {
+       "type": "string",
+       "enum": [
+        "subject",
+        "coarse",
+        "none"
+       ]
+      },
+      "purpose": {
+       "type": "string",
+       "minLength": 1
+      },
+      "readers_processors": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "copy_scope": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "review_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "hard_expiry": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "unknown_owner_reason": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "replay_level": {
+       "type": "string",
+       "enum": [
+        "original_bytes",
+        "projection",
+        "selected_case",
+        "aggregate_provenance",
+        "process_only",
+        "unavailable"
+       ]
+      },
+      "conflicts": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "limitations": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "kind",
+      "ref",
+      "policy_or_authority_refs",
+      "basis_evidence",
+      "decision",
+      "retained_fields_or_classes",
+      "identification_precision",
+      "purpose",
+      "readers_processors",
+      "copy_scope",
+      "review_at",
+      "hard_expiry",
+      "unknown_owner_reason",
+      "replay_level",
+      "conflicts",
+      "limitations"
+     ],
+     "additionalProperties": false
+    },
+    "LayerOutcome": {
+     "type": "object",
+     "properties": {
+      "layer_id": {
+       "type": "string",
+       "enum": [
+        "P01_source_acquisition",
+        "P02_raw_native_staging",
+        "P03_canonical_resolution",
+        "P04_case_event_publication",
+        "P05_serving_surfaces",
+        "P06_queues_caches",
+        "P07_generated_exports",
+        "P08_customer_copies",
+        "P09_tenant_private",
+        "P10_logs_audit_lineage",
+        "P11_evaluation_models",
+        "P12_backup_restore"
+       ]
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      },
+      "actions": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "stop",
+         "restrict",
+         "correct",
+         "delete",
+         "recompute",
+         "replace",
+         "notify",
+         "retain",
+         "verify_restore"
+        ]
+       },
+       "minItems": 1
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "pending",
+        "running",
+        "completed",
+        "restricted_retained",
+        "failed",
+        "requires_decision",
+        "unavailable",
+        "uncontrolled"
+       ]
+      },
+      "affected_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/ArtifactRef"
+       },
+       "minItems": 0
+      },
+      "scope_description": {
+       "type": "string",
+       "minLength": 1
+      },
+      "basis_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "retention_disposition_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "current_use_binding": {
+       "anyOf": [
+        {
+         "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "started_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "completed_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "evidence": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "pending_owner_next_action": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "limitations": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "layer_id",
+      "owner",
+      "actions",
+      "state",
+      "affected_refs",
+      "scope_description",
+      "basis_refs",
+      "retention_disposition_refs",
+      "current_use_binding",
+      "started_at",
+      "completed_at",
+      "evidence",
+      "pending_owner_next_action",
+      "limitations"
+     ],
+     "additionalProperties": false
+    },
+    "RecipientRepair": {
+     "type": "object",
+     "properties": {
+      "recipient_scope": {
+       "type": "string",
+       "enum": [
+        "known_direct",
+        "known_downstream",
+        "unknown_onward",
+        "unavailable_history"
+       ]
+      },
+      "recipient_ref": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "prior_delivery_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "affected_publication_refs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+       },
+       "minItems": 0
+      },
+      "requested_action": {
+       "type": "string",
+       "enum": [
+        "withdraw",
+        "replace",
+        "reset",
+        "correct",
+        "request_supported_downstream_action"
+       ]
+      },
+      "obligation_state": {
+       "type": "string",
+       "enum": [
+        "awaiting_policy",
+        "awaiting_recipient",
+        "queued",
+        "attempted",
+        "fulfilled_to_defined_extent",
+        "failed",
+        "unreachable",
+        "uncontrolled"
+       ]
+      },
+      "notice_evaluation": {
+       "anyOf": [
+        {
+         "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/UseEvaluation"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "transport_delivery_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "fulfilled_extent": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "pending_owner_next_action": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "retention_disposition_ref": {
+       "anyOf": [
+        {
+         "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "limitations": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      }
+     },
+     "required": [
+      "recipient_scope",
+      "recipient_ref",
+      "prior_delivery_ids",
+      "affected_publication_refs",
+      "requested_action",
+      "obligation_state",
+      "notice_evaluation",
+      "transport_delivery_ids",
+      "fulfilled_extent",
+      "pending_owner_next_action",
+      "retention_disposition_ref",
+      "limitations"
+     ],
+     "additionalProperties": false
+    },
+    "PropagationBudget": {
+     "type": "object",
+     "properties": {
+      "max_impact_nodes": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_impact_edges": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_bytes": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_worker_seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "max_notice_attempts": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_review_seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "valid_until": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "owner": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "max_impact_nodes",
+      "max_impact_edges",
+      "max_bytes",
+      "max_worker_seconds",
+      "max_notice_attempts",
+      "max_review_seconds",
+      "valid_until",
+      "owner"
+     ],
+     "additionalProperties": false
+    },
+    "PropagationRun": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "PropagationRun"
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "directive": {
+       "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/CorrectionDirective"
+      },
+      "barrier_ref": {
+       "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/VersionRef"
+      },
+      "impact_state": {
+       "type": "string",
+       "enum": [
+        "incomplete",
+        "complete_for_declared_scope",
+        "precision_lost"
+       ]
+      },
+      "impact_scope": {
+       "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/BarrierScope"
+      },
+      "budget": {
+       "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/PropagationBudget"
+      },
+      "layer_outcomes": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/LayerOutcome"
+       },
+       "minItems": 12
+      },
+      "recipient_repairs": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/RecipientRepair"
+       },
+       "minItems": 0
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "queued",
+        "in_progress",
+        "completed_with_limits",
+        "failed",
+        "requires_decision"
+       ]
+      },
+      "started_at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "ended_at": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "completion_evidence": {
+       "type": "array",
+       "items": {
+        "$ref": "urn:enargeia:schema:F1:1.0.0#/$defs/EvidenceRef"
+       },
+       "minItems": 0
+      },
+      "uncontrolled_copy_limits": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "next_owner_action": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "directive",
+      "barrier_ref",
+      "impact_state",
+      "impact_scope",
+      "budget",
+      "layer_outcomes",
+      "recipient_repairs",
+      "state",
+      "started_at",
+      "ended_at",
+      "completion_evidence",
+      "uncontrolled_copy_limits",
+      "next_owner_action"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "oneOf": [
+    {
+     "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/LineageManifest"
+    },
+    {
+     "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/ServingBarrier"
+    },
+    {
+     "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/RetentionDisposition"
+    },
+    {
+     "$ref": "urn:enargeia:schema:F6:1.0.0#/$defs/PropagationRun"
+    }
+   ]
+  }
+ }
+}

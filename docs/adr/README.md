@@ -14,3 +14,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-006](ADR-006-fund02-1-review-hardening-amends-adr-005.md) | FUND02.1 review hardening (amends ADR-005's verification and two of its statements) | FUND02.1 | Accepted |
 | [ADR-007](ADR-007-fund02-canonical-codec-digest-subjects-and-typed-refs.md) | FUND02 canonical codec, digest subject registry and typed references | FUND02 | Accepted |
 | [ADR-008](ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md) | FUND03 security primitives, Django browser transport and database privilege isolation | FUND03 | Accepted |
+| [ADR-009](ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md) | FUND04 sole UseEvaluation evaluator, versioned policy registry and all-input composition | FUND04 | Accepted |
+| [ADR-010](ADR-010-fund04-review-hardening-amends-adr-009.md) | FUND04 independent-review hardening (amends ADR-009) | FUND04 | Accepted |
+| [ADR-011](ADR-011-fund04-review-recheck-corrections-amends-adr-010.md) | FUND04 review-recheck corrections (amends ADR-010) | FUND04 | Accepted |
+| [ADR-012](ADR-012-fund04-delegated-suspension-and-adr-011-wording.md) | FUND04 delegated suspension and ADR-011 consequence wording (amends ADR-011) | FUND04 | Accepted |

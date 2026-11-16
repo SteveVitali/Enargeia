@@ -1,0 +1,227 @@
+"""F2 PolicyBinding / F3 PolicyGateFailure recheck seam, FUND03 adapter and exact identities."""
+
+from __future__ import annotations
+
+import dataclasses
+from datetime import timedelta
+from typing import Any
+
+import pytest
+
+from engine.foundation.fund02.refs import NativeRef
+from engine.foundation.fund03.authorization import UNAVAILABLE_UNTIL_OPS01, ReleaseRequest
+from engine.foundation.fund04 import (
+    UNAVAILABLE_POLICY,
+    Binding,
+    Evaluation,
+    GateFailure,
+    SourceHold,
+    evaluate_use,
+    gate,
+)
+from engine.foundation.fund04.evaluate import (
+    POLICY_BINDING,
+    artifact_ref,
+    evaluation_ref,
+    release_policy,
+    storage_identity,
+)
+from engine.foundation.fund04.schemas import validate
+
+from .conftest import DAY, R1, T0, T1, World, dim, ref, resource_json, value_input
+
+RETENTION = ref("RD-1")
+
+
+@pytest.fixture
+def ready(world: World) -> World:
+    world.decide()
+    world.entitle()
+    return world
+
+
+def _evaluate(world: World, **kw: Any) -> Evaluation:
+    outcome = evaluate_use(world.request(**kw), world.registry, world.control, T1)
+    assert isinstance(outcome, Evaluation)
+    return outcome
+
+
+def _gate(world: World, evaluation: Evaluation | None, **kw: Any) -> Binding | GateFailure:
+    args: dict[str, Any] = {
+        "act": "serve", "stage": "serve", "policy": world.registry, "control": world.control,
+        "retention_ref": RETENTION, "retention_allowed": True,
+        "evidence_locator": "fund04:evaluation", "now": T1,
+    }  # fmt: skip
+    args.update(kw)
+    return gate(evaluation, **args)
+
+
+def test_current_permit_binds_and_executes(ready: World) -> None:
+    evaluation = _evaluate(ready)
+    result = _gate(ready, evaluation)
+    assert isinstance(result, Binding) and result.sealed and result.executable
+    record = result.to_json()
+    validate(POLICY_BINDING, record)
+    assert result.record["f1_evaluation"] == evaluation.record
+    assert record["f1_evaluation"] == evaluation.to_json()
+    assert record["gate_act"] == record["f1_evaluation"]["request_scope"]["act"] == "serve"
+    assert record["current_policy_epoch_at_gate"] == evaluation.to_json()["policy_epoch"]
+    assert record["evaluation_evidence_sha256"] is None
+    assert release_policy(result) == "allowed"
+    assert ReleaseRequest(object_tenant_id="tenant-a", current_policy=release_policy(result))
+
+
+def _failure(result: Binding | GateFailure, reason: str) -> None:
+    assert isinstance(result, GateFailure), result
+    assert result.reason_code == reason
+    assert result.to_json()["current_policy_binding"] is None
+    assert result.to_json()["execution_eligible"] is False
+    assert release_policy(result) == "unknown"
+
+
+def test_policy_change_after_evaluation_makes_it_stale(ready: World) -> None:
+    evaluation = _evaluate(ready)
+    ready.registry.record_resource(resource_json("R7"), actor="agent", now=T0)  # epoch moves
+    _failure(_gate(ready, evaluation), "evaluation_unavailable")
+
+
+def test_restriction_after_evaluation_blocks_publication(ready: World) -> None:
+    evaluation = _evaluate(ready)
+    withheld = {"row_subset_redistribution": dim("row_subset_redistribution", "withheld")}
+    ready.decide("D1", version="2", supersedes=ref("D1"), dims=withheld)
+    _failure(_gate(ready, evaluation, stage="publication"), "evaluation_unavailable")
+    fresh = _evaluate(ready)
+    result = _gate(ready, fresh)
+    assert isinstance(result, Binding) and not result.executable
+    assert release_policy(result) == "denied"
+
+
+def test_gate_reads_current_state_itself(ready: World) -> None:
+    evaluation = _evaluate(ready)
+    _failure(_gate(ready, evaluation, control=UNAVAILABLE_UNTIL_OPS01), "current_epoch_unavailable")
+    _failure(_gate(ready, evaluation, policy=UNAVAILABLE_POLICY), "policy_service_unavailable")
+    hold = SourceHold("H1", frozenset({R1}), frozenset(), "synthetic", False, "collector", T0)
+    ready.registry.install_hold(hold, now=T0)  # no caller-supplied epoch can hide this
+    _failure(_gate(ready, evaluation), "evaluation_unavailable")
+
+
+def test_missing_or_fabricated_evaluation(ready: World) -> None:
+    _failure(_gate(ready, None), "evaluation_unavailable")
+    forged = dataclasses.replace(_evaluate(ready))
+    assert not forged.sealed
+    _failure(_gate(ready, forged), "evaluation_unavailable")
+
+
+def test_a_prior_check_is_not_authority_for_another_act(ready: World) -> None:
+    _failure(_gate(ready, _evaluate(ready), act="download"), "evaluation_unavailable")
+
+
+def test_expired_permit_is_not_current(ready: World) -> None:
+    evaluation = _evaluate(ready)
+    late = evaluation.valid_until + timedelta(seconds=1)
+    _failure(_gate(ready, evaluation, now=late), "evaluation_unavailable")
+
+
+def test_real_denial_is_recordable_but_never_executes(world: World) -> None:
+    world.decide(dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")})
+    evaluation = _evaluate(world, entitlement=None)
+    result = _gate(world, evaluation)
+    assert isinstance(result, Binding) and not result.executable
+    assert result.to_json()["f1_evaluation"]["allowed_projection_ref"] is None
+
+
+def test_retention_not_current_blocks_execution(ready: World) -> None:
+    result = _gate(ready, _evaluate(ready), retention_allowed=False)
+    assert isinstance(result, Binding) and not result.executable
+
+
+def test_unknown_stage_is_a_coding_error(ready: World) -> None:
+    with pytest.raises(ValueError):
+        _gate(ready, _evaluate(ready), stage="cache")
+
+
+def test_exact_unversioned_identity(ready: World) -> None:
+    evaluation = _evaluate(ready)
+    assert evaluation_ref(evaluation) == NativeRef("F1.UseEvaluation", evaluation.id)
+    assert artifact_ref(evaluation) == {
+        "kind": "unversioned_owned_record", "owner_type": "F1.UseEvaluation",
+        "id": evaluation.id,
+    }  # fmt: skip
+    assert storage_identity(evaluation) == ("F1.UseEvaluation", evaluation.id, "")
+    other = _evaluate(ready)
+    assert other.id != evaluation.id
+
+
+def test_validity_is_the_earliest_contributor(world: World) -> None:
+    name = "attribution_branding_currentness"
+    world.decide(review_by=T0 + 60 * DAY, dims={name: dim(name, review_by=T0 + 10 * DAY)})
+    world.entitle(valid_until=T0 + 20 * DAY)
+    evaluation = _evaluate(world)
+    assert evaluation.valid_until == T0 + 10 * DAY
+    _failure(_gate(world, evaluation, now=T0 + 11 * DAY), "evaluation_unavailable")
+
+
+def test_fixture_resources_are_unrelated_to_toronto(world: World) -> None:
+    assert R1.id == "R1"  # synthetic identities only; no held or source data in fixtures
+
+
+def test_sealed_records_are_read_only_and_copies_are_unsealed(ready: World) -> None:
+    import copy
+
+    request = ready.request()
+    evaluation = evaluate_use(request, ready.registry, ready.control, T1)
+    assert isinstance(evaluation, Evaluation) and evaluation.sealed
+    with pytest.raises(TypeError):
+        request.scope.raw["channels"] += ("csv_download",)  # type: ignore[index]
+    with pytest.raises(TypeError):
+        evaluation.record["decision_versions"] = []  # type: ignore[index]
+    widened = evaluation.to_json()
+    widened["request_scope"]["channels"].append("csv_download")  # a copy: nothing sealed moves
+    assert evaluation.record["request_scope"]["channels"] == ("pull_api",)
+    assert not copy.copy(evaluation).sealed
+    object.__setattr__(evaluation, "result", "permit")
+    assert evaluation.sealed  # unchanged value
+    forged = evaluate_use(
+        ready.request([value_input(R1, ["PERMIT_NUM"])], recipients=["tenant-b"]),
+        ready.registry, ready.control, T1,
+    )  # fmt: skip
+    assert isinstance(forged, Evaluation) and forged.result == "deny"
+    object.__setattr__(forged, "result", "permit")
+    assert not forged.sealed
+    _failure(_gate(ready, forged), "evaluation_unavailable")
+    binding = _gate(ready, evaluation)
+    assert isinstance(binding, Binding)
+    object.__setattr__(binding, "executable", False)
+    assert not binding.sealed and release_policy(binding) == "unknown"
+
+
+def test_personal_field_validity_bounded_by_contact_dimension(world: World) -> None:
+    world.decide(dims={"contact_personal": dim("contact_personal", review_by=T0 + 2 * DAY)})
+    world.entitle()
+    personal = _evaluate(world, inputs=[value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])])
+    assert personal.valid_until == T0 + 2 * DAY
+    assert _evaluate(world).valid_until == T0 + 30 * DAY  # no personal field: not bounded
+
+
+def test_seal_covers_projection_tenant_and_registry(ready: World) -> None:
+    evaluation = _evaluate(ready, inputs=[value_input(R1, ["PERMIT_NUM"])])
+    assert evaluation.projection is not None
+    widened = dataclasses.replace(
+        evaluation.projection, included=(*evaluation.projection.included, (R1, "OWNER_NAME", R1))
+    )
+    object.__setattr__(evaluation, "projection", widened)
+    assert not evaluation.sealed
+    other = _evaluate(ready)
+    object.__setattr__(other, "tenant_id", "tenant-b")
+    assert not other.sealed
+    # An evaluation from one registry is not current in another at the same epoch number.
+    twin = World()
+    twin.decide()
+    twin.entitle()
+    third = _evaluate(ready)
+    while twin.registry.epoch < ready.registry.epoch:
+        twin.registry.record_resource(
+            resource_json(f"T{twin.registry.epoch}"), actor="agent", now=T0
+        )
+    assert twin.registry.epoch == ready.registry.epoch
+    _failure(_gate(twin, third), "evaluation_unavailable")
