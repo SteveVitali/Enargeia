@@ -11,3 +11,4 @@
 
 | seq | ticket | kind | branch | PR | base | landed | ADRs | deferrals opened → closed | live verification (live-executed / staging / fixture-only / engineered / n-a / gate-pending) | evidence | harness |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 105 | FUND01.1 | ticket | stevenvitali/enargeia-v09-fund01.1 | #3 | stevenvitali/enargeia-v09 | 2026-11-16 | ADR-001, ADR-002 | D-FUND01.1-1, D-FUND01.1-2 → none | fixture-only | runs/FUND01.1.md#evidence | claude-code/claude-opus-5-5 |

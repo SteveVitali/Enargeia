@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      FUND01.1
-lastCompleted:   (none)
+nextTicket:      FUND01.2
+lastCompleted:   FUND01.1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia-v09-build
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09
+chainTip:        stevenvitali/enargeia-v09-fund01.1
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-16T17:06:54Z
+updatedAt:       2026-11-16T17:46:19Z
 ```
 
 ## OPEN FINDINGS
@@ -82,3 +82,4 @@ updatedAt:       2026-11-16T17:06:54Z
 - 2026-11-16 — HUMAN-H103 gate — Readout readouts/HUMAN-H103.md PENDING; trigger before actual label/outcome collection. · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-16 — HUMAN-H104 gate — Readout readouts/HUMAN-H104.md PENDING; trigger before each budget-dependent actual act. · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-16 — HUMAN-H105 gate — Readout readouts/HUMAN-H105.md PENDING; trigger at mounted workbench journeys before human/accessibility claims. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-16 — FUND01.1 done — branch stevenvitali/enargeia-v09-fund01.1 · PR #3 · base stevenvitali/enargeia-v09@4486e0da · Exact denied J1 base (original lines 1-1213, sha256 88bc676d…) packaged and byte-verified with BASE identity, ordered statements, assembly binding, declared/catalog inventories, type/constraint snapshot and fail-closed LATER_GUARDS probe for FUND01.2; uv Python 3.13.18 + psycopg 3.3.8 toolchain, Makefile, shared PG18 harness (tests/conftest.py), GitHub Actions CI with PG18 service and pinned validator. **Verify:** make lint clean; make test 96 passed on PostgreSQL 18.6 (postgis/postgis:18-3.6 digest 4a43e3c3…); fresh-context independent review (1 major harness defect + 5 minors fixed); validator tree + history 4486e0da..HEAD exit 0 · **Deferrals:** opened D-FUND01.1-1 (P, HUMAN-H101), D-FUND01.1-2 (H, FUND01.2); closed none · **Deviations:** none to SQL/spec; ADR-001 toolchain/harness/CI, ADR-002 artifact interface · chainTip → stevenvitali/enargeia-v09-fund01.1 · next → FUND01.2 · ci: pass #3@78f62b7 (check 43921585441; check 43921572098) · layer: fixture-verified (runtime withheld, D-FUND01.1-1) · harness: claude-code/claude-opus-5-5/subagent

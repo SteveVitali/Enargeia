@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills e981ec5 (`e981ec57d487a2c41d416672483b5a4df15b1233`)
 - **Started:** 2026-11-16T17:09:16Z
-- **Closed:** none.
-- **ci:** pending (read after push)
+- **Closed:** 2026-11-16T17:46:19Z
+- **ci:** pass #3@78f62b7 (check 43921585441; check 43921572098) — read by ci-boundary.sh --pr 3 --stack on the code head; record docs/build/logs/ci-FUND01.1.json (gitignored)
 
 ## Deferrals read
 
@@ -82,6 +82,7 @@ ownership"; `requirements-owner.json` has no nodes):
 - Implemented toolchain, package, harness, tests, CI, AGENTS section, ADR-001/002, D-rows.
 - Self-review Pass 1 (make lint, make test) and Pass 2 (own design sweep): fixed splitter O(n²) line counting, private helper naming, readiness-failure diagnostics.
 - Independent review (fresh-context subagent, Claude Opus 5.5, effort high; given the contract and code, not the author's conclusions): verdict "close to approve". Major 1 (harness: in-transaction `SET ROLE` undone by rollback -> superuser, bypassing RLS) FIXED: role set at connection start via `-c role=`, `assert_not_superuser` in `connect()`, regression test `test_role_connections_survive_rollback_without_superuser`. Minor 2 FIXED (external DSN waits ready; CI health check over TCP). Minor 3 partly: `UV_LOCKED=1` added; push+pull_request double trigger KEPT (operator asked for both; ADR-001 records the cost). Minor 4 FIXED (effective ACLs via `acldefault`, types included; default PUBLIC USAGE on types asserted explicitly; EXECUTE checked for PUBLIC too; D-row wording corrected). Minor 5 FIXED (AC3: changed packaged bytes make a recorded binding fail, `test_changed_packaged_bytes_invalidate_a_recorded_binding`). Minor 6 FIXED (per-item cleanup with warnings; cleanup command documented). Minor 7 recorded in D-FUND01.1-2 (FUND01.2 must call the probe). Nits fixed: `%%`, no-op json round trip, NULL-key filter in `catalog_interface`, stdout+stderr logs, single load in `verify_assembly_binding`. Nits kept: exact `__all__` set (deliberate AC-DISABLED surface statement), CREATE-head counting heuristic. Reviewer disclosed it briefly created and deleted a probe test file under `tests/` (no tracked change).
+- First hosted CI run failed in setup (uv 0.12.6 has no managed CPython 3.13.18 download); fixed by actions/setup-python v7.1.0 supplying the exact interpreter. A follow-up commit editing ADR-001 tripped per-commit history mode on push (landed-ADR rewrite), so the branch was squashed to one code commit 78f62b7 (force-with-lease, unmerged own branch); both push and pull_request runs then passed.
 - Gap analysis: ticket re-read in full at 4.1 (2026-11-16T17:33Z). Gap found and closed: AC3 "existing type/constraint interface" had only object names -> added `catalog_interface` + two tests.
 
 ## Gap table
