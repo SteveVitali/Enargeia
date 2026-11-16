@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      FUND03
-lastCompleted:   FUND02
+nextTicket:      FUND04
+lastCompleted:   FUND03
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia-v09-build
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-fund02
+chainTip:        stevenvitali/enargeia-v09-fund03
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-16T21:24:04Z
+updatedAt:       2026-11-16T22:35:36Z
 ```
 
 ## OPEN FINDINGS
@@ -103,3 +103,4 @@ updatedAt:       2026-11-16T21:24:04Z
 - 2026-11-16 — FUND02.1 pause — pause lifted on operator decision B5 (verbatim in GATE DECISIONS); Opus 5.5 drive continues, proposed seam after FUND04. pauseRequested → false, projectStatus → IN_PROGRESS · ci: pass #4@9220a1b (check 43933512924) · stack: #3 pass · chainTip → stevenvitali/enargeia-v09-fund01.2 · next → FUND02.1 · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-16 — FUND02.1 done — branch stevenvitali/enargeia-v09-fund02.1 · PR #5 · base stevenvitali/enargeia-v09-fund01.2@f9137cfc · Exact byte-pinned platform overlay (313 stmts, sha256 6ab3d5b1…) then D201 (109 stmts, ea84e76e…) installed after the exact J1 installation, once, one transaction under the shared migration lock, plus the D201-assigned schema_catalog row; PostGIS 3.6 in public is an admin prerequisite; verify proves J1 unchanged except the exact 5-key D201 delta (restores FUND01.2's pinned digest), storage digest 56d6d7bc…, bodies compile, no grants, memberless NOSUPERUSER NOBYPASSRLS owner, no undeclared rules/collations/options. **Verify:** make lint clean; make test 344 passed on PostgreSQL 18.6 / PostGIS 3.6.4; independent review 2 major + 10 minor/nit fixed, recheck 2 minor/nit fixed; validator tree + history f9137cfc..HEAD exit 0 · **Deferrals:** opened D-FUND02.1-1 (P, HUMAN-H101), D-FUND02.1-2 (D, canonical check_page_tokens defect, operator amendment); D-FUND01.1-2 flip still same-day blocked (F-005) · **Deviations:** none to canonical bytes; overlay stmt 59 executed with check_function_bodies off (fails closed), operator confirmation pending with ADR-003 rollback reading; ADR-005, ADR-006 · chainTip → stevenvitali/enargeia-v09-fund02.1 · next → FUND02 · ci: pass #5@bc59cbe (check 43947467338) · stack: #4 #3 pass · layer: fixture-verified (runtime withheld, D-FUND02.1-1) · harness: claude-code/claude-opus-5-5/subagent
 - 2026-11-16 — FUND02 done — branch stevenvitali/enargeia-v09-fund02 · PR #6 · base stevenvitali/enargeia-v09-fund02.1@ce24b400 · Sole engine codec owner engine/foundation/fund02 (library only): engine-cjson/1 strict byte parse + exact JsonNumber + canonical encode; 14 x-digest-profiles with LF domain prefix, profile-bound SubjectDigest and owner-record subject builders (exact inclusion/exclusion, owner type/version, dependent digests first, 16 effect fields, canonical list order verified never repaired); exact D201/C201/C202 typed refs incl. distinct C202 port union; decimal literals; producer codecs (engine-cjson/1 production-design, declared C202 fixture codec fixture-only); reusable conformance oracle over SHA-256-pinned sources. **Verify:** 6+5 codec cases and 14 digest vectors match unadjusted; 43 logical artifacts, 2 handle body hashes, 21 fixture identities and corpus owner projections reproduce; make lint clean; make test 529 passed on PostgreSQL 18.6; independent review 2 major + 6 minor + 4 nit fixed, recheck resolved + 3 small fixed; validator tree + history ce24b400..HEAD 0 violations · **Deferrals:** opened D-FUND02-1 (H, B2014.1/ONT-REG → FUND05/ADMIN01), D-FUND02-2 (V, cross-runtime conformance before reliance); D-FUND01.1-2 flip still same-day blocked (F-005) · **Deviations:** none to canonical bytes; LF reading of the backslash-n prefix notation and KnowledgeCut.sequence ≤ 2^63-1 (bigint) recorded in ADR-007 · chainTip → stevenvitali/enargeia-v09-fund02 · next → FUND03 · ci: pass #6@b7a5451 (check 43959199780) · stack: #5 #4 #3 pass · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+- 2026-11-16 — FUND03 done — branch stevenvitali/enargeia-v09-fund03 · PR #7 · base stevenvitali/enargeia-v09-fund02@63290cbc · Sole G3 security primitives (REQ-SEC-0001/0002), library/test/migration only: exact G3+J1+E201 catalog; minted SecurityContext; ReleaseCheck/NoticeReleaseCheck over current state, witness UNAVAILABLE_UNTIL_OPS01 denies all; IdentityAuthority (in-process) single-use mailbox/recovery codes, sessions, scoped API keys, generation advance + re-binding; Django 5.2.19 transport middleware (Origin/Referer/Sec-Fetch-Site/CSRF, mixed-auth, headers); per-function service credentials; DB runtime roles + apply_isolation (PUBLIC type/db revocations, F-001) with verifier. **Verify:** make lint clean; make test 622 passed on PostgreSQL 18.6; independent security review 6 major + 14 minor fixed, recheck 1 major regression + 4 minor fixed, final recheck 1 minor fixed; validator tree + history 63290cbc..HEAD 0 violations · **Deferrals:** opened D-FUND03-1 (P, H101/H105), D-FUND03-2 (H, durable store/session mount), D-FUND03-3 (P, MFA), D-FUND03-4 (D, F-003/F-007 canonical writer path/engine_p2 RLS); D-FUND01.1-2 flip still same-day blocked (F-005) · **Deviations:** none to canonical bytes; Django 5.2.19 added (candidate pin); FUND01.2/FUND02.1 verifiers report isolation ACL delta by design; ADR-008 · chainTip → stevenvitali/enargeia-v09-fund03 · next → FUND04 · ci: pass #7@5d4e368 (check 43971000769) · stack: #6 #5 #4 #3 pass · layer: fixture-verified (runtime withheld, D-FUND03-1) · harness: claude-code/claude-opus-5-5/subagent

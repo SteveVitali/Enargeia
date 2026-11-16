@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-16T21:34:44Z
-- **Closed:** CLOSED_AT
-- **ci:** CI_LINE
+- **Closed:** 2026-11-16T22:35:36Z
+- **ci:** pass #7@5d4e368 (check 43971000769) · stack: #6 #5 #4 #3 pass — ci-boundary.sh --pr 7 --stack on the records head (the first code head 527188e failed only the tree validator: stale ADR index, regenerated in 5d4e368)
 
 ## Deferrals read
 
