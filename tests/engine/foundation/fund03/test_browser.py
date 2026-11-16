@@ -257,6 +257,7 @@ def test_csrf_meta_token_is_html_escaped_and_not_in_url(client: Any) -> None:
 
 def test_review_hardening_referer_commas_ascii_hosts_and_error_headers(client: Any) -> None:
     assert referer_origin(ORIGIN + "/app?ids=1,2") == TRUSTED
+    assert referer_origin(ORIGIN + "/app,https://evil.example/") is None  # coalesced duplicate
     dot = chr(0xFF0E)  # full-width dot lookalike
     assert parse_origin(f"https://app{dot}example.test") is None
     assert referer_origin(f"https://app{dot}example.test/app") is None

@@ -44,11 +44,11 @@ class SecurityContext:
     expires_at: datetime
     owner_delegation_ref: str | None
     source: str = TRUSTED_AUTHENTICATOR
-    _mint: object = field(default=None, repr=False, compare=False)
+    # Not an init field: a directly constructed or ``dataclasses.replace``d context is unminted
+    # and every check denies it (``is_minted``). Every claim is also compared with current state.
+    _mint: object = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        if self._mint is not _MINT:
-            raise ContextShapeError("SecurityContext is produced only by the trusted authenticator")
         for name in ("principal_id", "tenant_id", "membership_id", "credential_id"):
             _id(getattr(self, name), name)
         _id(self.principal_scope_ref, "principal_scope_ref")
@@ -81,7 +81,13 @@ class SecurityContext:
 
 def _mint(**fields: object) -> SecurityContext:
     """Package-internal: the trusted authenticator's only way to produce a context."""
-    return SecurityContext(**fields, _mint=_MINT)  # type: ignore[arg-type]
+    context = SecurityContext(**fields)  # type: ignore[arg-type]
+    object.__setattr__(context, "_mint", _MINT)
+    return context
 
 
-__all__ = ["TRUSTED_AUTHENTICATOR", "ContextShapeError", "SecurityContext"]
+def is_minted(context: SecurityContext) -> bool:
+    return context._mint is _MINT
+
+
+__all__ = ["TRUSTED_AUTHENTICATOR", "ContextShapeError", "SecurityContext", "is_minted"]

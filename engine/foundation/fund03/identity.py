@@ -176,6 +176,12 @@ class RateWindow:
     def record(self, key: str, now: datetime) -> None:
         self._hits[key].append(now)
 
+    def release(self, key: str, now: datetime) -> None:
+        """Undo one reservation made at ``now`` (a successful attempt is not a failure)."""
+        hits = self._hits[key]
+        if now in hits:
+            hits.remove(now)
+
 
 ProofVerifier = Callable[[str, str, str], bool]  # (principal_id, proof_kind, proof_ref) -> ok
 
@@ -260,6 +266,11 @@ class IdentityAuthority:
         redemption of a used, expired, wrong-purpose or unknown code gets the same safe refusal.
         """
         now = _utc(now)
+        with self._lock:  # cheap code check first: no hashing for garbage codes
+            prior = self._effects.get(self._effect_key(code, "verify_email", request_key))
+            if prior is not None:
+                return dict(prior[1])
+            self._redeemable(code, "verify_email", now)
         password_hash = _hash(password)  # bounded policy check + hash outside the lock
         with self._lock:
             replay_key = self._effect_key(code, "verify_email", request_key)
@@ -321,7 +332,7 @@ class IdentityAuthority:
         """
         now = _utc(now)
         with self._lock:
-            self._throttle(mailbox_ref, client_key, now)
+            self._reserve_attempt(mailbox_ref, client_key, now)
             principal = self._principals.get(self._by_mailbox.get(mailbox_ref, ""))
             encoded = principal.password_hash if principal is not None else None
         upgraded: list[str] = []
@@ -337,16 +348,23 @@ class IdentityAuthority:
                 or principal.password_hash != (upgraded[0] if upgraded else encoded)
                 or membership is None
             ):
-                self._login_account.record(mailbox_ref, now)
-                self._login_ip.record(client_key, now)
-                raise _refuse()
+                raise _refuse()  # the reserved attempt stays counted as a failure
+            self._release_attempt(mailbox_ref, client_key, now)
             return self._new_session(principal, membership, now, authenticated_at=now)
 
-    def _throttle(self, account_key: str, client_key: str, now: datetime) -> None:
+    def _reserve_attempt(self, account_key: str, client_key: str, now: datetime) -> None:
+        """Count the attempt as a failure *before* any hashing (no check-then-act window), so
+        concurrent guesses cannot exceed the limit; a success releases its reservation."""
         if self._login_account.exceeded(account_key, now) or self._login_ip.exceeded(
             client_key, now
         ):
             raise _refuse("throttled", 429)
+        self._login_account.record(account_key, now)
+        self._login_ip.record(client_key, now)
+
+    def _release_attempt(self, account_key: str, client_key: str, now: datetime) -> None:
+        self._login_account.release(account_key, now)
+        self._login_ip.release(client_key, now)
 
     def reauthenticate(
         self, session_secret: str, password: str, now: datetime, client_key: str
@@ -357,14 +375,13 @@ class IdentityAuthority:
             cred = self._live_credential(session_secret, SESSION, now)
             principal = self._principals[cred.principal_id]
             account_key = self.verified_mailbox(principal.principal_id) or principal.principal_id
-            self._throttle(account_key, client_key, now)
+            self._reserve_attempt(account_key, client_key, now)
             encoded = principal.password_hash
         ok = passwords.verify_password(password, encoded)  # outside the lock
         with self._lock:
             if not ok or principal.password_hash != encoded:
-                self._login_account.record(account_key, now)
-                self._login_ip.record(client_key, now)
                 raise _refuse()
+            self._release_attempt(account_key, client_key, now)
             cred = self._live_credential(session_secret, SESSION, now)
             membership = self._memberships[cred.membership_id]
             self._revoke(cred, now)
@@ -568,6 +585,11 @@ class IdentityAuthority:
         No automatic login: the result carries no session; use normal login afterwards.
         """
         now = _utc(now)
+        with self._lock:  # cheap code check first: no hashing for garbage codes
+            prior = self._effects.get(self._effect_key(code, "reset_password", request_key))
+            if prior is not None:
+                return dict(prior[1])
+            self._redeemable(code, "reset_password", now)
         password_hash = _hash(new_password)  # policy check + hash outside the lock
         with self._lock:
             replay_key = self._effect_key(code, "reset_password", request_key)
@@ -607,7 +629,6 @@ class IdentityAuthority:
                 new_identifier("rcv"), principal_id, "recover_compromise", "", 0, "pending", now,
                 now + timedelta(seconds=LIMITS.reset_token_seconds), verifier="",
             )  # fmt: skip
-            self._challenges[request.request_id] = request
             throttled = self._login_account.exceeded(f"recover:{principal_id}", now) or (
                 self._login_ip.exceeded(client_key, now)
             )
@@ -627,6 +648,7 @@ class IdentityAuthority:
                 self._login_ip.record(client_key, now)
                 request.state = "refused"
                 return self._recovery_record(request)
+            self._challenges[request.request_id] = request  # stored only for accepted proof
             request.expected_principal_generation = principal.security_generation
             self._revoke_everything(principal, now, sessions=True, keys=True)
             if principal.state == "suspended" and principal.suspension == "compromise":
@@ -689,6 +711,12 @@ class IdentityAuthority:
             credential_owner_delegation_ref=c.owner_delegation_ref if c else None,
             tenant_auth_generation=t.auth_generation if t else None,
             credential_reauthenticated_at=c.reauthenticated_at if c else None,
+            credential_authenticated_at=(c.authenticated_at or c.issued_at) if c else None,
+            idle_deadline=(
+                c.last_seen_at + timedelta(seconds=LIMITS.session_idle_seconds)
+                if c and c.kind == SESSION and c.last_seen_at is not None
+                else None
+            ),
             effective_scopes=self._effective(c, m)[1] if c and m else None,
             effective_role=self._effective(c, m)[0] if c and m else None,
             principal_scope_ref=(

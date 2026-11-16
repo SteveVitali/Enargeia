@@ -183,10 +183,12 @@ def parse_origin(value: str, *, allow_local_http: bool = False) -> TrustedOrigin
 def referer_origin(value: str, *, allow_local_http: bool = False) -> TrustedOrigin | None:
     """Origin of one absolute URL with no userinfo/fragment; relative/multiple values fail.
 
-    Commas are legal in a query, so only whitespace/backslash are rejected here; a coalesced
-    list (``a, b``) contains whitespace and fails.
+    Commas are legal in a query, but a coalesced duplicate (``a,b`` or ``a, b``: a second
+    scheme, whitespace) fails.
     """
     if not value or not value.isascii() or any(c in value for c in " \t\r\n\\"):
+        return None
+    if value.count("://") != 1 or ",http" in value.lower():  # coalesced duplicate Referer
         return None
     try:
         parts = urlsplit(value)

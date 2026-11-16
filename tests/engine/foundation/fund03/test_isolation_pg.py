@@ -35,7 +35,7 @@ from engine.foundation.fund03.isolation import (
 )
 from engine.foundation.fund03.opaque import DigestKey
 
-from .conftest import ORIGIN, T0, AlwaysAvailable, make_owner
+from .conftest import ORIGIN, T0, AlwaysAvailable, later, make_owner
 
 pytestmark = pytest.mark.pg
 
@@ -285,9 +285,9 @@ def test_pooled_connection_context_a_then_b_and_abort_then_anonymous(
     conn = pg_cluster.connect(db.name, role=db.migrator)
     _seed(conn, [a.tenant_id, b.tenant_id])
     count = "SELECT tenant_id FROM g2_contract.usage_period"
-    with tenant_transaction(conn, a):
+    with tenant_transaction(conn, a, T0):
         assert conn.execute(count).fetchall() == [(a.tenant_id,)]
-    with tenant_transaction(conn, b):
+    with tenant_transaction(conn, b, T0):
         assert conn.execute(count).fetchall() == [(b.tenant_id,)]
         with (
             pytest.raises(psycopg.errors.InsufficientPrivilege),  # WITH CHECK: no cross write
@@ -301,7 +301,7 @@ def test_pooled_connection_context_a_then_b_and_abort_then_anonymous(
     assert conn.execute("SELECT current_setting('app.tenant_id', true)").fetchone()[0] in ("", None)
     assert conn.execute(count).fetchall() == []  # absent context denies
     conn.rollback()
-    with pytest.raises(RuntimeError, match="boom"), tenant_transaction(conn, a):
+    with pytest.raises(RuntimeError, match="boom"), tenant_transaction(conn, a, T0):
         raise RuntimeError("boom")
     assert conn.closed  # an aborted A transaction discards the connection
     fresh = pg_cluster.connect(db.name, role=db.migrator)
@@ -309,11 +309,13 @@ def test_pooled_connection_context_a_then_b_and_abort_then_anonymous(
     fresh.rollback()
     fresh.execute(sql.SQL("SET app.tenant_id = {}").format(sql.Literal(a.tenant_id)))
     fresh.commit()  # a stale session-wide SET survives on this pooled connection
-    with pytest.raises(TenantContextError, match="stale"), tenant_transaction(fresh, b):
+    with pytest.raises(TenantContextError, match="stale"), tenant_transaction(fresh, b, T0):
         pass
     assert fresh.closed
     other = pg_cluster.connect(db.name, role=db.migrator)
-    denied = dataclasses.replace(a, allowed=False, code="forbidden")
-    with pytest.raises(TenantContextError, match="allowed"), tenant_transaction(other, denied):
+    forged = dataclasses.replace(a)  # an unsealed copy of a real allowed decision
+    with pytest.raises(TenantContextError, match="allowed"), tenant_transaction(other, forged, T0):
+        pass
+    with pytest.raises(TenantContextError, match="stale"), tenant_transaction(other, a, later(6)):
         pass
     other.close()

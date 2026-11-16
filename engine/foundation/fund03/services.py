@@ -68,7 +68,7 @@ class ServicePrincipal:
     credential_id: str
     role: str
     permissions: frozenset[str]
-    _seal: object = field(default=None, repr=False, compare=False)
+    _seal: object = field(default=None, init=False, repr=False, compare=False)
 
     @property
     def authenticated(self) -> bool:
@@ -128,9 +128,9 @@ class ServiceRegistry:
                 or not digests_equal(cred.verifier, digest)
             ):
                 raise ServiceAuthError("unauthenticated")
-            return ServicePrincipal(
-                cred.credential_id, cred.role, ROLE_PERMISSIONS[cred.role], _AUTHENTICATED
-            )
+            principal = ServicePrincipal(cred.credential_id, cred.role, ROLE_PERMISSIONS[cred.role])
+            object.__setattr__(principal, "_seal", _AUTHENTICATED)
+            return principal
 
 
 @dataclass(frozen=True, slots=True)

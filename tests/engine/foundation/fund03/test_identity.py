@@ -6,6 +6,7 @@ Fixture-verified only; mounted signup/session/recovery journeys are later (D-FUN
 
 from __future__ import annotations
 
+import contextlib
 import threading
 from datetime import timedelta
 from typing import Any
@@ -488,12 +489,15 @@ def test_forged_or_copied_contexts_grant_nothing_extra(
                         lineage_complete=True, retention_allowed=True)  # fmt: skip
     plain = authority.authenticate_session(owner.session, T0)
     bumped = dataclasses.replace(plain, reauthenticated_at=T0)
-    assert authority.authorize(bumped, "cancelSubscription", ok, T0).code == "authority_changed"
+    assert not authority.authorize(bumped, "cancelSubscription", ok, T0).allowed
     reauth = authority.authenticate_session(owner.reauth_session, T0)
     key = authority.issue_api_key(reauth, frozenset({"usage.read"}), T0)
     k = authority.authenticate_api_key(key.secret, T0)
     widened = dataclasses.replace(k, scopes=k.scopes | {"data.read"})
-    assert authority.authorize(widened, "getCase", ok, T0).code == "authority_changed"
+    assert not authority.authorize(widened, "getCase", ok, T0).allowed
+    # Even a minted-looking copy cannot outlive its credential's idle deadline.
+    idle = later(LIMITS.session_idle_seconds + 1)
+    assert authority.authorize(plain, "getUsage", ok, idle).code == "unauthenticated"
     assert authority.authorize(k, "getUsage", ok, T0).allowed
     # API keys cannot list credentials; a revoked key cannot be rotated back to life.
     assert refused(authority.list_credentials, k, T0).code == "forbidden"
@@ -523,3 +527,45 @@ def test_idempotent_replay_is_bound_to_the_committing_credential(
     ctx = authority.authenticate_session(other, T0)
     assert refused(authority.apply_account_action, ctx, "revoke_key", idempotency_key="b1",
                    now=T0, **args).code == "invalid_request"  # fmt: skip
+
+
+def test_concurrent_guesses_cannot_exceed_the_failure_limit(
+    authority: IdentityAuthority, owner: Owner
+) -> None:
+    """Attempts are reserved before hashing: parallel guesses get the same 5-failure limit."""
+    from unittest import mock
+
+    real = passwords.verify_password
+    barrier = threading.Barrier(12)
+
+    def slow(*args: Any, **kwargs: Any) -> bool:
+        with contextlib.suppress(threading.BrokenBarrierError):
+            barrier.wait(timeout=0.5)
+        return real(*args, **kwargs)
+
+    codes: list[str] = []
+
+    def guess(i: int) -> None:
+        try:
+            authority.login(owner.mailbox, f"wrong guess number {i:03}", T0, f"ip-{i}")
+        except SafeFailure as exc:
+            codes.append(exc.code)
+
+    with mock.patch.object(passwords, "verify_password", slow):
+        threads = [threading.Thread(target=guess, args=(i,)) for i in range(12)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    assert codes.count("unauthenticated") == LIMITS.auth_failures_per_account_15m
+    assert codes.count("throttled") == 12 - LIMITS.auth_failures_per_account_15m
+
+
+def test_garbage_codes_never_reach_the_password_hasher(authority: IdentityAuthority) -> None:
+    from unittest import mock
+
+    with mock.patch.object(passwords, "hash_password", side_effect=AssertionError("hashed")):
+        for fn in (authority.verify_mailbox, authority.complete_password_reset):
+            assert refused(fn, "A" * 43, "a long synthetic password", "rk", T0).code == (
+                "invalid_code"
+            )

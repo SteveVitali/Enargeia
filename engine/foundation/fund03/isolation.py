@@ -35,6 +35,7 @@ import re
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any, Final
 
 import psycopg
@@ -64,6 +65,7 @@ DATABASE_FUNCTIONS: Final = frozenset(
 ROLE_ATTRIBUTES: Final = "NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS"
 RUNTIME_SEARCH_PATH: Final = "pg_catalog, pg_temp"
 TENANT_SETTING: Final = "app.tenant_id"
+DECISION_TTL: Final = timedelta(seconds=5)  # a decision is used immediately, never cached
 _IDENT = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
 
@@ -331,7 +333,7 @@ def _role_problems(conn: Conn, binding: RoleBinding) -> list[str]:
 
 
 @contextmanager
-def tenant_transaction(conn: Conn, decision: Decision) -> Iterator[Conn]:
+def tenant_transaction(conn: Conn, decision: Decision, now: datetime) -> Iterator[Conn]:
     """One transaction with the server-derived tenant as transaction-local ``app.tenant_id``.
 
     The tenant comes only from an allowed ``Decision`` of the current ReleaseCheck (server
@@ -341,8 +343,10 @@ def tenant_transaction(conn: Conn, decision: Decision) -> Iterator[Conn]:
     connection closed); the setting is verified after it is set and verified clear afterwards.
     A failed transaction or a failed check discards the connection.
     """
-    if not decision.allowed or not decision.tenant_id:
+    if not (decision.sealed and decision.allowed and decision.tenant_id):
         raise TenantContextError("only an allowed current authorization decision sets a tenant")
+    if not decision.checked_at <= now <= decision.checked_at + DECISION_TTL:
+        raise TenantContextError("authorization decision is stale; re-authorize")
     tenant_id = decision.tenant_id
     _require_clean(conn)
     ok = False

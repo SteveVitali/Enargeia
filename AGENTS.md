@@ -199,5 +199,5 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   credentials (`services`) and database isolation (`isolation`). On an isolated database
   (`apply_isolation`) the FUND01.2/FUND02.1 verifiers report the revoked PUBLIC defaults by design:
   call `isolation.require_isolated_installation(conn, binding)`. Tenant-serving SQL runs inside
-  `isolation.tenant_transaction(conn, context)`. Operation owners grant EXECUTE on their fixed
+  `isolation.tenant_transaction(conn, decision, now)` with a fresh allowed ReleaseCheck decision. Operation owners grant EXECUTE on their fixed
   functions to the serving-gateway role; never grant table DML to runtime roles.

@@ -226,13 +226,22 @@ def test_permission_outside_scopes_or_role_is_denied(
     assert authority.authorize(k, "createReference", ok_for(owner), T0).code == "forbidden"
 
 
-def test_contexts_cannot_be_built_from_request_data() -> None:
+def test_contexts_cannot_be_built_from_request_data(
+    authority: IdentityAuthority, owner: Owner
+) -> None:
     """G3-SEC-13: a caller cannot claim a context, role, tenant or is_staff."""
+    real = ctx(authority, owner)
+    names = [f.name for f in dataclasses.fields(real) if f.init]
+    built = SecurityContext(**{n: getattr(real, n) for n in names})
+    assert authority.authorize(built, "getCase", ok_for(owner), T0).code == "unauthenticated"
+    copied = dataclasses.replace(real)
+    assert authority.authorize(copied, "getCase", ok_for(owner), T0).code == "unauthenticated"
+    assert authority.authorize(real, "getCase", ok_for(owner), T0).allowed
     with pytest.raises(ContextShapeError):
-        SecurityContext(  # type: ignore[call-arg]
+        SecurityContext(
             principal_id="p", tenant_id="t", membership_id="m", credential_id="c",
             credential_kind="session", principal_scope_ref="s", principal_generation=0,
-            auth_generation=0, role="tenant_owner", scopes=frozenset({"data.read"}),
+            auth_generation=0, role="serving_gateway", scopes=frozenset({"data.read"}),
             authenticated_at=T0, reauthenticated_at=None, expires_at=later(60),
             owner_delegation_ref=None,
         )  # fmt: skip
@@ -267,6 +276,10 @@ def test_notice_release_is_independent_and_exact() -> None:
     assert evaluate_notice(worker, check, live, T0).allowed
     assert not evaluate_notice(gateway, check, live, T0).allowed
     assert not evaluate_notice(forged, check, live, T0).allowed  # not from the registry
+    relabelled = dataclasses.replace(gateway, role="billing_notice_worker",
+                                     permissions=frozenset({"notice.send"}))  # fmt: skip
+    assert not relabelled.authenticated
+    assert not evaluate_notice(relabelled, check, live, T0).allowed
     assert not evaluate_notice(worker, check, UNAVAILABLE_UNTIL_OPS01, T0).allowed
     for change in (
         {"actual_payload_digest": "1" * 64},

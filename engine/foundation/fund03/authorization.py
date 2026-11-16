@@ -27,7 +27,7 @@ from .catalog import (
     SESSION,
     Purpose,
 )
-from .context import SecurityContext
+from .context import SecurityContext, is_minted
 from .services import ServicePrincipal
 
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
@@ -80,6 +80,8 @@ class CurrentAuthority:
     credential_tenant_generation: int | None = None
     credential_owner_delegation_ref: str | None = None
     credential_reauthenticated_at: datetime | None = None
+    credential_authenticated_at: datetime | None = None
+    idle_deadline: datetime | None = None
     effective_scopes: frozenset[str] | None = None
     effective_role: str | None = None
     principal_scope_ref: str | None = None
@@ -134,14 +136,29 @@ class Decision:
     purpose: str | None = None
     tenant_id: str | None = None
     detail: str = field(default="", repr=False)  # internal diagnostic; never sent to clients
+    _seal: object = field(default=None, init=False, repr=False, compare=False)
 
     @property
     def status(self) -> int:
         return 200 if self.allowed else STATUS[self.code]
 
+    @property
+    def sealed(self) -> bool:
+        """True only for a decision produced by ``evaluate``/``evaluate_notice`` (a constructed
+        or ``dataclasses.replace``d decision is unsealed)."""
+        return self._seal is _SEAL
+
+
+_SEAL: Final = object()
+
+
+def _sealed(decision: Decision) -> Decision:
+    object.__setattr__(decision, "_seal", _SEAL)
+    return decision
+
 
 def _deny(code: str, op: str, now: datetime, detail: str) -> Decision:
-    return Decision(False, code, op, now, detail=detail)
+    return _sealed(Decision(False, code, op, now, detail=detail))
 
 
 def recent_reauthentication(context: SecurityContext, now: datetime) -> bool:
@@ -163,6 +180,8 @@ def context_problem(
     scope handle are compared with the current credential/membership, so an altered or copied
     context grants nothing beyond what the real current credential holds.
     """
+    if not is_minted(context):
+        return ("unauthenticated", "context not produced by the trusted authenticator")
     if now >= context.expires_at:
         return ("unauthenticated", "context expired")
     if not current.readable:
@@ -175,6 +194,8 @@ def context_problem(
         or current.membership_tenant_id != context.tenant_id
         or current.credential_expires_at is None
         or now >= current.credential_expires_at
+        or (current.idle_deadline is not None and now >= current.idle_deadline)
+        or context.expires_at > current.credential_expires_at
     ):
         return ("unauthenticated", "principal/membership/credential")
     if context.role in DISABLED_ROLES or current.membership_role in DISABLED_ROLES:
@@ -192,6 +213,7 @@ def context_problem(
         or current.credential_reauthenticated_at != context.reauthenticated_at
         or current.credential_owner_delegation_ref != context.owner_delegation_ref
         or current.principal_scope_ref != context.principal_scope_ref
+        or current.credential_authenticated_at != context.authenticated_at
     ):
         return ("authority_changed", "context claims differ from current credential")
     return None
@@ -261,7 +283,7 @@ def evaluate(
         return _deny("invalid_request", operation_id, now, "chunk exceeds 64 KiB")
     if not control.available(context.tenant_id, now):
         return _deny("unavailable", operation_id, now, "current control unavailable")
-    return Decision(True, "allowed", operation_id, now, purpose.value, context.tenant_id)
+    return _sealed(Decision(True, "allowed", operation_id, now, purpose.value, context.tenant_id))
 
 
 def _correction_problem(
@@ -350,7 +372,7 @@ def evaluate_notice(
             return _deny("forbidden", op, now, f"notice {name}")
     if not control.available(check.tenant_id, now):
         return _deny("unavailable", op, now, "current control unavailable")
-    return Decision(True, "allowed", op, now, "notice", check.tenant_id)
+    return _sealed(Decision(True, "allowed", op, now, "notice", check.tenant_id))
 
 
 __all__ = [
