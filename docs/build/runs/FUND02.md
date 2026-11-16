@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-16T20:37:44Z
-- **Closed:** (open)
-- **ci:** (pending)
+- **Closed:** 2026-11-16T21:24:04Z
+- **ci:** pass #6@b7a5451 (check 43959199780) · stack: #5 #4 #3 pass — ci-boundary.sh --pr 6 --stack on the code head; record docs/build/logs/ci-FUND02-code.json (gitignored)
 
 ## Deferrals read
 
@@ -136,3 +136,21 @@ Tests read the canonical sources directly (SHA-256 pinned) and never copy or adj
   payloads carry no numbers.
 - Context (estimates, not measurements): worker peak ≈ 190k tokens; reviewer ≈ 180k first pass,
   ≈ 200k cumulative after recheck (harness-reported subagent totals 181k / 200k).
+
+## Evidence report
+
+The PR body `docs/build/pr/FUND02.md` is the evidence report (Summary, Verification, AC → evidence,
+deferrals, ADRs, deviations); the gap table and evidence log above back every row.
+- **PR:** https://github.com/SteveVitali/Enargeia/pull/6 (stacked on #5; not merged, mergePolicy OPERATOR).
+- **Local:** `make lint` clean; `make test` 529 passed (PostgreSQL 18.6) — locally-green.
+- **Hosted CI (code head):** ci: pass #6@b7a5451 (check 43959199780) · stack: #5 #4 #3 pass.
+- **Layers:** every AC reached fixture-verified (AC-LAYERS agentic). No runtime, source, human,
+  public or commercial evidence is claimed; owed legs are D-FUND02-1 and D-FUND02-2.
+- **Deferrals:** opened D-FUND02-1 (H), D-FUND02-2 (V); closed none. D-FUND01.1-2 stays OPEN:
+  `date -u +%F` at closeout is 2026-11-16, its opening date (F-005).
+- **Operator questions relied on:** none. FUND02 writes no `page_result` (D-FUND02.1-2), does not
+  read the "rollback" reading (ADR-003/005) or derive the SourceRecordHandleV2 schema_catalog row.
+- **Findings for the coordinator:** the `x-digest-profiles` backslash-n prefix notation vs LF
+  (source erratum candidate); three profiles without a source expected hash; the stdlib-json
+  derivation recipe in the FUND02 packet; three postgis containers from before this session were
+  left running on the machine (not created or touched by this run).
