@@ -37,12 +37,14 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-16T17:46:19Z
+updatedAt:       2026-11-16T17:51:35Z
 ```
 
 ## OPEN FINDINGS
 
 (none — carry cross-ticket findings here; not per-ticket blocks)
+- 2026-11-16T17:51:35Z · F-001 · from FUND01.1 · The original J1 SQL never revokes PostgreSQL's default PUBLIC USAGE on the types it creates. It is unusable today because schema USAGE is revoked; FUND01.1 tests assert exactly that. Owner to decide: whoever owns runtime grants (FUND01.2 final guards / FUND03 privilege isolation). Do not change the canonical base bytes. · OPEN
+- 2026-11-16T17:51:35Z · F-002 · from FUND01.1 (coordinator brief error) · CI runs on both push and pull_request, so each PR head runs twice. Coordinator direction: limit `push` to `main`; FUND01.2 applies it as a recorded coordinator-directed change. · OPEN
 
 ## GATE DECISIONS
 
