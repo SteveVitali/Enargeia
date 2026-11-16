@@ -20,7 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any
 
@@ -135,11 +135,13 @@ def declared_function_bodies(statements: Iterable[Statement]) -> dict[str, str]:
     return bodies
 
 
-def installed_function_bodies(conn: psycopg.Connection[Any]) -> dict[str, str]:
+def installed_function_bodies(
+    conn: psycopg.Connection[Any], schemas: Sequence[str] = SCHEMAS
+) -> dict[str, str]:
     rows = conn.execute(
         "SELECT n.nspname||'.'||p.proname, p.prosrc FROM pg_proc p"
         " JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname = ANY(%s)",
-        (list(SCHEMAS),),
+        (list(schemas),),
     ).fetchall()
     return {name: body for name, body in rows}
 
@@ -227,18 +229,24 @@ _DEFINITION_QUERIES: dict[str, str] = {
 }
 
 
-def installed_definition(conn: psycopg.Connection[Any]) -> dict[str, str]:
-    """The complete definition snapshot (``kind:name -> text``), read under the safe path."""
+def installed_definition(
+    conn: psycopg.Connection[Any], schemas: Sequence[str] = SCHEMAS
+) -> dict[str, str]:
+    """The complete definition snapshot (``kind:name -> text``), read under the safe path.
+
+    ``schemas`` defaults to the two J1 schemas; a later additive installation (FUND02.1,
+    ADR-005) snapshots its own schemas with the same queries.
+    """
     with safe_search_path(conn):
         definition = {
             key: text
             for key, text in catalog_interface(conn).items()  # spans every user schema
-            if key.split(":", 1)[1].split(".", 1)[0] in SCHEMAS
+            if key.split(":", 1)[1].split(".", 1)[0] in schemas
         }
         for kind, query in _DEFINITION_QUERIES.items():
-            for key, text in conn.execute(query.encode(), {"s": list(SCHEMAS)}).fetchall():
+            for key, text in conn.execute(query.encode(), {"s": list(schemas)}).fetchall():
                 definition[f"{kind}:{key}"] = text
-        for schema in SCHEMAS:
+        for schema in schemas:
             if _has_table(conn, f"{schema}.schema_catalog"):
                 for record_type, row in conn.execute(
                     f"SELECT record_type, to_jsonb(c)::text FROM {schema}.schema_catalog c".encode()
