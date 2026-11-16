@@ -50,13 +50,13 @@ entitlement comparison now, actual customer agreement/delivery/correction legs c
 
 | AC | required layer | achieved layer | status |
 |---|---|---|---|
-| AC1 all contributing inputs incl. selection/join/inference; no output whitelist erases restrictions; unknown unrelated dimensions do not block | engineered + fixture | fixture-verified | (gap table) |
-| AC2 absent authority → F3 PolicyGateFailure, no fabricated binding/payload/count; exact F1 unversioned identity, actual F2 binding | engineered + fixture | fixture-verified | (gap table) |
-| AC3 versioned delegation/rationale/expiry/history; no auto renewal/deletion; collectors cannot widen | engineered + fixture | fixture-verified | (gap table) |
-| AC4 pre-sharing classification/minimization; U01-U06 and source holds retained; Toronto history not permission | engineered + fixture | fixture-verified | (gap table) |
-| AC-DISABLED | fixture | fixture-verified | (gap table) |
-| AC-LAYERS | agentic | agentic | (gap table) |
-| Universal phase-gate AC | agentic | agentic | (gap table) |
+| AC1 all contributing inputs incl. selection/join/inference; no output whitelist erases restrictions; unknown unrelated dimensions do not block | engineered + fixture | fixture-verified | met |
+| AC2 absent authority → F3 PolicyGateFailure, no fabricated binding/payload/count; exact F1 unversioned identity, actual F2 binding | engineered + fixture | fixture-verified | met; composed handlers after OPS01 owed (D-FUND04-4) |
+| AC3 versioned delegation/rationale/expiry/history; no auto renewal/deletion; collectors cannot widen | engineered + fixture | fixture-verified | met (in-process store; durable D-FUND04-2) |
+| AC4 pre-sharing classification/minimization; U01-U06 and source holds retained; Toronto history not permission | engineered + fixture | fixture-verified | met; staging surfaces D-FUND04-1 |
+| AC-DISABLED | fixture | fixture-verified | met: library/test entrypoints only; shipped witness denies all |
+| AC-LAYERS | agentic | agentic | met: staging/live/human legs D-FUND04-1, D-FUND04-3; readings D-FUND04-5 |
+| Universal phase-gate AC | agentic | agentic | met (this ledger, ADR-009..012, D-FUND04-1..5, BUILD_INDEX, LEDGER) |
 
 ## Plan
 
@@ -87,16 +87,46 @@ entitlement comparison now, actual customer agreement/delivery/correction legs c
 ## Progress
 
 - 2026-11-16T22:49:39Z: read AGENTS, SETUP, worker-context (+ ACTIVE_WORK/EXECUTION_PROTOCOL selected sections), full DEFERRALS, manifest global rules and own rows, ledger head, ticket, packet (all three files decoded in full), F3 PolicyGateFailure schema, skill; FUND02/FUND03 modules reused (`JsonNumber`, `NativeRef`, `CurrentControl`/`UNAVAILABLE_UNTIL_OPS01`, `ReleaseRequest`).
-- Implemented `engine/foundation/fund04/` and `tests/engine/foundation/fund04/`; ADR-009; ADR index regenerated.
+- Implemented `engine/foundation/fund04/` and `tests/engine/foundation/fund04/`; ADR-009; ADR index regenerated. Self-review before the first commit found and fixed an optional personal field bypassing U06 (contact_ok now uses the full decision check). Commit `149bf66`; first full suite 761 passed.
+- Independent review (round 1, 6 major + 10 minor/nit): fixed in `f7bb2db` (ADR-010). Recheck (round 2: 7 and 14 partial, 1 new major, 4 minor/nit): fixed in `390de0d` (ADR-011). Final recheck: all closed, no security regression, 2 nits fixed in `ba72c14` (ADR-012).
 
 ## Gap table
 
-(after independent review)
+Ticket re-read in full at gap closure (implement-spec 4.1).
+
+| item | required layer | achieved layer | status | evidence |
+|---|---|---|---|---|
+| Deliverable 1: sole F1 UseEvaluation evaluator + F6 all-input composition | engineered | fixture-verified | met | `evaluate.evaluate_use`, `rules.py`; no other evaluator in engine (rg) |
+| Deliverable 2: DISC01 consumer only, no second evaluator/admission widening | engineered | engineered | met | single `PolicySource`/`gate` API; registry refuses widening writes |
+| Deliverable 3: upstream-bounded customer-use entitlement comparison | engineered | fixture-verified | met | `entitlement.entitlement_excess`, `record_entitlement`, `_check_entitlement`; agreement/delivery legs D-FUND04-3 |
+| AC1 all inputs, selection/join/inference, no whitelist, unrelated unknown | engineered+fixture | fixture-verified | met | `test_restricted_contributing_input_denies_derived_output`, `test_every_input_is_checked_not_only_value_inputs`, `test_excluded_field_used_for_selection_taints_output`, `test_unrelated_restricted_source_does_not_contaminate`, `test_unknown_unrelated_dimension_does_not_block` |
+| AC2 F3 failure, no fabrication/leakage, F1 unversioned id, F2 binding | engineered+fixture | fixture-verified | met | `test_shipped_witness_returns_policy_gate_failure`, `test_unreadable_policy_*`, `test_no_lineage_*`, `test_gate.py` (stale/forged/other-act/expired/registry), `test_exact_unversioned_identity`, `test_storage_seam_pg.py` |
+| AC3 delegation/history/expiry/no renewal; collectors cannot widen | engineered+fixture | fixture-verified | met | `test_registry.py` delegation/lifecycle/versioning tests, `test_review_overdue_and_hard_expiry`, `test_delegated_agent_cannot_admit_its_own_proposed_source` |
+| AC4 minimization; U01-U06/holds; Toronto not permission | engineered+fixture | fixture-verified | met | field tests in `test_evaluate.py`, `test_unresolved_use_guards_its_acts`, hold tests, `test_f1_packet_vocabularies_are_exact`, `test_historical_toronto_scope_is_not_permission` |
+| Negative matrix: actor/resource/field/act/purpose/channel/entitlement/composition/deny-by-default | fixture | fixture-verified | met | `test_each_tuple_dimension_must_match_exactly` (8 params) and the named tests per row of the test matrix |
+| Test obligation: F1 §8 full I2 T01-T24; composed handlers after OPS01 | fixture/staging | library-level only | deferred | D-FUND04-4 (OPS01, CAP.2) |
+| REQ-POL-0001 staging + live; 0003/0004 staging; 0009 staging + human | staging/live/human | none | met-engineered(D-FUND04-1, D-FUND04-3) | rows name owner/trigger/withheld claim |
+| Durable registry / persisted evaluation reference | engineered | fixture (in-process) | deferred | D-FUND04-2 (D-FUND03-4, OPS03) |
+| Declared readings not canonical | — | — | deferred (operator) | D-FUND04-5; ADR-009/010/011/012 |
+| Out of scope: SEM/DATA/RES, second writer/witness/registry/evaluator, source/customer activation | — | — | met (not done) | library only; no source/customer/provider act |
+| Cross-cutting invariants 1, 2, 7, 8 (exact identity/schema; single writer; no authority from code; layers kept) | — | — | met for this scope | J1-pinned schemas; one registry; supplied appointments only; layers stated |
+| F-013 new schema objects | — | — | n/a | FUND04 adds no SQL types/domains/tables |
+| Universal: green, tests fail if removed, deferrals, ADRs, BUILD_INDEX/LEDGER, operating clauses | agentic | agentic | met | this ledger; each negative changes one baseline fact |
 
 ## Evidence log
 
-(pending)
+- `make lint`: ruff check, ruff format --check, mypy --strict on `engine/`: clean (40 source files).
+- Offline FUND04 suite: `uv run pytest -q tests/engine/foundation/fund04 -m "not pg"`: 158 passed.
+- Full suite `make test` on `149bf66`: 761 passed (PostgreSQL 18.6, postgis/postgis:18-3.6 pinned digest; container removed at session end). Final-head run: see Evidence report.
+- Storage seam (PG): J1 `g2_contract`/`j1_contract.schema_catalog` digests equal the vendored source pins; an unversioned F1.UseEvaluation row inserts (rolled back), versioned or id-mismatched rows raise CheckViolation.
+- Independent review: Claude Code subagent, Claude Opus 5.5 (`claude-opus-5-5`), effort high, fresh context given the ticket, packet sources and diff only (not the author's conclusions). Round 1 at `149bf66`: 6 major (agent self-admission via delegation; lifecycle never gated; mutable sealed records; caller-supplied gate epoch; personal-field validity; non-mandatory blocked_act ignored), 10 minor/nit. Round 2 at `f7bb2db`: 13/16 fixed, 7 and 14 partial; new N1 major (refused exception write corrupted registry), N2-N5 minor/nit. Round 3 at `390de0d`: all closed, no security regression; nits A/B fixed in `ba72c14`. Residual noted by the reviewer: the gate trusts the `PolicySource` it is given (mount concern, D-FUND04-2/4).
+- Not run: staging, live, human, browser or deployed-role checks (no environment; D-FUND04-1).
 
 ## Evidence report
 
-(pending)
+Per-AC table above (all fixture-verified, owed layers deferred with named rows). Gap analysis
+closed one self-found gap (U06 personal field) and 23 reviewer findings. No canonical byte or SQL
+changed; no new dependency; no schema object added (F-013 n/a). Relies on, without deciding:
+D-FUND03-4 (no tenantless writer path → in-process registry); not on D-FUND02.1-2, the
+transactional rollback reading or the SourceRecordHandleV2 derivation. Final code head `ba72c14`: `make test` 782 passed (PostgreSQL 18.6), `make lint`
+clean. CI: recorded in the header after push.
