@@ -60,9 +60,9 @@ def run(world: World, request: Any = None, now: Any = T1) -> Evaluation:
 def denied(world: World, request: Any = None, now: Any = T1) -> set[str]:
     outcome = run(world, request, now)
     assert outcome.result == "deny", outcome.record
-    assert outcome.projection is None and outcome.record["allowed_projection_ref"] is None
-    assert outcome.record["decision_versions"] == []
-    return set(outcome.record["reason_codes"])
+    assert outcome.projection is None and outcome.to_json()["allowed_projection_ref"] is None
+    assert outcome.to_json()["decision_versions"] == []
+    return set(outcome.to_json()["reason_codes"])
 
 
 @pytest.fixture
@@ -75,7 +75,7 @@ def ready(world: World) -> World:
 def test_baseline_permits(ready: World) -> None:
     outcome = run(ready)
     assert outcome.result == "permit"
-    record = outcome.record
+    record = outcome.to_json()
     assert record["reason_codes"] == ["permitted"]
     assert record["decision_versions"] == [ref("D1").to_json()]
     assert record["allowed_projection_ref"] == outcome.projection.ref  # type: ignore[union-attr]
@@ -99,7 +99,7 @@ def test_empty_registry_denies(world: World) -> None:
 def test_shipped_witness_returns_policy_gate_failure(ready: World) -> None:
     outcome = evaluate_use(ready.request(), ready.registry, UNAVAILABLE_UNTIL_OPS01, T1)
     assert isinstance(outcome, GateFailure)
-    record = outcome.record
+    record = outcome.to_json()
     assert record["reason_code"] == "current_epoch_unavailable"
     assert record["stage"] == "intake" and record["gate_state"] == "not_evaluated"
     for name in ("current_policy_binding", "payload", "uncertainty_counts", "snapshot_commit"):
@@ -366,7 +366,7 @@ def test_independent_rebuild_without_restricted_input_permits(world: World) -> N
     rebuilt = [value_input(R1, ["PERMIT_NUM"]), value_input(R2, ["PERMIT_NUM"], roles=["join"])]
     outcome = run(world, world.request(rebuilt))
     assert outcome.result == "permit"
-    assert outcome.record["required_notice_refs"] == ["notice-attribution", "notice-r2"]
+    assert outcome.to_json()["required_notice_refs"] == ["notice-attribution", "notice-r2"]
 
 
 def test_unrelated_restricted_source_does_not_contaminate(world: World) -> None:
@@ -393,7 +393,7 @@ def test_conflicting_decisions_need_review(ready: World) -> None:
     )
     outcome = run(ready)
     assert outcome.result == "needs_review"
-    assert outcome.record["reason_codes"] == ["conflicting_decisions"]
+    assert outcome.to_json()["reason_codes"] == ["conflicting_decisions"]
     assert outcome.projection is None and outcome.valid_until == T1
 
 
@@ -408,7 +408,7 @@ def test_deny_dominates_review(ready: World) -> None:
 
 def test_incomplete_lineage_needs_review(ready: World) -> None:
     outcome = run(ready, ready.request(lineage_complete=False))
-    assert outcome.result == "needs_review" and outcome.record["reason_codes"] == [
+    assert outcome.result == "needs_review" and outcome.to_json()["reason_codes"] == [
         "lineage_incomplete"
     ]
 
@@ -416,7 +416,7 @@ def test_incomplete_lineage_needs_review(ready: World) -> None:
 def test_agreeing_decisions_both_govern(ready: World) -> None:
     ready.decide("D2")
     outcome = run(ready)
-    assert outcome.record["decision_versions"] == [ref("D1").to_json(), ref("D2").to_json()]
+    assert outcome.to_json()["decision_versions"] == [ref("D1").to_json(), ref("D2").to_json()]
 
 
 def test_superseded_version_no_longer_governs(ready: World) -> None:
@@ -450,14 +450,38 @@ def test_lifecycle_blocking_states(ready: World) -> None:
     from .conftest import transition_json
 
     ready.registry.record_transition(
-        transition_json(R1, "discovered", "provenance_checked", "assessor", "source_assessor", T0),
-        now=T0,
-    )
-    ready.registry.record_transition(
-        transition_json(R1, "provenance_checked", "quarantined", "collector", "collector", T0),
-        now=T0,
+        transition_json(R1, "active", "quarantined", "collector", "collector", T0), now=T0
     )
     assert "resource_unavailable" in denied(ready)
+
+
+def test_lifecycle_stage_gates_acts_but_never_grants(world: World) -> None:
+    from .conftest import LIFECYCLE_PATH, transition_json
+
+    world.decide(activate=False)
+    world.decide("D-int", act="derive", channels=["internal_research"], activate=False)
+    world.decide("D-doc", act="access_document", channels=["internal_research"], activate=False)
+    internal = world.request(act="derive", channels=["internal_research"], entitlement=None)
+    document = world.request(
+        act="access_document", channels=["internal_research"], entitlement=None
+    )
+    shared = world.request(entitlement=None)
+    for request in (internal, document, shared):
+        assert "lifecycle_not_admitted" in denied(world, request)  # still discovered
+    for step, (frm, to, actor, role, reviewer) in enumerate(LIFECYCLE_PATH):
+        world.registry.record_transition(
+            transition_json(R1, frm, to, actor, role, T0, decisions=[ref("D1")]),
+            now=T0, reviewer=reviewer,
+        )  # fmt: skip
+        if to == "provenance_checked":
+            assert run(world, document).result == "permit"
+            assert "lifecycle_not_admitted" in denied(world, internal)
+        if to == "rights_reviewed":
+            assert run(world, internal).result == "permit"
+        if to != "active":
+            assert "lifecycle_not_admitted" in denied(world, shared)
+        assert step < len(LIFECYCLE_PATH)
+    assert "no_entitlement" in denied(world, shared)  # active, but the lifecycle never grants
 
 
 def test_hold_release_restores_only_through_operator(ready: World) -> None:
@@ -577,3 +601,35 @@ def test_optional_personal_field_respects_unresolved_u06(world: World) -> None:
     outcome = run(world, world.request([value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])]))
     assert outcome.result == "permit"
     assert outcome.projection.omitted == ((R1, "OWNER_NAME"),)  # type: ignore[union-attr]
+
+
+# -- independent-review regressions --------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", ["excerpt_media", "contact_personal", "automated_bulk"])
+def test_blocked_act_binds_on_non_mandatory_dimensions(world: World, name: str) -> None:
+    world.decide(dims={name: dim(name, "withheld", blocked_act="serve")})
+    assert "blocked_act" in denied(world, world.request(entitlement=None))
+
+
+def test_allowed_dimension_with_unmet_condition_does_not_permit(world: World) -> None:
+    name = "row_subset_redistribution"
+    world.decide(dims={name: dim(name, conditions=[condition("unsatisfied")])})
+    assert "condition_unmet" in denied(world, world.request(entitlement=None))
+
+
+def test_request_window_binds(ready: World) -> None:
+    expired = ready.request(valid_from=T0, valid_until=T0 + timedelta(minutes=1))
+    assert "request_window" in denied(ready, expired)
+    future = ready.request(valid_from=T1 + DAY)
+    assert "request_window" in denied(ready, future)
+    bounded = ready.request(valid_from=T0, valid_until=T1 + DAY)
+    assert run(ready, bounded).valid_until == T1 + DAY
+
+
+def test_unknown_reviewer_is_a_material_unknown(world: World) -> None:
+    value = decision_json("D-u", scope_json([R1, R2], [*world.all_r1(), FP_R2, FP_R3]))
+    value["reviewer"] = unknown()
+    world.registry.record_decision(value, actor="assessor", purpose_class="general", now=T0)
+    world.activate(R1, ref("D-u"))
+    assert "material_unknown" in denied(world, world.request(entitlement=None))

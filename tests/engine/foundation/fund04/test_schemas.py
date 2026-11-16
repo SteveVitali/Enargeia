@@ -99,7 +99,7 @@ def test_integer_bool_and_number_exactness(world: World) -> None:
     from engine.foundation.fund04 import evaluate_use
 
     evaluation = definition_uri(F1_URI, "UseEvaluation")
-    record = dict(evaluate_use(world.request(), world.registry, world.control, T1).record)  # type: ignore[union-attr]
+    record = evaluate_use(world.request(), world.registry, world.control, T1).to_json()  # type: ignore[union-attr]
     validate(evaluation, record)
     validate(evaluation, {**record, "policy_epoch": JsonNumber.from_token("2e0")})
     bad_epochs: list[Any] = [True, -1, JsonNumber.from_token("1.5"), "1", None]

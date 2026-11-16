@@ -65,7 +65,7 @@ def test_recorder_must_be_named_on_the_decision(world: World) -> None:
 
 
 def test_full_lifecycle_by_authorized_roles(world: World) -> None:
-    world.decide()
+    world.decide(activate=False)
     _t(world, "discovered", "provenance_checked", "assessor", "source_assessor")
     _t(world, "provenance_checked", "access_reviewed", "assessor", "source_assessor")
     _t(world, "access_reviewed", "rights_reviewed", "assessor", "source_assessor")
@@ -381,3 +381,72 @@ def world_entitlement() -> Any:
         ref("E9"), None, "tenant-a", frozenset({"tenant-a"}), frozenset({"serve"}),
         frozenset({"pull_api"}), frozenset({"reference-sync"}), frozenset({R1}), T0, T0 + DAY,
     )  # fmt: skip
+
+
+# -- independent-review regressions --------------------------------------------------------
+
+
+def test_delegated_agent_cannot_admit_its_own_proposed_source(world: World) -> None:
+    world.registry.record_delegation(
+        _del(delegate="agent", acts=frozenset({"derive"}), purposes=frozenset({"research"})),
+        now=T0,
+    )
+    with pytest.raises(AuthorityError, match="proposed"):
+        world.decide(
+            "DSELF", [R1], actor="agent", assessor="agent", act="derive",
+            purpose="research", channels=["internal_research"], activate=False,
+        )  # fmt: skip
+    assert world.registry.history("decision", "DSELF") == ()
+
+
+def test_delegates_cannot_write_field_policies_or_close_exceptions(world: World) -> None:
+    world.registry.record_delegation(_del(), now=T0)
+    with pytest.raises(AuthorityError):
+        world.registry.record_field_policy(
+            field_policy_json("FP-d", [R2], ["X"]), actor="researcher", now=T0
+        )
+    case = {
+        "id": "X2", "scope": scope_json([R1], [FP_ID]), "state": "open", "question": "q",
+        "evidence_refs": [], "blocked_operation": "serve", "narrower_route": "internal",
+        "owner": "assessor", "required_decider": "operator",
+        "review_by": "2030-02-01T00:00:00Z", "resolution_decision_ref": None,
+    }  # fmt: skip
+    world.registry.record_exception(case, actor="collector", now=T0)
+    with pytest.raises(AuthorityError):
+        world.registry.record_exception({**case, "state": "rejected"}, actor="researcher", now=T0)
+
+
+def test_exception_scope_is_fixed(world: World) -> None:
+    case = {
+        "id": "X3", "scope": scope_json([R1], [FP_ID]), "state": "open", "question": "q",
+        "evidence_refs": [], "blocked_operation": "serve", "narrower_route": "internal",
+        "owner": "assessor", "required_decider": "operator",
+        "review_by": "2030-02-01T00:00:00Z", "resolution_decision_ref": None,
+    }  # fmt: skip
+    world.registry.record_exception(case, actor="collector", now=T0)
+    with pytest.raises(HistoryError):  # re-scoping would silently lift the withholding
+        world.registry.record_exception(
+            {**case, "scope": scope_json([R2], [ref("FP-r2")])}, actor="assessor", now=T0
+        )
+    with pytest.raises(HistoryError):
+        world.registry.record_exception(case, actor="assessor", now=T0)  # no-op version
+
+
+def test_named_accountable_operator_must_be_appointed(world: World) -> None:
+    value = decision_json("D1", scope_json([R1], [FP_ID]))
+    value["accountable_operator"] = "assessor"
+    with pytest.raises(AuthorityError):
+        world.registry.record_decision(value, actor="assessor", purpose_class="general", now=T0)
+
+
+def test_first_transition_cannot_predate_the_resource(world: World) -> None:
+    with pytest.raises(HistoryError):
+        _t(world, "discovered", "provenance_checked", "assessor", "source_assessor",
+           at=T0 - 365 * DAY)  # fmt: skip
+
+
+def test_unknown_local_offset_is_not_utc(world: World) -> None:
+    value = decision_json("D1", scope_json([R1], [FP_ID]))
+    value["assessed_at"] = "2030-01-01T00:00:00-00:00"
+    with pytest.raises(RecordError):
+        world.registry.record_decision(value, actor="assessor", purpose_class="general", now=T0)

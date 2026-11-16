@@ -51,6 +51,7 @@ from .records import (
     SourceResource,
     VersionRef,
     aware,
+    thaw,
 )
 
 NON_DELEGABLE_ROLES: Final = frozenset({"accountable_operator", "independent_reviewer"})
@@ -158,6 +159,7 @@ class _State:
     epoch: int = 0
     resources: dict[VersionRef, SourceResource] = field(default_factory=dict)
     proposer: dict[VersionRef, str] = field(default_factory=dict)
+    recorded_at: dict[VersionRef, datetime] = field(default_factory=dict)
     lifecycle: dict[VersionRef, str] = field(default_factory=dict)
     paused_from: dict[VersionRef, str] = field(default_factory=dict)
     transitions: dict[VersionRef, list[LifecycleTransition]] = field(default_factory=dict)
@@ -195,11 +197,14 @@ class PolicyRegistry:
         *,
         act: str | None = None,
         purpose: str | None = None,
+        delegable: bool = True,
     ) -> tuple[str, bool]:
         """The first of ``roles`` the actor holds now: ``(role, delegated)``."""
         appointed = self._appointments.get(actor, frozenset())
         for role in sorted(roles & appointed):
             return role, False
+        if not delegable:
+            raise AuthorityError(f"{actor!r} holds none of {sorted(roles)} by appointment")
         for ref in self._s.current_delegation.values():
             d = self._s.delegations[ref]
             if (
@@ -283,6 +288,7 @@ class PolicyRegistry:
                 raise HistoryError("a new resource version starts discovered (no carried state)")
             self._s.resources[resource.ref] = resource
             self._s.proposer[resource.ref] = actor
+            self._s.recorded_at[resource.ref] = now
             self._s.lifecycle[resource.ref] = "discovered"
             self._s.transitions[resource.ref] = []
             return self._commit()
@@ -299,7 +305,8 @@ class PolicyRegistry:
             if t.from_state != state:
                 raise HistoryError(f"transition from {t.from_state!r}, current is {state!r}")
             prior = self._s.transitions[t.resource_ref]
-            if t.at > now or (prior and t.at < prior[-1].at):
+            floor = prior[-1].at if prior else self._s.recorded_at[t.resource_ref]
+            if t.at > now or t.at < floor:
                 raise HistoryError("transition time is the actual recording time (no backdating)")
             role, delegated = self._authority(t.actor, self._transition_roles(t, state), now)
             if role != t.delegated_role:
@@ -372,7 +379,9 @@ class PolicyRegistry:
         now = aware(now)
         policy = FieldPolicy.from_json(value)
         with self._lock:
-            self._authority(actor, DECISION_RECORDING_ROLES, now)
+            # Field policies bind every decision on the resource: appointment only.
+            self._authority(actor, DECISION_RECORDING_ROLES, now, delegable=False)
+            self._no_self_admission(actor, policy.resource_versions, delegated=False)
             if policy.ref in self._s.field_policies:
                 raise HistoryError("field policy version already recorded (immutable)")
             if not policy.resource_versions <= set(self._s.resources):
@@ -396,6 +405,11 @@ class PolicyRegistry:
                 raise AuthorityError("only the named assessor or operator records a decision")
             if delegated and not scope.channels <= INTERNAL_CHANNELS:
                 raise AuthorityError("delegated authority records internal-channel decisions only")
+            self._no_self_admission(actor, scope.resource_versions, delegated=delegated)
+            if "accountable_operator" not in self._appointments.get(
+                decision.accountable_operator, frozenset()
+            ):
+                raise AuthorityError("the named accountable operator is not appointed")
             if purpose_class not in PURPOSE_CLASSES:
                 raise RecordError(f"unknown purpose class {purpose_class!r}")
             if not decision.unresolved_use_ids <= set(UNRESOLVED_USES):
@@ -415,6 +429,14 @@ class PolicyRegistry:
             self._s.current_decision[decision.ref.id] = decision.ref
             return self._commit()
 
+    def _no_self_admission(
+        self, actor: str, resources: frozenset[VersionRef], *, delegated: bool
+    ) -> None:
+        """An agent (or a delegate) never admits a source it proposed itself."""
+        agent = bool(self._appointments.get(actor, frozenset()) & AGENT_ROLES)
+        if (agent or delegated) and any(self._s.proposer.get(r) == actor for r in resources):
+            raise AuthorityError("an agent cannot admit the source it proposed")
+
     def record_exception(self, value: Mapping[str, Any], *, actor: str, now: datetime) -> int:
         """Any appointed worker may open an exception; it can only ever withhold."""
         now = aware(now)
@@ -424,9 +446,13 @@ class PolicyRegistry:
             if not history:
                 self._authority(actor, ROLES, now)
             else:
-                self._authority(actor, DECISION_RECORDING_ROLES, now)
+                self._authority(actor, DECISION_RECORDING_ROLES, now, delegable=False)
                 if not history[-1].pending:
                     raise HistoryError("a closed exception is not reopened; open a new one")
+                if thaw(case.raw["scope"]) != thaw(history[-1].raw["scope"]):
+                    raise HistoryError("an exception keeps its exact scope; open a new one")
+                if case.pending and case.state == history[-1].state:
+                    raise HistoryError("a new exception version changes its state")
             ref = case.resolution_decision_ref
             if ref is not None and ref not in self._s.decisions:
                 raise HistoryError("resolution must name a recorded superseding decision")

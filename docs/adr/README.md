@@ -15,3 +15,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-007](ADR-007-fund02-canonical-codec-digest-subjects-and-typed-refs.md) | FUND02 canonical codec, digest subject registry and typed references | FUND02 | Accepted |
 | [ADR-008](ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md) | FUND03 security primitives, Django browser transport and database privilege isolation | FUND03 | Accepted |
 | [ADR-009](ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md) | FUND04 sole UseEvaluation evaluator, versioned policy registry and all-input composition | FUND04 | Accepted |
+| [ADR-010](ADR-010-fund04-review-hardening-amends-adr-009.md) | FUND04 independent-review hardening (amends ADR-009) | FUND04 | Accepted |

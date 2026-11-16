@@ -68,7 +68,7 @@ def test_use_evaluation_row_is_unversioned(conn: psycopg.Connection[Any]) -> Non
     outcome = evaluate_use(world.request(), world.registry, world.control, T1)
     assert isinstance(outcome, Evaluation)
     record_type, object_id, version_key = storage_identity(outcome)
-    body = dict(outcome.record)
+    body = outcome.to_json()
     # A tenant-scoped row (tenantless rows have no writer path yet: D-FUND03-4).
     conn.execute("INSERT INTO g2_contract.tenant VALUES ('tenant-a', 0, 0, 'active')")
     conn.execute("SELECT set_config('app.tenant_id', 'tenant-a', true)")

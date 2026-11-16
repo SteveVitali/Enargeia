@@ -25,11 +25,13 @@ exact F3 failure. ``release_policy`` maps a gate result onto FUND03's ReleaseReq
 from __future__ import annotations
 
 import secrets
+import weakref
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final, Protocol
 
+from engine.foundation.fund02 import cjson
 from engine.foundation.fund02.refs import NativeRef
 from engine.foundation.fund03.authorization import CurrentControl
 
@@ -41,6 +43,7 @@ from .catalog import (
     INTERNAL_CHANNELS,
     PURPOSE_CLASSES,
     REASONS,
+    lifecycle_admits,
 )
 from .records import (
     USE_EVALUATION,
@@ -50,6 +53,8 @@ from .records import (
     VersionRef,
     aware,
     format_time,
+    freeze,
+    thaw,
 )
 from .registry import DecisionEntry, PolicySnapshot
 from .rules import (
@@ -70,7 +75,6 @@ NEEDS_REVIEW_REASONS: Final = frozenset(
 )
 _PUBLIC_CHANNELS: Final = frozenset({"public_release", "docs_preview"})
 _NOTICE_ACTS: Final = frozenset({"notify_service", "notify_correction"})
-_SEAL: Final = object()
 
 
 class PolicySource(Protocol):
@@ -131,9 +135,14 @@ class Projection:
     omitted: tuple[tuple[VersionRef, str], ...]
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class Evaluation:
-    """A real F1 UseEvaluation produced by ``evaluate_use`` (sealed; a copy is unsealed)."""
+    """A real F1 UseEvaluation produced by ``evaluate_use``.
+
+    ``record`` is deeply read-only. ``sealed`` is true only for the exact object the evaluator
+    produced, while its record still has the canonical bytes it was sealed with and the typed
+    fields still agree with it: a copy, a forged instance or a rewritten field is unsealed.
+    """
 
     record: Mapping[str, Any]
     result: str
@@ -141,15 +150,28 @@ class Evaluation:
     epoch: int
     valid_until: datetime
     projection: Projection | None
-    _seal: object = field(default=None, init=False, repr=False, compare=False)
+    tenant_id: str | None
 
     @property
     def id(self) -> str:
         return str(self.record["id"])
 
+    def to_json(self) -> dict[str, Any]:
+        """A plain mutable copy of the record (mutating it changes nothing sealed)."""
+        return dict(thaw(self.record))
+
     @property
     def sealed(self) -> bool:
-        return self._seal is _SEAL
+        r = self.record
+        return (
+            _SEALED.get(self) == _canonical(r)
+            and self.result == r["result"]
+            and self.act == r["request_scope"]["act"]
+            and self.epoch == r["policy_epoch"]
+            and format_time(self.valid_until) == r["valid_until"]
+            and (None if self.projection is None else self.projection.ref)
+            == r["allowed_projection_ref"]
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,22 +184,37 @@ class GateFailure:
     def reason_code(self) -> str:
         return str(self.record["reason_code"])
 
+    def to_json(self) -> dict[str, Any]:
+        return dict(thaw(self.record))
 
-@dataclass(frozen=True, slots=True)
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class Binding:
     """The exact F2 ``PolicyBinding`` embedding a real evaluation, and whether it may execute."""
 
     record: Mapping[str, Any]
     executable: bool
-    _seal: object = field(default=None, init=False, repr=False, compare=False)
+
+    def to_json(self) -> dict[str, Any]:
+        return dict(thaw(self.record))
 
     @property
     def sealed(self) -> bool:
-        return self._seal is _SEAL
+        return _SEALED.get(self) == _canonical(self.record) + (b"1" if self.executable else b"0")
+
+
+_SEALED: Final[weakref.WeakKeyDictionary[object, bytes]] = weakref.WeakKeyDictionary()
+
+
+def _canonical(record: Mapping[str, Any]) -> bytes:
+    return cjson.encode(record)
 
 
 def _seal[T: (Evaluation, Binding)](value: T) -> T:
-    object.__setattr__(value, "_seal", _SEAL)
+    fingerprint = _canonical(value.record)
+    if isinstance(value, Binding):
+        fingerprint += b"1" if value.executable else b"0"
+    _SEALED[value] = fingerprint
     return value
 
 
@@ -259,6 +296,10 @@ def _check_request(
         return
     if not all(k.known for k in scope.known_values()):
         work.reasons.add("material_unknown")
+    if now < scope.valid_from or (scope.valid_until is not None and now >= scope.valid_until):
+        work.reasons.add("request_window")
+    elif scope.valid_until is not None:
+        work.boundaries.append(scope.valid_until)
     if not request.lineage_complete:
         work.reasons.add("lineage_incomplete")
     if request.delegation is not None:
@@ -309,8 +350,11 @@ def _check_input(
     if item.resource not in snapshot.resources:
         work.reasons.add("unknown_resource")
         return
-    if snapshot.lifecycle[item.resource] in _BLOCKING:
+    state = snapshot.lifecycle[item.resource]
+    if state in _BLOCKING:
         work.reasons.add("resource_unavailable")
+    elif not lifecycle_admits(state, scope.act, sharing(scope.channels)):
+        work.reasons.add("lifecycle_not_admitted")
     if any(h.blocks(item.resource, scope.act, now) for h in snapshot.holds.values()):
         work.reasons.add("source_hold")
     for case in snapshot.exceptions.values():
@@ -393,7 +437,11 @@ def _check_input(
         )
         for e in matches
     )
-    _project(request, item, policies, contact_ok, work)
+    if _project(request, item, policies, contact_ok, work):
+        # A shared personal field: its contact dimension bounds the evaluation's validity.
+        work.boundaries.extend(
+            e.decision.dimensions["contact_personal"].valid_until() for e in matches
+        )
 
 
 def _current_entry(entry: DecisionEntry, snapshot: PolicySnapshot, purpose_class: str) -> bool:
@@ -435,7 +483,9 @@ def _project(
     policies: Mapping[str, FieldPolicy],
     contact_ok: bool,
     work: _Work,
-) -> None:
+) -> bool:
+    """Project one input's fields; True when a personal field was included."""
+    personal = False
     same_tenant = item.tenant_id is not None and item.tenant_id == request.tenant_id
     for name, policy in sorted(policies.items()):
         problem = field_disposition(policy, request, contact_ok=contact_ok, same_tenant=same_tenant)
@@ -444,12 +494,14 @@ def _project(
             work.notices.update(policy.attribution_notice_refs)
             if "value" in item.roles:
                 work.included.append((item.resource, name, policy.ref))
+            personal = personal or policy.data_class == "personal_restricted"
         elif not item.value_only:
             work.reasons.add("restricted_control_input")
         elif name in item.required_fields:
             work.reasons.add("required_field_blocked")
         else:
             work.omitted.append((item.resource, name))
+    return personal
 
 
 def _check_entitlement(
@@ -502,7 +554,7 @@ def _record(request: UseRequest, epoch: int, now: datetime, work: _Work) -> Eval
     governing = sorted(work.governing) if permit else []
     record = {
         "id": evaluation_id,
-        "request_scope": request.scope.raw,
+        "request_scope": thaw(request.scope.raw),
         "input_lineage_refs": [
             r.to_json() for r in sorted({i.lineage_ref for i in request.inputs})
         ],
@@ -517,7 +569,11 @@ def _record(request: UseRequest, epoch: int, now: datetime, work: _Work) -> Eval
         "recheck_at_publish": True,
     }
     validate(USE_EVALUATION, record)
-    return _seal(Evaluation(record, result, request.scope.act, epoch, valid_until, projection))
+    frozen = freeze(record)
+    return _seal(
+        Evaluation(frozen, result, request.scope.act, epoch, valid_until, projection,
+                   request.tenant_id)
+    )  # fmt: skip
 
 
 # ----------------------------------------------------------------------------------------
@@ -529,18 +585,28 @@ def gate(
     *,
     act: str,
     stage: str,
-    current_epoch: int | None,
+    policy: PolicySource,
+    control: CurrentControl,
     retention_ref: VersionRef,
     retention_allowed: bool,
     evidence_locator: str,
     now: datetime,
 ) -> Binding | GateFailure:
-    """Recheck at a gate. A prior check is history, not authority for a later epoch or act."""
+    """Recheck at a gate. A prior check is history, not authority for a later epoch or act.
+
+    The gate reads the current epoch itself from the policy source and rechecks the OPS01
+    witness; nothing about current state is taken from the caller.
+    """
     now = aware(now)
     if stage not in STAGES:
         raise ValueError(f"unknown gate stage {stage!r}")
-    if current_epoch is None:
+    tenant = "" if evaluation is None else evaluation.tenant_id or ""
+    if not control.available(tenant, now):
         return gate_failure("current_epoch_unavailable", stage)
+    snapshot = policy.snapshot()
+    if snapshot is None:
+        return gate_failure("policy_service_unavailable", stage)
+    current_epoch = snapshot.epoch
     if evaluation is None or not evaluation.sealed:
         return gate_failure("evaluation_unavailable", stage)
     if (
@@ -551,7 +617,7 @@ def gate(
         return gate_failure("evaluation_unavailable", stage, evaluated=True)
     record = {
         "f1_schema_contract_version": F1_SCHEMA_CONTRACT_VERSION,
-        "f1_evaluation": evaluation.record,
+        "f1_evaluation": evaluation.record,  # deeply read-only
         "evaluation_evidence_locator": evidence_locator,
         # No registered digest profile covers F1 evaluation evidence; none is invented (ADR-009).
         "evaluation_evidence_sha256": None,
@@ -561,9 +627,11 @@ def gate(
     }
     validate(POLICY_BINDING, record)
     executable = (
-        evaluation.result == "permit" and evaluation.projection is not None and retention_allowed
+        evaluation.record["result"] == "permit"
+        and evaluation.record["allowed_projection_ref"] is not None
+        and retention_allowed is True
     )
-    return _seal(Binding(record, executable))
+    return _seal(Binding(freeze(record), executable))
 
 
 def release_policy(result: Binding | GateFailure) -> str:

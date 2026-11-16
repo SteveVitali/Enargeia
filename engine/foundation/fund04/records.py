@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from types import MappingProxyType
 from typing import Any, Final
 
 from .catalog import DIMENSIONS
@@ -32,7 +33,27 @@ def aware(moment: datetime, name: str = "time") -> datetime:
 
 
 def parse_time(text: str) -> datetime:
+    if text.endswith("-00:00"):  # RFC 3339 "unknown local offset" is not an actual UTC time
+        raise RecordError("time with unknown local offset -00:00")
     return aware(datetime.fromisoformat(text.replace("z", "Z").replace("t", "T")))
+
+
+def freeze(value: Any) -> Any:
+    """A deep, read-only copy: objects become mappingproxies, arrays tuples."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({k: freeze(v) for k, v in value.items()})
+    if isinstance(value, list | tuple):
+        return tuple(freeze(v) for v in value)
+    return value
+
+
+def thaw(value: Any) -> Any:
+    """A plain mutable JSON copy (dicts and lists) of a frozen value."""
+    if isinstance(value, Mapping):
+        return {k: thaw(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [thaw(v) for v in value]
+    return value
 
 
 def format_time(moment: datetime) -> str:
@@ -111,7 +132,7 @@ class UseScope:
     def from_json(cls, value: Mapping[str, Any]) -> UseScope:
         validate(_def("UseScope"), value)
         scope = cls(
-            raw=value,
+            raw=freeze(value),
             resource_versions=frozenset(_refs(value["resource_versions"])),
             field_policy_versions=frozenset(_refs(value["field_policy_versions"])),
             actors=frozenset(value["actors"]),
@@ -190,7 +211,7 @@ class SourceResource:
     @classmethod
     def from_json(cls, value: Mapping[str, Any]) -> SourceResource:
         validate(_def("SourceResource"), value)
-        return cls(value, VersionRef(value["id"], value["version"]), value["lifecycle"])
+        return cls(freeze(value), VersionRef(value["id"], value["version"]), value["lifecycle"])
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,6 +222,7 @@ class AdmissionDecision:
     scope: UseScope
     dimensions: Mapping[str, DimensionDecision]
     assessor: str
+    reviewer: KnownValue
     accountable_operator: str
     assessed_at: datetime
     review_by: datetime
@@ -218,12 +240,13 @@ class AdmissionDecision:
             raise RecordError("AdmissionDecision: exactly one decision per each of 13 dimensions")
         supersedes = value["supersedes"]
         decision = cls(
-            raw=value,
+            raw=freeze(value),
             ref=VersionRef(value["id"], value["version"]),
             supersedes=None if supersedes is None else VersionRef.from_json(supersedes),
             scope=UseScope.from_json(value["scope"]),
             dimensions={d.dimension: d for d in dimensions},
             assessor=value["assessor"],
+            reviewer=KnownValue.from_json(value["reviewer"]),
             accountable_operator=value["accountable_operator"],
             assessed_at=parse_time(value["assessed_at"]),
             review_by=parse_time(value["review_by"]),
@@ -232,7 +255,6 @@ class AdmissionDecision:
             prohibited_uses=frozenset(value["prohibited_uses"]),
             unresolved_use_ids=frozenset(value["unresolved_use_ids"]),
         )
-        KnownValue.from_json(value["reviewer"])
         if decision.review_by <= decision.assessed_at:
             raise RecordError("AdmissionDecision: review_by must follow assessed_at")
         return decision
@@ -261,7 +283,7 @@ class FieldPolicy:
     def from_json(cls, value: Mapping[str, Any]) -> FieldPolicy:
         validate(_def("FieldPolicy"), value)
         return cls(
-            raw=value,
+            raw=freeze(value),
             ref=VersionRef(value["id"], value["version"]),
             resource_versions=frozenset(_refs(value["resource_versions"])),
             native_fields=frozenset(value["native_fields"]),
@@ -288,7 +310,7 @@ class LifecycleTransition:
     def from_json(cls, value: Mapping[str, Any]) -> LifecycleTransition:
         validate(_def("LifecycleTransition"), value)
         return cls(
-            raw=value,
+            raw=freeze(value),
             resource_ref=VersionRef.from_json(value["resource_ref"]),
             use_scope_ref=VersionRef.from_json(value["use_scope_ref"]),
             from_state=value["from_state"],
@@ -313,7 +335,7 @@ class ExceptionCase:
         validate(_def("ExceptionCase"), value)
         ref = value["resolution_decision_ref"]
         case = cls(
-            raw=value,
+            raw=freeze(value),
             id=value["id"],
             scope=UseScope.from_json(value["scope"]),
             state=value["state"],
@@ -345,5 +367,7 @@ __all__ = [
     "VersionRef",
     "aware",
     "format_time",
+    "freeze",
     "parse_time",
+    "thaw",
 ]

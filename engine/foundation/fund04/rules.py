@@ -73,17 +73,18 @@ def dimension_problems(
         if dim is None:
             problems.add("dimension_missing")
             continue
-        if dim.blocked_act == act:
-            problems.add("blocked_act")
         if now >= dim.valid_until():
             problems.add("dimension_expired")
+        # Every listed condition binds, whatever the status (an "allowed" row cannot carry an
+        # unmet prerequisite).
+        if not all(c.state == "satisfied" and c.evidenced for c in dim.conditions):
+            problems.add("condition_unmet")
         match dim.status:
             case "allowed_for_defined_use":
                 if not dim.has_basis:
                     problems.add("no_affirmative_basis")
             case "conditional":
-                if not all(c.state == "satisfied" and c.evidenced for c in dim.conditions):
-                    problems.add("condition_unmet")
+                pass
             case "withheld":
                 problems.add("dimension_withheld")
             case "unknown":
@@ -119,6 +120,11 @@ def decision_problems(
 ) -> set[str]:
     """Every reason one exactly matching decision cannot permit the act now."""
     problems = dimension_problems(decision, dimensions, act, now)
+    # An explicit narrower prohibition binds on every dimension, mandatory or not.
+    if any(d.blocked_act == act for d in decision.dimensions.values()):
+        problems.add("blocked_act")
+    if not decision.reviewer.known:
+        problems.add("material_unknown")
     if now >= decision.valid_until():
         hard = decision.hard_expires_at
         problems.add("decision_expired" if hard is not None and now >= hard else "review_overdue")

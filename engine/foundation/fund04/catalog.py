@@ -222,6 +222,30 @@ SUSPEND_ROLES: Final = frozenset({"accountable_operator", "policy_evaluator"})
 RETIRE_ROLES: Final = frozenset({"accountable_operator"})
 # Lifecycle states in which a resource version cannot support any act.
 BLOCKING_STATES: Final = frozenset({"quarantined", "suspended", "retired"})
+# FUND04 reading of F1 section 5 (ADR-010): the lifecycle never grants, but an act needs the
+# resource version to have reached its stage. Document access needs verified provenance; other
+# internal finite acts need recorded rights decisions; recurring/operational acts and every
+# sharing channel need operator activation (qualified -> active for a named use).
+DOCUMENT_STATES: Final = frozenset(
+    {"provenance_checked", "access_reviewed", "rights_reviewed", "sampled", "qualified", "active"}
+)
+INTERNAL_STATES: Final = frozenset({"rights_reviewed", "sampled", "qualified", "active"})
+OPERATIONAL_STATES: Final = frozenset({"active"})
+OPERATIONAL_ACTS: Final = frozenset(
+    {
+        "acquire_recurring", "serve", "download", "embed", "resell", "import_tenant_reference",
+        "process_external", "notify_service", "notify_correction", "release_public",
+    }
+)  # fmt: skip
+
+
+def lifecycle_admits(state: str, act: str, sharing: bool) -> bool:
+    if act in OPERATIONAL_ACTS or sharing:
+        return state in OPERATIONAL_STATES
+    if act == "access_document":
+        return state in DOCUMENT_STATES
+    return state in INTERNAL_STATES
+
 
 # Safe reason codes: no object id, field name, count or value ever appears in a reason.
 REASONS: Final = frozenset(
@@ -232,6 +256,8 @@ REASONS: Final = frozenset(
         "lineage_incomplete",
         "unknown_resource",
         "resource_unavailable",
+        "lifecycle_not_admitted",
+        "request_window",
         "source_hold",
         "unknown_field",
         "no_matching_decision",
@@ -291,4 +317,5 @@ __all__ = [
     "SUSPEND_ROLES",
     "UNRESOLVED_USES",
     "UnresolvedUse",
+    "lifecycle_admits",
 ]

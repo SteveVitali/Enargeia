@@ -253,6 +253,14 @@ def transition_json(
     }
 
 
+LIFECYCLE_PATH = (
+    ("discovered", "provenance_checked", "assessor", "source_assessor", None),
+    ("provenance_checked", "access_reviewed", "assessor", "source_assessor", None),
+    ("access_reviewed", "rights_reviewed", "assessor", "source_assessor", None),
+    ("rights_reviewed", "sampled", "collector", "collector", None),
+    ("sampled", "qualified", "quality", "quality_owner", "reviewer"),
+    ("qualified", "active", "operator", "accountable_operator", None),
+)
 R1, R2, R3 = ref("R1"), ref("R2"), ref("R3")
 FP_ID, FP_PERSON, FP_EXCLUDED, FP_INTERNAL = (
     ref("FP-id"),
@@ -299,6 +307,7 @@ class World:
         actor: str = "assessor",
         now: datetime = T0,
         scope: dict[str, Any] | None = None,
+        activate: bool = True,
         **kw: Any,
     ) -> dict[str, Any]:
         scope_kw = {k: kw.pop(k) for k in list(kw) if k in _SCOPE_KEYS}
@@ -307,7 +316,23 @@ class World:
             object_id, scope or scope_json(resources, fps, **scope_kw), assessed_at=now, **kw
         )
         self.registry.record_decision(value, actor=actor, purpose_class=purpose_class, now=now)
+        if activate and value["record_state"] == "effective":
+            for resource in value["scope"]["resource_versions"]:
+                self.activate(
+                    ref(resource["id"], resource["version"]), ref(object_id, value["version"]), now
+                )
         return value
+
+    def activate(self, resource: VersionRef, decision: VersionRef, now: datetime = T0) -> None:
+        """Walk a discovered resource to ``active`` through the registry's transition path."""
+        if self.registry.snapshot().lifecycle[resource] != "discovered":
+            return
+        for frm, to, actor, role, reviewer in LIFECYCLE_PATH:
+            self.registry.record_transition(
+                transition_json(resource, frm, to, actor, role, now, decisions=[decision]),
+                now=now,
+                reviewer=reviewer,
+            )
 
     def entitle(self, **kw: Any) -> CustomerEntitlement:
         values: dict[str, Any] = {
