@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      FUND02
-lastCompleted:   FUND02.1
+nextTicket:      FUND03
+lastCompleted:   FUND02
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia-v09-build
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-fund02.1
+chainTip:        stevenvitali/enargeia-v09-fund02
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-16T20:16:41Z
+updatedAt:       2026-11-16T21:24:04Z
 ```
 
 ## OPEN FINDINGS
@@ -54,6 +54,9 @@ updatedAt:       2026-11-16T20:16:41Z
 - 2026-11-16T20:31:25Z · F-007 · from FUND02.1 · `engine_p2` tenant-carrying tables have no RLS (privilege isolation only), and the shared `platform_contract` tables have no writer path at all (same pattern as F-003). Owner: FUND03. · OPEN
 - 2026-11-16T20:31:25Z · F-008 · from FUND02.1 · Deployment order: J1 install, then an administrator runs `CREATE EXTENSION postgis` (3.6.x, schema public; not a trusted extension), then the storage install. Interacts with F-004 (the FUND01.2 installer refuses pre-existing extensions). Owner: OPS04. · OPEN
 - 2026-11-16T20:31:25Z · F-001 · extension · FUND02.1's new domains and row types also keep PostgreSQL's default PUBLIC USAGE. Same owner (FUND03). · OPEN
+- 2026-11-16T21:33:54Z · F-009 · from FUND02 · Source erratum candidate: `D201-contracts.json` `/x-digest-profiles` writes digest prefixes with a literal backslash-n, while the prose and every vector use a real line feed; FUND02 follows the line feed (ADR-007). Owner: operator via spec amendment, at the latest REC.2. · OPEN
+- 2026-11-16T21:33:54Z · F-010 · from FUND02 · Profiles `query-ast/1`, `knowledge-vector/1`, `selected-bytes/1` have no expected hash in any source, so their tests are self-consistency only. Owner: whoever discharges D-FUND02-2 (cross-runtime corpus), at the latest OPS04. · OPEN
+- 2026-11-16T21:33:54Z · F-011 · from FUND02 · The FUND02 packet's preimage-rebuild recipe uses Python's stdlib JSON serializer, which matches only because those payloads contain no numbers; reusing it elsewhere would mislead. Owner: REC.2. · OPEN
 
 ## GATE DECISIONS
 
@@ -99,3 +102,4 @@ updatedAt:       2026-11-16T20:16:41Z
 - 2026-11-16 — FUND01.2 pause — branch stevenvitali/enargeia-v09-fund01.2 · PR #4 · base stevenvitali/enargeia-v09-fund01.1@06df9b10 · Opus portion complete per operator decision B4 ("FUND01.1 + FUND01.2 (Recommended)"); coordinator confirmed the FUND01.2 close (ledger, BUILD_INDEX, runs/pr, ADR-003/004) and paused for the Devin harness switch. Handoff: planning/v09/DEVIN_HANDOFF.md (environment, harness-switch steps, lessons, measured context overrun vs the 256k contract). · **Verify:** check-build-memory 0 violations; history 06df9b10..9cc0430 0 violations; make lint clean; make test 215 passed (PG 18.6); chain descends from origin/main 8dc9d694 · **Deferrals:** D-FUND01.1-2 verified, DONE flip owed at the next later-dated boundary (F-005); D-FUND01.1-1, D-FUND01.2-1 OPEN under HUMAN-H101 · **Deviations:** none · ci: pass #4@9cc0430 (check 43932348754) · stack: #3 pass · chainTip → stevenvitali/enargeia-v09-fund01.2 · next → FUND02.1 after operator resume in Devin · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-16 — FUND02.1 pause — pause lifted on operator decision B5 (verbatim in GATE DECISIONS); Opus 5.5 drive continues, proposed seam after FUND04. pauseRequested → false, projectStatus → IN_PROGRESS · ci: pass #4@9220a1b (check 43933512924) · stack: #3 pass · chainTip → stevenvitali/enargeia-v09-fund01.2 · next → FUND02.1 · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-16 — FUND02.1 done — branch stevenvitali/enargeia-v09-fund02.1 · PR #5 · base stevenvitali/enargeia-v09-fund01.2@f9137cfc · Exact byte-pinned platform overlay (313 stmts, sha256 6ab3d5b1…) then D201 (109 stmts, ea84e76e…) installed after the exact J1 installation, once, one transaction under the shared migration lock, plus the D201-assigned schema_catalog row; PostGIS 3.6 in public is an admin prerequisite; verify proves J1 unchanged except the exact 5-key D201 delta (restores FUND01.2's pinned digest), storage digest 56d6d7bc…, bodies compile, no grants, memberless NOSUPERUSER NOBYPASSRLS owner, no undeclared rules/collations/options. **Verify:** make lint clean; make test 344 passed on PostgreSQL 18.6 / PostGIS 3.6.4; independent review 2 major + 10 minor/nit fixed, recheck 2 minor/nit fixed; validator tree + history f9137cfc..HEAD exit 0 · **Deferrals:** opened D-FUND02.1-1 (P, HUMAN-H101), D-FUND02.1-2 (D, canonical check_page_tokens defect, operator amendment); D-FUND01.1-2 flip still same-day blocked (F-005) · **Deviations:** none to canonical bytes; overlay stmt 59 executed with check_function_bodies off (fails closed), operator confirmation pending with ADR-003 rollback reading; ADR-005, ADR-006 · chainTip → stevenvitali/enargeia-v09-fund02.1 · next → FUND02 · ci: pass #5@bc59cbe (check 43947467338) · stack: #4 #3 pass · layer: fixture-verified (runtime withheld, D-FUND02.1-1) · harness: claude-code/claude-opus-5-5/subagent
+- 2026-11-16 — FUND02 done — branch stevenvitali/enargeia-v09-fund02 · PR #6 · base stevenvitali/enargeia-v09-fund02.1@ce24b400 · Sole engine codec owner engine/foundation/fund02 (library only): engine-cjson/1 strict byte parse + exact JsonNumber + canonical encode; 14 x-digest-profiles with LF domain prefix, profile-bound SubjectDigest and owner-record subject builders (exact inclusion/exclusion, owner type/version, dependent digests first, 16 effect fields, canonical list order verified never repaired); exact D201/C201/C202 typed refs incl. distinct C202 port union; decimal literals; producer codecs (engine-cjson/1 production-design, declared C202 fixture codec fixture-only); reusable conformance oracle over SHA-256-pinned sources. **Verify:** 6+5 codec cases and 14 digest vectors match unadjusted; 43 logical artifacts, 2 handle body hashes, 21 fixture identities and corpus owner projections reproduce; make lint clean; make test 529 passed on PostgreSQL 18.6; independent review 2 major + 6 minor + 4 nit fixed, recheck resolved + 3 small fixed; validator tree + history ce24b400..HEAD 0 violations · **Deferrals:** opened D-FUND02-1 (H, B2014.1/ONT-REG → FUND05/ADMIN01), D-FUND02-2 (V, cross-runtime conformance before reliance); D-FUND01.1-2 flip still same-day blocked (F-005) · **Deviations:** none to canonical bytes; LF reading of the backslash-n prefix notation and KnowledgeCut.sequence ≤ 2^63-1 (bigint) recorded in ADR-007 · chainTip → stevenvitali/enargeia-v09-fund02 · next → FUND03 · ci: pass #6@b7a5451 (check 43959199780) · stack: #5 #4 #3 pass · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
