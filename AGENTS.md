@@ -184,3 +184,9 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   FUND01.2's verifier fails by design: call `fund02_1.require_complete_installation(conn)` (it also
   proves J1). Tests use the shared `storage_db` fixture or `storage_factory`. Both SQL files are
   byte-pinned; `platform_contract.check_page_tokens` is a known canonical defect (D-FUND02.1-2).
+- The codecs (FUND02, ADR-007): `engine.foundation.fund02` is the sole owner of engine-cjson/1
+  (`parse` takes original bytes; numbers are exact `JsonNumber`, never float), the 14 registered
+  digest profiles (`profiles.owner_digest` / `digest`, profile-bound `SubjectDigest`), the typed
+  refs (`refs`), exact decimal literals (`values`) and the producer codecs (`producers`). Any code
+  that computes or verifies a D201/D202 digest uses it, never a second serializer, and hashes the
+  original bytes before JSONB storage. `fund02.conformance` runs the pinned source vectors.
