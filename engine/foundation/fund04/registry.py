@@ -19,6 +19,7 @@ delegation's acts/purposes, cannot be re-delegated, and records internal-channel
 
 from __future__ import annotations
 
+import secrets
 import threading
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -141,6 +142,7 @@ class DecisionEntry:
 class PolicySnapshot:
     """An immutable, consistent view of current policy at one epoch."""
 
+    authority_id: str
     epoch: int
     resources: Mapping[VersionRef, SourceResource]
     lifecycle: Mapping[VersionRef, str]
@@ -186,6 +188,8 @@ class PolicyRegistry:
                 raise ValueError(f"unknown roles for {actor!r}: {sorted(roles - ROLES)}")
         self._appointments: Final = MappingProxyType(supplied)
         self._lock = threading.Lock()
+        # Epochs are per-registry counters: an evaluation is bound to the registry instance.
+        self._authority_id: Final = f"policy-registry-{secrets.token_hex(16)}"
         self._s = _State()
 
     # -- authority -----------------------------------------------------------------------
@@ -308,7 +312,13 @@ class PolicyRegistry:
             floor = prior[-1].at if prior else self._s.recorded_at[t.resource_ref]
             if t.at > now or t.at < floor:
                 raise HistoryError("transition time is the actual recording time (no backdating)")
-            role, delegated = self._authority(t.actor, self._transition_roles(t, state), now)
+            # Only narrowing (quarantine) may be exercised under a delegation; every other
+            # transition needs the role by appointment (a delegation's acts/purposes do not
+            # scope a lifecycle change).
+            role, delegated = self._authority(
+                t.actor, self._transition_roles(t, state), now,
+                delegable=t.to_state == "quarantined",
+            )  # fmt: skip
             if role != t.delegated_role:
                 raise AuthorityError("delegated_role must be the role actually exercised")
             self._transition_guards(t, state, role, delegated, reviewer, now)
@@ -442,7 +452,7 @@ class PolicyRegistry:
         now = aware(now)
         case = ExceptionCase.from_json(value)
         with self._lock:
-            history = self._s.exceptions.setdefault(case.id, [])
+            history = self._s.exceptions.get(case.id, [])
             if not history:
                 self._authority(actor, ROLES, now)
             else:
@@ -456,7 +466,8 @@ class PolicyRegistry:
             ref = case.resolution_decision_ref
             if ref is not None and ref not in self._s.decisions:
                 raise HistoryError("resolution must name a recorded superseding decision")
-            history.append(case)
+            # Only a fully checked write touches state (a refused write leaves nothing behind).
+            self._s.exceptions[case.id] = [*history, case]
             return self._commit()
 
     # -- holds ---------------------------------------------------------------------------
@@ -543,6 +554,7 @@ class PolicyRegistry:
     def _snapshot(self) -> PolicySnapshot:
         s = self._s
         return PolicySnapshot(
+            authority_id=self._authority_id,
             epoch=s.epoch,
             resources=MappingProxyType(dict(s.resources)),
             lifecycle=MappingProxyType(dict(s.lifecycle)),

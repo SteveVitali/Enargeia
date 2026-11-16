@@ -135,3 +135,4 @@ def test_date_time_format_and_oneof() -> None:
 
     assert _date_time("2030-01-01T00:00:00Z") and _date_time("2030-01-01T00:00:00.5+02:00")
     assert not _date_time("2030-13-01T00:00:00Z") and not _date_time("2030-01-01")
+    assert not _date_time("2030-01-01T00:00:00-00:00")  # unknown local offset

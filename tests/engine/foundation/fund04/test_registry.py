@@ -448,5 +448,35 @@ def test_first_transition_cannot_predate_the_resource(world: World) -> None:
 def test_unknown_local_offset_is_not_utc(world: World) -> None:
     value = decision_json("D1", scope_json([R1], [FP_ID]))
     value["assessed_at"] = "2030-01-01T00:00:00-00:00"
-    with pytest.raises(RecordError):
+    with pytest.raises(ValueError):  # refused by the schema validator and by parse_time
         world.registry.record_decision(value, actor="assessor", purpose_class="general", now=T0)
+
+
+def test_refused_exception_write_leaves_no_state(world: World) -> None:
+    case = {
+        "id": "X9", "scope": scope_json([R1], [FP_ID]), "state": "open", "question": "q",
+        "evidence_refs": [], "blocked_operation": "serve", "narrower_route": "internal",
+        "owner": "assessor", "required_decider": "operator",
+        "review_by": "2030-02-01T00:00:00Z", "resolution_decision_ref": None,
+    }  # fmt: skip
+    epoch = world.registry.epoch
+    with pytest.raises(AuthorityError):
+        world.registry.record_exception(case, actor="mallory", now=T0)
+    assert world.registry.history("exception", "X9") == ()
+    assert world.registry.snapshot().epoch == epoch  # the registry stays usable
+
+
+def test_delegation_never_moves_the_lifecycle_forward(world: World) -> None:
+    world.registry.record_resource(resource_json("R9"), actor="collector", now=T0)
+    world.registry.record_delegation(_del(delegate="agent"), now=T0)
+    step = transition_json(ref("R9"), "discovered", "provenance_checked", "agent",
+                           "source_assessor", T0)  # fmt: skip
+    with pytest.raises(AuthorityError):
+        world.registry.record_transition(step, now=T0)
+
+
+def test_snapshot_decision_dimensions_are_read_only(world: World) -> None:
+    world.decide()
+    entry = next(iter(world.registry.snapshot().decisions.values()))
+    with pytest.raises(TypeError):
+        entry.decision.dimensions["row_subset_redistribution"] = None  # type: ignore[index]

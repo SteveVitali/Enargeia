@@ -633,3 +633,27 @@ def test_unknown_reviewer_is_a_material_unknown(world: World) -> None:
     world.registry.record_decision(value, actor="assessor", purpose_class="general", now=T0)
     world.activate(R1, ref("D-u"))
     assert "material_unknown" in denied(world, world.request(entitlement=None))
+
+
+def test_correction_notice_uses_its_own_envelope_while_payload_is_suspended(ready: World) -> None:
+    from .conftest import field_policy_json, resource_json, transition_json
+
+    envelope, fp = ref("R-delivery"), ref("FP-delivery")
+    registry = ready.registry
+    registry.record_resource(resource_json(envelope.id), actor="collector", now=T0)
+    registry.record_field_policy(
+        field_policy_json(fp.id, [envelope], ["DELIVERY_ID"], data_class="first_party_service"),
+        actor="assessor", now=T0,
+    )  # fmt: skip
+    ready.decide("D-notice", [envelope], [fp], act="notify_correction",
+                 channels=["correction_notice"])  # fmt: skip
+    registry.record_transition(
+        transition_json(R1, "active", "suspended", "evaluator", "policy_evaluator", T0), now=T0
+    )
+    notice = ready.request([value_input(envelope, ["DELIVERY_ID"])], act="notify_correction",
+                           channels=["correction_notice"], entitlement=None)  # fmt: skip
+    assert run(ready, notice).result == "permit"
+    # Listing the suspended payload as an input would repeat withdrawn data: it denies.
+    payload = ready.request([value_input(R1, ["PERMIT_NUM"])], act="notify_correction",
+                            channels=["correction_notice"], entitlement=None)  # fmt: skip
+    assert "resource_unavailable" in denied(ready, payload)

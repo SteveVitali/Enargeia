@@ -244,7 +244,7 @@ class AdmissionDecision:
             ref=VersionRef(value["id"], value["version"]),
             supersedes=None if supersedes is None else VersionRef.from_json(supersedes),
             scope=UseScope.from_json(value["scope"]),
-            dimensions={d.dimension: d for d in dimensions},
+            dimensions=MappingProxyType({d.dimension: d for d in dimensions}),
             assessor=value["assessor"],
             reviewer=KnownValue.from_json(value["reviewer"]),
             accountable_operator=value["accountable_operator"],

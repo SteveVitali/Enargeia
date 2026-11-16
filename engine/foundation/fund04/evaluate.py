@@ -151,6 +151,7 @@ class Evaluation:
     valid_until: datetime
     projection: Projection | None
     tenant_id: str | None
+    authority_id: str
 
     @property
     def id(self) -> str:
@@ -164,7 +165,7 @@ class Evaluation:
     def sealed(self) -> bool:
         r = self.record
         return (
-            _SEALED.get(self) == _canonical(r)
+            _SEALED.get(self) == (_canonical(r), self.tenant_id, self.projection, self.authority_id)
             and self.result == r["result"]
             and self.act == r["request_scope"]["act"]
             and self.epoch == r["policy_epoch"]
@@ -200,10 +201,12 @@ class Binding:
 
     @property
     def sealed(self) -> bool:
-        return _SEALED.get(self) == _canonical(self.record) + (b"1" if self.executable else b"0")
+        return _SEALED.get(self) == (_canonical(self.record), self.executable)
 
 
-_SEALED: Final[weakref.WeakKeyDictionary[object, bytes]] = weakref.WeakKeyDictionary()
+# Sealed objects -> the exact content they were produced with (record bytes plus every typed
+# field the record does not carry). A copy or any rewritten field no longer matches.
+_SEALED: Final[weakref.WeakKeyDictionary[object, tuple[object, ...]]] = weakref.WeakKeyDictionary()
 
 
 def _canonical(record: Mapping[str, Any]) -> bytes:
@@ -211,10 +214,12 @@ def _canonical(record: Mapping[str, Any]) -> bytes:
 
 
 def _seal[T: (Evaluation, Binding)](value: T) -> T:
-    fingerprint = _canonical(value.record)
     if isinstance(value, Binding):
-        fingerprint += b"1" if value.executable else b"0"
-    _SEALED[value] = fingerprint
+        _SEALED[value] = (_canonical(value.record), value.executable)
+    else:
+        _SEALED[value] = (
+            _canonical(value.record), value.tenant_id, value.projection, value.authority_id
+        )  # fmt: skip
     return value
 
 
@@ -270,7 +275,7 @@ def evaluate_use(
         _check_entitlement(request, snapshot, now, work)
         if not work.included and not work.reasons:
             work.reasons.add("empty_projection")
-    return _record(request, snapshot.epoch, now, work)
+    return _record(request, snapshot.epoch, snapshot.authority_id, now, work)
 
 
 def _check_request(
@@ -529,7 +534,9 @@ def _check_entitlement(
     work.boundaries.append(e.valid_until)
 
 
-def _record(request: UseRequest, epoch: int, now: datetime, work: _Work) -> Evaluation:
+def _record(
+    request: UseRequest, epoch: int, authority_id: str, now: datetime, work: _Work
+) -> Evaluation:
     reasons = work.reasons
     if not reasons <= REASONS:  # pragma: no cover - a coding error, never a client value
         raise AssertionError(f"unregistered reason codes {sorted(reasons - REASONS)}")
@@ -572,7 +579,7 @@ def _record(request: UseRequest, epoch: int, now: datetime, work: _Work) -> Eval
     frozen = freeze(record)
     return _seal(
         Evaluation(frozen, result, request.scope.act, epoch, valid_until, projection,
-                   request.tenant_id)
+                   request.tenant_id, authority_id)
     )  # fmt: skip
 
 
@@ -611,6 +618,7 @@ def gate(
         return gate_failure("evaluation_unavailable", stage)
     if (
         evaluation.epoch != current_epoch
+        or evaluation.authority_id != snapshot.authority_id
         or evaluation.act != act
         or (evaluation.result == "permit" and now >= evaluation.valid_until)
     ):

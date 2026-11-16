@@ -201,3 +201,27 @@ def test_personal_field_validity_bounded_by_contact_dimension(world: World) -> N
     personal = _evaluate(world, inputs=[value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])])
     assert personal.valid_until == T0 + 2 * DAY
     assert _evaluate(world).valid_until == T0 + 30 * DAY  # no personal field: not bounded
+
+
+def test_seal_covers_projection_tenant_and_registry(ready: World) -> None:
+    evaluation = _evaluate(ready, inputs=[value_input(R1, ["PERMIT_NUM"])])
+    assert evaluation.projection is not None
+    widened = dataclasses.replace(
+        evaluation.projection, included=(*evaluation.projection.included, (R1, "OWNER_NAME", R1))
+    )
+    object.__setattr__(evaluation, "projection", widened)
+    assert not evaluation.sealed
+    other = _evaluate(ready)
+    object.__setattr__(other, "tenant_id", "tenant-b")
+    assert not other.sealed
+    # An evaluation from one registry is not current in another at the same epoch number.
+    twin = World()
+    twin.decide()
+    twin.entitle()
+    third = _evaluate(ready)
+    while twin.registry.epoch < ready.registry.epoch:
+        twin.registry.record_resource(
+            resource_json(f"T{twin.registry.epoch}"), actor="agent", now=T0
+        )
+    assert twin.registry.epoch == ready.registry.epoch
+    _failure(_gate(twin, third), "evaluation_unavailable")

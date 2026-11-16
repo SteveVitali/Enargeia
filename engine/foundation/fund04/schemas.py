@@ -208,8 +208,8 @@ def _ok(value: object, schema: Mapping[str, Any], base: str, path: str, top: str
 
 
 def _date_time(text: str) -> bool:
-    if _DATE_TIME.fullmatch(text) is None:
-        return False
+    if _DATE_TIME.fullmatch(text) is None or text.endswith("-00:00"):
+        return False  # -00:00 is RFC 3339 "unknown local offset", not an actual UTC time
     try:
         datetime.fromisoformat(text.replace("z", "Z").replace("t", "T"))
     except ValueError:
