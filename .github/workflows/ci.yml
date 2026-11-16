@@ -1,0 +1,72 @@
+# Lint, type-check and test against an isolated PostgreSQL 18 service, then validate build memory.
+# Action versions are pinned by commit SHA; the PG image by digest (same as tests/conftest.py).
+name: ci
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AGENT_SKILLS_REPO: https://github.com/SteveVitali/agent-skills.git
+  AGENT_SKILLS_SHA: e981ec57d487a2c41d416672483b5a4df15b1233
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 60
+    env:
+      ENARGEIA_TEST_PG_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # history mode needs the PR range
+      # uv 0.12.6 has no managed download for the spec's exact Python 3.13.18; use the
+      # python.org build from setup-python, which uv then finds on PATH.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.12.6"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (locked)
+        run: make setup
+      - name: Lint and type-check
+        run: make lint
+      - name: Test (PostgreSQL 18 service)
+        run: make test
+      - name: Fetch build-memory validator (pinned)
+        run: |
+          git init -q "$RUNNER_TEMP/agent-skills"
+          git -C "$RUNNER_TEMP/agent-skills" fetch -q --depth 1 "$AGENT_SKILLS_REPO" "$AGENT_SKILLS_SHA"
+          git -C "$RUNNER_TEMP/agent-skills" checkout -q FETCH_HEAD
+      - name: Build-memory validator (tree)
+        run: bash "$RUNNER_TEMP/agent-skills/skills/build-memory/scripts/check-build-memory.sh" .
+      - name: Build-memory validator (history)
+        env:
+          RANGE_PR: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: |
+          check="$RUNNER_TEMP/agent-skills/skills/build-memory/scripts/check-build-memory.sh"
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            bash "$check" . --range "$RANGE_PR"
+          else
+            bash "$check" . --first-parent "$GITHUB_SHA"
+          fi

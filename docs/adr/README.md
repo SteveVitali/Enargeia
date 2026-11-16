@@ -6,3 +6,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 
 | ADR | Title | Ticket | Status |
 |---|---|---|---|
+| [ADR-001](ADR-001-python-uv-pg18-harness-and-ci.md) | Python/uv toolchain, PostgreSQL 18 test harness and hosted CI | FUND01.1 | Accepted |
+| [ADR-002](ADR-002-fund01-1-base-artifact-interface.md) | FUND01.1 denied base artifact and its consumer interface | FUND01.1 | Accepted |

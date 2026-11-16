@@ -1,0 +1,176 @@
+"""Shared isolated PostgreSQL 18 test harness for every ticket.
+
+One server per pytest session:
+
+* ``ENARGEIA_TEST_PG_DSN`` set (CI service container): use that superuser DSN as is.
+* otherwise: start a throwaway ``PG_IMAGE`` container on a random loopback port and
+  remove it at session end (``docker rm -f``; the container also runs with ``--rm``).
+
+Without Docker or a DSN every ``pg`` test fails loudly; it never skips. To run only the
+offline tests, deselect explicitly: ``uv run pytest -m "not pg"``.
+
+Tests never share state through committed data: ``pg_cluster.database()`` and
+``pg_cluster.role()`` create uniquely named throwaway objects that are dropped at session
+end, and per-test connections roll back. Role connections are checked to be non-superuser.
+
+A killed run can leave a container behind; remove it with
+``docker rm -f $(docker ps -q --filter label=enargeia-test=1)``.
+"""
+
+from __future__ import annotations
+
+import os
+import secrets
+import shutil
+import subprocess
+import time
+import warnings
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from typing import Any
+
+import psycopg
+import pytest
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
+
+# Keep in sync with .github/workflows/ci.yml (tests/test_harness_config.py enforces it).
+# Index digest of postgis/postgis:18-3.6 (PostgreSQL 18.6); the image is linux/amd64 only.
+PG_IMAGE = (
+    "postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4"
+)
+DSN_ENV = "ENARGEIA_TEST_PG_DSN"
+_READY_TIMEOUT_S = 120
+
+
+@dataclass
+class PgCluster:
+    """A superuser handle on the test server that creates and later drops throwaway objects."""
+
+    admin_dsn: str
+    _admin: psycopg.Connection[Any]
+    _databases: list[str] = field(default_factory=list)
+    _roles: list[str] = field(default_factory=list)
+
+    def dsn(self, dbname: str) -> str:
+        return make_conninfo(self.admin_dsn, dbname=dbname)
+
+    def role(self, prefix: str, *, attributes: str = "NOLOGIN NOSUPERUSER NOBYPASSRLS") -> str:
+        name = f"{prefix}_{secrets.token_hex(4)}"
+        self._admin.execute(sql.SQL("CREATE ROLE {} " + attributes).format(sql.Identifier(name)))
+        self._roles.append(name)
+        return name
+
+    def database(self, prefix: str, *, owner: str | None = None) -> str:
+        name = f"{prefix}_{secrets.token_hex(4)}"
+        stmt = sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name))
+        if owner is not None:
+            stmt = sql.SQL("{} OWNER {}").format(stmt, sql.Identifier(owner))
+        self._admin.execute(stmt)
+        self._databases.append(name)
+        return name
+
+    def connect(self, dbname: str, *, role: str | None = None) -> psycopg.Connection[Any]:
+        """A non-autocommit connection acting as ``role`` for its whole session.
+
+        The role is set at connection start (``-c role=...``), so ``rollback()`` cannot drop
+        the connection back to the superuser login (a ``SET ROLE`` inside the transaction
+        would be rolled back too, silently bypassing RLS and privileges). The superuser
+        check runs on every role connection; tests may re-check with ``assert_not_superuser``.
+        """
+        options = {} if role is None else {"options": f"-c role={role}"}
+        conn = psycopg.connect(make_conninfo(self.dsn(dbname), **options), autocommit=False)
+        if role is not None:
+            assert_not_superuser(conn)
+            conn.rollback()
+        return conn
+
+    def drop_all(self) -> None:
+        """Drop every throwaway database, then every role; one failure does not stop the rest."""
+        drops = [sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(n))
+                 for n in reversed(self._databases)]  # fmt: skip
+        drops += [sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(n))
+                  for n in reversed(self._roles)]  # fmt: skip
+        for drop in drops:
+            try:
+                self._admin.execute(drop)
+            except psycopg.Error as exc:
+                warnings.warn(f"test cleanup failed: {exc}", stacklevel=1)
+
+
+def assert_not_superuser(conn: psycopg.Connection[Any]) -> None:
+    """Fail if ``conn`` acts with superuser rights (which bypass RLS and every privilege)."""
+    row = conn.execute("SELECT current_user, current_setting('is_superuser')").fetchone()
+    assert row is not None and row[1] == "off", f"connection acts as superuser {row}"
+
+
+def _docker(*args: str) -> str:
+    result = subprocess.run(["docker", *args], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise RuntimeError(f"docker {' '.join(args)} failed: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def _wait_ready(dsn: str) -> None:
+    deadline = time.monotonic() + _READY_TIMEOUT_S
+    while True:
+        try:
+            with psycopg.connect(dsn, connect_timeout=3) as conn:
+                conn.execute("SELECT 1")
+                return
+        except psycopg.OperationalError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.5)
+
+
+@pytest.fixture(scope="session")
+def pg_dsn() -> Iterator[str]:
+    """Superuser DSN of the session's isolated PostgreSQL 18 server."""
+    external = os.environ.get(DSN_ENV)
+    if external:
+        _wait_ready(external)
+        yield external
+        return
+    if shutil.which("docker") is None:
+        pytest.fail(
+            f"PostgreSQL tests need Docker (or {DSN_ENV}). "
+            'Install/start Docker, or run the offline subset: uv run pytest -m "not pg"',
+            pytrace=False,
+        )
+    password = secrets.token_hex(16)
+    try:
+        container = _docker(
+            "run", "--detach", "--rm", "--platform", "linux/amd64",
+            "--label", "enargeia-test=1",
+            "--env", f"POSTGRES_PASSWORD={password}",
+            "--publish", "127.0.0.1::5432",
+            PG_IMAGE,
+        )  # fmt: skip
+    except RuntimeError as exc:
+        pytest.fail(f"cannot start {PG_IMAGE}: {exc}", pytrace=False)
+    try:
+        host, port = _docker("port", container, "5432/tcp").splitlines()[0].rsplit(":", 1)
+        dsn = make_conninfo(
+            host=host, port=port, user="postgres", password=password, dbname="postgres"
+        )
+        try:
+            _wait_ready(dsn)
+        except psycopg.OperationalError as exc:
+            logs = subprocess.run(["docker", "logs", "--tail", "30", container],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                  check=False)  # fmt: skip
+            pytest.fail(f"{PG_IMAGE} never accepted connections: {exc}\n{logs.stdout}", False)
+        yield dsn
+    finally:
+        subprocess.run(["docker", "rm", "--force", container], capture_output=True, check=False)
+
+
+@pytest.fixture(scope="session")
+def pg_cluster(pg_dsn: str) -> Iterator[PgCluster]:
+    with psycopg.connect(pg_dsn, autocommit=True) as admin:
+        cluster = PgCluster(admin_dsn=pg_dsn, _admin=admin)
+        try:
+            yield cluster
+        finally:
+            cluster.drop_all()

@@ -147,3 +147,25 @@ checkout, which build work never touches. The build grants code and isolated tes
 acquisition, held data, permission renewal, paid services or model calls, deployment, publication,
 production mutation, messaging beyond the GitHub PR workflow, or merging (mergePolicy OPERATOR). Human
 appointments, truth labels, budgets, observations and gate answers are never inferred.
+
+## Engineering commands (build code; added by FUND01.1)
+
+Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed. Decisions: `docs/adr/ADR-001-*`.
+
+- Setup: `make setup` (= `uv sync --locked`). Add a dependency only with `uv add` and commit `uv.lock`.
+  uv 0.12.6 cannot download CPython 3.13.18: install that exact interpreter first (CI: setup-python).
+- Test: `make test` (= `uv run pytest`). PostgreSQL tests (`@pytest.mark.pg`) start a throwaway
+  `postgis/postgis:18-3.6` container (pinned digest in `tests/conftest.py`, linux/amd64, random
+  loopback port, removed at session end) or use `ENARGEIA_TEST_PG_DSN` (CI service). Without
+  Docker they FAIL, never skip; run the offline subset explicitly with `make test-offline`.
+- Lint: `make lint` (ruff check + ruff format --check + mypy strict on `engine/`); fix with `make format`.
+- CI: `.github/workflows/ci.yml` runs setup, lint, test against a PG18 service, then the pinned
+  build-memory validator (tree + history). Same image digest as the harness; keep them equal.
+- Layout: code in `engine/<area>/<ticket_pkg>/` (e.g. `engine/foundation/fund01_1/`); tests mirror
+  it under `tests/<area>/<ticket_pkg>/`. Shared fixtures (`pg_cluster`: throwaway databases and
+  roles) live in `tests/conftest.py`; per-ticket fixtures in that ticket's `conftest.py`.
+- DB tests: act as a NOSUPERUSER NOBYPASSRLS role via `pg_cluster.connect(db, role=...)` (set at
+  connection start, so it survives rollback; superusers bypass RLS) and roll back; never rely on
+  committed state from another test.
+- The J1 base SQL is canonical: `engine/foundation/fund01_1/sql/` is byte-pinned (SHA-256 in
+  `artifact.py`). Never edit it; FUND01.2 consumes it via `load_base()` / `assembly_binding()`.
