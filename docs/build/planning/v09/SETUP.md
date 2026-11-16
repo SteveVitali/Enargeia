@@ -62,3 +62,8 @@ Installed at `/Users/stevenvitali/agent-skills` (`https://github.com/SteveVitali
   marker's DEFERRALS rule wherever their claims depend on that marker.
 - The Opus portion stops after FUND01.2 (decision B4). The coordinator then prepares the Devin handoff and
   pauses.
+
+## 2026-11-16T18:51:55Z — Opus portion complete
+
+FUND01.1 and FUND01.2 landed as PRs #3 and #4 (unmerged). The build is paused for the move to Devin; the
+handoff record is [DEVIN_HANDOFF.md](DEVIN_HANDOFF.md).
