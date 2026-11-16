@@ -1,0 +1,38 @@
+{
+  "schema": "enargeia.v09.decomposition-final-acceptance/1",
+  "status": "ACCEPTED_DECOMPOSITION_HANDOFF",
+  "accepted_at": "2026-11-16T08:54:58Z",
+  "coordinator": "/root",
+  "review": "One independent substantive A/B/C review plus grouped affected rechecks; no remaining bounded finding",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9.1.md",
+    "sha256": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9"
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.1-canonical.json",
+    "sha256": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8"
+  },
+  "counts": {
+    "engineering": 99,
+    "total_rows": 133,
+    "requirements": 226,
+    "active_requirement_owners": 162,
+    "deferred_whole_requirements": 64,
+    "sole_operation_owners": 478
+  },
+  "measurement_sha256": "752ea89534bd199121bceb98bfcb892d9b536b728bf62c149d33a0c1a17c2a69",
+  "review_sha256": "4037e5753023659b34777cc9a6898617d064f3962964fcc2e737703e11c95dc3",
+  "checker": {
+    "exit": 0,
+    "violations": 0,
+    "warnings": 0,
+    "tool_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+    "input_digest": "4a85d7d4dd40f41f6e20da8be5f4f3bfb63a73683779d74fdeb68db292d1f795",
+    "read_at": "2026-11-16T08:53:03Z",
+    "report": "reports/final-build-memory-check.json",
+    "scope": "exact isolated saved-tree; no canonical enumeration/held metadata, runtime, actual CI, Git history or source access"
+  },
+  "context": "15 target estimates/84 independently reviewed coupling exceptions;73481\u2013115035 full-run tokens on256k. Separate reviewer53050\u201395479. Actual future harness/tokenizer/code/CI/skills/fullinput preflight required. No cost/noncompaction/execution guarantee.17 tail/gate-assistance conditional reservations preserve all duties.",
+  "next": "STOP. Build NOT_STARTED; next SETUP only after separate authorization. No source/external permission inferred.",
+  "post_validation_additions": "Only final checker receipt, acceptance/handoff/state receipts and installation inventory; checked manifest/contracts/mandatory packets/context estimates unchanged."
+}

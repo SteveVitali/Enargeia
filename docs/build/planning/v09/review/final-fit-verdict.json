@@ -1,0 +1,994 @@
+{
+  "freeze": "2026-11-16T08:47:20Z",
+  "measurement_sha256": "752ea89534bd199121bceb98bfcb892d9b536b728bf62c149d33a0c1a17c2a69",
+  "status": "QUALIFIED_PASS_FINAL_DOCUMENTARY_FIT",
+  "fixed": 30868,
+  "fixed_verified": {
+    "AGENTS": {
+      "tokens": 3385,
+      "sha256": "485ec5aaf677a4357bf513473e3b37bdb4480e59648a809f1c530060a10b7b65"
+    },
+    "DEFERRALS": {
+      "tokens": 1835,
+      "sha256": "51ebb2697603d819d917a2360760f194c3240c514b5ce016fbc7e2c6db133a61"
+    },
+    "worker_context": {
+      "tokens": 698,
+      "sha256": "42b326e3880ae710fd03402931786ad2d6685ccee6ce2a8c9e11e7c35434ebe4"
+    },
+    "current_ledger": {
+      "tokens": 1458,
+      "sha256": "1ffcfa97c703eebd5e7618a7433bcb95d2fd6445371a627929533e2c83626a21"
+    },
+    "current_manifest_global": {
+      "tokens": 3022,
+      "selected_sha256": "2a4e9d2ce143425dff0a2d41d6c97decb6b98bd5828d13193f28df145e711fac"
+    },
+    "current_source_authority": {
+      "tokens": 4472,
+      "selected_sha256": "a83d9dd49a95e14139f15096df0548d6a09ad1d258926686533ba03d98aabee4"
+    }
+  },
+  "reused_external_skill_counts": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451
+  },
+  "fixed_harness_growth_reserve": 3000,
+  "count": 99,
+  "required_file_occurrences": 420,
+  "whole_range": [
+    73481,
+    115035
+  ],
+  "reviewer_range": [
+    53050,
+    95479
+  ],
+  "target_met": 15,
+  "exceptions": 84,
+  "rows": [
+    {
+      "ticket": "FUND01.1",
+      "whole_run": 95622,
+      "reviewer": 75900,
+      "target_met": false,
+      "ticket_sha256": "7959db0b751b6f4cf5f1c0bcf355bc1222709f8de3525fd3143ad181a799e1c1",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "FUND01.2",
+      "whole_run": 104484,
+      "reviewer": 82662,
+      "target_met": false,
+      "ticket_sha256": "e61f4e57205c72d39f831c0fadf9b2cd5048a8e91900a426eb754ef305acc48d",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "FUND02.1",
+      "whole_run": 106050,
+      "reviewer": 86455,
+      "target_met": false,
+      "ticket_sha256": "6ed81b9ec0cad99912bbd29fe09ffa3851173464bd71d1143ae66857d10dc40a",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "FUND02",
+      "whole_run": 101235,
+      "reviewer": 81652,
+      "target_met": false,
+      "ticket_sha256": "8df937f69d71549ffecd27f54556c64940dd1d21be1f2d4cc55c95ac5ac51d6f",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "FUND03",
+      "whole_run": 97997,
+      "reviewer": 78383,
+      "target_met": false,
+      "ticket_sha256": "fbe5fdcfc40be6701029f29afe0bae04710a9f923551bbdd2b6db15e43b24ab1",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "FUND04",
+      "whole_run": 102326,
+      "reviewer": 82654,
+      "target_met": false,
+      "ticket_sha256": "c6166239581c673adb58fd7daccd8257e9d602a8cc54f2f05d626746d3b0dd0d",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM00F",
+      "whole_run": 114695,
+      "reviewer": 95029,
+      "target_met": false,
+      "ticket_sha256": "2a3532e44dd4c871d16b1a87b1a7149b3a31e8145f2bad5dd8076e8ba494cec0",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA00J0",
+      "whole_run": 86605,
+      "reviewer": 67439,
+      "target_met": true,
+      "ticket_sha256": "9dd7eaa0a1a6d56ee8ddb8d416edc139ccd8b24e39c8e96dc12524a20eecd729",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA00F0",
+      "whole_run": 107184,
+      "reviewer": 88196,
+      "target_met": false,
+      "ticket_sha256": "82690e0192d16bba25045eb6576e85dde0c51638d970e71abefea4b7c8c8d2dd",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA00F1",
+      "whole_run": 83512,
+      "reviewer": 63961,
+      "target_met": true,
+      "ticket_sha256": "02d026bac78fa8923ae3d6cb96d200e5101cb2336d241c9f3ac5419da2fc8403",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "ADMIN01A",
+      "whole_run": 92318,
+      "reviewer": 72679,
+      "target_met": false,
+      "ticket_sha256": "4ace0e4d9c55add827943f3a93cec0a8b6299f8355e09d8209ea696c0d43d4ec",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "ADMIN01B",
+      "whole_run": 96924,
+      "reviewer": 77207,
+      "target_met": false,
+      "ticket_sha256": "2b9f1421be73ad8486e84e1299dc41c108f12b5169253e36516a4477831cd096",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "FUND06",
+      "whole_run": 83524,
+      "reviewer": 63113,
+      "target_met": true,
+      "ticket_sha256": "6c030f7bb37d8b966f82cb1d4272cd3097f306a24a3c156e71d84e408c1e8a92",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "OPS01",
+      "whole_run": 113053,
+      "reviewer": 93040,
+      "target_met": false,
+      "ticket_sha256": "8adca39c1cb8989a338dfe716f62d12c065000cbb08d3d897fd178186c981afa",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "FUND05",
+      "whole_run": 93181,
+      "reviewer": 73386,
+      "target_met": false,
+      "ticket_sha256": "c7c1e7755f67fb242cc7dd6679e08bb42f36ca96cef7bfde7c426ae0ceba77ac",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "OPS02",
+      "whole_run": 106906,
+      "reviewer": 86930,
+      "target_met": false,
+      "ticket_sha256": "2eb97d022ff1738a7aa271a98d779530c062bcbf8f15e82fb5b1505015226803",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "OPS03",
+      "whole_run": 107315,
+      "reviewer": 87570,
+      "target_met": false,
+      "ticket_sha256": "3161bf3585c2ada077f53e97ddddb5325cad91a897d9433a6dfbd9a357efab4c",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC01A",
+      "whole_run": 108044,
+      "reviewer": 88202,
+      "target_met": false,
+      "ticket_sha256": "e113eab0d11dca94348f18aaa286afc5f1f752723f7a49d4fc1b9bd84213f68e",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC01B",
+      "whole_run": 92151,
+      "reviewer": 72456,
+      "target_met": false,
+      "ticket_sha256": "23547462d08b34d37a0c88d171cab08d32ce202496b9731024e59173a1d5fb27",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC02",
+      "whole_run": 103008,
+      "reviewer": 83210,
+      "target_met": false,
+      "ticket_sha256": "79562357bef55a68f892a0ae61a11376d47dccfacda64bc99c1965d2c689d078",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC03A",
+      "whole_run": 105804,
+      "reviewer": 85996,
+      "target_met": false,
+      "ticket_sha256": "380b7554ab5690e1063846ef16ab9c43aed6267c0672bff8cc369f7f8257a4dc",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC03B",
+      "whole_run": 113861,
+      "reviewer": 93849,
+      "target_met": false,
+      "ticket_sha256": "7ec0fcea1a3f335a51edebd566fb9ccfe0905bbe7d72a3f9d89c8048335d96c1",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC04",
+      "whole_run": 98720,
+      "reviewer": 79044,
+      "target_met": false,
+      "ticket_sha256": "580e1df982748a46e78a7192b569acf051d8807e7969974fae4d1f2295ec192b",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA02A",
+      "whole_run": 108106,
+      "reviewer": 87272,
+      "target_met": false,
+      "ticket_sha256": "e6ca9070ca89f4f8fa59053bcf667001618cf973346f14edfbcd47a44e085b80",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA02B",
+      "whole_run": 105799,
+      "reviewer": 84974,
+      "target_met": false,
+      "ticket_sha256": "e1fbd64682d52f232578384f46ed7f2d8e4c62521c788a6d2a9cf173492dd6f6",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC03C",
+      "whole_run": 114566,
+      "reviewer": 94723,
+      "target_met": false,
+      "ticket_sha256": "eddd9c0bec7589a9dcdaa508fbdbd3d4adff2f939644ac0ee4d3a705cf1cb9ae",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM01A",
+      "whole_run": 100778,
+      "reviewer": 81042,
+      "target_met": false,
+      "ticket_sha256": "c2aae765ddb6ae25e61c036c68f4a4774317a824a9d756883cfbdf5de33c2c1f",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM01B",
+      "whole_run": 104345,
+      "reviewer": 84583,
+      "target_met": false,
+      "ticket_sha256": "9febe1e1f4af01e469cb0d3fae87ea203573b21dd8c8558b8302c6a452058ed2",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM03A",
+      "whole_run": 108892,
+      "reviewer": 89080,
+      "target_met": false,
+      "ticket_sha256": "8b90e0b54e526dd86c2f9707f4dd1be8da744d6d309bb765d2ad9f1eeb70b642",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM02A",
+      "whole_run": 110602,
+      "reviewer": 90812,
+      "target_met": false,
+      "ticket_sha256": "9279ab29a185299f3619649ad10d3ab09b13057e8582f9e7983cecad5796a8e1",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM01C",
+      "whole_run": 112380,
+      "reviewer": 92520,
+      "target_met": false,
+      "ticket_sha256": "43857d6ae76266fe8f8d0cf469be7905cf6c04af2586e7bdaafe2662ce9dff28",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA02C",
+      "whole_run": 103345,
+      "reviewer": 82645,
+      "target_met": false,
+      "ticket_sha256": "a382a2cd8252d86ce4f366835b71bed5ffff193d38502284fcd89c63eb7f878a",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES01A",
+      "whole_run": 100321,
+      "reviewer": 79741,
+      "target_met": false,
+      "ticket_sha256": "a19283e4839cad44315251a15d34b796d5f27def47899217e665b974c115fdd0",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM02B",
+      "whole_run": 114304,
+      "reviewer": 94590,
+      "target_met": false,
+      "ticket_sha256": "feedbbac228e2b3e215712276ff8ba901255de1d52eaca5111f324866ecd63f0",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA00J2",
+      "whole_run": 73481,
+      "reviewer": 53050,
+      "target_met": true,
+      "ticket_sha256": "22ce9cfa0d3a9e0b2bf3bb5739506fcad936cb664c3377813e2fc62e269c784b",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "ADMIN02",
+      "whole_run": 96075,
+      "reviewer": 76360,
+      "target_met": false,
+      "ticket_sha256": "4d98593b0691b8540d3ce17c71811268301e612b1d2232bcbab4ff5d99f4240c",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "OPS04",
+      "whole_run": 112783,
+      "reviewer": 92882,
+      "target_met": false,
+      "ticket_sha256": "65f7c0b1cf0457080036a200fe6eaf89be8123d6c02c5ae0a654ac1a06fccc8e",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "EVAL01A",
+      "whole_run": 88939,
+      "reviewer": 69205,
+      "target_met": true,
+      "ticket_sha256": "f050274344b9f92a3f10714e463a64ac9e6aa98affdc7ec2d19b198259299a38",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "EVAL01B",
+      "whole_run": 95614,
+      "reviewer": 76094,
+      "target_met": false,
+      "ticket_sha256": "7647e66f6f4c956acccf14c7e48c48fd203f85d21c3c46b329c26668c4117ebc",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF01A",
+      "whole_run": 106601,
+      "reviewer": 86895,
+      "target_met": false,
+      "ticket_sha256": "692b65101fae63ea92ce1be164034214bed31981f0b2aa84daf6d457333909cf",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF03A",
+      "whole_run": 90019,
+      "reviewer": 70232,
+      "target_met": false,
+      "ticket_sha256": "3ae11a095ffaa81adf22850a0199dbeea86c1f40929637429a079537e8ee9673",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM03B",
+      "whole_run": 114279,
+      "reviewer": 94342,
+      "target_met": false,
+      "ticket_sha256": "d7d5387d6de21f5c7a93a76eb0962a58e3f325da21be87ebb9cc36dd0b4fd8e5",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "EVAL02A",
+      "whole_run": 114688,
+      "reviewer": 94799,
+      "target_met": false,
+      "ticket_sha256": "9c1a7bad92cea4948b356150c085b969306e461e4c9a724bd4c84983a805bbc9",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "EVAL03",
+      "whole_run": 108906,
+      "reviewer": 89164,
+      "target_met": false,
+      "ticket_sha256": "a9448222050b4983ac677777e6f89b5602e1736c1bd4a3929b5ef7929dfbdf3a",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "EVAL02C",
+      "whole_run": 95836,
+      "reviewer": 76201,
+      "target_met": false,
+      "ticket_sha256": "aeac9008ad69257f7d75628cd1e3e826634d82464751729bb9cb268ff104740e",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "EVAL02B",
+      "whole_run": 94001,
+      "reviewer": 74345,
+      "target_met": false,
+      "ticket_sha256": "eac5bd5ecb3e60ee82a2aa945a2db61bb5706a957bb3924e8dd9cb77e0c584e8",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM04E",
+      "whole_run": 114793,
+      "reviewer": 95069,
+      "target_met": false,
+      "ticket_sha256": "8bc1680c08c46ac19bdebba4b09a971696c90dc7c618cdbfae867a4af659e891",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES01B",
+      "whole_run": 114621,
+      "reviewer": 93905,
+      "target_met": false,
+      "ticket_sha256": "3a542e5e840a949322c6d31f86b9733ee1cba017fb636a92811d102bb646ac1d",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA00J1",
+      "whole_run": 84013,
+      "reviewer": 64555,
+      "target_met": true,
+      "ticket_sha256": "e2ff1800698d9a860dfbd1716ae4632cdf7df70952db94608f6de8870607f543",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES01E",
+      "whole_run": 114447,
+      "reviewer": 93859,
+      "target_met": false,
+      "ticket_sha256": "ff759d574708d56a0091d4140839701874594ff6ad144a7a54f66eaaf320282c",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA02D",
+      "whole_run": 112055,
+      "reviewer": 91365,
+      "target_met": false,
+      "ticket_sha256": "d0c7134fd9a031af07bd42b462cc062322960c5ba37dc824399301eef5d39236",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES01C",
+      "whole_run": 114365,
+      "reviewer": 93959,
+      "target_met": false,
+      "ticket_sha256": "71bb4059321d435e10c5fffeecc682e30c251413a88b4068cbc0baaaf977bdf2",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES04A",
+      "whole_run": 104614,
+      "reviewer": 83811,
+      "target_met": false,
+      "ticket_sha256": "8ac4abf9bb960ea80980f1b5f2151f868f7461d75424546eae9af73565d31032",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES04B",
+      "whole_run": 95746,
+      "reviewer": 75122,
+      "target_met": false,
+      "ticket_sha256": "5b0322dc161c700342b23231c746da7689e0c708f8abe6aed76a0ea95d278eaf",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA02E",
+      "whole_run": 109752,
+      "reviewer": 89355,
+      "target_met": false,
+      "ticket_sha256": "4a3af8a909629f77df4a69f3392c69bd3e130d160633ae851e5b34513d6a517e",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES01D",
+      "whole_run": 104588,
+      "reviewer": 84259,
+      "target_met": false,
+      "ticket_sha256": "95ba4da66405c81eac93272a9468eca2b5195f17e40e3028177f8f1f72822458",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA03A",
+      "whole_run": 104388,
+      "reviewer": 83972,
+      "target_met": false,
+      "ticket_sha256": "e77ee0ae4d0744dc92668f0d7fd701b756f67c3595dd90b5877f17dde7501cdb",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA03B",
+      "whole_run": 114056,
+      "reviewer": 92899,
+      "target_met": false,
+      "ticket_sha256": "58e694b08c9d3930e96c040ca4e4156153371b69e5e3aecb06cb1d7ec5d20b36",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA06A",
+      "whole_run": 90087,
+      "reviewer": 69571,
+      "target_met": false,
+      "ticket_sha256": "69057129e434ec1b6d151c8a5a95cd0e086f17c37afca97f96fff367925741e3",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES02A",
+      "whole_run": 89588,
+      "reviewer": 68781,
+      "target_met": true,
+      "ticket_sha256": "713e3c5d2c24574bf6f181eee091490e976eb060a1440881fb7a0e133d743903",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES04E",
+      "whole_run": 114709,
+      "reviewer": 93760,
+      "target_met": false,
+      "ticket_sha256": "7cc7acc7502a749008adbc7bc094fc214c9f1fdbbd6da3e953efc8714a48a56f",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES04C",
+      "whole_run": 114978,
+      "reviewer": 93884,
+      "target_met": false,
+      "ticket_sha256": "b25bdbf559ddd931d432ac6a7998f5b09703427b19b8a3ee2561106e26688978",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DISC05",
+      "whole_run": 103644,
+      "reviewer": 83753,
+      "target_met": false,
+      "ticket_sha256": "b4bff3b1b6ecb9348f558a8cd874769756d2adb79d30657584ba927b4a5d7b57",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM04A",
+      "whole_run": 112778,
+      "reviewer": 92907,
+      "target_met": false,
+      "ticket_sha256": "e3c6deaec5c1a5b09ca5aaa89fd280fba9ce16869aa6e83c5f4f746133534edc",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM04B",
+      "whole_run": 101623,
+      "reviewer": 81792,
+      "target_met": false,
+      "ticket_sha256": "9a8a782d705e8c1dad93855b8f26d73a98844d031af2b8adb3afa12dddb85dd5",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "SEM05",
+      "whole_run": 109744,
+      "reviewer": 90091,
+      "target_met": false,
+      "ticket_sha256": "2f3581e13ecc4195f0135607b13ef680d144d5455cc5ecb62e97003865b50d0d",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES02B",
+      "whole_run": 97544,
+      "reviewer": 76914,
+      "target_met": false,
+      "ticket_sha256": "1cf974dd8f00a154098ece503b7614bdce2473af4f115f6caad3c86ec30219bb",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES04D",
+      "whole_run": 102715,
+      "reviewer": 82244,
+      "target_met": false,
+      "ticket_sha256": "3c223adfe193293ca01e41e1b7fc6d18b6ebb7e77b89a8ad62e038e92aff1e46",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES03",
+      "whole_run": 110146,
+      "reviewer": 89346,
+      "target_met": false,
+      "ticket_sha256": "abed49ad7c7f98d4c528812d004ef6ffd0a389ad6d4bd9218a53cada21cee576",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA04A",
+      "whole_run": 86925,
+      "reviewer": 65627,
+      "target_met": true,
+      "ticket_sha256": "ba439391e5231fc78782f2c77433687084823a57ba590c5d7dccb0aba4cc779b",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA04B",
+      "whole_run": 114748,
+      "reviewer": 93798,
+      "target_met": false,
+      "ticket_sha256": "6bfc52ecd6f6b68cf5ca5c7bdf27429a7d1e4b134bfce00b7942839ddfe7d6dd",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA04C",
+      "whole_run": 110806,
+      "reviewer": 90303,
+      "target_met": false,
+      "ticket_sha256": "f30fba6c306d67d8c9aa79ee55148792fcf068e38f84b7e7c4ec93d0fbaf23ab",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA04D",
+      "whole_run": 88828,
+      "reviewer": 68157,
+      "target_met": true,
+      "ticket_sha256": "2b60eca413ffcc1ff46521db2a598bf3f466450b37bad41b82ad9874e5618fff",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA05",
+      "whole_run": 114618,
+      "reviewer": 93940,
+      "target_met": false,
+      "ticket_sha256": "05f430626f84327630f03d15cf29aa9fbdb0916b66b9e905bc6500611def214c",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA00J3",
+      "whole_run": 77556,
+      "reviewer": 57320,
+      "target_met": true,
+      "ticket_sha256": "81677e2ed2e589fd09497d74e14087110ed890cb395f20af9d16cbfd85161aaf",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA05B",
+      "whole_run": 114881,
+      "reviewer": 94025,
+      "target_met": false,
+      "ticket_sha256": "fbe2d9ce82cd2d160093c0e80e2275d2857531e193a7ebbccec2f987565eb100",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA06B",
+      "whole_run": 93670,
+      "reviewer": 73321,
+      "target_met": false,
+      "ticket_sha256": "961b00bb5850973ff56ea753ee1223dac28878c739009309f84c0734b43b92b1",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA06D",
+      "whole_run": 114640,
+      "reviewer": 93874,
+      "target_met": false,
+      "ticket_sha256": "32ab82c7c02bed0512c533e94aebd8fcb542e00f5074e5742a52a540d415a77d",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA06C",
+      "whole_run": 101172,
+      "reviewer": 80685,
+      "target_met": false,
+      "ticket_sha256": "cbcb51dace010b36550762471c402743d30e258d92bfc2cf4b6fdd29f5c5f18b",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA07",
+      "whole_run": 113971,
+      "reviewer": 93401,
+      "target_met": false,
+      "ticket_sha256": "e6d3f5ed97555e796a424b6a4fd8a5566ba43cd1fc762ffc4625549cbe05afae",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF01C",
+      "whole_run": 95357,
+      "reviewer": 75784,
+      "target_met": false,
+      "ticket_sha256": "a2e999c70c36cfdbe25455aef165f6e8b83851a3b3a0e164508f328ce573a942",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF01B",
+      "whole_run": 102674,
+      "reviewer": 82920,
+      "target_met": false,
+      "ticket_sha256": "42d9ef8e6a9433b435ff6e6da62be25092795e726ad2f6e5064a2891f8ac13aa",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF02",
+      "whole_run": 88733,
+      "reviewer": 68940,
+      "target_met": true,
+      "ticket_sha256": "863b8207c3cad029ed961a2f8ef558e12cb6957d9a92b5b5955fdd4b60175d59",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF03D",
+      "whole_run": 97747,
+      "reviewer": 78056,
+      "target_met": false,
+      "ticket_sha256": "1ac8f649331a1b55b4d31f656e61898461b93bd1968cdf78c7389b87d2970178",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "O207F12",
+      "whole_run": 90194,
+      "reviewer": 78912,
+      "target_met": false,
+      "ticket_sha256": "d78d908e458f08f314bcf0bf36d4342df703f02fb94b4bc4ecdc7f77aa453546",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "O207F3",
+      "whole_run": 88589,
+      "reviewer": 77375,
+      "target_met": true,
+      "ticket_sha256": "a29305b73ab13a508b0346e9b250de2509f3046f7a1e2388a0cc891fb3fcf093",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES06D",
+      "whole_run": 90424,
+      "reviewer": 79225,
+      "target_met": false,
+      "ticket_sha256": "2ab380c4c712bc1f5269b4d0772bd984827108c9a4c5832e5ce5daeb16cce37a",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES06M2",
+      "whole_run": 92787,
+      "reviewer": 81592,
+      "target_met": false,
+      "ticket_sha256": "14925a2bdc7e2999a38ee63b809087d521fea69c5d4697c440873a828103c19d",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES06C2",
+      "whole_run": 91958,
+      "reviewer": 80764,
+      "target_met": false,
+      "ticket_sha256": "13c5559601dda797aa3ae25f3fdb6b86f96f259c73e9fa29fc37b4bc7117185d",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES06S",
+      "whole_run": 85463,
+      "reviewer": 74279,
+      "target_met": true,
+      "ticket_sha256": "0410754097ecdf87bf1762af632b624652eea106b55bd0535128b7322030a7ad",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES06E",
+      "whole_run": 84171,
+      "reviewer": 72977,
+      "target_met": true,
+      "ticket_sha256": "d469f5932f7c24d0bdded9541167f3ace9bc3785d46b0147fdf2e12b06cd9676",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES06V",
+      "whole_run": 89660,
+      "reviewer": 78444,
+      "target_met": false,
+      "ticket_sha256": "118f0f97b599a46943bf5c5cb22b48f8b034706abcebdf6ec3d15005c456dcfd",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA02F",
+      "whole_run": 114661,
+      "reviewer": 95479,
+      "target_met": false,
+      "ticket_sha256": "7899932d8afbb06cbaf38cdb22994ab27aa8bb3eefc51531c9852f8a259a4538",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "DATA08",
+      "whole_run": 115035,
+      "reviewer": 94188,
+      "target_met": false,
+      "ticket_sha256": "66319d1be8b53a23a1dcdaca8dfcc39d33f6260f57eef2c9004e873a1af3b5a2",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES05",
+      "whole_run": 80952,
+      "reviewer": 69555,
+      "target_met": true,
+      "ticket_sha256": "0a712431eebe95e3cf40f0dcf972306c691166041ce5b1e6ddaeca3abd8cbe58",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "RES06",
+      "whole_run": 90190,
+      "reviewer": 78868,
+      "target_met": false,
+      "ticket_sha256": "3da8889fc3444cae95a20b491cd29df21633a59f57e7488ef8ceefbd2119f6bc",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF02B",
+      "whole_run": 96875,
+      "reviewer": 77242,
+      "target_met": false,
+      "ticket_sha256": "54a7925c063151b8db74f363a09e47ccea04d8c4ec8245dc6ef5dec58fea3328",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF03B",
+      "whole_run": 114625,
+      "reviewer": 94685,
+      "target_met": false,
+      "ticket_sha256": "e6db28ea9be0cbb5f5ec55e38814bfd80e2ee95c7389fc160aa5d2d5ef38052a",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    },
+    {
+      "ticket": "PROOF04",
+      "whole_run": 107454,
+      "reviewer": 87093,
+      "target_met": false,
+      "ticket_sha256": "bb3a1dc408c980ad9fa658a1256e56a3ec634603acdede2237691f24d72c34c7",
+      "complete_input_hashes_and_tokens": true,
+      "original_work_reserves_equal": true
+    }
+  ],
+  "remaining_findings": [],
+  "context_decisions": {
+    "sha256": "07dab4249df1ae768852ceb6641ba083dd19e019bc4e154ebebcd3c74629b258",
+    "rows": 99,
+    "explicit_above_target_exceptions": 84,
+    "all_numeric_fields_match": true,
+    "rationale": "Each exact concern/title has current authority or whole-oracle coupling rationale, exact measured inputs and future full-input preflight. Accepted as bounded engineering tradeoff, not cheapest/global-minimum proof."
+  },
+  "merge_checks": {
+    "sha256": "fb49299dae159b0ad2dc92cd8f752c94f176e19ef358675a9f08d70d1795ca62",
+    "pairs": 76,
+    "formula_independently_recomputed": true,
+    "range": [
+      135926,
+      196588
+    ],
+    "under115200": 0,
+    "limitation": "Same-area adjacent heuristic with both full work reserves retained; not global optimality."
+  },
+  "final_normalization": {
+    "all99_size_headers": "Whole-run 256000/89600/115200/profile authority; no arbitrary LOC gate",
+    "stale_budget_json_governs_occurrences": 0,
+    "closure_wording_tickets": 32,
+    "DATA02F_closure_mandatory_tokens": 539
+  },
+  "integrated_review": {
+    "one_review_with_decomposed_work": [
+      "part-A plus part-A-recheck",
+      "part-B plus part-B-recheck",
+      "part-C plus A3 source/consumer, fit-recheck-1/2, closure-boundary affected continuations"
+    ],
+    "A": "A01 denied/full install ownership, A02 FUND06\u2192OPS01\u2192OPS02 dependency and current reservation boundary, A03 all14vectors plus6positives/5negatives closed by earlier independent affected recheck.",
+    "B": "B1 independent early contribution and complete later role-chain/query/identity/seven-duty proof; B2 full inherited6gate rows and current source authority closed by earlier independent affected recheck.",
+    "C": "C1 exactRun/Load, C2 inclusive reviewed budgets, C3 D203 actual query/delivery/history trace, C4 approved A3 source binding/current-guard clarification closed by this review and prior affected checks. Normalization-tail loss corrected and exactsection verified.",
+    "reuse": "Original accepted unchanged source/semantic assurance reused. No repeat full upstream design or all-doc substantive reread claimed."
+  },
+  "qualification": [
+    "Planning documentary fit only. Current complete input/context sums, original code/work/test/review/repair/closeout reserves, complete ticket reread, >=2500/10% companion reread and >=2500/8% tokenizer uncertainty are counted.",
+    "Fixed actual scratch state independently retokenized; external skill counts9430/3117/451 reuse earlier accepted assurance under read restriction.",
+    "15 meet89600 target,84 consciously reviewed exceptions below unchanged115200screen. Maximum115035 is44.9355% of256000,12965 below128000; reviewers53050\u201395479.",
+    "Actual future implementation/code/harness/subproject guidance/living history/tool output/CI unknown. Re-establish full actual inputs and required reads before dispatch; preserve reserves and decompose/extend at real seam before overflow.",
+    "No execution authorization, source/human/runtime gate passage, price estimate, benchmark, minimumcost partition, or future noncompaction guarantee."
+  ],
+  "evidence_hashes": {
+    "part-A-recheck.json": "e779266d272111eaa472e7c94dea96bf3732bfd37dc6b8ac699c37c3c777d115",
+    "part-B-recheck.json": "14741ef54e45d224818c514ced1fd3b4d5f58b268a701d64db866e0fa64b1c78",
+    "fit-recheck-1.json": "561988c57e3bca5bacb03fae5939fdae3543539bff9aaa3d25d7d7fbdfca69cd",
+    "fit-recheck-2.json": "576e6ad97d54973f744bdc90f11f6300a91b119e039a70f8ddef416247627257",
+    "closure-boundary-recheck.json": "0fa5c4c22a70f2ca0239bdbcd668fa5dcd9dd4d57d97bf3125d54b0f4f366190",
+    "A3-amendment-review.json": "e243100138c7d46db5198adad16ab462d390d1d7598f4cfaa0f0bdce5216e074"
+  }
+}

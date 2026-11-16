@@ -1,0 +1,3348 @@
+{
+  "work": "H4-P01",
+  "version": "1.0.0",
+  "status": "author candidate; independent review and root acceptance pending",
+  "prepared_at": "2026-11-11T15:24:25.471636+00:00",
+  "primary": "docs/design/H4_exports-digests-and-developer-experience.md",
+  "original_contract": {
+    "id": "H4",
+    "title": "Exports digests and developer experience",
+    "stream": "Product and UI UX",
+    "wave": 5,
+    "kind": "design",
+    "owner": "D",
+    "depends_on": [
+      "H1",
+      "G2",
+      "F5"
+    ],
+    "required_decisions": [
+      "Q-3"
+    ],
+    "questions": [
+      "Which delivery channels and developer products are actually in scope?",
+      "How do saved filters, exports, digests, sync cursors and webhooks explain changes and failures?",
+      "How do docs, metering, quotas and support allow independent activation?"
+    ],
+    "deliverables": [
+      "Selected delivery journeys, schema examples and documentation plan",
+      "Retry/correction/entitlement states"
+    ],
+    "acceptance": [
+      "Future channels are explicitly deferred rather than accidentally mandatory",
+      "Metering and retries do not charge duplicate economic events",
+      "Export correction limitations are communicated"
+    ],
+    "output": "docs/design/H4_exports-digests-and-developer-experience.md",
+    "strategy_sections": [
+      "4",
+      "5",
+      "16",
+      "18"
+    ]
+  },
+  "synthetic_provenance": {
+    "universe": "SYNTH-DEMO",
+    "origin": "New invented identifiers/statuses/clocks; no source/customer record or light disguise. Exact scope constant is required by G2 grammar, not evidence of Toronto coverage. All coverage/receipt/entitlement examples fictional.",
+    "wire_rule": "Synthetic banner exists here, never an added closed-schema property. Full instances in examples/value; HTTP headers described in primary.",
+    "scope": "Offline specification examples, not executable SDK/CLI/service, real preview, G7 kit or runtime proof.",
+    "reason_codes": "SYNTH reason strings illustrate shape; real responses must use reviewed G2/F5 safe reason catalog. No new server code catalog adopted."
+  },
+  "schema_authority": {
+    "path": "docs/design/G2_artifacts/P01_contract.json",
+    "selector": "/design_schema",
+    "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+    "uri": "urn:enargeia:schema:G2:1.0.0",
+    "imports": [
+      {
+        "schema_uri": "urn:enargeia:schema:F1:1.0.0",
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/type_system/schema",
+        "artifact_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+        "resolution": "Extract exact root; register its URI offline; local fragments resolve within extracted schema. Reject every unknown/remote URI; no network."
+      },
+      {
+        "schema_uri": "urn:enargeia:schema:F2:1.0.0",
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "artifact_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+        "resolution": "Extract exact root; register its URI offline; local fragments resolve within extracted schema. Reject every unknown/remote URI; no network."
+      },
+      {
+        "schema_uri": "urn:enargeia:schema:F3:1.0.0",
+        "path": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "artifact_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+        "resolution": "Extract exact root; register its URI offline; local fragments resolve within extracted schema. Reject every unknown/remote URI; no network."
+      },
+      {
+        "schema_uri": "urn:enargeia:schema:F4:1.0.0",
+        "path": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "artifact_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+        "resolution": "Extract exact root; register its URI offline; local fragments resolve within extracted schema. Reject every unknown/remote URI; no network."
+      },
+      {
+        "schema_uri": "urn:enargeia:schema:F5:1.0.0",
+        "path": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "artifact_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+        "resolution": "Extract exact root; register its URI offline; local fragments resolve within extracted schema. Reject every unknown/remote URI; no network."
+      },
+      {
+        "schema_uri": "urn:enargeia:schema:F6:1.0.0",
+        "path": "docs/design/F6_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "artifact_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+        "resolution": "Extract exact root; register its URI offline; local fragments resolve within extracted schema. Reject every unknown/remote URI; no network."
+      }
+    ],
+    "openapi": {
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982"
+    }
+  },
+  "examples": [
+    {
+      "id": "reference_request",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/NativeReferenceInput",
+      "operation_id": "createReference",
+      "role": "request",
+      "value": {
+        "scope_id": "toronto-permit-reference-v1",
+        "identifier": {
+          "permit_num": "000-SYNTH-DEMO-A",
+          "revision_num": "00"
+        }
+      }
+    },
+    {
+      "id": "reference_response",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/TenantReferenceView",
+      "operation_id": "createReference",
+      "role": "response",
+      "value": {
+        "reference_id": "SYNTH_reference_A",
+        "submitted_identifier": {
+          "permit_num": "000-SYNTH-DEMO-A",
+          "revision_num": "00"
+        },
+        "created_at": "2026-01-01T00:00:03Z",
+        "match_state": "matched",
+        "matched_public_ids": [
+          "SYNTH_public_case_A"
+        ],
+        "etag": "\"SYNTH-etag-1\"",
+        "use_as_shared_evidence": false
+      }
+    },
+    {
+      "id": "baseline_request",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselineRequest",
+      "operation_id": "createBaseline",
+      "role": "request",
+      "value": {
+        "scope_id": "toronto-permit-reference-v1",
+        "selection": "submitted_references",
+        "references": [
+          {
+            "permit_num": "000-SYNTH-DEMO-A",
+            "revision_num": "00"
+          },
+          {
+            "permit_num": "000-SYNTH-DEMO-MISS",
+            "revision_num": null
+          },
+          {
+            "permit_num": "000-SYNTH-DEMO-AMB",
+            "revision_num": null
+          }
+        ],
+        "allow_stale": false,
+        "limit": 2
+      }
+    },
+    {
+      "id": "watchlist_baseline_request",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselineRequest",
+      "operation_id": "createBaseline",
+      "role": "request",
+      "value": {
+        "scope_id": "toronto-permit-reference-v1",
+        "selection": "watchlist",
+        "references": [],
+        "allow_stale": false,
+        "limit": 2
+      }
+    },
+    {
+      "id": "baseline_page_1",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselinePage",
+      "operation_id": "createBaseline",
+      "role": "response",
+      "value": {
+        "snapshot_id": "SYNTH_snapshot_00000001",
+        "mode": "as_published",
+        "items": [
+          {
+            "input_index": 0,
+            "status": "success",
+            "cases": [
+              {
+                "public_id": "SYNTH_public_case_A",
+                "binding_version": "1",
+                "case_ref": {
+                  "id": "SYNTH_case_A",
+                  "version": "1"
+                },
+                "identity_state": "direct",
+                "successor_public_ids": [],
+                "semantic_state": "supported",
+                "interpretation": "native_reference_only",
+                "source_native_identifier": {
+                  "permit_num": "000-SYNTH-DEMO-A",
+                  "revision_num": "00"
+                },
+                "assertions": [
+                  {
+                    "assertion_ref": {
+                      "id": "SYNTH_assertion_01",
+                      "version": "1"
+                    },
+                    "predicate_ref": {
+                      "id": "SYNTH_predicate_status",
+                      "version": "1"
+                    },
+                    "native_field": "STATUS",
+                    "cell": {
+                      "state": "present",
+                      "native_type": "string",
+                      "native_value": "SYNTH_STATUS_A",
+                      "parse_state": "valid",
+                      "representation_value": "SYNTH_STATUS_A",
+                      "precision": null,
+                      "timezone": null,
+                      "reason": null
+                    },
+                    "valid": {
+                      "kind": "unknown",
+                      "domain": "unknown",
+                      "start": {
+                        "state": "unknown",
+                        "clock": null,
+                        "unknown_reason": "no source-valid instant asserted"
+                      },
+                      "end": {
+                        "state": "unknown",
+                        "clock": null,
+                        "unknown_reason": "no source-valid instant asserted"
+                      },
+                      "bounds": "unknown",
+                      "uncertainty_basis": "unknown",
+                      "meaning": "source-native status; effective time unknown",
+                      "limitations": [
+                        "No physical progress inference."
+                      ]
+                    },
+                    "known_from": {
+                      "id": "SYNTH_commit_01",
+                      "sequence": "1",
+                      "committed_at": "2026-01-01T00:00:00Z",
+                      "order_scope": "SYNTH-DEMO",
+                      "visibility": {
+                        "sample_basis": "in_transaction_lower_bound_not_visibility",
+                        "visible_by": "2026-01-01T00:00:02Z",
+                        "evidence": "commit_acknowledgement"
+                      }
+                    },
+                    "known_to": null,
+                    "inferred_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "evidence_ids": [
+                  "SYNTH_evidence_0001"
+                ],
+                "coverage_ids": [
+                  "SYNTH_coverage_01"
+                ],
+                "publication_ref": {
+                  "id": "SYNTH_publication_01",
+                  "version": "1"
+                },
+                "published_at": "2026-01-01T00:00:01Z",
+                "limitations": [
+                  "Synthetic source-native baseline; no physical project claim."
+                ],
+                "publication_visibility": {
+                  "sample_basis": "in_transaction_lower_bound_not_visibility",
+                  "visible_by": "2026-01-01T00:00:02Z",
+                  "evidence": "commit_acknowledgement"
+                }
+              }
+            ],
+            "reason_codes": [
+              "synthetic_supported_native_reference"
+            ]
+          },
+          {
+            "input_index": 1,
+            "status": "no_match_in_query",
+            "cases": [],
+            "reason_codes": [
+              "synthetic_no_match_within_declared_frame"
+            ]
+          }
+        ],
+        "coverage": [
+          {
+            "coverage_id": "SYNTH_coverage_01",
+            "scope_id": "toronto-permit-reference-v1",
+            "record_family": "SYNTH-DEMO native permit reference",
+            "health": "supported_current",
+            "supported_assertion_types": [
+              "source-native status only in synthetic scenario"
+            ],
+            "unsupported_claims": [
+              "physical progress",
+              "opening",
+              "complete history"
+            ],
+            "earliest_source_date": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "earliest_source_date",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "publisher_data_through": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "publisher_data_through",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "last_successful_observation": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "last_successful_observation",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "latest_attempt": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "latest_attempt",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "count_denominator": {
+              "value": null,
+              "unit": "source records",
+              "basis": "synthetic example; no population measured",
+              "unknown_reason": "no source observation"
+            },
+            "known_exclusions": [
+              "All real records; example is invented."
+            ],
+            "stale_reason": null,
+            "historical_availability": {
+              "mode": "source_history_availability",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "as_published_availability": {
+              "mode": "as_published_archive",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "retained_replay_availability": {
+              "mode": "retained_replay",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "replay_level": "unavailable"
+          }
+        ],
+        "next_cursor": "SYNTH_cursor_000000000000000000000001",
+        "change_cursor": null,
+        "complete": false
+      }
+    },
+    {
+      "id": "baseline_page_2",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/BaselinePage",
+      "operation_id": "getBaselinePage",
+      "role": "response",
+      "value": {
+        "snapshot_id": "SYNTH_snapshot_00000001",
+        "mode": "as_published",
+        "items": [
+          {
+            "input_index": 2,
+            "status": "ambiguous",
+            "cases": null,
+            "reason_codes": [
+              "synthetic_unresolved_binding"
+            ]
+          }
+        ],
+        "coverage": [
+          {
+            "coverage_id": "SYNTH_coverage_01",
+            "scope_id": "toronto-permit-reference-v1",
+            "record_family": "SYNTH-DEMO native permit reference",
+            "health": "supported_current",
+            "supported_assertion_types": [
+              "source-native status only in synthetic scenario"
+            ],
+            "unsupported_claims": [
+              "physical progress",
+              "opening",
+              "complete history"
+            ],
+            "earliest_source_date": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "earliest_source_date",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "publisher_data_through": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "publisher_data_through",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "last_successful_observation": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "last_successful_observation",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "latest_attempt": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "latest_attempt",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "count_denominator": {
+              "value": null,
+              "unit": "source records",
+              "basis": "synthetic example; no population measured",
+              "unknown_reason": "no source observation"
+            },
+            "known_exclusions": [
+              "All real records; example is invented."
+            ],
+            "stale_reason": null,
+            "historical_availability": {
+              "mode": "source_history_availability",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "as_published_availability": {
+              "mode": "as_published_archive",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "retained_replay_availability": {
+              "mode": "retained_replay",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "replay_level": "unavailable"
+          }
+        ],
+        "next_cursor": null,
+        "change_cursor": "SYNTH_cursor_000000000000000000000002",
+        "complete": true
+      }
+    },
+    {
+      "id": "evidence",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/EvidenceView",
+      "operation_id": "getEvidence",
+      "role": "response",
+      "value": {
+        "evidence_id": "SYNTH_evidence_0001",
+        "record_version_locator": "/v1/evidence/SYNTH_evidence_0001",
+        "resource_ref": {
+          "id": "SYNTH_resource_A",
+          "version": "1"
+        },
+        "representation": "field_projection",
+        "original_replay_available": false,
+        "observation_clock": {
+          "native_value": null,
+          "lower": null,
+          "upper": null,
+          "precision": "unknown",
+          "timezone": null,
+          "role": "actual_observation",
+          "unknown_reason": "synthetic_no_source_observation"
+        },
+        "source_clocks": [],
+        "attribution": [
+          "Invented example; no actual source data."
+        ],
+        "limitations": [
+          "This one evidence row owns only its fields; no assertion-array join."
+        ],
+        "fields": [
+          {
+            "name": "PERMIT_NUM",
+            "cell": {
+              "state": "present",
+              "native_type": "string",
+              "native_value": "000-SYNTH-DEMO-A",
+              "parse_state": "valid",
+              "representation_value": "000-SYNTH-DEMO-A",
+              "precision": null,
+              "timezone": null,
+              "reason": null
+            }
+          },
+          {
+            "name": "REVISION_NUM",
+            "cell": {
+              "state": "present",
+              "native_type": "string",
+              "native_value": "00",
+              "parse_state": "valid",
+              "representation_value": "00",
+              "precision": null,
+              "timezone": null,
+              "reason": null
+            }
+          },
+          {
+            "name": "STATUS",
+            "cell": {
+              "state": "present",
+              "native_type": "string",
+              "native_value": "SYNTH_STATUS_A",
+              "parse_state": "valid",
+              "representation_value": "SYNTH_STATUS_A",
+              "precision": null,
+              "timezone": null,
+              "reason": null
+            }
+          },
+          {
+            "name": "ISSUED_DATE",
+            "cell": {
+              "state": "explicit_null",
+              "native_type": "null",
+              "native_value": null,
+              "parse_state": "not_applicable",
+              "representation_value": null,
+              "precision": null,
+              "timezone": null,
+              "reason": null
+            }
+          },
+          {
+            "name": "COMPLETED_DATE",
+            "cell": {
+              "state": "source_omitted",
+              "native_type": "absent",
+              "native_value": null,
+              "parse_state": "not_applicable",
+              "representation_value": null,
+              "precision": null,
+              "timezone": null,
+              "reason": null
+            }
+          },
+          {
+            "name": "APPLICATION_DATE",
+            "cell": {
+              "state": "empty_string",
+              "native_type": "string",
+              "native_value": "",
+              "parse_state": "not_applicable",
+              "representation_value": "",
+              "precision": null,
+              "timezone": null,
+              "reason": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "changes_correction",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ChangePage",
+      "operation_id": "getChanges",
+      "role": "response",
+      "value": {
+        "snapshot_id": "SYNTH_snapshot_00000002",
+        "publications": [
+          {
+            "publication_ref": {
+              "id": "SYNTH_publication_02",
+              "version": "1"
+            },
+            "published_at": "2026-01-02T00:00:01Z",
+            "operations": [
+              {
+                "operation_id": "SYNTH_operation_correct_A",
+                "action": "correct",
+                "public_ids": [
+                  "SYNTH_public_case_A"
+                ],
+                "event_refs": [
+                  {
+                    "id": "SYNTH_same_claim_event_A",
+                    "version": "2"
+                  }
+                ],
+                "reason_codes": [
+                  "mapping_correction"
+                ],
+                "replaces_publications": [
+                  {
+                    "id": "SYNTH_publication_01",
+                    "version": "1"
+                  }
+                ],
+                "case": {
+                  "public_id": "SYNTH_public_case_A",
+                  "binding_version": "1",
+                  "case_ref": {
+                    "id": "SYNTH_case_A",
+                    "version": "2"
+                  },
+                  "identity_state": "direct",
+                  "successor_public_ids": [],
+                  "semantic_state": "supported",
+                  "interpretation": "native_reference_only",
+                  "source_native_identifier": {
+                    "permit_num": "000-SYNTH-DEMO-A",
+                    "revision_num": "00"
+                  },
+                  "assertions": [
+                    {
+                      "assertion_ref": {
+                        "id": "SYNTH_assertion_01",
+                        "version": "2"
+                      },
+                      "predicate_ref": {
+                        "id": "SYNTH_predicate_status",
+                        "version": "1"
+                      },
+                      "native_field": "STATUS",
+                      "cell": {
+                        "state": "present",
+                        "native_type": "string",
+                        "native_value": "SYNTH_STATUS_A",
+                        "parse_state": "valid",
+                        "representation_value": "SYNTH_STATUS_A_CORRECTED_LABEL",
+                        "precision": null,
+                        "timezone": null,
+                        "reason": null
+                      },
+                      "valid": {
+                        "kind": "unknown",
+                        "domain": "unknown",
+                        "start": {
+                          "state": "unknown",
+                          "clock": null,
+                          "unknown_reason": "no source-valid instant asserted"
+                        },
+                        "end": {
+                          "state": "unknown",
+                          "clock": null,
+                          "unknown_reason": "no source-valid instant asserted"
+                        },
+                        "bounds": "unknown",
+                        "uncertainty_basis": "unknown",
+                        "meaning": "source-native status; effective time unknown",
+                        "limitations": [
+                          "No physical progress inference."
+                        ]
+                      },
+                      "known_from": {
+                        "id": "SYNTH_commit_02",
+                        "sequence": "2",
+                        "committed_at": "2026-01-02T00:00:00Z",
+                        "order_scope": "SYNTH-DEMO",
+                        "visibility": {
+                          "sample_basis": "in_transaction_lower_bound_not_visibility",
+                          "visible_by": "2026-01-02T00:00:02Z",
+                          "evidence": "commit_acknowledgement"
+                        }
+                      },
+                      "known_to": null,
+                      "inferred_at": "2026-01-02T00:00:00Z"
+                    }
+                  ],
+                  "evidence_ids": [
+                    "SYNTH_evidence_0001"
+                  ],
+                  "coverage_ids": [
+                    "SYNTH_coverage_01"
+                  ],
+                  "publication_ref": {
+                    "id": "SYNTH_publication_02",
+                    "version": "1"
+                  },
+                  "published_at": "2026-01-02T00:00:01Z",
+                  "limitations": [
+                    "Synthetic source-native baseline; no physical project claim."
+                  ],
+                  "publication_visibility": {
+                    "sample_basis": "in_transaction_lower_bound_not_visibility",
+                    "visible_by": "2026-01-02T00:00:02Z",
+                    "evidence": "commit_acknowledgement"
+                  }
+                },
+                "coverage_ids": [
+                  "SYNTH_coverage_01"
+                ]
+              }
+            ],
+            "publication_visibility": {
+              "sample_basis": "in_transaction_lower_bound_not_visibility",
+              "visible_by": "2026-01-02T00:00:02Z",
+              "evidence": "commit_acknowledgement"
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "coverage_id": "SYNTH_coverage_01",
+            "scope_id": "toronto-permit-reference-v1",
+            "record_family": "SYNTH-DEMO native permit reference",
+            "health": "supported_current",
+            "supported_assertion_types": [
+              "source-native status only in synthetic scenario"
+            ],
+            "unsupported_claims": [
+              "physical progress",
+              "opening",
+              "complete history"
+            ],
+            "earliest_source_date": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "earliest_source_date",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "publisher_data_through": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "publisher_data_through",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "last_successful_observation": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "last_successful_observation",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "latest_attempt": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "latest_attempt",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "count_denominator": {
+              "value": null,
+              "unit": "source records",
+              "basis": "synthetic example; no population measured",
+              "unknown_reason": "no source observation"
+            },
+            "known_exclusions": [
+              "All real records; example is invented."
+            ],
+            "stale_reason": null,
+            "historical_availability": {
+              "mode": "source_history_availability",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "as_published_availability": {
+              "mode": "as_published_archive",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "retained_replay_availability": {
+              "mode": "retained_replay",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "replay_level": "unavailable"
+          }
+        ],
+        "next_cursor": "SYNTH_cursor_000000000000000000000003",
+        "caught_up": true
+      }
+    },
+    {
+      "id": "changes_empty_next_interval",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ChangePage",
+      "operation_id": "getChanges",
+      "role": "response",
+      "value": {
+        "snapshot_id": "SYNTH_snapshot_00000003",
+        "publications": [],
+        "coverage": [
+          {
+            "coverage_id": "SYNTH_coverage_01",
+            "scope_id": "toronto-permit-reference-v1",
+            "record_family": "SYNTH-DEMO native permit reference",
+            "health": "supported_current",
+            "supported_assertion_types": [
+              "source-native status only in synthetic scenario"
+            ],
+            "unsupported_claims": [
+              "physical progress",
+              "opening",
+              "complete history"
+            ],
+            "earliest_source_date": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "earliest_source_date",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "publisher_data_through": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "publisher_data_through",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "last_successful_observation": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "last_successful_observation",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "latest_attempt": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "latest_attempt",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "count_denominator": {
+              "value": null,
+              "unit": "source records",
+              "basis": "synthetic example; no population measured",
+              "unknown_reason": "no source observation"
+            },
+            "known_exclusions": [
+              "All real records; example is invented."
+            ],
+            "stale_reason": null,
+            "historical_availability": {
+              "mode": "source_history_availability",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "as_published_availability": {
+              "mode": "as_published_archive",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "retained_replay_availability": {
+              "mode": "retained_replay",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "replay_level": "unavailable"
+          }
+        ],
+        "next_cursor": "SYNTH_cursor_000000000000000000000004",
+        "caught_up": true
+      }
+    },
+    {
+      "id": "export_request",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportRequest",
+      "operation_id": "createExport",
+      "role": "request",
+      "value": {
+        "snapshot_id": "SYNTH_snapshot_00000001",
+        "format": "csv"
+      }
+    },
+    {
+      "id": "export_document",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportDocument",
+      "operation_id": "downloadExport",
+      "role": "response",
+      "value": {
+        "schema_version": "1.0",
+        "snapshot_id": "SYNTH_snapshot_00000001",
+        "items": [
+          {
+            "input_index": 0,
+            "status": "success",
+            "cases": [
+              {
+                "public_id": "SYNTH_public_case_A",
+                "binding_version": "1",
+                "case_ref": {
+                  "id": "SYNTH_case_A",
+                  "version": "1"
+                },
+                "identity_state": "direct",
+                "successor_public_ids": [],
+                "semantic_state": "supported",
+                "interpretation": "native_reference_only",
+                "source_native_identifier": {
+                  "permit_num": "000-SYNTH-DEMO-A",
+                  "revision_num": "00"
+                },
+                "assertions": [
+                  {
+                    "assertion_ref": {
+                      "id": "SYNTH_assertion_01",
+                      "version": "1"
+                    },
+                    "predicate_ref": {
+                      "id": "SYNTH_predicate_status",
+                      "version": "1"
+                    },
+                    "native_field": "STATUS",
+                    "cell": {
+                      "state": "present",
+                      "native_type": "string",
+                      "native_value": "SYNTH_STATUS_A",
+                      "parse_state": "valid",
+                      "representation_value": "SYNTH_STATUS_A",
+                      "precision": null,
+                      "timezone": null,
+                      "reason": null
+                    },
+                    "valid": {
+                      "kind": "unknown",
+                      "domain": "unknown",
+                      "start": {
+                        "state": "unknown",
+                        "clock": null,
+                        "unknown_reason": "no source-valid instant asserted"
+                      },
+                      "end": {
+                        "state": "unknown",
+                        "clock": null,
+                        "unknown_reason": "no source-valid instant asserted"
+                      },
+                      "bounds": "unknown",
+                      "uncertainty_basis": "unknown",
+                      "meaning": "source-native status; effective time unknown",
+                      "limitations": [
+                        "No physical progress inference."
+                      ]
+                    },
+                    "known_from": {
+                      "id": "SYNTH_commit_01",
+                      "sequence": "1",
+                      "committed_at": "2026-01-01T00:00:00Z",
+                      "order_scope": "SYNTH-DEMO",
+                      "visibility": {
+                        "sample_basis": "in_transaction_lower_bound_not_visibility",
+                        "visible_by": "2026-01-01T00:00:02Z",
+                        "evidence": "commit_acknowledgement"
+                      }
+                    },
+                    "known_to": null,
+                    "inferred_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "evidence_ids": [
+                  "SYNTH_evidence_0001"
+                ],
+                "coverage_ids": [
+                  "SYNTH_coverage_01"
+                ],
+                "publication_ref": {
+                  "id": "SYNTH_publication_01",
+                  "version": "1"
+                },
+                "published_at": "2026-01-01T00:00:01Z",
+                "limitations": [
+                  "Synthetic source-native baseline; no physical project claim."
+                ],
+                "publication_visibility": {
+                  "sample_basis": "in_transaction_lower_bound_not_visibility",
+                  "visible_by": "2026-01-01T00:00:02Z",
+                  "evidence": "commit_acknowledgement"
+                }
+              }
+            ],
+            "reason_codes": [
+              "synthetic_supported_native_reference"
+            ]
+          },
+          {
+            "input_index": 1,
+            "status": "no_match_in_query",
+            "cases": [],
+            "reason_codes": [
+              "synthetic_no_match_within_declared_frame"
+            ]
+          },
+          {
+            "input_index": 2,
+            "status": "ambiguous",
+            "cases": null,
+            "reason_codes": [
+              "synthetic_unresolved_binding"
+            ]
+          }
+        ],
+        "coverage": [
+          {
+            "coverage_id": "SYNTH_coverage_01",
+            "scope_id": "toronto-permit-reference-v1",
+            "record_family": "SYNTH-DEMO native permit reference",
+            "health": "supported_current",
+            "supported_assertion_types": [
+              "source-native status only in synthetic scenario"
+            ],
+            "unsupported_claims": [
+              "physical progress",
+              "opening",
+              "complete history"
+            ],
+            "earliest_source_date": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "earliest_source_date",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "publisher_data_through": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "publisher_data_through",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "last_successful_observation": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "last_successful_observation",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "latest_attempt": {
+              "native_value": null,
+              "lower": null,
+              "upper": null,
+              "precision": "unknown",
+              "timezone": null,
+              "role": "latest_attempt",
+              "unknown_reason": "synthetic_no_source_observation"
+            },
+            "count_denominator": {
+              "value": null,
+              "unit": "source records",
+              "basis": "synthetic example; no population measured",
+              "unknown_reason": "no source observation"
+            },
+            "known_exclusions": [
+              "All real records; example is invented."
+            ],
+            "stale_reason": null,
+            "historical_availability": {
+              "mode": "source_history_availability",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "as_published_availability": {
+              "mode": "as_published_archive",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "retained_replay_availability": {
+              "mode": "retained_replay",
+              "earliest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "earliest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "latest": {
+                "native_value": null,
+                "lower": null,
+                "upper": null,
+                "precision": "unknown",
+                "timezone": null,
+                "role": "latest",
+                "unknown_reason": "synthetic_no_source_observation"
+              },
+              "continuity": "unavailable",
+              "population_scope": "SYNTH-DEMO only",
+              "basis": "invented format example",
+              "replay_level": "unavailable",
+              "unknown_reason": "no real source capture",
+              "limitations": [
+                "Not real coverage or retained source history."
+              ]
+            },
+            "replay_level": "unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "export_queued",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportStatus",
+      "operation_id": "createExport",
+      "role": "response",
+      "value": {
+        "export_id": "SYNTH_export_00000001",
+        "state": "queued",
+        "format": "csv",
+        "snapshot_id": "SYNTH_snapshot_00000001",
+        "created_at": "2026-01-01T00:01:00Z",
+        "generated_at": null,
+        "expires_at": null,
+        "download_path": null,
+        "reason_codes": [],
+        "record_count": null,
+        "byte_count": null,
+        "download_token": null
+      }
+    },
+    {
+      "id": "export_ready",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportStatus",
+      "operation_id": "getExport",
+      "role": "response",
+      "value": {
+        "export_id": "SYNTH_export_00000001",
+        "state": "ready",
+        "format": "csv",
+        "snapshot_id": "SYNTH_snapshot_00000001",
+        "created_at": "2026-01-01T00:01:00Z",
+        "generated_at": "2026-01-01T00:01:01Z",
+        "expires_at": "2026-01-01T00:16:01Z",
+        "download_path": "/v1/exports/SYNTH_export_00000001/download",
+        "reason_codes": [],
+        "record_count": 3,
+        "byte_count": 13210,
+        "download_token": "SYNTH_cursor_000000000000000000000009"
+      }
+    },
+    {
+      "id": "export_restricted",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/ExportStatus",
+      "operation_id": "getExport",
+      "role": "response",
+      "value": {
+        "export_id": "SYNTH_export_00000001",
+        "state": "restricted",
+        "format": "csv",
+        "snapshot_id": "SYNTH_snapshot_00000001",
+        "created_at": "2026-01-01T00:01:00Z",
+        "generated_at": "2026-01-01T00:01:01Z",
+        "expires_at": "2026-01-01T00:16:01Z",
+        "download_path": null,
+        "reason_codes": [
+          "synthetic_current_release_denied"
+        ],
+        "record_count": 3,
+        "byte_count": 13210,
+        "download_token": null
+      }
+    },
+    {
+      "id": "error_reset",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error",
+      "operation_id": null,
+      "role": "error",
+      "value": {
+        "type": "about:blank",
+        "title": "Synthetic reset example",
+        "status": 409,
+        "code": "cursor_reset_required",
+        "request_id": "SYNTH_request_reset_0001",
+        "retry_after_seconds": null,
+        "reset_required": true
+      }
+    },
+    {
+      "id": "error_expired_cursor",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error",
+      "operation_id": null,
+      "role": "error",
+      "value": {
+        "type": "about:blank",
+        "title": "Synthetic expired_cursor example",
+        "status": 410,
+        "code": "cursor_reset_required",
+        "request_id": "SYNTH_request_expired_cursor_0001",
+        "retry_after_seconds": null,
+        "reset_required": true
+      }
+    },
+    {
+      "id": "error_quota",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error",
+      "operation_id": null,
+      "role": "error",
+      "value": {
+        "type": "about:blank",
+        "title": "Synthetic quota example",
+        "status": 429,
+        "code": "quota_exhausted",
+        "request_id": "SYNTH_request_quota_0001",
+        "retry_after_seconds": 60,
+        "reset_required": false
+      }
+    },
+    {
+      "id": "error_policy",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error",
+      "operation_id": null,
+      "role": "error",
+      "value": {
+        "type": "about:blank",
+        "title": "Synthetic policy example",
+        "status": 503,
+        "code": "policy_unavailable",
+        "request_id": "SYNTH_request_policy_0001",
+        "retry_after_seconds": null,
+        "reset_required": false
+      }
+    },
+    {
+      "id": "error_stale",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error",
+      "operation_id": null,
+      "role": "error",
+      "value": {
+        "type": "about:blank",
+        "title": "Synthetic stale example",
+        "status": 409,
+        "code": "source_stale",
+        "request_id": "SYNTH_request_stale_0001",
+        "retry_after_seconds": null,
+        "reset_required": false
+      }
+    },
+    {
+      "id": "error_conflict",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error",
+      "operation_id": null,
+      "role": "error",
+      "value": {
+        "type": "about:blank",
+        "title": "Synthetic conflict example",
+        "status": 409,
+        "code": "idempotency_conflict",
+        "request_id": "SYNTH_request_conflict_0001",
+        "retry_after_seconds": null,
+        "reset_required": false
+      }
+    },
+    {
+      "id": "usage",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/UsageView",
+      "operation_id": "getUsage",
+      "role": "response",
+      "value": {
+        "period_start": "2026-01-01T00:00:00Z",
+        "period_end": "2026-02-01T00:00:00Z",
+        "plan_version": "SYNTH_UNADOPTED",
+        "unit": "unique_case_version_reserved",
+        "included_limit": 10000,
+        "reserved": 1,
+        "correction_reserved": 1,
+        "extra_amount_minor": 0,
+        "currency": null,
+        "rate_limit_per_minute": 60
+      }
+    },
+    {
+      "id": "cancel_request",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CancelRequest",
+      "operation_id": "cancelSubscription",
+      "role": "request",
+      "value": {
+        "at_period_end": true
+      }
+    },
+    {
+      "id": "subscription_pending",
+      "schema_ref": "urn:enargeia:schema:G2:1.0.0#/$defs/SubscriptionView",
+      "operation_id": "getSubscription",
+      "role": "response",
+      "value": {
+        "subscription_id": "SYNTH_subscription_01",
+        "state": "pending",
+        "plan_version": "SYNTH_UNADOPTED",
+        "period_start": null,
+        "period_end": null,
+        "cancel_at_period_end": false,
+        "amount_minor": null,
+        "currency": null,
+        "provider_state": "unknown"
+      }
+    }
+  ],
+  "csv_example": {
+    "columns": [
+      "schema_version",
+      "snapshot_id",
+      "input_index",
+      "status",
+      "permit_num_json",
+      "revision_num_json",
+      "case_json",
+      "reason_codes_json",
+      "coverage_json"
+    ],
+    "text": "schema_version,snapshot_id,input_index,status,permit_num_json,revision_num_json,case_json,reason_codes_json,coverage_json\r\n1.0,SYNTH_snapshot_00000001,0,success,\"\"\"000-SYNTH-DEMO-A\"\"\",\"\"\"00\"\"\",\"{\"\"public_id\"\":\"\"SYNTH_public_case_A\"\",\"\"binding_version\"\":\"\"1\"\",\"\"case_ref\"\":{\"\"id\"\":\"\"SYNTH_case_A\"\",\"\"version\"\":\"\"1\"\"},\"\"identity_state\"\":\"\"direct\"\",\"\"successor_public_ids\"\":[],\"\"semantic_state\"\":\"\"supported\"\",\"\"interpretation\"\":\"\"native_reference_only\"\",\"\"source_native_identifier\"\":{\"\"permit_num\"\":\"\"000-SYNTH-DEMO-A\"\",\"\"revision_num\"\":\"\"00\"\"},\"\"assertions\"\":[{\"\"assertion_ref\"\":{\"\"id\"\":\"\"SYNTH_assertion_01\"\",\"\"version\"\":\"\"1\"\"},\"\"predicate_ref\"\":{\"\"id\"\":\"\"SYNTH_predicate_status\"\",\"\"version\"\":\"\"1\"\"},\"\"native_field\"\":\"\"STATUS\"\",\"\"cell\"\":{\"\"state\"\":\"\"present\"\",\"\"native_type\"\":\"\"string\"\",\"\"native_value\"\":\"\"SYNTH_STATUS_A\"\",\"\"parse_state\"\":\"\"valid\"\",\"\"representation_value\"\":\"\"SYNTH_STATUS_A\"\",\"\"precision\"\":null,\"\"timezone\"\":null,\"\"reason\"\":null},\"\"valid\"\":{\"\"kind\"\":\"\"unknown\"\",\"\"domain\"\":\"\"unknown\"\",\"\"start\"\":{\"\"state\"\":\"\"unknown\"\",\"\"clock\"\":null,\"\"unknown_reason\"\":\"\"no source-valid instant asserted\"\"},\"\"end\"\":{\"\"state\"\":\"\"unknown\"\",\"\"clock\"\":null,\"\"unknown_reason\"\":\"\"no source-valid instant asserted\"\"},\"\"bounds\"\":\"\"unknown\"\",\"\"uncertainty_basis\"\":\"\"unknown\"\",\"\"meaning\"\":\"\"source-native status; effective time unknown\"\",\"\"limitations\"\":[\"\"No physical progress inference.\"\"]},\"\"known_from\"\":{\"\"id\"\":\"\"SYNTH_commit_01\"\",\"\"sequence\"\":\"\"1\"\",\"\"committed_at\"\":\"\"2026-01-01T00:00:00Z\"\",\"\"order_scope\"\":\"\"SYNTH-DEMO\"\",\"\"visibility\"\":{\"\"sample_basis\"\":\"\"in_transaction_lower_bound_not_visibility\"\",\"\"visible_by\"\":\"\"2026-01-01T00:00:02Z\"\",\"\"evidence\"\":\"\"commit_acknowledgement\"\"}},\"\"known_to\"\":null,\"\"inferred_at\"\":\"\"2026-01-01T00:00:00Z\"\"}],\"\"evidence_ids\"\":[\"\"SYNTH_evidence_0001\"\"],\"\"coverage_ids\"\":[\"\"SYNTH_coverage_01\"\"],\"\"publication_ref\"\":{\"\"id\"\":\"\"SYNTH_publication_01\"\",\"\"version\"\":\"\"1\"\"},\"\"published_at\"\":\"\"2026-01-01T00:00:01Z\"\",\"\"limitations\"\":[\"\"Synthetic source-native baseline; no physical project claim.\"\"],\"\"publication_visibility\"\":{\"\"sample_basis\"\":\"\"in_transaction_lower_bound_not_visibility\"\",\"\"visible_by\"\":\"\"2026-01-01T00:00:02Z\"\",\"\"evidence\"\":\"\"commit_acknowledgement\"\"}}\",\"[\"\"synthetic_supported_native_reference\"\"]\",\"[{\"\"coverage_id\"\":\"\"SYNTH_coverage_01\"\",\"\"scope_id\"\":\"\"toronto-permit-reference-v1\"\",\"\"record_family\"\":\"\"SYNTH-DEMO native permit reference\"\",\"\"health\"\":\"\"supported_current\"\",\"\"supported_assertion_types\"\":[\"\"source-native status only in synthetic scenario\"\"],\"\"unsupported_claims\"\":[\"\"physical progress\"\",\"\"opening\"\",\"\"complete history\"\"],\"\"earliest_source_date\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest_source_date\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"publisher_data_through\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"publisher_data_through\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"last_successful_observation\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"last_successful_observation\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest_attempt\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest_attempt\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"count_denominator\"\":{\"\"value\"\":null,\"\"unit\"\":\"\"source records\"\",\"\"basis\"\":\"\"synthetic example; no population measured\"\",\"\"unknown_reason\"\":\"\"no source observation\"\"},\"\"known_exclusions\"\":[\"\"All real records; example is invented.\"\"],\"\"stale_reason\"\":null,\"\"historical_availability\"\":{\"\"mode\"\":\"\"source_history_availability\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"as_published_availability\"\":{\"\"mode\"\":\"\"as_published_archive\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"retained_replay_availability\"\":{\"\"mode\"\":\"\"retained_replay\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"replay_level\"\":\"\"unavailable\"\"}]\"\r\n1.0,SYNTH_snapshot_00000001,1,no_match_in_query,\"\"\"000-SYNTH-DEMO-MISS\"\"\",null,null,\"[\"\"synthetic_no_match_within_declared_frame\"\"]\",\"[{\"\"coverage_id\"\":\"\"SYNTH_coverage_01\"\",\"\"scope_id\"\":\"\"toronto-permit-reference-v1\"\",\"\"record_family\"\":\"\"SYNTH-DEMO native permit reference\"\",\"\"health\"\":\"\"supported_current\"\",\"\"supported_assertion_types\"\":[\"\"source-native status only in synthetic scenario\"\"],\"\"unsupported_claims\"\":[\"\"physical progress\"\",\"\"opening\"\",\"\"complete history\"\"],\"\"earliest_source_date\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest_source_date\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"publisher_data_through\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"publisher_data_through\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"last_successful_observation\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"last_successful_observation\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest_attempt\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest_attempt\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"count_denominator\"\":{\"\"value\"\":null,\"\"unit\"\":\"\"source records\"\",\"\"basis\"\":\"\"synthetic example; no population measured\"\",\"\"unknown_reason\"\":\"\"no source observation\"\"},\"\"known_exclusions\"\":[\"\"All real records; example is invented.\"\"],\"\"stale_reason\"\":null,\"\"historical_availability\"\":{\"\"mode\"\":\"\"source_history_availability\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"as_published_availability\"\":{\"\"mode\"\":\"\"as_published_archive\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"retained_replay_availability\"\":{\"\"mode\"\":\"\"retained_replay\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"replay_level\"\":\"\"unavailable\"\"}]\"\r\n1.0,SYNTH_snapshot_00000001,2,ambiguous,\"\"\"000-SYNTH-DEMO-AMB\"\"\",null,null,\"[\"\"synthetic_unresolved_binding\"\"]\",\"[{\"\"coverage_id\"\":\"\"SYNTH_coverage_01\"\",\"\"scope_id\"\":\"\"toronto-permit-reference-v1\"\",\"\"record_family\"\":\"\"SYNTH-DEMO native permit reference\"\",\"\"health\"\":\"\"supported_current\"\",\"\"supported_assertion_types\"\":[\"\"source-native status only in synthetic scenario\"\"],\"\"unsupported_claims\"\":[\"\"physical progress\"\",\"\"opening\"\",\"\"complete history\"\"],\"\"earliest_source_date\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest_source_date\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"publisher_data_through\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"publisher_data_through\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"last_successful_observation\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"last_successful_observation\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest_attempt\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest_attempt\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"count_denominator\"\":{\"\"value\"\":null,\"\"unit\"\":\"\"source records\"\",\"\"basis\"\":\"\"synthetic example; no population measured\"\",\"\"unknown_reason\"\":\"\"no source observation\"\"},\"\"known_exclusions\"\":[\"\"All real records; example is invented.\"\"],\"\"stale_reason\"\":null,\"\"historical_availability\"\":{\"\"mode\"\":\"\"source_history_availability\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"as_published_availability\"\":{\"\"mode\"\":\"\"as_published_archive\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"retained_replay_availability\"\":{\"\"mode\"\":\"\"retained_replay\"\",\"\"earliest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"earliest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"latest\"\":{\"\"native_value\"\":null,\"\"lower\"\":null,\"\"upper\"\":null,\"\"precision\"\":\"\"unknown\"\",\"\"timezone\"\":null,\"\"role\"\":\"\"latest\"\",\"\"unknown_reason\"\":\"\"synthetic_no_source_observation\"\"},\"\"continuity\"\":\"\"unavailable\"\",\"\"population_scope\"\":\"\"SYNTH-DEMO only\"\",\"\"basis\"\":\"\"invented format example\"\",\"\"replay_level\"\":\"\"unavailable\"\",\"\"unknown_reason\"\":\"\"no real source capture\"\",\"\"limitations\"\":[\"\"Not real coverage or retained source history.\"\"]},\"\"replay_level\"\":\"\"unavailable\"\"}]\"\r\n",
+    "encoding": "UTF-8; no BOM; CRLF; RFC4180 quoting",
+    "sha256": "311d0b8774a4971b792fd2472c21e695782a6458914c8746c37792ee76c643de",
+    "byte_count": 13210,
+    "data_rows": 3,
+    "input_manifest": [
+      {
+        "permit_num": "000-SYNTH-DEMO-A",
+        "revision_num": "00"
+      },
+      {
+        "permit_num": "000-SYNTH-DEMO-MISS",
+        "revision_num": null
+      },
+      {
+        "permit_num": "000-SYNTH-DEMO-AMB",
+        "revision_num": null
+      }
+    ],
+    "json_document_example": "export_document",
+    "warning": "CSV is a snapshot, not operation feed. Native strings are JSON values, not spreadsheet formulas. Null/empty/omitted remain distinct."
+  },
+  "original_duties": {
+    "A2": [
+      {
+        "id": "OL-A2-0025",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0025]",
+        "original_sha256": "dfe6b654f6fd5d6e23d175cf1494ea92d43ed1d2244bd72220e703acb19d7f60",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "B3,F5,H3,H4,I2",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0083",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0083]",
+        "original_sha256": "30a63a4b72dada178140ca4770f5100946d5d11f847530b75d56082df3e796e9",
+        "H4_application": "§5 quota/transport/billing",
+        "remaining_owners": "F5,G2,H4,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0105",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0105]",
+        "original_sha256": "a2064e716877c49884f8e81f9642f273690fc2a7210d94372486cf3b94ed7499",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F4,F5,G2,H4,H5,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0107",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0107]",
+        "original_sha256": "5f8ab5fb32005abd09041b29f083d6a4f8c1ebb512a7f0f7f6bc3fb26952261e",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F5,H3,H4,I1",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0114",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0114]",
+        "original_sha256": "58b936ce8a7d29a0c16bcb0916b9a21b02f151480665f1b2d61513c166f613ee",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F5,G2,H4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0116",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0116]",
+        "original_sha256": "cc27bdf8994be7319ddc3fa768ac1211f2d1a5a5ed31bd5bd3bf971f8ce1c192",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F5,G2,H4,I2",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0117",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0117]",
+        "original_sha256": "c84694ecca164be4226d91df9c32c37e0e47c851a2c5994fdc8721962d63399a",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F5,G2,H4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0118",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0118]",
+        "original_sha256": "f0e9752e089ec6a50912bd623ebd1b1400077ea135ac2c1df51f8bfb2c5b5f4c",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "G2,H4,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0119",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0119]",
+        "original_sha256": "5aa705e4a9adeb462bc8406860e99af06aa2497545d006ba9864c825fccbd841",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F5,F6,G2,H3,H4,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0139",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0139]",
+        "original_sha256": "a14b576a2456f0bcecaec84b782b535abaf6a976a0bb1fa7e0c1999c0515648f",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F6,G2,H4,I2,I4",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0156",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0156]",
+        "original_sha256": "1588a3e1222fdb7c136aa561cd262708a01ed6e1e784752e7e665a479242c0d6",
+        "H4_application": "§5 quota/transport/billing",
+        "remaining_owners": "G2,H4,I2,I4",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0163",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0163]",
+        "original_sha256": "5c4a35f9d58d3fe6e0f743832cd80b83333a69622cfad14a2ba0c4e01a9494df",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "G2,H4,E4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0164",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0164]",
+        "original_sha256": "b07f5bbdc1ef16d24b98f00a3e82bfd2bd56cb33709b8c4ebceabfe85eab7149",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "G2,H4,E4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0165",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0165]",
+        "original_sha256": "602c523ae38b8523231b3d71221830a9129d13b5dd61a5180556e1b582e5cc08",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "G2,H4,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0166",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0166]",
+        "original_sha256": "abdda881e8f97b29851b7af531a0d3b2f7c7b18673f7380e1366602b064b586b",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "G2,G3,H4,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0167",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0167]",
+        "original_sha256": "64a07246547f19f3e59cfd2691cfbabc568a7616cde89c37a99dcbf4ac96a334",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "G2,G3,H4,I2,I4",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0206",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0206]",
+        "original_sha256": "9ab32bbfb29b6277d37dab35d461c191971386167307adfb8bad8fdef8251b0e",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F1,F2,F3,F4,F5,F6,G1,G2,G3,G4,G5,G6,G7,H1,H2,H3,H4,H5,H6,H7,I1,I2,I3,I4,J1,O4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0207",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0207]",
+        "original_sha256": "015f4275d7342fe85cb6e1099b0cfecc332c7f7127fb34506c4e2a79af57b9c3",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F6,H4,I2,I4,J1",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0209",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0209]",
+        "original_sha256": "05b99a1fd7fba8c2cf6793a63a4ccb82687d18f618c14aeaed41b081ee3af1ed",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "H1,H2,H3,H4,H5,H6,H7,I4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0229",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0229]",
+        "original_sha256": "6bb2b7000c2856b45d8c168a7688715af5a999cec5a08a35ba07abbd93409c5c",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F6,G2,H4,I2",
+        "remaining_closure": "Executed policy-filtered API contract tests for cursors under mutation, bounded query cost and unsupported/stale states, followed by appropriate mounted runtime proof.",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0230",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0230]",
+        "original_sha256": "6fc80079f05e951859df0951b6c6e2d82d89f455ad00b3bf24cbc9acb7037b84",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "H1,H3,H4,H7",
+        "remaining_closure": "Chosen workflow prototype/usability criteria followed by actual unfamiliar-user task evidence in mounted UI and bounded export behavior; fixture success alone cannot prove independent usability.",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0232",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0232]",
+        "original_sha256": "33dfe346747b3b7ecd72ffe70acb6530f816b1130d7686d90cf3cf433b5519ac",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "G2,H4,I2,I4",
+        "remaining_closure": "Executed signed digest/webhook retry/replay/retraction tests plus actual transport/runtime delivery and failure-isolation evidence for selected channels.",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0233",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0233]",
+        "original_sha256": "8549c85d290ec66420bfb5809955860a10ac17a132029dba8b58fd82086d1f8f",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "H2,H3,H4,I4",
+        "remaining_closure": "Documentation/coverage/UI-to-contract checks using actual source dates/exclusions and executable example responses; publishable claims require dated measurements, not synthetic coverage.",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0287",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0287]",
+        "original_sha256": "acc98beecf7c8ba5a137740ead28c7fda616ac06e021e3906178e495626a8206",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "D1,D8,E1,E4,H1,H2,H3,H4",
+        "remaining_closure": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0301",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0301]",
+        "original_sha256": "a0b77524b15d90eed8e4825c9bacaa7a4f3739f5f5451985e97c9f7bdf9fd298",
+        "H4_application": "§§2/6 independent activation and publication gates",
+        "remaining_owners": "B2,H2,H4,I3",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0318",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0318]",
+        "original_sha256": "8701bd739f8a2f0a13d063015a9523c2113dfabb53c4a2899b0b19d8ba36f4be",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "H1,H3,H4,E4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0319",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0319]",
+        "original_sha256": "44159e12f59308b3388c7ee18b266cd806dcb80f85845bfa48d1f9ec30cd38ce",
+        "H4_application": "§§2/6 independent activation and publication gates",
+        "remaining_owners": "D8,E4,F6,H1,H2,H4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0323",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0323]",
+        "original_sha256": "d47b6e77d5b65f35caf9d728f40c3e6fce02b6ee014fa68b48ed190749297f85",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "F5,H3,H4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0326",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0326]",
+        "original_sha256": "27e17412aef3d73d30915a417cfe8da0e54183a5446db1015c3dbc33754dc70b",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "G3,H4,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0329",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0329]",
+        "original_sha256": "56deadcb5ea76bf15f8fcd7a3facd42eab948d75197b9fc8ee8e69d37b7f99c7",
+        "H4_application": "§§2/6 independent activation and publication gates",
+        "remaining_owners": "E4,G2,H2,H4",
+        "remaining_closure": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0330",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0330]",
+        "original_sha256": "0230babc3021be609f1b7ef92fd96f79a14f2f8def2af2d2b698d75a513dd91f",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "E4,G6,H2,H4,I3",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0331",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0331]",
+        "original_sha256": "28891c7d3a6abb4925cee8d0afb1b0745f5e0e645f70470981ba9ab4eb13024f",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "E4,H2,H4,I3",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0332",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0332]",
+        "original_sha256": "20fe7a8c19f47c28cd0421ec89940049625c4265e7e0c4f8ee672ad806318e68",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "D8,E4,G2,H4,I3",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0333",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0333]",
+        "original_sha256": "f084ad614aa89ffe26efc4319cc88569b6b202aa2a48773f88ed12c78369e1ed",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "D8,E4,G2,H4,I3",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0334",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0334]",
+        "original_sha256": "5f24fcb102b8434ada20e292b81410236460ac79f3407abc5ba06251d405486c",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "E4,H4,I3",
+        "remaining_closure": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0337",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0337]",
+        "original_sha256": "d42839856c012b179e0252f58fb8ec618444cf67680ac71cbb2c553adf24aa35",
+        "H4_application": "§5 quota/transport/billing",
+        "remaining_owners": "G2,H4",
+        "remaining_closure": "Selected-scope design contract, alternatives and acceptance hooks; later fixture/integration proof before behavior is claimed",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0338",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0338]",
+        "original_sha256": "17fd5debf514a6acb115a75464cecc17ff7057aececf3344a5ffc090ef1a45a6",
+        "H4_application": "§5 quota/transport/billing",
+        "remaining_owners": "G2,H4,I2",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0339",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0339]",
+        "original_sha256": "b838f7fbe1648a27c38378ca3c088e1b543c9b9c94008774ff0132d6967f8566",
+        "H4_application": "§§2–4 selected sync/export semantics",
+        "remaining_owners": "B1,F1,F6,G2,G6,H4",
+        "remaining_closure": "Current permitted source/policy capture and profile; exact semantics/rights resolved or gated; OBS-A1-03 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0341",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0341]",
+        "original_sha256": "b4d3ad1952372a99d119a37f8824bd52a2947e03b0d94932c2623bdcea9aa873",
+        "H4_application": "§§2/6 independent activation and publication gates",
+        "remaining_owners": "B2,D1,D2,D3,D4,D5,D6,D7,D8,H2,H4,G7",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0342",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0342]",
+        "original_sha256": "44424f12f11be487a0cb91ba0e2d0742283891fa7607d4a7af1b29bd75533870",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "D8,E4,H4",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0346",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0346]",
+        "original_sha256": "785dc05ca92393778a7ad4525b6a8a8b267491b4c992121e186bbeedcbba7309",
+        "H4_application": "§§2/6 independent activation and publication gates",
+        "remaining_owners": "D8,H4,I3",
+        "remaining_closure": "Representative buyer-specific field evidence with denominators and permitted contact routes; OBS-A1-05 remains open",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0351",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0351]",
+        "original_sha256": "629333f7aea890b96422ce5cbfb4de9456558ced9e51e9a3ecc248f1a0f25b49",
+        "H4_application": "§7 explicit Q3 dispositions and future trigger",
+        "remaining_owners": "E4,H4,I3",
+        "remaining_closure": "Explicit Q-3/Q-4 disposition with evidence, scope and revisit trigger; later Q-5 ratification",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      },
+      {
+        "id": "OL-A2-0426",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0426]",
+        "original_sha256": "29fa8d09c106aa8a6d61d4558748f05ab1bcee3f276928c36a280bbaf830268f",
+        "H4_application": "§§2/6 independent activation and publication gates",
+        "remaining_owners": "E4,G2,H2,H3,H4,I4",
+        "remaining_closure": "Adopted executable acceptance contract plus later actual implementation test/rehearsal evidence",
+        "status": "Design contribution only; full original compound meaning remains; no empirical layer passed."
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-01",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-01",
+        "original_sha256": "57d641f372780314fd9d1ca60f02186797b537b696e10babacb6094b1e4cf497",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-02",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-02",
+        "original_sha256": "488b69b74b667016a74dc2cb338d8d12d46d773b5d3b52a8c24f88d5a7427f8a",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-04",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-04",
+        "original_sha256": "4fbd37bdd3a76338208641b2c29137f0bdaee09b253a7f826930a7823a20fd63",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-05",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-05",
+        "original_sha256": "cd57a2504ad8d0974e4f194c4aadab5ab66b0a34ce45e27ac6eaab62c5a231ae",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-06",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-06",
+        "original_sha256": "221e9fff0f8f131f1dd064efc68f1870ec61970babad0bdd2866e6645e99adc3",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-12",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-12",
+        "original_sha256": "00bc9295bca725fdbc6041916fde9edcc94419e5d9ec131a911a69e74275c6dd",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-15",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-15",
+        "original_sha256": "2917454bd83c370e60a826d765910be7ad1369d92d84d1ff9466e81323443837",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-16",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-16",
+        "original_sha256": "998dfd1257b25f22f66b0b587e4866d3ff896bf50e37fa2cbb05973a8c447a7c",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-17",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-17",
+        "original_sha256": "1078bd399c8c994f55528fe77ab5b7ae97e618d430803989ce8fe1fc383f4626",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-18",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-18",
+        "original_sha256": "15d64f7414bf25303ca65411549c75e9d4846ab6c74d1988471de05185e4df40",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-21",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-21",
+        "original_sha256": "fd2df0c0b7f588d17adb60544abfd5af295f2f75517a3fcfd1620558e3669f0b",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-SEC-22",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-SEC-22",
+        "original_sha256": "47ac48ff72d3e9d2aa7a99d36ed88b095de17455c773b5bcab9c0217c445fee5",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-HANDOFF-08",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-HANDOFF-08",
+        "original_sha256": "393a8e247911f58de0f0ed8148899f0d3b8823d8762e53fc3cca312700b23ef2",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-USER-01",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-USER-01",
+        "original_sha256": "ee4cecdc42b63a3e3b409ad2aeaef9b6fad185defcf16abd4536d24cf3cb87e7",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0025",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0025",
+        "original_sha256": "3f187e314dd4aa42fb056b19aa736108162d95de0dbe8940c4d6c0b5166328b8",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0083",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0083",
+        "original_sha256": "cf18fe10df2f4551ac4cd79d243d6ccbbbbc0bcbfe6d79cf0afd4790f0c99769",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0105",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0105",
+        "original_sha256": "d7d45c59a3c927e74875df082736e0d93002a5dc5e0ebbdcbb3d2a9e3705e0db",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0107",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0107",
+        "original_sha256": "db37f00133778e98281911e1a62d07464c34da53d4993ea78e9a057996381a5c",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0114",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0114",
+        "original_sha256": "4c789c0b8387e11ec7b481f73cd901743c7353e5a2aa592fdaca7a706367e7e2",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0116",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0116",
+        "original_sha256": "b9b5d5fc1cd9d4a692c12f3a1a4dc6859efff9f3934e8bf23ccb9b50d4b81b5f",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0117",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0117",
+        "original_sha256": "fac99fb2020765d50c5f5c150d33a9476290df39910ff620d73301742e3eb187",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0118",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0118",
+        "original_sha256": "3759faf82fc668981fb840067112945887df8d01b5c511af812fcb84d2534b19",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0119",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0119",
+        "original_sha256": "8558ae63da381cbfda9b6bd6a232aa7e684bd85f8530a0a0ee0ac5595a4aa38d",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0139",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0139",
+        "original_sha256": "6012f21e5d52ec3ac16fe204a1d986dcfe474ca6540acafbe6c285d056c20cd1",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0156",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0156",
+        "original_sha256": "5006dba697acea16a56f8a0ae3885a87a07b9c95185e2a3ca2aea05ea4b8a705",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0163",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0163",
+        "original_sha256": "99f6829af5532e6db23fd5852c41b7f1203e50f0465ebc450f3a7bdd53715c67",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0164",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0164",
+        "original_sha256": "e5b379c05a2c95840238a170541ebf08521461b8932d32fa7533f2f064555145",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0165",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0165",
+        "original_sha256": "6e3f1ef975d974340a2bddf8ea53bbd2e8164abeb4b9e673d59fad3500537768",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0166",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0166",
+        "original_sha256": "4fa598693f18e77ec469cd872b50d27539964139847c3186f46f21f3783cce7c",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0167",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0167",
+        "original_sha256": "15e93c55487d71e556f48d896c9d3d20445ba52ba73dff3c5750d8766eadbdbd",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0206",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0206",
+        "original_sha256": "966cf05b09656e36eae24985889d024296ad504a696c136abb8c3073b40002e1",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0207",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0207",
+        "original_sha256": "36289758f3a73c093b82bf349a308dbdaaa5153987821616e220796afd96be53",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0209",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0209",
+        "original_sha256": "51a752b3d87cc7ba80a76d405b71752449134ab0c6c41a91ce9ad743942baf1f",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0229",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0229",
+        "original_sha256": "d136aff25488715f9eedc7db6ccf79d8ed1d285cb2cb026a43f28eb4628e5013",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0230",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0230",
+        "original_sha256": "338863eea1b0260316eed5962e960c7416d785197b844570f04bd63bf07d24cf",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0232",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0232",
+        "original_sha256": "df677adcff1c2d5f190aa4737c03602b39f8aed2f68b25137890a26e9c468478",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0233",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0233",
+        "original_sha256": "6dad20f8c234896979f3636029b95a5f7146853a7dd5654328cff4eb3f59edf4",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0287",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0287",
+        "original_sha256": "71dad2801fe9d36deb2c715512424c4fa76d31719bd6c936ccf06310d38a10a4",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0301",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0301",
+        "original_sha256": "70780057132d411f94239409f6991ccd36de12a9c144a4821fb8afec44426b9f",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0318",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0318",
+        "original_sha256": "6f804cdc3068273bf5bfce27cbc814575532583b0d75e3ce74bb5cb7dec87bc9",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0319",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0319",
+        "original_sha256": "f1237ae8c44ee5438ec1986dfbb5fb89f57bfc118eeb4c6b01591941e5ab1eae",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0323",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0323",
+        "original_sha256": "833619523c64e46d733d986e867a680f90a605ca4e4f4e48bcc35be89e64b903",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0326",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0326",
+        "original_sha256": "15700042cc07885af5f73bcfb58f70d5b2439734b34fc8d12e65bf09fb000ee0",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0329",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0329",
+        "original_sha256": "e0acbdf3891e7cb436895be0b295cd3eec0b32f5bafd100f9e2ac1b7fe300be2",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0330",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0330",
+        "original_sha256": "0e4bc060f4fd378c5888696c8f3a3c86338ad207b8ccca0d3aa732feb28283d1",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0331",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0331",
+        "original_sha256": "f5019cec3d1bb4c5ab86479676d20a58fd03d4c7e41d8d80e657d8f7c31df3ed",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0332",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0332",
+        "original_sha256": "26b6ef9fd453da26af993fdaacff9d52463433f6900c67583dcf9417f83a8079",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0333",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0333",
+        "original_sha256": "badc5530dd26fddedff87f78851a1e6a5eb0b848de091e3c064cb3ceb547392b",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0334",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0334",
+        "original_sha256": "3ac784e62ab93f48bf9f474494e7d67edef2ecd17b53e0cc4939756469c8f25f",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0337",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0337",
+        "original_sha256": "ec5ff3d7b33b7db48f6d0a5e2adac175af129d484cde8f76c0def3e75789c20c",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0338",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0338",
+        "original_sha256": "228dda733a0bedfdae9c23de3a06117900f130db49514e4d9bd3766657a8511a",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0339",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0339",
+        "original_sha256": "649934c1b117f3abed08503c630c25774c5bcd7d754f83dd051ab0c7bf083daa",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0341",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0341",
+        "original_sha256": "b603774e896571066d80e8900ff0f6dc0e6fe1ac02f03c66e5654c9fd25f5720",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0342",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0342",
+        "original_sha256": "8bd4be9fc0dfdc72367a20caab8cfe9d43be126293ad1bab7d963c964b40a189",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0346",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0346",
+        "original_sha256": "d1f71f0caaed32cbac29d30cd0c2663298c1811561754061ed341c1a4198b855",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0351",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0351",
+        "original_sha256": "bee2897ef40f1ae4e53c8635836d9fe9891949507a8484ee93d8dd10022d033b",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      },
+      {
+        "id": "OL-A2-0426",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table first column = OL-A2-0426",
+        "original_sha256": "b136d42f6409bc51f077ae5a9c3caae8f0ff1dc03cec7cce7e3bf4c1d971490e",
+        "H4_application": "§§1–8 and matching A2 duty; full source row preserved at selector"
+      }
+    ],
+    "packet_acceptance": [
+      {
+        "id": "AC-A2-01",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-01]",
+        "original_sha256": "f1e862c8bc2bb4689a7501e0ca0bcf0bfa653c19826f8070ac6a71870cc426e3",
+        "H4_application": "§§1/6/7/8 scope, evidence class, independent activation, bounded work and separate readiness; original compound owners/layers unchanged"
+      },
+      {
+        "id": "AC-A2-02",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-02]",
+        "original_sha256": "f03d64474813dce4778af96ab9e0a7a9435c0148643b44cde89c35df5f32a039",
+        "H4_application": "§§1/6/7/8 scope, evidence class, independent activation, bounded work and separate readiness; original compound owners/layers unchanged"
+      },
+      {
+        "id": "AC-A2-03",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-03]",
+        "original_sha256": "4d5dcbe563ddfbf812715c33f27221d27b4c6035e25c1bc9b70de553f09800b9",
+        "H4_application": "§§1/6/7/8 scope, evidence class, independent activation, bounded work and separate readiness; original compound owners/layers unchanged"
+      },
+      {
+        "id": "AC-A2-04",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-04]",
+        "original_sha256": "7b73b18cefd69b3f44db41b355998bf11be8a00b3236c0cf684f9a9e2733d402",
+        "H4_application": "§§1/6/7/8 scope, evidence class, independent activation, bounded work and separate readiness; original compound owners/layers unchanged"
+      },
+      {
+        "id": "AC-A2-05",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-05]",
+        "original_sha256": "e9272a03f4bc639dbd0da9ffad5a4a28428d173709e21af2355cfc9fb2cf2c54",
+        "H4_application": "§§1/6/7/8 scope, evidence class, independent activation, bounded work and separate readiness; original compound owners/layers unchanged"
+      },
+      {
+        "id": "AC-A2-06",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-06]",
+        "original_sha256": "f2caea0792b52a0dbbf88e8c544c871defec5371020a54651b4f0073121a55ab",
+        "H4_application": "§§1/6/7/8 scope, evidence class, independent activation, bounded work and separate readiness; original compound owners/layers unchanged"
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A1-01",
+        "original_sha256": "dc1ab2cafaf55121bdef18fd4153e8e8686fbfcb4c3f2c41f9a5f44502b9c8ef",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A1-02",
+        "original_sha256": "8c83c068b30567af94b6a35bc9d62e1bf42bd0cbb9d612cc400aba2c5cd2f951",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-03",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A1-03",
+        "original_sha256": "d08fac6b297ec209b397903acd6bbf23e9aa54f1949fb7620c66b81700c79470",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-04",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A1-04",
+        "original_sha256": "278f68d445392ba1cb52af8e88f7f59492cdcab0d22e653b8b090c2169d770a9",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A1-05",
+        "original_sha256": "3deff5dd49bde3d84b09fc968ec584eba6565302326b37bd7735980fa52b56da",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-06",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A1-06",
+        "original_sha256": "ac2744ce7b4a2f4328325e5327ed9526c93137bff49edc4775ca147121af89cd",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A2-01",
+        "original_sha256": "acad0d957e28bc99808afc15422b4b5f9fe74f09fd348775f7b2a71af660c6a0",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A2-02",
+        "original_sha256": "cf7de85b65bb176bbe8c23120b4acf15d1d9897822eacc9281780259d6b9cdbb",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A3-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "obligation_id=OBS-A3-05",
+        "original_sha256": "57356edda22f0dfdae4993996e25bad508babaf8e32cccca33dea0b9fba1ff2e",
+        "H4_application": "§8 retained original owner/readout/evidence/blocked claim; no observation completed",
+        "status": "open"
+      }
+    ],
+    "RC": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "selector": "Explicit remaining consolidation duties / RC-1..4",
+      "H4_application": "§8 claim-specific reliance and explicit adoption; no archive certificate"
+    }
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0001",
+      "original_sha256": "29285ea0ded2ddc540fb9d50ed63f5b90e4318b95d2d120fad42929b2217916b",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0002",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0002",
+      "original_sha256": "d99d4119a1e0d63f87c036b97edb7759f9c509ec2a174925df55b2a85d73553a",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0003",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0003",
+      "original_sha256": "89f63602ed11a06cf7dfc21a7b1a3401d76d1ca9b76e1ccb8e59d25e65e42109",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0004",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0004",
+      "original_sha256": "8985e3800494b2f0e064a4a826f305d65e13e50c4ddf59a81a49bb98c16c63ae",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0005",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0005",
+      "original_sha256": "03eedffb6c9bacb4127209b3639387691915671f3fa7f7e8ccc126f05a2398ac",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0006",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0006",
+      "original_sha256": "7fa2336a3d728e715e811530d3d54714c8187b4d41876959ea3edbd2009b6706",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0007",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0007",
+      "original_sha256": "26f5cc37d2b12c807ef905497ddab24501e87bb1921e108a21514384f31ea35b",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0008",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0008",
+      "original_sha256": "799e453af896e3a1a74f9c3ad8e5372febdaab9f5192f593ce6288fd2bc5f2cb",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0009",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0009",
+      "original_sha256": "b9cf520590f5bc854482b4520a242abcab6fd4801618dfc07d4ae4900e5c6289",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-POL-0010",
+      "path": "docs/research/B1_access_rights_framework.md",
+      "selector": "Spec requirements emitted / REQ-POL-0010",
+      "original_sha256": "716905fd1295813d532ca8d7798d1fa05d255a88aeb717ecf77d9b6329e2cf3c",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "H4_application": "§§2/4/6 current exact-use/retention/attribution/release; source-specific and human/public gates survive.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "selector": "[req_id=REQ-TIME-0001]",
+      "original_sha256": "79ae52dab12f9f9bff7f1a8374817bf7336e693212d3bcd7f700b58b7b5d118d",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 clocks, unavailable history, historical addition and copy repair; no early/real-time claim.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "selector": "[req_id=REQ-TIME-0002]",
+      "original_sha256": "723dbd08d5e870d9cfe3b8f9ae6a390ef646d744a2530dbc8d0741ecbbadb421",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 clocks, unavailable history, historical addition and copy repair; no early/real-time claim.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "selector": "[req_id=REQ-TIME-0003]",
+      "original_sha256": "583c78e096ac056e73a3096f2628372a5a207552074ba6c4ba2a487f9018eac0",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 clocks, unavailable history, historical addition and copy repair; no early/real-time claim.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "selector": "[req_id=REQ-TIME-0004]",
+      "original_sha256": "70f58755c4b3f4c6069375747c8cbd35d28adb5a63436f89de9a5580fd34bf67",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "H4_application": "§§3/4 clocks, unavailable history, historical addition and copy repair; no early/real-time claim.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "selector": "Spec requirements emitted / REQ-GROWTH-0001",
+      "original_sha256": "2d35396f5090eac266a6aaf7d497b74b71b93f29af58e5c31b9e14eaa1881cf8",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§6/7 no broadened source/channel, independent incremental work/value before promotion.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "selector": "Spec requirements emitted / REQ-GROWTH-0002",
+      "original_sha256": "7430c2b0259c581c6d88be49a93d4cc6c56d384317f32a8b08493c20f45888ac",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H4_application": "§§6/7 no broadened source/channel, independent incremental work/value before promotion.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "selector": "Spec requirements emitted / REQ-GROWTH-0003",
+      "original_sha256": "09c610dc5e6913c508a9158af1a0bfe52280ca5a7827daf0f9e542036ece60e3",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H4_application": "§§6/7 no broadened source/channel, independent incremental work/value before promotion.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-ACQ-0001]",
+      "original_sha256": "699469e292a39dfa84008dfdbf26df50c8f903de6ea3e97fa474ad841b035532",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 partial frame, native cells and reset; no source absence from failed sweep.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-ACQ-0002]",
+      "original_sha256": "755a3373d4e60a3117a6fa8a7e9885ca998e079e55f236efd1a8f4fe8801dfef",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 partial frame, native cells and reset; no source absence from failed sweep.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-ACQ-0003]",
+      "original_sha256": "872752cecacaf9fe6c7ad714c857a197257083b06bb706d82862bfd68dd24194",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 partial frame, native cells and reset; no source absence from failed sweep.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-IDENT-0001]",
+      "original_sha256": "002ec4b2dd7d8801b1585c7a9fe967c2f4fbca7524ad5cba5eb56ef9c5caedf5",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 opaque identities, explicit ambiguity and coherent successor correction.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-IDENT-0002]",
+      "original_sha256": "16ce08243cb30790b1ee3bad8198649d1d7927b4d73be27c19e4e4bdcffd5e04",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 opaque identities, explicit ambiguity and coherent successor correction.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-IDENT-0003]",
+      "original_sha256": "92089f61d376bd30223110150c798c1e3d5bd50fadc6f9545efe5b72b57ad9dd",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 opaque identities, explicit ambiguity and coherent successor correction.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-NORM-0001]",
+      "original_sha256": "01b6fb107a4f8d5cd21d68f41d4e50824383295a274e8681cc9b50c46cf7ebd2",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 literal versus mapping correction; no private preference as shared truth.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-NORM-0002]",
+      "original_sha256": "fa97a40d4a2f1f249cc3d5ec78a55eb628282f137e5b3281fb75743a5c0008e1",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4 literal versus mapping correction; no private preference as shared truth.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-NORM-0003]",
+      "original_sha256": "4286fe4e5c041dfd4e020cab6c91ad2daf1c229ca3e8e4e3ba5e3f79e08c2947",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H4_application": "§§3/4 literal versus mapping correction; no private preference as shared truth.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-EVENT-0001]",
+      "original_sha256": "4a9830ad524044521be6511ae6e0858d1a0c1a113492d5a1e66a200654a9ff10",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4/5 sync, human attention and required correction separate; stable same claim.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-EVENT-0002]",
+      "original_sha256": "2852c3a9bf3b2bf8ae9eac4c02d24db5227658bd192c6edf028270086ee32080",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4/5 sync, human attention and required correction separate; stable same claim.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-EVENT-0003]",
+      "original_sha256": "5edec9a91f08c56aaae608909396da8d723999eaadf6ecf340f3b000629bc2f8",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§3/4/5 sync, human attention and required correction separate; stable same claim.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "selector": "Spec requirements emitted / REQ-SEC-0001",
+      "original_sha256": "87553f140e47e7e2b549c8e3486e3c723ec7483eebde3a107de868136029b474",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§2/4 current tenant/principal/bearer/token gates and safe support.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "selector": "Spec requirements emitted / REQ-SEC-0002",
+      "original_sha256": "623946c78392ccf363e050f83e82362d5da733cc5e71c494cd5457e6a47aeb84",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§2/4 current tenant/principal/bearer/token gates and safe support.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "selector": "Spec requirements emitted / REQ-JOB-0001",
+      "original_sha256": "181c349cf0870af3740539eba88108de4d40965147565d3f259bdbc3eef35526",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H4_application": "§§4/5 bounded retries, unknown effects and pending owned correction.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "selector": "Spec requirements emitted / REQ-JOB-0002",
+      "original_sha256": "8a36a2339c4fda0b86c5733de5d03682887bdf08c621ce3d24358f3073f75041",
+      "hash_basis": "exact_definition_line",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H4_application": "§§4/5 bounded retries, unknown effects and pending owned correction.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-OPS-0001]",
+      "original_sha256": "3420b002bfe9ab8508ac7d24bb9a4226e90d9ce968ad05c026be44b8ca371642",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H4_application": "§§4/8 trusted recovery and actual mounted evidence required.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "selector": "/new_requirements[req_id=REQ-OPS-0002]",
+      "original_sha256": "ddf50c5ce09069952741f83a52356a81758c2f88237b2ac2c1db6779db3e40be",
+      "hash_basis": "canonical_json",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H4_application": "§§4/8 trusted recovery and actual mounted evidence required.",
+      "status": "proposed; all original layers unpassed; RC3/O1/O2/O5 adoption remains"
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-UX-0300..0399",
+  "gates": [
+    "F1 U01–U06 exact before-act authority",
+    "Phase0/source/depth/retention/OBS/RC gates",
+    "H1-S1 real admitted public preview",
+    "H2-S1–S4 and H3-S1 J1 reconciliation",
+    "Q4 consequential numeric/commercial/support adoption",
+    "I2 actual-code and I4 mounted transport/recovery",
+    "I3 actual buyer/repeat/payment/renewal",
+    "H7 actual founder feedback separately quoted",
+    "O5 exact-version Q5 ratification; O6 explicit accepted handoff; separate build authorization"
+  ],
+  "resource_use": {
+    "source_actions": 0,
+    "search_queries": 0,
+    "native_requests": 0,
+    "inference_requests": 0,
+    "downloads": 0,
+    "accounts": 0,
+    "payments": 0,
+    "outreach": 0,
+    "publication": 0,
+    "production_implementation": 0,
+    "wall_and_allocated_minutes": "root execution-state authority",
+    "actual_tokens_cash_compute": "unknown"
+  },
+  "validation": {
+    "status": "PASS at design example scope only",
+    "repeatable_command": "python3 -B -I -c \"import json; exec(json.load(open('docs/design/H4_artifacts/P01_contract.json'))['validation']['recipe'])\"",
+    "recipe": "import sys,json,hashlib,zipfile,socket,csv,io,copy,datetime,ssl\nfrom pathlib import Path\nroot=Path('/Users/stevenvitali/Enargeia')\nread=lambda p:json.loads((root/p).read_text())\ndef deny(*args,**kwargs): raise RuntimeError('network denied during H4 validation')\nsocket.socket=deny;socket.create_connection=deny\nsetup=read('docs/design/G2_artifacts/P01_source_evidence.json')['setup']\nverified=0\nfor wheel in setup['manifest'][:3]:\n    raw=Path(wheel['path']).read_bytes()\n    assert hashlib.sha256(raw).hexdigest()==wheel['sha256']\n    with zipfile.ZipFile(io.BytesIO(raw)) as z:\n        for member in wheel['wheel_members']:\n            if member.endswith('/'): continue\n            target=Path(setup['path'])/'packages'/member\n            assert str(target) in setup['installed_files']\n            assert target.read_bytes()==z.read(member)\n            verified+=1\nsys.path.insert(0,setup['path']+'/packages')\nfrom jsonschema import Draft202012Validator,RefResolver\nc=read('docs/design/H4_artifacts/P01_contract.json');g=read(c['schema_authority']['path']);store={g['design_schema']['$id']:g['design_schema']}\nassert hashlib.sha256((root/c['schema_authority']['path']).read_bytes()).hexdigest()==c['schema_authority']['sha256']\nfor imp in g['schema_imports']:\n    raw=(root/imp['path']).read_bytes();assert hashlib.sha256(raw).hexdigest()==imp['artifact_sha256']\n    schema=json.loads(raw)\n    for part in imp['selector'].strip('/').split('/'):schema=schema[part]\n    store[imp['schema_uri']]=schema\nresolver=RefResolver(g['design_schema']['$id'],g['design_schema'],store=store,handlers={'http':deny,'https':deny,'urn':lambda uri:store[uri]})\ndef valid(ref,value):return not list(Draft202012Validator({'$ref':ref},resolver=resolver).iter_errors(value))\npositives=[]\nfor ex in c['examples']:\n    errors=list(Draft202012Validator({'$ref':ex['schema_ref']},resolver=resolver).iter_errors(ex['value']))\n    assert not errors,(ex['id'],[e.message for e in errors]);positives.append(ex['id'])\nE={x['id']:x for x in c['examples']};negative=[]\ndef reject(name,base,mutate):\n    value=copy.deepcopy(E[base]['value']);mutate(value);assert not valid(E[base]['schema_ref'],value),name;negative.append(name)\nreject('unknown_wire_field','baseline_request',lambda x:x.update(synthetic=True))\nreject('numeric_revision_loses_zeros','reference_request',lambda x:x['identifier'].update(revision_num=0))\nreject('watchlist_with_explicit_references','watchlist_baseline_request',lambda x:x.update(references=[{'permit_num':'A','revision_num':None}]))\nreject('partial_baseline_change_cursor','baseline_page_1',lambda x:x.update(change_cursor='A'*32))\nreject('complete_baseline_next_cursor','baseline_page_2',lambda x:x.update(next_cursor='A'*32))\nreject('ambiguous_leaks_case','baseline_page_2',lambda x:x['items'][0].update(cases=[E['baseline_page_1']['value']['items'][0]['cases'][0]]))\nreject('ready_without_token','export_ready',lambda x:x.update(download_token=None))\nreject('restricted_keeps_token','export_restricted',lambda x:x.update(download_token='A'*32))\nreject('unknown_error_code','error_reset',lambda x:x.update(code='token_expired'))\nreject('correction_extra_charge','usage',lambda x:x.update(extra_amount_minor=1))\nreject('fragment_not_full_case','changes_correction',lambda x:x['publications'][0]['operations'][0].update(case={'public_id':'A'}))\nreject('publication_group_empty','changes_correction',lambda x:x['publications'][0].update(operations=[]))\ntext=c['csv_example']['text'];rows=list(csv.reader(io.StringIO(text,newline='')))\nassert rows[0]==g['csv_contract']['columns'] and len(rows)==4 and all(len(r)==9 for r in rows)\nassert '\\n' not in text.replace('\\r\\n','')\nassert len(text.encode())==c['csv_example']['byte_count']==E['export_ready']['value']['byte_count']\nassert hashlib.sha256(text.encode()).hexdigest()==c['csv_example']['sha256']\nitems=E['export_document']['value']['items'];inputs=c['csv_example']['input_manifest']\nfor row,item,identifier in zip(rows[1:],items,inputs):\n    assert row[:4]==['1.0',E['export_document']['value']['snapshot_id'],str(item['input_index']),item['status']]\n    parsed=[json.loads(x) for x in row[4:]]\n    assert parsed==[identifier['permit_num'],identifier['revision_num'],(item['cases'] or [None])[0],item['reason_codes'],E['export_document']['value']['coverage']]\nassert inputs[0]['revision_num']=='00' and json.loads(rows[2][5]) is None\nprint(json.dumps({'run_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'standard':'jsonschema 4.17.3 Draft202012Validator; no FormatChecker','verified_extracted_files':verified,'positive_instances':len(positives),'positive_ids':positives,'negative_instances':len(negative),'negative_ids':negative,'csv_round_trip':'3 rows; 9 columns; complete JSON cells and exact snapshot/content equality; bytes/hash/CRLF pass','failures':0,'network':'socket denied; only exact local schema registry; no download/install','limits':'JSON Schema shapes, not semantic referential integrity/current authority/transport/runtime/customer proof; date-time/URI formats not fully validated.'}))\n",
+    "attempt_history": [
+      {
+        "outcome": "local import failed before example validation",
+        "reason": "Early socket replacement prevented stdlib ssl class import; preload ssl before deny-network hook. No network/install/reacquisition."
+      }
+    ],
+    "result": {
+      "run_at": "2026-11-11T15:32:27.945684+00:00",
+      "standard": "jsonschema 4.17.3 Draft202012Validator; no FormatChecker",
+      "verified_extracted_files": 112,
+      "positive_instances": 23,
+      "positive_ids": [
+        "reference_request",
+        "reference_response",
+        "baseline_request",
+        "watchlist_baseline_request",
+        "baseline_page_1",
+        "baseline_page_2",
+        "evidence",
+        "changes_correction",
+        "changes_empty_next_interval",
+        "export_request",
+        "export_document",
+        "export_queued",
+        "export_ready",
+        "export_restricted",
+        "error_reset",
+        "error_expired_cursor",
+        "error_quota",
+        "error_policy",
+        "error_stale",
+        "error_conflict",
+        "usage",
+        "cancel_request",
+        "subscription_pending"
+      ],
+      "negative_instances": 12,
+      "negative_ids": [
+        "unknown_wire_field",
+        "numeric_revision_loses_zeros",
+        "watchlist_with_explicit_references",
+        "partial_baseline_change_cursor",
+        "complete_baseline_next_cursor",
+        "ambiguous_leaks_case",
+        "ready_without_token",
+        "restricted_keeps_token",
+        "unknown_error_code",
+        "correction_extra_charge",
+        "fragment_not_full_case",
+        "publication_group_empty"
+      ],
+      "csv_round_trip": "3 rows; 9 columns; complete JSON cells and exact snapshot/content equality; bytes/hash/CRLF pass",
+      "failures": 0,
+      "network": "socket denied; only exact local schema registry; no download/install",
+      "limits": "JSON Schema shapes, not semantic referential integrity/current authority/transport/runtime/customer proof; date-time/URI formats not fully validated."
+    },
+    "openapi_binding_check": {
+      "run_at": "2026-11-11T15:32:27.946417+00:00",
+      "examples_checked": [
+        "reference_request",
+        "reference_response",
+        "baseline_request",
+        "watchlist_baseline_request",
+        "baseline_page_1",
+        "baseline_page_2",
+        "evidence",
+        "changes_correction",
+        "changes_empty_next_interval",
+        "export_request",
+        "export_document",
+        "export_queued",
+        "export_ready",
+        "export_restricted",
+        "usage",
+        "cancel_request",
+        "subscription_pending"
+      ],
+      "result": "Every mapped request/response schema matches the actual operation body/response reference; no network request or header/runtime proof."
+    },
+    "conservation_check": {
+      "run_at": "2026-11-11T15:32:28.031948+00:00",
+      "result": "43 A2/57 exact formal rows/6 AC/9 OBS original selector hashes agree; 35 original layer sets agree with current requirement register; H1–H3 accepted companion hashes agree. This does not certify all archive evidence or pass the duties."
+    }
+  },
+  "hash_convention": "canonical_json = SHA256 UTF-8 json.dumps(sort_keys=True,separators=(comma,colon),ensure_ascii=False); text hashes exact indicated line without newline. Whole-file hashes exact bytes.",
+  "accepted_handoffs": [
+    {
+      "unit": "H1",
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "scope": "H1-S1 admitted real preview; H2-S1–S4 offer/payment/analytics unchanged; H3-S1 current manifest tuple/version and R1 evidence-row provenance unchanged."
+    },
+    {
+      "unit": "H2",
+      "path": "docs/design/H2_artifacts/P01_contract.json",
+      "sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21",
+      "scope": "H1-S1 admitted real preview; H2-S1–S4 offer/payment/analytics unchanged; H3-S1 current manifest tuple/version and R1 evidence-row provenance unchanged."
+    },
+    {
+      "unit": "H3",
+      "path": "docs/design/H3_artifacts/P01_contract.json",
+      "sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+      "scope": "H1-S1 admitted real preview; H2-S1–S4 offer/payment/analytics unchanged; H3-S1 current manifest tuple/version and R1 evidence-row provenance unchanged."
+    }
+  ],
+  "frozen_at": "2026-11-11T15:36:33.697961+00:00",
+  "review_corrections": [
+    {
+      "id": "R1",
+      "review": "docs/design/H4_P01_review.md",
+      "changed_at": "2026-11-11T15:36:33.697735+00:00",
+      "landing": "/examples[id=evidence]/value/record_version_locator",
+      "before": "SYNTH-DEMO/record-A/version-1",
+      "after": "/v1/evidence/SYNTH_evidence_0001",
+      "authority": "docs/design/G2_artifacts/P01_contract.json /wire_projection_rules/4; docs/design/G2_artifacts/P01_openapi.json /paths/~1v1~1evidence~1{evidence_id}/get",
+      "affected_check": "Application-relative path exactly matches the existing getEvidence route and same evidence_id; synthetic provenance, original_replay_available=false, all other values unchanged. Schema already permits string; no runtime/current-permission claim."
+    }
+  ]
+}

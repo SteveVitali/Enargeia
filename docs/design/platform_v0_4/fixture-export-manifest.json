@@ -1,0 +1,140 @@
+{
+  "export_id": "fictional-export",
+  "session_id": "fictional-two-profile-corrections-window",
+  "query_fingerprint": "63326f3d79bf6db67fd2362942a6a1f481a572111cb90c04a85c065654ebfaf4",
+  "snapshot_ref": {
+    "id": "snapshot-3",
+    "version": "1"
+  },
+  "schema_ref": {
+    "id": "urn:enargeia:platform:0.1",
+    "version": "0.1"
+  },
+  "profile_refs": [
+    {
+      "id": "synthetic-permit",
+      "version": "0.1"
+    },
+    {
+      "id": "synthetic-licence",
+      "version": "0.1"
+    }
+  ],
+  "policy_generation": 1,
+  "projection_generation": 1,
+  "state": "ready",
+  "files": [
+    {
+      "name": "cases.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#cases.csv",
+        "version": "0.1"
+      },
+      "sha256": "1915ba33a8ba70f94f9bf466570367acb9c39d018a4fdedc9ca2d7f9b8c052d1",
+      "byte_count": 2080,
+      "row_count": 7,
+      "profile_ref": null
+    },
+    {
+      "name": "events.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#events.csv",
+        "version": "0.1"
+      },
+      "sha256": "731deae74c716eb5d2a7622efc0fdacaf78f9cf08dd8867d005aa22af2ae3620",
+      "byte_count": 2810,
+      "row_count": 8,
+      "profile_ref": null
+    },
+    {
+      "name": "evidence.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#evidence.csv",
+        "version": "0.1"
+      },
+      "sha256": "ff6563e686785c2a99bd60a600278f35d88c03494d0f3013528cb3cdc6e367f3",
+      "byte_count": 29229,
+      "row_count": 152,
+      "profile_ref": null
+    },
+    {
+      "name": "permit_profile.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#permit_profile.csv",
+        "version": "0.1"
+      },
+      "sha256": "63c5eca2c97fcdda3cee1ac349af0c014d239285c4450c34210939b9cf71ec63",
+      "byte_count": 1802,
+      "row_count": 12,
+      "profile_ref": {
+        "id": "synthetic-permit",
+        "version": "0.1"
+      }
+    },
+    {
+      "name": "licence_profile.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#licence_profile.csv",
+        "version": "0.1"
+      },
+      "sha256": "f52ed7029c997f67504d711daba82e3879ccb7380aaa77d33b5b84d9588c54e8",
+      "byte_count": 967,
+      "row_count": 4,
+      "profile_ref": {
+        "id": "synthetic-licence",
+        "version": "0.1"
+      }
+    },
+    {
+      "name": "coverage.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#coverage.csv",
+        "version": "0.1"
+      },
+      "sha256": "114df5a086415967dd8a69ea09bff8be353ba9d4ea2c9c425da8f4b79962970a",
+      "byte_count": 745,
+      "row_count": 2,
+      "profile_ref": null
+    },
+    {
+      "name": "links.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#links.csv",
+        "version": "0.1"
+      },
+      "sha256": "5830806f28839d3b95dba22d2d86976f03afe6aee202d1d28bac2b62b1ec4e47",
+      "byte_count": 16223,
+      "row_count": 180,
+      "profile_ref": null
+    },
+    {
+      "name": "assertions.csv",
+      "schema_ref": {
+        "id": "urn:enargeia:csv:0.1#assertions.csv",
+        "version": "0.1"
+      },
+      "profile_ref": null,
+      "byte_count": 3474,
+      "row_count": 25,
+      "sha256": "77dce70ea1870ea4a91eb983d94f560d158aef27978e8dd6783d81d0d54bb71c"
+    },
+    {
+      "name": "lossless-public.json",
+      "schema_ref": {
+        "id": "urn:enargeia:platform:0.1#/$defs/PublicBundle",
+        "version": "0.1"
+      },
+      "sha256": "3678c9dfe7d26dc52288513749d29f94e385d723ed60c76fe68d50f9dea4c084",
+      "byte_count": 113063,
+      "row_count": 7,
+      "profile_ref": null
+    }
+  ],
+  "total_bytes": 170393,
+  "created_at": "2030-01-02T11:00:00Z",
+  "expires_at": "2030-01-03T11:00:00Z",
+  "download_state": "not_attempted",
+  "correction_notice_refs": [],
+  "failure": null,
+  "csv_escape_transform": "all_text_prefix_apostrophe_v2"
+}

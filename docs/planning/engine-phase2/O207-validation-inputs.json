@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "scope": "Actual build-memory planning checker on ledger-only isolated projection plus exact named phase2 units/dependencies/status/current-candidate checks. Historical plan.py/execution.py do not validate this successor schema and were not claimed/run. No canonical repository traversal, repeated subsystem audit or source/runtime proof.",
+  "command": [
+    "bash",
+    "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-O207-planning-final-g_1tygnx",
+    "--planning",
+    "docs/planning/engine-phase2/research-ledger.md",
+    "--json",
+    "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/O207-planning-validation.json"
+  ],
+  "exit_code": 0,
+  "checker_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "only_checker_input": {
+    "path": "docs/planning/engine-phase2/research-ledger.md",
+    "sha256": "c16dfd8f8bbc2ac0854405981c608b75914a0ac953e6d0db7528a62d1e8bd44b"
+  },
+  "named_inputs": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "c16dfd8f8bbc2ac0854405981c608b75914a0ac953e6d0db7528a62d1e8bd44b"
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "sha256": "54a4f190a2842bf7bb78599c846cd5c4db4dc1a72636092809a23ac27d5190c7"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "a24d920a298ee25a0ef3aabc862c333e247fd3d395d2122aba644a28bb78e63f"
+    },
+    {
+      "path": "docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "7751e5ba71ab654c5a1b1b3cbffaa77995a47be6fd20f64b48520bc199115852"
+    },
+    {
+      "path": "docs/design/engine-phase2/14_founder_adoption.md",
+      "sha256": "9e996f1db98cadbc20074b4feb0412942210747b0b0a956a06580afe2226640d"
+    },
+    {
+      "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "sha256": "e5d14b910b9eea1372ce297d548151f5e7825fcbade1bf48be5ec822c1ad7cda"
+    },
+    {
+      "path": "docs/planning/REVIEW_INDEX.md",
+      "sha256": "d84a1bc769b1c7b9dca4b6a7230b89e1d553b478f39d2da756900f5d2c7918db"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "5c7d487a1d0f38ec6fe912e8ae39beb5f940ceb432482413a743571492d54d87"
+    }
+  ],
+  "checks": {
+    "units_unique": 23,
+    "acyclic_dependency_nodes": 23,
+    "O207_dependencies_done": [
+      "O206",
+      "C202",
+      "D202",
+      "E201",
+      "F201"
+    ],
+    "O204_depends_on_O207": true,
+    "nextUnit": "O204",
+    "lastCompleted": "O207",
+    "ER05": "unanswered; exact packet prepared for adoption",
+    "O205": "open; depends on actual adoption",
+    "execution_and_candidate_agree": true
+  },
+  "report_sha256": "16ed131b642b43ef73acbb11979b9de87623abefb6998b578056f6ca520074c2",
+  "projection": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-O207-planning-final-g_1tygnx",
+  "affected_metadata_reconciliation": {
+    "at": "2026-11-16T00:26:21Z",
+    "status": "PASS",
+    "scope": "Final execution-record current stage/effort pointers corrected; historical progress fields retained, main state/actual pending ER05/current packet checked. Ledger and its exact passed checker input are unchanged."
+  }
+}

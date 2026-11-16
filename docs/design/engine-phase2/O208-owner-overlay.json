@@ -1,0 +1,1335 @@
+{
+  "schema": "O208-owner-overlay/1",
+  "predecessor": {
+    "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+    "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c"
+  },
+  "immutable_inputs": [
+    {
+      "path": "docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453"
+    }
+  ],
+  "composition_order": [
+    "Verify predecessor and original owner bytes and O203 aliases unchanged. Apply every O207 change first.",
+    "Apply each exact old-value checked O208 change in order to the effective view, never to immutable owner files.",
+    "Register O208 contracts under its URI; exactly one effective E201 and O207 registry entry under original URIs. Effective digests and mandatory current-scope guards distinguish historical records.",
+    "Old readouts remain inspectable under historical schemas and current read permission; they are incomplete for current first-complete claims until a new complete protocol/readout is independently evaluated. No automatic migration of truth or pass status."
+  ],
+  "changes": [
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/MilestoneProtocolV1/properties/business_protocol",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "$ref": "urn:enargeia:phase2:O208:contracts:1#/$defs/BusinessProtocol"
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/MilestoneProtocolV1/required",
+      "old_exists": true,
+      "old_value": [
+        "name",
+        "version",
+        "expected_previous",
+        "scope",
+        "freeze_at",
+        "draft_study_ref",
+        "resolution_study_ref",
+        "draft_frame_ref",
+        "resolution_frame_ref",
+        "draft_metric_policy_ref",
+        "resolution_metric_policy_ref",
+        "draft_truth_rubric_ref",
+        "resolution_truth_rubric_ref",
+        "supported_source_classes",
+        "identity_scope",
+        "source_populations",
+        "thresholds",
+        "budget_profile_refs",
+        "baseline_task_policy_refs",
+        "system_draft_task_policy_refs",
+        "input_exclusion_policy",
+        "j01_oracle_ref",
+        "business_extension_obligation_ref",
+        "current_dependency_refs"
+      ],
+      "new_value": [
+        "name",
+        "version",
+        "expected_previous",
+        "scope",
+        "freeze_at",
+        "draft_study_ref",
+        "resolution_study_ref",
+        "draft_frame_ref",
+        "resolution_frame_ref",
+        "draft_metric_policy_ref",
+        "resolution_metric_policy_ref",
+        "draft_truth_rubric_ref",
+        "resolution_truth_rubric_ref",
+        "supported_source_classes",
+        "identity_scope",
+        "source_populations",
+        "thresholds",
+        "budget_profile_refs",
+        "baseline_task_policy_refs",
+        "system_draft_task_policy_refs",
+        "input_exclusion_policy",
+        "j01_oracle_ref",
+        "business_extension_obligation_ref",
+        "current_dependency_refs",
+        "business_protocol"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/MilestoneReadoutV1/properties/business_readout",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": {
+        "$ref": "urn:enargeia:phase2:O208:contracts:1#/$defs/BusinessReadout"
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/MilestoneReadoutV1/required",
+      "old_exists": true,
+      "old_value": [
+        "protocol_ref",
+        "protocol",
+        "evaluation_binding_ref",
+        "draft_study_readout_ref",
+        "resolution_study_readout_ref",
+        "draft_observations",
+        "resolution_observations",
+        "resolution_task_refs",
+        "candidate_run_refs",
+        "accepted_memberships",
+        "reversals",
+        "duties",
+        "current_dependency_refs",
+        "evaluated_at",
+        "current_validity",
+        "invalidation_refs",
+        "lock_review_ref",
+        "origin",
+        "resolution_evaluation_binding_ref"
+      ],
+      "new_value": [
+        "protocol_ref",
+        "protocol",
+        "evaluation_binding_ref",
+        "draft_study_readout_ref",
+        "resolution_study_readout_ref",
+        "draft_observations",
+        "resolution_observations",
+        "resolution_task_refs",
+        "candidate_run_refs",
+        "accepted_memberships",
+        "reversals",
+        "duties",
+        "current_dependency_refs",
+        "evaluated_at",
+        "current_validity",
+        "invalidation_refs",
+        "lock_review_ref",
+        "origin",
+        "resolution_evaluation_binding_ref",
+        "business_readout"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/DutyState/properties/duty/enum",
+      "old_exists": true,
+      "old_value": [
+        "full_J01",
+        "ER06_draft",
+        "ER07_resolution",
+        "controlled_reversal",
+        "applicable_gates",
+        "business_extension_disposition"
+      ],
+      "new_value": [
+        "full_J01",
+        "ER06_draft",
+        "ER07_resolution",
+        "controlled_reversal",
+        "applicable_gates",
+        "business_extension_disposition",
+        "actual_business_relationship"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/MilestoneReadoutV1/properties/duties/minItems",
+      "old_exists": true,
+      "old_value": 6,
+      "new_value": 7
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/MilestoneReadoutV1/allOf",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        {
+          "if": {
+            "properties": {
+              "duties": {
+                "contains": {
+                  "properties": {
+                    "duty": {
+                      "const": "actual_business_relationship"
+                    },
+                    "state": {
+                      "const": "satisfied_scoped"
+                    }
+                  },
+                  "required": [
+                    "duty",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "business_readout": {
+                "properties": {
+                  "shortfall": {
+                    "properties": {
+                      "state": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/MilestoneLockRequest/properties/study_role/enum",
+      "old_exists": true,
+      "old_value": [
+        "draft",
+        "resolution"
+      ],
+      "new_value": [
+        "draft",
+        "resolution",
+        "business"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/O207-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/Threshold/properties/duty/enum",
+      "old_exists": true,
+      "old_value": [
+        "draft",
+        "resolution"
+      ],
+      "new_value": [
+        "draft",
+        "resolution",
+        "business"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/EvaluationCharter/properties/milestone_role/enum",
+      "old_exists": true,
+      "old_value": [
+        "draft",
+        "resolution"
+      ],
+      "new_value": [
+        "draft",
+        "resolution",
+        "business"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/$defs/EvaluationRunRequest/properties/milestone_role/enum",
+      "old_exists": true,
+      "old_value": [
+        "draft",
+        "resolution"
+      ],
+      "new_value": [
+        "draft",
+        "resolution",
+        "business"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/x-milestone-study-roles",
+      "old_exists": true,
+      "old_value": {
+        "roles": {
+          "draft": {
+            "task_kind": "milestone_source_drafting",
+            "protocol_study_field": "draft_study_ref",
+            "protocol_frame_field": "draft_frame_ref",
+            "protocol_metric_field": "draft_metric_policy_ref",
+            "protocol_rubric_field": "draft_truth_rubric_ref",
+            "readout_study_field": "draft_study_readout_ref",
+            "readout_evaluation_field": "evaluation_binding_ref"
+          },
+          "resolution": {
+            "task_kind": "milestone_entity_resolution",
+            "protocol_study_field": "resolution_study_ref",
+            "protocol_frame_field": "resolution_frame_ref",
+            "protocol_metric_field": "resolution_metric_policy_ref",
+            "protocol_rubric_field": "resolution_truth_rubric_ref",
+            "readout_study_field": "resolution_study_readout_ref",
+            "readout_evaluation_field": "resolution_evaluation_binding_ref"
+          }
+        },
+        "authority": "Stored task-policy task_kind and exact charter determine the role; submitted milestone_role must equal this mapping. Never infer role from display text, source type, client omission or optional flag.",
+        "run": "A milestone-bound charter and run require exact milestone_protocol_ref and milestone_role; bind role-selected StudyProtocolV1/frame/split/rubric/metric policy/candidates/oracle/budget/task policy. Resolve typed complete bodies and exact refs; omitted or swapped role/study/policy blocks admission. Null actual thresholds retain existing dispatch refusal.",
+        "readout": "Each role owns its C202 EvaluationBinding, StudyReadout and evaluation route. MilestoneReadoutV1 aggregates both exact chains; evaluation_binding_ref names draft, resolution_evaluation_binding_ref names resolution. GET of either role exposes its own document/study_readout plus the same currently authorized aggregate.",
+        "lock": "MilestoneLockRequest.study_role must equal stored run/charter role. SP-LOCK uses branch-aware projection /study_lock; its study refs and reviewer candidate must resolve the role-specific chain. MP-LOCK validates whole aggregate/protocol and both role identities; partial/inconclusive descriptive locks remain possible, no complete readiness implied.",
+        "errors": "Missing/mismatched role/ref/chain yields409 or422 under existing shape/semantic distinction; current authority/independence checks remain unchanged.",
+        "threshold_binding": "Each Threshold resolves metric_policy_ref and metric_policy_index; exact role-selected policy entry must equal value, direction and unit and the frozen numerator/denominator definitions. Duplicate metric families do not allow choosing a more favorable row."
+      },
+      "new_value": {
+        "roles": {
+          "draft": {
+            "task_kind": "milestone_source_drafting",
+            "protocol_study_field": "draft_study_ref",
+            "protocol_frame_field": "draft_frame_ref",
+            "protocol_metric_field": "draft_metric_policy_ref",
+            "protocol_rubric_field": "draft_truth_rubric_ref",
+            "readout_study_field": "draft_study_readout_ref",
+            "readout_evaluation_field": "evaluation_binding_ref"
+          },
+          "resolution": {
+            "task_kind": "milestone_entity_resolution",
+            "protocol_study_field": "resolution_study_ref",
+            "protocol_frame_field": "resolution_frame_ref",
+            "protocol_metric_field": "resolution_metric_policy_ref",
+            "protocol_rubric_field": "resolution_truth_rubric_ref",
+            "readout_study_field": "resolution_study_readout_ref",
+            "readout_evaluation_field": "resolution_evaluation_binding_ref"
+          },
+          "business": {
+            "task_kind": "milestone_business_relationship",
+            "protocol_study_field": "business_protocol.study_ref",
+            "protocol_frame_field": "business_protocol.frame_ref",
+            "protocol_metric_field": "business_protocol.metric_policy_ref",
+            "protocol_rubric_field": "business_protocol.rubric_ref",
+            "readout_study_field": "business_readout.study_readout_ref",
+            "readout_evaluation_field": "business_readout.evaluation_binding_ref"
+          }
+        },
+        "authority": "Stored task-policy task_kind and exact charter determine the role; submitted milestone_role must equal this mapping. Never infer role from display text, source type, client omission or optional flag.",
+        "run": "A milestone-bound charter and run require exact milestone_protocol_ref and milestone_role; bind role-selected StudyProtocolV1/frame/split/rubric/metric policy/candidates/oracle/budget/task policy. Resolve typed complete bodies and exact refs; omitted or swapped role/study/policy blocks admission. Null actual thresholds retain existing dispatch refusal.",
+        "readout": "Each role owns its C202 EvaluationBinding, StudyReadout and evaluation route. MilestoneReadoutV1 aggregates both exact chains; evaluation_binding_ref names draft, resolution_evaluation_binding_ref names resolution. GET of either role exposes its own document/study_readout plus the same currently authorized aggregate.",
+        "lock": "MilestoneLockRequest.study_role must equal stored run/charter role. SP-LOCK uses branch-aware projection /study_lock; its study refs and reviewer candidate must resolve the role-specific chain. MP-LOCK validates whole aggregate/protocol and both role identities; partial/inconclusive descriptive locks remain possible, no complete readiness implied.",
+        "errors": "Missing/mismatched role/ref/chain yields409 or422 under existing shape/semantic distinction; current authority/independence checks remain unchanged.",
+        "threshold_binding": "Each Threshold resolves metric_policy_ref and metric_policy_index; exact role-selected policy entry must equal value, direction and unit and the frozen numerator/denominator definitions. Duplicate metric families do not allow choosing a more favorable row.",
+        "O208_path_rule": "Dot-separated paths are exact nested fields; draft/resolution literal fields stay unchanged. Each present business role chain must resolve independently. All three currently eligible chains are mandatory only for a complete-readiness claim; pending inspections and descriptive locks follow BR-PROOF phase_preconditions and all original SP/MP identity/currentness/independence guards. Business never populates resolution fields."
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/x-milestone-enforcement",
+      "old_exists": true,
+      "old_value": [
+        {
+          "id": "MP-AUTHOR",
+          "operations": [
+            "e201_authoring_create"
+          ],
+          "predicate": "stored kind MilestoneProtocolV1",
+          "must": "Closed typed fields; scope/policy ownership; unique complete frame IDs; exact study and metric-policy bodies; threshold rows match frozen metric policies; dependence/origin evidence; nullable decisions save as draft only."
+        },
+        {
+          "id": "MP-RUN",
+          "operations": [
+            "sem_c07_4",
+            "sem_c06_4"
+          ],
+          "predicate": "resolved task policy/charter belongs to first-complete scope",
+          "must": "Server resolves mandatory protocol association through stored task/charter/scope; omission cannot demote claim. Exact protocol/study/frame/split/rubric/version equality; freeze before first outcome; adopted non-null task caps; permitted input closure excluding completed target answer; current scope/rights/processor/retention. C202 task remains output-only. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+        },
+        {
+          "id": "MP-PRODUCE",
+          "operations": [
+            "sem_c06_4",
+            "sem_c06_2"
+          ],
+          "predicate": "stored draft-production task",
+          "must": "Trusted C202 worker appends DraftProductionV1 from actual broker invocation/result/trace/accounting; receipt fingerprint and profile packet must match C201 packet; task/result IDs, policy/program/schema, outputs and provenance join exactly. No client authoring of production record."
+        },
+        {
+          "id": "MP-LOCK",
+          "operations": [
+            "sem_c07_6"
+          ],
+          "predicate": "stored milestone-scoped evaluation",
+          "must": "Require MilestoneLockRequest with original StudyProtocol lock, exact trusted readout/whole protocol/charter/run/evaluation identity; independent reviewer distinct from candidate author and labels; calculate dispositions and complete denominators; all source, truth, cluster, retrieval, correction and accounting obligations in note; a descriptive lock is not an exit. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+        },
+        {
+          "id": "MP-CLAIM",
+          "operations": [
+            "sem_c09_5",
+            "sem_c09_4",
+            "arch_c04_5"
+          ],
+          "predicate": "server-owned stored purpose/claim policy explicitly declares first-complete readiness or relies on that complete-milestone claim; ordinary constituent development/shadow/canary/individually eligible activation remains under its existing gates",
+          "must": "Resolve exact currently locked readout and all dependencies; full J01 AND ER06 AND ER07 AND controlled reversal AND all applicable gates; real-source independent useful positive/negative/ambiguous evidence; current validity recomputed; client omissions and historic passes cannot bypass. Business extension disposition required while actual extension remains separately owed."
+        },
+        {
+          "id": "MP-READ",
+          "operations": [
+            "sem_c07_2",
+            "e201_authoring_read",
+            "sem_c06_2"
+          ],
+          "predicate": "stored protocol, milestone evaluation or production task",
+          "must": "Current permission on every read/page/history; return complete typed protocol/readout/production with current unavailable/invalidated state; never reveal protected labels or refresh hidden inference. Production bytes exposed via existing task result inspector exact artifact refs under same rights. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation."
+        }
+      ],
+      "new_value": [
+        {
+          "id": "MP-AUTHOR",
+          "operations": [
+            "e201_authoring_create"
+          ],
+          "predicate": "stored kind MilestoneProtocolV1",
+          "must": "Closed typed fields; scope/policy ownership; unique complete frame IDs; exact study and metric-policy bodies; threshold rows match frozen metric policies; dependence/origin evidence; nullable decisions save as draft only.",
+          "O208_additional_guard": "BR-PROOF"
+        },
+        {
+          "id": "MP-RUN",
+          "operations": [
+            "sem_c07_4",
+            "sem_c06_4"
+          ],
+          "predicate": "resolved task policy/charter belongs to first-complete scope",
+          "must": "Server resolves mandatory protocol association through stored task/charter/scope; omission cannot demote claim. Exact protocol/study/frame/split/rubric/version equality; freeze before first outcome; adopted non-null task caps; permitted input closure excluding completed target answer; current scope/rights/processor/retention. C202 task remains output-only. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation.",
+          "O208_additional_guard": "BR-PROOF"
+        },
+        {
+          "id": "MP-PRODUCE",
+          "operations": [
+            "sem_c06_4",
+            "sem_c06_2"
+          ],
+          "predicate": "stored draft-production task",
+          "must": "Trusted C202 worker appends DraftProductionV1 from actual broker invocation/result/trace/accounting; receipt fingerprint and profile packet must match C201 packet; task/result IDs, policy/program/schema, outputs and provenance join exactly. No client authoring of production record.",
+          "O208_additional_guard": "unchanged"
+        },
+        {
+          "id": "MP-LOCK",
+          "operations": [
+            "sem_c07_6"
+          ],
+          "predicate": "stored milestone-scoped evaluation",
+          "must": "Require MilestoneLockRequest with original StudyProtocol lock, exact trusted readout/whole protocol/charter/run/evaluation identity; independent reviewer distinct from candidate author and labels; calculate dispositions and complete denominators; all source, truth, cluster, retrieval, correction and accounting obligations in note; a descriptive lock is not an exit. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation.",
+          "O208_additional_guard": "BR-PROOF"
+        },
+        {
+          "id": "MP-CLAIM",
+          "operations": [
+            "sem_c09_5",
+            "sem_c09_4",
+            "arch_c04_5"
+          ],
+          "predicate": "server-owned stored purpose/claim policy explicitly declares first-complete readiness or relies on that complete-milestone claim; ordinary constituent development/shadow/canary/individually eligible activation remains under its existing gates",
+          "must": "Resolve exact currently locked readout and all dependencies; full J01 AND ER06 AND ER07 AND controlled reversal AND all applicable gates; real-source independent useful positive/negative/ambiguous evidence; current validity recomputed; client omissions and historic passes cannot bypass. Business extension disposition remains required. In addition, actual_business_relationship MUST be satisfied under O208 BusinessReadout and BR-PROOF, conjunctively with every inherited duty; disposition alone cannot satisfy it.",
+          "O208_additional_guard": "BR-PROOF"
+        },
+        {
+          "id": "MP-READ",
+          "operations": [
+            "sem_c07_2",
+            "e201_authoring_read",
+            "sem_c06_2"
+          ],
+          "predicate": "stored protocol, milestone evaluation or production task",
+          "must": "Current permission on every read/page/history; return complete typed protocol/readout/production with current unavailable/invalidated state; never reveal protected labels or refresh hidden inference. Production bytes exposed via existing task result inspector exact artifact refs under same rights. Apply x-milestone-study-roles exact role-selected charter/run/policy/frame/split/rubric/readout closure; SP-LOCK projects study_lock only after full milestone branch validation.",
+          "O208_additional_guard": "BR-PROOF"
+        }
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-contracts.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/x-business-milestone-enforcement",
+      "old_exists": false,
+      "old_value": null,
+      "new_value": [
+        {
+          "id": "BR-PROOF",
+          "operations": [
+            "e201_authoring_create",
+            "sem_c07_4",
+            "sem_c07_6",
+            "sem_c07_2",
+            "e201_authoring_read",
+            "sem_c09_5",
+            "sem_c09_4",
+            "arch_c04_5",
+            "sem_c06_4",
+            "sem_c06_2"
+          ],
+          "predicate": "Milestone protocol authoring or stored milestone task/evaluation/artifact/claim operation. Select phase from authenticated operation ID and trusted stored purpose; authoring need not already have a readout. Client phase/purpose/pass flags cannot downgrade stored complete-readiness reliance.",
+          "must": "Dispatch the exact operation phase in phase_preconditions using operation ID and server-owned stored claim purpose. Apply every inherited MP/SP/source/permission/currentness/independent-review guard. Author/run/read/descriptive-lock branches validate the present objects and actual-role inputs stated there; absent future results remain pending, never a circular prerequisite. Only complete_claim requires the entire seven-duty currently eligible closure and all business proof bundles. Ordinary constituent promotion/activation/publication retains its own original gates without implying complete readiness.",
+          "phase_preconditions": {
+            "author": {
+              "operations": [
+                "e201_authoring_create"
+              ],
+              "preconditions": [
+                "Existing authentication/author permissions/CAS/current authoring authority",
+                "Closed MilestoneProtocol including BusinessProtocol; resolve supplied frozen input owner refs and study/metric identities; preserve null pending decisions as draft"
+              ],
+              "future_evidence_required": false,
+              "on_missing_future_evidence": "Save draft with explicit pending duties. Do not require a run, readout, label result, actual proof or any independent lock."
+            },
+            "run": {
+              "operations": [
+                "sem_c07_4",
+                "sem_c06_4"
+              ],
+              "preconditions": [
+                "All existing MP-RUN/C202 source/act/budget/current-control checks",
+                "Stored task policy/charter selects actual role; exact frozen protocol/study/frame/split/rubric/metric/budget/task inputs and adopted non-null criteria for that executed role before outcomes"
+              ],
+              "future_evidence_required": false,
+              "on_missing_future_evidence": "Admit eligible first constituent study without other role results or a future completed readout; missing required role input/adoption/current authority refuses run. No complete status is conferred."
+            },
+            "read": {
+              "operations": [
+                "sem_c07_2",
+                "e201_authoring_read",
+                "sem_c06_2"
+              ],
+              "preconditions": [
+                "All existing current disclosure/safe-existence/per-page/history/retention controls",
+                "Resolve only requested stored objects and currently permitted dependencies; identify their exact versions and unavailable/pending/invalidated status"
+              ],
+              "future_evidence_required": false,
+              "on_missing_future_evidence": "Return authorized pending/incomplete inspection or the original typed unavailable/not-found result. Do not require future studies, populated proof bundles or completed locks, and do not acquire new evidence."
+            },
+            "descriptive_lock": {
+              "operations": [
+                "sem_c07_6"
+              ],
+              "preconditions": [
+                "Complete closed MilestoneLockRequest and all inherited SP-LOCK/MP-LOCK independent reviewer/branch projection/role identity/current study controls",
+                "Exact stored selected-role protocol/charter/run/readout; validate existing aggregate/protocol references and report unmet role/duty states without asserting complete eligibility"
+              ],
+              "future_evidence_required": false,
+              "on_missing_future_evidence": "Allow independently valid descriptive/inconclusive lock when complete proof is missing; preserve each missing business/other role duty. Malformed refs, stale selected study, missing required independent review or current authority still refuse. A lock is not complete-readiness reliance."
+            },
+            "complete_claim": {
+              "operations": [
+                "sem_c09_5",
+                "sem_c09_4",
+                "arch_c04_5"
+              ],
+              "preconditions": [
+                "Server-owned stored purpose/claim policy asserts or relies on first-complete readiness",
+                "All inherited original operation/source/promotion/current-authority guards",
+                "Resolve all three role chains and exact locked/current seven-duty evidence closure plus every B-SCOPE/B-TRUTH/B-QUERY/B-CORRECTION/B-ADMIN/B-COST/B-CURRENT predicate"
+              ],
+              "future_evidence_required": true,
+              "on_missing_future_evidence": "Reject complete claim and preserve typed shortfall; no omission/client purpose/state can demote stored reliance."
+            },
+            "ordinary_constituent": {
+              "operations": [
+                "sem_c09_5",
+                "sem_c09_4",
+                "arch_c04_5"
+              ],
+              "preconditions": [
+                "Stored purpose does not assert/rely on first-complete readiness",
+                "All existing individual evaluation/promotion/activation/publication/source/currentness gates still required"
+              ],
+              "future_evidence_required": false,
+              "on_missing_future_evidence": "Apply original individually scoped operation gate; neither demand a future complete milestone nor waive its independent current requirements."
+            }
+          },
+          "phase_selection": "Map operation ID exactly; promotion/activation/publication chooses complete_claim when server-owned stored purpose asserts or relies on first-complete readiness, otherwise ordinary_constituent. Request omissions or user-supplied purpose cannot change that stored classification."
+        }
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-RUN",
+        "MP-RUN"
+      ],
+      "new_value": [
+        "SP-RUN",
+        "MP-RUN",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-READ",
+        "MP-READ"
+      ],
+      "new_value": [
+        "SP-READ",
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-LOCK",
+        "MP-LOCK"
+      ],
+      "new_value": [
+        "SP-LOCK",
+        "MP-LOCK",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-CLAIM",
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "SP-CLAIM",
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-CLAIM",
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "SP-CLAIM",
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "SP-AUTHOR",
+        "MP-AUTHOR"
+      ],
+      "new_value": [
+        "SP-AUTHOR",
+        "MP-AUTHOR",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/19/operations/7/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-AUTHOR"
+      ],
+      "new_value": [
+        "MP-AUTHOR",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/19/operations/8/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/24/operations/1/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/24/operations/3/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-RUN"
+      ],
+      "new_value": [
+        "MP-RUN",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/24/operations/4/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-LOCK"
+      ],
+      "new_value": [
+        "MP-LOCK",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/26/operations/3/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/26/operations/4/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/34/operations/4/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/69/operations/7/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-AUTHOR"
+      ],
+      "new_value": [
+        "MP-AUTHOR",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/69/operations/8/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/77/operations/1/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/77/operations/3/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-RUN"
+      ],
+      "new_value": [
+        "MP-RUN",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/77/operations/4/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-LOCK"
+      ],
+      "new_value": [
+        "MP-LOCK",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/78/operations/1/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/78/operations/3/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-RUN"
+      ],
+      "new_value": [
+        "MP-RUN",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/78/operations/4/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-LOCK"
+      ],
+      "new_value": [
+        "MP-LOCK",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/79/operations/3/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/79/operations/4/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-CLAIM"
+      ],
+      "new_value": [
+        "MP-CLAIM",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/81/operations/1/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/81/operations/3/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-RUN"
+      ],
+      "new_value": [
+        "MP-RUN",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/81/operations/4/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-LOCK"
+      ],
+      "new_value": [
+        "MP-LOCK",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/milestone_protocol_binding",
+      "old_exists": true,
+      "old_value": {
+        "schemas": [
+          "MilestoneProtocolV1Ref",
+          "MilestoneReadoutV1Ref",
+          "DraftProductionV1Ref",
+          "SourcePopulation",
+          "IdentityScope",
+          "Threshold",
+          "MilestoneProtocolV1",
+          "InputUse",
+          "DraftProductionV1",
+          "DraftObservation",
+          "ResolutionObservation",
+          "AcceptedMembership",
+          "ReversalEvidence",
+          "DutyState",
+          "MilestoneReadoutV1",
+          "MilestoneLockRequest"
+        ],
+        "operations": [
+          "e201_authoring_create",
+          "sem_c07_4",
+          "sem_c06_4",
+          "sem_c06_2",
+          "sem_c07_6",
+          "sem_c09_5",
+          "sem_c09_4",
+          "arch_c04_5",
+          "sem_c07_2",
+          "e201_authoring_read"
+        ],
+        "authorable_kind": "MilestoneProtocolV1",
+        "trusted_only": [
+          "DraftProductionV1",
+          "MilestoneReadoutV1"
+        ],
+        "permissions": [
+          "engine.artifact.author",
+          "engine.evaluation.create"
+        ],
+        "workspace": "/workbench/evaluation",
+        "panels": [
+          "First-complete duties",
+          "Supported classes and entity scope",
+          "All-opportunity outcomes and edits",
+          "Candidate misses and pair/group truth",
+          "Merge/split/reversal and historical handles",
+          "Costs, failed attempts and unknown charges",
+          "Exact locked versions and current invalidation"
+        ],
+        "denominator": "Existing 84 capabilities/79 producer rows/478 operations unchanged; new typed controls and role/state cells under existing operations are mandatory."
+      },
+      "new_value": {
+        "schemas": [
+          "MilestoneProtocolV1Ref",
+          "MilestoneReadoutV1Ref",
+          "DraftProductionV1Ref",
+          "SourcePopulation",
+          "IdentityScope",
+          "Threshold",
+          "MilestoneProtocolV1",
+          "InputUse",
+          "DraftProductionV1",
+          "DraftObservation",
+          "ResolutionObservation",
+          "AcceptedMembership",
+          "ReversalEvidence",
+          "DutyState",
+          "MilestoneReadoutV1",
+          "MilestoneLockRequest",
+          "BusinessProtocol",
+          "BusinessObservation",
+          "BusinessReadout"
+        ],
+        "operations": [
+          "e201_authoring_create",
+          "sem_c07_4",
+          "sem_c06_4",
+          "sem_c06_2",
+          "sem_c07_6",
+          "sem_c09_5",
+          "sem_c09_4",
+          "arch_c04_5",
+          "sem_c07_2",
+          "e201_authoring_read"
+        ],
+        "authorable_kind": "MilestoneProtocolV1",
+        "trusted_only": [
+          "DraftProductionV1",
+          "MilestoneReadoutV1"
+        ],
+        "permissions": [
+          "engine.artifact.author",
+          "engine.evaluation.create"
+        ],
+        "workspace": "/workbench/evaluation",
+        "panels": [
+          "First-complete duties",
+          "Supported classes and entity scope",
+          "All-opportunity outcomes and edits",
+          "Candidate misses and pair/group truth",
+          "Merge/split/reversal and historical handles",
+          "Costs, failed attempts and unknown charges",
+          "Exact locked versions and current invalidation",
+          "Business relation meaning, independent truth and retrieval misses",
+          "Business useful query increment and ablations",
+          "Actual business support correction and current/history repair",
+          "Business shortfall and explicit scope disposition"
+        ],
+        "denominator": "Existing 84 capabilities/79 producer rows/478 operations unchanged; new typed controls and role/state cells under existing operations are mandatory."
+      }
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/x-milestone-schema",
+      "old_exists": true,
+      "old_value": "O207-owner-overlay.json produces single effective E201 registry; O207-contracts.json exact versioned extension",
+      "new_value": "Apply exact O207 then O208 overlays; one effective E201 and one effective O207 schema at original URIs, plus O208 extension URI; advertise all effective digests. Historical O207-only schemas cannot certify current first-complete claims."
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1semantic~1tasks/post/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-RUN",
+        "MP-PRODUCE"
+      ],
+      "new_value": [
+        "MP-RUN",
+        "MP-PRODUCE",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-openapi.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-mandatory-handler-guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-PRODUCE",
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-PRODUCE",
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/23/operations/1/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-PRODUCE",
+        "MP-READ"
+      ],
+      "new_value": [
+        "MP-PRODUCE",
+        "MP-READ",
+        "BR-PROOF"
+      ]
+    },
+    {
+      "file": "docs/design/engine-phase2/E201-capabilities.json",
+      "input_state": "after_exact_O207_overlay",
+      "selector": "/capabilities/23/operations/3/milestone_guards",
+      "old_exists": true,
+      "old_value": [
+        "MP-RUN",
+        "MP-PRODUCE"
+      ],
+      "new_value": [
+        "MP-RUN",
+        "MP-PRODUCE",
+        "BR-PROOF"
+      ]
+    }
+  ],
+  "handler_guards": [
+    {
+      "id": "BR-PROOF",
+      "operations": [
+        "e201_authoring_create",
+        "sem_c07_4",
+        "sem_c07_6",
+        "sem_c07_2",
+        "e201_authoring_read",
+        "sem_c09_5",
+        "sem_c09_4",
+        "arch_c04_5",
+        "sem_c06_4",
+        "sem_c06_2"
+      ],
+      "predicate": "Milestone protocol authoring or stored milestone task/evaluation/artifact/claim operation. Select phase from authenticated operation ID and trusted stored purpose; authoring need not already have a readout. Client phase/purpose/pass flags cannot downgrade stored complete-readiness reliance.",
+      "must": "Dispatch the exact operation phase in phase_preconditions using operation ID and server-owned stored claim purpose. Apply every inherited MP/SP/source/permission/currentness/independent-review guard. Author/run/read/descriptive-lock branches validate the present objects and actual-role inputs stated there; absent future results remain pending, never a circular prerequisite. Only complete_claim requires the entire seven-duty currently eligible closure and all business proof bundles. Ordinary constituent promotion/activation/publication retains its own original gates without implying complete readiness.",
+      "phase_preconditions": {
+        "author": {
+          "operations": [
+            "e201_authoring_create"
+          ],
+          "preconditions": [
+            "Existing authentication/author permissions/CAS/current authoring authority",
+            "Closed MilestoneProtocol including BusinessProtocol; resolve supplied frozen input owner refs and study/metric identities; preserve null pending decisions as draft"
+          ],
+          "future_evidence_required": false,
+          "on_missing_future_evidence": "Save draft with explicit pending duties. Do not require a run, readout, label result, actual proof or any independent lock."
+        },
+        "run": {
+          "operations": [
+            "sem_c07_4",
+            "sem_c06_4"
+          ],
+          "preconditions": [
+            "All existing MP-RUN/C202 source/act/budget/current-control checks",
+            "Stored task policy/charter selects actual role; exact frozen protocol/study/frame/split/rubric/metric/budget/task inputs and adopted non-null criteria for that executed role before outcomes"
+          ],
+          "future_evidence_required": false,
+          "on_missing_future_evidence": "Admit eligible first constituent study without other role results or a future completed readout; missing required role input/adoption/current authority refuses run. No complete status is conferred."
+        },
+        "read": {
+          "operations": [
+            "sem_c07_2",
+            "e201_authoring_read",
+            "sem_c06_2"
+          ],
+          "preconditions": [
+            "All existing current disclosure/safe-existence/per-page/history/retention controls",
+            "Resolve only requested stored objects and currently permitted dependencies; identify their exact versions and unavailable/pending/invalidated status"
+          ],
+          "future_evidence_required": false,
+          "on_missing_future_evidence": "Return authorized pending/incomplete inspection or the original typed unavailable/not-found result. Do not require future studies, populated proof bundles or completed locks, and do not acquire new evidence."
+        },
+        "descriptive_lock": {
+          "operations": [
+            "sem_c07_6"
+          ],
+          "preconditions": [
+            "Complete closed MilestoneLockRequest and all inherited SP-LOCK/MP-LOCK independent reviewer/branch projection/role identity/current study controls",
+            "Exact stored selected-role protocol/charter/run/readout; validate existing aggregate/protocol references and report unmet role/duty states without asserting complete eligibility"
+          ],
+          "future_evidence_required": false,
+          "on_missing_future_evidence": "Allow independently valid descriptive/inconclusive lock when complete proof is missing; preserve each missing business/other role duty. Malformed refs, stale selected study, missing required independent review or current authority still refuse. A lock is not complete-readiness reliance."
+        },
+        "complete_claim": {
+          "operations": [
+            "sem_c09_5",
+            "sem_c09_4",
+            "arch_c04_5"
+          ],
+          "preconditions": [
+            "Server-owned stored purpose/claim policy asserts or relies on first-complete readiness",
+            "All inherited original operation/source/promotion/current-authority guards",
+            "Resolve all three role chains and exact locked/current seven-duty evidence closure plus every B-SCOPE/B-TRUTH/B-QUERY/B-CORRECTION/B-ADMIN/B-COST/B-CURRENT predicate"
+          ],
+          "future_evidence_required": true,
+          "on_missing_future_evidence": "Reject complete claim and preserve typed shortfall; no omission/client purpose/state can demote stored reliance."
+        },
+        "ordinary_constituent": {
+          "operations": [
+            "sem_c09_5",
+            "sem_c09_4",
+            "arch_c04_5"
+          ],
+          "preconditions": [
+            "Stored purpose does not assert/rely on first-complete readiness",
+            "All existing individual evaluation/promotion/activation/publication/source/currentness gates still required"
+          ],
+          "future_evidence_required": false,
+          "on_missing_future_evidence": "Apply original individually scoped operation gate; neither demand a future complete milestone nor waive its independent current requirements."
+        }
+      },
+      "phase_selection": "Map operation ID exactly; promotion/activation/publication chooses complete_claim when server-owned stored purpose asserts or relies on first-complete readiness, otherwise ordinary_constituent. Request omissions or user-supplied purpose cannot change that stored classification."
+    }
+  ],
+  "registry_registration": {
+    "new_runtime_kinds": [],
+    "authorable": "Only existing MilestoneProtocolV1; BusinessProtocol is embedded",
+    "trusted_output": "Only existing MilestoneReadoutV1 by stored F201 evaluation-worker provenance; BusinessReadout is embedded and cannot be authored by a client",
+    "storage": "Retain exact O207 D201 schema_catalog/validated_record and dependency registration. Add business study/frame/labels/profiles/queries/correction/API/cost dependencies with existing role-accurate lineage; no SQL/table/endpoint expansion."
+  },
+  "preservation": "All O207 overlay changes and inherited invariants remain mandatory; only business timing and the explicit seven-duty conjunction change.",
+  "complete_claim_predicate": {
+    "operator": "all",
+    "authority": "stored trusted owner state; never client values",
+    "required_unique_duties": [
+      "full_J01",
+      "ER06_draft",
+      "ER07_resolution",
+      "controlled_reversal",
+      "applicable_gates",
+      "business_extension_disposition",
+      "actual_business_relationship"
+    ],
+    "business_requirements": [
+      {
+        "id": "B-SCOPE",
+        "input": "protocol.business_protocol",
+        "owner": "C201/C202/F201/E201",
+        "predicate": "exact frozen admitted source/profile/type/predicate/time/frame/label/split/metric/budget scope; non-null adopted indexed thresholds before dependent acts"
+      },
+      {
+        "id": "B-TRUTH",
+        "input": "business_readout.observations",
+        "owner": "E201/F201 + D201 accepted assertion",
+        "predicate": "complete frozen opportunity IDs; exact label/claim/rubric bindings; actual independent human protocol, supported positive and contradicted/ambiguous/missing temporal strata, retrieval misses retained; accepted positive assertion and native meaning exactly supported"
+      },
+      {
+        "id": "B-QUERY",
+        "input": "business_readout.query_increment",
+        "owner": "D201/E201/F201/D203",
+        "predicate": "complete same-scope full/A0/ablated manifests and actual row/part bytes; independent useful contribution under prospectively adopted metric; both business and context ablations; current coverage/policy/cursors"
+      },
+      {
+        "id": "B-CORRECTION",
+        "input": "business_readout.correction",
+        "owner": "D202/D201",
+        "predicate": "actual changed support for same relation/query; exact plan/run/effect/receipt/heads/allocation/lineage and complete obligations; full-recompute equivalence, current/history and interruption/retry coherence"
+      },
+      {
+        "id": "B-ADMIN",
+        "input": "business_readout.api_admin",
+        "owner": "E201/F201",
+        "predicate": "same-scope capability-role-state opportunity/readout and operation/audit/result evidence; real mounted shared HTTP/admin success/failure/currentness/history and human/accessibility gates"
+      },
+      {
+        "id": "B-COST",
+        "input": "business_readout.cost_readout_ref",
+        "owner": "E201/F201/D201",
+        "predicate": "exact all-frame all-attempt source/onboarding/truth/query/runtime/refresh/correction/admin/maintenance accounting; actual/scenario/unknown distinct; adopted limits and no duplicate shared charge"
+      },
+      {
+        "id": "B-CURRENT",
+        "input": "protocol_ref, business study chain, current_dependency_refs, lock and stored current controls",
+        "owner": "E201/F201/C202/D201",
+        "predicate": "three distinct correctly routed currently locked eligible role chains, original codecs and effective-schema/current-head authority; no client origin/pass, unknown authority, stale/invalidated dependency or synthetic evidence substitution"
+      }
+    ],
+    "success": "all inherited trusted owner guards AND every business requirement AND each seven-duty state derived satisfied_scoped",
+    "failure": "retain exact missing/failed/inconclusive/invalidated duty and shortfall/disposition; never silently demote stored complete claim",
+    "applies_only_to": "BR-PROOF phase complete_claim selected by server-owned stored purpose; not protocol authoring, eligible first run, pending read or descriptive lock"
+  },
+  "correction_scope": "R1 exact positive business binding seam; R2 phase-specific guards; no change to seven-duty success requirements or original source/independent/currentness rules"
+}

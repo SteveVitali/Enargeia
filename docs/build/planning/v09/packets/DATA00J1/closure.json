@@ -1,0 +1,29 @@
+{
+  "source": "docs/design/engine-phase2/D203-execution-journey.json",
+  "source_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+  "selections": [
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/evidence_class",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/codec",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/artifacts",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/imports",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    }
+  ],
+  "source_selection_deep_equality_verified": true,
+  "schema_closure_unresolved": [],
+  "schema_owner": "DATA00J0"
+}

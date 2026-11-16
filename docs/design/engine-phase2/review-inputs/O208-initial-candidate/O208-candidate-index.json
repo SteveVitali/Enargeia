@@ -1,0 +1,78 @@
+{
+  "schema": "enargeia.O208.candidate/1",
+  "frozen_at": "2026-11-16T05:13:17Z",
+  "baseline": "O208-baseline-reconciliation.json",
+  "files": [
+    {
+      "path": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "8a3823ff1980c1e7b728bb02ca9640405266bb0f2cd658cd08b0748e9698702b",
+      "bytes": 20525
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "7dd2a2e18535c20e2c24c1a1fb78adbedd9bf3ba00d7801b8235bbf7296138c3",
+      "bytes": 25331
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "f0cd1b64e823f99feb3114e672e655a26683262ff6089d0a32306da33010802e",
+      "bytes": 46991
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "a888a7189277f6e2aa4fa63bfe64ea3f04a9f889d8f061c7ce4d9fcffed7071c",
+      "bytes": 143176
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-check.py",
+      "sha256": "ef76110a64fe54fc59c260df3cf2857549a1255c68ef3380671d5d3c34d04629",
+      "bytes": 21157
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-requirements.json",
+      "sha256": "17a15358223927fc907544ecb455f1034a57a19242fdb8213e3f8a05160ff62f",
+      "bytes": 8097
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-amendment.json",
+      "sha256": "dc5fc83c513d061e68d01ee2f18ba0df29b5ea667a02038f68a811102da8852e",
+      "bytes": 30139
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validation.json",
+      "sha256": "5137916a20a17ef19be6706d2bab4358a32bff5f1f643fb66f428e83050f959c",
+      "bytes": 38315
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-conservation.json",
+      "sha256": "c4e3980df3a1d00cf6d59805c7e675dd16196d1442366448d95be487a9cf570c",
+      "bytes": 1083
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-author-handoff.json",
+      "sha256": "249afb144a30b1dc8befe21ac834a16bf13bd4b6b26f3411b1aa2bf32f30f443",
+      "bytes": 14230
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+      "sha256": "a05c7f694ce274b5601f4b7f94729d6f283539c5f8f97c7e53ca70db0d77a5ab",
+      "bytes": 391908
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+      "sha256": "99654b1a8b32bd3d89ef61b8236f6826152e47ec2fd0f14bd06202b89b7e71e4",
+      "bytes": 99167
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-synthesis-map.json",
+      "sha256": "c135d49bffa3b656d8043a1cfd3aebf8e2068184fa9dd7ecf7af39ccdba05d91",
+      "bytes": 39461
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+      "sha256": "5c8d03d98d61e6a8847dd4ba8f5d44e4624a2c6bff116cd0543ed3819513f641",
+      "bytes": 289409
+    }
+  ],
+  "review_scope": "One independent integrated delta review; prior frozen owners/definitions preserved; no empirical or founder adoption proof"
+}

@@ -1,0 +1,8 @@
+{
+  "read_at": "2026-11-16T08:49:29Z",
+  "scope": "isolated saved-tree only; grammar,exactrequiredpaths,backwardDAG,226ID162active64deferred,478soleops,history,tail,currentinputhashes; not runtime tests",
+  "engine_count": 99,
+  "total_rows": 133,
+  "errors": [],
+  "result": "PASS"
+}

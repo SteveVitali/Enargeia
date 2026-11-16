@@ -1,0 +1,33 @@
+{
+  "unit": "O205",
+  "status": "accepted",
+  "accepted_at": "2026-11-16T05:51:40Z",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9.md",
+    "sha256": "7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f",
+    "bytes": 392771
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9-canonical.json",
+    "sha256": "d4ac64bb459910469708d51a6c700bdfcad56ed448c5d49ec431932dda1c21fa"
+  },
+  "handoff": {
+    "path": "docs/design/engine-phase2/15_handoff.md",
+    "sha256": "1d3d7041b73fd77294d5c3308dc21a04eddf6aaf88fd5a418c31ad041ed5d453"
+  },
+  "decomposition_prompt": {
+    "path": "docs/decomposition-prompt.md",
+    "sha256": "0d977c5427b7aae362bfb21a660114d69acbac593f08cdabe0c7b5da88488de8"
+  },
+  "review": {
+    "path": "docs/design/engine-phase2/O205-review.md",
+    "sha256": "c921049f6a0ab75654f3cc71de4564c36b28e6fc889c3042a097cc9ccdf29274",
+    "verdict": "PASS; no consequential findings"
+  },
+  "parser": {
+    "path": "docs/design/engine-phase2/O205-parser-proof.json",
+    "sha256": "b5c106fd093704244b2d5c0856389da1308a901e4effc06d5dc7620b7bffd175"
+  },
+  "scope": "Exact adopted design/handoff and namespace recognition; no ticket decomposition, implementation or runtime/source/human proof",
+  "next": "Previously authorized fresh decompose-spec; stop at reviewed validated decomposition handoff"
+}

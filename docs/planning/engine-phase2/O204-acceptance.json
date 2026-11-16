@@ -1,0 +1,45 @@
+{
+  "unit": "O204",
+  "recorded_at": "2026-11-16T05:40:52Z",
+  "channel": "user chat",
+  "answer": "Yes, I accept this design.",
+  "question": "Do you adopt the exact reviewed v0.9 packet linked in the handoff as the canonical design?",
+  "status": "accepted",
+  "reviewed_canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9_draft.md",
+    "sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef"
+  },
+  "reviewed_packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+    "sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b"
+  },
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9.md",
+    "sha256": "7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f",
+    "bytes": 392771
+  },
+  "packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.9-canonical.json",
+    "sha256": "d4ac64bb459910469708d51a6c700bdfcad56ed448c5d49ec431932dda1c21fa"
+  },
+  "body_conservation": {
+    "only_change": "Status line",
+    "old": "- **Status:** Draft for operator review · 2026-11-16 UTC · v0.9. The reviewed v0.8 packet remains intact. This successor incorporates the confirmed adoption-walkthrough business/POI milestone and empirical-method refinements. O208 records the independent affected review and qualified verification separately. Exact O204/O205 adoption/handoff remain pending.",
+    "new": "- **Status:** Canonical v0.9 · ratified by the operator 2026-11-16T05:40:52Z · ER-05/O204. Actual answer: “Yes, I accept this design.” This status-only successor preserves the exact reviewed design; drafting/adoption-pending language below is historical. O205 supplies the accepted decomposition handoff. All source, human, observation and operating gates remain.",
+    "other_bytes_equal": true
+  },
+  "reconciliation": {
+    "O208_index_sha256": "b30f47af9dd8f3de9b8e79f8b63b78efce35ad65bc6d6497dc3dcce8d15e176a",
+    "entries_unchanged_before_adoption": 384
+  },
+  "unblocks": [
+    "O205 successor handoff",
+    "Previously authorized fresh decompose-spec after accepted O205"
+  ],
+  "does_not_authorize": [
+    "implementation/orchestrate-build",
+    "source access or permission renewal",
+    "held data or metadata",
+    "spend/accounts/messages/deployment/publication"
+  ]
+}

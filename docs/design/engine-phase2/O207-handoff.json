@@ -1,0 +1,179 @@
+{
+  "unit": "O207",
+  "created_at": "2026-11-16T00:17:24.471740+00:00",
+  "status": "Finite lineage influence correction mechanically integrated and qualified; same reviewer final narrow semantic closure and root acceptance pending",
+  "deliverables": [
+    {
+      "scratch_basename": "O207.md",
+      "install_path": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "d150cc018c04c549c1de42a1ad60a1a774a989b5e1e087311245374ce61b6544",
+      "role": "normative primary note"
+    },
+    {
+      "scratch_basename": "O207-contracts.json",
+      "install_path": "docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85",
+      "role": "normative closed typed milestone extension"
+    },
+    {
+      "scratch_basename": "O207-owner-overlay.json",
+      "install_path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "role": "normative exact owner composition/handler/transport overlay"
+    },
+    {
+      "scratch_basename": "O207-fixtures.json",
+      "install_path": "docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+      "role": "normative exposed synthetic expectations and typed wire/evidence composition"
+    },
+    {
+      "scratch_basename": "O207-schema-inputs.json",
+      "install_path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "role": "exact bounded offline schema import closure"
+    },
+    {
+      "scratch_basename": "O207-check.py",
+      "install_path": "docs/design/engine-phase2/O207-check.py",
+      "sha256": "36263156b0d4c6fe13efb54a420c0a1c29755223c1b5588793a10a10c0eac4c5",
+      "role": "qualified offline design checker"
+    },
+    {
+      "scratch_basename": "O207-validation.json",
+      "install_path": "docs/design/engine-phase2/O207-validation.json",
+      "sha256": "0aed53d87fbcca9b62ca03e5483be46053eead66d80abd93576704d2ec901af9",
+      "role": "actual qualified checker result; no empirical pass"
+    },
+    {
+      "scratch_basename": "O207-requirements.json",
+      "install_path": "docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "role": "two proposed compound requirements"
+    },
+    {
+      "scratch_basename": "O207-inputs.json",
+      "install_path": "docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "e5e5c8ac431ba9ad56d4c96c6bd00c7079f8ea5e11321d55fec1742e27c177a7",
+      "role": "exact author input identities/read scopes"
+    },
+    {
+      "scratch_basename": "O207-corrections.md",
+      "install_path": "docs/design/engine-phase2/O207-corrections.md",
+      "role": "qualified affected-review disposition and verification limitations",
+      "sha256": "9087d6b4be7268eb843b5ffb6905ecbc07d39a4f6c970ab8c198ad6de0558b49"
+    },
+    {
+      "scratch_basename": "O207-lineage-repair.json",
+      "install_path": "docs/design/engine-phase2/O207-lineage-repair.json",
+      "sha256": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6",
+      "role": "finite fixture influence interpretation under unchanged D201 rules; verification dependency"
+    },
+    {
+      "scratch_basename": "O207-lineage-oracle.py",
+      "install_path": "docs/design/engine-phase2/O207-lineage-oracle.py",
+      "sha256": "eeedd77d9e245d5ca21b4d24b4874e77a80e307d7ae5ff1b4907b3bcfe99388a",
+      "role": "portable independent compatibility/selector/body-meaning verification helper"
+    },
+    {
+      "scratch_basename": "O207-lineage-repair.md",
+      "install_path": "docs/design/engine-phase2/O207-lineage-repair.md",
+      "sha256": "c1c188a8d7739fcca46038b0e39a64bfac6f08dfe72a8f4a2fadb506a07ab860",
+      "role": "bounded specialist correction interpretation and integration evidence"
+    },
+    {
+      "scratch_basename": "O207-lineage-oracle-probe.json",
+      "install_path": "docs/design/engine-phase2/O207-lineage-oracle-probe.json",
+      "sha256": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+      "role": "qualified map-only specialist probe; not whole checker/runtime evidence"
+    }
+  ],
+  "not_deliverables": [
+    "O207-build.py",
+    "O207-package.py",
+    "candidate/",
+    "O207-correct.py",
+    "O207-check-correction-snippet.txt",
+    "initial-candidate/",
+    "O207-review.md",
+    "O207-review-probes.json",
+    "O207-initial-candidate-index.json",
+    "O207-residual.py",
+    "O207-residual-check.txt",
+    "first-correction-candidate/",
+    "O207-recheck-1.md",
+    "O207-recheck-1-probes.json",
+    "O207-first-correction-candidate-index.json",
+    "second-correction-candidate/",
+    "O207-recheck-2.md",
+    "O207-recheck-2-probes.json"
+  ],
+  "command": [
+    "python3",
+    "-B",
+    "-I",
+    "docs/design/engine-phase2/O207-check.py",
+    "--design-dir",
+    "docs/design/engine-phase2",
+    "--owner-dir",
+    ".",
+    "--packages",
+    "/tmp/enargeia-g2-validation-20261111/packages",
+    "--output",
+    "<explicit scratch result path>"
+  ],
+  "cli_semantics": "--owner-dir is immutable packet/repository root containing docs/...; --design-dir contains O207 companions. Reads exact schema inputs/owner overlay only; never discovers files. Output path explicit. Run under isolated allowlist root.",
+  "validation": {
+    "status": "PASS",
+    "checks": {
+      "total": 470,
+      "passed": 470,
+      "failed": 0
+    },
+    "scope": "Affected offline JSON Schema and declared synthetic wire/evidence composition only; no OpenAPI certification, engine handler/runtime, database transaction, provider/source/human or milestone pass.",
+    "effective_owner_digests": {
+      "docs/design/engine-phase2/E201-contracts.json": "d3ffc964a73441058bdba5aefc0508c9aefccb0bd94e6d6293db070afffcfbab",
+      "docs/design/engine-phase2/E201-openapi.json": "915c6f8880a658e2a4841525ab2a46980e77dcb21c21e9b9c50ed36b25aba733",
+      "docs/design/engine-phase2/E201-capabilities.json": "9f529699a4fd25db7a5c554c1fb62d0e7bf83d01ef9080c3f9551f9c6c5e04cb"
+    },
+    "digest_codec": "sha256 of sorted compact ASCII JSON in-memory effective object; not original file SHA256"
+  },
+  "install_rule": "Preserve immutable baseline E201 bytes. Register O207 contract, overlay and fixtures as mandatory companions. Effective owner loader applies O203 original-byte documentary resolution then O207 exact old-value edits. Exactly one effective E201 object per URI. New schema-inputs companion is verification dependency, not new normativity. Install O207-lineage-repair.json and O207-lineage-oracle.py beside O207-check.py as mandatory finite verification dependencies; they interpret unchanged owner semantics and confer no runtime authority.",
+  "producer_consumer_chain": "C201 packet/receipt -> C202 task/policy/trusted output/profile/mapping/program/evaluation -> D202 task/candidates/pairs/whole membership -> D201 exact accepted effects/assignments/receipts -> E201 author/read/run/lock/promotion/current admin -> F201 frozen study/readout/current eligibility",
+  "actual_milestone_status": "UNPERFORMED; synthetic record acceptance and offline PASS do not prove source/runtime/human/quality/cost/authority/complete-engine success",
+  "remaining": [
+    "same independent reviewer final narrow lineage influence semantics recheck and any necessary affected fixes",
+    "root canonical v0.8 + exact packet/registry/conservation installation",
+    "actual ER05 adoption and later O205 handoff",
+    "all existing actual source/runtime/human/current-state and commercial/tail gates at their own triggers"
+  ],
+  "no_new_decisions": [
+    "source/entity type",
+    "numeric threshold/budget",
+    "model/provider",
+    "autonomous merge",
+    "source permission",
+    "exact adoption"
+  ],
+  "preservation": "All221 previous requirements, original112/552/9OBS/RC1–4/C16/full tail remain unchanged. Two compound additions only; business extension remains separately owed.",
+  "review_disposition": {
+    "review_sha256": "05d95adcd3c10268c6084de3bae458583b835e4fc7ff017b3e6703993de9ecaa",
+    "grouped_findings": [
+      "R1 composed SP-LOCK projection",
+      "R2 complete identity owner composition and distinct role study chains"
+    ],
+    "author_status": "Finite kind/role/selector correction mechanically integrated; 470/470 qualified checks pass",
+    "independent_status": "same reviewer final narrow lineage-semantic closure pending",
+    "disposition": "docs/design/engine-phase2/O207-corrections.md",
+    "recheck_sha256": "c5b95ab1a02dde50212b7981a16cc006142a8b73c9dd7c5ae9ca6d48da1ac3ca",
+    "independently_closed": [
+      "R1",
+      "R2 role-study routing",
+      "R2 digest/head/assignment/query portions",
+      "R2 full allocation tuple",
+      "R2 synthetic activation closure",
+      "R2 typed manifest/root/index closure"
+    ],
+    "recheck_2_sha256": "a564826097ed27eeaf5da16916d46b95d68aa6a673a16f50c579191399454592"
+  }
+}

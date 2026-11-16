@@ -1,0 +1,518 @@
+{
+  "id": "FUND04",
+  "title": "Exact intended-use authority and policy evaluation",
+  "depends_on": [
+    "FUND01.2",
+    "FUND02",
+    "FUND03"
+  ],
+  "accountable_requirements": [
+    "REQ-POL-0001",
+    "REQ-POL-0003",
+    "REQ-POL-0004",
+    "REQ-POL-0009"
+  ],
+  "sole_owner": [
+    "Sole F1 actor/resource/field/act/purpose/channel UseEvaluation decision/evaluator and F6 all-input policy composition.",
+    "DISC01 owns catalog/lifecycle UI as consumer; it cannot implement a second policy evaluator or widen admission.",
+    "Own upstream-bounded customer-use entitlement comparison now; actual customer agreement/delivery/correction legs retain conditional trigger."
+  ],
+  "consumers": [
+    "DISC01",
+    "DISC03",
+    "SEM04",
+    "RES04",
+    "DATA05",
+    "OPS01",
+    "OPS03",
+    "ADMIN01"
+  ],
+  "acceptance_criteria": [
+    "Actual all contributing inputs include selection/join/inference; no output whitelist erases restrictions. Unknown unrelated dimensions do not block independently allowed acts.",
+    "Absent authority never fabricates allowed/denied binding with payload/count leakage: F3 PolicyGateFailure keeps missing authority explicit; exact F1 unversioned identity and actual F2 binding retained.",
+    "Versioned delegation/rationale/expiry/history; no automatic renewal/deletion from expiration and collectors cannot widen use.",
+    "Pre-sharing classification/minimization preserves personal/restricted/contact/eligibility/campaign distinctions. Retain exact U01-U06 and source holds; historical Toronto scope is not blanket engine permission."
+  ],
+  "test_obligations": [
+    "F1\u00a78 full I2 T01-T24 remains owed; field/act/purpose allowed/blocked matrix and all-input contamination.",
+    "Expired/withdrawn/missing authority and no payload/count/snapshot leakage through composed handlers after OPS01."
+  ],
+  "human_and_gates": [
+    "Actual source-use decision/accountable authorized person before each applicable source/use; source/customer/public legs not implied by library proof."
+  ],
+  "planned_code_anchors": {
+    "verified": false,
+    "rule": "Implementation module/migration/API/admin service names are planned; no source inventory or code read was performed. Root must choose concrete paths from authorized named code reads."
+  },
+  "context_fit": "NOT CERTIFIED: exact transitive inputs plus full implementation/test/review/gap/repair/CI run must be measured; target89600, well below128000, outer153600 against256000 baseline.",
+  "closure_rule": "Complete selected semantic bodies plus recursive exact schema/import refs, guards, lifecycle/storage/wire and full relevant fixture starting states/oracles. No field-only extraction, empty schema placeholder or blanket huge registry dump.",
+  "key": "FUND04",
+  "prose_specs": [
+    [
+      "docs/design/F1_selected-source-admission-and-intended-use.md",
+      2
+    ],
+    [
+      "docs/design/F1_selected-source-admission-and-intended-use.md",
+      3
+    ],
+    [
+      "docs/design/F1_selected-source-admission-and-intended-use.md",
+      4
+    ],
+    [
+      "docs/design/F1_selected-source-admission-and-intended-use.md",
+      5
+    ],
+    [
+      "docs/design/F1_selected-source-admission-and-intended-use.md",
+      6
+    ],
+    [
+      "docs/design/F1_selected-source-admission-and-intended-use.md",
+      7
+    ],
+    [
+      "docs/design/F1_selected-source-admission-and-intended-use.md",
+      8
+    ],
+    [
+      "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      2
+    ],
+    [
+      "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      3
+    ],
+    [
+      "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      4
+    ],
+    [
+      "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      5
+    ],
+    [
+      "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      6
+    ]
+  ],
+  "sql": [],
+  "json_roots": [
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/type_system",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/semantic_invariants",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/resources",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/field_groups",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/field_policy_landing",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/unresolved_uses",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/lifecycle_contract",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/failure_recovery_contract",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/acceptance_contract",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/use_decisions",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/requirement_refinements",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "original_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "effective_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "selector": "/schema_usage",
+      "original_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "effective_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "selector": "/operation_bridge",
+      "original_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "effective_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "selector": "/semantic_invariants",
+      "original_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "effective_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "selector": "/upstream_contract_selectors",
+      "original_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "effective_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "selector": "/acceptance",
+      "original_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "effective_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/PolicyBinding",
+      "original_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1UseEvaluation",
+      "original_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/VersionRef",
+      "original_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1UseScope",
+      "original_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1VersionRef",
+      "original_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1KnownValue",
+      "original_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    }
+  ],
+  "prose_recipe": [
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "lines": [
+        29,
+        55
+      ],
+      "heading": "## 2. Selected registry and field policies",
+      "extract_sha256": "915d02700754df118d8415b38b71635e52db47b83926f72407aea54d36b7e19d"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "lines": [
+        56,
+        75
+      ],
+      "heading": "## 3. Versioned typed contracts and authorization semantics",
+      "extract_sha256": "b53841f7e156ac2fbd62f56f4576c798f2c2ffdb960c8ee9beecfc6b4ab26c4a"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "lines": [
+        76,
+        100
+      ],
+      "heading": "## 4. Exact intended-use matrix",
+      "extract_sha256": "0c84286111a78b29b17031d152c3b6bcdb484a21780a0fc931673f1df52b9cd3"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "lines": [
+        101,
+        123
+      ],
+      "heading": "## 5. Lifecycle, exceptions, expiry and correction",
+      "extract_sha256": "5d0d9231484484d8445621acf0f6a8d3298e73b13f240172b06cbdfa1e8852d2"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "lines": [
+        124,
+        142
+      ],
+      "heading": "## 6. Consumer seams, failures and resource expectations",
+      "extract_sha256": "8e976485dc7198e933f893dcca8dfb957f86932c9aff5a0835132662320eadf6"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "lines": [
+        143,
+        155
+      ],
+      "heading": "## 7. Owned unresolved uses and external-review landings",
+      "extract_sha256": "0d633d8bed85563865042312fc2c91ffe1f669197a32857ee1939cef1785d533"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "lines": [
+        156,
+        174
+      ],
+      "heading": "## 8. Acceptance layers and counterexamples",
+      "extract_sha256": "9ed852e4a800973260c947fab36c0fb63870dbfa78c82457892416fd8795d3b1"
+    },
+    {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "lines": [
+        29,
+        53
+      ],
+      "heading": "## 2. Lineage and serving authorization contract",
+      "extract_sha256": "4c7f652ae42be9e17d796b92ae5528befac030ee66933b0434bb7a71305a5cdc"
+    },
+    {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "lines": [
+        54,
+        72
+      ],
+      "heading": "## 3. Immediate barriers, coherent correction and clocks",
+      "extract_sha256": "8996c90d7a75a9479da506defd57aaf708e3a4d9fe898d2a3139526c73c79853"
+    },
+    {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "lines": [
+        73,
+        93
+      ],
+      "heading": "## 4. Suppression, deletion and correction propagation matrix",
+      "extract_sha256": "f4c39b9dc1196824d177c0ab11db3fc96e2b358a5e7fb48fe43af33034d798ce"
+    },
+    {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "lines": [
+        94,
+        111
+      ],
+      "heading": "## 5. Retention, tombstones and restore without resurrection",
+      "extract_sha256": "e0a2c525921485512abbfe52c161200e658ed3d61f5f12f5d9a7b73627b34469"
+    },
+    {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "lines": [
+        112,
+        131
+      ],
+      "heading": "## 6. Customer evidence and feasible correction",
+      "extract_sha256": "70eaef23e01bfeef321ee1c411950ea15c30160f1525948d09de33c007415ab9"
+    }
+  ],
+  "literal_ref_closure": {
+    "closed_variant_edges": [],
+    "selected_nodes": 46,
+    "maximal_selections": 23,
+    "tokens": {
+      "cl100k_base": 14877,
+      "o200k_base": 15177
+    },
+    "unresolved_refs": [],
+    "selections": [
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/type_system",
+        "tokens": 3478
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/semantic_invariants",
+        "tokens": 318
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/resources",
+        "tokens": 544
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/field_groups",
+        "tokens": 128
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/field_policy_landing",
+        "tokens": 21
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/unresolved_uses",
+        "tokens": 395
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/lifecycle_contract",
+        "tokens": 25
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/failure_recovery_contract",
+        "tokens": 24
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/acceptance_contract",
+        "tokens": 21
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/use_decisions",
+        "tokens": 814
+      },
+      {
+        "path": "docs/design/F1_artifacts/P01_contract.json",
+        "selector": "/requirement_refinements",
+        "tokens": 1065
+      },
+      {
+        "path": "docs/design/F6_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "tokens": 4037
+      },
+      {
+        "path": "docs/design/F6_artifacts/P01_contract.json",
+        "selector": "/schema_usage",
+        "tokens": 50
+      },
+      {
+        "path": "docs/design/F6_artifacts/P01_contract.json",
+        "selector": "/operation_bridge",
+        "tokens": 744
+      },
+      {
+        "path": "docs/design/F6_artifacts/P01_contract.json",
+        "selector": "/semantic_invariants",
+        "tokens": 1379
+      },
+      {
+        "path": "docs/design/F6_artifacts/P01_contract.json",
+        "selector": "/upstream_contract_selectors",
+        "tokens": 333
+      },
+      {
+        "path": "docs/design/F6_artifacts/P01_contract.json",
+        "selector": "/acceptance",
+        "tokens": 244
+      },
+      {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/design_schema/$defs/PolicyBinding",
+        "tokens": 163
+      },
+      {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/design_schema/$defs/F1UseEvaluation",
+        "tokens": 270
+      },
+      {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/design_schema/$defs/VersionRef",
+        "tokens": 42
+      },
+      {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/design_schema/$defs/F1UseScope",
+        "tokens": 445
+      },
+      {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/design_schema/$defs/F1VersionRef",
+        "tokens": 42
+      },
+      {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/design_schema/$defs/F1KnownValue",
+        "tokens": 64
+      }
+    ]
+  },
+  "measurements": {
+    "contracts.json": {
+      "sha256": "4c016e34fdd18fbbb6c20cfb981a6336def7fed9a61129856a6466e1ccdff77a",
+      "bytes": 68323,
+      "tokens": {
+        "cl100k_base": 16442,
+        "o200k_base": 16709
+      }
+    },
+    "prose.md": {
+      "sha256": "4200c02ce667d2d8b3c98f246ac701378c6ac4b1beac79f4ca0277b3b208cdfb",
+      "bytes": 64415,
+      "tokens": {
+        "cl100k_base": 13180,
+        "o200k_base": 13188
+      }
+    }
+  },
+  "companion_tokens": 29897,
+  "fit_status": "pending full run and independent semantic/protocol/fixture closure review",
+  "input_semantic_scope": "All selected JSON bodies exact after full mandatory overlays; schemas include complete transitive literal refs. Typed instance/protocol dependencies require separate semantic edge evidence.",
+  "full_run_estimate": {
+    "fixed_skill_agent_memory_allowance": 30000,
+    "code_tools_tests_review_repair_CI_closeout": 26000,
+    "ticket_two_reads_allowance": 5000,
+    "proxy_unknown_margin": 3588,
+    "total": 94485
+  }
+}

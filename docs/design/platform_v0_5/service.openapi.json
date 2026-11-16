@@ -1,0 +1,587 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Enargeia source-independent service transport binding",
+    "version": "0.5.0",
+    "description": "Exact four inherited service operations; body/status semantics unchanged. Explicit owner-session/CSRF/browser binding for the general account screen. No historical source-data endpoint included."
+  },
+  "paths": {
+    "/console/subscription": {
+      "post": {
+        "operationId": "createSubscription",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Current permitted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:J1:1.0.0#/$defs/PurchaseView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe current-state denial/conflict/unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authority": [
+          "subscription.create",
+          "account_service",
+          "session",
+          "recent_auth300s",
+          "CSRF"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:J1:1.0.0#/$defs/PurchaseRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "x-authority-source": "J1 integrated service contract; current G3 scopes; cancellation API key requires explicit owner delegation after recent reauthentication.",
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes",
+        "description": "\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+      }
+    },
+    "/v1/subscription": {
+      "get": {
+        "operationId": "getSubscription",
+        "summary": "Read local reconciled flat subscription state",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/SubscriptionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-authority-source": "J1 integrated service contract; current G3 scopes; cancellation API key requires explicit owner delegation after recent reauthentication.",
+        "x-browser-request-class": "safe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes",
+        "description": "\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+      }
+    },
+    "/v1/subscription/cancel": {
+      "post": {
+        "operationId": "cancelSubscription",
+        "summary": "Queue idempotent standard period-end cancellation",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Tenant+operation scoped; same key/different canonical request is409. Retained24h only if permitted; expired key never bypasses durable business uniqueness."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/SubscriptionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/CancelRequest"
+              }
+            }
+          }
+        },
+        "x-authority-source": "J1 integrated service contract; current G3 scopes; cancellation API key requires explicit owner delegation after recent reauthentication.",
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes",
+        "description": "\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Read operational reservations; no event or overage charges",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful bounded authorized response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                },
+                "description": "Every payload response and error; no shared cache."
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+                }
+              },
+              "X-Contract-Version": {
+                "schema": {
+                  "const": "1.0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/UsageView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-authority-source": "J1 integrated service contract; current G3 scopes; cancellation API key requires explicit owner delegation after recent reauthentication.",
+        "x-browser-request-class": "safe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes",
+        "description": "\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque API credential",
+        "description": "G3 binds principal to one tenant; clients cannot supply tenant_id. Server obtains current authorization. No credentials in this artifact."
+      },
+      "ownerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-enargeia_session",
+        "description": "Current authenticated owner session; server-side principal/membership/generation checks."
+      },
+      "csrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "Required session-bound token for JSON session/preauthentication branches, including safe GET; conditional browser transport proof is browser-security.md#request-classes."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Machine-readable safe failure. No subject/count/policy-private details. Authentication and tenant binding precede existence lookup.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "const": "private, no-store"
+            },
+            "description": "Every payload response and error; no shared cache."
+          },
+          "X-Request-Id": {
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/OpaqueId"
+            }
+          },
+          "X-Contract-Version": {
+            "schema": {
+              "const": "1.0"
+            }
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Present on429 and retryable503; seconds only."
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "urn:enargeia:schema:G2:1.0.0#/$defs/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

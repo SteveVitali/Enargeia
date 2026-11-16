@@ -1,0 +1,202 @@
+{
+  "reviewer": "/root/b203_independent_review",
+  "phase": "integrated substantive review complete; PASS at B203 recommendation scope",
+  "frozen_at": "2026-11-15T20:52:52.645129+00:00",
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "scope": "full recovery"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "scope": "full recovery"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "296b14cd9d5122995b164f8522b3b039c464cf19023ddcb7147ca18e921d555d",
+      "scope": "full current phase ledger"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "222015886833e14a8c24f866908b6e6b39c12490712f045568abdb113571887f",
+      "scope": "program intent/procedure and latest 2026-11-15T20:50:36Z B203 amendment; output not dependent on truncated middle material"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/execution.json",
+      "sha256": "6597035acf8a8815fdd94d2c70074c28fd089673def768beb5c8a92fd9ec4351",
+      "scope": "root scalar authority and selected B203 work record only; original bulk print truncated, not claimed fully reviewed"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "scope": "full verbatim original intent"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+      "sha256": "e82763daa7321f2435c7d6e636ef1927d7c23df5bb6ced52224683118020a6d4",
+      "scope": "full including What to do next \u00a71"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "7b98bfee6b9972bed1d2ad0d0400b98a1573a1720dae34cfd1f55e5cd90dfc8e",
+      "scope": "B203 object only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/1_meta_plan.md",
+      "sha256": "4c95dc4f458fc12c61244cf77b2555a32a60a0d27f6b8a7c62cabcb13b204d59",
+      "scope": "\u00a7\u00a74,6,7,9,10"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "scope": "\u00a7\u00a711\u201317,19.5\u20136,23,25,26 selected; \u00a714 partial due output truncation; no competitor claim reliance; numeric heading extraction accidentally over-emitted bibliography after \u00a726, excluded from evidence use"
+    }
+  ],
+  "limits": [
+    "No candidate inspected before criteria freeze",
+    "Only exact named canonical files read; no metadata enumeration or held originals",
+    "No web pages, source datasets/API payloads, external/build actions",
+    "Bibliography over-emission is recorded, not treated as competitor evidence"
+  ],
+  "candidate_inputs": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-synthesis.md",
+      "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+      "scope": "full substantive text read; split follow-up recovered initial aggregate truncation"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-synthesis-inputs.json",
+      "sha256": "d2d81e9a832eff929da71fc5cd7d1df5b5a5936d044bf09c0a7324dbf951e976",
+      "scope": "identity and attributed input/source scopes; not underlying archive audit"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-legacy.md",
+      "sha256": "e08cb4e3930dd409eaf9e964074bb7934088c2920fc3176d02d44b8573b259b7",
+      "scope": "full substantive text read; split follow-up recovered initial aggregate truncation"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-legacy-inputs.json",
+      "sha256": "23e8d9c84c92ccd341f58674716437e7ebcfa919a736268418288a271af470af",
+      "scope": "identity and attributed input/source scopes; not underlying archive audit"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-challenger.md",
+      "sha256": "9dbba834353d1f2a31bb7167d4d40d2fb2513d6dbf154e5e0cefa1eedd47fd64",
+      "scope": "full substantive text read; split follow-up recovered initial aggregate truncation"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-challenger-inputs.json",
+      "sha256": "f6a8edc6c9481545dcc0bd78ed769c67dda1dfdbf6c20953222d917bb824f330",
+      "scope": "identity and attributed input/source scopes; not underlying archive audit"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-root-inputs.json",
+      "sha256": "310e2c1b6953424a3486a9a6ca5def174557873f6c044bda198ccd6054b7bf9e",
+      "scope": "identity and attributed input/source scopes; not underlying archive audit"
+    }
+  ],
+  "original_freeze_manifest_sha256": "d0191a88cc5fa9a21faa0adccc1860bd01e4e70095d7d289e13d62266157013e",
+  "original_freeze_review_sha256": "a613e76f099bd681e304ec7080a8578028a876137a2a5b15884dc2faafddc322",
+  "review_completed_at": "2026-11-15T21:03:32.554557+00:00",
+  "independently_checked_primary_notes": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C4_chicago_licenses_inspections.md",
+      "sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6",
+      "scope": "lines1\u2013106 fully read, selected scope/F1\u2013F6 decisive identity, lineage, counts and time limits; aggregate beyond that truncated and not relied on"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/D1d_chicago_uk_comparison.md",
+      "sha256": "64fcf547fa070251cb07c8aef910f42887d7a56f8c5754cb28e4045f9030887e",
+      "scope": "lines11\u201345,77\u2013132,150\u2013175,193\u2013199; Chicago only, no linked derivatives or raw sources; aggregate initial1\u2013199 read was truncated, decisive portions reread"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "scope": "lines101\u2013180 F4\u2013F10 safe primary findings; no linked originals"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C12b_local_nonfood_licensing.md",
+      "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+      "scope": "lines81\u2013130 with106\u2013110 truncated; decisive F7 exact associations read; no linked originals/cards"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/E3_selection_challenge.md",
+      "sha256": "44074c4e44808129e422e0a444f7e8daa7d94efc3962cbd589c15a06716f7cbc",
+      "scope": "lines32\u201369 methodological task/direct-workflow countercase only; no new jurisdiction investigation or competitor fact reliance"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "scope": "lines229\u2013272 mandatory J01/correction examples and their actual limits"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "scope": "lines49\u201368 baseline, holdout and economics duties"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "scope": "exact rg matching lines for JoinContract/convert_unit/extension; decisive111\u2013121 and390; accepted subsystem assurance reused, no full audit"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/09_resolution_maintenance.md",
+      "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+      "scope": "exact rg matching lines for convert_unit/declared_measure/nonoverlap/joins; decisive100,133\u2013134,184,325"
+    }
+  ],
+  "web_sources": [
+    {
+      "url": "https://www.nyc.gov/assets/buildings/pdf/2025_benchmarking.pdf",
+      "scope": "opening/procedure context, standalone/campus slides17\u201318 via find; only semantic instructions used, illustrative property rows excluded",
+      "read_date_utc": "2026-11-15",
+      "source_body_sha256": null,
+      "retention": "no source body saved; scope/URL and reviewer paraphrase only"
+    },
+    {
+      "url": "https://www.nyc.gov/site/buildings/industry/dob-now-build-faqs.page",
+      "scope": "Search for Filings and difference between job/filing, lines147\u2013175; no portal/account/record links followed",
+      "read_date_utc": "2026-11-15",
+      "source_body_sha256": null,
+      "retention": "no source body saved; scope/URL and reviewer paraphrase only"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/planning/download/pdf/data-maps/open-data/padgui.pdf",
+      "scope": "general introduction; BBL/BIN definitions pages7\u20138, temporary/sentinel and condo billing caveats; no data files",
+      "read_date_utc": "2026-11-15",
+      "source_body_sha256": null,
+      "retention": "no source body saved; scope/URL and reviewer paraphrase only"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/buildings/pdf/benchmarking_checklist.pdf",
+      "scope": "all3pages including2026 internal reference, shared meters, calendar-period completeness and IDs",
+      "read_date_utc": "2026-11-15",
+      "source_body_sha256": null,
+      "retention": "no source body saved; scope/URL and reviewer paraphrase only"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/buildings/pdf/benchmarking_campus.pdf",
+      "scope": "intro/parent-child definitions pages2,9\u201310, shared-meter instructions pages30\u201332, common mistakes page51; examples excluded",
+      "read_date_utc": "2026-11-15",
+      "source_body_sha256": null,
+      "retention": "no source body saved; scope/URL and reviewer paraphrase only"
+    }
+  ],
+  "web_accounting": {
+    "unique_primary_document_targets": 5,
+    "new_dataset_api_requests": 0,
+    "source_row_queries": 0,
+    "held_or_expired_original_reads": 0,
+    "denied_route_retries": 0,
+    "source_bodies_saved": 0,
+    "limits": "Document render/find returned illustrative identities and wider adjacent instructions; illustrative examples not used as actual labels. No clean-content or full-document-read claim."
+  },
+  "verdict": {
+    "status": "PASS",
+    "material_findings": [],
+    "scope": "bounded B203 recommendation and fallback, not empirical/source/adoption/design completion",
+    "affected_recheck": "not needed unless root makes substantive corrections"
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "unit": "B201",
+  "author": "/root/phase2_ontology_charter",
+  "status": "affected-correction candidate for same independent reviewer recheck",
+  "created_at": "2026-11-12T22:19:00.995253+00:00",
+  "canonical_root": "/Users/stevenvitali/Enargeia",
+  "write_boundary": [
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201.md",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-inputs.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-workloads.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-initial.md",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-workloads-initial.json",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-inputs-initial.json"
+  ],
+  "a204_dependency": {
+    "status": "accepted_by_root",
+    "installed_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+    "acceptance_annotation_at": "2026-11-12T22:14:23Z",
+    "meaning": "documentary/static comparative research only; no operational assurance inherited"
+  },
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "d0990cb4be3efe04e7f579b14b46df767675bc5ad7d79064e25bd0f1888c49f6",
+      "read_scope": "entire bounded plan",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "read_scope": "B201 contract; other contract rows returned in initial read are not separately audited",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/inherited-evidence-locators.json",
+      "sha256": "e103bd9d5e6ef276f40b0ae3c2fa12b9bf2725988d943545ed20857d07feba9d",
+      "read_scope": "navigation and exact primary hash checks",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "read_scope": "entire founder statement",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/FOUNDER_AMENDMENT_2026-11-12.md",
+      "sha256": "edbff7d3ae842b79c52b008481fa4c559592c7a7457ef3186f903f29d9a4eaf2",
+      "read_scope": "entire founder amendment",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_ASSESSMENT.md",
+      "sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "read_scope": "product/critical judgments/gap map and exact eight-family horizon; technical source bibliography not relied upon",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "read_scope": "sections 9,11-15,17,19,21; no bibliography/source payload reads",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/E1_entry_market_portfolio.md",
+      "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+      "read_scope": "sections 1-2, 5-6; portions of sections 3-4 returned with truncation are not a new comprehensive audit",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "read_scope": "sections 1-5",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/D1_food_service_market.md",
+      "sha256": "40f8dfe0628de704606ace7270c1551dc5d2b440f775e5d5991a2572c5ec2cfd",
+      "read_scope": "sections 1-2",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "40f8dfe0628de704606ace7270c1551dc5d2b440f775e5d5991a2572c5ec2cfd",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/D2_commercial_construction_market.md",
+      "sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e",
+      "read_scope": "current section 2",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/D4_government_intent_market.md",
+      "sha256": "56728a0542a9c3b74b51ffe4e2b139510fb0b6192a83591415829d34a230a250",
+      "read_scope": "current section 2",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "56728a0542a9c3b74b51ffe4e2b139510fb0b6192a83591415829d34a230a250",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e",
+      "read_scope": "P04.1-5 selected source/application semantics, read lines508-554; no full dossier audit",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_typed-identities-and-temporal-model.md",
+      "sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8",
+      "read_scope": "sections 2-4",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F4_normalization-and-resolution-contracts.md",
+      "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+      "read_scope": "sections 2-5",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "read_scope": "sections 2-3 and selected uncertainty examples; no numerical policy adopted for phase2",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G6_economics-workload-and-operational-controls.md",
+      "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96",
+      "read_scope": "sections 2,5-6",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96",
+      "registry_match": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.5_draft.md",
+      "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "read_scope": "section5 and sections22.3-5; partial22.2 context returned, physical contract not newly adopted",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "read_scope": "accepted annotation, recommendation, findings F1-F3, reuse/economics/downstream duties; no comparator re-probe",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "read_scope": "finding/requirement/note conventions",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "exact instruction file and latest phase2 pointer",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "read_scope": "recovery instructions and latest phase2 pointer",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+      "sha256": "be4d43df89c791704ddd479c624dbda26e134a9bfcd7e5d536e85bea5379ea74",
+      "read_scope": "recovery read; phase2 authority supersedes historical cursor",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "211118e09ee90ae29254c38bc0abc1847c94d10acf96bc582096310825febcf8",
+      "read_scope": "recovery/procedure read; phase2 adaptation governs dispatch",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "e2644193f711a4dd138f82d31f43243f27850bf002dffbdcd214848922394e8c",
+      "read_scope": "initial status/dependency read; later A204 acceptance supplied by root",
+      "evidence_class": "local documentary/design, not runtime/source reacquisition",
+      "registry_expected_sha256": null,
+      "registry_match": null
+    }
+  ],
+  "actions": {
+    "new_primary_web_pages": 0,
+    "new_dataset_intake": 0,
+    "source_payload_replay": 0,
+    "held_file_or_metadata_access": 0,
+    "implementation_or_runtime_tests": 0,
+    "network_or_external_actions": 0,
+    "comparator_reprobes": 0,
+    "artifact_generation": "local scratch Markdown/JSON only"
+  },
+  "limitations": [
+    "Scoped readings, not archive completeness or all-eight dossier re-audit",
+    "All scenario inputs hypothetical, actual budgets unknown",
+    "Synthetic fixtures unexecuted and not source observations",
+    "Known diagnostic facts not untouched evaluation data",
+    "Original source/human/OBS/RC/CAP/GATE/REC/DOC duties retained; full applicability integration belongs to root/F201/O201"
+  ],
+  "outputs": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201.md",
+      "sha256": "db91b33eb3cd0c657c3074b39dff240de04e03332c34a0ba162767439e1f3941"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+    }
+  ],
+  "candidate_frozen_at": "2026-11-12T22:28:13.933658+00:00",
+  "review_input": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-review.md",
+    "sha256": "8032f4f3c2e486bf6f3a78617ee1ffe2e2de9525b18bbb51f6f9377df06bc3a3",
+    "scope": "single grouped independent review; affected R1/R2 only"
+  },
+  "preserved_initial_candidates": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-initial.md",
+      "sha256": "4c90b91f78047c0857d3bd6db8a61c58ef34c75df4aaf60502f893ad1f1d0fca"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-workloads-initial.json",
+      "sha256": "36702198422eef411d8eacd8f7401ef1980eb1afb49b097d486cf6b8cfc21512"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201-inputs-initial.json",
+      "sha256": "8c02cb434108f78386775302f0a96250908c685075e47905408ff5f2ef78984c"
+    }
+  ],
+  "affected_corrections": [
+    {
+      "finding": "R1",
+      "landing": "B201 \u00a7\u00a71,5 J01,6,9,10; workload proof_contract",
+      "meaning": "separate preliminary maintenance from non-vacuous cumulative discovery/profile/actual relation/correction/admin exit"
+    },
+    {
+      "finding": "R2",
+      "landing": "B201 \u00a75 Q11 temporal corpus; workload Q11 modes/scenarios/metadata/readouts and all-query oracle_status",
+      "meaning": "seven meaningful temporal contrasts; normative synthetic oracle design complete before handoff, implementation and actual human/source proof separately gated"
+    }
+  ]
+}

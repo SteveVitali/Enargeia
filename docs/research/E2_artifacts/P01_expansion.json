@@ -1,0 +1,2726 @@
+{
+  "work": "E2-P01",
+  "status": "author_candidate_for_independent_review",
+  "created_at": "2026-11-11T04:44:26.407008+00:00",
+  "primary": "docs/research/E2_growth_generalization_requirements.md",
+  "scope": "docs/research/E2_artifacts/P01_scope.json",
+  "method": "Accepted E1 navigation; focused independent current primary/source originals; no full E1 matrix/economic-table repetition; conditional inference, not measured expansion value",
+  "source_actions": 0,
+  "native_requests": 0,
+  "external_actions": 0,
+  "held_file_or_metadata_actions": 0,
+  "implementation_actions": 0,
+  "initial_choices": "E1 Toronto D8 J2 and Cardiff R01 are experiment anchors, not Q3; all ranks conditional; ABN/Philadelphia unranked",
+  "source_originals_read": [
+    "docs/research/C17_toronto_sf_permit_sources.md#f1--exact-internal-use-is-supported-customer-reuse-is-a-separate-decision",
+    "docs/research/C18_england_planning_sources.md#actual-populations-and-findings",
+    "docs/research/C14_uk_food_hygiene_sources.md#f15--supported-us-personal-research-obtained-all-three-actual-source-frames"
+  ],
+  "primary_dossier_inputs": {
+    "D1": "docs/research/D1_food_service_market.md",
+    "D2": "docs/research/D2_commercial_construction_market.md",
+    "D3": "docs/research/D3_contractor_market.md",
+    "D4": "docs/research/D4_government_intent_market.md",
+    "D5": "docs/research/D5_institutional_market.md",
+    "D6": "docs/research/D6_ucc_market.md",
+    "D7": "docs/research/D7_nonfood_licensing_market.md",
+    "D8": "docs/research/D8_normalized_data_market.md",
+    "D1g": "docs/research/D1g_uk_food_buyer_jobs.md",
+    "D2a": "docs/research/D2a_toronto_sf_construction_comparison.md",
+    "D3a": "docs/research/D3a_sf_contractor_associations.md",
+    "E1": "docs/research/E1_entry_market_portfolio.md"
+  },
+  "edges": [
+    {
+      "id": "E01",
+      "primary_section": "2",
+      "title": "**Toronto 1, E01: same-job geography**",
+      "increment_and_shared_distinct_meaning": "Add **one requested** SF, Seattle/Austin, Camden or Leeds source scope for an actual customer's monitored references, or a separately qualified software purchasing unit.",
+      "burden_countercase_and_gate": "Keeps app/user/decision constant while exposing source work. SF has actual role/address multiplicity and an unprofiled PermitSF boundary; Seattle/Austin have distinct application/issued/parent scope; Camden/Leeds have consent, date and history work. Choose by uncovered useful portfolio and net increment, not a platform or population score. A simple mature native adapter can beat every option.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E02",
+      "primary_section": "2",
+      "title": "**Toronto 2, E02: same-source buyer/job**",
+      "increment_and_shared_distinct_meaning": "Toronto D2a **J3 building-product representative** known-project/quote review: a sales-information budget could use the same native revision evidence for a still-open follow-up.",
+      "burden_countercase_and_gate": "Avoids a new source but adds account/product fit, prior knowledge, decision deadline and human acquisition/support. It outranks E01 if an actual representative roster and remaining decision are easier to qualify and worth more than software coverage. It is not D2 J2's unawarded TI estimating task.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E03",
+      "primary_section": "2",
+      "title": "**Toronto 3a, E03: association product after supported SF coverage**",
+      "increment_and_shared_distinct_meaning": "D3a **J1 trade-distributor known-account investigation**, or separately J3 territory/trade planning, consumes typed SF permit-role evidence.",
+      "burden_countercase_and_gate": "Sharing SF transport is plausible only if that source is already admitted for the actual product use. Known-account identity/role/trade and novelty still need evidence; J3 also needs comparable population windows. An available real roster can move J1 to first experiment, ahead of Toronto/Cardiff. J2 issuer-review remains distinct.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E04",
+      "primary_section": "2",
+      "title": "**Toronto 3b, E04: software-domain expansion**",
+      "increment_and_shared_distinct_meaning": "D8 J1 TDLR/NYC licence-portfolio application for a licence-software engineering/data budget.",
+      "burden_countercase_and_gate": "Reuses a source-qualified interface and correction/support machinery while adding licence conversion/application/client-obligation meaning and source rights. This competes with E03 rather than being automatically later because it changes domain. Existing portfolio tools/free lookups or little cross-vendor purchasing overlap can defeat it.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E05",
+      "primary_section": "2",
+      "title": "**Cardiff 1, E05: same-job FHRS geography**",
+      "increment_and_shared_distinct_meaning": "Cambridge R01, only where an existing or newly qualified independently purchasing consultancy genuinely serves the territory.",
+      "burden_countercase_and_gate": "FSA transport/schema and FHRS interpretation can be shared; local service area, native population, useful novelty and rights still differ. Additional covered authorities can protect one invoice without adding another budget. A consultancy with no Cambridge territory or an adequate free tool makes this edge ineligible.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E06",
+      "primary_section": "2",
+      "title": "**Cardiff 2, E06: same job, different scheme**",
+      "increment_and_shared_distinct_meaning": "Edinburgh R01 under FHIS, with an evidenced consultancy territory and corrective-service decision.",
+      "burden_countercase_and_gate": "Same publisher/file machinery, but Improvement Required is not a numeric FHRS score; absent components are not zero. Prefer this over O01 when an actual corrective-service need exists and schema localization costs less than proving preopening. It can outrank Cambridge if the real customer is Scottish.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E07",
+      "primary_section": "2",
+      "title": "**Cardiff 3, E07: same-source event/job**",
+      "increment_and_shared_distinct_meaning": "D1g O01 preparation work at a genuinely preopening establishment, potentially bought by the same consultancy.",
+      "burden_countercase_and_gate": "No new source is needed, but Awaiting Inspection, nil dates and API1900/1901 values do not establish opening or an open preparation decision. O01 can go first if that independent evidence exists; otherwise extra rows produce no new useful event and possibly no new payer.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E08",
+      "primary_section": "2",
+      "title": "**Either path, E08: delivery expansion**",
+      "increment_and_shared_distinct_meaning": "A useful card/CSV becomes a documented API/integration or supported digest/update channel for the **same job**, or a distinctly qualified developer budget.",
+      "burden_countercase_and_gate": "Reuse factual assertions, evidence and corrections; add entitlement, compatibility, retry, support, metering and channel rights. Requests/downloads are not new customers. D8's independent-data alternative remains testable, not presumed subsidy for human events.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E09",
+      "primary_section": "3",
+      "title": "**E09 Food geography/domain: Cardiff ↔ Florida/Chicago D1 SJ01/DJ01**",
+      "increment_and_shared_distinct_meaning": "A sanitation-service or delivered-food distributor's still-open account decision differs from R01 corrective consultancy work. Reuse provenance, native observations, evidence cards and uncertainty; specialize licence/transaction/inspection/visit, site/episode and account meanings.",
+      "burden_countercase_and_gate": "New supplier territories, professional/channel fit, lawful recipient routes and purchasing deadlines; Florida fiscal streams and Chicago permission/account/site/term logic differ. Same distributor may bundle sanitation/food offers. D1/I3 must show a new-to-buyer eligible episode and full-arm work; no UK remediation→US sanitation equivalence.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E10",
+      "primary_section": "3",
+      "title": "**E10 Florida local enrichment: state evidence → Orlando/Hills permits/BTR**",
+      "increment_and_shared_distinct_meaning": "Could add timing, tenant/site confidence or unique cases to SJ01/DJ01 without another purchaser. The accepted local comparison found no complete tested state–permit–BTR join at its exact edges; that is not zero real-world increment.",
+      "burden_countercase_and_gate": "Fragmented authority/postal coverage, stale horizons, missing joins and tenant investigation can dominate. Use X5 same-window with/without-source decision/identity/timing ablation, retaining negative/unknown cases and maintenance. Orange/Tampa remain alternatives with their actual missing depth; no one-source implementation promise or new access follows.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E11",
+      "primary_section": "3",
+      "title": "**E11 Construction same-territory event/job: D8/D2 J3 → D2 J1/J2**",
+      "increment_and_shared_distinct_meaning": "A supplier's still-open HVAC/electrical package or a TI estimator's contestable scope may be worth more than neutral state reporting. Native records and relationships reuse; buying package, tenant, technical veto, award and specification clocks do not.",
+      "burden_countercase_and_gate": "Extra qualification/contact/relationship work can erase a cheap-source advantage. J1 electrical/mechanical strata remain distinct. Need actual package/account evidence before attributing procurement value; issued/approved/planning states are insufficient. Geographic extension E01 competes directly with this deeper job.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E12",
+      "primary_section": "3",
+      "title": "**E12 Contractor credentials: D3 J1/J3 → D3 J2/direct GC watchlist**",
+      "increment_and_shared_distinct_meaning": "A software product/data budget supporting issuer-specific exception review, or a separately evidenced direct GC budget, can use some party/record machinery. Credential authorization, association, performed work, legal compliance and legal identity stay separate.",
+      "burden_countercase_and_gate": "Issuer/holder/program/time joins, official verification, rights and Q9 repairs add work. Permit licence literals do not establish issuer/current status. Official monitoring may be cheaper; direct GC watchlist/service-firm entrant hypotheses remain owned and unranked. No universal corporate classification or credential check is imposed on J1.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E13",
+      "primary_section": "3",
+      "title": "**E13 Nonfood: D8 J1 → D7 salon/car-wash suppliers or further licence geography**",
+      "increment_and_shared_distinct_meaning": "Same TDLR/DCWP administrative facts may support a complementary consumables/chemical-service decision. Source-qualified portfolio maintenance and new-account prospecting have different value and contact requirements.",
+      "burden_countercase_and_gate": "Type/number/conversion differs from application/licence/tracking, expiry and rollout; mini/mobile, exemptions, brand/channel and equipment compatibility require separate qualification. Shared parent/budget and distributor bundles defeat additive accounts. Compare an authorized account-watch job with actual prospecting value, not a generic licence feed. Chicago Motor Vehicle Services is not a car-wash taxonomy. US29 is scoped separately below.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E14",
+      "primary_section": "3",
+      "title": "**E14 Government: D8/document machinery → D4 J1/J2 across US/UK/Canada**",
+      "increment_and_shared_distinct_meaning": "Supplier qualification/change control or earlier capture can reuse evidence, document provenance, typed release/version relationships and delivery. Process/release/lot/award, eligibility, engagement, enquiry and submission deadlines remain distinct.",
+      "burden_countercase_and_gate": "Free official alerts and AI are strong; attachment/eligibility/relationship interpretation, language/regime and history work can overwhelm standard delivery. A known supplier/decision and same-task missing increment could elevate the branch. Q15/Q16/Q17 prevent positive missing federal/history/workload claims; procurement developer application stays separately unselected, not validated by D4.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E15",
+      "primary_section": "3",
+      "title": "**E15 Institutional: construction J3 → D5 J2, then J1/J3**",
+      "increment_and_shared_distinct_meaning": "A building-systems/commissioning account manager may need known-project phase review; equipment-stage triage and reference stewardship are distinct. Share cited assertion/relationship machinery, not one universal project or approval state.",
+      "burden_countercase_and_gate": "UC/Mayo campus/legal-entity/version-local codes, bundles, authority/funding and document scope require interpretation; IRS reference is not a timely project feed. Empty windows retain costs. J3 may protect J2's invoice as a feature; it is not a second subscription. Need an admitted account baseline, remaining decision and useful recurring phase difference; held C11 material stays untouched.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E16",
+      "primary_section": "3",
+      "title": "**E16 Filing domain: licence/record infrastructure → D6 J1/J2**",
+      "increment_and_shared_distinct_meaning": "Existing-account literal filing exceptions or bounded population research can reuse native-version/evidence/uncertainty machinery. Filing office/regime, original/subsequent IDs, chains, debtor/secured-party roles and legal-effect dates cannot be licence statuses or purchase events.",
+      "burden_countercase_and_gate": "Matching, chain verification, historical completeness and specialist interpretation remain. Texas fee/cash timing and six Q11 repairs are separate from parser cost; Connecticut is not a universal substitute. High-value account evidence could justify higher cost, but no current ranking as a cheap adjacency. No borrowing/purchase/distress or regulated eligibility inference.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E17",
+      "primary_section": "3",
+      "title": "**E17 Corporate/ABN and Philadelphia**",
+      "increment_and_shared_distinct_meaning": "C13 reference supply may aid a precise customer/legal-party question without universal parent resolution. ABN/GST account-master and Philadelphia native linkage/correction could independently alter the preferred domain or source sequence.",
+      "burden_countercase_and_gate": "CORP09's strongest filing/deadline residual is proposition-specifically deferred, not a rejected market. ABN source/third-app and Philadelphia trigger are unresolved under Q21. No positive edge, numerical penalty or no-value assumption; exact reversal and repair duties in §6.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    },
+    {
+      "id": "E18",
+      "primary_section": "3",
+      "title": "**E18 Forecast or open-code/factory distribution**",
+      "increment_and_shared_distinct_meaning": "Forecasts could add a future decision only with prospective labels/calibration. A small open code/schema/example layer could support trust/distribution after a coherent slice. Neither is another market merely because the infrastructure exists.",
+      "burden_countercase_and_gate": "Forecast leakage/censoring/outcome and liability evidence; G7 separate code/dependency/data rights, sanitized runnable example, leak/security checks, maintenance/support and separately authorized publication. No broad SDK/marketplace/arbitrary ontology builder or new brand commitment. Research is permitted now; claimed commercial reuse and unrelated rollout need actual value/work evidence.",
+      "actual_incremental_customer_count": null,
+      "actual_incremental_retained_contribution": null,
+      "actual_mature_marginal_work": null,
+      "status": "conditional_proposal_not_selected"
+    }
+  ],
+  "stress_tests": [
+    {
+      "id": "S1",
+      "contrast": "**S1 Same construction job, different transport/regime**",
+      "first_second_third_and_control": "Toronto CKAN/current+historical representations → SF Socrata → Leeds file-backed planning. Keep D8 J2's customer-supported-reference task fixed; separately record administrative differences.",
+      "expected_discrimination": "Toronto `00 128454 CMB` active revision01 and cleared revision00 coexist; SF `202412106465` produces two addresses×five roles; Leeds Live/certificate/appeal/parent scope remains distinct. No forced latest permit state, ten projects or Live→open contract. Each later source adds its own rights/mapping/review work even if output envelope reuses.",
+      "executed": false,
+      "source_examples_status": "accepted_native_counterexamples_at_original_scopes",
+      "later_owners": [
+        "J2",
+        "G6",
+        "I3"
+      ],
+      "empirical_obligation": "OBS-A2-02"
+    },
+    {
+      "id": "S2",
+      "contrast": "**S2 Same platform, different meaning**",
+      "first_second_third_and_control": "SF permit/role → Camden planning → NYC DCWP application/licence, using the documented municipal API family at each exact deployment.",
+      "expected_discrimination": "Shared request/provenance mechanics must not erase SF address×role grain, Camden `2010/3723/P` two conflicting decision dates, or NYC exact licence-link/business-key conflict. The third source changes domain to licensed-establishment administration. Common transport may reduce engineering while semantic/error/support work increases.",
+      "executed": false,
+      "source_examples_status": "accepted_native_counterexamples_at_original_scopes",
+      "later_owners": [
+        "J2",
+        "G6",
+        "I3"
+      ],
+      "empirical_obligation": "OBS-A2-02"
+    },
+    {
+      "id": "S3",
+      "contrast": "**S3 Cardiff fallback, authority then scheme**",
+      "first_second_third_and_control": "Cardiff FHRS → Cambridge FHRS → Edinburgh FHIS, same publisher/file family and R01 job, with authority-specific territory/value assessment.",
+      "expected_discrimination": "Preserve Cardiff `cy-gb` keys in the English resource, old rating with pending new result, XML nil/API1900/1901 conflict; Edinburgh Improvement Required with absent components is not an FHRS number. The third source tests a genuine semantic boundary despite similar transport. No duplicate customer or source-case credit from common publisher/scheme.",
+      "executed": false,
+      "source_examples_status": "accepted_native_counterexamples_at_original_scopes",
+      "later_owners": [
+        "J2",
+        "G6",
+        "I3"
+      ],
+      "empirical_obligation": "OBS-A2-02"
+    },
+    {
+      "id": "S4",
+      "contrast": "**S4 Same portfolio-licence task, different identity regimes**",
+      "first_second_third_and_control": "TDLR establishment files/conversion query → NYC DCWP issued/application → Chicago licence history/active.",
+      "expected_discrimination": "Conversion link does not establish an opening; application/licence/tracking can conflict; Chicago record/permission/account/site/term remain distinct and active/history share lineage. Same account-watch interface is possible only with source-specific identity and obligation mapping. This is the E04 alternative, not automatic Toronto expansion.",
+      "executed": false,
+      "source_examples_status": "accepted_native_counterexamples_at_original_scopes",
+      "later_owners": [
+        "J2",
+        "G6",
+        "I3"
+      ],
+      "empirical_obligation": "OBS-A2-02"
+    },
+    {
+      "id": "S5",
+      "contrast": "**S5 Same territory, source enrichment versus more geography**",
+      "first_second_third_and_control": "Existing Florida state slice → one admitted local permit view → BTR/other justified source; compare against a contrasting Chicago geography under the same buyer decision.",
+      "expected_discrimination": "Retain failed/unknown state–permit–BTR joins; compare unique useful episodes, confidence, timing and rescue cost separately. A third parser with no changed decision/value fails the expansion case even if fixtures pass. Source-specific old horizons/coverage prevent fabricated fresh cases.",
+      "executed": false,
+      "source_examples_status": "accepted_native_counterexamples_at_original_scopes",
+      "later_owners": [
+        "J2",
+        "G6",
+        "I3"
+      ],
+      "empirical_obligation": "OBS-A2-02"
+    }
+  ],
+  "requirements_proposed": [
+    {
+      "id": "REQ-GROWTH-0001",
+      "note_anchor": "docs/research/E2_growth_generalization_requirements.md#req-growth-0001",
+      "proposal": "<a id=\"req-growth-0001\"></a>**REQ-GROWTH-0001 — Isolate source semantics while preserving shared evidence.** A selected source extension must preserve the admitted retained native record/version/resource representation and typed assertions/relations, clock/missingness and permission lineage. When originals expire, are deleted or require suppression, preserve only permitted provenance/tombstones and disclose replay limits; no indefinite raw retention, reconstruction or retention of suppressed values. Adding a source must not silently change another source's meaning or force unresolved entity/case equivalence.",
+      "evidence_and_owners": "F1/F4; C17 revision/cardinality, C18 conflicts, C14/D1g scheme/date contrasts; OL-A2-0002/0003/0077/0187/0188. F2/F3/F4/G4/J2 own selected contracts.",
+      "acceptance_layers_and_decisions": "**Proposed; all applicable layers unpassed:** `engineered`—F2/F3/F4/G4 selected native/semantic/policy contracts implemented by the later O6-assigned build owner; `fixture-verified`—J2/I2 S1–S4 and unrelated-output/correction/merge-reversal/retention tests; `staging-verified`—G5/I4 composed source-to-output adverse paths; `live-executed`—G5/I4 actual admitted source/output correction and suppression behavior. Q3 selects types, Q4 tradeoffs. `public` is not required: no publication is proposed. No independent `human-completed` layer is created by this technical invariant; any actual human adjudication or source-authority gate retains its original owner.",
+      "acceptance_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "layer_evidence": [
+        {
+          "layer": "engineered",
+          "owners": "F2/F3/F4/G4; later build owner assigned at O6",
+          "required_evidence": "Implemented selected native/semantic/permission-lineage contracts, with admitted retention and disclosed replay limits",
+          "status": "unpassed"
+        },
+        {
+          "layer": "fixture-verified",
+          "owners": "J2/I2",
+          "required_evidence": "Executable S1–S4/unrelated-output/correction/merge-reversal/retention invariants using admitted or labeled synthetic fixtures",
+          "status": "unpassed"
+        },
+        {
+          "layer": "staging-verified",
+          "owners": "G5/I4",
+          "required_evidence": "Composed source-to-output partial/migration/correction/suppression and unrelated-source isolation paths",
+          "status": "unpassed"
+        },
+        {
+          "layer": "live-executed",
+          "owners": "G5/I4 with source/B1 owner",
+          "required_evidence": "Actual admitted source/output correction and suppression behavior; no fixture substitution",
+          "status": "unpassed"
+        }
+      ],
+      "excluded_layers": {
+        "public": "No publication required; G7 owns a separate authorized release",
+        "human-completed": "No independent human layer added by this technical invariant; source authority and actual adjudication retain original claim-specific owners"
+      },
+      "normative_status": "proposed_not_adopted",
+      "all_product_acceptance_layers_unpassed": true,
+      "research_design_evidence_only": true,
+      "rc3_required": true
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "note_anchor": "docs/research/E2_growth_generalization_requirements.md#req-growth-0002",
+      "proposal": "<a id=\"req-growth-0002\"></a>**REQ-GROWTH-0002 — Make expansion increment explicit.** Before promoting a source/job/geography/delivery extension, identify the exact customer decision, distinct useful coverage versus confidence, purchaser/receipt overlap, permitted output, added source/product/company work/cash, counterfactual and strongest substitute; preserve no-addition and stop/revisit options.",
+      "evidence_and_owners": "F2/F3; E01–18; D8 P04/D1g/D3a sensitivities; OL-A2-0295/0357/0392/0393/0459/0463. E4/G6/I3 with relevant D/B1 owners.",
+      "acceptance_layers_and_decisions": "**Proposed; all applicable layers unpassed:** `engineered`—G6 expansion-decision and cost/work instruments, later build owner at O6; `fixture-verified`—G6/I2 invoice/budget union, allocation, paid-month and unknown-input checks; `live-executed`—I3/G6 actual source/use, work/cash and cohort records under X1–X5 before value/promotion claims; `human-completed`—D/I3 actual authorized buyer decision/prior-knowledge/benefit evidence and E4's founder scope disposition. No paid-user quota for research acceptance; Q3/Q4 select promotion conditions. A distinct `staging-verified` layer is not needed for this decision/accounting duty; composed runtime remains with requirements 0001/0003. `public` is excluded because a private admitted test can supply the evidence.",
+      "acceptance_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "layer_evidence": [
+        {
+          "layer": "engineered",
+          "owners": "G6; later build owner assigned at O6",
+          "required_evidence": "Concrete expansion-decision and source/product/company cost/work instruments",
+          "status": "unpassed"
+        },
+        {
+          "layer": "fixture-verified",
+          "owners": "G6/I2",
+          "required_evidence": "Invoice and budget unions, allocation conservation, paid-month one-offs and unknown-input behavior",
+          "status": "unpassed"
+        },
+        {
+          "layer": "live-executed",
+          "owners": "I3/G6 with B1/C/D owners",
+          "required_evidence": "Actual admitted source/use, work/cash and cohort evidence under original X1–X5 before value/promotion claims",
+          "status": "unpassed"
+        },
+        {
+          "layer": "human-completed",
+          "owners": "D/I3 and E4/founder",
+          "required_evidence": "Actual authorized buyer decision, prior knowledge and useful benefit evidence plus explicit founder scope disposition; agent review is insufficient",
+          "status": "unpassed"
+        }
+      ],
+      "excluded_layers": {
+        "public": "Private admitted task/decision evidence may suffice; publication separately authorized",
+        "staging-verified": "Decision/accounting duty does not require a distinct staging layer; composed runtime is covered by 0001/0003"
+      },
+      "normative_status": "proposed_not_adopted",
+      "all_product_acceptance_layers_unpassed": true,
+      "research_design_evidence_only": true,
+      "rc3_required": true
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "note_anchor": "docs/research/E2_growth_generalization_requirements.md#req-growth-0003",
+      "proposal": "<a id=\"req-growth-0003\"></a>**REQ-GROWTH-0003 — Separate portability evidence from demonstrated reuse.** Record first/second/third-source results separately by platform family and semantic domain, including new/reused implementation and review, quality/regressions, recurring incidents/support, weekly founder burden and incremental retained/new contribution. Claim demonstrated reuse only against explicitly adopted conditions with actual operations/customer evidence and no first-product degradation.",
+      "evidence_and_owners": "F5/S1–S5; OL-A2-0189/0190/0254/0264/0464; OBS-A2-02. J2/G6/I3, later build owner at O6.",
+      "acceptance_layers_and_decisions": "**Proposed; all applicable layers unpassed:** `engineered`—J2/G6 source/domain work and outcome instruments, implemented by the O6-assigned owner; `fixture-verified`—J2/I2 source-addition regression and attribution/accounting controls; `staging-verified`—G5/I4 composed second/third-source failure, correction and first-product non-degradation; `live-executed`—G6/I3 actual repeated operations, incidents, cash and weekly work across source cycles; `human-completed`—D/I3 actual buyer usefulness, independently purchasing budgets and eligible renewal/retained-contribution evidence, with actual founder work records. Research examples pass none. Unset thresholds cannot pass; Q4 resolves bounds/fallback. `public` is not required to prove private operational reuse; G7 separately owns publication.",
+      "acceptance_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "layer_evidence": [
+        {
+          "layer": "engineered",
+          "owners": "J2/G6; later build owner assigned at O6",
+          "required_evidence": "Implemented separate source/platform/domain work and outcome instruments",
+          "status": "unpassed"
+        },
+        {
+          "layer": "fixture-verified",
+          "owners": "J2/I2",
+          "required_evidence": "Source-addition regression, attribution and once-counted accounting controls",
+          "status": "unpassed"
+        },
+        {
+          "layer": "staging-verified",
+          "owners": "G5/I4",
+          "required_evidence": "Composed second/third-source failures/corrections and first-product non-degradation",
+          "status": "unpassed"
+        },
+        {
+          "layer": "live-executed",
+          "owners": "G6/I3 with applicable C/B3 owners",
+          "required_evidence": "Actual repeated operations/incident/cash and weekly-work records over justified source cycles",
+          "status": "unpassed"
+        },
+        {
+          "layer": "human-completed",
+          "owners": "D/I3 and actual participating buyers/founder",
+          "required_evidence": "Useful decisions, independent purchasing budgets, eligible renewal/retained contribution and actual founder work records",
+          "status": "unpassed"
+        }
+      ],
+      "excluded_layers": {
+        "public": "Private actual operations/customer evidence can prove scoped reuse; G7 separately owns publication"
+      },
+      "normative_status": "proposed_not_adopted",
+      "all_product_acceptance_layers_unpassed": true,
+      "research_design_evidence_only": true,
+      "rc3_required": true
+    }
+  ],
+  "unused_requirement_range": "REQ-GROWTH-0004..0099",
+  "original_contract": {
+    "id": "E2",
+    "title": "Synthesize expansion sequence and generalization requirements",
+    "stream": "selection",
+    "wave": 4,
+    "kind": "synthesis",
+    "owner": "A",
+    "depends_on": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D1g",
+      "D2a",
+      "D3a"
+    ],
+    "questions": [
+      "Which domain, geography, event, buyer, and delivery expansions offer measured or testable incremental value?",
+      "What customer overlap, source reuse, semantic reuse, rights differences, and operating costs distinguish expansion paths?",
+      "Which architectural capabilities must exist initially to preserve credible growth options, and which should remain deferred?",
+      "What empirical tests would demonstrate reuse without forcing unrelated domains into a generic ontology?"
+    ],
+    "deliverables": [
+      "Conditional expansion landscape and ranked adjacency options",
+      "Shared machinery versus domain-specific semantics matrix",
+      "Initial architectural constraints, explicit noncommitments, and generalization tests",
+      "Expansion economics and validation dependencies"
+    ],
+    "acceptance": [
+      "Broad growth coverage does not become a commitment to implement every source or domain",
+      "Geographic expansion and new-domain expansion compete on incremental customer and economic value",
+      "Initial design requirements trace to observed cross-domain differences or explicit option-preservation decisions",
+      "Generalization claims require tests and bounded marginal operations, not merely reusable parsing code",
+      "Expansion economics distinguish value from complementary buyers from competition among subscribers receiving identical events",
+      "A3 coverage handoff: Require same dispositions for growth relevance, with source increment value/work, not source count.",
+      "Q21 exact founder exception: C16/ABN third application and Philadelphia US28 may remain deferred/unresolved while this unit completes. Compare supported evidence; show deferred options separately without unsupported ranking, zero-value inference or positive dependent reliance. Test recommendation reversal under their unknowns; E3 challenges and E4/Q3 dispositions scope. Original source and triggered-depth duties survive before affected positive reliance."
+    ],
+    "output": "docs/research/E2_growth_generalization_requirements.md",
+    "required_decisions": [],
+    "strategy_sections": [
+      "1",
+      "7",
+      "11",
+      "14",
+      "19",
+      "20",
+      "21",
+      "23",
+      "25"
+    ]
+  },
+  "obligation_routes": {
+    "A2": [
+      {
+        "id": "OL-A2-0002",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0002"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "F3,E2,J2",
+        "e2_contribution": "§4: justify minimal Toronto versus Cardiff entity distinctions; future types remain extensions",
+        "remaining_evidence_and_owners": "F3/J2 selected-source entity/relationship contracts, alternatives and Q3/Q4 disposition; later fixture/runtime proof",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0003",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0003"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "F3,E2,J2",
+        "e2_contribution": "§4/E14–16: filing, procurement, institutional and ownership meanings remain explicit future types",
+        "remaining_evidence_and_owners": "F3/J2 type-specific contracts and executable cases before adding those branches; no generic company/event coercion",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0067",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0067"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "A3,B1,F1,F3,E4",
+        "e2_contribution": "§4/E17: corporate reference is optional; first food product has no universal parent-resolution dependency",
+        "remaining_evidence_and_owners": "A3/B1/F1/F3/E4/C13/D8 retain exact corporate extract/use/linkage duties at positive reliance; OBS-A3-05 and CORP09 remain distinct",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0077",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0077"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "F3,F5,E2,J2",
+        "e2_contribution": "§4/S1–S5: case composition retains each source assertion and evidentiary force",
+        "remaining_evidence_and_owners": "F3/F5/J2 selected composition/resolution/correction contracts, fixtures and actual integration proof",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0187",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0187"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,G4,J2",
+        "e2_contribution": "§4: common admission, native evidence/version, mapping, audit, delivery and work seams considered",
+        "remaining_evidence_and_owners": "G4/J2 concrete selected responsibilities/interfaces and acceptance; metering/docs/publication breadth not adopted",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0188",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0188"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,F4,G4,J2",
+        "e2_contribution": "§4/S1–S4: domain profiles preserve distinct state, role, identity and clock semantics",
+        "remaining_evidence_and_owners": "F4/G4/J2 explicit module/mapping contracts and adversarial fixtures; no universal parser prompt",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0189",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0189"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,G6,J2,I3",
+        "e2_contribution": "§5/S1–S4: first/second/third routes separately control platform family and semantic domain",
+        "remaining_evidence_and_owners": "G6/J2/I3 implemented work logs, review/test/error/incident evidence, useful cases and retained contribution; order effects explicit",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0190",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0190"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,J2,I3",
+        "e2_contribution": "§3/§5: parser reuse is insufficient; whole marginal operation and customer value required",
+        "remaining_evidence_and_owners": "J2/G6/I3 actual bounded marginal work and supported business value over disclosed cycles; OBS-A2-02",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0193",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0193"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,E4,F2,F3,G4,G7,J2",
+        "e2_contribution": "§§2–5: both starting paths and eight branches inform option-preserving initial design before freeze",
+        "remaining_evidence_and_owners": "E4/Q3 actual breadth, F2/F3/G4/G7/J2 contracts, Q4 judgments and Q5 ratification remain",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0199",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0199"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "A3,E1,E2,E4",
+        "e2_contribution": "§§2–3/6: US-centered full alternatives and material international contrasts conserved",
+        "remaining_evidence_and_owners": "A3/E1/E4 retain actual materiality and depth/exclusion decisions; no inferred country exclusion",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0235",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0235"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C3,E2,E4,J2,I3",
+        "e2_contribution": "E10/S5: local enrichment compared on added timing/identity/useful cases and total burden",
+        "remaining_evidence_and_owners": "C3/I3/J2 matched with/without admitted source ablation and buyer value; no automatic Florida adapter",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0236",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0236"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C4,C5,E2,E4,J2",
+        "e2_contribution": "E09/S4/S5: Chicago account/site/term contrast tests portability without a platform fork",
+        "remaining_evidence_and_owners": "C4/C5/J2 exact executable portability contracts and later implemented work/quality/operations; no automatic second launch",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0237",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0237"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,G7,J2,I4",
+        "e2_contribution": "E18/§4: code/schema/example release separated from data permissions and product reuse",
+        "remaining_evidence_and_owners": "G7/I4/J2 reviewed code/dependency/data licences, sanitized runnable example, leak/security checks, release authority and support evidence",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0246",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0246"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,E4,J2",
+        "e2_contribution": "§§2–3/E18: source additions need a product increment or explicit experiment rationale; broad research remains allowed",
+        "remaining_evidence_and_owners": "E4/J2 Q3/Q4 disposition of historical ADR-09, scope and revisit; no research-limiting fixed rule adopted",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0254",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0254"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,J2,I3",
+        "e2_contribution": "§5: historical G6 reuse gate distinguished from unit G6 and from research completion",
+        "remaining_evidence_and_owners": "J2/I3/G6 actual second/third product machinery, operations/value and no-degradation proof under adopted conditions",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0263",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0263"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C3,E2,I3,J2",
+        "e2_contribution": "E10/S5: local source value judged by actual changed decision/timing/identity/support",
+        "remaining_evidence_and_owners": "C3/I3 buyer-specific representative ablation and permitted-route evidence; OBS-A1-05 stays open",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0264",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0264"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C4,C5,E2,J2",
+        "e2_contribution": "§5/S1–S5: jurisdiction portability has explicit invariant and negative cases",
+        "remaining_evidence_and_owners": "C4/C5/J2 implementation/review/worklogs, quality and marginal operation evidence, not source similarity",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0271",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0271"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,E4,J2",
+        "e2_contribution": "§§2–5/E18: broad research now, commercial proof before claimed proven factory or unrelated rollout",
+        "remaining_evidence_and_owners": "E4/J2 scope and later second/third product work/value evidence; historical ordering does not forbid current research",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0293",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0293"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "B3,E2,E4,F5,I1,I3",
+        "e2_contribution": "E18: forecasts separately gated; observed rules and administrative dates are not calibrated forecasts",
+        "remaining_evidence_and_owners": "B3/F5/I1/I3 prospectively frozen labels, sufficient outcome horizon, leakage/censoring controls and held-out calibration; OBS-A1-04",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0295",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0295"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,G6",
+        "e2_contribution": "F3/§3: expansion ranked conditionally by marginal retained/new contribution after full burden",
+        "remaining_evidence_and_owners": "G6 actual source-family cost/value allocations and repeated operations/customer evidence before profit claim",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0296",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0296"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "B2,E1,E3,E2",
+        "e2_contribution": "§§2–3: recurring useful transitions remain hypotheses; direct files/AI/relationship knowledge challenge value",
+        "remaining_evidence_and_owners": "B2/E3/I3 representative buyer-specific outcomes, lawful route, prior knowledge and incremental value; OBS-A1-05",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0336",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0336"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "D8,G6,E2",
+        "e2_contribution": "E08/F3: human event and developer data products have separate demand/costs without invoice duplication",
+        "remaining_evidence_and_owners": "D8/G6 actual attributable receipts/support/use and purchaser union before data-subsidy claim",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0357",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0357"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,G6",
+        "e2_contribution": "F3/§3: no graph-option cash; one invoice/cost identity with counterfactual retained contribution",
+        "remaining_evidence_and_owners": "G6 auditable actual source/product/company ledger, all cash months and noncash founder work; unknown inputs remain incomplete",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0361",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0361"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C9,D6,E2,E4,G6",
+        "e2_contribution": "E16: UCC is a separately justified domain with fee/rights/semantic requirements",
+        "remaining_evidence_and_owners": "C9/D6/E4/G6 exact Q11 repairs and current admitted terms/costs plus useful buyer task before positive reliance",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0391",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0391"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C10,C11,E2,E4,G6",
+        "e2_contribution": "E14–15: document interpretation/OCR/media cost and rights are distinct marginal burdens",
+        "remaining_evidence_and_owners": "C10/C11/E4/G6 actual source-specific rights and incremental useful case/timing/identity with measured/ranged extraction/review/maintenance; drawings separate",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0392",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0392"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "A3,E1,E2,G6",
+        "e2_contribution": "F2/E01–18: prioritize useful incremental coverage/timing/confidence/value against work and rights",
+        "remaining_evidence_and_owners": "A3/G6/E4 actual source/buyer contrast and full marginal cost; later ablation/field evidence",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0393",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0393"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "B2,E2,G6",
+        "e2_contribution": "F3/E10/S5: confidence enrichment separated from new coverage and new purchasers",
+        "remaining_evidence_and_owners": "B2/G6/I3 actual joint useful cases, buyer decision and cost/value attribution; no source/city count proxy",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0402",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0402"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C3,E2,E4,I3",
+        "e2_contribution": "E10/S5: local source selected by incremental evidence, not a precommitted geography/count",
+        "remaining_evidence_and_owners": "C3/E4/I3 original overlap/timing/identity/rights/work and buyer-value study; Q3 selects scope",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0403",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0403"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C4,C5,E2,E4,F3,F4,J2",
+        "e2_contribution": "E09/S4: Chicago active/history/account/site/term/out-of-city/inspection contrasts retained",
+        "remaining_evidence_and_owners": "C4/C5/F3/F4/J2 actual rights/time/entity/buyer and implemented portability evidence; Q8 remains at its own scope",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0404",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0404"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C6,E1,E2",
+        "e2_contribution": "E01/S1: Seattle main/issued views and failed detailed-review horizon remain distinct",
+        "remaining_evidence_and_owners": "C6 source-specific rights/current meaning/timing and buyer task before stronger feasibility/benefit reliance",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0405",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0405"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C6,E1,E2",
+        "e2_contribution": "E01/E11: Austin issued BP/trade and PR parents cannot stand for pending/complete project history",
+        "remaining_evidence_and_owners": "C6 native coverage/identity/clock/history and buyer package evidence; no complete-history assumption",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0406",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0406"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C7,E1,E2",
+        "e2_contribution": "E01/E11/§4: NYC BIS/NOW migration and revision crosswalk cannot be a silent union",
+        "remaining_evidence_and_owners": "C7 actual continuity/overlap/version/rights and useful buyer evidence before wider-source promotion",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0407",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0407"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C8,D3,E1,E2",
+        "e2_contribution": "E12/§6: California credential expansion requires issuer and buyer/geography fit, not SF role literal",
+        "remaining_evidence_and_owners": "C8/D3 Q9 current/role/history/linkage/use and WA assurance repair where relied on; no broader reopening",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0408",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0408"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C9,D6,E1,E2",
+        "e2_contribution": "E16/§6: Texas UCC fees and filing meaning remain separate from easy parsing",
+        "remaining_evidence_and_owners": "C9/D6 Q10/Q11 exact schema/chain/terms/cost/history repairs before positive source-dependent reliance",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0415",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0415"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "G1,E2,J2",
+        "e2_contribution": "§4: four worked framework-fit questions compare native design versus zavod/FollowTheMoney",
+        "remaining_evidence_and_owners": "G1/J2 actual pinned-version/temporal/spatial/policy/correction/extension and maintenance tests; no current product fact or adoption",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0429",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0429"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "C3,C4,C5,E2,E4,J2,I3",
+        "e2_contribution": "E10/S4/S5: enrichment and jurisdiction portability require distinct incremental value and bounded burden",
+        "remaining_evidence_and_owners": "C3/C4/C5/E4/J2/I3 actual ablation/work/quality/customer and lawful contact evidence; no wholesale fork or launch assumed",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0430",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0430"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,E4,G6,J2,I3",
+        "e2_contribution": "E02–04/E11–13: related domain competes with geography and must preserve first-product quality",
+        "remaining_evidence_and_owners": "E4/G6/J2/I3 actual source overlap, useful customer decision, no-degradation and incremental retained contribution",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0431",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0431"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,G7,J2,I3",
+        "e2_contribution": "E18/§5: factory extraction follows supported repeated reuse; marketplace/ontology builder deferred",
+        "remaining_evidence_and_owners": "G7/J2/I3 third-related-source/product economic proof and separate public/private release contract/authorization",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0432",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0432"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "B3,C9,C10,C11,D4,D5,D6,E2,E4,I3",
+        "e2_contribution": "E14–16/E18: government/institutional/UCC/forecast branches retain full research but separate rollout gates",
+        "remaining_evidence_and_owners": "B3/C9/C10/C11/D4/D5/D6/E4/I3 exact source/outcome/rights/meaning/economics/buyer evidence and Q3/Q4/Q5 disposition",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0444",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0444"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "B2,E1,E2,E3",
+        "e2_contribution": "§§2–3: cheap/direct/AI, public history, bundling, source continuity and rivalry remain strongest countercases",
+        "remaining_evidence_and_owners": "B2/E3/I3 actual buyer outcomes/retention and source-cost evidence; no durable moat claim",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0453",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0453"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "B2,E1,E2,G6",
+        "e2_contribution": "F3/§3: named firms and coverage memberships do not yield attainable purchasing units",
+        "remaining_evidence_and_owners": "B2/E1/G6/I3 independently budgeted eligible recurring reachable-unit union and actual conversion/retention; no 180-account extrapolation",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0459",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0459"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "B2,D1,D2,D3,D4,D5,D6,D7,D8,E1,E2,G6",
+        "e2_contribution": "§3: complementary maintenance/reference use differs from mutually exclusive selling and shared budgets",
+        "remaining_evidence_and_owners": "B2/D/I3/G6 X4 actual type/territory/window exposure, prior knowledge, rivalry/substitution, renewal and once-counted receipts",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0463",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0463"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,G6,I3",
+        "e2_contribution": "E10/S5/§5: original enrichment ablation measures unique cases/identity/timing/support/cash/work",
+        "remaining_evidence_and_owners": "G6/I3 actual admitted with/without-source outcomes and incremental economics, not a new-source count",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      },
+      {
+        "id": "OL-A2-0464",
+        "original": {
+          "path": "docs/research/A2_artifacts/obligation_matrix.json",
+          "selector": {
+            "id": "OL-A2-0464"
+          },
+          "fields_preserved_by_reference": "all fields, including obligation, authority_evidence_class, disposition, mapped_units, needed_closure_evidence, coverage_status and decision_timing"
+        },
+        "original_owners": "E2,J2",
+        "e2_contribution": "S1–S5/§5: source/domain comparison includes first/second/third and explicit nonreuse cases",
+        "remaining_evidence_and_owners": "J2/G6/I3 actual implementation and recurring operations/value; shared CSV/API parser insufficient",
+        "gate": "Original claim-specific closure and Q3/Q4/Q5 remain; no empirical or normative closure by E2",
+        "status": "contribution_only_original_open"
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-01",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-01"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "A2, D1, E1, E4, B2, B3, D2, D3, D4, D5, D6, D7, D8, E2, E3, F5, G6, H1, H2, H3, H4, I1, I3, D1a, D1e, D1f",
+        "e2_contribution": "§§1–3: three product layers and conditional entry/expansion",
+        "remaining": "E4/Q3 selected wedge; B2/D/I3 actual task/demand/economics; F/G/H design",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-02",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-02"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, D1, D2, D3, D4, D5, D6, D7, D8, E1, B1, B3, E2, E3, E4, F3, F4, F5, G2, G5, G6, H1, H2, H3, H4, H5, I1, I3, I4, J3, D1a, D1b, D1c, D1d, D1e, D1f, C14, D1g",
+        "e2_contribution": "§§2–3: necessary-condition countercases and standard versus assisted model",
+        "remaining": "B1/B3/D/I3 source/buyer/cost proof; E3 challenge/E4 scope and later F/G/H/I claims",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-05",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-05"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, D8, E4, G2, G6, H2, H4, B1, E2, F1, F6, I2, I3, C17, D2a, C18",
+        "e2_contribution": "E08/F3: delivery ladder and data/event economics distinct",
+        "remaining": "D8/F1/F6/G2/G6/H2/H4/I2/I3 actual product/right/meter/support and commercial evidence",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-07",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-07"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, G1, G6, H5, I3, C9, D6, E2, E4, F4, F5, G5, J3",
+        "e2_contribution": "F3: all-month cash, allocations, founder work and weekly peaks",
+        "remaining": "B2/G1/G6/H5/I3 actual ledger/work and Q4 cost/effort tradeoffs",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-09",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-09"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "A3, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12a, C12b, C12, F2, E2, A4, B1, B2, E1, E4, F1, F3, F5, G3, G6, H1, H2",
+        "e2_contribution": "E01–18/F3: source increment rather than source count",
+        "remaining": "A3/C/F1/F2/G3/G6 actual selected source access/rights/profile/value and maintenance",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-10",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-10"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C1, C2, C3, C4, C5, C6, C7, E1, E4, F1, H3, B3, C8, C9, D3, D6, E2, F2, F3, F4, F5, G2, G5, H2, I2, I3, I4, J2",
+        "e2_contribution": "§§2–3/S1–S5: replaceable geographic sequence and local enrichment",
+        "remaining": "C/F/J2 actual source-specific identity/time/rights/portability; E4/Q3 selected geography",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-11",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-11"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "F3, J2, E2, F2, F4, F5, F6, G1, G2, H3, I2",
+        "e2_contribution": "§4: minimal selected types and explicit future semantics",
+        "remaining": "F3/J2/G1/Q4 typed entity/relationship/spatial contracts and alternatives; fixtures/runtime later",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-14",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-14"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12a, C12b, C12, F2, F4, A3, B1, D3, D4, D5, D6, E2, E4, F1, F3, F5, F6, G1, G6, H3, I2, I3, J2",
+        "e2_contribution": "§4/S1–S5: representation, semantic mapping and inference separated",
+        "remaining": "C/F4/F3/F5/J2 exact profiles, fixtures and source/customer proof before stronger mappings",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-19",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-19"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "G4, G6, G7, E2, J2, F1, F2, F4, F6, G1, G3, H2, H5, I1, I2, I3, I4",
+        "e2_contribution": "§§4–5: common governance/evidence machinery with new/reused work accounting",
+        "remaining": "G4/G6/G7/J2/I owners actual implemented controls, quality and bounded operations",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-20",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-20"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "G1, G7, E2, J2, B1, D8, E1, E3, E4, F1, F4, F6, G3, G6, H5, I1, C16, C17, D2a, D3a, C18",
+        "e2_contribution": "§4/E18: conceptual framework-fit and code/data release separation",
+        "remaining": "G1 current pinned alternatives/probe; G7 rights/licence/runnable/leak/support and publication authority",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-21",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-21"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E1, E2, E4, I3, I4, J3, O4, B1, B2, B3, C1, C10, C11, C2, C3, C4, C5, C9, D1, D4, D5, D6, F1, F2, F3, F4, F5, G2, G4, G5, G6, G7, H2, H3, H4, I1, I2, J2, O6, D1e, D1f",
+        "e2_contribution": "§1 #phase-0-carryforward: exact lawful-use AND actual-profileable-files AND nonmanual-per-case-task conjunction, permitted sample/authorized standard asynchronous buyer test, source/buyer/exit owners, actual readout and stop/replace; §§2/5/6 later gates remain",
+        "remaining": "E4/Q3 and J3/Q4 actual phase/readiness decisions; I3/I4 actual behavior; mandatory O1–O6",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-22",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-22"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "F2, G2, J1, O1, O4, O6, A4, B1, B3, C1, C2, C3, C4, C5, E2, E4, F1, F3, F4, F5, F6, G1, G3, G4, G5, G6, G7, H1, H2, H3, H4, H5, H7, I1, I2, I3, I4, J2, J3",
+        "e2_contribution": "§§4–5: W18–20 remain research/design seed obligations",
+        "remaining": "F/G/H/I/J selected contracts; O1/O4/O6 canonical readiness/handoff; no tickets/build now",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-23",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-23"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E3, E4, G6, J3, B1, B2, B3, D8, E1, E2, F2, F3, F4, F5, F6, G1, G2, G3, G4, G7, H1, H2, H5, I2, I3, I4, J2, C16, C18, D2a",
+        "e2_contribution": "§§2–3/6: no-expansion/direct/assisted alternatives and precise stop/revisit",
+        "remaining": "E3 bear-case challenge; E4/J3 scope/design decisions; G6/I3 evidence before defensibility",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-24",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-24"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, D1, D2, D3, D4, D5, D6, D7, D8, B1, B3, C9, E1, E2, E4, F3, F4, F5, F6, G6, H2, H3, I2, I3, D1a, D1d, D1e, D1f, C14, D1g, C16, C17, D2a, D3a, C18",
+        "e2_contribution": "§3: purchaser union, contact/action and competing/complementary value",
+        "remaining": "B2/D/I3/G6 actual independent budgets, useful routes, recurring demand and saturation",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-SEC-25",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-SEC-25"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B3, E1, E2, E3, I3, B1, B2, C1, C10, C11, C12a, C12b, C2, C3, C4, C5, C6, C7, C8, C9, D1, D2, D3, D4, D5, D6, D7, D8, E4, F1, F2, F4, F6, G6, H2, I1, J2, D1a, D1b, D1c, D1d, D1e, D1f, C14, D1g, C18, D2a",
+        "e2_contribution": "§5: concrete first/second/third and local ablation tests with separate readouts",
+        "remaining": "B3/C/D/I1/I3/J2 actual authorized studies, fixture/runtime and operations evidence",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-HANDOFF-12",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-HANDOFF-12"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, E4, J2",
+        "e2_contribution": "§§2–5/E18: research breadth now does not authorize unrelated rollout",
+        "remaining": "E4/J2/G6/I3 commercial proof and actual reusable operations; Q3/Q4 disposition",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-USER-04",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-USER-04"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, F2, F3, G4, G7, J2, E4",
+        "e2_contribution": "§§2–5: both entry anchors inform initial growth constraints before architecture freeze",
+        "remaining": "E4/Q3 scope, F/G/J2 design/Q4 and later actual value/reuse evidence",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-USER-07",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-USER-07"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "A3, E1, E2, E4, B2, D1, D2, D3, D4, D7, D8, C13, C13s, C13h, D1d, D1f, C14, D1g, C15, C16, C17, D2a, D3a, C18",
+        "e2_contribution": "§§2–3/6: US-centered deep alternatives and international materiality conservation",
+        "remaining": "A3/B2/D/E4 exact triggered depth, Q21 exception/revisit and claim-specific source repairs",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0002",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0002"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "F3, E2, J2",
+        "e2_contribution": "§4: justify minimal Toronto versus Cardiff entity distinctions; future types remain extensions",
+        "remaining": "F3/J2 selected-source entity/relationship contracts, alternatives and Q3/Q4 disposition; later fixture/runtime proof",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0003",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0003"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "F3, E2, J2",
+        "e2_contribution": "§4/E14–16: filing, procurement, institutional and ownership meanings remain explicit future types",
+        "remaining": "F3/J2 type-specific contracts and executable cases before adding those branches; no generic company/event coercion",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0067",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0067"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "A3, B1, F1, F3, E4, C13, D8, E2, C13s, C13h, C16",
+        "e2_contribution": "§4/E17: corporate reference is optional; first food product has no universal parent-resolution dependency",
+        "remaining": "A3/B1/F1/F3/E4/C13/D8 retain exact corporate extract/use/linkage duties at positive reliance; OBS-A3-05 and CORP09 remain distinct",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0077",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0077"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "F3, F5, E2, J2",
+        "e2_contribution": "§4/S1–S5: case composition retains each source assertion and evidentiary force",
+        "remaining": "F3/F5/J2 selected composition/resolution/correction contracts, fixtures and actual integration proof",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0187",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0187"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, G4, J2",
+        "e2_contribution": "§4: common admission, native evidence/version, mapping, audit, delivery and work seams considered",
+        "remaining": "G4/J2 concrete selected responsibilities/interfaces and acceptance; metering/docs/publication breadth not adopted",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0188",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0188"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, F4, G4, J2",
+        "e2_contribution": "§4/S1–S4: domain profiles preserve distinct state, role, identity and clock semantics",
+        "remaining": "F4/G4/J2 explicit module/mapping contracts and adversarial fixtures; no universal parser prompt",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0189",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0189"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, G6, J2, I3",
+        "e2_contribution": "§5/S1–S4: first/second/third routes separately control platform family and semantic domain",
+        "remaining": "G6/J2/I3 implemented work logs, review/test/error/incident evidence, useful cases and retained contribution; order effects explicit",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0190",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0190"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, J2, I3",
+        "e2_contribution": "§3/§5: parser reuse is insufficient; whole marginal operation and customer value required",
+        "remaining": "J2/G6/I3 actual bounded marginal work and supported business value over disclosed cycles; OBS-A2-02",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0193",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0193"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, E4, F2, F3, G4, G7, J2",
+        "e2_contribution": "§§2–5: both starting paths and eight branches inform option-preserving initial design before freeze",
+        "remaining": "E4/Q3 actual breadth, F2/F3/G4/G7/J2 contracts, Q4 judgments and Q5 ratification remain",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0199",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0199"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "A3, E1, E2, E4, B2, D1, D2, D3, D4, D7, D8, C13, C13s, C13h, D1d, D1f, C14, D1g, C15, C16, C17, D2a, D3a",
+        "e2_contribution": "§§2–3/6: US-centered full alternatives and material international contrasts conserved",
+        "remaining": "A3/E1/E4 retain actual materiality and depth/exclusion decisions; no inferred country exclusion",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0235",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0235"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C3, E2, E4, J2, I3",
+        "e2_contribution": "E10/S5: local enrichment compared on added timing/identity/useful cases and total burden",
+        "remaining": "C3/I3/J2 matched with/without admitted source ablation and buyer value; no automatic Florida adapter",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0236",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0236"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C4, C5, E2, E4, J2",
+        "e2_contribution": "E09/S4/S5: Chicago account/site/term contrast tests portability without a platform fork",
+        "remaining": "C4/C5/J2 exact executable portability contracts and later implemented work/quality/operations; no automatic second launch",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0237",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0237"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, G7, J2, I4",
+        "e2_contribution": "E18/§4: code/schema/example release separated from data permissions and product reuse",
+        "remaining": "G7/I4/J2 reviewed code/dependency/data licences, sanitized runnable example, leak/security checks, release authority and support evidence",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0246",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0246"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, E4, J2",
+        "e2_contribution": "§§2–3/E18: source additions need a product increment or explicit experiment rationale; broad research remains allowed",
+        "remaining": "E4/J2 Q3/Q4 disposition of historical ADR-09, scope and revisit; no research-limiting fixed rule adopted",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0254",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0254"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, J2, I3",
+        "e2_contribution": "§5: historical G6 reuse gate distinguished from unit G6 and from research completion",
+        "remaining": "J2/I3/G6 actual second/third product machinery, operations/value and no-degradation proof under adopted conditions",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0263",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0263"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C3, E2, I3, J2",
+        "e2_contribution": "E10/S5: local source value judged by actual changed decision/timing/identity/support",
+        "remaining": "C3/I3 buyer-specific representative ablation and permitted-route evidence; OBS-A1-05 stays open",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0264",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0264"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C4, C5, E2, J2",
+        "e2_contribution": "§5/S1–S5: jurisdiction portability has explicit invariant and negative cases",
+        "remaining": "C4/C5/J2 implementation/review/worklogs, quality and marginal operation evidence, not source similarity",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0271",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0271"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, E4, J2",
+        "e2_contribution": "§§2–5/E18: broad research now, commercial proof before claimed proven factory or unrelated rollout",
+        "remaining": "E4/J2 scope and later second/third product work/value evidence; historical ordering does not forbid current research",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0293",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0293"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B3, E2, E4, F5, I1, I3",
+        "e2_contribution": "E18: forecasts separately gated; observed rules and administrative dates are not calibrated forecasts",
+        "remaining": "B3/F5/I1/I3 prospectively frozen labels, sufficient outcome horizon, leakage/censoring controls and held-out calibration; OBS-A1-04",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0295",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0295"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, G6",
+        "e2_contribution": "F3/§3: expansion ranked conditionally by marginal retained/new contribution after full burden",
+        "remaining": "G6 actual source-family cost/value allocations and repeated operations/customer evidence before profit claim",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0296",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0296"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, E1, E3, E2",
+        "e2_contribution": "§§2–3: recurring useful transitions remain hypotheses; direct files/AI/relationship knowledge challenge value",
+        "remaining": "B2/E3/I3 representative buyer-specific outcomes, lawful route, prior knowledge and incremental value; OBS-A1-05",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0336",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0336"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "D8, G6, E2",
+        "e2_contribution": "E08/F3: human event and developer data products have separate demand/costs without invoice duplication",
+        "remaining": "D8/G6 actual attributable receipts/support/use and purchaser union before data-subsidy claim",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0357",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0357"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, G6",
+        "e2_contribution": "F3/§3: no graph-option cash; one invoice/cost identity with counterfactual retained contribution",
+        "remaining": "G6 auditable actual source/product/company ledger, all cash months and noncash founder work; unknown inputs remain incomplete",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0361",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0361"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C9, D6, E2, E4, G6",
+        "e2_contribution": "E16: UCC is a separately justified domain with fee/rights/semantic requirements",
+        "remaining": "C9/D6/E4/G6 exact Q11 repairs and current admitted terms/costs plus useful buyer task before positive reliance",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0391",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0391"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C10, C11, E2, E4, G6",
+        "e2_contribution": "E14–15: document interpretation/OCR/media cost and rights are distinct marginal burdens",
+        "remaining": "C10/C11/E4/G6 actual source-specific rights and incremental useful case/timing/identity with measured/ranged extraction/review/maintenance; drawings separate",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0392",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0392"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "A3, E1, E2, G6",
+        "e2_contribution": "F2/E01–18: prioritize useful incremental coverage/timing/confidence/value against work and rights",
+        "remaining": "A3/G6/E4 actual source/buyer contrast and full marginal cost; later ablation/field evidence",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0393",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0393"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, E2, G6",
+        "e2_contribution": "F3/E10/S5: confidence enrichment separated from new coverage and new purchasers",
+        "remaining": "B2/G6/I3 actual joint useful cases, buyer decision and cost/value attribution; no source/city count proxy",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0402",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0402"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C3, E2, E4, I3",
+        "e2_contribution": "E10/S5: local source selected by incremental evidence, not a precommitted geography/count",
+        "remaining": "C3/E4/I3 original overlap/timing/identity/rights/work and buyer-value study; Q3 selects scope",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0403",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0403"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C4, C5, E2, E4, F3, F4, J2",
+        "e2_contribution": "E09/S4: Chicago active/history/account/site/term/out-of-city/inspection contrasts retained",
+        "remaining": "C4/C5/F3/F4/J2 actual rights/time/entity/buyer and implemented portability evidence; Q8 remains at its own scope",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0404",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0404"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C6, E1, E2",
+        "e2_contribution": "E01/S1: Seattle main/issued views and failed detailed-review horizon remain distinct",
+        "remaining": "C6 source-specific rights/current meaning/timing and buyer task before stronger feasibility/benefit reliance",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0405",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0405"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C6, E1, E2",
+        "e2_contribution": "E01/E11: Austin issued BP/trade and PR parents cannot stand for pending/complete project history",
+        "remaining": "C6 native coverage/identity/clock/history and buyer package evidence; no complete-history assumption",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0406",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0406"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C7, E1, E2",
+        "e2_contribution": "E01/E11/§4: NYC BIS/NOW migration and revision crosswalk cannot be a silent union",
+        "remaining": "C7 actual continuity/overlap/version/rights and useful buyer evidence before wider-source promotion",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0407",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0407"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C8, D3, E1, E2",
+        "e2_contribution": "E12/§6: California credential expansion requires issuer and buyer/geography fit, not SF role literal",
+        "remaining": "C8/D3 Q9 current/role/history/linkage/use and WA assurance repair where relied on; no broader reopening",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0408",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0408"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C9, D6, E1, E2",
+        "e2_contribution": "E16/§6: Texas UCC fees and filing meaning remain separate from easy parsing",
+        "remaining": "C9/D6 Q10/Q11 exact schema/chain/terms/cost/history repairs before positive source-dependent reliance",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0415",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0415"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "G1, E2, J2",
+        "e2_contribution": "§4: four worked framework-fit questions compare native design versus zavod/FollowTheMoney",
+        "remaining": "G1/J2 actual pinned-version/temporal/spatial/policy/correction/extension and maintenance tests; no current product fact or adoption",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0429",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0429"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "C3, C4, C5, E2, E4, J2, I3",
+        "e2_contribution": "E10/S4/S5: enrichment and jurisdiction portability require distinct incremental value and bounded burden",
+        "remaining": "C3/C4/C5/E4/J2/I3 actual ablation/work/quality/customer and lawful contact evidence; no wholesale fork or launch assumed",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0430",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0430"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, E4, G6, J2, I3",
+        "e2_contribution": "E02–04/E11–13: related domain competes with geography and must preserve first-product quality",
+        "remaining": "E4/G6/J2/I3 actual source overlap, useful customer decision, no-degradation and incremental retained contribution",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0431",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0431"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, G7, J2, I3",
+        "e2_contribution": "E18/§5: factory extraction follows supported repeated reuse; marketplace/ontology builder deferred",
+        "remaining": "G7/J2/I3 third-related-source/product economic proof and separate public/private release contract/authorization",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0432",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0432"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B3, C9, C10, C11, D4, D5, D6, E2, E4, I3",
+        "e2_contribution": "E14–16/E18: government/institutional/UCC/forecast branches retain full research but separate rollout gates",
+        "remaining": "B3/C9/C10/C11/D4/D5/D6/E4/I3 exact source/outcome/rights/meaning/economics/buyer evidence and Q3/Q4/Q5 disposition",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0444",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0444"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, E1, E2, E3",
+        "e2_contribution": "§§2–3: cheap/direct/AI, public history, bundling, source continuity and rivalry remain strongest countercases",
+        "remaining": "B2/E3/I3 actual buyer outcomes/retention and source-cost evidence; no durable moat claim",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0453",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0453"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, E1, E2, G6, D1, D1a, D1f",
+        "e2_contribution": "F3/§3: named firms and coverage memberships do not yield attainable purchasing units",
+        "remaining": "B2/E1/G6/I3 independently budgeted eligible recurring reachable-unit union and actual conversion/retention; no 180-account extrapolation",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0459",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0459"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "B2, D1, D2, D3, D4, D5, D6, D7, D8, E1, E2, G6, D1e, D1f",
+        "e2_contribution": "§3: complementary maintenance/reference use differs from mutually exclusive selling and shared budgets",
+        "remaining": "B2/D/I3/G6 X4 actual type/territory/window exposure, prior knowledge, rivalry/substitution, renewal and once-counted receipts",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0463",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0463"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, G6, I3",
+        "e2_contribution": "E10/S5/§5: original enrichment ablation measures unique cases/identity/timing/support/cash/work",
+        "remaining": "G6/I3 actual admitted with/without-source outcomes and incremental economics, not a new-source count",
+        "status": "open_compound_duty_not_closed"
+      },
+      {
+        "id": "OL-A2-0464",
+        "original": {
+          "path": "docs/OUTLINE_TRACE.md",
+          "selector": {
+            "first_column": "OL-A2-0464"
+          },
+          "all_original_columns_retained_by_reference": true
+        },
+        "original_owners": "E2, J2",
+        "e2_contribution": "S1–S5/§5: source/domain comparison includes first/second/third and explicit nonreuse cases",
+        "remaining": "J2/G6/I3 actual implementation and recurring operations/value; shared CSV/API parser insufficient",
+        "status": "open_compound_duty_not_closed"
+      }
+    ],
+    "packet_acceptance": [
+      {
+        "id": "AC-A2-01",
+        "original": {
+          "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+          "selector": {
+            "duty_id": "AC-A2-01"
+          },
+          "all_fields_retained_by_reference": true
+        },
+        "e2_contribution": "§§2–4/6 selected/future distinctions",
+        "remaining_owner_layer_gate": "E4/O4 documentary scope audit and Q5 exact packet ratification",
+        "status": "proposed_packet_duty_not_satisfied_by_E2"
+      },
+      {
+        "id": "AC-A2-02",
+        "original": {
+          "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+          "selector": {
+            "duty_id": "AC-A2-02"
+          },
+          "all_fields_retained_by_reference": true
+        },
+        "e2_contribution": "F1–F5 evidence classes and source/semantic/rights/current-framework unknowns",
+        "remaining_owner_layer_gate": "All design owners preserve original claim class; trace/contract then source/fixture/live/field proof",
+        "status": "proposed_packet_duty_not_satisfied_by_E2"
+      },
+      {
+        "id": "AC-A2-03",
+        "original": {
+          "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+          "selector": {
+            "duty_id": "AC-A2-03"
+          },
+          "all_fields_retained_by_reference": true
+        },
+        "e2_contribution": "§§2–3/6 full branches, two anchors, materiality and exact depth exceptions",
+        "remaining_owner_layer_gate": "E4 A3/B2/D/E evidence audit; J2 later design stress tests; rollout only Q3",
+        "status": "proposed_packet_duty_not_satisfied_by_E2"
+      },
+      {
+        "id": "AC-A2-04",
+        "original": {
+          "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+          "selector": {
+            "duty_id": "AC-A2-04"
+          },
+          "all_fields_retained_by_reference": true
+        },
+        "e2_contribution": "F3/§3 source/product/company and data/event ledger, cash-month and founder boundaries",
+        "remaining_owner_layer_gate": "B2/G6 instrument/sensitivity then actual invoices/usage/work before economic proof",
+        "status": "proposed_packet_duty_not_satisfied_by_E2"
+      },
+      {
+        "id": "AC-A2-05",
+        "original": {
+          "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+          "selector": {
+            "duty_id": "AC-A2-05"
+          },
+          "all_fields_retained_by_reference": true
+        },
+        "e2_contribution": "§§2–4 standard versus assisted scope/support and unselected mechanisms",
+        "remaining_owner_layer_gate": "E4 scope; H journeys/operator walkthrough; G6 workload then actual use/support",
+        "status": "proposed_packet_duty_not_satisfied_by_E2"
+      },
+      {
+        "id": "AC-A2-06",
+        "original": {
+          "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+          "selector": {
+            "duty_id": "AC-A2-06"
+          },
+          "all_fields_retained_by_reference": true
+        },
+        "e2_contribution": "§5 explicit research, contract/fixture, runtime, operations/customer ladder",
+        "remaining_owner_layer_gate": "I3/I4/O4 evidence-layer audit; actual source/live/field/elapsed gates stay open",
+        "status": "proposed_packet_duty_not_satisfied_by_E2"
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A1-01"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "Coordinator",
+        "e2_contribution": "No new lineage claim",
+        "still_withheld": "Exact authenticated original-chat recovery remains unproved",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-02",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A1-02"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "A4/B3 protocol owners with C4 source worker",
+        "e2_contribution": "Current accepted contrasts only; no historical reconstruction",
+        "still_withheld": "Original sampled Chicago reproducibility/representative assertions remain gated",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-03",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A1-03"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "B1 and applicable C1–C13 workers; F1/F2 consume; C14 added for its exact UK resource/field/use probe at INT01 activation",
+        "e2_contribution": "§4/§6 preserves field/use/native/coverage constraints across edges",
+        "still_withheld": "Exact source feasibility, current admission and adapter/schema capability need applicable source evidence",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-04",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A1-04"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "B3/C workers with I1/I3/G6",
+        "e2_contribution": "§5 specifies actual cycle, missingness/clock and work readouts",
+        "still_withheld": "Freshness, lead time, representative quality, operation and forecasts cannot pass from diagnostic short windows",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-05",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A1-05"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "B2/D/E/I3 with founder for separately authorized field work",
+        "e2_contribution": "§§2–3 edges identify decision, purchasing union, useful increment, X1–X5 and costs",
+        "still_withheld": "Actionability, attainable accounts, paid recurrence, acquisition and realized economics require actual authorized evidence",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-06",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A1-06"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "Coordinator",
+        "e2_contribution": "No backup/restore claim; accepted local evidence is not persistence proof",
+        "still_withheld": "Independent restore/durable remote-custody claim remains unproved",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-01",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A2-01"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "G5/I4 design owners; later build verification owner assigned at O6",
+        "e2_contribution": "§5 runtime layer defines required composition and adverse scenarios",
+        "still_withheld": "Actual production/delivery/tenancy/usage/billing/suppression/recovery capability unproved",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-02",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A2-02"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "E2/J2 research-design owners; G6/I3 empirical follow-through; later build owner assigned at O6",
+        "e2_contribution": "§§4–5 researched S1–S5 and first/second/third source/domain work-value contract",
+        "still_withheld": "Demonstrated factory/economic generalization and historical G6 remain unpassed",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A3-05",
+        "original": {
+          "path": "docs/planning/registers/observation-obligations.csv",
+          "selector": {
+            "obligation_id": "OBS-A3-05"
+          },
+          "fields_preserved_by_reference": [
+            "question",
+            "owner",
+            "earliest_readout",
+            "required_evidence",
+            "blocks",
+            "landing",
+            "status"
+          ]
+        },
+        "original_owner": "C13 owner with B1/B3",
+        "e2_contribution": "E17/§4/§6 optional corporate reference and separate CORP09/ABN duties",
+        "still_withheld": "Corporate supply/linkage/customer-use/operating-site claims remain exact-gated; accepted C13 not universal parent proof",
+        "status": "open"
+      }
+    ],
+    "materiality": [
+      {
+        "id": "INT01",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "INT01"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D1; coordinator accountable for disposition",
+        "current_e2_disposition": "accepted_bounded_activation",
+        "e2_contribution": "E05–07/S3; no UK remedial-to-US sanitation transfer",
+        "remaining_evidence_revisit_and_gate": "Stronger rights/history/cadence/identity/customer deadline/value at actual reliance; no duplicate C14/D1g/D1 study",
+        "source_permission_granted": false
+      },
+      {
+        "id": "INT02",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "INT02"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + C13/D8; coordinator accountable for disposition",
+        "current_e2_disposition": "accepted_bounded_supply",
+        "e2_contribution": "E17/§4; company reference separate from establishment and ninth-market value",
+        "remaining_evidence_revisit_and_gate": "Exact C13 rights/identity/current-history limits; CORP09 separate trigger",
+        "source_permission_granted": false
+      },
+      {
+        "id": "INT03",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "INT03"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D2; coordinator accountable for disposition",
+        "current_e2_disposition": "accepted_bounded_activation",
+        "e2_contribution": "E01/S1/S2; actual Leeds Live and Camden conflicts",
+        "remaining_evidence_revisit_and_gate": "History/century/time/customer-use/value before stronger claims; C18/D2a/D8 accepted",
+        "source_permission_granted": false
+      },
+      {
+        "id": "INT04",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "INT04"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D4; coordinator accountable for disposition",
+        "current_e2_disposition": "accepted_bounded_activation_with_exact_repairs",
+        "e2_contribution": "E14; UK current/legacy stage/release/award distinctions",
+        "remaining_evidence_revisit_and_gate": "Current actual rights/time/value; preserve C10 Q15/Q16 and Canadian Q17 claim gates",
+        "source_permission_granted": false
+      },
+      {
+        "id": "INT05",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "INT05"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D4; coordinator accountable for disposition",
+        "current_e2_disposition": "accepted_bounded_activation_with_exact_repairs",
+        "e2_contribution": "E14; Canada current eligibility/federal scope separate from history",
+        "remaining_evidence_revisit_and_gate": "Q17 actual historical sample/profile/identity/version/clocks/continuity/full-work repair before positive historical/combined reliance",
+        "source_permission_granted": false
+      },
+      {
+        "id": "INT06",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "INT06"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D2/D8; coordinator accountable for disposition",
+        "current_e2_disposition": "accepted_bounded_activation",
+        "e2_contribution": "T0/E01/E02/S1; revision/resource semantics",
+        "remaining_evidence_revisit_and_gate": "Observed transfers/complete changes/history/cadence/customer use/value remain separate gates",
+        "source_permission_granted": false
+      },
+      {
+        "id": "INT07",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "INT07"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + C13/D8; coordinator accountable for disposition",
+        "current_e2_disposition": "Q21_deferred_unresolved_unranked",
+        "e2_contribution": "§6 explicit ABN first-product/expansion reversal; no numeric rank",
+        "remaining_evidence_revisit_and_gate": "Actual C16 source and full third-app depth before positive reliance; E3 challenge/E4 Q3 O1 disposition; no ABN/mail actions",
+        "source_permission_granted": false
+      },
+      {
+        "id": "US26",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "US26"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D2/D3; coordinator accountable for disposition",
+        "current_e2_disposition": "accepted_bounded_activation",
+        "e2_contribution": "E01/E03/S1/S2; association not credential; post-evidence broader trigger retained",
+        "remaining_evidence_revisit_and_gate": "PermitSF/issuer/role/current qualification/history/customer gates; Q9 when relied on",
+        "source_permission_granted": false
+      },
+      {
+        "id": "US27",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "US27"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D2; coordinator accountable for disposition",
+        "current_e2_disposition": "evidenced_proposition_specific_deferral",
+        "e2_contribution": "§6 county-commercial issued prefilter is no universal county rejection",
+        "remaining_evidence_revisit_and_gate": "Reopen concrete service-territory/customer gap or classification/authority/event field changing D2 decision or qualification work",
+        "source_permission_granted": false
+      },
+      {
+        "id": "US28",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "US28"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D3/D8; coordinator accountable for disposition",
+        "current_e2_disposition": "Q21_deferred_unresolved_unranked",
+        "e2_contribution": "§6 Philadelphia sequence/design reversal; no zero-value inference",
+        "remaining_evidence_revisit_and_gate": "Applicable instrument and original linkage/correction short trigger, then triggered full source/app/dossier depth before positive reliance; Q20 unsent",
+        "source_permission_granted": false
+      },
+      {
+        "id": "US29",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "US29"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + D7; coordinator accountable for disposition",
+        "current_e2_disposition": "evidenced_proposition_specific_deferral",
+        "e2_contribution": "E13/§6 existing-account administrative task equivalence, not source absence",
+        "remaining_evidence_revisit_and_gate": "Reopen supported storage-specific semantics/action/timing/handling beyond generic task with purchaser route; original distinct-recurring-action+meaningful-events trigger",
+        "source_permission_granted": false
+      },
+      {
+        "id": "CORP09",
+        "original": {
+          "path": "docs/research/B2_artifacts/materiality_register.json",
+          "selector": {
+            "rows.id": "CORP09"
+          },
+          "fields_preserved_by_reference": [
+            "decision_changing_feature",
+            "short_targeted_discovery",
+            "exact_full_depth_trigger",
+            "conditional_full_depth_scope",
+            "proposed_dependencies",
+            "owner",
+            "revisit_acceptance_gate",
+            "no_trigger_rationale",
+            "allowed_reliance",
+            "unknowns",
+            "needed_next_evidence"
+          ]
+        },
+        "original_owner": "B2 + B2/C13/D8; coordinator accountable for disposition",
+        "current_e2_disposition": "evidenced_proposition_specific_deferral",
+        "e2_contribution": "E17/§6 strongest known-client filing/deadline residual and substitutes",
+        "remaining_evidence_revisit_and_gate": "Reopen concrete uncovered recurring task/correction or lawful timing/use advantage; original lawful timely cases AND surviving buyer value conjunction",
+        "source_permission_granted": false
+      }
+    ],
+    "consolidation": [
+      {
+        "id": "RC-1",
+        "original": "docs/planning/PRE_FIX_CONSOLIDATION.md#explicit-remaining-consolidation-duties",
+        "contribution": "No unaccepted legacy finding promoted; inspect/review any material new legacy reliance before dependent acceptance",
+        "remaining": "Root and affected author/reviewer; no archive-wide certificate"
+      },
+      {
+        "id": "RC-2",
+        "original": "docs/planning/PRE_FIX_CONSOLIDATION.md#explicit-remaining-consolidation-duties",
+        "contribution": "Exact named admitted primary routes; no held/current-authority repair inferred",
+        "remaining": "Source owner/root resolves exact locator and allowed use before reliance/action"
+      },
+      {
+        "id": "RC-3",
+        "original": "docs/planning/PRE_FIX_CONSOLIDATION.md#explicit-remaining-consolidation-duties",
+        "contribution": "Three allocated growth proposals, no adoption",
+        "remaining": "Explicit adopt/reject/defer and normative destination at closeout/O1/O2 and Q3/Q4/Q5"
+      },
+      {
+        "id": "RC-4",
+        "original": "docs/planning/PRE_FIX_CONSOLIDATION.md#explicit-remaining-consolidation-duties",
+        "contribution": "Original 44 A2, 6 AC, 9 OBS, 12 materiality, formal trace and E2 contract independently consulted",
+        "remaining": "Future detailed field/compound/rehearsal reliance consults complete original; this index replaces none"
+      }
+    ]
+  },
+  "conservation_counts": {
+    "A2": 44,
+    "formal_trace": 62,
+    "packet_acceptance": 6,
+    "observations": 9,
+    "materiality": 12,
+    "RC": 4
+  },
+  "observations_closed": [],
+  "normative_requirements_adopted": [],
+  "founder_gates": "E3 challenge; E4/Q3 scope and exact non-O exclusions/dependencies; J3/Q4 consequential design; O1 assembly/O2 review/O3 corrections/O4 readiness/O5 exact-version ratification/O6 explicitly accepted handoff all mandatory/non-excludable",
+  "limitations": "Conceptual source/design examples only; no fixture/runtime/reuse/customer gate executed. Tokens, billed cash and active attention unknown; root owns elapsed/allocated accounting.",
+  "phase_0_carryforward": {
+    "note_anchor": "docs/research/E2_growth_generalization_requirements.md#phase-0-carryforward",
+    "original": "docs/0_commercial_event_factory_strategy.md §21 Phase 0, lines 1445–1453",
+    "exit_conjunction": [
+      "sufficiently resolved lawful intended use",
+      "actual available/profileable files",
+      "at least one buyer task testable without manual research on every case"
+    ],
+    "source_owner": "B1 and applicable C owner",
+    "buyer_test_owner": "D/B2/I3: concrete small permitted sample/standard asynchronous offer and actual appropriately authorized contact/useful-stage/current-alternative observations",
+    "exit_scope_owner": "E4/coordinator with founder Q3",
+    "earliest_readout": "After actual admitted source and buyer observations, not synthesis date",
+    "failure_response": "Stop or replace wedge before platform building",
+    "original_florida_duties": "Preserve accepted C1/C2 schema/key/current-history/date/eligible-territory/pending-plan findings and exact remaining gaps; no duplicate study or automatic local enrichment",
+    "status": "retained_unpassed_not_activated"
+  },
+  "retention_qualification": "Native accessibility means only source-admitted retained representations and lineage. On expiration/deletion/suppression retain only permitted provenance/tombstones and disclose replay limits; no indefinite raw retention, reconstruction or suppressed-value retention.",
+  "review_corrections": [
+    {
+      "id": "R1",
+      "landing": "docs/research/E2_growth_generalization_requirements.md#phase-0-carryforward",
+      "change": "Exact Phase 0 conjunction, sample/testing, ownership, actual readout and stop/replace; formal OL-SEC-21 route corrected",
+      "status": "implemented_pending_affected_recheck"
+    },
+    {
+      "id": "R2",
+      "landing": "requirements_proposed[*].note_anchor / acceptance_layers / layer_evidence / excluded_layers",
+      "change": "Stable three note anchors and selected native labels with owners, evidence, unpassed/proposed status and material exclusions",
+      "status": "implemented_pending_affected_recheck"
+    },
+    {
+      "id": "R3",
+      "landing": "primary §4 native observation row and #req-growth-0001; requirements_proposed[0]; retention_qualification",
+      "change": "Admitted retained representations only, permitted provenance/tombstone and disclosed replay limits on expiry/deletion/suppression",
+      "status": "implemented_pending_affected_recheck"
+    }
+  ],
+  "updated_at": "2026-11-11T04:52:19.501054+00:00"
+}

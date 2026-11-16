@@ -1,0 +1,2783 @@
+{
+  "work": "G6-P01",
+  "version": "1.0.0",
+  "status": "candidate design only; root accepts",
+  "prepared_at": "2026-11-11T13:19:21.846519+00:00",
+  "original_contract": {
+    "id": "G6",
+    "title": "Economics workload and operational controls",
+    "stream": "Software and operations",
+    "wave": 5,
+    "kind": "design",
+    "owner": "P",
+    "depends_on": [
+      "G1",
+      "G4",
+      "G5",
+      "E1",
+      "G7"
+    ],
+    "required_decisions": [
+      "Q-3"
+    ],
+    "questions": [
+      "What are initial and marginal costs by source/product/customer including storage, model use, acquisition and human review?",
+      "Which workload/incident tails threaten the desired business model?",
+      "What controls and design alternatives change the cost/quality/workload frontier?",
+      "How do territory saturation, nonexclusive customer overlap, and open-source support/distribution choices affect revenue and operating burden?"
+    ],
+    "deliverables": [
+      "Parameterized cost and founder-work model",
+      "Operational budget/meter/dashboard requirements",
+      "Combined monthly cash-flow view for research/build/initial operation, with source fees, model/tool subscriptions, acquisition, one-off costs and unknown usage explicit; noncash founder time separate"
+    ],
+    "acceptance": [
+      "Measured values and assumptions are distinct with sensitivity ranges",
+      "Research/build/recurring and acquisition costs are separated",
+      "Above-preference options are raised with tradeoffs rather than silently rejected",
+      "Component costs and total monthly cash requirements are both visible; saturation and support assumptions trace to market and release-design evidence"
+    ],
+    "output": "docs/design/G6_economics-workload-and-operational-controls.md",
+    "strategy_sections": [
+      "5",
+      "6",
+      "7",
+      "19",
+      "23"
+    ]
+  },
+  "references": {
+    "a2": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891"
+    },
+    "packet": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122"
+    },
+    "observations": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a"
+    },
+    "trace": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b"
+    },
+    "rc": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3"
+    },
+    "G2": {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38"
+    },
+    "G2sql": {
+      "path": "docs/design/G2_artifacts/P01_schema.sql",
+      "sha256": "99294ad12930f96e56aaccec7d777b10dc1574999702d23722b21aa9c1750162"
+    },
+    "G4": {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e"
+    },
+    "G5": {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87"
+    },
+    "G7": {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999"
+    },
+    "E1": {
+      "path": "docs/research/E1_entry_market_portfolio.md",
+      "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6"
+    },
+    "D8": {
+      "path": "docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e"
+    },
+    "E2": {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc"
+    }
+  },
+  "original_duties": {
+    "interpretation": "Each index selects the FULL original object; hashes canonical JSON. Formal trace hashes exact line text. All compound closure evidence, owners and layers survive. G6 contributes the indicated design; no empirical duty closed.",
+    "a2": [
+      {
+        "id": "OL-A2-0047",
+        "index": 46,
+        "sha256": "d8dd802f0bb428e5b3953a0ec1ec76780a16de58ce0607b5087892a78cd03420",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0048",
+        "index": 47,
+        "sha256": "190707718d61a84689107e42d3795afbae384a7b8ca958b473cad506428eba18",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0070",
+        "index": 69,
+        "sha256": "76a98305fffdd96d9a37aa40305859f67a22b5ce7ad87d9ee0dfdbbb482a01d9",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0087",
+        "index": 86,
+        "sha256": "e0e2b27756d2c167a6912a961af4619a7418c9bc3d9e084b33059e5660ee9a9d",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0089",
+        "index": 88,
+        "sha256": "aa5977da1c22d42c46a0bf90af47dfe2df946b4a493e12c1f619af267c89a2fd",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0130",
+        "index": 129,
+        "sha256": "ed6d0086aa1aace4c99b0a97a9236fbcd16144b73f7988365ec1cb72da4b2c62",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0151",
+        "index": 150,
+        "sha256": "b3218efe97c09d82ddc06dac5c164e5de2a124936e82882c38ff2f2232c4d40d",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0168",
+        "index": 167,
+        "sha256": "ae38af0da469573616c0f2a7766441a287ae1beb432b69ff5ce78ede009f0bf7",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0170",
+        "index": 169,
+        "sha256": "025b771cac1c54c25318ea32545bfbeffe85d0dd9905faa9c20e24f192d6bb74",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0173",
+        "index": 172,
+        "sha256": "9b9fe19f0e179f0a408c425d7dda1c9dd267d1eaf636933097171fa1647776ed",
+        "G6": "§§4,6"
+      },
+      {
+        "id": "OL-A2-0182",
+        "index": 181,
+        "sha256": "3a6f071ed8d733619877a0fe4371e6cd6aba73e36c32a89bc34e576d10fe6a2d",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0185",
+        "index": 184,
+        "sha256": "d97b0ad6487a083517ae2b2d268e108483bec84e504f9773cd22157f5485be26",
+        "G6": "§§4,6"
+      },
+      {
+        "id": "OL-A2-0186",
+        "index": 185,
+        "sha256": "3a8b567de4c7507462de6b82d6b48902586768f0e5c6bffa37ad887d8eced71e",
+        "G6": "§§4,6"
+      },
+      {
+        "id": "OL-A2-0189",
+        "index": 188,
+        "sha256": "ddf6aee6ea5aee1e08914a0c900c6186fe75e3da84aba98e18027bd895f7b74f",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0194",
+        "index": 193,
+        "sha256": "d01a7cece43a5c6ec5f3f12fb31b1756ab80f56afcfe06e51a4368dfe924bae2",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0195",
+        "index": 194,
+        "sha256": "68b5249d72ab40d394cfce6fe69e26037d768e3c12167f08bafcd1c196c84c50",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0201",
+        "index": 200,
+        "sha256": "08ae23ebb2e87233a398662422a64d889b66e4f3ba167545d8cc6e94773cd4f2",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0202",
+        "index": 201,
+        "sha256": "49c60232cfd843b0ef8c59576fc3faedc7973f6fd4b6613de49f25c44c2774b9",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0206",
+        "index": 205,
+        "sha256": "9ab32bbfb29b6277d37dab35d461c191971386167307adfb8bad8fdef8251b0e",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0208",
+        "index": 207,
+        "sha256": "2f94214862564418483740b05ea321aa9d50557598d78ea06e79cce81382746e",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0253",
+        "index": 252,
+        "sha256": "7783bb56bb66675cc7bfd2b154fd87e141e7e44bcbdeaab4b5a35ae92a21b0b8",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0258",
+        "index": 257,
+        "sha256": "c378b807688cf97142a652557ff011a5456986f1879d99d0baebe49d01d4d203",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0266",
+        "index": 265,
+        "sha256": "f3a47a22250f97905afdd532d9d6a7c717acd6e1ef8dcb1f532ce2fc727f6a54",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0280",
+        "index": 279,
+        "sha256": "ab3ad9fed4e8de6fc3628330f9a5a8a5991575c51beb4bcc11d238a576ef6b06",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0281",
+        "index": 280,
+        "sha256": "414201ad116a3d4c53f1e1bc6774b0d49ec3d31c200fbd278d1379425b911fde",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0290",
+        "index": 289,
+        "sha256": "72986d75b8fc1dc66fad3e1f9fae519833b81a7d324a62d860287ac06e70922d",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0295",
+        "index": 294,
+        "sha256": "7837febf9389c05ef51fa95eeeafefa4ca3fb28e08ca937bd24bae434a493b79",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0298",
+        "index": 297,
+        "sha256": "23537f4a3526bae54fa24e1d5e7fbf73465639fe5ced64a46a4944858ed8a1ed",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0302",
+        "index": 301,
+        "sha256": "ea21f1e7215f615b40872d74a3df52a2ba3e440573aa1d0a0995242925a3b11b",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0305",
+        "index": 304,
+        "sha256": "d89f8b56c360d5157691a4ebcbf2a3306f838004a9252c8aa9b21c2507426d25",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0307",
+        "index": 306,
+        "sha256": "b8784de2bf76033230da65da4bebd6956231f91129d8c8765436461b8cdad02a",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0327",
+        "index": 326,
+        "sha256": "d880da06f60083ca33dcf4c0027a74638d8214c0d2b124f67f32d677384eb5a0",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0330",
+        "index": 329,
+        "sha256": "0230babc3021be609f1b7ef92fd96f79a14f2f8def2af2d2b698d75a513dd91f",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0336",
+        "index": 335,
+        "sha256": "33b13d3a7b08996c7b9d203a192dbb8806a148ff7c8fea64cc31eedc8897597c",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0339",
+        "index": 338,
+        "sha256": "b838f7fbe1648a27c38378ca3c088e1b543c9b9c94008774ff0132d6967f8566",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0340",
+        "index": 339,
+        "sha256": "c1dce7a357dc7fc300007f2c8a0efe6482c92fc5c203e9118908c4dfc7204902",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0347",
+        "index": 346,
+        "sha256": "6453d32807563c21c6bb1b0e77ed98f0fecb4753b8bfbfe45207b374edb02cdb",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0350",
+        "index": 349,
+        "sha256": "3d1236aaa219e1222d42c1efa6ac6514eda39a891e931fab0cbbe3137dd90c51",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0353",
+        "index": 352,
+        "sha256": "074c11db9beb55199e34c650fcda843fea2af5a6cd65f46490c6fe0a31fbeaae",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0354",
+        "index": 353,
+        "sha256": "eccc0181459ce171d40501963f51407bdde0e3c1fec74bca001dac931bcb77ea",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0355",
+        "index": 354,
+        "sha256": "1525d03592d5506d7563a37efc875eb1277b6d646d14bbbd44c0147cecd4d06b",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0356",
+        "index": 355,
+        "sha256": "5733c3de1fd6fb667e4d7407bf8f1e1067de5dc278b51ccebfc88b4d3f697c30",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0357",
+        "index": 356,
+        "sha256": "ca0d54359e0f2b4a8ae141007ae2a5e58570145bdf66706c7efddc31f846159d",
+        "G6": "§§2–4"
+      },
+      {
+        "id": "OL-A2-0358",
+        "index": 357,
+        "sha256": "5765747bd6e0f7cfa201182cbe571e00d7ff6820e24b7b9a60d3b3e73acedaaa",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0359",
+        "index": 358,
+        "sha256": "82f45451c54bf8433e18661b99be10b73ebe8f81bafdf3ca376c51bdef6faccf",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0360",
+        "index": 359,
+        "sha256": "a2e72d76ce3fc14329d42aae3d7f8a457a365cc65493b0c8bfe1e1d7ee3426b6",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0361",
+        "index": 360,
+        "sha256": "441b5608a9bb1b2d97ffaab93908a2e5b663b698d307752de54706f581bacf31",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0391",
+        "index": 390,
+        "sha256": "4705d0da69f3ca13e882f36d93ee71d2ad7cfca99d42bfc28383f8db3436919a",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0392",
+        "index": 391,
+        "sha256": "71ec9a93aa11995dc3fc49124c49e644b1844af034f5f16eac49d10ecce1ac8d",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0393",
+        "index": 392,
+        "sha256": "679dbac80c38e1e8d91c15d1666eba9aeabc964c7753881c5494458b02c0709b",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0418",
+        "index": 417,
+        "sha256": "9891e0c9d27182e430e1f172970d39324929e68da4487a132e7344ddcbb0dfd5",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0421",
+        "index": 420,
+        "sha256": "1ddf730fea33b3993cbd112eeea3d6b77551d1dec52b6aea43323b1e4272b23c",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0424",
+        "index": 423,
+        "sha256": "2e6cadc7be5e7a4a17a26b8e098e083c26404e713f2c0b4212314950eeced9f3",
+        "G6": "§§3,6"
+      },
+      {
+        "id": "OL-A2-0430",
+        "index": 429,
+        "sha256": "b6830d8cd2bd5d79572e5b87a370711779c824bd17c40f3d65b929596acbbd95",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0438",
+        "index": 437,
+        "sha256": "004f218a12c18023f907e54b9f98bab92a1532767f95a89a4e1629563d337411",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0441",
+        "index": 440,
+        "sha256": "293b4e7d6e63200c54a996e189130a7b75f62d0abdc43b493f8c6addab96948a",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0453",
+        "index": 452,
+        "sha256": "20eb5e512f2a948941f152781cc058f29fdf0d664942193662bd133c0584fe2e",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0456",
+        "index": 455,
+        "sha256": "c51bab096fa350bd4c47cfba55aad544845a7ad1271f5b1bdca0bebea2f32232",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0458",
+        "index": 457,
+        "sha256": "0de804d7bf937c2f7285a56cdd4e2207794a9e88c1a540446bf3ce985fa6dd88",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0459",
+        "index": 458,
+        "sha256": "3fbcef87f71343e5b7a929f312d1a0840b051a4c1fac65c1d3b6bedd0da04484",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0461",
+        "index": 460,
+        "sha256": "a230508bf80d4b946285fa0fc289f983524f81a7b0363702b98e346bbad58023",
+        "G6": "§§5,8"
+      },
+      {
+        "id": "OL-A2-0463",
+        "index": 462,
+        "sha256": "22421b0c380c080274b1270ac3817e6d2f647d00b322311680e17fdc5de98854",
+        "G6": "§§8–9"
+      },
+      {
+        "id": "OL-A2-0465",
+        "index": 464,
+        "sha256": "63fdb38d4d88a08a3d7e97c41b1be3b28642174c24a79672c1b31062baff9558",
+        "G6": "§§1,7,9"
+      },
+      {
+        "id": "OL-A2-0479",
+        "index": 478,
+        "sha256": "8fa6b8e4c3195b475be6fbfb545ddca425b4529c7647789d980e5d254038b2f3",
+        "G6": "§§2–4"
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-01",
+        "line": 9,
+        "sha256": "57d641f372780314fd9d1ca60f02186797b537b696e10babacb6094b1e4cf497"
+      },
+      {
+        "id": "OL-SEC-02",
+        "line": 10,
+        "sha256": "488b69b74b667016a74dc2cb338d8d12d46d773b5d3b52a8c24f88d5a7427f8a"
+      },
+      {
+        "id": "OL-SEC-04",
+        "line": 12,
+        "sha256": "4fbd37bdd3a76338208641b2c29137f0bdaee09b253a7f826930a7823a20fd63"
+      },
+      {
+        "id": "OL-SEC-05",
+        "line": 13,
+        "sha256": "cd57a2504ad8d0974e4f194c4aadab5ab66b0a34ce45e27ac6eaab62c5a231ae"
+      },
+      {
+        "id": "OL-SEC-06",
+        "line": 14,
+        "sha256": "221e9fff0f8f131f1dd064efc68f1870ec61970babad0bdd2866e6645e99adc3"
+      },
+      {
+        "id": "OL-SEC-07",
+        "line": 15,
+        "sha256": "3997d998d2ed100035886fdcbc320afb5ad7111f1660866b8626ed34478b04fb"
+      },
+      {
+        "id": "OL-SEC-09",
+        "line": 17,
+        "sha256": "fd1f4b3c7d576455efed02cc70a3fa73113b1d0c237a5c882a3f2790e88e5c70"
+      },
+      {
+        "id": "OL-SEC-13",
+        "line": 21,
+        "sha256": "2d050b6f3ea95d34169c0d89e646faf9ef19701602589cf8c320d79ae3989de1"
+      },
+      {
+        "id": "OL-SEC-14",
+        "line": 22,
+        "sha256": "1cf5ababb2fdda78faeb9a734f0b90b2af62a5ce9c3f9270062a538cb3f8b89a"
+      },
+      {
+        "id": "OL-SEC-15",
+        "line": 23,
+        "sha256": "2917454bd83c370e60a826d765910be7ad1369d92d84d1ff9466e81323443837"
+      },
+      {
+        "id": "OL-SEC-17",
+        "line": 25,
+        "sha256": "1078bd399c8c994f55528fe77ab5b7ae97e618d430803989ce8fe1fc383f4626"
+      },
+      {
+        "id": "OL-SEC-18",
+        "line": 26,
+        "sha256": "15d64f7414bf25303ca65411549c75e9d4846ab6c74d1988471de05185e4df40"
+      },
+      {
+        "id": "OL-SEC-19",
+        "line": 27,
+        "sha256": "a62f2aa93bd616a1494958f7b5a07827f589f37f7deafda675a26e206c59cb67"
+      },
+      {
+        "id": "OL-SEC-20",
+        "line": 28,
+        "sha256": "d315b66eabf08ba7bcac40a052c8b5d9be2be1da0d35fc5796375d274ff59ed1"
+      },
+      {
+        "id": "OL-SEC-21",
+        "line": 29,
+        "sha256": "fd2df0c0b7f588d17adb60544abfd5af295f2f75517a3fcfd1620558e3669f0b"
+      },
+      {
+        "id": "OL-SEC-22",
+        "line": 30,
+        "sha256": "47ac48ff72d3e9d2aa7a99d36ed88b095de17455c773b5bcab9c0217c445fee5"
+      },
+      {
+        "id": "OL-SEC-23",
+        "line": 31,
+        "sha256": "f04fe49670ec588b8f1ec1ca280013207a303c416579e2226dde6ee6c1b54e6f"
+      },
+      {
+        "id": "OL-SEC-24",
+        "line": 32,
+        "sha256": "0ee67b63fcbc0905370fc46b706aee16e5ca8bebd0322db93349f2ff7876cdff"
+      },
+      {
+        "id": "OL-SEC-25",
+        "line": 33,
+        "sha256": "ec0d9b509f8e6a8e3c7a1605d58bea7a7462ac77ff207d3cec1cb12e3f046d92"
+      },
+      {
+        "id": "OL-APP-C",
+        "line": 37,
+        "sha256": "e8498d4486239c0a56029a1ba64e423d5bb0ba4400e3842dc10728f797102bab"
+      },
+      {
+        "id": "OL-USER-01",
+        "line": 75,
+        "sha256": "ee4cecdc42b63a3e3b409ad2aeaef9b6fad185defcf16abd4536d24cf3cb87e7"
+      },
+      {
+        "id": "OL-USER-05",
+        "line": 79,
+        "sha256": "5c892e9543df8b1c71ff7f0bab251e751f961cd7a0493f3a843737003deea81d"
+      },
+      {
+        "id": "OL-A2-0047",
+        "line": 136,
+        "sha256": "4292cf79723820f22fd0e678588a9f84a8a6b5d151d5bce39e88ca3e65d3384f"
+      },
+      {
+        "id": "OL-A2-0048",
+        "line": 137,
+        "sha256": "2faa80f8059f0c3f507cbecfa4060e8732861addf557bcae73336fd40a664845"
+      },
+      {
+        "id": "OL-A2-0070",
+        "line": 159,
+        "sha256": "f35d0344923de70855e3ae7bbb616663a3ab471a4a400a45bab47de9fbf8b816"
+      },
+      {
+        "id": "OL-A2-0087",
+        "line": 176,
+        "sha256": "590feb62b33623f4c5a5f8bd9f2d8fbf923eae41978782f22c445070a34e3c48"
+      },
+      {
+        "id": "OL-A2-0089",
+        "line": 178,
+        "sha256": "b198478ed4d6d6a59ea53bc0c99659adfdb2e6af7ebe1752e5ef9553657b05b5"
+      },
+      {
+        "id": "OL-A2-0130",
+        "line": 219,
+        "sha256": "1b802e309deca2ece884a82b4d1b583daff57c619bfe8eb1bb7027c84b9f8fd4"
+      },
+      {
+        "id": "OL-A2-0151",
+        "line": 240,
+        "sha256": "c6c94846e6fded96f917af4f75ab687bb2857f42802aac24bd6e9303b5bc78b0"
+      },
+      {
+        "id": "OL-A2-0168",
+        "line": 257,
+        "sha256": "be4abb5420d8597ded5869a01ad879c6b788605fe272593b3022d501bd5700ee"
+      },
+      {
+        "id": "OL-A2-0170",
+        "line": 259,
+        "sha256": "3679eb0c046132a7ef26cc46aa8d8c6e46d9a4dd4d4bc1a290a0e8fcb079c99c"
+      },
+      {
+        "id": "OL-A2-0173",
+        "line": 262,
+        "sha256": "0f7cef48a4d9609056bbf0631384d7033b3d59205cbb402e4ccace7d30d56939"
+      },
+      {
+        "id": "OL-A2-0182",
+        "line": 271,
+        "sha256": "20e35bfdf59edb90833d03124a0a137f5433a9d929cca5cd24148818c117d9a8"
+      },
+      {
+        "id": "OL-A2-0185",
+        "line": 274,
+        "sha256": "8b78ec371ae0fcb023f548acd8113972cb6598164afccc554aa9ce2097cbd83a"
+      },
+      {
+        "id": "OL-A2-0186",
+        "line": 275,
+        "sha256": "50fda85f149cb4cead18c4e183c07f9ce09e7fe2dba82ac3a710c983ccdf3fb6"
+      },
+      {
+        "id": "OL-A2-0189",
+        "line": 278,
+        "sha256": "482c33c935fa948c7fa10c3200c1343bd6ce1734b60ab306a375f6c3c90e8c1b"
+      },
+      {
+        "id": "OL-A2-0194",
+        "line": 283,
+        "sha256": "b9e2061cd102fff7e64333f6dd520bd0710e5261eb95987547392c0f6ab37a86"
+      },
+      {
+        "id": "OL-A2-0195",
+        "line": 284,
+        "sha256": "fb5aa50e04c362a75d67593f4f6bc8570d0430a551091a172d43182bad901ec4"
+      },
+      {
+        "id": "OL-A2-0201",
+        "line": 290,
+        "sha256": "6714a6d77232d73524c38c4ae4bbb8f1babba85e15f87b3b6f9e814c28d268fe"
+      },
+      {
+        "id": "OL-A2-0202",
+        "line": 291,
+        "sha256": "501c1d46c22031cc95a40fc4b1abbe8ffbe8b2acb74001c048294dfde000ae34"
+      },
+      {
+        "id": "OL-A2-0206",
+        "line": 295,
+        "sha256": "966cf05b09656e36eae24985889d024296ad504a696c136abb8c3073b40002e1"
+      },
+      {
+        "id": "OL-A2-0208",
+        "line": 297,
+        "sha256": "1fcde607f99202d5bf56b848c07cd0bffa45f46050e8af9972c0528535655b4c"
+      },
+      {
+        "id": "OL-A2-0253",
+        "line": 342,
+        "sha256": "adcb5f3826e74cf96032115cced87bb296918eebf8b14a07cdb023a48a4b914b"
+      },
+      {
+        "id": "OL-A2-0258",
+        "line": 347,
+        "sha256": "6f4505260632cb4d8055c3d617ab356ca0007add98c6267ec5714a5b34a9bcf2"
+      },
+      {
+        "id": "OL-A2-0266",
+        "line": 355,
+        "sha256": "9a26d4302b7e098d9770df4011d8366556ed9fe58416d82c3742b6cbf2d59ffb"
+      },
+      {
+        "id": "OL-A2-0280",
+        "line": 369,
+        "sha256": "307c833b35d984361f2514db45ce76a645b990abd7e6d8eb1ec01f891a89c341"
+      },
+      {
+        "id": "OL-A2-0281",
+        "line": 370,
+        "sha256": "5197b3444d1432cd810124acea180ffa56881ee25ef53bb6001f2885d6f72165"
+      },
+      {
+        "id": "OL-A2-0290",
+        "line": 379,
+        "sha256": "a9a3cc2994d2694aa89bb533cc91706deea8940242a234071735bd66abbfe594"
+      },
+      {
+        "id": "OL-A2-0295",
+        "line": 384,
+        "sha256": "f6a4b0254b0f20ad18dc78903eb010175d1b9a165c9b98f7b9c6666366fa4312"
+      },
+      {
+        "id": "OL-A2-0298",
+        "line": 387,
+        "sha256": "df201eae2d1f41cd6a53729e162f39476aa248ad53976ce84f5c2fbfd5290e87"
+      },
+      {
+        "id": "OL-A2-0302",
+        "line": 391,
+        "sha256": "ff8a35ad488f97fe70bc0e19528f12b66acd2b89a84d9a88c2d1529ed55c8438"
+      },
+      {
+        "id": "OL-A2-0305",
+        "line": 394,
+        "sha256": "f5c489762e0a870419939aca84a0fcaf090e94a5e54e079e79977e3e157b62fb"
+      },
+      {
+        "id": "OL-A2-0307",
+        "line": 396,
+        "sha256": "144f8d1b25fd6f0bcb148552ee4215c241fe9f1ab2bf2ca10b04c4f398aef1e6"
+      },
+      {
+        "id": "OL-A2-0327",
+        "line": 416,
+        "sha256": "1db88d6c3a96c7a3422254e35995121d705bada578b142c4ee9a246f819b217b"
+      },
+      {
+        "id": "OL-A2-0330",
+        "line": 419,
+        "sha256": "0e4bc060f4fd378c5888696c8f3a3c86338ad207b8ccca0d3aa732feb28283d1"
+      },
+      {
+        "id": "OL-A2-0336",
+        "line": 425,
+        "sha256": "e2efff75ce4a55ca7533b6aaf9b1f38313d54943d8591d91aac4037092251cd2"
+      },
+      {
+        "id": "OL-A2-0339",
+        "line": 428,
+        "sha256": "649934c1b117f3abed08503c630c25774c5bcd7d754f83dd051ab0c7bf083daa"
+      },
+      {
+        "id": "OL-A2-0340",
+        "line": 429,
+        "sha256": "d9034ed47ecdcf078189d00fc6827d28a3db6fc18a622bb65e7e5a479bc4f266"
+      },
+      {
+        "id": "OL-A2-0347",
+        "line": 436,
+        "sha256": "cfc7f6a93b61297ae8257340898e5b8e9922da1e1747fef79bf8a63885656856"
+      },
+      {
+        "id": "OL-A2-0350",
+        "line": 439,
+        "sha256": "633cf7b130c39d307ba02d00e399caed07c17d32f73585b4ff695e7bc154f533"
+      },
+      {
+        "id": "OL-A2-0353",
+        "line": 442,
+        "sha256": "1b13ddb39f4f43bb063473eaf1f1f88677232106d1eadecbf5e43688ccd5ac71"
+      },
+      {
+        "id": "OL-A2-0354",
+        "line": 443,
+        "sha256": "256e64afd49f8a91132a1c4301559631ee63783ee59beb166433014062a3e0b8"
+      },
+      {
+        "id": "OL-A2-0355",
+        "line": 444,
+        "sha256": "48506c39fb89cb4582aaee798739436603a4d39a163760b45af80c2f5dcf1cec"
+      },
+      {
+        "id": "OL-A2-0356",
+        "line": 445,
+        "sha256": "28a91de2b87110b1da542b8f1bb39308c42e7ba6b87dfc9db8bd6243cb556cdf"
+      },
+      {
+        "id": "OL-A2-0357",
+        "line": 446,
+        "sha256": "3a98dd97388acc87f7ed79aaa22d00d9866b5fce3745135b898f87ce2fc2f594"
+      },
+      {
+        "id": "OL-A2-0358",
+        "line": 447,
+        "sha256": "01e3ec7570411a626b4ee862e280356e2243ad5ae113b26f98442451f6162ebb"
+      },
+      {
+        "id": "OL-A2-0359",
+        "line": 448,
+        "sha256": "03e2cfd103cb3770deba193747af7ea1102d171d14a529ba48867ebfaa59a79f"
+      },
+      {
+        "id": "OL-A2-0360",
+        "line": 449,
+        "sha256": "06265cb594cd1af2ca74d1ebdd3852832ec60e9011ecc90caa277c8f8a58c086"
+      },
+      {
+        "id": "OL-A2-0361",
+        "line": 450,
+        "sha256": "c5b0cd8b6faacc356cb9ca1d0cb446cec26da94589042ecccb7a297cca847396"
+      },
+      {
+        "id": "OL-A2-0391",
+        "line": 480,
+        "sha256": "ec3de60c4ba4cd5c33503c8c23c7ea920634ab71d1582cfcaf6ab3f86ca2565f"
+      },
+      {
+        "id": "OL-A2-0392",
+        "line": 481,
+        "sha256": "28c6c0425beb5c4ba772d80b02cd1868b671ec4ca76188b9a30da499682b03b2"
+      },
+      {
+        "id": "OL-A2-0393",
+        "line": 482,
+        "sha256": "ed842f3fc952bf1670226519ddd96d9b524fe541dde0dcbbabc6f74b90c4f523"
+      },
+      {
+        "id": "OL-A2-0418",
+        "line": 507,
+        "sha256": "5e878331f6dce1042ab03930601fb7c683e7eccc79237a4e827d12ccf29f0948"
+      },
+      {
+        "id": "OL-A2-0421",
+        "line": 510,
+        "sha256": "b6207671d031dcf48caa781b02e809da64cd5b87f0885bb82e62172baa9e67f1"
+      },
+      {
+        "id": "OL-A2-0424",
+        "line": 513,
+        "sha256": "53ed20ebd5d4de09ad45fe7d361bc9ef04fcaef8e94fee74c4bebb6f8ffbff6b"
+      },
+      {
+        "id": "OL-A2-0430",
+        "line": 519,
+        "sha256": "d5623a9e65fb70544c1f718b551e07019a79330f608d59f49a706940be5949a9"
+      },
+      {
+        "id": "OL-A2-0438",
+        "line": 527,
+        "sha256": "808337ac495421fbfce9d0cea1d887e501863c00bd889a4c5033c7d9a66eb78c"
+      },
+      {
+        "id": "OL-A2-0441",
+        "line": 530,
+        "sha256": "7220163c9ac6984cc60d5bd788940395223ef4ff5ef3e402622efb0b7dba8d17"
+      },
+      {
+        "id": "OL-A2-0453",
+        "line": 542,
+        "sha256": "f6947f5913027262950050e9bd51b982f25358e2956a6e5802bfdf646cf1c932"
+      },
+      {
+        "id": "OL-A2-0456",
+        "line": 545,
+        "sha256": "2eea5261cdfca494ee994ddb6bd0475f90ba19e355769967daf482c660dba965"
+      },
+      {
+        "id": "OL-A2-0458",
+        "line": 547,
+        "sha256": "0f1fbf71e4d70c0758832db53819209c6049f00283acdc9854e508c57aa9931d"
+      },
+      {
+        "id": "OL-A2-0459",
+        "line": 548,
+        "sha256": "10ea6140068ccdb571cf3faad63e69700b59220c1500faed2faf4cc31dea1858"
+      },
+      {
+        "id": "OL-A2-0461",
+        "line": 550,
+        "sha256": "d221013b024aa91b688f8e5d1276d59fab56c927dbc19e2610b23e0709958a14"
+      },
+      {
+        "id": "OL-A2-0463",
+        "line": 552,
+        "sha256": "197f850d2723fd5e965c10188911107a91b0bbe095230e318894fbd34264400d"
+      },
+      {
+        "id": "OL-A2-0465",
+        "line": 554,
+        "sha256": "4781e7ac8b9abb78be8771e5d9c0a320f15312e8e8a87b7eb895b0b3d4dd9353"
+      },
+      {
+        "id": "OL-A2-0479",
+        "line": 568,
+        "sha256": "4b21616264f45ee2283c5d34c6b4514d5d623511f976beb3a19f0606e6e7afb2"
+      }
+    ],
+    "packet": [
+      {
+        "id": "AC-A2-01",
+        "index": 0,
+        "sha256": "f1e862c8bc2bb4689a7501e0ca0bcf0bfa653c19826f8070ac6a71870cc426e3"
+      },
+      {
+        "id": "AC-A2-02",
+        "index": 1,
+        "sha256": "f03d64474813dce4778af96ab9e0a7a9435c0148643b44cde89c35df5f32a039"
+      },
+      {
+        "id": "AC-A2-03",
+        "index": 2,
+        "sha256": "4d5dcbe563ddfbf812715c33f27221d27b4c6035e25c1bc9b70de553f09800b9"
+      },
+      {
+        "id": "AC-A2-04",
+        "index": 3,
+        "sha256": "7b73b18cefd69b3f44db41b355998bf11be8a00b3236c0cf684f9a9e2733d402"
+      },
+      {
+        "id": "AC-A2-05",
+        "index": 4,
+        "sha256": "e9272a03f4bc639dbd0da9ffad5a4a28428d173709e21af2355cfc9fb2cf2c54"
+      },
+      {
+        "id": "AC-A2-06",
+        "index": 5,
+        "sha256": "f2caea0792b52a0dbbf88e8c544c871defec5371020a54651b4f0073121a55ab"
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "sha256": "dc1ab2cafaf55121bdef18fd4153e8e8686fbfcb4c3f2c41f9a5f44502b9c8ef"
+      },
+      {
+        "id": "OBS-A1-02",
+        "sha256": "8c83c068b30567af94b6a35bc9d62e1bf42bd0cbb9d612cc400aba2c5cd2f951"
+      },
+      {
+        "id": "OBS-A1-03",
+        "sha256": "d08fac6b297ec209b397903acd6bbf23e9aa54f1949fb7620c66b81700c79470"
+      },
+      {
+        "id": "OBS-A1-04",
+        "sha256": "278f68d445392ba1cb52af8e88f7f59492cdcab0d22e653b8b090c2169d770a9"
+      },
+      {
+        "id": "OBS-A1-05",
+        "sha256": "3deff5dd49bde3d84b09fc968ec584eba6565302326b37bd7735980fa52b56da"
+      },
+      {
+        "id": "OBS-A1-06",
+        "sha256": "ac2744ce7b4a2f4328325e5327ed9526c93137bff49edc4775ca147121af89cd"
+      },
+      {
+        "id": "OBS-A2-01",
+        "sha256": "acad0d957e28bc99808afc15422b4b5f9fe74f09fd348775f7b2a71af660c6a0"
+      },
+      {
+        "id": "OBS-A2-02",
+        "sha256": "cf7de85b65bb176bbe8c23120b4acf15d1d9897822eacc9281780259d6b9cdbb"
+      },
+      {
+        "id": "OBS-A3-05",
+        "sha256": "57356edda22f0dfdae4993996e25bad508babaf8e32cccca33dea0b9fba1ff2e"
+      }
+    ],
+    "rc": {
+      "source": "rc",
+      "selector": "Explicit remaining consolidation duties / RC1–4",
+      "status": "claim-specific originals retained; RC3 adoption remains"
+    }
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "G7_index": 0,
+      "sha256": "7f898305d1025f061ea28b754debc368e25d60731a880f85c3486254f39ee364",
+      "original_definition_sha256": "c49dc762676754226b6933b5812a6b63a63364f610fbcf5f98b8e1a4b739c0d1",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0002",
+      "G7_index": 1,
+      "sha256": "d4c591aba2bb91f616031a0b4885c0ecbd6426977993c22de961e2841da4da48",
+      "original_definition_sha256": "644f1e41135b7d32d1551585a9328a2fb20ea7f27c8a4f406e29832c80fd8d64",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0003",
+      "G7_index": 2,
+      "sha256": "872e9d5d69386245f46f1e51a177e10829b8c96b03555069348ef4188eade2df",
+      "original_definition_sha256": "911235c89c55f15793cc1b1e12023d9b82e60792a0573c0ed0d31601ec773bd4",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0004",
+      "G7_index": 3,
+      "sha256": "f66a4b948388d5182b4ecfa77bf21568cb8904b86034aa87ba9c126969843071",
+      "original_definition_sha256": "a0feb661e89b83e8744d5563bf940304d820bec6d842fb91d334a0d34820a2f1",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0005",
+      "G7_index": 4,
+      "sha256": "b99e67f793adda71e0eea3f822104620f879f5b351880e6164c13a89e9d3cead",
+      "original_definition_sha256": "c9200fd8c084072c15345da2760aafdbc260e24482dae81bb1cf4ce02eb9208b",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0006",
+      "G7_index": 5,
+      "sha256": "556013e6930a9eda6abc4f85a9a10b80c71a3c430c99d3de31a543ff9641aa91",
+      "original_definition_sha256": "ca88a824714b0745b63e3e0f73d35e8d5939bcf7cfb6af8fdcee56d652993af3",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0007",
+      "G7_index": 6,
+      "sha256": "0b18bc28512749001876724cc2fa8d47e304e934e70415538ccdc690b8bb69fd",
+      "original_definition_sha256": "917d32717516d73ed1713e4f09c11303716a37911b94559148fd288ea69d13a8",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0008",
+      "G7_index": 7,
+      "sha256": "e340052794a389f7fa04c4a052fdd8233f3e854509773f955446add5928b7edc",
+      "original_definition_sha256": "afe8313534872f58dcfb667c668994845a4a6ad68a06120868cab84a27aad185",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0009",
+      "G7_index": 8,
+      "sha256": "1d4066ced0c64df9f996dc970fd9e058443abc3e4e12b46e434508cead109b7e",
+      "original_definition_sha256": "16fa18925079f1ac547dc7bf0e765feb8b9d0b5d2afe27bf32634bf2c8735991",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-POL-0010",
+      "G7_index": 9,
+      "sha256": "df8157ce374372ab1d7ac26f2d346078d446019a4ea9778e45b017570444b1c9",
+      "original_definition_sha256": "284cdebbaa6c6687d2004456ceb463acebe7f7c35bf52af520dbd556a5718432",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "G7_index": 10,
+      "sha256": "e8aa2ac54e3d11ef2e3e26ceba7b8cb41bec0348af7f12bed7fe29b60e9b7922",
+      "original_definition_sha256": "8d476c7edaf3248d021f2eae4f8b2d1fcfe99f217a33e48f3db6b2edfeea309f",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "G7_index": 11,
+      "sha256": "6edf27c8a706aa4322abd272572eb385bb9903c1af34fda419ef7ee7c9a48b59",
+      "original_definition_sha256": "c725c09db6df9d2ac7080b83a49a820077f4e3b7247d2759be36d4f9af5df714",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "G7_index": 12,
+      "sha256": "9e265e33e5967b01f22ea8f172c58bf43689f08fc58b59f9b61281e5ad8e8556",
+      "original_definition_sha256": "3601cdf9842b39185b7413f80746308d1b36c7d267862e330f870d95f9e6247e",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "G7_index": 13,
+      "sha256": "9b22dd2415fd9c319697d1810d9d5525f2037a9795790117ebb1e38e976d6833",
+      "original_definition_sha256": "cd07d38d962259597aff2f0df6af31c8a818b281f12ceedd7439b5d12a56f561",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "G7_index": 14,
+      "sha256": "0bd547d8fba4efb462a04fe00eeff5d167dc5178e126fee5af2bf00bacbd6bcb",
+      "original_definition_sha256": "449d9861e206e49b9c6fc98beb81048da78ae9cfd7c605c76731bc96f71369cc",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "G7_index": 15,
+      "sha256": "b0b6b06ce14c7a24815422b798fd4fc324601486f58e983983766026d9a6122b",
+      "original_definition_sha256": "796b4280c136c47ee1ed53232b9d75b9cbb811c22f047e57185bf03cd080a73b",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "G7_index": 16,
+      "sha256": "6d2b291a5700c6e22fcc1545031fa15b1c01459e7c852fa3015d642b589954ce",
+      "original_definition_sha256": "e58367d345fa33c1272fef3526293de2f1e5aced7f27148e51e90663a87dee42",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "G7_index": 17,
+      "sha256": "cc3de22770ff2bb40a868ec5c2852f5c71c8c3d1ff559352a533d803fe6e6cc1",
+      "original_definition_sha256": "ce582a1ed15e4b90a33e1ef6511ab183e0bf06861ea299480570e0050ae475e9",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "G7_index": 18,
+      "sha256": "22f99f13b0d3e7cd7fd12c9479719aa40bad65c3d57ae41973a0ba4e122a826b",
+      "original_definition_sha256": "a07bbda9d561a950cedd9690df67f2d096844be9e0e7710635962336058eccde",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "G7_index": 19,
+      "sha256": "a7349103d7c625ed6a10b86c89e465bc5c5db9827d3dfa80c8a1a9cfdb9bdd7e",
+      "original_definition_sha256": "4a0afc3334a2b72410c2e8e95b6f7d0d255921d7a2695f17dcac63b96f38ef7c",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "G7_index": 20,
+      "sha256": "c8316a2f2c809ea69a0c7b4c8d7b91a534fe1206b793980f5c5503e4cbe55af7",
+      "original_definition_sha256": "88d3ab224f8b3944811427e214c810359ca2a6091e4ff14b35e2f9933c939eaf",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "G7_index": 21,
+      "sha256": "94c9b56ce8744c761e24a88bf0435770d4606544a02f9594e6ff7d233a0b9481",
+      "original_definition_sha256": "904905e2ecaf96ca1fb732855ca4c903b3f164a02fdcd5f9379a926965c6c67f",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "G7_index": 22,
+      "sha256": "347e27cc9edd0f50214bda7139724ebfc3296d2bc73317c97b6f12de6638f083",
+      "original_definition_sha256": "8474f2d3dbb1195ecafa053fe20438b6a797b1cfb319323c99d7140ca47e23ed",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "G7_index": 23,
+      "sha256": "dda8e2edb4926a463bb79a0af42c78220b03e1215f21e3a42ac9db7012468da3",
+      "original_definition_sha256": "676c83ceadae72b6d593889f7e3a2782ad4734a93a7a2c2cfa19eb554f7bd34a",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "G7_index": 24,
+      "sha256": "549b22c00169273833022a6968a6cb627c29eadf0a1da55e2cb5e21143476da9",
+      "original_definition_sha256": "6380004c4bf981e40dafa7e9e8facf027659204d66c55c5e621a4389330d26c2",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "G7_index": 25,
+      "sha256": "54fe3ee57234ab4d8c6d56e6a9de0dc661c3c811e7f135a899c2ad7cda28b5e0",
+      "original_definition_sha256": "32814dcdcc65724872bd4f8d21fdcecbfb05d0b15e1b5d8afc217690384b748e",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "G7_index": 26,
+      "sha256": "0c3d2332a6ed6e01bd5afe516071ba2a300eabbc8618f0c2924f998b1cd4c433",
+      "original_definition_sha256": "6d0871da3e08ccc5eeca6ccb2c1cd967855bb8786e9174619b811f8a45967b93",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "G7_index": 27,
+      "sha256": "d48c3b1a0938c03e2447d1554c12c4c3a2fbef7efa8ffea795568c383a4e14b5",
+      "original_definition_sha256": "cdf720f9815745dc262fdb383e122359a012a31d2ff318ffbd5e8d551eb2edda",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "G7_index": 28,
+      "sha256": "1af6c3fa3c74998ba37e418e92e44d079a7d136c1a0eff3ae97e35c0144c34d4",
+      "original_definition_sha256": "62bea0242585bddd4007a2719182133e593f5a023aa8635a1c1c40a791663022",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "G7_index": 29,
+      "sha256": "7f60a0ef1d8cca7a1e6673a3d3aba42ceae9310f09c965236d75ced7460cf78a",
+      "original_definition_sha256": "494112f5b3a670be87fec6af7b9c9b64b53658de0e5ef97cbda4b26bbad27b00",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "G7_index": 30,
+      "sha256": "12d17284f3c47d52b5c89bad46af15825b707c8082d0d5088fa59fd4bbcacb37",
+      "original_definition_sha256": "2dead7901c3ebe396ed867ce900a6f1dd4eaf4889b645a531a629f538b25a00a",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "G7_index": 31,
+      "sha256": "19fc80d20c05c5995c0a4a182b1fb878f33bd299d98f6f01afd1a6f0c1ecda5c",
+      "original_definition_sha256": "2e3dcced520152860ca5e4fcc218327a642988c4b7268e4a8b7335424cd7eaee",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "G7_index": 32,
+      "sha256": "61a71dbfe27755c749f38c8640667d92eb718aa1a3fe538ce2f951edaa2a9f2d",
+      "original_definition_sha256": "97093caa95c60d8ae6f1ec8912b46fdda6f89272d98cbac16526c408bb771aea",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "G7_index": 33,
+      "sha256": "ea85ca3fb491e6326d0d3c6e9db81e560e1017dd7106bf4465b32677d2d433de",
+      "original_definition_sha256": "8fbe2b32793feee2347021761f78efd3eb6199784a2dfd15d5cb68bbf662a3b2",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "G7_index": 34,
+      "sha256": "c2981c420bd98cebef1f1e33f7dc57b15c3dd6ecfd1adc5d9c939c69018ac724",
+      "original_definition_sha256": "9e251568015b3f47a7bb15947a135a5cf20384d6b09ec6cfa1f7bbd18e044bef",
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "all unpassed; original source/meaning/owners unchanged"
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-ECON-0001..0099",
+  "model": {
+    "horizon_months": 14,
+    "base_currency": "USD hypothetical only",
+    "scenario_not_invoice": true,
+    "pricing_adopted": false,
+    "actual_total_cash": null,
+    "actual_founder_hours": null,
+    "actual_profitability": null,
+    "parameters": {
+      "research_subscription": {
+        "value": 200,
+        "unit": "currency/month",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          1000
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "research_other": {
+        "value": 50,
+        "unit": "currency/M1",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          200
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "domain_annual": {
+        "value": 18,
+        "unit": "currency/year paid M1,M13",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          10,
+          100
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "build_setup_cash": {
+        "value": 650,
+        "unit": "currency/M2",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          3000
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "infrastructure_witness": {
+        "value": 96.6,
+        "unit": "currency/month from M2",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          96.6,
+          500
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "G5 cost_model nominal numeric 96.60; assigning USD here is a SCENARIO assumption, not verification of source-$ currency or an actual invoice",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "infrastructure_reset": {
+        "value": 71.6,
+        "unit": "currency/month from M2",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          71.6,
+          500
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "G5 reset-only nominal numeric 71.60; same currency qualification and unresolved safe-alternative seam",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "source_recurring": {
+        "value": 20,
+        "unit": "currency/month from M3",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          500
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "source_annual": {
+        "value": 0,
+        "unit": "currency/year paid M2,M14",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          2400
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "notice_email": {
+        "value": 10,
+        "unit": "currency/month from M3",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          50
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "oss_hosting": {
+        "value": 10,
+        "unit": "currency/month from M3",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          25
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "acquisition_cash": {
+        "value": 100,
+        "unit": "currency/month from M3",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          1000
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "price": {
+        "value": 199,
+        "unit": "currency/budget/month",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          49,
+          299
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "delivery_per_budget": {
+        "value": 2,
+        "unit": "currency/budget/month",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          20
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "fee_fixed": {
+        "value": 0.3,
+        "unit": "currency/successful charge",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0.3,
+          1
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "founder_value": {
+        "value": 75,
+        "unit": "currency/hour",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          125
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "incident_cash": {
+        "value": 600,
+        "unit": "currency/incident",
+        "currency": "USD",
+        "tax": "Actual unknown; excluded from this hypothetical value",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          3000
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "fee_fraction": {
+        "value": 0.036,
+        "unit": "fraction of gross Billing volume",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0.036,
+          0.061
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "G1 D56 domestic US processing .029 + Billing .007; scenario mix only, Toronto/international/FX/payment type unknown",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "refund_fraction": {
+        "value": 0.02,
+        "unit": "fraction of gross receipts",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          0.08
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "support_hours": {
+        "value": 0.5,
+        "unit": "hours/budget/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0.25,
+          2
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "onboard_hours": {
+        "value": 2,
+        "unit": "hours/new paid budget",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0.5,
+          8
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "source_hours": {
+        "value": 4,
+        "unit": "hours/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          2,
+          12
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "ops_hours": {
+        "value": 4,
+        "unit": "hours/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          2,
+          6
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "review_cases": {
+        "value": 10,
+        "unit": "cases/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          200
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "review_minutes": {
+        "value": 6,
+        "unit": "minutes/case",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          2,
+          15
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "oss_triage_week": {
+        "value": 1,
+        "unit": "hours/week",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0.5,
+          2
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "oss_release_hours": {
+        "value": 3,
+        "unit": "hours/release",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          2,
+          6
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "oss_releases_month": {
+        "value": 1,
+        "unit": "releases/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          4
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "oss_licence_hours": {
+        "value": 1,
+        "unit": "incremental hours/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0.5,
+          2
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "acquisition_hours": {
+        "value": 6,
+        "unit": "hours/month including failed entrants",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          2,
+          20
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "admin_hours": {
+        "value": 1,
+        "unit": "hours/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0.5,
+          4
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "unpaid_setup_hours": {
+        "value": 1,
+        "unit": "hours/month unsuccessful/unresolved setup",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          12
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "incident_hours": {
+        "value": 12,
+        "unit": "shared hours/incident",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          4,
+          16
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "incident_source_hours": {
+        "value": 4,
+        "unit": "distinct repair hours/affected source",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          12
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "incident_customer_hours": {
+        "value": 1,
+        "unit": "notice/reconciliation hours/affected budget",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          4
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "month_weeks": {
+        "value": 4.333333333333333,
+        "unit": "planning weeks/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          4,
+          4.428571428571429
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "churn": {
+        "value": 0.05,
+        "unit": "fraction of starting cohort/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          0.2
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Uncalibrated G6 sensitivity",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "recurring_inference": {
+        "value": 0,
+        "unit": "calls/production job",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "design_constraint",
+        "range": [
+          0,
+          0
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "G4 proposed_limits.production_model_calls; selected deterministic scope",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "paying_budgets": {
+        "value": [
+          0,
+          0,
+          0,
+          2,
+          4,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "unit": "independent budgets by M1–M14",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          6
+        ],
+        "owner": "G6/I3; founder before spending",
+        "source": "Invented arithmetic path, not obtainable customers or probability",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "initial_work": {
+        "value": {
+          "M1": {
+            "research": 24,
+            "acquisition_design": 4,
+            "admin": 2
+          },
+          "M2": {
+            "core_build": 60,
+            "source_mapping_review": 20,
+            "ops_setup_drill": 24,
+            "docs_demo_setup": 18,
+            "acquisition_setup": 4,
+            "admin": 2
+          }
+        },
+        "unit": "noncash hours",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": null,
+        "owner": "G6/I3; founder before spending",
+        "source": "G6 scenario; G5 setup16–40 and G7 docs12–28 constrain selected task allowances",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "raw_rows": {
+        "value": 100000,
+        "unit": "rows/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          1000000
+        ],
+        "owner": "I1/I3/G6",
+        "source": "Explicit G6 arithmetic fixture; actual denominator unknown",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "accepted_versions": {
+        "value": 1000,
+        "unit": "accepted native case versions/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          100000
+        ],
+        "owner": "I1/I3/G6",
+        "source": "Explicit G6 arithmetic fixture; actual denominator unknown",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "useful_decisions": {
+        "value": 10,
+        "unit": "joint unique useful buyer decisions/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          100
+        ],
+        "owner": "I1/I3/G6",
+        "source": "Explicit G6 arithmetic fixture; actual denominator unknown",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "required_slots": {
+        "value": 90,
+        "unit": "required admitted source-resource/day slots/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          1000
+        ],
+        "owner": "I1/I3/G6",
+        "source": "Explicit G6 arithmetic fixture; actual denominator unknown",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      },
+      "fulfilled_slots": {
+        "value": 87,
+        "unit": "successfully covered declared slots/month",
+        "currency": null,
+        "tax": "not_applicable",
+        "as_of": "2026-11-11 13:20:18 UTC",
+        "evidence_class": "scenario",
+        "range": [
+          0,
+          1000
+        ],
+        "owner": "I1/I3/G6",
+        "source": "Explicit G6 arithmetic fixture; actual denominator unknown",
+        "readout": "Actual authorized invoices, work, source, runtime or cohort evidence before achieved-economics claim"
+      }
+    },
+    "unknown_inputs": [
+      {
+        "id": "actual_spend",
+        "category": "research/build",
+        "owner": "founder/G6",
+        "evidence_needed": "Actual permitted subscription/tool/inference bills and paid dates, usage including failed attempts",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "source_rights_fee",
+        "category": "source",
+        "owner": "B1/F1/source owner",
+        "evidence_needed": "Actual ongoing/customer-use permission, fees/minimum/renewal and legal review",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "tax_fx",
+        "category": "company",
+        "owner": "founder/G6",
+        "evidence_needed": "Actual jurisdictions, invoice currency/tax, dated authorized FX; no private account inspection now",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "usage_capacity",
+        "category": "runtime",
+        "owner": "G5/I2/I4",
+        "evidence_needed": "Per-class requests/status/retries/CPU/memory/latency, physical retained bytes/copies, backup/export churn",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "billing_units",
+        "category": "runtime",
+        "owner": "G6/I4",
+        "evidence_needed": "R2/Render byte convention for GB and actual invoice allowance/rounding application",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "work_yield",
+        "category": "source/product",
+        "owner": "I1/I3/H5",
+        "evidence_needed": "All source/review/support/incident/retention work and joint useful-case denominator",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "demand_price",
+        "category": "customer",
+        "owner": "B2/D8/I3",
+        "evidence_needed": "Independent budgets, standard-offer use/payment/renewal and permitted relevant competitor refresh",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "acquisition",
+        "category": "customer",
+        "owner": "H2/I3",
+        "evidence_needed": "All failed/unattributed spend/work and deduplicated paid cohorts",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "oss_conversion",
+        "category": "product",
+        "owner": "G7/H4/I3",
+        "evidence_needed": "Docs versus kit cohorts, correct unassisted activation/repeat use, extra cash/work and contribution",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "retention_recovery",
+        "category": "company",
+        "owner": "G5/F6/I4",
+        "evidence_needed": "Restore/readmission/notice/provider reconciliation, lost history and re-enrolment; lost primary tail not recoverable by witness",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      },
+      {
+        "id": "admin_security",
+        "category": "company",
+        "owner": "founder/G3/G7",
+        "evidence_needed": "Actual legal/security/bookkeeping/insurance/domain/mail/support prices, renewals and available maintainer",
+        "actual_value": null,
+        "effect": "Actual total budget and economic verdict remain incomplete; unknown is not zero"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "G6-ECON-01",
+        "name": "Illustrative six-budget path",
+        "overrides": {},
+        "incidents": []
+      },
+      {
+        "id": "G6-ECON-02",
+        "name": "No paying budgets",
+        "overrides": {
+          "paying_budgets": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "incidents": []
+      },
+      {
+        "id": "G6-ECON-03",
+        "name": "Correlated incident/support/source-fee tail",
+        "overrides": {
+          "source_annual": 1200,
+          "refund_fraction": 0.08,
+          "delivery_per_budget": 10,
+          "support_hours": 2
+        },
+        "incidents": [
+          6,
+          11
+        ]
+      },
+      {
+        "id": "G6-ECON-04",
+        "name": "Higher assistance budget",
+        "overrides": {
+          "research_subscription": 1000
+        },
+        "incidents": [],
+        "tradeoff": "Above hundreds total preference; no assumed productivity benefit. Raise whole cost/value/work choice at Q4."
+      },
+      {
+        "id": "G6-ECON-05",
+        "name": "Reset-only host delta only",
+        "overrides": {
+          "infrastructure_witness": 71.6
+        },
+        "incidents": [],
+        "tradeoff": "Not adoptable until J1/Q4 current-control/recovery reconciliation; different implementation/work/loss costs remain unknown"
+      }
+    ],
+    "cash_rules": {
+      "paid_month": "Unique payments once when paid. Domain M1/M13; source annual M2/M14. Amortized service expense is a separate view, never added to cash. Actual invoice paid date supersedes scenario same-month assumption; DO typically bills arrears.",
+      "funding": "Month-end cumulative minimum plus conservative outflows-before-receipts stress; no actual within-month ordering or liquidity guarantee.",
+      "fixed_shared": "One subscription/company/month, one workspace/environment. Provider free allowance once over the entire account, including unrelated usage; cost allocation cannot create new expense.",
+      "receipts": "Independent budget/subscription-period invoice once. Same customer jobs/territories are memberships, not extra receipts. Cash receipts distinct from earned revenue.",
+      "founder": "Noncash work separate; optional opportunity value once. Delivery-critical correction is operating work, not hidden R&D. Paid assistance adds actual cash and leaves founder coordination visible."
+    },
+    "view_rules": {
+      "source": "Direct plus allocated shared cost; cash/work and raw rows/native cases/versions/useful decisions separate.",
+      "product": "Allocated source plus incremental delivery/support; allocate original receipts conserving each invoice.",
+      "customer": "Avoidable delivery/support/payment/acquisition/onboarding; average fixed allocation separate from marginal.",
+      "company": "Sum unique cash entries plus overhead; never add source/product/customer views to company total."
+    },
+    "formulae": {
+      "payment": "gross*(processing .029 + Billing .007)+.30*successful charges in domestic-US scenario; international/FX mix unknown. Processing fees not reversed by model refund deduction.",
+      "cash_break_even": "ceil(fixed / [price*(1-fee-refund)-delivery-fixedfee]); undefined for nonpositive contribution or unknown inputs.",
+      "economic_break_even": "Include founder fixed hours*value in numerator and customer support hours*value in marginal denominator; add onboarding/churn work separately.",
+      "CAC": "All attributable acquisition cash/new independent paying budgets; zero/unknown payer denominator is undefined; work shown separately.",
+      "payback": "Earliest actual cumulative cohort contribution after churn/variable costs recovers CAC; CAC/monthly contribution is only a no-churn proxy.",
+      "churn": "N_start*c replacement budgets for fractional sensitivity; actual cohorts are integer, censored and exposure-qualified.",
+      "incremental_source": "Protected existing contribution + net new contribution - cannibalization - added source/product/acquisition/support cost; attribution not new receipt.",
+      "useful_case": "Allocated cost/joint observed unique useful decisions; zero or unknown denominator undefined. No multiplication of marginal relevance/contact rates.",
+      "buy_build": "Annual licence+usage+integration+compliance+dependency/exit+support versus build+maintenance+security for same outputs/rights; paid-month cash and labor separate."
+    },
+    "cash_allocations": {
+      "shared_research_build_tool": {
+        "source": 0.4,
+        "product": 0.4,
+        "company": 0.2
+      },
+      "research_other": {
+        "source": 0.5,
+        "product": 0.25,
+        "company": 0.25
+      },
+      "domain": {
+        "product": 1
+      },
+      "build_setup": {
+        "source": 0.3,
+        "product": 0.4,
+        "company": 0.3
+      },
+      "infrastructure": {
+        "source": 0.5,
+        "product": 0.4,
+        "company": 0.1
+      },
+      "source_annual": {
+        "source": 1
+      },
+      "source_recurring": {
+        "source": 1
+      },
+      "notice_email": {
+        "product": 1
+      },
+      "oss_hosting": {
+        "product": 1
+      },
+      "acquisition_cash": {
+        "product": 1
+      },
+      "delivery": {
+        "product": 1
+      },
+      "payment_processing": {
+        "product": 1
+      },
+      "payment_billing": {
+        "product": 1
+      },
+      "refunds": {
+        "product": 1
+      },
+      "shared_incident": {
+        "source": 0.4,
+        "product": 0.4,
+        "company": 0.2
+      }
+    },
+    "work_allocations": {
+      "research": {
+        "source": 0.5,
+        "product": 0.25,
+        "company": 0.25
+      },
+      "acquisition_design": {
+        "product": 1
+      },
+      "admin": {
+        "company": 1
+      },
+      "core_build": {
+        "source": 0.3,
+        "product": 0.5,
+        "company": 0.2
+      },
+      "source_mapping_review": {
+        "source": 1
+      },
+      "ops_setup_drill": {
+        "source": 0.5,
+        "product": 0.4,
+        "company": 0.1
+      },
+      "docs_demo_setup": {
+        "product": 1
+      },
+      "acquisition_setup": {
+        "product": 1
+      },
+      "source": {
+        "source": 1
+      },
+      "ops_shared_patch": {
+        "source": 0.5,
+        "product": 0.4,
+        "company": 0.1
+      },
+      "case_review": {
+        "source": 1
+      },
+      "OSS_triage": {
+        "product": 1
+      },
+      "OSS_release": {
+        "product": 1
+      },
+      "OSS_incremental_licence": {
+        "product": 1
+      },
+      "acquisition_all_entrants": {
+        "product": 1
+      },
+      "unpaid_failed_setup": {
+        "product": 1
+      },
+      "paid_support": {
+        "product": 1
+      },
+      "paid_onboarding": {
+        "product": 1
+      },
+      "shared_incident": {
+        "source": 0.4,
+        "product": 0.4,
+        "company": 0.2
+      },
+      "distinct_source_repair": {
+        "source": 1
+      },
+      "distinct_customer_reconciliation": {
+        "product": 1
+      }
+    },
+    "allocation_basis": "Explicit sensitivity weights, not observed causality or avoidable marginal cost. Source/product/company direct buckets sum company cash/work once; product consumes source bucket once, company overhead separately. Customer average divides only a known positive payer count and never supplies CAC.",
+    "replacement_caveat": "Cash path target active counts and fixed acquisition spend are invented. Fractional churn replacement affects onboarding work; no claim fixed acquisition spend can actually replenish or grow cohorts. CAC and conversion remain unknown; feasibility test shows a possible deficit.",
+    "invoice_precision_limits": [
+      "R2 and Render prices label GB; byte-per-GB definition remains unknown. No GiB conversion default. G5 prose10GiB versus cost_model10GB must be reconciled J1 before provisioning.",
+      "Render exact second-rate divisor/rounding and actual currency/tax/allowance application unresolved; quote and full-month scenario only, not invoice.",
+      "Stripe cent rounding, actual merchant/card/international/FX mix, refund retention/dispute fees are not verified here. The arithmetic explicitly assumes processing rounded per charge, Billing rounded monthly and no processing-fee reversal on refunds.",
+      "Account-wide R2 allowance once is the conservative model, supported by account-subscription context; actual provider/account usage and other workloads must reconcile before claiming entitlement."
+    ],
+    "input_compatibility": "The actual cash_path entry validates all 44 parameters against fixed consumer dimensions before flattening. Every monetary input must be known USD with its exact stated paid/service unit; nonmonetary inputs have null currency and exact units. Null/nonfinite values and unsupported overrides reject. No implicit FX or period conversion. Hypothetical USD is not verification of provider $ denomination. Output cash entries and summaries carry the validated currency/unit."
+  },
+  "operational_contract": {
+    "status": "Proposed accounting/reporting specification; no production meter, billing implementation or actual authority",
+    "records": {
+      "EconomicInput": {
+        "key": "parameter_id + version",
+        "fields": "value|null; unit; currency|null; tax; service window; paid date|null; evidence class; source/as-of; range|null; owner/readout",
+        "invariant": "Unknown value stays null. Aggregate compatible units/currencies only; scenario values do not overwrite actuals."
+      },
+      "CashEntry": {
+        "key": "provider/account/invoice/line/payment event (unique synthetic ID for fixtures)",
+        "fields": "direction; category; amount_minor|null; currency; tax status; service interval; paid_at|null; status estimated/committed/paid/reconciled/unknown/disputed; source/product/budget IDs; allocation weights; evidence",
+        "invariant": "One company payment once. Nonnegative weights sum to one in each view. Unknown paid date cannot create a fictional actual cash month; refunds link separate entries."
+      },
+      "WorkEntry": {
+        "key": "work_id",
+        "fields": "actor/role; task class; actual start/end/duration|null; phase research/build/setup/delivery/acquisition/admin/OSS; source/product/budget; incident group; paid/noncash; assistance/failure; allocation weights",
+        "invariant": "One physical interval once; conservative agent role windows are not actual founder hours. Shared incident triage once plus distinct source/customer repairs."
+      },
+      "MetricWindow": {
+        "key": "metric + scope + window + evidence version",
+        "fields": "numerator; denominator; unknown/missing/censored counts; evidence class; units/currency/clocks; cohort; observed p50/p95/max; source refs; owner/threshold version",
+        "invariant": "Zero/unknown denominator is undefined with reason. Scenario tail is not measured p95. Small N and missing weeks remain visible."
+      },
+      "BudgetDecision": {
+        "key": "root_budget_id + revision",
+        "fields": "nonempty exact original/current root_budget_id; current independent authority; exact scope/expiry; source gate; adopted finite multidimensional limits; cash_currency; each cash limit/spent/reserved/next as {value,currency,unit:minor_currency}; request/review-second integer limits/spent/reserved/next",
+        "invariant": "Original and current root IDs must be nonempty and identical. Each cash component must carry the same known supported currency and minor_currency unit; no implicit conversion. Every dimension has finite nonnegative integer values and spent+reserved+next<=limit. Unset cash/price/charge maximum blocks paid act. Source permission/current release authority remain separate prerequisites. The diagnostic supports USD/CAD/GBP; other denominations need an explicit schema extension."
+      }
+    },
+    "persistence_join": "Future additive accounting sidecars reference exact G2 tenant/subscription/usage-period/request/provider and G4 job/root-budget keys. They grant no data or billing authority. J1 lands sidecar storage/retention under existing owners before O5; no conflicting G2 enum/key or duplicate effect is introduced.",
+    "customer_meter": {
+      "authority": "G2 usage_period/item/consumer/reservation; G4 root budgets; G5 current controls",
+      "unit": "unique_case_version_reserved by (tenant_id,period_key,case_public_id,case_version), shared across API/console/export",
+      "money": "extra_amount_minor=0. One flat bounded subscription. No poll, retry, empty result, correction, retraction, reset or coverage overage.",
+      "baseline": "Ordinary unique baseline/backfill versions count quota; required corrections retain correction class; separate rate/byte/job safety bounds.",
+      "pins": "Only ALL consumers released_before_handoff permit item decrement. before_handoff, handoff_unknown and completed pin it. Known-released retry atomically reactivates; completed result still requires current policy and exact fingerprint.",
+      "provider": "UNIQUE(tenant_id,business_key); actual subscription composite FK; receipts keyed(provider,event_id), changed digest conflicts. Unknown/mismatched provider state is not settled cash or successful command.",
+      "caps": "G2 finite design limits remain unadopted performance/commercial defaults. Ordinary quota cannot silently discard necessary corrective work; separate bounded safety queue with owned escalation."
+    },
+    "budgets": "All G4 attempts, requests, input/decoded/output bytes, records, tool/model calls/tokens, child jobs, effect units and review seconds accumulate across failures, retries and restarts under the original root budget. Actual provider statuses, units and invoices reconcile estimated charges; unknown effects reserve worst-case cost. Recurring inference remains zero; commissioned research/build/repair assistance has its own approved cash and source/processor scope.",
+    "dashboard": [
+      {
+        "view": "Cash/commitments",
+        "metrics": "Paid-month phase/category/currency, recurring/one-offs, actual/scenario/unknown, invoice drift, next prepayment, cumulative funding and outflows-before-receipts",
+        "cadence": "Monthly close and material commitment",
+        "action": "Reconcile differences; raise total above-preference option at Q4; do not hide unknowns or automatically buy."
+      },
+      {
+        "view": "Source/coverage",
+        "metrics": "All attempts/failures/retries, bytes/copies/retention, rows/native cases/versions/joint useful decisions, omitted scopes, expiry, review/drift/replay/correction minutes, cost per accepted thousand and useful case",
+        "cadence": "Each admitted run plus weekly review",
+        "action": "Quarantine meaning/rights failures, prioritize bounded review or abstain; narrow/stop rather than finance expansion from row counts."
+      },
+      {
+        "view": "Control/recovery",
+        "metrics": "Per-class/status requests incl412, chunks/leases/mutations/head reads, CPU/latency/locks, copies, original-frontier availability, incident blind spots",
+        "cadence": "Per attempt aggregates and incidents",
+        "action": "Fail closed for missing current authority; investigate capacity before increasing limits or promising latency."
+      },
+      {
+        "view": "Customer/acquisition",
+        "metrics": "Independent budget union and overlap, all entrants/qualified/failed/unassisted/assisted/paid/renewed/censored, refunds/churn/replacement, CAC/payback and concentration",
+        "cadence": "Fixed cohort windows and monthly review",
+        "action": "Interest/keys are not demand; preserve no-response/unknown; revise offer or stop on adopted evidence."
+      },
+      {
+        "view": "Founder/OSS/reuse",
+        "metrics": "Observed weekly p50/p95/max plus N and missing weeks, peaks/duration, all review/support/rescue/releases/rights/acquisition hours, source-order and domain-order work/regression",
+        "cadence": "Weekly and incident close",
+        "action": "Ten mature hours/week remains hypothesis. Prioritize containment, queue ordinary issues, narrow support/versions, use docs-only or fund assistance."
+      }
+    ]
+  },
+  "control_demand": {
+    "authority": "G5 §3 and control_protocol: live release/claim/TX-A/TX-P plus each controlled <=64KiB chunk; current deployment and scope heads, no positive cache",
+    "chunk_bytes": 65536,
+    "freshness_seconds": 2,
+    "positive_cache_allowed": false,
+    "formulae": {
+      "gates": "sum over attempts max(1,ceil(response_bytes/65536)) + job_claim_checks + TX_A_checks + TX_P_checks + extra control checks. Pre-byte gate may cover first chunk only while exact binding/freshness holds; otherwise add a check.",
+      "B": "2*gates (deployment+scope Head/Get) + mutation verification heads + reconciliation/retry reads + backup/export reads",
+      "A": "2*control mutations (pending/ready Put) + billable failed CAS/retries + source/backup/export writes + list/multipart operations",
+      "CPU": "sum actual class-count*measured per-class CPU plus serialization/DB transactions/locks; latencies/concurrency/capacity unknown",
+      "storage": "Sum permitted physical objects including retained copies/versions and TTLs; dedup bytes only when allowed, never erase fetch observations. Average daily peak, then provider GB conversion; exact bytes/GB is an owned unknown."
+    },
+    "mutation_inputs": [
+      "source-run controls",
+      "policy/retention",
+      "tenant/principal/entitlement",
+      "mirrored leases/cancellation/budgets",
+      "effect/floor reservations",
+      "recovery fences"
+    ],
+    "boundary": "Count actual G5-controlled state changes, not every DB write. T1/T2/T3 add DB/CPU/lock work, not automatic R2 request counts. Call graph and actual traces needed before capacity/allowance claims.",
+    "fixture": {
+      "ordinary_responses": 10000,
+      "ordinary_response_bytes": 65536,
+      "exports": 200,
+      "export_bytes": 10485760,
+      "job_and_TX_checks": 3000,
+      "control_mutations": 1582,
+      "mutation_head_reads": 3164,
+      "failed_CAS_A": 50,
+      "reconciliation_reads": 50,
+      "other_A": 960,
+      "other_B": 130,
+      "physical_GB_month": "28.00004533333333333333333333"
+    },
+    "proof_limit": "Bottom-up counts and sizes are invented; request classes and G5 logical order are documented. Retained physical copies count both writes and storage. Actual byte basis, daily peaks, call multiplicities, CPU/latency and invoice remain unknown. 412 Put charges A; auth failures uncharged by R2 but consume local work.",
+    "drivers": {
+      "days": 30,
+      "source_runs": 30,
+      "controls_per_source_run": 2,
+      "jobs": 100,
+      "job_seconds": 180,
+      "renew_every_seconds": 20,
+      "claim_controls": 1,
+      "completion_controls": 1,
+      "policy_changes": 2,
+      "tenant_changes": 20,
+      "effect_reservations": 100,
+      "verification_reads_per_mutation": 2,
+      "failed_CAS_A": 50,
+      "reconciliation_reads": 50,
+      "ordinary_responses": 10000,
+      "ordinary_response_bytes": 65536,
+      "export_reads": 200,
+      "export_bytes": 10485760,
+      "TX_A_checks": 1000,
+      "TX_P_checks": 1900,
+      "backup_objects": 30,
+      "export_artifacts": 100,
+      "list_multipart_A": 0,
+      "backup_reads": 30,
+      "current_heads": 22,
+      "R2_copies_per_head": 1,
+      "PG_copies_per_head": 1,
+      "provider_GB_per_head": "0.000001",
+      "retained_objects": [
+        {
+          "family": "source",
+          "driver": "source_runs",
+          "objects_per_driver": 10,
+          "copies": 2,
+          "ttl_days": 10,
+          "provider_GB_per_object": "0.1"
+        },
+        {
+          "family": "backup",
+          "driver": "backup_objects",
+          "objects_per_driver": 1,
+          "copies": 2,
+          "ttl_days": 7,
+          "provider_GB_per_object": "0.5"
+        },
+        {
+          "family": "export",
+          "driver": "export_artifacts",
+          "objects_per_driver": 1,
+          "copies": 1,
+          "ttl_days": 30,
+          "provider_GB_per_object": "0.01"
+        },
+        {
+          "family": "effect-witness",
+          "driver": "effect_reservations",
+          "objects_per_driver": 1,
+          "copies": 1,
+          "writes_per_object": 2,
+          "ttl_days": 7,
+          "provider_GB_per_object": "0.000001"
+        }
+      ],
+      "floor_reservations": 400,
+      "effect_reads_per_reservation": 1
+    },
+    "driver_contract": {
+      "class": "Hypothetical admitted steady 30-day physical-retention planning fixture; not observed traffic, permission, storage peak or capacity.",
+      "transition_reference": "Pinned G5 /control_protocol/normal_order: T1 prepare denied -> CASpending -> T2 apply denied -> CASready -> T3 direct-head verification/finalize. T1/T2/T3 are DB work, not extra automatic R2 writes.",
+      "mutations": "30 source runs each two assumed controlled admission/close transitions =60. 100 jobs each assumed controlled claim +8 renewals at20..160s before180s completion +completion =1000. Two policy changes +20 tenant changes +400 floor +100 supported outbox EffectWitness reservations =522. Total1582. Exact actual control/lease/effect call multiplicity remains unknown; these are explicit scenario mappings, not claims all DB writes are controlled.",
+      "writes": "Each of1582 assumed control transitions has one pending and one ready Put:3164A;50 authenticated failed CAS adds50A. Source30*10*2copies=600A; backup30*2=60A; export100*1=100A. Separately100 actual outbox EffectWitness objects each have one creation plus one settled-state update=200A; those updates replace the same object. OtherA960; total4174. Effect write multiplicities are scenario assumptions, not measured protocol counts. Failed CAS adds no retained object in this fixture; actual winner/unknown outcomes need reconciliation.",
+      "reads": "100 claims+1000 TX-A+1900 TX-P=3000 extra gates. Two verification heads per assumed control mutation,50 reconciliation reads,30 backup reads and one distinct effect-object read per100 EffectWitness reservations yield93344B. Actual T3/effect/retry call graph remains unknown.",
+      "retention": "Source physical objects kept10days, exports30days only if admitted. Logical backup uses selected G5 proposed7days or strictly shorter source-permitted period: two copies produce7GB under this fixture, not20GB. Source20GB+backup7GB+export1GB. R2 has22 current mutable deployment/scope heads at0.000001GB each (0.000022); pending/ready replace current heads. PG mirrors consume separate DB storage/work. Distinct effect-witness bucket holds100 logical objects, one current physical object each at0.000001GB with assumed permitted7day settled retention:100/30*7*0.000001=0.00002333333333333333333333333333GB. All100 are assumed settled; this does not permit unresolved effects/budget pins to expire or imply actual retention permission. Unknown effects/extra versions/cleanup/longer necessary evidence remain unknown under current policy; unsupported retention blocks the affected effect or service. No historic control copies assumed; current heads require their governing revocation/deletion, never raw-data exemption. Daily-peak conversion remains a steady planning approximation.",
+      "units": "Physical-retention planning total28.00004533333333333333333333 provider-labelledGB-month -> conditional rounded R2 charge0.285 (invoice cent rounding remains unknown). No byte conversion claimed. Original G5 nominal50GB-month/0.60 witness96.60 comparison remains separately unchanged.",
+      "unknowns": "Real admitted run cadence, mapping of controls/leases/effects, call multiplicities, sizes, read/write/status mix, extra retained versions, cleanup work, CPU/latency/peak locks and exact byte basis require future current admitted traces. Neither free request allowance nor instance capacity is proved.",
+      "effect_object_join": "G5 primary§§2/3 and pinned control_protocol/reservation_order/effect_family distinguish control-current from effect-witness. Split500 into400 RecoveryFloor reservations and100 actual delivery/service_notice/provider_command EffectWitness reservations with nonnull tenant/outbox/executor and exact scope/kind/effect/fingerprint joins. No-outbox HTTP responses, publication and cleanup do not fabricate transport witnesses. Controller alone owns both separate bucket write capabilities. Actual kind mix and joined rows are unknown, not exercised here."
+    }
+  },
+  "recovery_comparison": {
+    "witness_nominal": 96.6,
+    "reset_nominal": 71.6,
+    "currency": "Source-$ ISO currency unverified; USD scenario explicitly assigns same numeric values",
+    "witness_value_limit": "Selective continuity ONLY with fresh trustworthy complete settled intent frontier from still-live original primary. Missing/corrupt/lost original failure tail forces reset-only even with healthy R2. Witness cannot recover the lost original primary intent tail.",
+    "reset_alternative_seam": "Candidate local dedicated control UID/DB role replaces remote controller for LIVE F1/F6/G3/G2 controls. Gateway checks committed current principal/entitlement/policy/retention, global denial and scope locks on every release/64KiB chunk, without cached allow. A separate deny-by-default new-deployment gate outside restored data prevents any restored snapshot serving. Any restore rejects old source/private/account/credential/history data. Independently establish current operator ownership, admit fresh source/private references, reconcile actual subscription/cancellation/refund/notice effects, and create a new incarnation/order scope. Missing evidence stays offline. Local control CPU/network/DB cost and shared-host compromise residual remain unmeasured.",
+    "owner": "J1/G2/G3/G5/F1/F6 reconcile OPS0001, witness sidecars, leases, live gates and H2/H4/H5 reset journeys; J3/Q4 explicit choice before O5/O6. This is a precise proposed seam, not an adopted safe deployment.",
+    "cost_difference": "Nominal 12*25/year plus unknown extra witness implementation, weekly maintenance and incident cost, versus unknown avoided reset/history-loss/re-enrolment/support. Full primary loss gives neither option continuity; probabilities and benefit unknown, so no expected-value winner.",
+    "incident_example": {
+      "budgets": 6,
+      "reset_reenrol_hours_per_budget": 2,
+      "shared_reset_hours": 12,
+      "witness_extra_initial_hours": 12,
+      "witness_extra_monthly_hours": 1,
+      "opportunity_value_USD_hour": 75,
+      "meaning": "Pure sensitivity for an event where original primary remains trustworthy; not observed difference. Both reset when original tail is lost."
+    }
+  },
+  "expansion": {
+    "first_second_third": "Record order within platform family AND separately within semantic domain; three parsers do not prove valuable factory reuse.",
+    "contrasts": [
+      {
+        "move": "First Toronto sync",
+        "reuse": "None established",
+        "new_work": "Three resource classes, revision membership, native keys, rights, history and exception support",
+        "status": "Q3 selected experimental; actual repeated value/work unknown"
+      },
+      {
+        "move": "Second same-platform contrast",
+        "reuse": "Transport/fixture harness candidate only",
+        "new_work": "Resource/epoch/category/identity/clocks, customer use, semantics and useful coverage",
+        "status": "J2 selects actual researched E2 route; no automatic admission"
+      },
+      {
+        "move": "Third different-platform same task or different domain",
+        "reuse": "Evidence/policy/accounting machinery candidate",
+        "new_work": "SF role/address multiplicity or Leeds file/calendar; Cardiff inspection is different buyer/domain and fallback",
+        "status": "Full source/use/job evidence and first-product nondegradation before promotion"
+      }
+    ],
+    "required_record": "Source/platform/domain/order; new/reused implementation/review/tests; quality/errors/regressions/candidate explosion; weekly maintenance/support/incidents; useful cases/headroom/confidence; retained/new contribution, budget union and saturation; source/contacts/retention/current-control costs.",
+    "ablation": "Original X5: same actual buyer/task/window/cohort with/without source. Distinguish unique useful coverage from confidence/earlier knowledge. Preserve failed/empty/unknown cases and mature-direct/no-addition countercases. Protected revenue needs an evidenced cancellation counterfactual.",
+    "example": {
+      "setup_cash": 300,
+      "monthly_cash": 40,
+      "monthly_hours": 4,
+      "new_budgets": 0,
+      "protected_contribution": 0,
+      "annual_cash_delta": -780,
+      "annual_hours": 48,
+      "opportunity_value_hour": 75,
+      "annual_economic_delta": -4380,
+      "meaning": "Hypothetical no-new-receipt sensitivity. Initial setup labor remains unknown and excluded only from this explicit example."
+    },
+    "buy_build": "Full annual licence, usage, integration, compliance, support, vendor dependency/migration/exit and actual paid-month minimums. Same output rights and identity quality before price comparison. Paid property/UCC branches require separate underwriting; no contact/manual work assumed free.",
+    "original_routes": {
+      "source": "E2",
+      "selector": "§5 / S1–S5",
+      "routes": [
+        "S1 Toronto CKAN → SF Socrata → Leeds file-backed planning, same D8 J2 task",
+        "S2 SF permits → Camden planning → NYC licensing, municipal API family / changing semantics",
+        "S3 Cardiff → Cambridge FHRS → Edinburgh FHIS fallback",
+        "S4 TDLR → NYC → Chicago licence portfolio alternative",
+        "S5 Florida state → local permit → BTR enrichment versus Chicago geography"
+      ]
+    }
+  },
+  "gates": {
+    "Q3": "Clauses1–8 accepted: Toronto D8 J2 software-vendor sync, bounded pull/cursor JSON/CSV, private watchlist/exception console; one flat bounded subscription, price unadopted. Cardiff R01 fallback.",
+    "deferred": "C16 excluded this round only; original ABN source/full third application retained. Philadelphia unresolved/unranked, Q20 unsent; no positive held reliance.",
+    "authority": "All F1 U01–U06, source/processor/retention, Phase0, OBS/RC and affected Q9/Q11/Q15/Q16/Q17 survive. No native query/inference/account/payment/outreach/publication/build.",
+    "Phase0": "Actual schema/key/current-history/publication/run-date/territory research; permitted small sample AND separately authorized standard asynchronous offer/buyer test. Exit intended use sufficiently resolved AND files profileable AND buyer task testable without manual research on every case.",
+    "verdicts": "Arithmetic/design only; source/runtime/human/market/reuse/launch unpassed. J3/Q4 tradeoffs, exact-version Q5/O5 and all O1–O6 including accepted handoff."
+  },
+  "resource_use": {
+    "source_actions": 10,
+    "queries": 2,
+    "documents": 8,
+    "native_inference_download_account_payment_outreach_publication_build": 0,
+    "intake": "HARD CLOSED 2026-11-11T13:11:42.660297+00:00",
+    "machine_seconds": "validation results",
+    "tokens_cash_active_compute_founder_hours": null,
+    "author_window_start": "2026-11-11T13:05:27.657254+00:00",
+    "wall_allocated": "Root measures actual allocated windows including waits; not cash",
+    "prior_successful_validation_seconds": [
+      0.012067582982126623,
+      0.016336957982275635,
+      0.015966709004715085,
+      0.01636825001332909,
+      0.014683375018648803,
+      0.01869500000611879,
+      0.01394737500231713
+    ],
+    "failed_validation_elapsed_seconds": null,
+    "failed_validation_reason": "Decimal/float test expression; no network/source act"
+  },
+  "construction_history": [
+    "First Python writer stopped on a syntax error before creating contract; repaired by smaller writes; no source action.",
+    "First validator reached a Decimal/float test expression TypeError; corrected to Decimal before first successful result. Failed-attempt machine elapsed not measured; successful runs separately measured."
+  ],
+  "review_corrections": {
+    "review": "docs/design/G6_P01_review.md, one full grouped review recorded2026-11-11T13:44:26.982387+00:00",
+    "preserved_original_probes": [
+      "R1: changing research_subscription currency to CAD or unit to currency/year returned unchanged7278.40USD; both root IDs null/empty were admitted; no cash denomination binding.",
+      "R2:1582mutation/430otherA/50GB aggregates lacked source/lease/write/copy derivation.",
+      "C1: churn1 raised Decimal InvalidOperation0**0; churnNone raised TypeError.",
+      "C2:180CAD bound incorrectly described cheapest shown alternative, rather than AI comparison."
+    ],
+    "fixes": [
+      "R1: actual cash_path validates fixed dimensions/known currency before flattening and propagates validated denomination; budget requires nonempty exact root and typed compatible cash components.",
+      "R2: compact G5 logical-transition and physical-copy/TTL drivers feed mutation/read/write/storage counts; ordinary DB work remains separate; source-run/copy perturbations expose costs.",
+      "C1: explicit unknown churn and iterative survival handle0/1 endpoints.",
+      "C2:180CAD applies to AI; mature-direct bound is-62.50, no nonnegative candidate fee wins."
+    ],
+    "source_intake": "unchanged HARD CLOSED; no new source actions",
+    "affected_R2_followup": "Reviewer joined backupTTL to exact G5 seven-day/shorter policy and distinguished actual EffectWitness objects from current heads/floors. Corrected within the same grouped repair; original intermediate20day backup and omitted effect-object probe retained here. No new source act.",
+    "affected_C1_followup": "Reviewer zero-CAC probe returned month1; corrected to time0 because no investment remains to recover, with explicit affected check. Negative CAC remains undefined."
+  }
+}

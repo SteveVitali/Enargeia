@@ -1,0 +1,64 @@
+{
+  "ticket": "DATA04A",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 3385,
+    "DEFERRALS": 1835,
+    "worker_context": 698,
+    "current_manifest_global": 3022,
+    "current_ledger": 1458,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "current_own_dependency_requirement_rows": 153,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/DATA04A/companion.json",
+      "sha256": "1d66fa5df87c6805dc47aaef057fd96e64d517b261a16021b0ee5aa62e443d27",
+      "bytes": 44282,
+      "tokens": 10707
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DATA04A/owning-sections.md",
+      "sha256": "e480eea2802ca7fc340f1a9f2d775ab19c44f9a1d3b4aebc6fc1554b5e40d503",
+      "bytes": 43778,
+      "tokens": 8360
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DATA04A/schema.sql",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "tokens": 0
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DATA04A/requirements-owner.json",
+      "sha256": "4bd232c19884b730391a3a4b54b32582229b65562e82721e9445f6067f162b8f",
+      "bytes": 262,
+      "tokens": 58
+    }
+  ],
+  "companion_tokens": 19125,
+  "ticket_initial_and_reread": 5562,
+  "work_reserves": {
+    "relevant_code_read_allowance": 4000,
+    "implementation_generated_code_and_reasoning": 6000,
+    "tool_output_and_debugging": 2000,
+    "tests_and_downstream_verification": 4000,
+    "self_review_and_gap_analysis": 3000,
+    "gap_repair_allowance": 3000,
+    "PR_CI_evidence_build_memory_closeout": 2500
+  },
+  "complete_companion_reread_reserve": 2500,
+  "unknown_tokenizer_margin": 4217,
+  "full_run_estimate": 86925,
+  "independent_reviewer_estimate": 65627,
+  "status": "target-fit-estimate",
+  "qualifier": "Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow. Original instruction/layers and all mandatory inputs counted, not initial-read only."
+}

@@ -1,0 +1,181 @@
+{
+  "unit": "D203",
+  "created_at": "2026-11-15T21:58:36.331538+00:00",
+  "boundary": "Exact listed files only; no repository traversal, held metadata, raw source rows, linked old artifacts, source/provider/DB/runtime calls. Original bodies unchanged.",
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "full exact file"
+    },
+    {
+      "path": "docs/research/engine-phase2/14_nyc_first_workload.md",
+      "sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1",
+      "read_scope": "full report"
+    },
+    {
+      "path": "docs/research/engine-phase2/B204-bridge.md",
+      "sha256": "9f5ce3e0a9e24727fd07a9aa0bace4583d4330bee43038167d924a8dba84a83f",
+      "read_scope": "full bridge"
+    },
+    {
+      "path": "docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "read_scope": "resource table and F4\u2013F10 only; no linked artifacts"
+    },
+    {
+      "path": "docs/planning/engine-phase2/implement-spec-compatibility.md",
+      "sha256": "6fb00ef322098cb9b3422c731963a53a3803cd6329c6e86df42796f1b6f7a1d7",
+      "read_scope": "full exact file"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/06_discovery_acquisition.md",
+      "sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/08_data_platform.md",
+      "sha256": "9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/09_resolution_maintenance.md",
+      "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/10_admin_api.md",
+      "sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-oracles.json",
+      "sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index.json",
+      "sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "read_scope": "Affected schema/registry/profile/IR/source-link/query/repair/evaluation/admin selectors inspected; full byte hash for identity, not a claim of full substantive reread."
+    },
+    {
+      "candidate_input": "B205.md",
+      "sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a",
+      "read_scope": "full bounded contribution; root installs canonical input path; no scratch reference needed for normative contracts"
+    },
+    {
+      "candidate_input": "B205-inputs.json",
+      "sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e",
+      "read_scope": "full bounded contribution; root installs canonical input path; no scratch reference needed for normative contracts"
+    },
+    {
+      "candidate_input": "B205-field-handoff.json",
+      "sha256": "53cf3a6cda817d20f090da350f2578a1bae16d061f7944ac3fe297d729d6d688",
+      "read_scope": "full bounded contribution; root installs canonical input path; no scratch reference needed for normative contracts"
+    },
+    {
+      "candidate_input": "B205-root-schema-addendum.json",
+      "sha256": "838f8d18bc3ad267f106a9e608228d781f6b6ad3d7bd31a43eae6e98a4e5e369",
+      "read_scope": "full bounded contribution; root installs canonical input path; no scratch reference needed for normative contracts"
+    }
+  ],
+  "new_primary_web_calls_by_D203": 0,
+  "assurance": "Offline invented owner-shaped execution chain and query/correction oracle; grouped R1/R2 correction awaiting same-reviewer affected recheck. No actual-source/runtime or independent-data proof.",
+  "correction_inputs": [
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "read_scope": "targeted accepted envelope/native handle shape examples; no runtime claim"
+    },
+    {
+      "contribution": "R2-population-contract.json",
+      "sha256": "f44c4a2b082f2446a8a2d9965b103a898e123335cc35593874a4aa62653ea67c",
+      "read_scope": "bounded population correction contribution; final renamed integrated companion is normative"
+    },
+    {
+      "contribution": "R2-population-fixtures.json",
+      "sha256": "860e63753e3ca4000b9e8499615da0ff6479f9829de7c579f4b2781393bd7bd5",
+      "read_scope": "bounded population correction contribution; final renamed integrated companion is normative"
+    },
+    {
+      "contribution": "R2-population-check.py",
+      "sha256": "bb34c8e68547127990bb8797c39b0d2c21efbc152d9742e4f85ec805258520d0",
+      "read_scope": "bounded population correction contribution; final renamed integrated companion is normative"
+    },
+    {
+      "contribution": "R2-population-note.md",
+      "sha256": "6d1eb39ad811bdfa0514fdc24f0669c2f6abeceb34314b001cfe6e1fd24b3717",
+      "read_scope": "bounded population correction contribution; final renamed integrated companion is normative"
+    }
+  ]
+}

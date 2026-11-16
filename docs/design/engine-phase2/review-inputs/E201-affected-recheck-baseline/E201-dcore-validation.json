@@ -1,0 +1,822 @@
+{
+  "status": "grouped E201 review correction schema cases with exact accepted owner imports and explicit embedded F1 UseEvaluation; not OpenAPI document validation or semantic/runtime proof",
+  "at": "2026-11-13T01:31:24.200223+00:00",
+  "validator": "jsonschema4.25.1 Draft202012Validator with FormatChecker; offline Registry",
+  "sources": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "uri": "urn:enargeia:phase2:c201:candidate:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "uri": "urn:enargeia:design:phase2:C202:contracts:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "uri": "urn:enargeia:phase2:D201:contracts:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "uri": "urn:enargeia:engine-phase2:D202:contracts:1"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+      "sha256": "435e089bb4225c175c791db4eb56734f0386a59f876837c0948649d0b7e59fbf",
+      "uri": "urn:enargeia:phase2:E201:contracts:1"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "selector": "/type_system/schema",
+      "uri": "urn:enargeia:schema:F1:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "selector": "/design_schema",
+      "uri": "urn:enargeia:schema:F2:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "selector": "/design_schema",
+      "uri": "urn:enargeia:schema:F3:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "selector": "/design_schema exact imported owner definitions",
+      "uri": "urn:enargeia:schema:G4:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "selector": "/design_schema exact imported owner definitions",
+      "uri": "urn:enargeia:schema:G5:1.0.0"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "selector": "/design_schema exact imported owner definitions",
+      "uri": "urn:enargeia:schema:J1:1.0.0"
+    }
+  ],
+  "results": [
+    {
+      "test": "E201-contract metaschema",
+      "pass": true
+    },
+    {
+      "test": "A0-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A0-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A1-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A1-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A1R-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A2-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A2-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A3-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A3-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A4-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A4-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A5-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A5-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "A6-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "B1-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "B1-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "B2-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "B2-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "B2R-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "B2R-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "B3-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C1-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C1-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C2-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C2-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C3-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C3-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C4-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C4-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C5-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C5-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C6-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "C6-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "D0-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "D1-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "D2-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "D2-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "D3-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "D3-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "D5-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E0-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E0-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E1-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E1-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E2-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E2A-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E3-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E3-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E4-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E5-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E5-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E6-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E7-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E8-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E8-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E9-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E10-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E10-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "E11-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "F0-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "F0-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "F1-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "F1-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "F2-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "R0-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "R0-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "R1-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "R1-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "R2-request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "R2-response",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "connector-invalid-limit",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "max_response_bytes"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "test": "assurance-missing-cadence",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [],
+          "message": "'cadence_seconds' is a required property"
+        }
+      ]
+    },
+    {
+      "test": "work-missing-origin",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [],
+          "message": "'work' is a required property"
+        }
+      ]
+    },
+    {
+      "test": "lookup-unknown",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "lookup-expired",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "lookup-denied",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "lookup-conflict",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "capability-ARCH-C19",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "capability-ARCH-C20",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "Econ-positive",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "Rubric-positive",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "Chunk-positive",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "Econ-not-actual",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "basis"
+          ],
+          "message": "'scenario_not_actual' was expected"
+        }
+      ]
+    },
+    {
+      "test": "Label-original-unavailable",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "Label-collapsed-truth-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [],
+          "message": "'original_truth_verdict' is a required property"
+        }
+      ]
+    },
+    {
+      "test": "Label-missing-uncertainty-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "uncertainty_reason"
+          ],
+          "message": "None is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "test": "embedded F1 UseEvaluation native-handle-use",
+      "selector": "journeys/stateful_slices/0/steps/0/request/body/input/attempt/participants/0/current_policy_bindings/0/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation native-handle-store",
+      "selector": "journeys/stateful_slices/0/steps/0/request/body/input/attempt/participants/0/current_policy_bindings/1/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation semantic-execution-use",
+      "selector": "journeys/stateful_slices/0/steps/1/request/body/input/execution_request/current_policy_binding/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation correction-fixture-use-derive",
+      "selector": "journeys/stateful_slices/0/steps/3/request/body/input/attempt/participants/0/current_policy_bindings/0/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation correction-fixture-use-store",
+      "selector": "journeys/stateful_slices/0/steps/3/request/body/input/attempt/participants/0/current_policy_bindings/1/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation correction-fixture-use-serve",
+      "selector": "journeys/stateful_slices/0/steps/5/request/body/input/release_manifest/publish_attempt/participants/0/current_policy_bindings/0/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation row-acquisition",
+      "selector": "backend-fixture-state/records/9/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation document-access",
+      "selector": "backend-fixture-state/records/11/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation document-extraction",
+      "selector": "backend-fixture-state/records/13/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation semantic-author-use",
+      "selector": "backend-fixture-state/records/15/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation semantic-review-use",
+      "selector": "backend-fixture-state/records/17/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation permit-extract-use",
+      "selector": "backend-fixture-state/records/24/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation permit-store-use",
+      "selector": "backend-fixture-state/records/35/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation licence-extract-use",
+      "selector": "backend-fixture-state/records/40/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation licence-store-use",
+      "selector": "backend-fixture-state/records/51/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation fixture-query-serve",
+      "selector": "backend-fixture-state/records/142/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation fixture-publish-serve",
+      "selector": "backend-fixture-state/records/143/body/f1_evaluation",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "test": "embedded F1 UseEvaluation correction-fixture-use-serve",
+      "selector": "backend-fixture-state/owner_fixture_imports/D201/delivery_trace/channel_mismatch_negative/candidate_receipt/current_policy_binding/f1_evaluation",
+      "pass": true,
+      "errors": []
+    }
+  ],
+  "passed": 105,
+  "failed": 0
+}

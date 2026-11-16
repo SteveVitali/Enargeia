@@ -1,0 +1,12 @@
+# A3 affected packaging instructions
+
+Root installs the exact new successor files and the archived O205 before changing active references. Preserve original v0.9 canonical, packet, fixture/schema/history bytes. Register current v0.9.1 canonical/additive packet and current prompt hashes in current manifest/ledger provenance; append one honest A3 amendment entry referencing the actual approval, never rewrite a checkpoint or manufacture prior review. The current packet resolves every unchanged transitive owner through its exact base; no mass repinning is needed. Historical analysis/review records remain historical.
+
+- DATA00F1: preserve entire exact wrapper and hash; carry complete fixed binding plus all actual current transitive references. Mark scope_vector historical and missing original history unavailable; do not claim all wrapper references resolve.
+- DATA03B: retain sole ARCH-C04/TX-P ownership and complete current validation/authority duties. Implement exact trusted synthetic adapter and all binding negatives; ready/components-complete metadata never supplies proof. Independently check A4 current controls and candidate continuity.
+- DATA08: preserve full A0→A1→A1R→A2→A3→A4→A5→A6 actual-owner proof with all starting state, requests, effects, forbidden effects and query oracles. A3 remains mandatory; retained delivery is a separate full composed obligation.
+- PROOF04: retain complete composed evidence obligations and acceptance layers; cite actual A3/A4 continuity and negative results when implemented, never static expected success.
+- Actual additional consumers: only those whose bounded extracts or acceptance closure consume this exact A3 wrapper/binding or current canonical/packet identity need reconciliation; enumerate them in root's affected extraction report. Keep every original duty.
+- E/DATA06D: its explicitly current A:2/B:2 plus E-A native snapshot has independent closure; no blanket old-history block. Any actual historical-field use still needs exact historical resolution.
+
+Root must rerun affected extraction/reference/negative/conservation checks and commission a fresh independent affected review of installed successor bytes. This package has no independent-review verdict. Current source amendment approval does not itself prove a handler, source access, implementation or complete composed acceptance. Reuse all unchanged upstream assurance at its original exact scope.

@@ -1,0 +1,1638 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Enargeia platform account design API",
+    "version": "0.1.0",
+    "description": "Additive closed account wire; existing J1 purchase/subscription/cancel/usage remain distinct. Not implemented or activated."
+  },
+  "paths": {
+    "/console/platform/v0.1/account/signup": {
+      "post": {
+        "operationId": "requestSignup",
+        "summary": "requestSignup",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "preauthSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AcceptedRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/SignupRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/verify": {
+      "post": {
+        "operationId": "verifyMailbox",
+        "summary": "verifyMailbox",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "preauthSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AccountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/VerifyMailboxRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/login": {
+      "post": {
+        "operationId": "createSession",
+        "summary": "createSession",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "preauthSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Actual authenticated session only; Secure; HttpOnly; SameSite=Lax; Path=/; no Domain. No cookie on failed proof.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AccountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/SessionRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/session": {
+      "delete": {
+        "operationId": "endSession",
+        "summary": "endSession",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AccountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/EmptyRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/reauth": {
+      "post": {
+        "operationId": "reauthenticate",
+        "summary": "reauthenticate",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AccountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/ReauthenticationRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/recovery": {
+      "post": {
+        "operationId": "requestRecovery",
+        "summary": "requestRecovery",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "preauthSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AcceptedRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/RecoveryRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/recovery/complete": {
+      "post": {
+        "operationId": "completeRecovery",
+        "summary": "completeRecovery",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "preauthSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AccountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/CompleteRecoveryRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/credentials": {
+      "get": {
+        "operationId": "listCredentials",
+        "summary": "listCredentials",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/CredentialList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "safe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      },
+      "post": {
+        "operationId": "issueCredential",
+        "summary": "issueCredential",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/IssuedCredential"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/IssueCredentialRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/credentials/{id}/revoke": {
+      "post": {
+        "operationId": "revokeCredential",
+        "summary": "revokeCredential",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AccountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/RevokeCredentialRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    },
+    "/console/platform/v0.1/account/privacy": {
+      "post": {
+        "operationId": "createPrivacyRequest",
+        "summary": "createPrivacyRequest",
+        "description": "Canonical v0.5 §§15/19.2 is the normative account lifecycle. Server-bound current tenant/principal and purpose-specific proof; no secret request/response archives. All browser requests validate configured Origin and anti-CSRF token, including anonymous pre-session token where applicable.\nSession branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          },
+          {
+            "name": "Sec-Fetch-Site",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Browser-controlled conditional proof; Session branch: valid session-bound X-CSRF-Token. Present Origin must equal configured trusted origin. Absent Origin on GET requires strict same-origin Referer AND Sec-Fetch-Site:same-origin; unsafe methods require strict Referer, and any present Fetch Metadata must be same-origin. Invalid present Origin never falls back. API-key alternative only where declared; reject mixed credentials. See browser-security.md#request-classes."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Exact nonsecret result, except one-time secret at credential issuance. Cache-Control: no-store.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:enargeia:activation:0.1#/$defs/AccountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown request field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed without account enumeration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current scoped proof or authorization absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale generation, conflict or already-processed diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Bounded attempts exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:enargeia:activation:0.1#/$defs/PrivacyRequest"
+              }
+            }
+          }
+        },
+        "x-browser-request-class": "unsafe_json",
+        "x-browser-security-policy": "browser-security.md#request-classes"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ownerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-enargeia_session",
+        "description": "Current authenticated owner session; server-side principal/membership/generation checks."
+      },
+      "csrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "Required session-bound token for JSON session/preauthentication branches, including safe GET; conditional browser transport proof is browser-security.md#request-classes."
+      },
+      "preauthSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-enargeia_session",
+        "description": "Anonymous server-side preauthentication CSRF session; no principal, membership or entitlement."
+      }
+    },
+    "schemas": {
+      "AccountError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "code"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "code": {
+            "enum": [
+              "invalid_request",
+              "authentication_failed",
+              "proof_required",
+              "expired",
+              "stale_generation",
+              "current_authority_unavailable",
+              "rate_limited",
+              "already_processed"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

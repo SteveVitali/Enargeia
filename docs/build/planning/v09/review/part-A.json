@@ -1,0 +1,108 @@
+{
+  "schema": "enargeia-v09-phase4-part-A/1",
+  "verdict": "CHANGES_REQUIRED",
+  "scope": [
+    "FUND01.1",
+    "FUND01.2",
+    "FUND02.1",
+    "FUND02",
+    "FUND05",
+    "FUND03",
+    "FUND04",
+    "OPS01",
+    "FUND06",
+    "OPS02",
+    "OPS03",
+    "OPS04",
+    "DISC01A",
+    "DISC01B",
+    "DISC02",
+    "DISC03A",
+    "DISC03B",
+    "DISC03C",
+    "DISC04",
+    "DISC05",
+    "SEM01A",
+    "SEM01B",
+    "SEM01C",
+    "SEM02B",
+    "SEM03A",
+    "SEM03B",
+    "SEM04A",
+    "SEM04B",
+    "SEM02A",
+    "SEM00F",
+    "SEM04E",
+    "SEM05"
+  ],
+  "findings": [
+    {
+      "id": "A-01",
+      "severity": "P1",
+      "exact_file_selector": [
+        "drafting/foundation/FUND01.1/ticket.md#In scope \u2014 deliverables; AC1\u20134",
+        "drafting/foundation/FUND01.2/ticket.md#In scope \u2014 deliverables; AC1\u20134"
+      ],
+      "missing_duty": "Independently satisfiable denied-base versus sole complete-install ownership and acceptance; explicit previous SQL integration input/fit treatment.",
+      "affected_tickets": [
+        "FUND01.1",
+        "FUND01.2"
+      ],
+      "concrete_correction": "Make .1 exact denied base only; .2 solely owns ordered full-hash manifest, tail guards, whole migration/rollback/integrated tests; specify exact prior artifact interface and measure required prior-code reads."
+    },
+    {
+      "id": "A-02",
+      "severity": "P1",
+      "exact_file_selector": [
+        "drafting/foundation/OPS01/ticket.md#Goal; AC1\u20133",
+        "drafting/foundation/FUND06/ticket.md#Depends on; AC1\u20132",
+        "docs/design/G5_artifacts/P01_contract.json#/control_protocol/request_context",
+        "docs/design/G5_artifacts/P01_contract.json#/control_protocol/reservation_order",
+        "docs/design/G4_artifacts/P01_contract.json#/g2_persistence_bridge"
+      ],
+      "missing_duty": "Earlier sole root-budget/job reservation implementation for operational G5 current-control, without implicit cycle or substitute authority.",
+      "affected_tickets": [
+        "FUND06",
+        "OPS01",
+        "OPS02"
+      ],
+      "concrete_correction": "Land denied FUND06 before OPS01 with explicit original current-control provider boundary; OPS01 depends FUND06 and verifies whole G4/G5 same-root original-context protocol; OPS02 mounts same kernel. Test unknown phases, capacity races, changed authority/cancel/fence, completed shortcuts and no fresh-root retry."
+    },
+    {
+      "id": "A-03",
+      "severity": "P2",
+      "exact_file_selector": [
+        "drafting/foundation/FUND02/ticket.md#In scope item 1; AC1",
+        "docs/design/engine-phase2/D201-contracts.json#/x-codec-vectors",
+        "docs/design/engine-phase2/D201-fixtures.json#/digest_vectors"
+      ],
+      "missing_duty": "Acceptance explicitly covers every complete declared codec positive/negative and digest-profile vector; stale five-vector wording is ambiguous/narrow.",
+      "affected_tickets": [
+        "FUND02"
+      ],
+      "concrete_correction": "Replace stale count with complete source selectors and require every declared vector/negative expectation; preserve accepted bodies."
+    }
+  ],
+  "mechanical": {
+    "tickets": 32,
+    "exact_json_selections": 2914,
+    "prose_sql_extracts": 247,
+    "literal_edges": 6647,
+    "unresolved_or_uncontained": 0,
+    "evidence": "review/part-A-mechanical.json"
+  },
+  "stale_issue_resolved": "Refreshed unified graph retains SEM04E -> EVAL02B; no finding against final author dependency.",
+  "fit_certified": false,
+  "pending_affected_recheck": [
+    "Grouped corrections",
+    "Final fixed pool and full requirement companion measurements",
+    "Normalized aliases/numbering/paths/global order"
+  ],
+  "limits": [
+    "All32 tickets read with identical lines reused.",
+    "Accepted unchanged upstream assurance reused; no research/design re-audit.",
+    "Not every duplicated schema/property or unchanged operation branch freshly semantically reread.",
+    "No implementation/runtime/source/human evidence claimed.",
+    "Only scratch writes; no canonical enumeration/held data/metadata/network."
+  ]
+}

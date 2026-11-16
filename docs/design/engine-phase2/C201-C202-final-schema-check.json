@@ -1,0 +1,813 @@
+{
+  "checked_at": "2026-11-12T23:21:56.504849+00:00",
+  "engine": "jsonschema4.25.1 Draft202012 offline registry",
+  "inputs": [
+    {
+      "path": "C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786"
+    }
+  ],
+  "results": [
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-PACKET-POS",
+      "schema_def": "C201Packet",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-RECEIPT-POS",
+      "schema_def": "ConsumerReceipt",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-VIEW-POS",
+      "schema_def": "SemanticEvidenceView",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-PROFILE-POS",
+      "schema_def": "SemanticMappingProfile",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-NEED-POS",
+      "schema_def": "EvidenceNeed",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-BATCH-NEG",
+      "schema_def": "C201Packet",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "accepted_batch"
+          ],
+          "message": "None is not of type 'object'"
+        }
+      ]
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-RECEIPT-NEG",
+      "schema_def": "ConsumerReceipt",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "semantic_activation_claim"
+          ],
+          "message": "False was expected"
+        }
+      ]
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-VIEW-NEG",
+      "schema_def": "SemanticEvidenceView",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [],
+          "message": "'parent_packet_ref' is a required property"
+        }
+      ]
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-PROFILE-NEG",
+      "schema_def": "SemanticMappingProfile",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "review_state"
+          ],
+          "message": "'self_approved_active' is not one of ['draft', 'proposed', 'needs_evidence', 'rejected', 'reviewed']"
+        }
+      ]
+    },
+    {
+      "group": "schema_instance_checks",
+      "id": "SEAM-NEED-NEG",
+      "schema_def": "EvidenceNeed",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "auto_fetch_authority"
+          ],
+          "message": "False was expected"
+        }
+      ]
+    },
+    {
+      "group": "x_review_correction_instances",
+      "id": "R2-native-ready",
+      "schema_def": "C201Packet",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_correction_instances",
+      "id": "R1-execution",
+      "schema_def": "ExecutionRequest",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_correction_instances",
+      "id": "R1-partial-status-output",
+      "schema_def": "AssertionProposalV2",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_correction_instances",
+      "id": "R1-scoped-join-output",
+      "schema_def": "AssertionProposalV2",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_correction_instances",
+      "id": "R1-emission-batch",
+      "schema_def": "EmissionBatch",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_correction_instances",
+      "id": "R1-no-invented-commit",
+      "schema_def": "AssertionProposalV2",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "knowledge_commit"
+          ],
+          "message": "None was expected"
+        }
+      ]
+    },
+    {
+      "group": "x_review_correction_instances",
+      "id": "R1-no-self-activation",
+      "schema_def": "ActivationBinding",
+      "expected": false,
+      "observed": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "environment"
+          ],
+          "message": "'self_approved' is not one of ['synthetic_contract_fixture', 'evaluation', 'production']"
+        }
+      ]
+    },
+    {
+      "group": "x_review_journey",
+      "id": "view-permit-0007",
+      "schema_def": "SemanticEvidenceView",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "positive-sample-only",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "permit-profile-1-assurance_policy_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "permit-profile-1",
+      "schema_def": "SemanticMappingProfile",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "licence-profile-1-assurance_policy_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "licence-profile-1",
+      "schema_def": "SemanticMappingProfile",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "preserve-native",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "status-selector",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "crossref-selector",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "unknown-validity",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "crossref-equality",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "null-abstain",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "ambiguity-abstain",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "relation-witness-grain",
+      "schema_def": "SemanticRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "predicate.source_permit_status",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "predicate.review_pending",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "predicate.source_declared_shared_site",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "emit-native-status",
+      "schema_def": "EmissionRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "emit-scoped-relation",
+      "schema_def": "EmissionRule",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "P-paused-counterexample",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "join-proposal-1-diagnostic_manifest_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "join-proposal-1-counterexample_refs-item",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "join-proposal-1",
+      "schema_def": "JoinabilityProposal",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "ontology-H3-H4",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "author-trace",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "mapping-proposal-1",
+      "schema_def": "MappingProposal",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "reviewer-role",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "profile-review-1",
+      "schema_def": "SemanticReviewDecision",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "join-review-1",
+      "schema_def": "SemanticReviewDecision",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "approved-join-1",
+      "schema_def": "ApprovedJoinContract",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "fixture-budget",
+      "schema_def": "BudgetProfile",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "task-policy-1-input_schema_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "task-policy-1-result_schema_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "task-policy-1",
+      "schema_def": "TaskPolicyVersion",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "contract-read",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "implementation-read",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "IR-input",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "ValueResult",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "contract-preserve_native",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "implementation-preserve_native",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "contract-eq",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "implementation-eq",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "contract-emit_assertion",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "implementation-emit_assertion",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "contract-emit_native_relation",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "implementation-emit_native_relation",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "operators-1",
+      "schema_def": "OperatorRegistryVersion",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "program-compiler_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "program-runtime_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "program-transform_library_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "program-input_schema_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "program-output_schema_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "dependency-closure-1",
+      "schema_def": "DependencyManifest",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "program-1",
+      "schema_def": "SemanticProgram",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "compile-1",
+      "schema_def": "CompileRecord",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "fixture-charter",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "fixture-oracle",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "fixture-inputs",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "evaluation-1",
+      "schema_def": "EvaluationBinding",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "repair-plan",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "replay-impact-1",
+      "schema_def": "ReplayImpact",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "fixture-authority",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "fixture-promotion-1-rollback_plan_ref",
+      "schema_def": "ArtifactDescriptor",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "fixture-promotion-1",
+      "schema_def": "PromotionDecision",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "activation-1",
+      "schema_def": "ActivationBinding",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "group": "x_review_journey",
+      "id": "view-licence-L001",
+      "schema_def": "SemanticEvidenceView",
+      "expected": true,
+      "observed": true,
+      "pass": true,
+      "errors": []
+    }
+  ],
+  "status": "PASS",
+  "supersedes": "Prior83-instance result for81bf57... failed DependencyManifest typedref mismatch; correctedlosslessunion nowchecked. Earlier178check retained separately.",
+  "limits": "Structural schemas/instances only; scenario_registry syntheticcontext not separately validated actualexternalgrants. No semanticmutation/currentauthority/runtime/sourceproof. Formatannotations notasserted."
+}

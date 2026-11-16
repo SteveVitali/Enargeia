@@ -1,0 +1,193 @@
+{
+  "reviewed_at": "2026-11-15T23:31:11.935912+00:00",
+  "status": "CHANGES_REQUIRED",
+  "criteria": {
+    "path": "O207-review-criteria.md",
+    "sha256": "88ac307defc407edb1bde93c6e1182cf9e3a895ddf78fb7ef71a2d4609726ed9"
+  },
+  "original_inputs": {
+    "frozen_at": "2026-11-15T23:10:34.882348+00:00",
+    "criteria_sha256": "88ac307defc407edb1bde93c6e1182cf9e3a895ddf78fb7ef71a2d4609726ed9",
+    "inputs": {
+      "docs/planning/DECISIONS.md": "ede1e0a796ce061670a24f14f28b3923dbe2b721d9fa8a13b95e037667462acb",
+      "docs/design/engine-phase2/14_founder_adoption.md": "6eb85542518c9b498d28be19def3de50adf7c3d3391658ddd484c8710520d80f",
+      "docs/planning/ENGINE_VISION_2026-11-12.md": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "docs/planning/engine-phase2/META_PLAN.md": "0849a36f5486d0d328e74dc03c71d856f21aee27c5472c6c79cb0ceabd4542a9",
+      "docs/planning/engine-phase2/research-ledger.md": "1e480071c48608db94b1a42fbf6797894227284ef883b7d13aeb23407b75507d",
+      "docs/planning/engine-phase2/units.json": "5c7d487a1d0f38ec6fe912e8ae39beb5f940ceb432482413a743571492d54d87"
+    },
+    "scope": "Actual questions/answers and vision; O207 scoped planning. No candidate examined."
+  },
+  "frozen_candidate_index": {
+    "path": "O207-candidate-index.json",
+    "sha256": "e3cabaa0e9ce0977abccc512848c549275ed356bb5592a6fe9562ad42a2cb126"
+  },
+  "candidate_files": [
+    {
+      "path": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "6d2a8fd0da7d4fbe982293e594b9565888ea334362635ce6513695de7ceaa7bc",
+      "bytes": 30199
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "320d3ca557cfa95a9bc7bec0ad7203ba0c93c870a3d15962fed9e5e4dfa647d9",
+      "bytes": 30763
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "3520e9659cf681dfaca21c5997c463f1c1d731735ae334a7308610af02132d81",
+      "bytes": 104939
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "28c6cbbb89318b365266374313187f6b4fff4268fe6df436c10da8bcf8b88624",
+      "bytes": 451853
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "bytes": 3933
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-check.py",
+      "sha256": "10a7139fb6db4b5c3dc8708bd1ab38a6babd463574c92295d01483cee1068ac8",
+      "bytes": 21309
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-validation.json",
+      "sha256": "8a7d56ddd9589137253f396c22c6329137eaba7a1835c41278a04efa7a552078",
+      "bytes": 23664
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "bytes": 3990
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "847c5a36e1367a513d9c3ec4cf09a47efc392cd98a296efdb40eaf3b53ab3bc2",
+      "bytes": 17514
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "f4e1243f36e5b2aa8b268fc25d80e566af6c0bae4ecdea43af3875362f84802a",
+      "bytes": 5770
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "74c4a2ff3a81126e1431e77d47cfaaea41a8d02e13099639234c193c65f19adb",
+      "bytes": 375974
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "9074cdd98011d6c3666588baed354e6ec6b97739f1aef7bb227c58760e4f38d6",
+      "bytes": 91253
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "a61a17cdebd5f71aca1429172d8924833f0844d601ad31fc15997aeebe674858",
+      "bytes": 24578
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "17daaa195b7b71e0c6dfbc46ce7ad478c12eb4f052c3a4b95d5f5fc7b01d0ce2",
+      "bytes": 278236
+    }
+  ],
+  "affected_baseline_inputs": [
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-extension.md",
+      "sha256": "a78eff1f142d5822e891ad3eb043e09574e371f0dabaac8e539db43b210bc8d9",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-fixtures.json",
+      "sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-oracles.json",
+      "sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-economics.json",
+      "sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "sha256": "c62204b0b1441c1b98ac5b007dd7f29e6c28421ee07bf99dcf34803861e55a4e",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-contracts.json",
+      "sha256": "88039bdd302c1756e2c254c2220cc83b49e0a5162f31eeb6c9c550c6fe3879ea",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-contract.json",
+      "sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "read_scope": "affected owner contracts/fixture selectors; unchanged assurance reused"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+      "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+      "read_scope": "affected baseline narrative and complete delta comparison"
+    }
+  ],
+  "review_probes": {
+    "path": "O207-review-probes.json",
+    "sha256": "ce856ab13a2ab238059808a87f1f90d4590c892f84391229d5e17b037338e88f"
+  },
+  "review_file": {
+    "path": "O207-review.md",
+    "sha256": "05d95adcd3c10268c6084de3bae458583b835e4fc7ff017b3e6703993de9ecaa"
+  },
+  "limits": "Read-only exact allowlist; scratch outputs only. No network/source/runtime/build. Focused offline checks, no independent repeat of197-check author suite."
+}

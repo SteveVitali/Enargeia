@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-11-12T08:13:01.845471+00:00",
+  "reviewer": "/root/v05_review_architecture_activation",
+  "status": "ACCEPTED_BOUNDED_QUALIFICATION",
+  "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+  "sha256": "2d8977bb73d49e1cf09bb285dedd248c4606ca870ab986e6a081af4ef9914f68",
+  "scope": "Only recent-auth branch qualification and API cancellation qualifier inspected; no full re-review.",
+  "result": "Recent reauthentication applies explicitly to ownerSession; delegated subscription.cancel API key remains a distinct alternative without requiring owner cookie. Current key/membership/generation and original explicit scope remain mandatory. Consistent with prior accepted G3/J1 account-service authority.",
+  "remaining_findings": [],
+  "other_main_change": "Coordinator reports canonical 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e has separate discovery corrections; those were not reviewed by this addendum.",
+  "evidence": "Exact file hash and selected JSON fields inspected only; no runtime/browser/SQL claim."
+}

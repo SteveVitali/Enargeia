@@ -1,0 +1,352 @@
+{
+  "schema": "enargeia-v09-generation-binding-resolution/1",
+  "issue": "part-C C4: A3 whole-generation current-versus-legacy field binding",
+  "status": "BLOCKED_SOURCE_BINDING: no sufficient accepted exact-selector witness",
+  "decision": "Existing accepted rules reject using historical body.scope_vector as current A2/B2 authority, but do not authorize excluding its nested references from A3 whole-target preparation. Do not certify the positive A3 -> A4 composed trace or DATA08 until the owning source supplies the consumption boundary. No global D201/E201 contradiction or blanket A4/E block is asserted.",
+  "exact_binding_witness": null,
+  "blocking_contradiction": {
+    "positive_claim": "A3 /response/body/state and producer_state are succeeded for whole fixture-generation/1; next_command A4.",
+    "mandatory_rule": "A3 exact pinned producer artifact resolves all refs under current scope; fixture preparation rejects missing/conflicting bodies.",
+    "counterexample": "Whole-target recursive resolution through /body/scope_vector/components and exact D201 old ComponentSnapshots reaches fixture-content/1 digest 765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59, which is absent in the registered projection.",
+    "qualification": "The literal all-reference reading contradicts positive success. A typed current-only reading could avoid the missing body, but the accepted source contains no field-role/adapter/exclusion rule selecting that reading. The failure is the absent binding, not proof that historical content must always be traversed.",
+    "why_unique_valid_candidate_is_insufficient": "Current schema/vector equality is a necessary validator predicate, not a source-declared selection function. Choosing the only compatible nested object would add a fallback/selection policy and silently reclassify another hash-bound field as documentary."
+  },
+  "source_files": [
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "effective_file_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "effective_file_sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "effective_file_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "effective_file_sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "effective_file_sha256": "1fed11a3220b9638192e9303ba08b436f1adab0b1d3cb399342e1117b8dfd5e3"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selectors": [
+        "/records/150/schema_ref",
+        "/records/150/digest_rule",
+        "/records/150/body_sha256",
+        "/records/150/body"
+      ],
+      "finding": "schema_ref is null; whole_body target includes both release-shaped fields. The record has no authoritative schema field classification for current input versus documentary history.",
+      "recorded_body_sha256": "5d66c8be9602078f44a3b1eb8806a12c572293856f160c4cf292399c85c5392c"
+    },
+    {
+      "id": "E2",
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "selectors": [
+        "/stateful_slices/0/steps/4/request/body/input",
+        "/stateful_slices/0/steps/4/response/body",
+        "/stateful_slices/0/steps/4/expected_effect"
+      ],
+      "finding": "A3 target_ref selects the whole exact generation, checkpoint is null and basis is fixture-rubric. Expected response says succeeded and next command is A4. No nested field selector or manifest digest occurs in the A3 input/result binding."
+    },
+    {
+      "id": "E3",
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "selectors": [
+        "/$defs/ControlInput",
+        "/$defs/Input_arch_c04_4/x-command-semantics",
+        "/x-operation-contracts/240",
+        "/x-semantic-guards"
+      ],
+      "quotes": [
+        "exact pinned producer artifact or declared closed draft; resolve all refs under current scope",
+        "resolve exact schema/version/digests and expected heads"
+      ],
+      "finding": "Owner is D201/G4/G5; transport input is generic ControlInput and does not supply generation-wrapper field semantics. Current scope is an authority constraint, not a registered exclusion for historical nested refs."
+    },
+    {
+      "id": "E4",
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selectors": [
+        "/reference_resolution"
+      ],
+      "quote": "Resolve exact producer/schema/kind/id/version/digest first against immutable accepted C202 registry, then exact D201 registry_additions(ref/body), correction_registry(artifact/body), native validated_record rows, and D202 scenario registry additions; E201 fixture-state refs resolve only against records whole_body hashes. No kind/id-only substitution of versioned artifacts; registered native unversioned IDs use their exact owner native relation. Missing/conflicting bodies fail fixture preparation; descriptors cannot replace typed positive inputs.",
+      "finding": "Literal complete target-ref closure reaches unavailable fixture-content. A narrower typed consumption closure needs an explicit owner binding; it cannot be inferred from a passing current candidate."
+    },
+    {
+      "id": "E5",
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selectors": [
+        "/$defs/EngineReleaseManifest",
+        "/x-semantic-rules/12",
+        "/x-semantic-rules/13",
+        "/x-semantic-rules/14",
+        "/x-semantic-rules/30",
+        "/x-semantic-rules/33"
+      ],
+      "finding": "Exact registered required component set, per-component snapshot/schema/semantic-vector/digest agreement, exact manifest/body resolution and causal/atomic vector closure are independent trusted-writer gates. Root shape conformity and fixture booleans are insufficient."
+    },
+    {
+      "id": "E6",
+      "path": "docs/2_canonical_design_spec_v0.9.md",
+      "projection": "input",
+      "sections": [
+        "10.2",
+        "10.3",
+        "10.4",
+        "11.1 steps 5-6",
+        "11.4"
+      ],
+      "line_anchors": [
+        411,
+        413,
+        423,
+        436,
+        462,
+        463,
+        504,
+        506
+      ],
+      "finding": "Generation derives from exact accepted vector; validate keys/digests/coverage/availability and all required components; TX-P independently rechecks current authority. These constrain what may pass but do not map the E201 wrapper field to the D201 generation."
+    },
+    {
+      "id": "E7",
+      "path": "docs/design/engine-phase2/08_data_platform.md",
+      "projection": "input",
+      "sections": [
+        "4 physical family generation",
+        "4.5",
+        "4.6",
+        "5 steps 5-6",
+        "10 ARCH-C04"
+      ],
+      "line_anchors": [
+        114,
+        168,
+        181,
+        204,
+        205,
+        338
+      ],
+      "finding": "Complete owning generation/materialization/publication protocol states one exact vector and full component equality, but no E201 wrapper selector."
+    },
+    {
+      "id": "E8",
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "projection": "input",
+      "lines": [
+        706,
+        717,
+        727,
+        746
+      ],
+      "finding": "Physical generation pins manifest_digest and semantic_vector_digest; generation_component pins exact snapshots/receipts. It does not register an adapter from either generation wrapper field."
+    },
+    {
+      "id": "E9",
+      "path": "docs/design/engine-phase2/10_admin_api.md",
+      "projection": "input",
+      "sections": [
+        "3",
+        "8",
+        "11"
+      ],
+      "line_anchors": [
+        33,
+        39,
+        95,
+        149
+      ],
+      "finding": "E201 preserves exact owner schemas and states intended A1/B1 -> A2/B2 -> publication; publication submits complete manifest with review. This identifies intended current data but does not define the A3 consumed selector."
+    },
+    {
+      "id": "E10",
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selectors": [
+        "/records/150/body/release_candidate",
+        "/records/150/body/knowledge_vector",
+        "/records/150/body/component_receipts",
+        "/records/149/body",
+        "/records/243/body",
+        "/command_preconditions/3"
+      ],
+      "finding": "Current candidate agrees exactly with A4, standalone release record and D201 two-scope release. Precondition binds generation head, has empty owner_head_refs and retains all owner checks; it supplies no missing manifest selection."
+    },
+    {
+      "id": "E11",
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "selectors": [
+        "/schema_examples/13/instance",
+        "/correction_registry/10",
+        "/correction_registry/13",
+        "/correction_registry/14",
+        "/correction_registry/15",
+        "/correction_registry/16"
+      ],
+      "finding": "Current A2/B2 manifest, coherent vector-AB2 and AB2 component receipts exist. Receipt status is designed_expected_unexecuted. Their existence does not state which whole-generation fields A3 consumes."
+    },
+    {
+      "id": "E12",
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "selectors": [
+        "/registry_additions/9/body/canonical_manifest",
+        "/registry_additions/12/body/canonical_manifest",
+        "/registry_additions/15/body/canonical_manifest",
+        "/registry_additions/18/body/canonical_manifest"
+      ],
+      "finding": "Four distinct old ComponentSnapshot bodies all point to the same absent ContentManifest identity fixture-content/1, digest 765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59. This is one missing immutable body referenced four times, not four independently identified content bodies.",
+      "absence_evidence": "analysis/fixture-content-locator-probe.json plus parent 159-file registered JSON locator audit; no external search performed"
+    },
+    {
+      "id": "E13",
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selectors": [
+        "/upstream_preconditions/E/native_snapshot",
+        "/expected_state_changes/A4"
+      ],
+      "finding": "E imports exact A2/B2 plus E-A representation independently. Neither E nor explicit A4 current manifest inherently selects historical fixture-content."
+    }
+  ],
+  "executed_documentary_checks": {
+    "candidate_equals_A4_explicit_release_manifest": true,
+    "candidate_equals_standalone_release_record149": true,
+    "candidate_equals_D201_schema_example13": true,
+    "knowledge_vector_equals_candidate_scope_projection": true,
+    "component_receipts_equal_candidate_ordered_receipts": true,
+    "old_root_shape_missing_required": [
+      "publish_attempt",
+      "root_budget_id",
+      "vector_validation_ref"
+    ],
+    "old_root_shape_forbidden_fields": [
+      "publisher_fence",
+      "publisher_job_id"
+    ],
+    "candidate_root_shape_missing_required": [],
+    "candidate_root_shape_forbidden_fields": [],
+    "old_vector": [
+      {
+        "scope_id": "fixture-scope",
+        "sequence": 1
+      }
+    ],
+    "current_vector": [
+      {
+        "scope_id": "A",
+        "sequence": 2
+      },
+      {
+        "scope_id": "B",
+        "sequence": 2
+      }
+    ],
+    "old_and_current_vector_equal": false,
+    "qualifier": "Read-only exact JSON equality and required/additional-properties root checks executed. No full runtime/schema-conformance/handler test claimed. No old field, target body or digest was rewritten or rehashed."
+  },
+  "binding_search": {
+    "scope": "All 159 files listed in effective-index.json searched for release_candidate, component_receipts and state_after_validate; relevant D201/E201 owner schemas, command/route/protocol definitions and canonical sections substantively read.",
+    "results": [
+      {
+        "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+        "terms": {
+          "release_candidate": 1,
+          "component_receipts": 1,
+          "state_after_validate": 1
+        }
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections/release_candidate",
+        "value": {
+          "candidate_id": "G7.ReleaseCandidate"
+        },
+        "relevance": "Different inherited G7 candidate projection; no generation binding."
+      }
+    ],
+    "generation_body_schema": "No D201 generation body definition; E201 contains GenerationRequest and PublishGenerationRequest only. Record150 schema_ref is null.",
+    "limit": "This is a bounded source-binding inquiry, not a complete upstream research or all-artifact closure audit."
+  },
+  "current_invariant": {
+    "status": "Already required by accepted D201/canonical meaning; applying it to the E201 wrapper still needs explicit selector binding.",
+    "conditions": [
+      "Pinned generation_id must agree with selected current release candidate and physical generation.",
+      "Selected manifest must be exact EngineReleaseManifest with registered digest subjects and no producer substitution.",
+      "Selected knowledge vector must equal complete accepted A2/B2, candidate scope-vector projection and exact coherent vector-AB2 proof, including causal/atomic closure.",
+      "Complete registered required component set must agree in snapshot/schema/digest/vector with current receipts and actual built data; expected fixture receipts and required_components_complete:true do not establish execution.",
+      "Current publication permission, participant job/fence/cancellation, original root and expected prior release remain independently checked at TX-P.",
+      "Historical fixture-scope:1 never supplies a current AB2 component or manifest and cannot be rehashed or substituted."
+    ]
+  },
+  "negative_case": {
+    "id": "A3-OLD-SCOPE-AS-CURRENT",
+    "status": "Documentary rejection witness checked; runtime negative remains owed.",
+    "input": "Present preserved /records/150/body/scope_vector as the manifest intended to satisfy current A2/B2 generation validation, without modifying/rebinding the immutable record.",
+    "expected": "Reject current-manifest validation before any validated/ready current state, success receipt, publication/head/outbox effect or A3-dependent A4 authorization.",
+    "source_grounded_reasons": [
+      "Old vector fixture-scope:1 differs from AB2; old component snapshots/receipts differ from current AB2 set.",
+      "Old object lacks publish_attempt, root_budget_id and vector_validation_ref; publisher_job_id and publisher_fence are forbidden by current closed EngineReleaseManifest.",
+      "If historical component closure is requested, exact missing fixture-content is unavailable; AB content is never an admissible substitute."
+    ],
+    "no_inference": "The negative proves old cannot pass as current. It does not alone prove the positive current-only A3 interpretation."
+  },
+  "minimal_repair_proposal": {
+    "status": "PROPOSAL ONLY; requires owning source clarification/adoption. No normative source or packet mutation made.",
+    "preferred": "Publish one authoritative E201/D201 fixture-consumption binding keyed to the existing exact generation whole-body ref. It may live outside the immutable body so original record and hashes remain unchanged.",
+    "required_binding": [
+      "Explicitly select /records/150/body/release_candidate as the current manifest, /body/generation_id, /body/knowledge_vector and /body/component_receipts as current generation validation inputs, and bind their exact equality to the D201 accepted vector/components.",
+      "Explicitly classify /body/scope_vector as preserved historical documentary material, excluded from the positive A3 current validation dependency closure; distinguish whole-body identity verification from typed current-input reference resolution.",
+      "Clarify the scope of E201 /reference_resolution and Input_arch_c04_4 resolve-all-refs for this adapter, without relaxing reference closure of any actually consumed current input.",
+      "Bind A3 success evidence to the exact selected current manifest digest/vector/components consumed by A4; preserve all current controls and require executed positive/old-field negative tests."
+    ],
+    "alternative_if_old_field_is_intended_input": "Owner must supply the exact retained fixture-content body under its original digest/codec and reconcile the legacy-schema/vector contradiction with AB2. Merely adding AB content, fabricating a preimage or restoring one missing body cannot make the old manifest current.",
+    "prohibited_shortcuts": [
+      "No newer-field-wins or schema-valid-field-wins selection.",
+      "No deleting or renaming the preserved historical field under its existing immutable identity.",
+      "No regenerated historical manifest/content digest, invented missing body or AB body under fixture-content ref.",
+      "No packet-local exclusion presented as already accepted normative meaning."
+    ]
+  },
+  "affected_packet_disposition": [
+    {
+      "packet": "DATA00F1",
+      "action": "Keep full exact record150 and its old field. Clarify that static whole-body preservation does not close A3 semantic dependency preparation; retain the exact missing-body/binding exception in closure metadata. Do not certify all references resolved."
+    },
+    {
+      "packet": "DATA03B",
+      "action": "Mark arch_c04_4 positive A3 fixture acceptance and dependent A3->A4 evidence source-binding blocked. Keep sole TX-P writer/API ownership and independent explicit-current-manifest tests. Add source clarification as prerequisite to claiming complete ARCH-C04 validation/parity."
+    },
+    {
+      "packet": "DATA08",
+      "action": "Retain composed A-stateful dispatch/completion blocker. Do not clip A3, jump from A2 to A4, or treat its authored succeeded response as execution evidence. Complete A0-A6 success is owed after source binding."
+    },
+    {
+      "packet": "DATA06D / E maintenance",
+      "action": "No new blanket block from this issue: upstream_preconditions/E/native_snapshot explicitly imports AB2 plus E-A independently. Any actually consumed historical generation field would need its own declared reachability review."
+    },
+    {
+      "packet": "root review/conservation",
+      "action": "Record C4 as a precise source-binding block, with literal-all-refs contradiction and minimal owner repair. Do not relabel it a global source-design failure. No lawful resolved-case packet changes are proposed under existing meaning."
+    }
+  ],
+  "limits": {
+    "canonical_repository_access": false,
+    "network_or_source_access": false,
+    "held_metadata_access": false,
+    "runtime_tests": false,
+    "packet_or_normative_mutation": false,
+    "historical_field_rehashed_or_substituted": false,
+    "only_writes": [
+      "analysis/generation-binding-resolution.json",
+      "analysis/generation-binding-resolution.md"
+    ],
+    "parent_authorization": "Root expressly authorized these two analysis artifacts in the safe projection; canonical/shared-state writes remain root-only."
+  },
+  "dispatch_authorized": false
+}

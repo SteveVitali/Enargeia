@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-11-15T23:48:11.355845+00:00",
+  "scope": "Affected independent schema/projection and exact owner binding probes only. No runtime/network/FormatChecker.",
+  "results": {
+    "SP_LOCK_original_clauses_unchanged": true,
+    "draft_outer_lock_schema_errors": [],
+    "draft_projected_lock_schema_errors": [],
+    "draft_protocol_policy_match": true,
+    "draft_run_role": true,
+    "draft_readout_role": true,
+    "draft_study_lock_match": true,
+    "resolution_outer_lock_schema_errors": [],
+    "resolution_projected_lock_schema_errors": [],
+    "resolution_protocol_policy_match": true,
+    "resolution_run_role": true,
+    "resolution_readout_role": true,
+    "resolution_study_lock_match": true,
+    "lineage_owner_schema_errors": [
+      "Additional properties are not allowed ('evidence_class', 'identity_policy_ref', 'scope_ids', 'source_populations' were unexpected)",
+      "'contract_type' is a required property",
+      "'artifact' is a required property",
+      "'edges' is a required property",
+      "'roots' is a required property",
+      "'complete' is a required property",
+      "'unknown_influence_reason' is a required property",
+      "'reverse_index_generation_ref' is a required property",
+      "'covered_snapshot' is a required property"
+    ],
+    "identity_activation_refs": [],
+    "identity_expected_head_scopes_match": true,
+    "allocation_effects": [
+      "[\"membership_plans\",\"O207-merge\"]"
+    ],
+    "allocation_expected_owner_key": "[\"membership_plans\",[\"MembershipPlan\",\"O207-merge\",\"1\"]]",
+    "allocation_matches_owner_key": false
+  },
+  "D201_activation_rule": {
+    "selector": "/x-semantic-rules/37",
+    "text": "native_handle_registration resolves D201 NativeHandlePlan instead of D202 ContentManifest, has no semantic activation prerequisite, and creates only native identity records at real positive commits. Every other canonical operation requires actual eligible C202 activation. Seed identity/tuple is checked against sole existing registry before plan and under unique guard; collision replan never silently substitutes ID. Current derive/store acts are separately required where the actual operation uses both."
+  },
+  "D202_lineage_rule": {
+    "selector": "/x_required_semantic_checks/6",
+    "text": "DependencyManifest complete requires all roots admitted and all value/control parents present, version-acyclic and covered by exact reverse index; unknown influence implies incomplete. LogicalRef preserves unversioned imports."
+  },
+  "D202_allocation_rule": {
+    "selector": "/x_required_semantic_checks/23",
+    "text": "DCORE-R2: Allocation key is the UTF-8 string of engine-cjson/1([category,identity]); categories equal ContentManifest field names. assertion_effects identity is effect_id; membership_plans/relation_plans/support_attachments/publication_reset_obligations identity is exact [kind,id,version]; closure_refs identity is exact full LogicalRef. No digest stripping, no category alias. Union is complete across all sealed partitions; allocation order is key-byte order. Authority registry independently validates owner for every target, affected head, closure and support attachment; caller choice cannot move ownership."
+  }
+}

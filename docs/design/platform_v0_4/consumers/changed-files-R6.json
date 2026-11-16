@@ -1,0 +1,94 @@
+{
+  "review": "/tmp/enargeia-platform-packet-review-20261112.md",
+  "findings": [
+    "R6",
+    "affected R2",
+    "affected R3",
+    "affected R4"
+  ],
+  "prior_inventory_sha256": "ade403e8fc0f3b43c6345d8b7e3d104512c8f8c3254410357ad610fa4279dffe",
+  "changed_files": [
+    {
+      "path": "consumer-contract.md",
+      "prior_sha256": "ad2bfca13b6fd031deb9638d29ce088f6afb7304dcccfb1673b2442f53ddf3fa",
+      "sha256": "5e6575073354db5e454a7613abf578611004db73393c8ce122eaebda9f896418"
+    },
+    {
+      "path": "interactions.json",
+      "prior_sha256": "53598178114e24be5e3408864da842788f51a140de388f98157d4c05c1eef66a",
+      "sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247"
+    },
+    {
+      "path": "evaluation.schema.json",
+      "prior_sha256": "a90066183580fdc12dca0050a10dfc16baa4cc790f60bd12b162abc47ed92da4",
+      "sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0"
+    },
+    {
+      "path": "evaluation_overlay.sql",
+      "prior_sha256": "94b4a5169a641023cd895adf8aac9f1d5306dcf0ccf432f9e660dbcd15c7ef44",
+      "sha256": "9ea264b95b69adf209d4bd8742ccffd5e0c05c274c52cc2f34c803ad5eb40b2d"
+    },
+    {
+      "path": "evaluation-binding.md",
+      "prior_sha256": "0d522fcfb121bf88ab45761a9c4456f0bb655b79f1e75d1aa583783bc75b52c3",
+      "sha256": "f229b5919e9f4af7517423a33f822e05fe12e99e9c3f2085650b08b2dc3e0384"
+    },
+    {
+      "path": "scenario-matrix.json",
+      "prior_sha256": "a9c16b1966e6dd72d22c25d60a5727b0d75a0ba5a7063d1def28eb1c812812f5",
+      "sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c"
+    },
+    {
+      "path": "inputs.json",
+      "prior_sha256": "e91ce5c20e767111cd3049f7b6af767d4c683cedce57dbc4c011524707b792c2",
+      "sha256": "40e1603db019d89241d0ebebaacbf9cf0c3ec07afe2547947926d5f9a0e88fc4"
+    },
+    {
+      "path": "validate_design.py",
+      "prior_sha256": "df9af2796b896729e98766f43002479ddc5fbcd8e0dfc71a3d4f58cbe6c779f1",
+      "sha256": "d6a482ea7343478b53569a66d53b0fc1b943879bf341a16b197ceeb6dfc8ab06"
+    },
+    {
+      "path": "static-validation.json",
+      "prior_sha256": "f2144926048827a86bb2806d4f6e6b421e13b9bdbceac7af1a30f43cb5acbb24",
+      "sha256": "75cc131e3cc89913073623669a58a6e9ca601cb8333f25bb8c1e741be42a74b8"
+    },
+    {
+      "path": "evaluation-catalog.json",
+      "prior_sha256": null,
+      "sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798"
+    },
+    {
+      "path": "evaluation-insertion-fixtures.json",
+      "prior_sha256": null,
+      "sha256": "88807198321cfafdd28fe9684d1b33db1269f4c2f5bf74d4b257bec609fb213d"
+    },
+    {
+      "path": "consumer-continuation-fixtures.json",
+      "prior_sha256": null,
+      "sha256": "fb0130af1525036e8ddcdb22b2a7ccc433ca1ba184d0a598e4654effea2d1e91"
+    },
+    {
+      "path": "r6_static_checks.py",
+      "prior_sha256": null,
+      "sha256": "ba0124ffaa682bfc4a5d2f0c43453a272b0f7fdc818d966aa9412b11872c8353"
+    },
+    {
+      "path": "r6-static-validation.json",
+      "prior_sha256": null,
+      "sha256": "b6473c6c1f47c7df55afc3c00df82f8b17f0939ef642fdaa14799c2c3f4ac8ec"
+    },
+    {
+      "path": "inventory.pre-R6.json",
+      "prior_sha256": null,
+      "sha256": "ade403e8fc0f3b43c6345d8b7e3d104512c8f8c3254410357ad610fa4279dffe"
+    }
+  ],
+  "unchanged_preservation_files": [
+    "operator-duties.json",
+    "visual-tokens.json",
+    "legacy-evaluation-preservation.json",
+    "predecessor-bindings.json"
+  ],
+  "assurance": "One affected correction; no new full audit, source research or runtime evidence."
+}

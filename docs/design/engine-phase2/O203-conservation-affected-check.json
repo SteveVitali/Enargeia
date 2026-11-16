@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-11-13T03:01:31Z",
+  "status": "PASS",
+  "original_conservation_check": {
+    "path": "docs/design/engine-phase2/O203-conservation-check.json",
+    "sha256": "cd424c0bffb8464c9724c819bbb6265d288f4c0c42221c055c9c4dd377f26421",
+    "checks": 678
+  },
+  "final_main_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+  "checks": [
+    {
+      "check": "unchanged conserved authority docs/design/engine-phase2/F201-conservation.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged conserved authority docs/design/platform_v0_5/requirement-contracts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged conserved authority docs/design/platform_v0_5/obligation-contracts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged conserved authority docs/planning/engine-phase2/proposed-requirements.json",
+      "passed": true
+    },
+    {
+      "check": "entire208requirement AppendixA unchanged except two declared table delimiters",
+      "passed": true
+    },
+    {
+      "check": "all20new outline IDs retained",
+      "passed": true
+    },
+    {
+      "check": "no unaccepted producer dependencies",
+      "passed": true
+    },
+    {
+      "check": "allnine full-tail identifiers retained",
+      "passed": true
+    }
+  ],
+  "harness_correction": "Initial affected comparison required byte-identical AppendixA and stopped at its two already-declared table delimiter repairs. Exact diff showed only those two lines; the corrected comparison permits those two literal replacements and nothing else. No requirement content changed.",
+  "limits": "Original678checks reused for unchanged authorities. Affected main-only content/IDs rechecked; no repeated semantic audit, empirical acceptance or source access."
+}

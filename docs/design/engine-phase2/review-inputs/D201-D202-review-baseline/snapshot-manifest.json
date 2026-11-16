@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-11-12T23:59:05Z",
+  "purpose": "Preserve exact reviewed baseline before forthcoming grouped corrections; no acceptance or new audit",
+  "files": [
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201.md",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D201.md",
+      "sha256": "d280195d110ed6a9ecc2548f46c0eb221006932c752913818b6d13daeb5afffb"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-schema.sql",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D201-schema.sql",
+      "sha256": "b842dff57361db5e2eab233b3018bfdf5aa40279cfa7064d8ebf1db51587a517"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D201-contracts.json",
+      "sha256": "e0754171a31a9fa1896c7f1a9668aa24f7384cd1feff2df8a5d9dac9411e7eac"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-fixtures.json",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D201-fixtures.json",
+      "sha256": "5f43e56fbc9baf492188a24e36046c0a5d84dcc2b66d57b8487c0075097a38b7"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-inputs.json",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D201-inputs.json",
+      "sha256": "a3ccf4f7a05414922e35857cba2c084f17537284655f646e4012b36164d6e6c6"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202.md",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D202.md",
+      "sha256": "f3e8ac9fe544287364f78a6ffa4e84659e9392a8a42e2d0790ebbb69a67e41a8"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-contracts.json",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D202-contracts.json",
+      "sha256": "6fef5b70571782b454d8f1feb0fda61beaa701d7f9ea5967686a094cc943d0c9"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-fixtures.json",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D202-fixtures.json",
+      "sha256": "d478fad9a433ad5731f0edf28e9adffdbdc3dc0fb534ba4b1ba8171b74316cb7"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-inputs.json",
+      "snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/D202-inputs.json",
+      "sha256": "d32c1091173db0e8b9b8c9eb8d9e0306f54752b87ae66e30c826260baeecbaa6"
+    }
+  ]
+}

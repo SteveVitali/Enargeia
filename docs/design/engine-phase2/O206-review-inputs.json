@@ -1,0 +1,257 @@
+{
+  "review_role": "/root/nyc_amendment_review",
+  "stage": "integrated_review_complete_changes_required",
+  "timestamp_utc": "2026-11-15T21:46:39.075467+00:00",
+  "canonical_root": "/Users/stevenvitali/Enargeia",
+  "input_records": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "Full exact instruction file, read first after correcting absent inherited cwd."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "read_scope": "Full recovery instructions."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "875cdc6ae88c1ac046cae4b476b8fb2d2c331d19a8191a2d905a64020a56bccd",
+      "read_scope": "CURRENT STATE, B205/D203/O206 rows, actual decision register and latest change-log entries; unchanged history reused."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "23236894e50e985713643213e0866fd164d7fd75225ff7f7cd54d345eb447845",
+      "read_scope": "Outcome/agent-ready standards, review policy, complete-run packaging, latest B205/D203/O206 scope; bulk output partly truncated, no full-file reading claim."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/execution.json",
+      "sha256": "d342b40a7179c94bbd1dda8383e0f736b9ae0adcf4b6797c21ad8ed9aca3de4e",
+      "read_scope": "Current scalar state and latest execution notes; bulk output partly truncated; navigation only."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "read_scope": "Full verbatim original founder statement."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/DECISIONS.md",
+      "sha256": "95d909f98ab87021c1eaab0b8b2234c7927a951fd351e6f44cf3485a6a983196",
+      "read_scope": "Latest 210 lines including ER-01/02/03 and November 15 geography/workload/POI direction."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "21ecb6a7c5de05ed4228f237ebe3aebf361b5c9c4fd54a94ea1051e8cf976fdf",
+      "read_scope": "Exact B205, D203 and O206 complete unit objects only."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/14_nyc_first_workload.md",
+      "sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1",
+      "read_scope": "Full accepted B204 primary."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "Full-file attempted output partly truncated; explicit complete lines125\u2013245 recover H1/H2/H4/H5, query and J01 contracts; sections1\u20133 and9\u201310/requirements visible in first read."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "read_scope": "Full accepted F201 narrative including complete J01, separate ER gate, holdouts, truth/budget/current-tail."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "read_scope": "Lines1\u2013105 (authority/scope/precedence/requirements/J01),969\u20131080 (packaging/full tail/decisions/index qualification),1298\u20131325 (decision precedence). Broad matching navigation was truncated and is not full normative review."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/packet-index.json",
+      "sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "read_scope": "Top-level keys and phase2 companion exact path/hash/selectors; scope/precedence and packaging navigation. No full inherited-companion audit."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "read_scope": "source_subject and source_link_index typed FK/registry/index shapes, assertion_index projection constraints; exact targeted lines and search."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "read_scope": "QueryRequest AST Node/TemporalSelection/QueryOutcome owner definitions."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "read_scope": "NativeSubjectBinding alias and DCORE native/registered subject invariants."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "read_scope": "Full IRExpression/SemanticProgram/EmissionRule/SemanticRule/ApprovedJoinContract/EmissionBatch/NativeSubjectBinding/F3_EntityLinkValue and affected invariant search."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "read_scope": "QueryResultRow and QueryResultPage complete definitions."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/08_data_platform.md",
+      "sha256": "9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515",
+      "read_scope": "Affected native registration/source-link storage, \u00a77.2 compiler and source scan/traverse projection semantics."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/09_resolution_maintenance.md",
+      "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+      "read_scope": "\u00a74.5 interpreter/joins/emission, trusted bootstrap and candidate/ER separation snippets."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/B204-bridge.md",
+      "sha256": "9f5ce3e0a9e24727fd07a9aa0bace4583d4330bee43038167d924a8dba84a83f",
+      "read_scope": "Exact targeted physical/base/unit/billing context and source finding excerpts; no linked raw artifacts."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "read_scope": "Exact lotcode search only (no match); no linked artifacts/source rows."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C12b_local_nonfood_licensing.md",
+      "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+      "read_scope": "Safe primary lines80\u2013155: F6\u2013F9 and F10 opening; historical administrative link/time/geography limitations only, no linked originals/derivatives."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/O206-candidate-index.json",
+      "sha256": "81b9affcf09c8fc6ba7ab2cd3fb381082b0c29d2ade2c26435f01a150156c48a",
+      "read_scope": "Exact freeze/qualified verification receipt; inherited current-identity detailed rows not re-audited."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/O206-static-core-checks.json",
+      "sha256": "7437ddf280e91db6f1cc4fbe28d9e6742cf9804442e45939f9a4cb84539010e2",
+      "read_scope": "Exact freeze/qualified verification receipt; inherited current-identity detailed rows not re-audited."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/O206-inherited-current-identity-check.json",
+      "sha256": "a8f052817c14b834e56730054bac5d882ad91f41fd29b1325997dbad5a0d211c",
+      "read_scope": "Exact freeze/qualified verification receipt; inherited current-identity detailed rows not re-audited."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/O206-reference-check.json",
+      "sha256": "37f76f9d347260bbc2a89aadcd161cf69e3879bc9408537cf3dc3110f8031258",
+      "read_scope": "Exact freeze/qualified verification receipt; inherited current-identity detailed rows not re-audited."
+    }
+  ],
+  "candidate_inputs_read": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/15_nyc_workload_places.md",
+      "sha256": "c8d17a5bb82dbde454c24775394d8e514e8e14da038d696573ea2f8fd992a890",
+      "read_scope": "Full normative narrative across overlapping explicit reads."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/D203-contracts.json",
+      "sha256": "a970bbe8bfb5a790ee6ca2c43933f0225fd09e547a831cc27c5b36fec49f26e5",
+      "read_scope": "All top-level shape/size inventory; full defs, profile/type/predicate signatures, lookup and ABI/storage sections; join/mapping/profile templates and selected full bodies; complete Overture projection; evaluation frame/rubric/label/extension templates; module inventories and representative repeated signatures. Large repeated output partially truncated; no claim to reread every repeated module/API row."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/D203-fixtures.json",
+      "sha256": "52d562fcd7f6e0988ea4a6097f1d7422cc611b7ed127f71d5c4cc453014cbf22",
+      "read_scope": "All query requests, schema-instance inventory, relation cases, population/correction/business/extension/negative/projection cases; repeated module/evaluation instances reused against their owner templates rather than fully dumped."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/D203-requirements.json",
+      "sha256": "d6924ebe5098c6c745ed0ff67ad95aaf30384a4c97fa5fc9bd70e340b8e5a028",
+      "read_scope": "All thirteen complete requirement rows and acceptance text."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/D203-inputs.json",
+      "sha256": "9214e68844234575ef97b557129044a2dfc034532a5aa3cecef0e1201e42cdec",
+      "read_scope": "Input manifest identities/scopes; bulk output partly truncated."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/D203-check.py",
+      "sha256": "245edb6313c0257821c3d4b890bad6407bdfe2359dfd271532383fad90200c6c",
+      "read_scope": "Full checker source read; not executed by reviewer."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/D203-check-result.json",
+      "sha256": "88e5efb4897282bcb0412c126b19869b6770e03cb5924d3eaf317260481b074e",
+      "read_scope": "Receipt identity and reported scope/check counts; not an independent rerun."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/D203-handoff.json",
+      "sha256": "587bcf17c960b721e243dc449e985a370f09c1bd16e910ad0921f8ddf8840c9b",
+      "read_scope": "Top-level shape/identity; documentary navigation."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a",
+      "read_scope": "Full research narrative."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/research/engine-phase2/B205-inputs.json",
+      "sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e",
+      "read_scope": "Complete local input scopes plus keys and identities; source targets verified only at named reviewed official pages."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/research/engine-phase2/B205-field-handoff.json",
+      "sha256": "53cf3a6cda817d20f090da350f2578a1bae16d061f7944ac3fe297d729d6d688",
+      "read_scope": "All listed fields, semantic invariants and design disposition."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/research/engine-phase2/B205-root-schema-addendum.json",
+      "sha256": "838f8d18bc3ad267f106a9e608228d781f6b6ad3d7bd31a43eae6e98a4e5e369",
+      "read_scope": "Complete six-target facts/read limits."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/planning/engine-phase2/proposed-requirements-v0.7.json",
+      "sha256": "5f8a2d6acd5a9f350688d2b57eb157b51e9d9050860323f9e6c6509a5c33d901",
+      "read_scope": "Exact hash; row conservation/parser result reused from root receipt."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/2_canonical_design_spec_v0.7_draft.md",
+      "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+      "read_scope": "Changed-line diff (initial large output truncated), exact full \u00a72.4, affected proof/decision/requirement/precedence/index changes; unchanged original/tail conservation reused."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/O206-synthesis-map.json",
+      "sha256": "127c307366c2e08936c75b06cbe6a9d05dbecde8ccfdc804aeed4c860a92a96e",
+      "read_scope": "Changed-section map, all new requirement bindings, scope/packaging; repeated long diff portions partially truncated."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/candidate/docs/design/engine-phase2/packet-index-v0.7.json",
+      "sha256": "28c1b91b36119471d8677ff1f69d6369603f7321f31cf1b475ab3e0c6d531c5b",
+      "read_scope": "All additions/changed fields versus frozen base packet, normative/evidence roles, scope precedence and exact paths/hashes; unchanged entries reused."
+    }
+  ],
+  "web_sources_read": [
+    {
+      "url": "https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_BuildingFootprints.md",
+      "scope": "official identification/quality/attribute sections lines170\u2013280; reference/placeholder/BIN/base-billing meanings; no linked service/data opened"
+    },
+    {
+      "url": "https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf",
+      "scope": "26v2 table/introduction and lot field excerpt; lotcode find no match; not complete PDF read"
+    },
+    {
+      "url": "https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_readme.pdf",
+      "scope": "26v2 opening two pages: condo grain/base/unit/billing and upstream dates; rendered historical appendix incidental, not relied on"
+    },
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/places/place/",
+      "scope": "v2.0.0 field table lines25\u201375 plus update; publisher example content excluded and not retained"
+    },
+    {
+      "url": "https://docs.overturemaps.org/schema/reference/common/source_item/",
+      "scope": "v2.0.0 field table lines42\u201370 property/optional contributor lineage; no linked datasets or examples relied on"
+    }
+  ],
+  "assurance_reuse": "Accepted B201\u2013F201/O202 assurance reused; no full audit of208 requirements/552 outline rows or source research.",
+  "tool_limitations": "Initial exec failed because inherited cwd absent; all successful local reads specify canonical workdir and /bin/zsh. Truncations disclosed by scope.",
+  "claims": "CHANGES REQUIRED at bounded design layer. Independent16/16 hash matches only; root structural/conservation receipts reused, no fabricated semantic/runtime/source/human passes.",
+  "review_completed_at_utc": "2026-11-15T22:12:07.698921+00:00",
+  "findings": [
+    "R1 executable producer/consumer synthetic journey closure",
+    "R2 owner-shaped population composition completeness"
+  ],
+  "candidate_hash_check": "16/16 independently recomputed matching O206-candidate-index.json",
+  "web_targets_count": 5
+}

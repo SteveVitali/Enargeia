@@ -1,0 +1,1795 @@
+{
+  "work": "I1-P01",
+  "status": "author_candidate_not_accepted",
+  "primary": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+  "contract_version": "I1/1.0.0",
+  "original_contract": {
+    "id": "I1",
+    "title": "Quality ground truth and decision thresholds",
+    "stream": "Evaluation and acceptance",
+    "wave": 5,
+    "kind": "design",
+    "owner": "A",
+    "depends_on": [
+      "E4",
+      "B3",
+      "F4",
+      "F5"
+    ],
+    "required_decisions": [
+      "Q-3"
+    ],
+    "questions": [
+      "What units of error, sampling frames, label provenance and ambiguity rules make quality measurable?",
+      "Which baselines, source/time holdouts and calibration methods are appropriate?",
+      "What precision/yield/review-cost thresholds should the founder choose and on what evidence?"
+    ],
+    "deliverables": [
+      "Evaluation dataset/label and benchmark contracts",
+      "Proposed preregistered thresholds with power/uncertainty and decision consequences"
+    ],
+    "acceptance": [
+      "Representative samples and challenge sets have distinct roles",
+      "Correlated errors and censoring are addressed",
+      "No proposed threshold is reported as achieved"
+    ],
+    "output": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+    "strategy_sections": [
+      "15",
+      "16",
+      "17",
+      "23"
+    ]
+  },
+  "hash_convention": "files.sha256 is SHA256 of exact local file bytes at this freeze; selectors name inspected portions or original definitions. No source permission, full-archive review or achieved evidence layer follows from hashes.",
+  "references": [
+    {
+      "file": "R12",
+      "selector": "/contract and /inputs"
+    },
+    {
+      "file": "R13",
+      "selector": "Q-3 clauses1–8 actual answer; Q-4; Q-5"
+    },
+    {
+      "file": "R14",
+      "selector": "§§1–4 selected scope/gates"
+    },
+    {
+      "file": "R15",
+      "selector": "F1–F3; acceptance boundary"
+    },
+    {
+      "file": "R16",
+      "selector": "§§1–7"
+    },
+    {
+      "file": "R17",
+      "selector": "measurement dictionary and uncertainty"
+    },
+    {
+      "file": "R18",
+      "selector": "B3 label v1"
+    },
+    {
+      "file": "R19",
+      "selector": "B3 study v1"
+    },
+    {
+      "file": "R20",
+      "selector": "complete matched-task protocol"
+    },
+    {
+      "file": "R21",
+      "selector": "X1–X5 and action card"
+    },
+    {
+      "file": "R22",
+      "selector": "Toronto F1–F3/F5–F7"
+    },
+    {
+      "file": "R23",
+      "selector": "P04.2/3/5/8; selected Toronto case/clock limits"
+    },
+    {
+      "file": "R24",
+      "selector": "§§2/5/6"
+    },
+    {
+      "file": "R25",
+      "selector": "§2 identity layers"
+    },
+    {
+      "file": "R26",
+      "selector": "§§2–7"
+    },
+    {
+      "file": "R27",
+      "selector": "§§1–3/7"
+    },
+    {
+      "file": "R28",
+      "selector": "§5"
+    },
+    {
+      "file": "R29",
+      "selector": "§§5/7"
+    },
+    {
+      "file": "R30",
+      "selector": "§§2–4/6–9 and exact decision tuples"
+    },
+    {
+      "file": "R31",
+      "selector": "/customer_advantage_contract and /decision_stages"
+    },
+    {
+      "file": "R32",
+      "selector": "§3"
+    },
+    {
+      "file": "R33",
+      "selector": "/study and /downstream, accepted reference only"
+    },
+    {
+      "file": "R34",
+      "selector": "/existing_requirements original routes"
+    },
+    {
+      "file": "R35",
+      "selector": "/existing_requirements and /new_requirements"
+    },
+    {
+      "file": "R41",
+      "selector": "rows req_id in /existing_requirements/id; all original acceptance layers"
+    }
+  ],
+  "original_duties": {
+    "A2": {
+      "source": {
+        "file": "R36",
+        "selector": "[id=<item.id>]"
+      },
+      "items": [
+        {
+          "id": "OL-A2-0039",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Independent completeness/snapshot axes; mutable sweeps cannot certify absence."
+        },
+        {
+          "id": "OL-A2-0081",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Typed real-world relation labels and later promotion gate; native identity does not discharge it."
+        },
+        {
+          "id": "OL-A2-0082",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Native case/occurrence/event denominator; case duplication and materiality distinct from rows."
+        },
+        {
+          "id": "OL-A2-0085",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Expected native family/revision/resource set uses supported scoped source identity, not shared strings."
+        },
+        {
+          "id": "OL-A2-0086",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Independent pre-block positives, group holdouts and candidate/runtime denominator before wider matcher."
+        },
+        {
+          "id": "OL-A2-0088",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Union and ablation of complementary blocks; representative and difficult known links."
+        },
+        {
+          "id": "OL-A2-0089",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Common-key bounds, missed positives and explosion/runtime measured separately."
+        },
+        {
+          "id": "OL-A2-0090",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Relation-specific features/contradictions, precision/recall and downstream cluster impact."
+        },
+        {
+          "id": "OL-A2-0091",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "Publisher/platform/family/cycle dependence and shared lineage; no multiplied independent confidence."
+        },
+        {
+          "id": "OL-A2-0092",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Candidate linkage tool only; future exact licence/version and target calibration benchmark."
+        },
+        {
+          "id": "OL-A2-0093",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Geographic role/unit/precision truth; parsing and returned point do not prove existence."
+        },
+        {
+          "id": "OL-A2-0095",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Bridge/member contamination, fragmentation, incompatible members and largest affected component."
+        },
+        {
+          "id": "OL-A2-0100",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Separate later merge/association/suggestion/review thresholds; native ceiling cannot substitute."
+        },
+        {
+          "id": "OL-A2-0101",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Initial deterministic reasons; numerical probability requires target calibration/version."
+        },
+        {
+          "id": "OL-A2-0102",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Supplied bounded evidence, versioned features and abstention; initial model-driven resolution disabled."
+        },
+        {
+          "id": "OL-A2-0103",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "External scores not local accuracy; no unrecorded browsing/arbitrary merge authority."
+        },
+        {
+          "id": "OL-A2-0104",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "Initial labels/adjudication immutable; private feedback unverified; correction invalidates affected evaluation."
+        },
+        {
+          "id": "OL-A2-0106",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "Disjoint training/calibration/test/challenge roles; customer preferences are not shared truth."
+        },
+        {
+          "id": "OL-A2-0107",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Observed administrative/source-qualified versus system correction/inference/forecast claim classes."
+        },
+        {
+          "id": "OL-A2-0112",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "F5 R01–R05 inputs/exclusions/materiality/version/evidence/claims individually labelled."
+        },
+        {
+          "id": "OL-A2-0121",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Defined future outcome/horizon; prospective labels and activation gate retained."
+        },
+        {
+          "id": "OL-A2-0122",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Transparent rule/base-rate comparator, progress/nonprogress and adequate prospective follow-up."
+        },
+        {
+          "id": "OL-A2-0123",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "All planned/attempted slots, bytes/partitions/completeness and separate lag measurability."
+        },
+        {
+          "id": "OL-A2-0124",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Field literal/type/missingness/precision correctness, independent gold and whole-bundle errors."
+        },
+        {
+          "id": "OL-A2-0125",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Source semantic mapping labels for codes/units/times; unmapped and unsupported coercion distinct."
+        },
+        {
+          "id": "OL-A2-0126",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Blocking recall independently of scoring with outside-block positives and zero-positive undefined."
+        },
+        {
+          "id": "OL-A2-0127",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Typed held-out pairs/clusters, contamination and scoped calibration/yield, no cost substitution."
+        },
+        {
+          "id": "OL-A2-0128",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Case/event support/duplicates/material errors and cause-specific correction/retraction denominators."
+        },
+        {
+          "id": "OL-A2-0132",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "Two independent raters, provenance/conflict, adjudicator and undecidable/unavailable states."
+        },
+        {
+          "id": "OL-A2-0133",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "Representative frame/weights separate from purposive challenge and active learning."
+        },
+        {
+          "id": "OL-A2-0134",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "Explicit proposed loss/quality/yield/review policy and Q4 alternatives, no achievement."
+        },
+        {
+          "id": "OL-A2-0135",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "Zero tolerated known silent incomplete/schema/key failures; contain and repair."
+        },
+        {
+          "id": "OL-A2-0136",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Every claim retains exact source/version/mapping/rule/observation/policy evidence."
+        },
+        {
+          "id": "OL-A2-0137",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Initial real-world automatic merge disabled; future audited relation-specific calibration gate."
+        },
+        {
+          "id": "OL-A2-0138",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Bundle ME with case/occurrence material duplicate and false-positive audit."
+        },
+        {
+          "id": "OL-A2-0141",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#5-uncertainty-precision-and-feasible-readouts",
+          "application": "Executed scalar independent zero-error bound, joint alpha allocation and underpower warning."
+        },
+        {
+          "id": "OL-A2-0142",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "As-delivered frozen evidence and actual availability; late labels append, never leak."
+        },
+        {
+          "id": "OL-A2-0145",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Right censoring, left truncation, cancellation/competing, source loss and unknown distinct."
+        },
+        {
+          "id": "OL-A2-0146",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "Group/time/source/geography holdouts, actual embargo mechanism and drift invalidation."
+        },
+        {
+          "id": "OL-A2-0179",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "No post-outcome relaxation; immutable old report and new prospectively amended cohort."
+        },
+        {
+          "id": "OL-A2-0206",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Owned additive research records/joins/states/authority/failures/resources and later build placement."
+        },
+        {
+          "id": "OL-A2-0225",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "W08 preserved as seed; blocking plus namespace/unit/branch adverse proof before activation."
+        },
+        {
+          "id": "OL-A2-0227",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "W10 preserved as seed; rule/evidence/exclusion/materiality/backfill and integration obligations."
+        },
+        {
+          "id": "OL-A2-0228",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "W11 preserved as seed; one frozen evidence/readout drives dashboard, leakage tests later."
+        },
+        {
+          "id": "OL-A2-0249",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Original source-integrity gate remains unpassed; current proof or quarantine/repair."
+        },
+        {
+          "id": "OL-A2-0250",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Original event gate retains both linkage/cluster and case/event empirical legs; narrow/abstain/drop."
+        },
+        {
+          "id": "OL-A2-0258",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "Explicit per-case/window work, yield and deferred identity feasibility before automation."
+        },
+        {
+          "id": "OL-A2-0273",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "All original challenge families/golden versus synthetic distinctions carried to I2 T01–T24."
+        },
+        {
+          "id": "OL-A2-0282",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Exact public claim/version/dated frame and current authority; no source-count value proof."
+        },
+        {
+          "id": "OL-A2-0293",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Forecast branch stays disabled until calibrated prospective outcome contract is earned."
+        },
+        {
+          "id": "OL-A2-0306",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "Abstention/uncertainty allowed; complete useful-yield and workload tradeoff prevents hidden loss."
+        },
+        {
+          "id": "OL-A2-0308",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Quality, experimental use, public claim, launch and scale verdicts distinct."
+        },
+        {
+          "id": "OL-A2-0417",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Technique-specific semantics/licence/version/runtime benchmark at actual activation."
+        },
+        {
+          "id": "OL-A2-0425",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Phase2 source truth/identity/cases/correction and held-out/yield evidence remain separate later layers."
+        },
+        {
+          "id": "OL-A2-0461",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Representative bounded native slice against competent direct baseline with full review-stop consequences."
+        },
+        {
+          "id": "OL-A2-0468",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#5-uncertainty-precision-and-feasible-readouts",
+          "application": "Independent arithmetic reproducible; finite-frame inference separated from cluster/source/time generalization."
+        },
+        {
+          "id": "OL-A2-0473",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Address parsing neither geocoding nor business-existence verification."
+        },
+        {
+          "id": "OL-A2-0474",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "External benchmark is technique evidence only; actual local typed labels required."
+        },
+        {
+          "id": "OL-A2-0475",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "LLM research supplies no local accuracy; initial learned decisions disabled."
+        }
+      ],
+      "common_remainder": "Original full obligations, compound needed_closure_evidence, other owners and empirical gates remain authoritative and unpassed; I1 contributes design only."
+    },
+    "formal_trace": {
+      "source": {
+        "file": "R37",
+        "selector": "Markdown row first cell=<item.id>"
+      },
+      "items": [
+        {
+          "id": "OL-SEC-01",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#1-evidence-and-selected-scope",
+          "application": "Initial native product versus forecast/future branches."
+        },
+        {
+          "id": "OL-SEC-02",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "Quality, bounded work, buyer loss and commercial sufficiency."
+        },
+        {
+          "id": "OL-SEC-13",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Completeness/profile/native evidence and unknown failures."
+        },
+        {
+          "id": "OL-SEC-15",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Native lookup plus full later blocking/pair/cluster/geocode duties."
+        },
+        {
+          "id": "OL-SEC-16",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+          "application": "Case/event/materiality/correction grain and support."
+        },
+        {
+          "id": "OL-SEC-17",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+          "application": "Frames, labels, splits, uncertainty and censoring with explicit thresholds."
+        },
+        {
+          "id": "OL-SEC-19",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "No agent authority to relax threshold; actual readout/release gates."
+        },
+        {
+          "id": "OL-SEC-20",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Technique candidates and benchmarks without downloaded library or borrowed accuracy."
+        },
+        {
+          "id": "OL-SEC-21",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Source/engineering/quality/experimental/public/launch/scale distinction."
+        },
+        {
+          "id": "OL-SEC-22",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Versioned owned contract seams, no tickets."
+        },
+        {
+          "id": "OL-SEC-25",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Case quality versus competent direct baseline; all X1–X5 meanings retained."
+        },
+        {
+          "id": "OL-SEC-26",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#8-original-duties-and-completion",
+          "application": "Original duties into J1/I2/I4/O1–O6, no implementation."
+        },
+        {
+          "id": "OL-APP-C",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Dated scoped public measurement and current evidence authority."
+        },
+        {
+          "id": "OL-APP-D",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "External technique bibliography is no local quality proof."
+        },
+        {
+          "id": "OL-USER-01",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#8-original-duties-and-completion",
+          "application": "Complete selected unit and original duty/layer preservation."
+        },
+        {
+          "id": "OL-A2-0039",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0039]"
+        },
+        {
+          "id": "OL-A2-0081",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0081]"
+        },
+        {
+          "id": "OL-A2-0082",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0082]"
+        },
+        {
+          "id": "OL-A2-0085",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0085]"
+        },
+        {
+          "id": "OL-A2-0086",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0086]"
+        },
+        {
+          "id": "OL-A2-0088",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0088]"
+        },
+        {
+          "id": "OL-A2-0089",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0089]"
+        },
+        {
+          "id": "OL-A2-0090",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0090]"
+        },
+        {
+          "id": "OL-A2-0091",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0091]"
+        },
+        {
+          "id": "OL-A2-0092",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0092]"
+        },
+        {
+          "id": "OL-A2-0093",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0093]"
+        },
+        {
+          "id": "OL-A2-0095",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0095]"
+        },
+        {
+          "id": "OL-A2-0100",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0100]"
+        },
+        {
+          "id": "OL-A2-0101",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0101]"
+        },
+        {
+          "id": "OL-A2-0102",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0102]"
+        },
+        {
+          "id": "OL-A2-0103",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0103]"
+        },
+        {
+          "id": "OL-A2-0104",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0104]"
+        },
+        {
+          "id": "OL-A2-0106",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0106]"
+        },
+        {
+          "id": "OL-A2-0107",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0107]"
+        },
+        {
+          "id": "OL-A2-0112",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0112]"
+        },
+        {
+          "id": "OL-A2-0121",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0121]"
+        },
+        {
+          "id": "OL-A2-0122",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0122]"
+        },
+        {
+          "id": "OL-A2-0123",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0123]"
+        },
+        {
+          "id": "OL-A2-0124",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0124]"
+        },
+        {
+          "id": "OL-A2-0125",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0125]"
+        },
+        {
+          "id": "OL-A2-0126",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0126]"
+        },
+        {
+          "id": "OL-A2-0127",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0127]"
+        },
+        {
+          "id": "OL-A2-0128",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0128]"
+        },
+        {
+          "id": "OL-A2-0132",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0132]"
+        },
+        {
+          "id": "OL-A2-0133",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0133]"
+        },
+        {
+          "id": "OL-A2-0134",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0134]"
+        },
+        {
+          "id": "OL-A2-0135",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0135]"
+        },
+        {
+          "id": "OL-A2-0136",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0136]"
+        },
+        {
+          "id": "OL-A2-0137",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0137]"
+        },
+        {
+          "id": "OL-A2-0138",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0138]"
+        },
+        {
+          "id": "OL-A2-0141",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0141]"
+        },
+        {
+          "id": "OL-A2-0142",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0142]"
+        },
+        {
+          "id": "OL-A2-0145",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0145]"
+        },
+        {
+          "id": "OL-A2-0146",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0146]"
+        },
+        {
+          "id": "OL-A2-0179",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0179]"
+        },
+        {
+          "id": "OL-A2-0206",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0206]"
+        },
+        {
+          "id": "OL-A2-0225",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0225]"
+        },
+        {
+          "id": "OL-A2-0227",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0227]"
+        },
+        {
+          "id": "OL-A2-0228",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0228]"
+        },
+        {
+          "id": "OL-A2-0249",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0249]"
+        },
+        {
+          "id": "OL-A2-0250",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0250]"
+        },
+        {
+          "id": "OL-A2-0258",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0258]"
+        },
+        {
+          "id": "OL-A2-0273",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0273]"
+        },
+        {
+          "id": "OL-A2-0282",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0282]"
+        },
+        {
+          "id": "OL-A2-0293",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0293]"
+        },
+        {
+          "id": "OL-A2-0306",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0306]"
+        },
+        {
+          "id": "OL-A2-0308",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0308]"
+        },
+        {
+          "id": "OL-A2-0417",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0417]"
+        },
+        {
+          "id": "OL-A2-0425",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0425]"
+        },
+        {
+          "id": "OL-A2-0461",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0461]"
+        },
+        {
+          "id": "OL-A2-0468",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0468]"
+        },
+        {
+          "id": "OL-A2-0473",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0473]"
+        },
+        {
+          "id": "OL-A2-0474",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0474]"
+        },
+        {
+          "id": "OL-A2-0475",
+          "application_ref": "/original_duties/A2/items[id=OL-A2-0475]"
+        }
+      ],
+      "common_remainder": "Current open trace status and original compound closure unchanged; earlier accepted contributions not reopened."
+    },
+    "AC": {
+      "source": {
+        "file": "R38",
+        "selector": "[duty_id=<item.id>]"
+      },
+      "items": [
+        {
+          "id": "AC-A2-01",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#1-evidence-and-selected-scope",
+          "application": "Selected Toronto native job/delivery and deferred source/domain/forecast branches explicitly separated."
+        },
+        {
+          "id": "AC-A2-02",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "Evidence status and proposal/adoption/achievement separate for each loss/threshold/count/price."
+        },
+        {
+          "id": "AC-A2-03",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+          "application": "Five arms and mature-direct countercase; all original alternate/source exceptions retained."
+        },
+        {
+          "id": "AC-A2-04",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "G6 whole paid-month source/product/company cash, one-offs and founder time remain; buyer TCO separate."
+        },
+        {
+          "id": "AC-A2-05",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy",
+          "application": "Bounded native review, full assistance/queue evidence, no silent bespoke service or total founder cap."
+        },
+        {
+          "id": "AC-A2-06",
+          "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+          "application": "Six exact decision stages and claim-specific current evidence/readout owner, no fixture substitution."
+        }
+      ]
+    },
+    "OBS": {
+      "source": {
+        "file": "R39",
+        "selector": "row obligation_id=<item.id>"
+      },
+      "items": [
+        {
+          "id": "OBS-A1-01",
+          "I1_application": "No new lineage reliance or held ZIP/receipt access; original owner/readout unchanged."
+        },
+        {
+          "id": "OBS-A1-02",
+          "I1_application": "No historical sample reconstruction; known samples stay diagnostic, not representative."
+        },
+        {
+          "id": "OBS-A1-03",
+          "I1_application": "Exact current per-resource/field/use admission before future frame/capture/output."
+        },
+        {
+          "id": "OBS-A1-04",
+          "I1_application": "Primary I1 empirical route: actual frames/independent labels/cycles/work and locked quality readouts; none executed."
+        },
+        {
+          "id": "OBS-A1-05",
+          "I1_application": "Actual buyer loss/deadline/materiality/positive floor and useful repeated task evidence remain I3."
+        },
+        {
+          "id": "OBS-A1-06",
+          "I1_application": "No independent backup/restore claim from this local note or hashes."
+        },
+        {
+          "id": "OBS-A2-01",
+          "I1_application": "Actual implemented readout/current-authority/serving/correction paths remain I2/I4/O6 build evidence."
+        },
+        {
+          "id": "OBS-A2-02",
+          "I1_application": "Native Toronto quality does not prove source/domain reuse; actual quality/nondegradation/work increment remains."
+        },
+        {
+          "id": "OBS-A3-05",
+          "I1_application": "Native reference task does not assert real corporate linkage; original two-regime source gate retained."
+        }
+      ],
+      "common_remainder": "All nine remain open; every original owner/earliest_readout/required_evidence/blocks/landing is preserved by the exact source row, not replaced by I1."
+    },
+    "RC": {
+      "source": {
+        "file": "R40",
+        "selector": "Explicit remaining consolidation duties / RC-1–RC-4"
+      },
+      "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#8-original-duties-and-completion",
+      "application": "Claim-specific legacy/locator/current-use/full-definition duties survive; explicit normative disposition at O1/O2/O5, no archive certification."
+    }
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0003"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0004"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0005"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0006"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0007"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0008"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0009"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original": {
+        "file": "R01",
+        "selector": "Spec requirements emitted / REQ-POL-0010"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "I1_application": "Exact source/use/processor/retention/recipient authority applies also to labels, hashes, reports and reuse; original layers unchanged."
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "original": {
+        "file": "R02",
+        "selector": "[req_id=REQ-TIME-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "As-of evidence, availability and output clocks remain separate; late labels and corrections append; actual buyer/public timing proof survives."
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "original": {
+        "file": "R02",
+        "selector": "[req_id=REQ-TIME-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "As-of evidence, availability and output clocks remain separate; late labels and corrections append; actual buyer/public timing proof survives."
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "original": {
+        "file": "R02",
+        "selector": "[req_id=REQ-TIME-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "As-of evidence, availability and output clocks remain separate; late labels and corrections append; actual buyer/public timing proof survives."
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "original": {
+        "file": "R02",
+        "selector": "[req_id=REQ-TIME-0004]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "I1_application": "As-of evidence, availability and output clocks remain separate; late labels and corrections append; actual buyer/public timing proof survives."
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original": {
+        "file": "R03",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Scope isolation plus actual distinct useful increment and first/second/third platform/domain quality/work proof survive."
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original": {
+        "file": "R03",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I1_application": "Scope isolation plus actual distinct useful increment and first/second/third platform/domain quality/work proof survive."
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original": {
+        "file": "R03",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0003"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I1_application": "Scope isolation plus actual distinct useful increment and first/second/third platform/domain quality/work proof survive."
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "original": {
+        "file": "R04",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Frame/completeness/native literal and safe failure evidence constrain denominator and truth; no report repairs absent source evidence."
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "original": {
+        "file": "R04",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Frame/completeness/native literal and safe failure evidence constrain denominator and truth; no report repairs absent source evidence."
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "original": {
+        "file": "R04",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Frame/completeness/native literal and safe failure evidence constrain denominator and truth; no report repairs absent source evidence."
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original": {
+        "file": "R05",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Typed family/revision/resource/occurrence and immutable correction identities remain; no native-to-real-entity promotion."
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "original": {
+        "file": "R05",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Typed family/revision/resource/occurrence and immutable correction identities remain; no native-to-real-entity promotion."
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "original": {
+        "file": "R05",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Typed family/revision/resource/occurrence and immutable correction identities remain; no native-to-real-entity promotion."
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "original": {
+        "file": "R06",
+        "selector": "/new_requirements[req_id=REQ-NORM-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Independent target labels, relation calibration/abstention/yield/work and future blocking/pair/cluster gates retain actual human layer."
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "original": {
+        "file": "R06",
+        "selector": "/new_requirements[req_id=REQ-NORM-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Independent target labels, relation calibration/abstention/yield/work and future blocking/pair/cluster gates retain actual human layer."
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "original": {
+        "file": "R06",
+        "selector": "/new_requirements[req_id=REQ-NORM-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I1_application": "Independent target labels, relation calibration/abstention/yield/work and future blocking/pair/cluster gates retain actual human layer."
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "original": {
+        "file": "R07",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "R01–R05 and support/cause/materiality/duplicate/correction meanings scored separately; no invented transition or charged retry."
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "original": {
+        "file": "R07",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "R01–R05 and support/cause/materiality/duplicate/correction meanings scored separately; no invented transition or charged retry."
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "original": {
+        "file": "R07",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0003]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "R01–R05 and support/cause/materiality/duplicate/correction meanings scored separately; no invented transition or charged retry."
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "original": {
+        "file": "R08",
+        "selector": "Spec requirements emitted / REQ-SEC-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Current tenant/principal/purpose/reader controls apply at label/claim disclosure and completed-result reuse, not only study start."
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "original": {
+        "file": "R08",
+        "selector": "Spec requirements emitted / REQ-SEC-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Current tenant/principal/purpose/reader controls apply at label/claim disclosure and completed-result reuse, not only study start."
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "original": {
+        "file": "R09",
+        "selector": "Spec requirements emitted / REQ-JOB-0001"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Finite original budget and immutable current approved artifact/readout; no agent self-approval or threshold relaxation."
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "original": {
+        "file": "R09",
+        "selector": "Spec requirements emitted / REQ-JOB-0002"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I1_application": "Finite original budget and immutable current approved artifact/readout; no agent self-approval or threshold relaxation."
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "original": {
+        "file": "R10",
+        "selector": "/new_requirements[req_id=REQ-OPS-0001]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I1_application": "Restore/current-authority and real work/runtime proof remain before reliance; historic readout hash is not current authority."
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "original": {
+        "file": "R10",
+        "selector": "/new_requirements[req_id=REQ-OPS-0002]"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "I1_application": "Restore/current-authority and real work/runtime proof remain before reliance; historic readout hash is not current authority."
+    },
+    {
+      "id": "REQ-UX-0500",
+      "original": {
+        "file": "R11",
+        "selector": "Spec requirements emitted / REQ-UX-0500"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "I1_application": "Human comprehension/accessibility and actual live presentation-performance layers remain outside source-quality arithmetic."
+    },
+    {
+      "id": "REQ-UX-0501",
+      "original": {
+        "file": "R11",
+        "selector": "Spec requirements emitted / REQ-UX-0501"
+      },
+      "layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "I1_application": "Human comprehension/accessibility and actual live presentation-performance layers remain outside source-quality arithmetic."
+    }
+  ],
+  "all_original_requirement_status": "Proposed; all original acceptance layers unpassed. Exact primary definitions and original proof conjuncts control; I1 narrows no human/public/live duty.",
+  "dataset_contract": {
+    "base_study": {
+      "file": "R19",
+      "selector": "B3 study v1"
+    },
+    "base_label": {
+      "file": "R18",
+      "selector": "B3 label v1"
+    },
+    "target": "Toronto native permit-reference synchronization, admitted active/current-cleared and exact optional historical scope",
+    "truth_unit": "native occurrence family at frozen decision cut; revisions/resources/correction descendants grouped",
+    "precision_frame": "QO released native bundles plus all attempt/opportunity accounting",
+    "opportunity_frame": "QR independently frozen portfolio and scheduled task/source-member/event truth",
+    "initial_evaluation": "census manageable admitted finite frame; otherwise frozen probability design with family inclusion probabilities/weights",
+    "roles": [
+      "training/development",
+      "calibration/development-validation",
+      "untouched representative test",
+      "purposive challenges"
+    ],
+    "label_verdicts": [
+      "supported",
+      "contradicted",
+      "uncertain",
+      "undecidable",
+      "unavailable",
+      "not_applicable"
+    ],
+    "state_authority": "Existing B3 study lifecycle; no product state or permission write",
+    "contract_landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+    "actual_state": "planned",
+    "actual_T0": null,
+    "actual_actors": null,
+    "achieved_quality": false
+  },
+  "proposed_policy": {
+    "adoption": "Q4 pending; not current authority",
+    "loss_units": "normalized review-equivalent policy units, not actual currency or measured buyer loss",
+    "safe_exception_loss": 1,
+    "material_wrong_update_loss": 100,
+    "maximum_expected_material_error_loss_per_released_bundle": 0.5,
+    "ME_ceiling": 0.005,
+    "useful_yield_floor": 0.8,
+    "weekly_quality_review_minutes": 120,
+    "reserved_required_triage_minutes": 30,
+    "ordinary_case_planning_minutes": 6,
+    "ordinary_weekly_case_limit": 15,
+    "unknown_actual_loss": "narrow or disable automatic reliance until exact supported policy chosen",
+    "hard_invariants": "zero tolerated known policy/tenant/silent-completeness/fabrication/unsupported-merge-or-forecast/unowned-correction violations",
+    "joint_confirmation_alpha": {
+      "ME_upper": 0.025,
+      "yield_lower": 0.025
+    },
+    "correction_followup_proposal": {
+      "days": 30,
+      "ascertainment_days": 7,
+      "not_a_future_error_free_guarantee": true
+    },
+    "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy"
+  },
+  "arithmetic": {
+    "kind": "scalar illustrative calculations only; no executable metric, readout or authority model authored",
+    "source_method": {
+      "file": "R17",
+      "selector": "Uncertainty and predeclared inference / independent zero-error illustration"
+    },
+    "recipe_python_stdlib": "import math\nfor alpha in (.05,.025):\n    for p0 in (.01,.005,.001):\n        n=math.ceil(math.log(alpha)/math.log1p(-p0))\n        print(alpha,p0,n,(1-.001)**n,(1-.0001)**n)\nfor n in (6,12,20,42,299,300,598,736):\n    print(n,1-.05**(1/n),1-.025**(1/n))\nprint(.025**(1/17),1/300,2/300)\nprint(min(15,(120-30)//6),min(15,(120-30)//18))\nprint(130-(20+99))",
+    "zero_error_results": [
+      {
+        "alpha": 0.05,
+        "ceiling": 0.01,
+        "n_zero_errors": 299,
+        "zero_error_probability_if_true_p_001": 0.741448480636736,
+        "zero_error_probability_if_true_p_0001": 0.9705411318974408
+      },
+      {
+        "alpha": 0.05,
+        "ceiling": 0.005,
+        "n_zero_errors": 598,
+        "zero_error_probability_if_true_p_001": 0.5497458494385243,
+        "zero_error_probability_if_true_p_0001": 0.9419500887047657
+      },
+      {
+        "alpha": 0.05,
+        "ceiling": 0.001,
+        "n_zero_errors": 2995,
+        "zero_error_probability_if_true_p_001": 0.04996170339735625,
+        "zero_error_probability_if_true_p_0001": 0.7411776224517861
+      },
+      {
+        "alpha": 0.025,
+        "ceiling": 0.01,
+        "n_zero_errors": 368,
+        "zero_error_probability_if_true_p_001": 0.6919897588949442,
+        "zero_error_probability_if_true_p_0001": 0.9638671162155659
+      },
+      {
+        "alpha": 0.025,
+        "ceiling": 0.005,
+        "n_zero_errors": 736,
+        "zero_error_probability_if_true_p_001": 0.47884982641548307,
+        "zero_error_probability_if_true_p_0001": 0.9290398177217113
+      },
+      {
+        "alpha": 0.025,
+        "ceiling": 0.001,
+        "n_zero_errors": 3688,
+        "zero_error_probability_if_true_p_001": 0.02497586725173856,
+        "zero_error_probability_if_true_p_0001": 0.6915509561944225
+      }
+    ],
+    "independent_upper_alpha05": {
+      "6": 0.39303776899708276,
+      "12": 0.22092219194555585,
+      "20": 0.13910834066826516,
+      "42": 0.06884260784039486,
+      "299": 0.009969146792899286,
+      "300": 0.00993608194445772,
+      "598": 0.004997058694246492,
+      "736": 0.004062016018749337
+    },
+    "yield_all17_lower_alpha025": 0.8049356770309067,
+    "finite_census_unknown_error_bounds": {
+      "one_of_300": 0.0033333333333333335,
+      "two_of_300": 0.006666666666666667
+    },
+    "review_case_capacity": {
+      "6_minutes": 15,
+      "18_minutes": 5
+    },
+    "buyer_illustration_advantage_currency_per_month": 11,
+    "buyer_positive_floor_outcomes": {
+      "hypothetical10": "arithmetic condition satisfied only",
+      "hypothetical15": "arithmetic condition failed"
+    },
+    "interpretation": "No representative performance or powered actual study; illustrative736 zero-error plan has47.88498% chance at true0.1% error and92.90398% at0.01%. No arbitrary effective n."
+  },
+  "customer_advantage": {
+    "authority": {
+      "file": "R30",
+      "selector": "§4 Meaningful margin and decision"
+    },
+    "formula": "(customer_TCO_alternative(H)-customer_TCO_Enargeia(H))/H >= m",
+    "m": "strictly positive buyer-supported materiality floor in same supported currency/month, frozen before outcomes",
+    "independent_conditions": [
+      "correctness/nondegradation",
+      "supported task deadline/action delay"
+    ],
+    "actual_m": null,
+    "actual_currency_and_values": null,
+    "no_double_count": "Subscription once; all customer work once; provider costs separate except actual charges; forward sunk alternative setup zero; equal1/3/12month sensitivities",
+    "no_inferred_authority_or_success": [
+      "CAD99 proposal",
+      "12 exploratory budgets",
+      "H6/H7 synthetics"
+    ]
+  },
+  "decision_stages": {
+    "authority": {
+      "file": "R30",
+      "selector": "§7 Distinct release and evidence decisions"
+    },
+    "ids": [
+      "D-ENG",
+      "D-QUALITY",
+      "D-EXPERIMENT",
+      "D-PUBLIC-CLAIM",
+      "D-LAUNCH",
+      "D-SCALE"
+    ],
+    "I1_landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+    "current_all": "unpassed; adopted thresholds absent",
+    "noncircular": "Study start readiness does not require its own future quality/human/payment/renewal outcomes; exact safe/authorized finite exposure required."
+  },
+  "additive_seam": {
+    "owner": "I1/B3/I3/G6 with J1 persistence convergence",
+    "landing": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences",
+    "records": [
+      "charter",
+      "frame/evaluation unit",
+      "initial label/adjudication",
+      "immutable locked readout",
+      "current-authority reliance reference"
+    ],
+    "upstream_authority": "F1/F6/G3 current use; F2 observation/batch/coverage; F3 native handles/resolution; F5 case/event version; G2 publication/private reference; G6 work/cash/window. Research IDs never become product IDs.",
+    "before_implementation": "J1 exact compatible foreign-key/nullability/uniqueness/immutability joins; later I2/I4 actual entrypoint/readout decisive negatives including completed-result reuse."
+  },
+  "new_requirements": [
+    {
+      "req_id": "REQ-QUALITY-0001",
+      "unit_id": "I1",
+      "title": "Bind quality decisions and claims to complete frozen readouts",
+      "definition_path": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "selector": "Spec requirements emitted / REQ-QUALITY-0001",
+      "note_anchor": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#spec-requirements-emitted",
+      "spec_anchor": "",
+      "owner": "I1/B3/I3/G6/F1/F6/H5/J1/I2/I4",
+      "outline_ids": "OL-A2-0134;OL-A2-0141;OL-A2-0179;OL-A2-0228;OL-A2-0282;OL-A2-0308;OL-A2-0468",
+      "decision_ids": "Q-3;Q-4;Q-5",
+      "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;human-completed",
+      "all_layers_status": "unpassed",
+      "disposition": "proposed; RC3/O1/O2/O5 adoption required",
+      "distinct_delta": "Cross-layer frozen evaluation-to-decision/claim binding; NORM0003 remains original relation-label/calibration duty."
+    }
+  ],
+  "reserved_unused": "REQ-QUALITY-0002..0099",
+  "new_general_observations": [],
+  "contract_landings": {
+    "questions": [
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#2-dataset-units-and-scoring-contract",
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#4-proposed-loss-yield-and-work-policy"
+    ],
+    "deliverables": [
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#5-uncertainty-precision-and-feasible-readouts"
+    ],
+    "acceptance": [
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#3-frames-splits-and-labels",
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#6-benchmarks-dependence-and-later-extensions",
+      "docs/design/I1_quality-ground-truth-and-decision-thresholds.md#7-versioned-readout-ownership-and-decision-consequences"
+    ]
+  },
+  "resource_use": {
+    "external_source_actions": 0,
+    "searches": 0,
+    "native_requests": 0,
+    "inference_requests": 0,
+    "software_downloads": 0,
+    "account_payment_outreach_publication_production": 0,
+    "spawned_agents": 0,
+    "tokens_cash_active_attention": "unknown",
+    "elapsed_allocated_windows_owner": "root execution-state"
+  },
+  "files": {
+    "R01": {
+      "path": "docs/research/B1_access_rights_framework.md",
+      "sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea"
+    },
+    "R02": {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406"
+    },
+    "R03": {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc"
+    },
+    "R04": {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    "R05": {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    },
+    "R06": {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17"
+    },
+    "R07": {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be"
+    },
+    "R08": {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687"
+    },
+    "R09": {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d"
+    },
+    "R10": {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87"
+    },
+    "R11": {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283"
+    },
+    "R12": {
+      "path": "docs/design/I1_artifacts/P01_scope.json",
+      "sha256": "c0471fbb488857726b2c2cd2b0f2e4f7c2463ae4093a9554dce121c709a4fde1"
+    },
+    "R13": {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "19806e46f651e183d070b0015050df99cba852671c3ddcf0866ed6d83aed0107"
+    },
+    "R14": {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb"
+    },
+    "R15": {
+      "path": "docs/research/B3_temporal_evaluation_protocol.md",
+      "sha256": "ae27b8696d7bd627e89efb7f4e8e00a017e80ddc9b6aa5aa3889381bb6103497"
+    },
+    "R16": {
+      "path": "docs/research/B3_artifacts/operating_protocol.md",
+      "sha256": "c3826107e7ba1ac32cc1aa027875a842e65cbe1a8e766d9ed7eea7b9579b8fd5"
+    },
+    "R17": {
+      "path": "docs/research/B3_artifacts/metrics.md",
+      "sha256": "550d00e5948e1ac7c908d474d712c9cc753acebd3fd32e7379d963047ab7a26b"
+    },
+    "R18": {
+      "path": "docs/research/B3_artifacts/label_template.json",
+      "sha256": "6808681b4f6c53090387c97825739cecf8fd3015f61528919fe516962dad8f7d"
+    },
+    "R19": {
+      "path": "docs/research/B3_artifacts/study_template.json",
+      "sha256": "be0886702b6fa603e7a1402075a6999bc91993f1a21268f4321aa27669d10660"
+    },
+    "R20": {
+      "path": "docs/research/B2_artifacts/matched_task_protocol.md",
+      "sha256": "0c4aa8079d7c8bfc89c755c02b747f2bf07b66321ad1fcfc2b652ac9be6e6420"
+    },
+    "R21": {
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "sha256": "ddbbcce6ee4fd09fbab57f4334c8be2b04351f24b86ab15013377f9cc7472fe2"
+    },
+    "R22": {
+      "path": "docs/research/C17_toronto_sf_permit_sources.md",
+      "sha256": "06bce69cef4ba995b5028430cf27870ae8c2508628e74d05617940fe51b7f3d0"
+    },
+    "R23": {
+      "path": "docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e"
+    },
+    "R24": {
+      "path": "docs/design/F2_source-contracts-and-reproducible-acquisition.md",
+      "sha256": "7ee8a7e5b05a48273b2c78d1734d9b443b9aaed14e14b258d3df7e10302846e2"
+    },
+    "R25": {
+      "path": "docs/design/F3_typed-identities-and-temporal-model.md",
+      "sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8"
+    },
+    "R26": {
+      "path": "docs/design/F4_normalization-and-resolution-contracts.md",
+      "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c"
+    },
+    "R27": {
+      "path": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md",
+      "sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86"
+    },
+    "R28": {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77"
+    },
+    "R29": {
+      "path": "docs/design/G6_economics-workload-and-operational-controls.md",
+      "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96"
+    },
+    "R30": {
+      "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+      "sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925"
+    },
+    "R31": {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853"
+    },
+    "R32": {
+      "path": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+      "sha256": "18d3aaca2f9ff47922b36d0703a827e752f9cea6cbc0c5ce3e866859ef5f47ba"
+    },
+    "R33": {
+      "path": "docs/research/H7_artifacts/P01_contract.json",
+      "sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24"
+    },
+    "R34": {
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200"
+    },
+    "R35": {
+      "path": "docs/design/H6_artifacts/P01_contract.json",
+      "sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d"
+    },
+    "R36": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891"
+    },
+    "R37": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b"
+    },
+    "R38": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122"
+    },
+    "R39": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a"
+    },
+    "R40": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3"
+    },
+    "R41": {
+      "path": "docs/planning/registers/requirement-map.csv",
+      "sha256": "badb8c92afa5b168df437f375be64c30e73d825ceba75733e302c149607f823b"
+    }
+  },
+  "author_checks": {
+    "structural_only": "JSON parse, exact59/74/6/9/37 reference sets, scalar arithmetic recomputation; not evidence of actual source/runtime/quality behavior.",
+    "result": "PASS structural reference/layer parity and scalar arithmetic only; no executable metric/readout/model/product behavior tested."
+  },
+  "frozen_at": "2026-11-11T17:59:41.052102+00:00",
+  "candidate_primary_sha256": "cc9b66c34e3637b79c2169db668ad9b16dd615357300fc4fab11c80429419474"
+}

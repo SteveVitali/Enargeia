@@ -1,0 +1,43 @@
+# D5-P11 independent review
+
+Criteria frozen and current first-policy-read concurrence: 2026-11-08T01:34:50.059432+00:00. No external action or author candidate received. Reviewer owns this file only; root owns release/shared state. Applied synthesize-spec/run and the exact D5-P11 manifest.
+
+## Prospective source/method/context decision
+
+Concur with one separately counted direct HTTPS GET of `https://www.ucla.edu/terms-of-use` under B1 R1 ordinary public-policy qualification, only after root records the exact gate/release and passing preflight. The exact URL was observed through P09's official-index footer. The policy original remains unread: P09 delivered an explicitly rewritten representation, not an original; no publisher denial/conflict or lost inspected original was established. Unknown policy supplies neither permission for the RFQ nor a prohibition. Preserve P09's three requests, directory incident, costs, stopped disposition and revision uncertainty.
+
+Purpose: current source-use qualification for short private commercial-research facts. Whole receipt is expected to be an ordinary official institutional policy page with incidental institutional/professional navigation, names or business contacts. Assess receipt/disclosure through the existing platform actors/processors in this established research context; no new processor or real operator-country/legal-party assumption. This is a narrow low-impact public-policy reading decision, not underlying record-corpus or product-use clearance. No accounts, payments, agreements, contacts/extraction, directory/proposal corpora, private/sensitive material, outreach or publication. Unexpected outside-scope material stops the path without following/extracting/retaining values; no exclusion or erasure claim.
+
+Reuse accepted SOURCE_ORIGINAL_INTAKE decision/invocation/limitations/adoption, note SHA `a8ac60358ed4bea422fbb51f87fd957753c29c64c3fd7638dd126b084228b589`, code SHA `5f55b80d9b80841ffc95d04ef4311868abbc6d355742924aeb24eec71a9a2854`. Prospective command extracts and pins that code and replaces only its final `selftest()` with `fetch("https://www.ucla.edu/terms-of-use")`. No synthetic rerun or method reaudit. One GET; 1,000,000 application bytes plus sentinel; 12,000 characters/24,000 UTF-8 output bytes; inner/outer32768 tokens; socket10s/alarm30s. No redirects/retries, cookies/credentials, raw source files/hashes/cache or browser impersonation. These limits do not establish wire/platform erasure, rendering equivalence, completeness or publisher rights.
+
+## Frozen criteria
+
+1. Inspect actual delivered extent and all relevant policy qualifications; distinguish parsed original from summary, loss, challenge and unsupported/incomplete material. Script/form/handler signals require actual materiality assessment, not automatic acceptance/rejection. Any sanitized failure stops with fixed reason/status/class only; no rerun, fallback, query or same-batch reopening.
+2. A valid policy original must support the actual scoped RFQ path before any substantive release. Relevant linked/visual/dynamic dependencies or conflict keep dependent use stopped. Successful transport alone supplies no permission. Retain one policy capsule here of at most60 words; elsewhere conditions by reference, no duplicated paraphrase or prose quotes.
+3. If separately released, inspect only the already observed official commissioning RFQ. Preserve actual service role, procurement/selection steps, native submission/selection deadlines and counterevidence. A deadline is not award/appointment, commissioning classification, equipment cutoff, current availability or publication/receipt timing.
+4. Compare only supported notice additions with F4's qualified manual account. Separate institutional relationship, project assignment, prior knowledge and concrete next decision under revised §8. No C11 project join, buyer testimony, purchasing authority, useful early signal or recurring demand inferred. F8's finite parity result remains unchanged.
+5. Candidate must preserve provenance, actual request/inspection intervals, capture/status/limits and exact documentary contribution or accurate failure. Full D5, B2 breadth/comparison, OBS/RC, unused REQ-INSTMKT0001..0199, Q3/Q4/Q5/O5/O6 and other source holds remain.
+
+## Limits and intake
+
+P11 maximum7 additional resources, reviewer5/author2, within the old plan's remaining allowance; no reset of old10 or other historical work. Per substantive document reviewer60/author100/root20 derived words, combined180 or stricter. Ephemeral continuous originals only, concise lawful factual derivatives/locators; recheck2026-11-13T00:00:00Z or earlier material trigger. No source grant by this review. Wall25/allocated50/files11/correction1 remain root-controlled.
+
+Scoped inputs read; oversized local selections were rejected before delivery and split. One checked P09 review view also included local action1/intake paragraphs; the findings selection also returned cross-referenced IR-D3-P02-SCOPE. These narrow extra local passages exposed no held source/metadata or new source originals; no additional audit follows. No repository/held-file discovery, method tests or external requests occurred.
+
+External actions:0. Awaiting exact root release/preflight.
+
+## Action 1 — controlled policy-original attempt stopped
+
+Root exact release2026-11-08T01:36:06.084690Z and reported preflight PASS. Executed the manifest's literal pinned command once, explicit workdir/login:false, inner/outer32768-token budgets; surrounding observed interval2026-11-08T01:36:45.927Z–01:36:46.470Z. Exact request/response instants within that interval unknown. Process exit1 after0.381210875s; no yielded process or second invocation. The complete delivered output was the fixed diagnostic `STOP: embedded content: completeness unsupported; inspect actual delivery` followed by newline. No policy body, parsed text, source-bearing exception, numeric HTTP status or byte/character receipt count was delivered. No truncation or rewritten-summary marker observed; no partial original was inspected or lost. Application receipt remains bounded by the released recipe, but actual received extent is not exposed by this failure.
+
+This is an observed method/completeness failure; it establishes no publisher denial, conflicting policy clause, legal prohibition, source-wide absence or actual policy terms. No source-policy capsule is supportable. No retry, alternative transport, linked-resource request, query or RFQ retrieval followed. No raw source retained/hash computed, and no source values adopted. P11 reviewer1/5, author0/2, aggregate1/7; earlier P09 three requests/costs remain separate and preserved.
+
+**Source-only freeze 2026-11-08T01:37:08.635869+00:00:** Zero admissible policy or substantive commissioning originals. The actual notice remains a locator, F4/J1/J2 timing and role unknowns are unchanged, and no author substantive release is supportable. Recommend accurate bounded failure disposition only. Current source path STOPPED; unused allowance is not authority. Full D5 and all prior source/founder obligations remain.
+
+## Final candidate review — bounded correction
+
+Reviewed 2026-11-08T01:46:12.061181+00:00, after root-reported source-intake closure2026-11-08T01:45:42.173431Z and local-only preflight PASS. Exact primary candidate SHA256 `d90dfa22883a2a18762ded692edebc9d951c0fd0c29fc3e8e8f251907d5eda06`; inspected only the existing P09 section and new P11 paragraph before §6. Diagnostic, request interval/count, no-original/no-RFQ outcome and source/rights uncertainty accurately match continuous evidence. No external act.
+
+One narrow correction: the final sentence groups “F4 timing qualification” among matters remaining unverified, potentially demoting F4's accepted documented manual-process finding. Preserve F4 unchanged and identify only notice-specific timing/additions and buyer-value implications as unverified. This affects that clause alone; the failure account otherwise passes. No publisher/market inference or full-D5 closure is supported.
+
+**Final disposition — PASS for accurate bounded failure account, 2026-11-08T01:46:32.164503+00:00.** Affected-clause review of corrected primary SHA256 `e920121cbf54438441caeaeffb454e84303a3c780dd860ca700587f0cb7b6bcb` confirms F4 explicitly remains unchanged; notice-specific timing and buyer-value implications remain unverified. The sole wording defect is resolved in one correction. This acceptance covers the failure disposition only: source path/substantive investigation remain stopped, no policy/RFQ facts or full-D5 completion follow, and all prior requests/costs/holds survive. Final P11 reviewer1, author0, aggregate1; no further source action.

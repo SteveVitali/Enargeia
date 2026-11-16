@@ -1,0 +1,59 @@
+{
+  "source": "docs/design/engine-phase2/D203-execution-journey.json",
+  "source_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+  "selections": [
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/evidence_class",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/codec",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/execution_request",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/independent_expected_reference_labels",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/emission_batch",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/accepted_assertions",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/source_link_index_rows",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/source_subject_rows",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/correction",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/forbidden_effects",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    }
+  ],
+  "source_selection_deep_equality_verified": true,
+  "schema_closure_unresolved": [],
+  "schema_owner": "DATA00J0"
+}

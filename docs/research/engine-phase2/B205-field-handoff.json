@@ -1,0 +1,266 @@
+{
+  "unit": "B205 affected field handoff for D203",
+  "created_at_utc": "2026-11-15T21:50:42Z",
+  "status": "documentary field contract support only; designer owns normative binding; no source activation",
+  "frozen_report_changed": false,
+  "additional_source_reads": [],
+  "evidence_basis": "Prior B205 tool-rendered primary references retained in conversation; no new web target, source reread, dataset/API call or example-row reliance.",
+  "schema_version": "v2.0.0",
+  "source_page_last_updated": "2026-09-17",
+  "source_read_date_utc": "2026-11-15",
+  "sources": {
+    "Place": {
+      "url": "https://docs.overturemaps.org/schema/reference/places/place/",
+      "scope": "Rendered field table lines 25-75 plus displayed schema/version date. Publisher example lines 76 onward excluded from field-shape inference."
+    },
+    "Brand": {
+      "url": "https://docs.overturemaps.org/schema/reference/places/types/brand/",
+      "scope": "Description and field table lines 29-47; version/update date."
+    },
+    "Sources": {
+      "url": "https://docs.overturemaps.org/schema/reference/common/sources/",
+      "scope": "Underlying list<SourceItem> type and minimum-length/uniqueness constraints lines 42-53; version/update date."
+    },
+    "SourceItem": {
+      "url": "https://docs.overturemaps.org/schema/reference/common/source_item/",
+      "scope": "Rendered field table lines 42-70, particularly property/dataset/license/record_id/update_time/confidence/provider/resource/version. No linked type definitions inspected."
+    }
+  },
+  "fields": [
+    {
+      "path": "id",
+      "documented_type": "Id",
+      "optional": false,
+      "inspected_semantics": "Feature identifier; GERS association applies only when the feature represents an entity that belongs to GERS.",
+      "uninspected_details": [
+        "Underlying primitive, length/pattern and precise GERS-membership validation were not inspected."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "version",
+      "documented_type": "FeatureVersion",
+      "optional": false,
+      "inspected_semantics": "Named feature-version field.",
+      "uninspected_details": [
+        "Underlying primitive, bounds, ordering/reset semantics and relation to release version were not inspected."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "theme",
+      "documented_type": "literal \"places\"",
+      "optional": false,
+      "inspected_semantics": "Place theme discriminator.",
+      "uninspected_details": [],
+      "source": "Place"
+    },
+    {
+      "path": "type",
+      "documented_type": "literal \"place\"",
+      "optional": false,
+      "inspected_semantics": "Place feature-type discriminator.",
+      "uninspected_details": [],
+      "source": "Place"
+    },
+    {
+      "path": "geometry",
+      "documented_type": "geometry; allowed geometry type Point",
+      "optional": false,
+      "inspected_semantics": "Position of the place; point representation.",
+      "uninspected_details": [
+        "CRS, coordinate serialization/order, precision and geometry validity constraints were not inspected. No building/site foreign key is present in this field."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "names",
+      "documented_type": "Names",
+      "optional": true,
+      "inspected_semantics": "Known names of the feature.",
+      "uninspected_details": [
+        "The linked Names type and nested members were not inspected. Do not infer primary/common/rules layout from excluded publisher examples."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "basic_category",
+      "documented_type": "SnakeCaseString",
+      "optional": true,
+      "inspected_semantics": "Basic-level place category.",
+      "uninspected_details": [
+        "String grammar, allowed vocabulary and taxonomy version/compatibility were not inspected."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "taxonomy",
+      "documented_type": "Taxonomy",
+      "optional": true,
+      "inspected_semantics": "Structured category representation containing primary classification, hierarchy and alternate categories.",
+      "uninspected_details": [
+        "Linked type not inspected: exact nested member names, member types, optionality and hierarchy direction are unknown. Descriptive words are not a verified field schema."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "brand",
+      "documented_type": "Brand",
+      "optional": true,
+      "inspected_semantics": "Publisher-associated brand.",
+      "uninspected_details": [
+        "No legal owner/operator/franchise identity semantics supplied."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "brand.names",
+      "documented_type": "Names",
+      "optional": true,
+      "inspected_semantics": "Known names of the brand.",
+      "uninspected_details": [
+        "Names nested schema not inspected."
+      ],
+      "source": "Brand"
+    },
+    {
+      "path": "brand.wikidata",
+      "documented_type": "WikidataId",
+      "optional": true,
+      "inspected_semantics": "Wikidata identifier for the brand.",
+      "uninspected_details": [
+        "Underlying representation/pattern and validation rules not inspected."
+      ],
+      "source": "Brand"
+    },
+    {
+      "path": "operating_status",
+      "documented_type": "OperatingStatus",
+      "optional": true,
+      "inspected_semantics": "Continued operation, temporary hiatus or permanent closure; not opening-hours or current time-of-day state. The Place table explicitly names literal permanently_closed and couples it with confidence 0.",
+      "uninspected_details": [
+        "Linked OperatingStatus definition not inspected; complete enum literals and null handling are unknown. Do not infer other literals from excluded publisher examples."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "confidence",
+      "documented_type": "ConfidenceScore",
+      "optional": true,
+      "inspected_semantics": "Publisher confidence that the place exists, documented range 0..1; zero indicates no longer exists and is paired with permanently_closed; missing means insufficient information to estimate.",
+      "uninspected_details": [
+        "Underlying numeric serialization and validation details not inspected. Not match confidence, legal identity confidence or independently calibrated truth."
+      ],
+      "source": "Place"
+    },
+    {
+      "path": "sources",
+      "documented_type": "Sources = list<SourceItem>",
+      "optional": true,
+      "inspected_semantics": "Lineage for the feature or its properties. When present, documented minimum length 1 and unique items.",
+      "uninspected_details": [
+        "Exact equality rule for uniqueness and allowed missing/null serialization were not inspected."
+      ],
+      "source": "Sources"
+    },
+    {
+      "path": "sources[].property",
+      "documented_type": "JsonPointer",
+      "optional": false,
+      "inspected_semantics": "Identifies the field supported by this source item; empty string applies to whole feature except properties with dedicated source items. Nonempty pointer applies to the specified property.",
+      "uninspected_details": [
+        "JsonPointer concrete validation/escaping implementation not inspected."
+      ],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].dataset",
+      "documented_type": "string",
+      "optional": true,
+      "inspected_semantics": "Source dataset name.",
+      "uninspected_details": [],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].license",
+      "documented_type": "StrippedString",
+      "optional": true,
+      "inspected_semantics": "Source licence name; documentation recommends an SPDX identifier when available and says omitted licence information needs provider clarification.",
+      "uninspected_details": [
+        "StrippedString concrete normalization not inspected; identifier is not an admission or permission decision."
+      ],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].record_id",
+      "documented_type": "string",
+      "optional": true,
+      "inspected_semantics": "Record identifier within the source dataset; dataset-specific format.",
+      "uninspected_details": [],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].update_time",
+      "documented_type": "datetime",
+      "optional": true,
+      "inspected_semantics": "Last update time of the upstream source record.",
+      "uninspected_details": [
+        "Timezone/serialization/precision rules not inspected; this is not place opening or operating-validity time."
+      ],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].confidence",
+      "documented_type": "ConfidenceScore",
+      "optional": true,
+      "inspected_semantics": "Confidence from the source dataset, range 0..1, particularly relevant to ML-derived data.",
+      "uninspected_details": [
+        "Exact calibrated meaning is source-specific/unknown; not automatically the top-level place confidence or an external-match score."
+      ],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].provider",
+      "documented_type": "SnakeCaseString",
+      "optional": true,
+      "inspected_semantics": "Provider label; documented minimum length 1.",
+      "uninspected_details": [
+        "SnakeCaseString grammar not inspected."
+      ],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].resource",
+      "documented_type": "SnakeCaseString",
+      "optional": true,
+      "inspected_semantics": "Subject/type of data supplied by provider; documented minimum length 1.",
+      "uninspected_details": [
+        "SnakeCaseString grammar not inspected."
+      ],
+      "source": "SourceItem"
+    },
+    {
+      "path": "sources[].version",
+      "documented_type": "NoWhitespaceString",
+      "optional": true,
+      "inspected_semantics": "Sortable identifier for resource snapshot; documented minimum length 1.",
+      "uninspected_details": [
+        "Exact sorting algorithm and NoWhitespaceString validation not inspected; do not assume chronological timestamp semantics."
+      ],
+      "source": "SourceItem"
+    }
+  ],
+  "semantic_invariants": [
+    "The Brand page says multiple brands at one location are represented by separate places, each with its own brand. Equal point/address must not force listing deduplication.",
+    "SourceItem property-specific provenance takes precedence in scope over whole-feature provenance; retain contributor lineage rather than treating Overture as independent corroboration of its own upstream source.",
+    "The inspected Place field table has no site/building foreign-key field; generated building/site associations are separately evidenced relation proposals.",
+    "Do not instantiate verified LegalOrganization, Site, Building or EstablishmentEpisode solely from this publisher feature.",
+    "Optional in the table does not independently establish whether a missing member and explicit null are both accepted by the source schema."
+  ],
+  "design_disposition": {
+    "safe_now": "Register source-native listing grain and exact named top-level fields with documented named-type dependencies and evidence-scoped assertions. Model relation proposals separately; keep uninspected nested structures non-admitted until their typed projection is specified.",
+    "implementation_gate": "Before a strict executable source parser/profile is called complete, resolve linked type definitions and selected nested projections with admitted exact-version schema evidence. Do not fill absent knowledge from memory or publisher example values.",
+    "smallest_profile_choice": "If names/taxonomy nested projections are not resolved in this amendment, explicitly omit their extraction from the activation allowlist and record the missing capability; do not hide them in an untyped extension blob or claim full supported name/category query coverage.",
+    "not_checked": "No actual Overture release, schema file, feature, GERS registry entry, crosswalk, licence grant, geography coverage or independent accuracy was checked."
+  }
+}

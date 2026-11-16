@@ -1,0 +1,229 @@
+{
+  "schema": "enargeia.phase2.O202.recheck-inputs/1",
+  "reviewed_at": "2026-11-13T03:00:49Z",
+  "status": "affected-only-recheck-complete-R1-closed",
+  "read_boundary": "Exact named files only; no repository enumeration, held metadata, old absolute import target access, source/runtime/external actions or canonical writes.",
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "bytes": 15364,
+      "read_scope": "Full applicable repository instructions"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "bytes": 345541,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/packet-index.json",
+      "sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "bytes": 259601,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "245b1cd5e28964b3a48175bba096b94f32450c9aae8b7d6dc21d9a249af2a157",
+      "bytes": 380312,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O203-documentary-relocations.json",
+      "sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+      "bytes": 13159,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O203-correction-handoff.json",
+      "sha256": "0d345d73182e94eea4313cdd27ccd34814157d7109de50df2c191d46389cf79a",
+      "bytes": 2714,
+      "read_scope": "Full correction handoff"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O203-relocation-check.json",
+      "sha256": "31384c3282b57f8b0cff44b4b8356515aa6fe9ed0c22f6fdc461f43b38fd3fa2",
+      "bytes": 4451,
+      "read_scope": "Full exact current report, 17 positive documentary bindings and four rejected mismatch cases; root harness not independently rerun"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/review-inputs/O202-integrated-baseline/snapshot-manifest.json",
+      "sha256": "1e82466fb664d36427caf4a8bc20a42382e69cc8de0b36fc76e764a96c95d778",
+      "bytes": 1572,
+      "read_scope": "Full manifest; all five snapshot hashes verified"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/review-inputs/O202-integrated-baseline/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c",
+      "bytes": 343561,
+      "read_scope": "Full-byte hash verification; main/packet/map compared to corrected candidate, other snapshots identity only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/review-inputs/O202-integrated-baseline/packet-index.json",
+      "sha256": "6c8ebf56cace8438be7199c4eabb6b6c8539de6a57aeb7adf052905369a4c6f6",
+      "bytes": 257732,
+      "read_scope": "Full-byte hash verification; main/packet/map compared to corrected candidate, other snapshots identity only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-synthesis-map.json",
+      "sha256": "04854606e4db7231355720ab81688308b4d8b4a76984243e6079f1e6311fae9d",
+      "bytes": 378425,
+      "read_scope": "Full-byte hash verification; main/packet/map compared to corrected candidate, other snapshots identity only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-inputs.json",
+      "sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "bytes": 46168,
+      "read_scope": "Full-byte hash verification; main/packet/map compared to corrected candidate, other snapshots identity only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-final-handoff.json",
+      "sha256": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3",
+      "bytes": 30414,
+      "read_scope": "Full-byte hash verification; main/packet/map compared to corrected candidate, other snapshots identity only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "bytes": 1267888,
+      "read_scope": [
+        "/x-imports/0/path",
+        "/x-imports/1/path",
+        "/x-imports/2/path",
+        "/x-imports/3/path",
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "bytes": 203507,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "bytes": 704653,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "bytes": 98721,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "bytes": 82359,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "bytes": 963147,
+      "read_scope": [
+        "/imports/0/file",
+        "/imports/1/file",
+        "/imports/2/file",
+        "/owner_fixture_imports/D201/path",
+        "/owner_fixture_imports/D201/acceptance_record",
+        "/owner_fixture_imports/D202/path",
+        "/owner_fixture_imports/D202/acceptance_record"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "bytes": 542782,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+      "bytes": 326842,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/D201-D202-acceptance.json",
+      "sha256": "dcef95082975ac7c3a498751644f57e442f8c125d2904c5aad8badca82991f8a",
+      "bytes": 21111,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/F201-oracles.json",
+      "sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "bytes": 279365,
+      "read_scope": [
+        "/evaluation_owner_binding/schema_owner",
+        "/evaluation_owner_binding/study_protocol_cases/owner_contract/file",
+        "/evaluation_owner_binding/study_protocol_cases/studies/0/closed_owner_fixture/file",
+        "/evaluation_owner_binding/study_protocol_cases/studies/1/closed_owner_fixture/file",
+        "/evaluation_owner_binding/study_protocol_cases/negative_cases/owner_fixture/file"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/E201-study-fixtures.json",
+      "sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "bytes": 425892,
+      "read_scope": [
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review",
+        "Full-byte identity; imported target only, no subsystem re-review"
+      ]
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/F201-economics.json",
+      "sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62",
+      "bytes": 47316,
+      "read_scope": [
+        "/E201_binding/owner_contract_pin/path"
+      ]
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O202-review.md",
+      "sha256": "c1605a8a143640611f27a6e0a5db0923b45efba4baa52b8487e9fd80a38af063",
+      "bytes": 15060,
+      "read_scope": "Original independent integrated assurance retained; not rewritten"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O202-review.json",
+      "sha256": "640c0ebf1340cc7fdc4341204c04d5cdcbf8ccce0b90857c15610aeb9737ad79",
+      "bytes": 34312,
+      "read_scope": "Original independent integrated assurance retained; not rewritten"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O202-review-inputs.json",
+      "sha256": "01927cd36c742ef3ddf1a922c86725ab28acc21e42837d78ec96399148bcba4d",
+      "bytes": 13657,
+      "read_scope": "Original independent integrated assurance retained; not rewritten"
+    }
+  ],
+  "scope_note": "Large textual JSON diff was truncated by tool output; repaired by complete parsed semantic diff. Full corrected main was not rereviewed: every changed hunk was read and original full-main assurance retained.",
+  "finalized_at": "2026-11-13T03:01:13Z",
+  "prior_read_evidence": {
+    "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O203-relocation-check.json",
+    "sha256": "b7f04245997cfc476b26c341ece3bacfa531507e6b6fbc8fa0a454d2ac61440d",
+    "role": "Prior report read before root exact rerun; replaced as current evidence, never treated as current-byte proof"
+  }
+}

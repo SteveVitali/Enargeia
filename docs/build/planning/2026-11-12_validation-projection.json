@@ -1,0 +1,469 @@
+{
+  "recorded_at": "2026-11-12T02:44:10Z",
+  "command": [
+    "bash",
+    "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+    "/tmp/enargeia-decomposition-final-check-5x3cl15h",
+    "--json",
+    "/Users/stevenvitali/Enargeia/docs/build/planning/2026-11-12_build-memory-check.json"
+  ],
+  "cwd": "/tmp/enargeia-decomposition-final-check-5x3cl15h",
+  "environment_overrides": {
+    "LC_ALL": "C",
+    "LANG": "C",
+    "GIT_CEILING_DIRECTORIES": "/private/tmp:/tmp"
+  },
+  "checker_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "actual_exit": 0,
+  "report": "docs/build/planning/2026-11-12_build-memory-check.json",
+  "inputs": [
+    {
+      "path": "docs/tickets/00_MANIFEST.md",
+      "bytes": 68374,
+      "sha256": "6f9a5403c233087abb77df8927f8417a0fd85c05c9d88d6b5189c414d0332041"
+    },
+    {
+      "path": "docs/tickets/DEFERRALS.md",
+      "bytes": 5873,
+      "sha256": "51b4f81085e5bf48dda69f6e85590ce413740b54b0c976c7af34d5c19d91b90f"
+    },
+    {
+      "path": "docs/tickets/01_HUMAN-H1__runtime-compatibility-and-actual-verification-staffing.md",
+      "bytes": 1844,
+      "sha256": "a0ac4c52d675e8bd978d3217254b2f13a65b31aca022f2d83aa47275085f60d8"
+    },
+    {
+      "path": "docs/tickets/02_GATE-G1__exact-environment-before-dependent-implementation.md",
+      "bytes": 1322,
+      "sha256": "85f16f95b9fed4fee5294bbe7cd11736b231babeb8b5bed12dd6cb29b9a212a4"
+    },
+    {
+      "path": "docs/tickets/03_T1__exact-runtime-and-integrated-schema-installation.md",
+      "bytes": 4819,
+      "sha256": "a2f07cf0ec987116fbfcd245bb98a24fa3cddaf2d6e47d15d7c533b792d3b1ab"
+    },
+    {
+      "path": "docs/tickets/04_HUMAN-H2__source-processors-private-input-and-service-authority.md",
+      "bytes": 2140,
+      "sha256": "4bbe26bf3161e32031c1beb57e9d51a7728a27340e7cea76929d6a839c043d53"
+    },
+    {
+      "path": "docs/tickets/05_T2__exact-use-admission-and-lifecycle.md",
+      "bytes": 4390,
+      "sha256": "10618cd4d54d3c04bf04858325538adcf7ab822ed32e863d6a4d3c68480b189c"
+    },
+    {
+      "path": "docs/tickets/06_T3__accounts-roles-and-current-authorization.md",
+      "bytes": 4635,
+      "sha256": "c8c2ee154fde1cffac50b142728ad8370c504fd4d4233e0689ed90885919e84c"
+    },
+    {
+      "path": "docs/tickets/07_T4__durable-jobs-original-budgets-and-repair-control.md",
+      "bytes": 4536,
+      "sha256": "5c3552277a60db80007b3f286f09660afe5ed93b1a88987b7014573e6c9359ac"
+    },
+    {
+      "path": "docs/tickets/08_T6__native-cell-parsing-and-toronto-profile.md",
+      "bytes": 4439,
+      "sha256": "b18caddd7247adb22a7e7237bbe0123297b982f07388db36e743c5eba853d880"
+    },
+    {
+      "path": "docs/tickets/09_T7__typed-identity-and-temporal-queries.md",
+      "bytes": 4518,
+      "sha256": "db6679445d11ab760554494c45e155aeaa9610d67a26ca8ce169cf61740d54d7"
+    },
+    {
+      "path": "docs/tickets/10_T8__versioned-mapping-and-native-lookup.md",
+      "bytes": 4533,
+      "sha256": "89b45e6f8ef7bb96640579893f501f58e23813d112302f9571efce9415230ad9"
+    },
+    {
+      "path": "docs/tickets/11_T8.1__constrained-resolution-and-adjudication.md",
+      "bytes": 4598,
+      "sha256": "e5cd7bd69c5c0ef7eac03bacaa6e41f53f3138640fe93af81509510643978d87"
+    },
+    {
+      "path": "docs/tickets/12_T9__native-event-rules-and-occurrence-identity.md",
+      "bytes": 4540,
+      "sha256": "fc093b0950984c2575ef0c8ba4bf46d01c08722d2d743e28de7f7b63c31ce2c2"
+    },
+    {
+      "path": "docs/tickets/13_T10__coherent-event-correction-and-attention.md",
+      "bytes": 4708,
+      "sha256": "7d8407084cdacda1bf92f1f4ec605f5846000f2880821ff05e7eb88f20dddbb3"
+    },
+    {
+      "path": "docs/tickets/14_T10.1__composed-native-event-evaluation-driver.md",
+      "bytes": 4495,
+      "sha256": "9ef0bb0398a57f964b25523d0f7f5b5deee13b7dded7ec11bd48fe88f7e825f8"
+    },
+    {
+      "path": "docs/tickets/15_T11__lineage-withdrawal-and-lawful-repair.md",
+      "bytes": 4746,
+      "sha256": "00fbf890c56f5adeb41d0b8d8717e5dabea4197bca6087e4f1e721290d2f943e"
+    },
+    {
+      "path": "docs/tickets/16_T12__current-control-witness-and-pinned-mutations.md",
+      "bytes": 4573,
+      "sha256": "25570dcfbfafdd19738289f8dcc67de500bd3f9e704f0e9005bc81b772213ac5"
+    },
+    {
+      "path": "docs/tickets/17_T5__bounded-acquisition-completeness-and-replay-orchestration.md",
+      "bytes": 4688,
+      "sha256": "b9ab76d06691b37c25737ff52a754195c4316b32450400f5e869a2041e6becb8"
+    },
+    {
+      "path": "docs/tickets/18_T5.1__atomic-semantic-promotion-and-current-acceptance.md",
+      "bytes": 5281,
+      "sha256": "bfc5d65c324686ad7eddea83b983a1a138edd3cac9aa45c6f43565ca489576a4"
+    },
+    {
+      "path": "docs/tickets/19_T13__release-recovery-and-operational-containment.md",
+      "bytes": 4583,
+      "sha256": "06b140e5cbb32d32e7082c4f09447b24a9d4e1fe95d0d9fe6736277276383f28"
+    },
+    {
+      "path": "docs/tickets/20_T14__atomic-publication-and-immutable-projection.md",
+      "bytes": 4633,
+      "sha256": "08d9a3e79ca0f83b6430f5e582a400f589da1e1dfa3d1cb5475b2f0304f3316a"
+    },
+    {
+      "path": "docs/tickets/21_T15__private-references-preferences-exports-and-usage.md",
+      "bytes": 5232,
+      "sha256": "f6bd1bb3525cef93a103d9bf1bf17b9aff0be1398ecf7eda1fdd5c2ce0e94ade"
+    },
+    {
+      "path": "docs/tickets/22_T16__offer-assent-and-provider-command-ingress.md",
+      "bytes": 4855,
+      "sha256": "04b0252048064c679869f33ec1d2170f35efa94a38673058cb19bedb684572ea"
+    },
+    {
+      "path": "docs/tickets/23_T17__provider-reconciliation-refunds-and-service-notices.md",
+      "bytes": 5090,
+      "sha256": "d1fe3b4723794d0c38204fdd5e0575a107a6a04efdb9a3df6733bdce446ffcea"
+    },
+    {
+      "path": "docs/tickets/24_T14.1__closed-public-api-and-complete-baseline-change-traversal.md",
+      "bytes": 4930,
+      "sha256": "170c9efd75be65bd0dbe4d76797c2d7be62bcaab642639818aa677058de5ea30"
+    },
+    {
+      "path": "docs/tickets/25_T18__mounted-reference-workflows-and-accessible-components.md",
+      "bytes": 4780,
+      "sha256": "38a8e37d582c07290978b8665a2fa31ce17d83c7ce5ea0d5ccd6b7e812cf7395"
+    },
+    {
+      "path": "docs/tickets/26_T18.1__mounted-offer-purchase-and-account-journeys.md",
+      "bytes": 4714,
+      "sha256": "2b30dd8fab7be8a4d4ff1318ab40db3bca87e9a9ee9a08e833e897ad6b4b362a"
+    },
+    {
+      "path": "docs/tickets/27_T19__developer-integration-and-complete-examples.md",
+      "bytes": 4555,
+      "sha256": "5c5693a3141f1089adee124575451bddf92df09aa2723f41f6050b556759b526"
+    },
+    {
+      "path": "docs/tickets/28_T19.1__complete-developer-fixtures-and-checkpoint-client.md",
+      "bytes": 4728,
+      "sha256": "209d32d718053ea1fc5b5a99f18452b3da0368c8b4f6c675a8306f5edf2b9346"
+    },
+    {
+      "path": "docs/tickets/29_T20__operator-work-queue-and-complete-manual-duties.md",
+      "bytes": 4588,
+      "sha256": "2d7d3e3cbe74cc83e38ee9a05dae1ac8b4c50f9730bbba1bab919d6c1bae3203"
+    },
+    {
+      "path": "docs/tickets/30_T21__frozen-frames-labels-and-prospective-evidence.md",
+      "bytes": 4694,
+      "sha256": "f20576b02effb5bde5f25353695d0341799ea0d3353596b5bc71cdc66c3e4e51"
+    },
+    {
+      "path": "docs/tickets/31_T21.1__scored-readouts-and-current-reliance-decisions.md",
+      "bytes": 4719,
+      "sha256": "752b5e21147db4ad9ed91b0b71100b3ec1ed43e140395d7b1d8141697d08ee2a"
+    },
+    {
+      "path": "docs/tickets/32_T22__whole-cash-work-and-operational-economics.md",
+      "bytes": 4424,
+      "sha256": "d985516290fee3cb9cd8b8b94af9590c7a6b473d6f1908dcb548222eeb61df1c"
+    },
+    {
+      "path": "docs/tickets/33_T23__source-observation-methods-clocks-and-longitudinal-instruments.md",
+      "bytes": 4931,
+      "sha256": "6af8f186f36eb394d65ab6342e2dfe4254b6b9aa1a06e577680d184d28b303eb"
+    },
+    {
+      "path": "docs/tickets/34_T23.1__matched-buyer-tasks-activation-and-repeat-use-instruments.md",
+      "bytes": 4892,
+      "sha256": "511f2e959b6146ac6effa8d6a3474a8e3b60acf5da09280356c5703d9ca384e8"
+    },
+    {
+      "path": "docs/tickets/35_T23.2__acquisition-growth-experiments-and-separate-verdict-assembly.md",
+      "bytes": 5055,
+      "sha256": "11f3283015458ce671bdbbf79d0eb43174f7044577f4b0e508f024ff3fa4583c"
+    },
+    {
+      "path": "docs/tickets/36_T24__conditional-native-growth-and-reuse-controls.md",
+      "bytes": 4510,
+      "sha256": "202754b963349cf151b562bea7fb3a986c5d9935f209201f96fceef84e673d15"
+    },
+    {
+      "path": "docs/tickets/37_T25__private-public-release-candidate-and-claim-controls.md",
+      "bytes": 4469,
+      "sha256": "68e9e67fb31fc57a9e176e16c79b0212fc1f164ddb52f146a2d81710da47c28f"
+    },
+    {
+      "path": "docs/tickets/38_HUMAN-H3__actual-humans-participants-clocks-and-budgets.md",
+      "bytes": 2006,
+      "sha256": "4291ab09c7f92d526beb677eb528cfebbcc310588880615f79390c08f64716a2"
+    },
+    {
+      "path": "docs/tickets/39_RUNTIME.1__authorized-isolated-runtime-safety-verification.md",
+      "bytes": 1901,
+      "sha256": "91e682e4e708ddec658d5dad4c0aad45d9350144b1332ad3010bcf6071bcf963"
+    },
+    {
+      "path": "docs/tickets/40_GATE-G2__safe-path-and-finite-experiment-activation.md",
+      "bytes": 1564,
+      "sha256": "67caad4635900c9da561519a0279db3aadad7af89b94f28c2433e5addcf44351"
+    },
+    {
+      "path": "docs/tickets/41_GATE-G3__earned-quality-and-mature-readouts.md",
+      "bytes": 1445,
+      "sha256": "048fd89384613d377cc804d6094750e67642b1b7e634704a1d9bc20f937258dc"
+    },
+    {
+      "path": "docs/tickets/42_HUMAN-H4__exact-public-artifact-and-publisher-authority.md",
+      "bytes": 2036,
+      "sha256": "5b18f499f5b4465c49a90f02163fc691c0a89282e792d0d3bd49f7159de73000"
+    },
+    {
+      "path": "docs/tickets/43_GATE-G4__exact-public-claim-and-release.md",
+      "bytes": 1151,
+      "sha256": "7178b63e22cf52e207eb174873e96643878fcfc2fc9af74b0fabf7686b18ece6"
+    },
+    {
+      "path": "docs/tickets/44_GATE-G5__prospective-general-launch.md",
+      "bytes": 1204,
+      "sha256": "1f204c8d548ac86bd8de24e9f0e55529e1b9981bee09cbf5c6561abb972e8acf"
+    },
+    {
+      "path": "docs/tickets/45_HUMAN-H5__native-expansion-and-reuse-ownership.md",
+      "bytes": 2218,
+      "sha256": "b441dfebdc61e5f0bb43aec3170c219e320e2113b39492db3d8ed9b290f0898a"
+    },
+    {
+      "path": "docs/tickets/46_GATE-G6__prospective-scale-or-native-addition.md",
+      "bytes": 1494,
+      "sha256": "582877b0c664c26ab7650ae261a17fc8a85907939d666c750fa8d25d7e05c7f3"
+    },
+    {
+      "path": "docs/tickets/47_LIVE.1__authorized-finite-study-activation.md",
+      "bytes": 1466,
+      "sha256": "6fc96cfd44d69b11b3a26891c527e1283b01d15ed2083ce97b778c9e96c7b68e"
+    },
+    {
+      "path": "docs/tickets/48_READ.1__actual-source-human-economic-and-renewal-readouts.md",
+      "bytes": 1587,
+      "sha256": "2b4160f9ee5a6c3e3f8402faeb1ea62bb27da5721b9dfc748ade2f1f7f25859b"
+    },
+    {
+      "path": "docs/tickets/49_PUB.1__authorized-exact-public-artifact-release.md",
+      "bytes": 1304,
+      "sha256": "cca73189a6b68ca75403ecc68b8cdbcc6c739232434470a6a9d935855c2420a6"
+    },
+    {
+      "path": "docs/tickets/50_GROW.1__activated-native-addition-and-separate-reuse-proof.md",
+      "bytes": 1688,
+      "sha256": "78c5816da5745eff5ace782a135aafcaf69b6695f97bf81692c58a4210267ef8"
+    },
+    {
+      "path": "docs/tickets/51_CAP.1__capstone-gap-analysis.md",
+      "bytes": 8499,
+      "sha256": "2195c84c43f981cd2533d5a0fcf1a4acd5ef4fc97d5429e6cd676fb6bd7a789e"
+    },
+    {
+      "path": "docs/tickets/52_CAP.2__capstone-composed-verification.md",
+      "bytes": 6911,
+      "sha256": "a3dc4a1c02029d711a1273c79791b80e32a6b442c08305ec24b8e0d40aec1e35"
+    },
+    {
+      "path": "docs/tickets/53_CAP.3__capstone-closure.md",
+      "bytes": 6232,
+      "sha256": "697cd25dab12df9e3c68ff05ca7fe7b791317073e8f6cc3b9e28bc0e05264ce2"
+    },
+    {
+      "path": "docs/tickets/54_GATE-ACCEPT__gate-accept.md",
+      "bytes": 4030,
+      "sha256": "b576a5d2349f8974bddd9174491665ef884f4ed0f2e8d5cd0d3be64c47bbbe00"
+    },
+    {
+      "path": "docs/tickets/55_REC.1__backlog-and-readiness.md",
+      "bytes": 6166,
+      "sha256": "a7547aaae58bb0d3c6bef0b3b731c9792c42d2e0d86b7f8513bf0ab2bab01cee"
+    },
+    {
+      "path": "docs/tickets/56_REC.2__spec-reconciliation.md",
+      "bytes": 5400,
+      "sha256": "b3b1da1bd688e62feb81cf7477afc0b4e8459277bfaf34a5c5ab10eb78060375"
+    },
+    {
+      "path": "docs/tickets/57_REC.3__integration-plan.md",
+      "bytes": 5486,
+      "sha256": "08e45d06dd519b8234c7ce5b69ad457af231222d9a62bdc2866ce3e1fbbaf651"
+    },
+    {
+      "path": "docs/tickets/58_DOC.1__repo-docs-refresh.md",
+      "bytes": 4915,
+      "sha256": "4dad91f2d3c53f4175c460630740afd7874ea47506ddf6fba4591bd4c87f87fc"
+    },
+    {
+      "path": "docs/tickets/59_DOC.2__agent-docs-refresh.md",
+      "bytes": 4835,
+      "sha256": "9ebec85f7ae7ed3ff84af03df506c5c9bec8e60cb0168d4f2e1cf87fe93c24e2"
+    },
+    {
+      "path": "docs/build/planning/ticket-plan.json",
+      "bytes": 166969,
+      "sha256": "1efe983e95899d87e430f46010f4c18a9c21889d4a7d3be3f60b988fa19c2421"
+    },
+    {
+      "path": "docs/build/planning/requirement-routing.json",
+      "bytes": 368650,
+      "sha256": "8e4f866f5ff4135fcbeed4b1bbc06f96c20a280bbaf5c6f1dd83c8a6187f8213"
+    },
+    {
+      "path": "docs/build/planning/obligation-routing.json",
+      "bytes": 622382,
+      "sha256": "5deb8b1b3eb870cd3480ebe7e25e7140c57d4dbd5aec049db456758b47096504"
+    },
+    {
+      "path": "docs/build/planning/context-budgets.json",
+      "bytes": 267405,
+      "sha256": "966cea4de585d34305ab3164e056bb04248d32580c0246bca5fdc0355c19373f"
+    },
+    {
+      "path": "docs/build/planning/chain.json",
+      "bytes": 181768,
+      "sha256": "988bf785b35164dce717f13975ac95a9f5aa881aa7e18d4cf587554bea088baa"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 4789,
+      "sha256": "9353c192d23cf5256f1690e241c803e48ed39a30064afcf7e008b832a82482dd"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 4239,
+      "sha256": "e9b4cfe657716522754a5ab7bb7efe01ce6865396b7ea599a5539cb66f2623c4"
+    },
+    {
+      "path": "docs/2_canonical_design_spec.md",
+      "bytes": 303799,
+      "sha256": "649b3f168604b7d32477bfdfb42c2ee6b5ea420c50aac208e56c340cf5842156"
+    },
+    {
+      "path": "docs/research-ledger.md",
+      "bytes": 475056,
+      "sha256": "8020455a6d363064497e30585beb0536701db501ec735756981fef6cfe6f5584"
+    },
+    {
+      "path": "docs/planning/RESUME.md",
+      "bytes": 7041,
+      "sha256": "1601b0043469f003e9d825e73ea4defa070563fdb2562ee34c1bef952195e102"
+    },
+    {
+      "path": "docs/planning/ACTIVE_WORK.md",
+      "bytes": 19221,
+      "sha256": "fcc5ec39fa0b50a5cc544874957f7d4ed24a3a4647e8722b6dd319a53aa8e7f6"
+    },
+    {
+      "path": "docs/build/README.md",
+      "bytes": 1626,
+      "sha256": "53c0e7925c0a75a677bd1938e1507176dcfecf31f942e08ea2a171ce4411836d"
+    },
+    {
+      "path": "docs/build/LEDGER.md",
+      "bytes": 5392,
+      "sha256": "1fae47e7059eb8239d35d72c223cf23ad1642cf53d410f4264d4c546a31ccd3e"
+    },
+    {
+      "path": "docs/build/BUILD_INDEX.md",
+      "bytes": 946,
+      "sha256": "018b0729ce2b5900798f5d7698d4c2f16bf29b599f8c70f3d84953db662e5596"
+    },
+    {
+      "path": "docs/build/logs/.gitignore",
+      "bytes": 14,
+      "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+    },
+    {
+      "path": "docs/build/readouts/_TEMPLATE.md",
+      "bytes": 1770,
+      "sha256": "b549a133c2c0504d0c2d8dc26f1aa4d8742bc6194c94494741a16d9828529201"
+    },
+    {
+      "path": "docs/tickets/_TEMPLATE.md",
+      "bytes": 2773,
+      "sha256": "d3b95d8338b990653c7ba2470cfefacaf8fcd90acd6cd60461800d9248cf0a30"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "bytes": 299,
+      "sha256": "b0d5ae65b1665ad75cabf9891f1075e820924b1d832655447882df28c1de4f99"
+    },
+    {
+      "path": "docs/adr/_TEMPLATE.md",
+      "bytes": 940,
+      "sha256": "630fcd4882d72c47dc67c248ec6d443581c404596106f055046f2eb9914c003c"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_packet-identity.json",
+      "bytes": 20358,
+      "sha256": "7fbfb6d00cc13317d711841bccda727dafdbde5046dac0dc9e491d951e53c14f"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_research-planning-check.json",
+      "bytes": 454,
+      "sha256": "976d8a7ca91bedfc46c2c749301fc2659296765ab9beb7bc1660645eb1ec59f6"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_decomposition-handoff.md",
+      "bytes": 10834,
+      "sha256": "64f808e3e1651336604355657fbb002c5177ca8f8d0c5903754f1c3c559a8bde"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_check-decomposition.py",
+      "bytes": 6054,
+      "sha256": "a5a3a44084fa7c852c6472dac145943339e3595bd82e51f77d3dc92905213ef4"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_validator-limitation.json",
+      "bytes": 1755,
+      "sha256": "1e06844bf93b37a5a097b9157d7d2e12528ed4983f2406000c6faccf422762bc"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_decomposition-review.md",
+      "bytes": 35627,
+      "sha256": "9f19bc8b288c87b63f7d2082af5535d5d9681f32ae3d458168137283ab7389f9"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_reviewed-inventory.json",
+      "bytes": 12406,
+      "sha256": "456148c053053c71326572db81a511b34fe0992178beb0cf4ee9f01519e9cfd4"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_decomposition-conservation.json",
+      "bytes": 10106,
+      "sha256": "2b0cce368ce6b5a1111a1511cae70c14198348290975f618ebec212bddbda5c3"
+    },
+    {
+      "path": "docs/build/planning/2026-11-12_final-input-reconciliation.json",
+      "bytes": 23098,
+      "sha256": "1e0ae86be954312a1ebfaab1ce3bd94290cf6b63b8de5267c0360c4357939064"
+    }
+  ],
+  "scope": "Byte-identical allowlisted projection of installed planning seed outside Git; no held data or metadata. No Git history, CI, runtime or production assurance. Result and projection record are written after snapshot, as is the final handoff validation annotation.",
+  "stdout": "check-build-memory: /tmp/enargeia-decomposition-final-check-5x3cl15h (guards marker: on)\n  \u2713 no violations (3 warning(s))\n    ~ reqindex: ticket 09_T7__typed-identity-and-temporal-queries.md stamps REQ-IDENT-0001 but the manifest index assigns it to 'nothing'\n    ~ reqindex: ticket 09_T7__typed-identity-and-temporal-queries.md stamps REQ-IDENT-0002 but the manifest index assigns it to 'nothing'\n    ~ reqindex: ticket 09_T7__typed-identity-and-temporal-queries.md stamps REQ-IDENT-0003 but the manifest index assigns it to 'nothing'\n  JSON: /Users/stevenvitali/Enargeia/docs/build/planning/2026-11-12_build-memory-check.json\n",
+  "stderr": ""
+}

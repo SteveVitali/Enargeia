@@ -1,0 +1,29 @@
+{
+  "baseline_context": 256000,
+  "target": 89600,
+  "hard_half_boundary": 128000,
+  "fixed_instructions_memory_provisional": 30000,
+  "mandatory_companions_measured_tokens": 33345,
+  "tokenizers": [
+    "cl100k_base",
+    "o200k_base"
+  ],
+  "actual_worker_tokenizer": "unknown",
+  "work_allowances": {
+    "ticket_initial_read": 1030,
+    "ticket_full_reread": 1030,
+    "prior_validator_classifier_code_reads": 2000,
+    "fixture_adapter_test_implementation": 3000,
+    "tool_output_debugging": 1500,
+    "tests_downstream_verification": 2500,
+    "self_review_gap_analysis": 2500,
+    "gap_repair": 2500,
+    "companion_relevant_reread": 3335,
+    "PR_CI_evidence_memory": 2500,
+    "unknown_tokenizer_margin": 2500
+  },
+  "estimated_complete_run": 87740,
+  "headroom_to_target": 1860,
+  "status": "target-fit-estimate",
+  "qualification": "Fixture/case adapters consume existing runtime algorithms, hence bounded code/implementation estimates. All unique normative inputs and two ticket reads counted. Root current memory/actual runtime output remain provisional. closure source-edge audit is a separate provenance file; all consumed boundary semantics/identities are already in mandatory companion. Global source case bodies are full mandatory reads in their exact earlier producer, rerun through original interface; global owner retains complete graph bodies."
+}

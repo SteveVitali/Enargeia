@@ -1,0 +1,90 @@
+{
+  "schema": "enargeia.phase2.O202.recheck/1",
+  "reviewed_at": "2026-11-13T03:00:49Z",
+  "status": "affected-only-recheck-complete-R1-closed",
+  "reviewer": "same independent O202 reviewer",
+  "scope": "Only O202-R1 documentary relocation closure, O203-C1 clerical repair, and directly affected identity/status/packaging joins; unchanged original integrated assurance reused.",
+  "current_candidate": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "bytes": 345541,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/packet-index.json",
+      "sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "bytes": 259601,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "245b1cd5e28964b3a48175bba096b94f32450c9aae8b7d6dc21d9a249af2a157",
+      "bytes": 380312,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O203-documentary-relocations.json",
+      "sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+      "bytes": 13159,
+      "read_scope": "Main: complete changed hunks against frozen baseline only. JSON packet/map: complete semantic diff, correction/identity/packaging selectors. Overlay: full document."
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "O202-R1",
+      "status": "closed",
+      "reason": "Canonical \u00a70.1.1 makes the 17-entry exact documentary overlay normative; packet and map register its exact hash and require application before bounded complete-companion extraction. All 17 source byte hashes, JSON selectors, retained field values and canonical target byte hashes independently match. All six original F locators are covered; eleven analogous E documentary imports are explicitly reconciled. Original target selectors resolve; accepted producer bytes and runtime/source/digest semantics stay unchanged.",
+      "anchors": [
+        "docs/2_canonical_design_spec_v0.6_draft.md \u00a70.1.1",
+        "docs/design/engine-phase2/O203-documentary-relocations.json /normative_rule and /entries/0..16",
+        "docs/design/engine-phase2/packet-index.json /documentary_import_resolution, /precedence_and_applicability/documentary_import_resolution, /implementation_packaging/documentary_import_resolution",
+        "docs/design/engine-phase2/O201-synthesis-map.json /documentary_import_resolution and /implementation_packaging/documentary_import_resolution"
+      ]
+    },
+    {
+      "id": "O203-C1",
+      "status": "closed-clerical",
+      "reason": "Four two-column delimiter rows changed to three columns matching their headers; requirement/outline content rows unchanged."
+    }
+  ],
+  "criteria_affected": {
+    "C04": "closed with explicit normative documentary authority and historical/current identities",
+    "C05": "closed for the reported consumer lookup seam; original producer/consumer assurance retained",
+    "C18": "closed; alias provenance and complete bounded imported closure required within unchanged whole-run packaging budget"
+  },
+  "checks_performed": [
+    "Verified exact final main, packet, map and overlay hashes.",
+    "Read every changed main hunk against original snapshot; compared parsed packet/map recursively to exclude encoding-only JSON escaping noise.",
+    "Verified all five original frozen snapshot identities.",
+    "Verified 17 unique exact documentary bindings against only explicitly named canonical source/target bytes.",
+    "Verified preserved target selectors /studies/0, /studies/1 and /relational_negative_cases exist in canonical E201 study fixtures.",
+    "Confirmed normative failure behavior for missing/duplicate aliases, mismatched source/value/target, invalid selectors and escaping paths; no prefix/basename/newest/network or old-absolute fallback.",
+    "Confirmed original handoff stays historical and current successor identities explicit."
+  ],
+  "check_evidence": {
+    "root_report": {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/O203-relocation-check.json",
+      "sha256": "31384c3282b57f8b0cff44b4b8356515aa6fe9ed0c22f6fdc461f43b38fd3fa2",
+      "bytes": 4451,
+      "read_scope": "Full exact current root isolated documentary check report; harness not independently rerun by reviewer"
+    },
+    "root_checked_overlay_sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+    "current_overlay_sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+    "exact_current_root_report": true,
+    "root_report_limits": "Finite documentary lookup check. Only declared source/target files copied; original absolute paths never accessed. No semantic/runtime/rights proof.",
+    "reviewer_current_positive_bindings": 17,
+    "reviewer_executed_negative_harness": false,
+    "root_positive_imports": 17,
+    "root_negative_mismatch_checks": 4,
+    "root_isolated_registered_copies": 12
+  },
+  "remaining_findings": [],
+  "assurance_limits": [
+    "This closes documentary design portability only; no product/runtime/API/browser/source/held/external action, installation, build or empirical study executed.",
+    "Original full integrated O202 report and accepted A\u2013F unit assurance remain authoritative at their recorded scopes. No repeated full review or claim of independent reexecution of all upstream checks.",
+    "ER03 null pilot/growth budgets remain a valid undecided disposition; ER04 first proof choice, exact O204 founder adoption and O205 accepted handoff remain pending.",
+    "All inherited source/OBS/RC/C16/full CAP-GATE-REC-DOC and native/human/current-authority duties remain; no general permission or source/processor admission inferred."
+  ],
+  "finalized_at": "2026-11-13T03:01:13Z"
+}

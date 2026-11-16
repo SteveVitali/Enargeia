@@ -1,0 +1,404 @@
+{
+  "manual_duties": [
+    {
+      "id": "M01",
+      "original_row": "| **M01 Source/use admission.** New source, use, recipient, processor, field or expiry; F1 source assessor, founder only for reserved transaction/scope decisions. | Exact B1 dimensions, current instrument and source profile, F1 U01\u2013U06 prerequisites, actual source/field/act/purpose/recipient/channel/retention and narrower alternatives. | Under current assessment delegation, write versioned defined-use decision and lifecycle transition. Activate only evidenced conditions; field/recipient additions do not inherit Toronto permission. | Unsupported dimension withholds its act; retain independent allowed scope. Route exact missing instrument/question, no generic legal-signoff loop. W + one-off/revisit hours, unknown dimensions, intended useful coverage and fees. |",
+      "original_inventory": {
+        "id": "M01",
+        "title": "Source/use admission",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M01 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Profile registration is never source-use admission; exact F1 authority separately gates platform profiles.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M02",
+      "original_row": "| **M02 Terms/policy drift.** Contrary terms, withdrawal, expiry or changed purpose; F1/F6 policy owner. | Prior/current evidence and effective/learned clocks, exact affected lineage, existing holds, independent control basis. | Narrow immediately via existing G5/F6 barrier and stop stale acquisition/release. Assess actual changed use; prepare explicit superseding decision and per-layer disposition. | Policy fetch failure alone is not a ban; actual denial stops route without evasion. No stale grant resume; unknown scope stays blocked. W + detection-to-barrier, affected scope, decision wait and recurrence. |",
+      "original_inventory": {
+        "id": "M02",
+        "title": "Terms/policy drift",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M02 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M03",
+      "original_row": "| **M03 Schema/representation or meaning drift.** Invalid field/type/key/enum; F2 parser owner with F4 semantic reviewer. | Actual admitted old/new representations, profile/mapping/native keys, failing attempt and coverage, source meaning evidence, permitted replay level. | Quarantine affected batch; commission alias repair only if unchanged meaning evidenced. Pin tests and old/new replay; compare counts, distributions, keys, identity, cases/events and lineage. Meaning change requires F4 decision before promotion. | Passing parser cannot settle undocumented meaning. Missing permitted bytes means replay unavailable, not reacquisition disguised as recovery; use new admitted evidence only as new observation. W + failed partitions, drift frequency, replay/review hours and false-event impact. |",
+      "original_inventory": {
+        "id": "M03",
+        "title": "Schema/representation or meaning drift",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M03 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Profile/schema/query version drift invalidates projections and sessions; no universal status coercion.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M04",
+      "original_row": "| **M04 Coverage, fetch and source epoch.** Partial/failed run, stale cadence, key/count shift, replacement/fiscal boundary; F2 operations owner. | All actual attempts/partitions, transport/frame/snapshot/universe/comparison verdicts, source clocks and last comparable observation. | Inspect failure class; allow only G4 bounded known-safe retry within exact current F2 route/budget. Unsupported migration or universe change prepares explicit rebaseline/reset with current admission. | Do not infer closure from missing rows or silent empty fallback; no browser/host/auth fallback by convenience. Serve dated last-good only if currently allowed; recovery preserves gap. W + all scheduled/skipped/failed cycles, last attempt/success/comparable age and backlog. |",
+      "original_inventory": {
+        "id": "M04",
+        "title": "Coverage, fetch and source epoch",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M04 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Coverage partitions, unknown count, baseline/comparison and per-scope vectors drive discovery.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M05",
+      "original_row": "| **M05 Ambiguity/native identity adjudication.** Conflicting supported references, histories or proposed link; F4 semantic owner. | Typed relation/issuer/resource/reuse epoch, exact permitted evidence and contrary cases, full membership constraints, CandidateSet caps and current ReviewBudget. | Inspect bounded packet; record supported native relation, conflict or abstention. New factual decision versions label with provenance/trust; unmerged records remain. Zero automatic real-world merges/model resolutions initially. | Unavailable evidence or budget returns abstention/deferred optional investigation, not custom research promise. Never convert public identifier/customer preference into source truth. W + eligible/reviewed/deferred/undecidable, per-case/setup/rework time, evidence wait and useful-yield impact. |",
+      "original_inventory": {
+        "id": "M05",
+        "title": "Ambiguity/native identity adjudication",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M05 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Case identity, evidence records and subject roles stay distinct; ambiguity is not a merge.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M06",
+      "original_row": "| **M06 Correction, split, reversal and reassignment.** Verified mapping/identity/event mistake; F3/F4/F5 semantic owner with G2 writer. | Original resolution and occurrence identity, expected current heads, staged overlay, complete affected assertions/cases/events/bindings/publications/delivery impact and F6 permission. | Prepare exact immutable change set; review whole affected membership; commit coherent TX-A, then separately permitted TX-P. Same claim preserves event ID; multiple successors remain explicit. Reversal appends linked correction; original knowledge remains where permitted. | Partial impact/stale head/policy loss rejects entire promotion. Already accepted/unpublished follows RB3; unknown commit reconciles same effect. No display-name-only fix or restored old source meaning. W + impact fanout, correction/reversal count, actual publish/notice lag and rework. |",
+      "original_inventory": {
+        "id": "M06",
+        "title": "Correction, split, reversal and reassignment",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M06 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Case/event semantic identity and publication projections version independently; preserve occurrence.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M07",
+      "original_row": "| **M07 Private feedback/current evidence support.** Customer disputes result or private attention save; H5 scoped support, F4 only for independent factual review. | Exact expiring tenant support grant, safe request/ref/version, H3 current tuple and one-record EvidenceView, customer feedback marked unverified. | Explain permitted evidence; ask actual owner to correct its input or refresh current preference conflict. Independently admitted factual evidence may initiate M05/M06; private preference remains private. | No support impersonation, factual reclassification from exclusion, manufactured row join, or copying old acknowledgment to successors. Unknown preference effect uses original identity/current head; no forced save. W + assistance, wrong/late/ambiguous/unknown outcome and whether routine rescue is bespoke. |",
+      "original_inventory": {
+        "id": "M07",
+        "title": "Private feedback/current evidence support",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M07 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Private attention belongs to tenant+case without native-reference prerequisite; exact current case/publication/ETag.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M08",
+      "original_row": "| **M08 Labels, sampling and quality review.** Scheduled evaluation, disagreement or corrected source/label; I1/F4 owner. | Frozen rubric/target, provenance/trust, representative random/stratified sample distinct from challenge/training queue; group/time/source holdouts, original as-delivered availability. | Adjudicate within current evidence and review authority; version label/disagreement; correction invalidates affected evaluations and creates linked new results. | No training on held-out answers or treating unknown truth as negative. Missing authority/retention removes unsafe label/replay; quality claim narrows. W + labeler/reviewer disagreement/time, coverage/abstention/yield and missing target denominator. |",
+      "original_inventory": {
+        "id": "M08",
+        "title": "Labels, sampling and quality review",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M08 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Platform evaluation unit, gold, readout and current reliance tables in evaluation contract.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M09",
+      "original_row": "| **M09 Retention, suppression and no-tombstone cleanup.** Exact deadline/directive or privacy request; F6 custodian with G3/G5 layer owners. | Valid target/disposition/authority, permitted complete copy inventory, current barrier, conflicting holds, residual/recipient basis and actual storage capabilities. | Restrict first; execute only exact authorized retain/restrict/delete/rebuild across F6's12 layers. Residual IDs/hashes require their own basis; coarse-only stop loses selective trace; no-residual case retains no disguised subject. | A held research file is not a cleanup target by implication. Conflicting hold requires distinct disposition; no scan of held files. Partial deletion remains failed/pending, prohibited backup storage is not cured by isolation. Reset/readmission only when new scope proves forbidden material excluded. W + per-layer outcomes, bytes/copies if permitted, deadline risk, unknown copies and lost replay. |",
+      "original_inventory": {
+        "id": "M09",
+        "title": "Retention, suppression and no-tombstone cleanup",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M09 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Include discovery, filter-derived caches, exports and evaluation selections in all-layer disposition.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M10",
+      "original_row": "| **M10 Copy repair, required notices and failed reach.** Correction/withdrawal/security/billing duty or transport failure; F6/H2 notice owner. | Independent current notify_correction/U04 basis, exact CorrectionAuthority/NoticeReleaseCheck, permitted delivery manifest/recipient reach, safe replacement/reset and original effect key. | Prepare minimal approved corrective payload; send through existing bounded worker only when authorized. Distinguish queued/attempted/completed/unknown/failed/unreachable and actual duty fulfillment; ordinary quota/cancellation/private exclusion cannot discard duty. | No suppressed payload in explanation; no contact reconstruction, new key on unknown send, or remote CSV erasure claim. Unknown onward recipients stay unknown; exhausted safety budget becomes owned pending obligation. W + all attempts/reservations, known/unknown recipient reach and age, delivered prefix and unresolved repair. |",
+      "original_inventory": {
+        "id": "M10",
+        "title": "Copy repair, required notices and failed reach",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M10 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "readChanges/service_notices and export correction refs preserve correction despite filters/exclusion.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M11",
+      "original_row": "| **M11 Tenant access/credential/privacy administration.** Owner security request, closure or unauthorized access; G3 account/security owner. | Current verified principal/membership/generations, exact recent-auth operation and safe account evidence; separate provider and retention effects. | Use actual scoped account/key revoke/rotate/close controls; generations invalidate sessions/keys. Privacy action hands off M09; cancellation hands off M15. | Account closure is not provider confirmation or universal erasure. Wrong-tenant returns safe absent/denied response; support grant never becomes ownership. W + failed access, revoke/rotation lag, residual consumers and open child duties. |",
+      "original_inventory": {
+        "id": "M11",
+        "title": "Tenant access/credential/privacy administration",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M11 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M12",
+      "original_row": "| **M12 Recovery and incident break-glass.** Lost factor/compromised mailbox, host/controller/key; G3 security owner and G5 offline custodian. | Independently established prior account factor/evidence or separately held operator recovery material; affected credentials/current trust/effect state. | Contain/revoke/fence via RB6; customer recovery follows G3 single-use purpose/generation rules. Explicit support decision only with adequate independent proof; privileged recovery uses its separate actual authority. | Invoice/public source fact/new email is insufficient. Missing proof leaves suspension; new unrelated account is possible without takeover. Compromised controller's own audit is not clean proof; RB7 if trust cannot be restored. W + active incident, factor wait, contain/recover clocks and failed attempts. |",
+      "original_inventory": {
+        "id": "M12",
+        "title": "Recovery and incident break-glass",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M12 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M13",
+      "original_row": "| **M13 Purchase/payment/provider reconciliation.** Pending/unknown/conflicting receipt or activation failure; H2 billing owner. | Original command fingerprint/business key and tenant/subscription, selected provider/account/environment, verified receipt/order/status, exact offer/assent under H2-S1/S2. | Read/reconcile same authorized effect; verified current evidence may update supported subscription/entitlement through existing writer. Purchase remains actual owner-session action; operator does not create it for customer. | Redirect/success flag never activates. Negative lookup while old effect may finish is insufficient; safe retry needs proven quiescent absence or still-valid same-key provider idempotency plus current G5 guards. Unknown keeps reservation/hold. W + first-attempt cohort, pending/failed/confirmed, assistance, actual paid/refunded cash separately. |",
+      "original_inventory": {
+        "id": "M13",
+        "title": "Purchase/payment/provider reconciliation",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M13 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M14",
+      "original_row": "| **M14 Refund, dispute or source-withdrawal remedy.** Customer review request, duplicate charge, permanent scope loss or verified dispute; authorized H2 billing decision owner. | H2-S3 constrained original invoice+tenant+subscription+provider/account/environment, original currency/amount, adopted remedy decision, confirmed/reserved refunds and unresolved reversal, actual refundable balance/deadline. | Under exact current billing authority, serialize remedy against original invoice and real available balance; issue bounded existing refund effect only for authorized amount. Dispute remains linked case, not new subscription enum; independently decide supported access consequence. | Unknown balance/dispute/provider capability blocks new refund; receipt alone is not authorization. Never refund twice or invent credits/unused-period policy before Q4 adoption. W + review/reconciliation/deadline work, original invoice net cash, reserved/unknown amount and access consequence. |",
+      "original_inventory": {
+        "id": "M14",
+        "title": "Refund, dispute or source-withdrawal remedy",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M14 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M15",
+      "original_row": "| **M15 Cancellation versus closure.** Owner cancel request, unknown renewal-boundary effect; H2 billing owner. | Existing owner-authorized command, current provider status and actual confirmed period/cancellation deadline, invoice consequences. | Reconcile same `cancelSubscription`/ProviderCommand;202 is requested. Preserve confirmed current-period entitlement, end at actual boundary; keep necessary service duties separate. | Unknown at renewal stays explicit; no guarantee no charge, duplicate cancel or invented reactivation. Erroneous renewal goes M14; closure M11 cannot erase this obligation. W + request-to-confirmation, boundary wait, unresolved invoices/notices and support. |",
+      "original_inventory": {
+        "id": "M15",
+        "title": "Cancellation versus closure",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M15 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M16",
+      "original_row": "| **M16 Offer, coverage and standard-service change.** Price/support/terms/coverage change or repeated mismatch; H2/G6 product owner with F1/G7. | Immutable current offer/assent, actual admitted coverage/preview, buyer alternatives/cohorts, full cost/work and exact prospective terms. | Prepare revised standard offer and scope/remedy/notice consequences; actual Q4/adoption and publication authority precede release. Changed offer requires new owner review before new authorization; preserve original in-flight command. | No false available purchase, bespoke source deal, unlimited SLA or silent term replacement. If no viable supported offer, keep unavailable and handle existing duties. W + decision/acquisition/content review, all entrants, alternative/cohort outcomes and paid-month cash. |",
+      "original_inventory": {
+        "id": "M16",
+        "title": "Offer, coverage and standard-service change",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M16 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M17",
+      "original_row": "| **M17 Analytics and evidence collection.** New funnel metric/participant observation, consent/retention change; H2/I3 with G3/F1. | H2-S4 exact purpose/consent/readers/retention, frozen event/cohort/window/assignment and safe minimal IDs. | Admit or decline minimal sidecar observations; deduplicate original event/first-entry and preserve failed/assisted/abandoned/unknown. Actual buyer/field work requires separate authorization. | Missing analytics consent never denies paid service; no raw private references/support text, fingerprinting or shared graph label. Observability loss is unknown, not success. W + collection/review time, censored/unobservable exposure and response denominators. |",
+      "original_inventory": {
+        "id": "M17",
+        "title": "Analytics and evidence collection",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M17 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "No automatic tracking from discovery; actual participant collection requires original consent/purpose.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M18",
+      "original_row": "| **M18 Usage/cost/invoice anomaly.** Customer quota conflict, meter mismatch, bill surprise or missing telemetry; G6/G2 accounting owner. | Actual G2 usage period/item/consumer/reservation, shared case-version unit, provider invoice units/currency/tax/service/paid dates and G4/G5 requests/copies. | Reconcile once at actual keys; all consumers released_before_handoff needed for decrement; unknown/completed siblings pin usage. Correct accounting evidence without inventing money or entitlement. | No extra charge for poll/empty/retry/correction/reset; unknown currency/bill/usage not zero. Restore-unknown usage withholds ordinary release until supported reconciliation/new period; corrective duty separate. W + all bill/unknown lines, cost/accepted thousand with denominator, unreconciled age and manual allocation. |",
+      "original_inventory": {
+        "id": "M18",
+        "title": "Usage/cost/invoice anomaly",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M18 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "New query/group/export consumption joins original request and usage identity; no adopted price.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M19",
+      "original_row": "| **M19 Budget/workload revision.** Warning, hard safety limit, growing tail or emergency reserve exhausted; G6 authorized budget owner. | Original root ID/revision, spent+reserved+next per finite dimension, exact scope/currency/unit/expiry/current authority, obligation priority and cost alternative. | Reprioritize/narrow/defer optional work; propose independently authorized prospective bounded revision to same root with prior expenditure preserved. Required work remains queued with named owner, readout and service restriction. | Agent cannot raise cap or create new root to evade it; unknown charge maximum blocks paid work. No automatic unbounded emergency spend or dropped correction. W + override reason/decision time, reserved uncertainty, deferred usefulness and breach amount if observed. |",
+      "original_inventory": {
+        "id": "M19",
+        "title": "Budget/workload revision",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M19 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M20",
+      "original_row": "| **M20 Support intake, failed notice channel and repeat rescue.** Help request/intake failure/owner absence; H5 support owner. | Minimum redacted diagnostic, current supported docs/version, explicit tenant grant if needed, actual monitored channel/availability and existing issue/effect identity. | Classify docs/setup, source, technical, billing, security or rights; assign exact row above; provide approved safe explanation or next update through admitted channel. Documentation assistant may draft only within G4. | Unavailable responder/channel is visible, never24\u00d77 promise or false submission success. No secrets/files/private research, invented legal/credit claims or quiet bespoke completion. W + every intervention, failed rescue, all-entry outcomes, first response/wait, recurring versus new issue cohorts. |",
+      "original_inventory": {
+        "id": "M20",
+        "title": "Support intake, failed notice channel and repeat rescue",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M20 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M21",
+      "original_row": "| **M21 Recurring rights/dependency/security upkeep.** Each run current checks; proposed monthly review and immediate material advisory/expiry; F1/G3/G5/G7 owners. | Current exact admitted instruments and pinned dependencies/build/licences, actual vulnerability/exposure/rotation/backup status and absent-maintainer state. | Review changed evidence; contain exposed component, rotate under existing authority or commission bounded patch; check current source/processor/retention before continued use. | No unattended auto-upgrade, blanket approval or imported credential. Unknown dependency/support basis blocks affected release; critical containment outranks ordinary backlog. W + reviews with no finding, failed refresh, patch/rotation hours and calendar coverage/missed reviews. |",
+      "original_inventory": {
+        "id": "M21",
+        "title": "Recurring rights/dependency/security upkeep",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M21 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M22",
+      "original_row": "| **M22 Bounded deterministic or agent repair.** Scoped reproducible failure; G4 engineering author, H5 repair coordinator, independent semantic reviewer. | Exact permitted task/input/tool/source/processor/budget packet, immutable base/patch/tests/holdouts/replay/impact and contrary results. | Prefer deterministic diagnosis; optional commissioned agent proposes within exact G4 envelope. Independent review and actual matching policy/semantic evidence precede G5 release decision. | No reviewer means held release; changed candidate invalidates approval. Failed models/patches/tests count; cannot relax gates to pass or start recurring inference. W + all proposal/review/test/replay/assistance attempts, tokens/tool/cash measured or unknown, accepted output denominator. |",
+      "original_inventory": {
+        "id": "M22",
+        "title": "Bounded deterministic or agent repair",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M22 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M23",
+      "original_row": "| **M23 Private deployment/canary/rollback.** Approved release/config/patch; G5 release owner/deployer. | Exact G4 approved artifact/base/test/replay/impact/current signers; G5 manifest/controls, compatible rollback or explicit forward-repair and actual capacity/current source authority. | Follow G5 \u00a74 preflight, fenced switch and bounded positive/negative canary. Record actual installed digest and effects; rollback only to compatible artifact under current controls. | Test-A/deploy-B, revoked reviewer or changed head blocks. Failed canary contains; no old permission/history restoration. W + review/deploy/incident/rollback hours, availability loss and remaining correction. |",
+      "original_inventory": {
+        "id": "M23",
+        "title": "Private deployment/canary/rollback",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M23 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M24",
+      "original_row": "| **M24 Migration, backfill and irreversible contract.** Schema/runtime/storage upgrade; G2/G5 custodian. | Singleton migration authority, actual old/new compatibility, size/locks, admitted backup, complete dependency/impact, drain evidence and exact retention/forward repair. | G5 expand\u2192bounded idempotent backfill\u2192fenced switch; contract only after actual old readers/jobs drain and explicit custodian decision. No semantic reclassification by DDL. | Current authority loss pauses; incompatible rollback requires forward repair/isolated restore. No reverse-major binary or universal undelete. W + rehearsal/migration/lock/downtime, chunks/failures, storage/backup cost and irreversible consequence. |",
+      "original_inventory": {
+        "id": "M24",
+        "title": "Migration, backfill and irreversible contract",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M24 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Additive new namespace and typed projection changes; old /v1 unchanged.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M25",
+      "original_row": "| **M25 Restore/replay/readmission.** Data loss, stale snapshot, missing effect/intent or control distrust; G5 recovery custodian with F1/F6/G3. | Exact RB1\u2013RB7, current independent witness/coverage/registry, original-primary frontier/session where selective continuity sought, permitted backup/raw/replay and current effects/ceilings/usage/account evidence. | Isolate/fence first; select actual runbook and follow \u00a73 unchanged. Selective cutover needs complete current original frontier and candidate checks; otherwise old scope stays unavailable and RB7 fresh readmission/reset applies. | Missing primary tail is reset-only, not a healthy-R2 exception. Unknown control/provider/retention remains offline; re-download cannot recover forgotten suppressed subjects. W + real recovery time/lost interval, work/wait, re-enrolment/customer baseline effort, notices and unknown effects. |",
+      "original_inventory": {
+        "id": "M25",
+        "title": "Restore/replay/readmission",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M25 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M26",
+      "original_row": "| **M26 Public docs/release/stewardship.** Initial docs artifact or later expressly selected kit/update/advisory; G7 publication owner with G3/F1. | Exact rights/build/dependency/security/test/claim/support manifest, version/destination, actual independent publication authority and maintainer. | Review exact artifact and immutable approval, then only separately authorized publication; reconcile actual receipt. Private deploy does not grant publish. Withdraw unsafe further distribution and issue permitted advisory when needed. | No owner means defer new releases. Existing copies/licence grants cannot be recalled; unknown upload reconciles same candidate. Generalized factory/SDK has separate gates; community requests never become production guarantees. W + setup, release, failed upload, triage/security/compatibility/rights hours and paid hosting. |",
+      "original_inventory": {
+        "id": "M26",
+        "title": "Public docs/release/stewardship",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M26 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "No public preview is supplied by authenticated synthetic operations; separate publication gate.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M27",
+      "original_row": "| **M27 Weekly triage, incident review and backlog.** Attended work window, incident transition or oldest obligation; H5 incident owner with row owners. | Full arrivals/reopens/exits/open age, priority/authority/deadline/evidence/capacity; G5 metrics and no-response/telemetry gaps. | Contain P0 control/privacy/corrupt-promotion; isolate P1 unavailable/backlog/backup risk; group bounded P2 transients. Assign/readout every remainder; review recurrence, customer impact and actual recovery evidence before resolved. | No responder leaves safe containment and visible wait; alert fatigue does not delete duty. Cannot close required controlled cleanup as completed_with_limits. W + incident and no-incident weeks, handoff/notification failures, reopened work and tail age. |",
+      "original_inventory": {
+        "id": "M27",
+        "title": "Weekly triage, incident review and backlog",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M27 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Original exact owner, trigger, authority, failure, recovery and work-accounting duties apply unchanged to platform scope; no permission follows from this UI.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    },
+    {
+      "id": "M28",
+      "original_row": "| **M28 Feature/source addition and standard-product fit.** Repeated cohort request or maintenance burden threatens value; G6/E2/H2 product owner. | Exact task/cohort/independent budget, no-addition/mature-direct alternative, source/recipient gates, distinct coverage versus confidence, first/second/third platform AND domain work, contribution/overlap. | Prepare bounded evidence-backed scope decision; reject/defer unsupported bespoke contacts/ontology/contract-specific source acquisition; J3/Q4 owns consequential change. | No source added to clear one support case; no raw rows as customer value or expansion to conceal poor renewal. W + research/build/review/recurring work, first-product regressions, all acquisition cost and incremental retained/new cash separately. |",
+      "original_inventory": {
+        "id": "M28",
+        "title": "Feature/source addition and standard-product fit",
+        "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+        "selector": "\u00a74 table row **M28 ",
+        "required_fields": "trigger; accountable owner; current evidence; exact authority/action/effect; failure/recovery; W and additional measurement"
+      },
+      "successor_binding": "Both profiles use same consumers and persisted invariants; live domain/reuse economics remain separate.",
+      "current_authority": "Original action-specific F1/G3/G4/G5/G6/J1 authority; a consumer view or operation grant never substitutes.",
+      "execution": "not_executed"
+    }
+  ],
+  "work_accounting": "Keep original W fields, all real origins, failed/assisted attempts, waiting, missingness, cash versus noncash and root-budget ancestry.",
+  "operator_views": {
+    "W1": "\u00a72 Work: current authority, owner, age, next readout and required obligation",
+    "W2": "\u00a72 Source & evidence: exact use/evidence/impact; one native EvidenceView per row",
+    "W3": "\u00a72 Customer service: scoped support, current account, original invoice/effect and no impersonation",
+    "W4": "\u00a72 Release & recovery: actual independent decisions, current controls, irreversible consequences",
+    "W5": "\u00a72 Work & cost: all cohorts/failures/assistance/wait/cash/noncash and missingness"
+  }
+}

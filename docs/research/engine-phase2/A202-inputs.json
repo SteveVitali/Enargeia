@@ -1,0 +1,579 @@
+{
+  "unit": "A202",
+  "author": "/root/phase2_episteme_probe",
+  "observation_date": "2026-11-12",
+  "hash_timestamp_utc": "2026-11-12T21:58:00Z",
+  "first_recorded_clock_utc": "2026-11-12T21:51:27Z",
+  "timing_note": "Reads began before first recorded clock; no precise worker start duration asserted. Bounded probe completed early after coordinator said traces sufficient.",
+  "heads_initial": {
+    "/Users/stevenvitali/Episteme": "8d9f350682cbc214222e398b5d12c7f00dd7703d",
+    "/Users/stevenvitali/Episteme-r2": "8a2c4073a4e9b373301b5ead5088cd223c18d744"
+  },
+  "heads_close": {
+    "/Users/stevenvitali/Episteme": "8d9f350682cbc214222e398b5d12c7f00dd7703d",
+    "/Users/stevenvitali/Episteme-r2": "89646024db6b2faa63f3de38b0dbdefa97e9c940"
+  },
+  "snapshot_limit": "Hashes captured after substantive reads from active local working trees; not atomic snapshots, no git status/dirty-state or deployment assertion. Hashes cover whole allowed exact files even for bounded content review.",
+  "read_method": "Exact file reads and bounded line/content selections; no repository traversal, broad glob execution, or git status. Source BUILD glob text was read but never executed.",
+  "actions_not_performed": [
+    "tests",
+    "startup",
+    "network",
+    "install",
+    "source acquisition",
+    "deployment",
+    "target repository mutation",
+    "held-path metadata/content access"
+  ],
+  "excluded": [
+    "src/main/scala/com/episteme/crawl/scripts/data/",
+    "src/main/scala/com/episteme/crawl/scripts/output/",
+    "secrets/env",
+    "model caches",
+    "live stores",
+    "fixture corpora",
+    "source payloads"
+  ],
+  "missing_paths": [
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/server/admin/BUILD.bazel",
+      "disposition": "Reported to coordinator; central src/test/scala/BUILD.bazel explicitly authorized and already examined. No broad search."
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "4e1776321f57b2f9765bf0c0372250e14c34928fb47ecbe111bc7f32b0a00882",
+      "bytes": 14880,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "82f2d413a45555cadd44946c151a517360e762861037cb5bce01dcfcf6ffee00",
+      "bytes": 17118,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "a1e61162f442976b543afca5f1fa9431af6b90fc2b2cc88c9b509f8a763ce4e8",
+      "bytes": 12231,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "bytes": 10312,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "bytes": 6866,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/FOUNDER_AMENDMENT_2026-11-12.md",
+      "sha256": "edbff7d3ae842b79c52b008481fa4c559592c7a7457ef3186f903f29d9a4eaf2",
+      "bytes": 3116,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "6fc67fd87d735ce12d16e9a717d33943bc71aad45ff6694a99adfe894e42ba28",
+      "bytes": 2230,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "535525ec8ebb2e8518fccb0f0668a6b68b30105249a99ef4e404eb633e07ffd3",
+      "bytes": 4128,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-brief.json",
+      "sha256": "28a5a0b869d7ab1e329bc75ba15d979900f02b20b0aded814f128beb699b0e0f",
+      "bytes": 2334,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/AGENTS.md",
+      "sha256": "b09115fd334ff14aee7efa9cc56c58df9febfa70f8497d57e0e9355733416e17",
+      "bytes": 12986,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/README.md",
+      "sha256": "6addaa9b7fe3aa25b4503ead55d061c0dcbfad75747aea8ab8f917f18e3fcb25",
+      "bytes": 4419,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/CONTRIBUTING.md",
+      "sha256": "a58f561d2ee730691063a3cb3f7f4195224cb2d4ea7c4a2c51f89d902c453ccd",
+      "bytes": 7274,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/docs/architecture.md",
+      "sha256": "33e56c7a48a1bc62e3667626565687822d2c839bca1b71e2f0cd8d4301f050cd",
+      "bytes": 19227,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/docs/status.md",
+      "sha256": "514cdcc27f651e2ccf90b706517a4b7fa0960f2f3d62f509e2c670531a5245b7",
+      "bytes": 6839,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/AGENTS.md",
+      "sha256": "b09115fd334ff14aee7efa9cc56c58df9febfa70f8497d57e0e9355733416e17",
+      "bytes": 12986,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/README.md",
+      "sha256": "6addaa9b7fe3aa25b4503ead55d061c0dcbfad75747aea8ab8f917f18e3fcb25",
+      "bytes": 4419,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/CONTRIBUTING.md",
+      "sha256": "a58f561d2ee730691063a3cb3f7f4195224cb2d4ea7c4a2c51f89d902c453ccd",
+      "bytes": 7274,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/docs/architecture.md",
+      "sha256": "33e56c7a48a1bc62e3667626565687822d2c839bca1b71e2f0cd8d4301f050cd",
+      "bytes": 19227,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/docs/status.md",
+      "sha256": "514cdcc27f651e2ccf90b706517a4b7fa0960f2f3d62f509e2c670531a5245b7",
+      "bytes": 6839,
+      "inspection_scope": "full (r2 architecture byte-identical to read Episteme copy)",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/docs/build/LEDGER.md",
+      "sha256": "62e00ba436a42a30769db8b9963dac0323257aa12936086beb63c51e4071cce9",
+      "bytes": 1253291,
+      "inspection_scope": "current-state keys; r2 recent RS3.92a/93/94 split entries; attempted whole r2 read truncated and not counted as whole review",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/docs/build/LEDGER.md",
+      "sha256": "974552c1c540b89400e4f0eb0d0f1713bb59575c1e71997eb23c00989116cf64",
+      "bytes": 2081068,
+      "inspection_scope": "current-state keys; r2 recent RS3.92a/93/94 split entries; attempted whole r2 read truncated and not counted as whole review",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/runtime/ProcessorStages.scala",
+      "sha256": "02ddf69636e3a154eb6c9c8342849ddfb2ea52d8d41230abb42122f5c52155fb",
+      "bytes": 40462,
+      "inspection_scope": "Registered, Wiring/default/linkerRefusal, landed, version, scope, dedup, index, cluster bindings",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/runtime/PipelineMain.scala",
+      "sha256": "7b6e9330353a4d74fa4b65d2556bc76d141e8693aa7db941dcc5bd13c0d3e495",
+      "bytes": 5555,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/server/Server.scala",
+      "sha256": "160782952f0fca8969a9e045c6a6639090e23aa91e431df3d37c72b1ee91dfb6",
+      "bytes": 79013,
+      "inspection_scope": "Lens/Ask/corrections binding; admin composition 925-1231 and route mount",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/runtime/BUILD.bazel",
+      "sha256": "ed8527c3c28e646461902406c7cfcd2de5ff5f6b5d15f79931d9bf171fca2bf7",
+      "bytes": 12976,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/BUILD.bazel",
+      "sha256": "7c2d4119f7288c692589c01b477c0e4a855c656314a21ceb5b77ee0794507a4e",
+      "bytes": 436556,
+      "inspection_scope": "named test references and target blocks for version/lifecycle/modelgateway",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/version/VersionStage.scala",
+      "sha256": "213c93e2121d4d82caf005d54d79f8734f5a839f0c1ccf97b8c37a6dc9b054c7",
+      "bytes": 24825,
+      "inspection_scope": "VersionLedger contract/mongo transaction, outcomes and version stage selected branches",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/entity/stage/EntityStage.scala",
+      "sha256": "8e535dcdf92a3639ba339fc4b2c2d79aefa079220c3aa53976dc63518c996992",
+      "bytes": 20521,
+      "inspection_scope": "resolve, retry, deferred binding, input and provenance sections",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/scheduler/HubScheduler.scala",
+      "sha256": "b01dc15526e630265b4906e82436fc97e7882d371fa2dd6374ac01a77e4f5076",
+      "bytes": 16801,
+      "inspection_scope": "1-180",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/runtime/CrawlSession.scala",
+      "sha256": "77eec0ad3f7bf498d7ad57b3e66b1b495d24434b5f9aba4e2897d7e6037a0711",
+      "bytes": 28220,
+      "inspection_scope": "1-180; 295-374; capture/binding references",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/dedup/DedupStage.scala",
+      "sha256": "46fa65a22b4907738ed7241a60b6b4c79fb13178cb8528401369b67065ef0097",
+      "bytes": 11544,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/entity/EntityResolver.scala",
+      "sha256": "0794f38c0419ca7fe78026365137a78ea97a47ca00b03d442d0ecd4f7a37a09d",
+      "bytes": 5200,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/eval/README.md",
+      "sha256": "e1aeb71a7f4102ac3d44f8b074eabaa50566dc800d11015b7e7a6b0fa8bb506e",
+      "bytes": 3338,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/pipeline/runtime/ProcessorLinkerSpec.scala",
+      "sha256": "61fa21baa1d2fcf05fbe8f10c75d7e7291ad232727578a9cd7578591f2a7b016",
+      "bytes": 2649,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/pipeline/runtime/ProcessorClusterSpec.scala",
+      "sha256": "b0f61fd2c712911fa5f6a01041246d3f06e3496f4ef90ef328f10fcfc4f5133a",
+      "bytes": 4337,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/pipeline/runtime/CrawlSessionSpec.scala",
+      "sha256": "fd5c648f61355e2707f65c1b5c8eb1ba1b20dc8b3f689c020d8d23dff560958f",
+      "bytes": 16340,
+      "inspection_scope": "1-140",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/server/admin/AdminRouter.scala",
+      "sha256": "bc80956c8fa0dca6b1dff7ce0019f70f7741964a831936bcf5bcb7d01884e491",
+      "bytes": 29184,
+      "inspection_scope": "1-160",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/domain/canonical/BUILD.bazel",
+      "sha256": "468b9a4a9cecf68c8c366d7cf7b3f58e4f5fa3586579d89d4da557fc03fa59ec",
+      "bytes": 1746,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/jobs/JobRegistry.scala",
+      "sha256": "750604a19cec4d7341d9a1b68322b090b3bdda7ed1d869951b3c9c3be820ef50",
+      "bytes": 2759,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/frontend/AGENTS.md",
+      "sha256": "e232afe35690a13783f800ed49b3cfc0fcd6c879004c5374ab261408f2235049",
+      "bytes": 7237,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/frontend/src/admin/AGENTS.md",
+      "sha256": "6899568f8d12ac5af9ba03992d45fb7e9b16690e4e4acff9df6c197a1f924b77",
+      "bytes": 5015,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/frontend/src/admin/routes.ts",
+      "sha256": "70666cc3dd3acc97a25e45158b2e99132c5d024439b4723671488ffeb3f9d40a",
+      "bytes": 6162,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/frontend/src/admin/kit/flows.tsx",
+      "sha256": "c458f131ed39b062fd85717db16785f078fc9058ad5f3f0b668b2277e731ef95",
+      "bytes": 12722,
+      "inspection_scope": "1-160",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/domain/canonical/ObjectType.scala",
+      "sha256": "546809da69f7cd38661f00a9e5fb3c53fdd11bde75845f0435342f5a6613cc5b",
+      "bytes": 5547,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/domain/canonical/EdgeType.scala",
+      "sha256": "23322102929f196b1e72985947f33239066a2d1bcc80e8507e413fc25a7c5351",
+      "bytes": 10848,
+      "inspection_scope": "1-200",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/docs/build/runs/SUBSTRATE-VALIDATION-BS0.md",
+      "sha256": "c8b4846220e8be511c8c875eb2bd633d7dfbcba2f94014621127adb26096ba2a",
+      "bytes": 13490,
+      "inspection_scope": "1-160",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/pipeline/version/DocumentChangeSpec.scala",
+      "sha256": "c2324faf7b141c977a037ef417c8c6f63b7b5d3ebbbd1df87474a9d26fcc567e",
+      "bytes": 6972,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/persistence/canonical/MongoVersionedFactStore.scala",
+      "sha256": "25100df785f7f4279bafa21d67a7e3f7f1219610780b38a1cb1ce1ab5497cedf",
+      "bytes": 34901,
+      "inspection_scope": "method/index/transaction anchors; 334-408",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/contract/VersionedFactStoreContracts.scala",
+      "sha256": "9acf0039e58226c1a4f6cb7d1bd35d9313ed2124a4023eee7072676dc7c7bb73",
+      "bytes": 17273,
+      "inspection_scope": "1-200",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/modelgateway/BUILD.bazel",
+      "sha256": "b14a3b077a94d6369b09a4f25700a6bfb6590671a0fbefa343756429c339bf70",
+      "bytes": 1751,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/modelgateway/ModelGatewaySpec.scala",
+      "sha256": "eb6cf15cefb3d93827393c70d8d1adc76d2af005cbb197f9e36be9475760c74f",
+      "bytes": 46233,
+      "inspection_scope": "1-140",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/modelgateway/ModelGateway.scala",
+      "sha256": "fa5b86136c81c7dee1c31a6df755c36f446511e8214dd603108ff38cd0e730cd",
+      "bytes": 52767,
+      "inspection_scope": "1-220",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/eval/RegressionGateRunner.scala",
+      "sha256": "8475e3c5cdfb1f2f1be643bb8d82312f1eb720e928c01368b1aeb0945d136be6",
+      "bytes": 16057,
+      "inspection_scope": "1-150",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/domain/canonical/CorpusSource.scala",
+      "sha256": "09d2e8a632c08b36425710b8c977527d04ef3d1c7086b046f841272802290c2f",
+      "bytes": 5910,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/sourceops/registry/SourceWriter.scala",
+      "sha256": "0c6fc559480863953dbf90031d8f88e981cd51009cda45ad01fcf347c74c3a4f",
+      "bytes": 34289,
+      "inspection_scope": "1-160",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/discovery/inclusion/BUILD.bazel",
+      "sha256": "b8946f632492fdce8a375de93cf31b8ac1db92bbbdca6f8530551c92df82c5e8",
+      "bytes": 2244,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/discovery/BUILD.bazel",
+      "sha256": "b8ab592e6ac76ff2e1ab5d595671a1b7f9b9b5b017feca0a9c7ab4ac559e2fb0",
+      "bytes": 2042,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/discovery/inclusion/CrawlPriorities.scala",
+      "sha256": "27f5dfa20580c23dc379e20f31e23118ae076c8f31f7c1741b7194d009078ac5",
+      "bytes": 1818,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/docs/tickets/DEFERRALS.md",
+      "sha256": "c17f21878e8b002b2dbeb12c7aab149e612ac23592fea237843a595ff03e4a90",
+      "bytes": 1973185,
+      "inspection_scope": "exact rows DEF-I4-2, DEF-040c-HUMAN-ADJUDICATION, D-RS3.92-5, D-RS3.92a-1, D-RS3.93-1, D-RS3.94-orch-1",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/clustering/EventClusterer.scala",
+      "sha256": "487a09e55e6895250a24a7b2bc0ad2dcfd06a76a8fb912336a53a9cfa3a331cb",
+      "bytes": 25928,
+      "inspection_scope": "1-170",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/server/admin/TwoPhase.scala",
+      "sha256": "44a50e6e6b16f40345cccc8fee4bfaa5a59cb4c88a1bb4db7a3ae99bd37af98c",
+      "bytes": 7437,
+      "inspection_scope": "1-190",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/runtime/GovConnectorCrawl.scala",
+      "sha256": "b0bdac7dead0ec2d8bf4f0c0b3d27e8d73e9be51c6bae3d3c9f0b8643de6e832",
+      "bytes": 11626,
+      "inspection_scope": "1-160",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/runtime/GovConnectorWrite.scala",
+      "sha256": "4a0dcd7fa0edbb064ba745e01df874b8b7a5b5628527c7b9f2ea2b8873be9320",
+      "bytes": 9910,
+      "inspection_scope": "1-110",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/govconnector/GovDocumentMapping.scala",
+      "sha256": "c08747086b20777ee76a525e16c2fc72a8c53f5e0c7cca6f544b8b3bf28f7472",
+      "bytes": 7506,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/govconnector/BUILD.bazel",
+      "sha256": "33de5ceade3d55cddf64e6eec3960d4c2ed07a1ab69bab772ef175b2a9d2311f",
+      "bytes": 2581,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/test/scala/com/episteme/pipeline/runtime/GovConnectorWriteSpec.scala",
+      "sha256": "d5b27412d36bb7ec81bcf2af0cde48e909a23f649e2d45dc8dc547199e3bc8ee",
+      "bytes": 5429,
+      "inspection_scope": "full; referenced fixture corpus not accessed",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/pipeline/runtime/PipelineMain.scala",
+      "sha256": "5923d4c518871bc62491c9def8f08fa6f993368432d8a40f011a1a192c7e3df1",
+      "bytes": 4575,
+      "inspection_scope": "full",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/pipeline/runtime/ProcessorStages.scala",
+      "sha256": "bb7916d54cc2b452b1a281f6d678d6737bae82e6e82063890f85593886c1180d",
+      "bytes": 18940,
+      "inspection_scope": "Registered, empty linker/knowledge binding",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/server/Server.scala",
+      "sha256": "10f622e7e1acb48a230c89b288f0d3313b815e42fefba5163cce691462834c21",
+      "bytes": 51052,
+      "inspection_scope": "mounted Lens/Ask/corrections and admin anchors",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/pipeline/version/VersionStage.scala",
+      "sha256": "03721483f8c877e32d96d1607d9170978c3d862891c3470e7791d5eed3bf7ac1",
+      "bytes": 18334,
+      "inspection_scope": "95-182",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/entity/EntityResolver.scala",
+      "sha256": "0794f38c0419ca7fe78026365137a78ea97a47ca00b03d442d0ecd4f7a37a09d",
+      "bytes": 5200,
+      "inspection_scope": "1-100 and byte-identical to full r2",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/domain/canonical/ObjectType.scala",
+      "sha256": "546809da69f7cd38661f00a9e5fb3c53fdd11bde75845f0435342f5a6613cc5b",
+      "bytes": 5547,
+      "inspection_scope": "byte-identical to inspected r2",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/test/scala/com/episteme/pipeline/version/DocumentChangeSpec.scala",
+      "sha256": "c2324faf7b141c977a037ef417c8c6f63b7b5d3ebbbd1df87474a9d26fcc567e",
+      "bytes": 6972,
+      "inspection_scope": "byte-identical to inspected r2",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/test/scala/com/episteme/pipeline/runtime/CrawlSessionSpec.scala",
+      "sha256": "a49a9ab77826603ba0c6a5ee0a3a5c839eb29c4a6aefae65f7b9b58b0680e9fb",
+      "bytes": 12873,
+      "inspection_scope": "hash comparison only; no substantive content conclusion",
+      "hashed_at": "2026-11-12T21:58:00Z"
+    }
+  ],
+  "report": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202.md",
+    "sha256": "98f67b7279a74c3fc575d1b8636204367cc1b0f249e04a5ac5aeaa945b8ad7fa",
+    "bytes": 31754
+  },
+  "active_build_note": "r2 HEAD advanced during probe; separately compared ProcessorStages.scala, Server.scala and build-ledger hashes remained unchanged from earlier captured values. No whole-tree stability or clean-working-tree claim.",
+  "freeze_check": {
+    "timestamp_utc": "2026-11-12T21:58:42Z",
+    "heads": {
+      "/Users/stevenvitali/Episteme": "8d9f350682cbc214222e398b5d12c7f00dd7703d",
+      "/Users/stevenvitali/Episteme-r2": "89646024db6b2faa63f3de38b0dbdefa97e9c940"
+    },
+    "exact_files_rehashed": 74,
+    "changed_files": [],
+    "limit": "Only existing exact input list rehashed. Stability applies between hash capture and freeze, not before first hash or whole tree."
+  }
+}

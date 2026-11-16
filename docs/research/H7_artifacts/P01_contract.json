@@ -1,0 +1,1439 @@
+{
+  "work": "H7-P01",
+  "status": "candidate frozen for one full independent review; not coordinator acceptance",
+  "frozen_at": "2026-11-11T17:39:25.324280+00:00",
+  "primary": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+  "primary_sha256": "72a9004c742b8b20f8b95b8f75aa20c20e87f4d6e6eacaef698b64a670098717",
+  "original_contract": {
+    "id": "H7",
+    "title": "Founder UX walkthrough and user validation design",
+    "stream": "Product and UI UX",
+    "wave": 5,
+    "kind": "review",
+    "owner": "D",
+    "depends_on": [
+      "H6",
+      "I3"
+    ],
+    "required_decisions": [
+      "Q-3"
+    ],
+    "questions": [
+      "Can the founder complete representative customer and operator tasks in the prototypes?",
+      "Which usability hypotheses require actual buyer participation and how will they be tested?",
+      "What changed after critique and what remains uncertain?"
+    ],
+    "deliverables": [
+      "Recorded walkthrough findings and dispositions",
+      "Buyer usability/comprehension study protocol"
+    ],
+    "acceptance": [
+      "Founder feedback is quoted distinctly from agent judgment",
+      "A founder walkthrough is not counted as customer validation",
+      "Unresolved findings have repair ownership before J3"
+    ],
+    "output": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+    "strategy_sections": [
+      "4",
+      "17",
+      "26"
+    ]
+  },
+  "contract_landings": {
+    "questions": [
+      "§1/FU1 unobserved founder ability with owned allowed disposition",
+      "§3 H7-U T1–T9",
+      "§2 no prototype change; exact new study/unknown disposition"
+    ],
+    "deliverables": [
+      "§§1–2 recorded findings/dispositions",
+      "§3 buyer usability/comprehension protocol"
+    ],
+    "acceptance": [
+      "§1 verbatim quote distinct from agent findings",
+      "§§1–3 founder and agents not customer validation",
+      "§2 FU1–FU5 ownership/repair targets before J3"
+    ]
+  },
+  "hash_convention": "Full files SHA256 bytes; selected JSON/CSV objects canonical JSON sorted keys compact ensure_ascii=false; text row/definition UTF8 no newline. Inherited original selected_sha256 kept as upstream provenance; H7_computed hash records local recomputation. Counts/hashes alone do not prove coverage.",
+  "references": [
+    {
+      "path": "docs/planning/briefs/H7.md",
+      "sha256": "a26473a037333c8062fe30f6b62048e3b7b1b26c8fa34358cc57cd8c9022ae3d",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/planning/units.json",
+      "sha256": "4c46acf27e01bf53f27e790002fcbf0cff29d689517f4f818f711bdae30b330a",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "19806e46f651e183d070b0015050df99cba852671c3ddcf0866ed6d83aed0107",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/1_meta_plan.md",
+      "sha256": "4c95dc4f458fc12c61244cf77b2555a32a60a0d27f6b8a7c62cabcb13b204d59",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+      "sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H2_discovery-purchase-and-activation.md",
+      "sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H3_case-work-queue-evidence-and-updates.md",
+      "sha256": "0d0e5ff830e625db0c6cfa175ecf90003657eeb2a49a633eb896a5f55b659dea",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H4_exports-digests-and-developer-experience.md",
+      "sha256": "0f36085fdcee68d3e579dc45c6a4a8c48d927e2881da33be932d45f47f030998",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+      "sha256": "cf46041c88c59dcffb081b9b5cc3e7574f2de3222caf4d7cbaa4906219686d58",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H6_artifacts/P01_contract.json",
+      "sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+      "sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "sha256": "ddbbcce6ee4fd09fbab57f4334c8be2b04351f24b86ab15013377f9cc7472fe2",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "sha256": "bcff5d708ec81614c9bf8f58ed0f6617b14495fdbfae4c1fb046c827d8395d52",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_founder_feedback.json",
+      "sha256": "1bbb012933793aeeb02f7c8756d5a0e3c765c7f98b86b1594ab65036de9cfac6",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_agent_walkthrough.json",
+      "sha256": "de6e7409cc241fab037ed88119c3d07a6c15e33eaf6d744420ea1e8d585d1df0",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_customer.png",
+      "sha256": "bf7dfe76e87ddfc4d008f4286903e9de19583b82a58ce97a76be075fbac3aa31",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_operator.png",
+      "sha256": "8e7c112b5f2f5ef12227a07cc56bb91c0ab0ecf2e2a1f4b660377b0939b20da5",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    },
+    {
+      "path": "docs/design/H6_artifacts/P01_prototype.html",
+      "sha256": "ad35ebfafe975045feb18c5c6c0a1903c566c25aca6272d3ed2a9ca18f4f9970",
+      "use": "Exact selected task/definition/capture scope; full-file hash is identity, not full-file review or permission."
+    }
+  ],
+  "original_duties": {
+    "A2": [
+      {
+        "id": "OL-A2-0197",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0197]",
+        "selected_sha256": "93a4d558734c9f5ea5d154f708eec56172a4e718b08dd646fd1fdd797ead720c",
+        "H7_application": "Primary §§1–2: actual founder quote and delegated browser task fulfilled; independent ability remains owned FU1, active Q4/Q5 participation retained.",
+        "original_remainder": "Complete compound closure evidence, other owners and decision layers remain open."
+      },
+      {
+        "id": "OL-A2-0198",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0198]",
+        "selected_sha256": "e2cf6c750f5ae7b1cd8c1302631725444bb81988f30c91f00f55e850f1b4a2a6",
+        "H7_application": "Primary §2: no repeat of delegated task or answered Q3; raise exact newly consequential issue with alternatives when evidence warrants, Q4/J3 retained.",
+        "original_remainder": "Complete compound closure evidence, other owners and decision layers remain open."
+      },
+      {
+        "id": "OL-A2-0206",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0206]",
+        "selected_sha256": "9ab32bbfb29b6277d37dab35d461c191971386167307adfb8bad8fdef8251b0e",
+        "H7_application": "Primary §§2–3: selected task/state/interface/storage ownership in H2–H6/J1, exact safe activation, failure/repair/resource/acceptance/build boundary; later mounted proof unpassed.",
+        "original_remainder": "Complete compound closure evidence, other owners and decision layers remain open."
+      },
+      {
+        "id": "OL-A2-0209",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0209]",
+        "selected_sha256": "05b99a1fd7fba8c2cf6793a63a4ccb82687d18f618c14aeaed41b081ee3af1ed",
+        "H7_application": "Primary T1–T9 covers full selected UX spectrum with missing/contacts/sparse/stale/correction/export/billing/developer/accessibility/responsive states and preserved versioned prototype; omitted actual processes stay H2–H6/I4.",
+        "original_remainder": "Complete compound closure evidence, other owners and decision layers remain open."
+      },
+      {
+        "id": "OL-A2-0230",
+        "path": "docs/research/A2_artifacts/obligation_matrix.json",
+        "selector": "[id=OL-A2-0230]",
+        "selected_sha256": "6fc80079f05e951859df0951b6c6e2d82d89f455ad00b3bf24cbc9acb7037b84",
+        "H7_application": "Primary T4/T5 and mounted study stage: unfamiliar users must complete actual list/filter/fixed export standard task without rescue; CDP and CSV-header preview do not discharge this leg.",
+        "original_remainder": "Complete compound closure evidence, other owners and decision layers remain open."
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-04",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-SEC-04",
+        "selected_sha256": "4fbd37bdd3a76338208641b2c29137f0bdaee09b253a7f826930a7823a20fd63",
+        "H7_application": "T1–T7 selected native-reference offer/workflow and buyer hypothesis; no generic dashboard/demand claim.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-SEC-22",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-SEC-22",
+        "selected_sha256": "47ac48ff72d3e9d2aa7a99d36ed88b095de17455c773b5bcab9c0217c445fee5",
+        "H7_application": "T4/T5 actual unfamiliar standard-task evidence still required; future implementation packages remain seeds, no tickets.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-USER-01",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-USER-01",
+        "selected_sha256": "ee4cecdc42b63a3e3b409ad2aeaef9b6fad185defcf16abd4536d24cf3cb87e7",
+        "H7_application": "One bounded note/companion, coordinator shared state, original method and later executable/mounted acceptance retained.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-USER-06",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-USER-06",
+        "selected_sha256": "ec14ca50162b8b48f75bc7dffe8790f74be4dd2f000e1d6fca4a3399879c74c9",
+        "H7_application": "Verbatim founder feedback/delegation, no proxy usability; FU1 and timely consequential Q4/Q5 participation.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-A2-0197",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-A2-0197",
+        "selected_sha256": "50e0626b6e8b3c5544494de8d1f21f42850096fd94d561bf7eb61b78b339366c",
+        "H7_application": "Primary §§1–2: actual founder quote and delegated browser task fulfilled; independent ability remains owned FU1, active Q4/Q5 participation retained.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-A2-0198",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-A2-0198",
+        "selected_sha256": "7bcb9f70b014d6bd96300c48a1fd567a1ba753d2deea57df4aeee6b27152b637",
+        "H7_application": "Primary §2: no repeat of delegated task or answered Q3; raise exact newly consequential issue with alternatives when evidence warrants, Q4/J3 retained.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-A2-0206",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-A2-0206",
+        "selected_sha256": "966cf05b09656e36eae24985889d024296ad504a696c136abb8c3073b40002e1",
+        "H7_application": "Primary §§2–3: selected task/state/interface/storage ownership in H2–H6/J1, exact safe activation, failure/repair/resource/acceptance/build boundary; later mounted proof unpassed.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-A2-0209",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-A2-0209",
+        "selected_sha256": "51a752b3d87cc7ba80a76d405b71752449134ab0c6c41a91ce9ad743942baf1f",
+        "H7_application": "Primary T1–T9 covers full selected UX spectrum with missing/contacts/sparse/stale/correction/export/billing/developer/accessibility/responsive states and preserved versioned prototype; omitted actual processes stay H2–H6/I4.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      },
+      {
+        "id": "OL-A2-0230",
+        "path": "docs/OUTLINE_TRACE.md",
+        "selector": "table row first cell=OL-A2-0230",
+        "selected_sha256": "338863eea1b0260316eed5962e960c7416d785197b844570f04bd63bf07d24cf",
+        "H7_application": "Primary T4/T5 and mounted study stage: unfamiliar users must complete actual list/filter/fixed export standard task without rescue; CDP and CSV-header preview do not discharge this leg.",
+        "status": "H7 contribution only; parent/other-unit duties retained"
+      }
+    ],
+    "packet_acceptance": [
+      {
+        "id": "AC-A2-01",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-01]",
+        "selected_sha256": "f1e862c8bc2bb4689a7501e0ca0bcf0bfa653c19826f8070ac6a71870cc426e3",
+        "original_acceptance_layer": "Documentary scope audit at E4/O4; Q-5 ratification",
+        "H7_application": "Separate initial Toronto API/CSV/private exception console, internal reusable machinery and deferred/fallback branches; Q3 remains exact scope.",
+        "status": "Preserved original duty; no product/field layer passed"
+      },
+      {
+        "id": "AC-A2-02",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-02]",
+        "selected_sha256": "f03d64474813dce4778af96ab9e0a7a9435c0148643b44cde89c35df5f32a039",
+        "original_acceptance_layer": "Trace/contract review and later source/fixture/live/field layer appropriate to claim",
+        "H7_application": "Exact prototype/source/price/quality/stack/commercial evidence classes and unknowns; no default or fictional gate passage.",
+        "status": "Preserved original duty; no product/field layer passed"
+      },
+      {
+        "id": "AC-A2-03",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-03]",
+        "selected_sha256": "4d5dcbe563ddfbf812715c33f27221d27b4c6035e25c1bc9b70de553f09800b9",
+        "original_acceptance_layer": "A3/B2/D/E evidence audit at E4; later J2 design stress tests",
+        "H7_application": "Equal-depth alternative-market/growth evidence and original exceptions retained; mature direct adapter strongest UX/business countercase, no new ranking.",
+        "status": "Preserved original duty; no product/field layer passed"
+      },
+      {
+        "id": "AC-A2-04",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-04]",
+        "selected_sha256": "7b73b18cefd69b3f44db41b355998bf11be8a00b3236c0cf684f9a9e2733d402",
+        "original_acceptance_layer": "B2/G6 model/instrument contract plus sensitivity and later actual operations; unknown is not zero",
+        "H7_application": "I3/G6 exact source/product/company paid-month cash/recurring/oneoff and failed/support/build/research/acquisition/model costs; founder noncash separately, no double counting.",
+        "status": "Preserved original duty; no product/field layer passed"
+      },
+      {
+        "id": "AC-A2-05",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-05]",
+        "selected_sha256": "e9272a03f4bc639dbd0da9ffad5a4a28428d173709e21af2355cfc9fb2cf2c54",
+        "original_acceptance_layer": "E4 scope decision, H journeys/operator walkthrough, G6 workload model and later actual use/support evidence",
+        "H7_application": "Actual first/repeat self-service versus assisted/custom work measured; bounded support, original exclusions and active founder participation coexist, no fabricated cap.",
+        "status": "Preserved original duty; no product/field layer passed"
+      },
+      {
+        "id": "AC-A2-06",
+        "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+        "selector": "[duty_id=AC-A2-06]",
+        "selected_sha256": "f2caea0792b52a0dbbf88e8c544c871defec5371020a54651b4f0073121a55ab",
+        "original_acceptance_layer": "I3/I4/O4 evidence-layer audit; actual source/live/field/elapsed evidence later",
+        "H7_application": "Separate specification/source/engineering/human/AT/customer/launch/reuse verdicts and owners/evidence/earliest actual readouts, no fixture substitution.",
+        "status": "Preserved original duty; no product/field layer passed"
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-01]",
+        "selected_sha256": "dc1ab2cafaf55121bdef18fd4153e8e8686fbfcb4c3f2c41f9a5f44502b9c8ef",
+        "owner": "Coordinator",
+        "earliest_readout": "When ordinary source-chat access works or authentic original transfer/checksum evidence is supplied",
+        "required_evidence": "Original ZIP bytes or trusted transfer record plus hash comparison and dated reconciliation",
+        "blocked_claim": "Claim of exact authenticated original-chat recovery only; independent research and use of inspected local bytes remain unblocked",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-02]",
+        "selected_sha256": "8c83c068b30567af94b6a35bc9d62e1bf42bd0cbb9d612cc400aba2c5cd2f951",
+        "owner": "A4/B3 protocol owners with C4 source worker",
+        "earliest_readout": "When original captures are supplied or an admitted new retrieval is possible",
+        "required_evidence": "Original raw sample rows, request/query/sampling logs and denominators; if unavailable, a new dated permitted capture with explicit non-equivalence to historical observation",
+        "blocked_claim": "Independent verification of original Chicago sample claims; representative quality and population assertions",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-03",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-03]",
+        "selected_sha256": "d08fac6b297ec209b397903acd6bbf23e9aa54f1949fb7620c66b81700c79470",
+        "owner": "B1 and applicable C1–C13 workers; F1/F2 consume; C14 added for its exact UK resource/field/use probe at INT01 activation",
+        "earliest_readout": "During each source-specific admitted feasibility probe",
+        "required_evidence": "Current official resource/policy locators, permitted raw capture/hash, schema/profile/sampling and intended-use evidence with unresolved points retained",
+        "blocked_claim": "Source feasibility/admission and exact adapter/schema contracts; no inferred global outage from prior download failures",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-04",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-04]",
+        "selected_sha256": "278f68d445392ba1cb52af8e88f7f59492cdcab0d22e653b8b090c2169d770a9",
+        "owner": "B3/C workers with I1/I3/G6",
+        "earliest_readout": "After sufficient actual source update cycles and target-specific evaluation; no invented date",
+        "required_evidence": "Timestamped repeated captures, frozen as-delivered records, representative labels, review/repair minutes, denominators and uncertainty",
+        "blocked_claim": "Freshness/lead-time, quality, operating burden and forecast claims; simulations cannot discharge",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-05]",
+        "selected_sha256": "3deff5dd49bde3d84b09fc968ec584eba6565302326b37bd7735980fa52b56da",
+        "owner": "B2/D/E/I3 with founder for separately authorized field work",
+        "earliest_readout": "After a concrete admitted offer and appropriately authorized customer/field observations",
+        "required_evidence": "Documented buyer needs/timing/contact use, authorized actual conversion/payment/renewal evidence and measured costs; comparisons on matching geography/event/task",
+        "blocked_claim": "Demand, achievable customer totals, paid actionability and realized unit economics; does not block research/specification of explicitly experimental scope",
+        "H7_application": "H7-U specifies actual human comprehension/use, assistance, natural repeat and unknowns through I3 V04/V06; no participant outcome supplied.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A1-06",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A1-06]",
+        "selected_sha256": "ac2744ce7b4a2f4328325e5327ed9526c93137bff49edc4775ca147121af89cd",
+        "owner": "Coordinator",
+        "earliest_readout": "When a deliberate private persistence arrangement is selected and exercised",
+        "required_evidence": "Reviewed local version history and independent backup/restore evidence; remote visibility/access recorded before relying on remote storage",
+        "blocked_claim": "Claim that untracked planning packet and research captures are durably backed up",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-01",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A2-01]",
+        "selected_sha256": "acad0d957e28bc99808afc15422b4b5f9fe74f09fd348775f7b2a71af660c6a0",
+        "owner": "G5/I4 design owners; later build verification owner assigned at O6",
+        "earliest_readout": "After selected capabilities exist in appropriate staging/live environments and authorized provider/customer paths are available",
+        "required_evidence": "Composed source-to-serving-to-UI/export/digest/webhook and usage/provider reconciliation traces; failure/retry/correction/security/restore/release rehearsals; actual mounted UI/runtime proof; distinguish synthetic provider fixtures from live transactions",
+        "blocked_claim": "Claims of production capability, reliable recurring delivery or launch readiness; does not block honest experimental specification",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A2-02",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A2-02]",
+        "selected_sha256": "cf7de85b65bb176bbe8c23120b4acf15d1d9897822eacc9281780259d6b9cdbb",
+        "owner": "E2/J2 research-design owners; G6/I3 empirical follow-through; later build owner assigned at O6",
+        "earliest_readout": "After related selected sources/products are implemented and sufficient operations/customer follow-up are observed",
+        "required_evidence": "Separate platform-family and domain work logs; implementation/review/maintenance hours, test and quality evidence, useful cases, incidents, incremental retained contribution and overlap/saturation; researched stress cases alone are design evidence",
+        "blocked_claim": "Claim of demonstrated factory reuse/economic generalization and passing historical G6; research/design option preservation remains permitted now",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      },
+      {
+        "id": "OBS-A3-05",
+        "path": "docs/planning/registers/observation-obligations.csv",
+        "selector": "[obligation_id=OBS-A3-05]",
+        "selected_sha256": "57356edda22f0dfdae4993996e25bad508babaf8e32cccca33dea0b9fba1ff2e",
+        "owner": "C13 owner with B1/B3",
+        "earliest_readout": "At C13 actual two-regime profile acceptance",
+        "required_evidence": "Sunbiz scope/history/events and Companies House snapshot/native identity; conservative company/agent/office/site relationships; rights/cost/date profiles",
+        "blocked_claim": "Blocks corporate-supply/identity claims in D8 and dependent E/F; does not block unrelated food work",
+        "H7_application": "No H7 discharge; exact original claim/evidence/readout and later reliance owner retained. Synthetic browser operation supplies none of this actual evidence.",
+        "status": "open"
+      }
+    ],
+    "RC": [
+      {
+        "id": "RC-1",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-1",
+        "H7_application": "No novel unaccepted legacy evidence relied on; exact dependent finding requires review before reliance."
+      },
+      {
+        "id": "RC-2",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-2",
+        "H7_application": "Exact local locators/hash do not create access, permission, replay or archive completeness."
+      },
+      {
+        "id": "RC-3",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-3",
+        "H7_application": "No requirement adopted; all37 need explicit O1/O2 dispositions/normative landing and O5 ratification."
+      },
+      {
+        "id": "RC-4",
+        "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+        "selector": "Explicit remaining consolidation duties / RC-4",
+        "H7_application": "Complete original definitions/compound owners/closure/layers govern; original requirements inspected and unit applications recorded."
+      }
+    ]
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0001",
+        "selected_sha256": "29285ea0ded2ddc540fb9d50ed63f5b90e4318b95d2d120fad42929b2217916b",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "29285ea0ded2ddc540fb9d50ed63f5b90e4318b95d2d120fad42929b2217916b",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0001]",
+      "current_register_row_sha256": "89b6370b0956ba07b1b9b449c56b87afc975da649597bca3dea45c3153f22a38",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T1/T3: exact resource/field/act/purpose/channel admission precedes real preview, input and output; unknown unrelated use does not prohibit an independently allowed task."
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0002",
+        "selected_sha256": "d99d4119a1e0d63f87c036b97edb7759f9c509ec2a174925df55b2a85d73553a",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "d99d4119a1e0d63f87c036b97edb7759f9c509ec2a174925df55b2a85d73553a",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0002]",
+      "current_register_row_sha256": "781a81b1bb01f5dbd97528e4a3dfffcb062103adb6accc39c369b8d0080d6844",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T5: every evidence/copy retains all input/transform restrictions across UI/API/CSV and processors; no UI or alternate citation launders a derivative."
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0003",
+        "selected_sha256": "89f63602ed11a06cf7dfc21a7b1a3401d76d1ca9b76e1ccb8e59d25e65e42109",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "89f63602ed11a06cf7dfc21a7b1a3401d76d1ca9b76e1ccb8e59d25e65e42109",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0003]",
+      "current_register_row_sha256": "c533cb0f4f31b4eb59e623ee5e917b007e02f7c828f89694c0d556bac7657c22",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T9: actor/rationale/current action-specific authority and review/expiry precede effect; a proposal cannot widen source admission."
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0004",
+        "selected_sha256": "8985e3800494b2f0e064a4a826f305d65e13e50c4ddf59a81a49bb98c16c63ae",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "8985e3800494b2f0e064a4a826f305d65e13e50c4ddf59a81a49bb98c16c63ae",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0004]",
+      "current_register_row_sha256": "3103c9e07cb414963b0d8b95834ca4986e2dfaafadfc879589a945a22cd58d95",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T1/T2 and activation: contacts outside this service; no personal/restricted input in synthetic demo or telemetry; new contact/eligibility purpose separately admitted."
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0005",
+        "selected_sha256": "03eedffb6c9bacb4127209b3639387691915671f3fa7f7e8ccc126f05a2398ac",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "03eedffb6c9bacb4127209b3639387691915671f3fa7f7e8ccc126f05a2398ac",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0005]",
+      "current_register_row_sha256": "faf61104612a99c3e6e8882e49abbb3d172bcd33977b0f3a8e83e308630a262c",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T4/T5: permitted original history and replay limits, actual controlled erase/invalidation and feasible external copy correction remain separate; no recall or reconstructed original claim."
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0006",
+        "selected_sha256": "7fa2336a3d728e715e811530d3d54714c8187b4d41876959ea3edbd2009b6706",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "7fa2336a3d728e715e811530d3d54714c8187b4d41876959ea3edbd2009b6706",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0006]",
+      "current_register_row_sha256": "98a733f5f270fed44d8fbea2c3a83f086de50b57daf8ebf3a2267cb3adcb42b4",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T1/T2/T5: retain exact source/licence/date/nonendorsement/evidence notices in each permitted actual output; fictional URN is not an official link or public release."
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0007",
+        "selected_sha256": "26f5cc37d2b12c807ef905497ddab24501e87bb1921e108a21514384f31ea35b",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "26f5cc37d2b12c807ef905497ddab24501e87bb1921e108a21514384f31ea35b",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0007]",
+      "current_register_row_sha256": "7ccd4bd78a3ff388c6384cb924050d1e8d5a8ae630f5c559f700d39b9d1d031e",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T3/T4: changed/expired/withdrawn current permission blocks dependent display/copy even after earlier readiness; original decisions remain historical."
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0008",
+        "selected_sha256": "799e453af896e3a1a74f9c3ad8e5372febdaab9f5192f593ce6288fd2bc5f2cb",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "799e453af896e3a1a74f9c3ad8e5372febdaab9f5192f593ce6288fd2bc5f2cb",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0008]",
+      "current_register_row_sha256": "13e730cfa5d6ce450fe8adeff2cba947801e241456ede93643b090e5cf3d9032",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "No source act here. Later real tasks inherit exact transport/auth/resource/rate and denial/fallback assessment; UI absence does not authorize a source retry."
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0009",
+        "selected_sha256": "b9cf520590f5bc854482b4520a242abcab6fd4801618dfc07d4ae4900e5c6289",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "b9cf520590f5bc854482b4520a242abcab6fd4801618dfc07d4ae4900e5c6289",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0009]",
+      "current_register_row_sha256": "25d73cd1ef171fa26088ed6ff31c0574152c752677ff73f475f4c4606fff203b",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T1/T5: customer internal/copy/embedding/resale terms cannot exceed upstream use; correction/version duties and actual required human agreement remain."
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original": {
+        "path": "docs/research/B1_access_rights_framework.md",
+        "selector": "Spec requirements emitted / REQ-POL-0010",
+        "selected_sha256": "716905fd1295813d532ca8d7798d1fa05d255a88aeb717ecf77d9b6329e2cf3c",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "716905fd1295813d532ca8d7798d1fa05d255a88aeb717ecf77d9b6329e2cf3c",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-POL-0010]",
+      "current_register_row_sha256": "b6df7e99bec50f31909e4d9ffdba13c2b1933c7929110a49001da567a9458635",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "Synthetic local session is not publication; code/docs/schema/dependencies and source/fixture rights distinct, authorized public release/human decision still needed."
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0001]",
+        "selected_sha256": "79ae52dab12f9f9bff7f1a8374817bf7336e693212d3bcd7f700b58b7b5d118d",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "79ae52dab12f9f9bff7f1a8374817bf7336e693212d3bcd7f700b58b7b5d118d",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0001]",
+      "current_register_row_sha256": "b2dd1bccf5b971012e05030a5a942675a7488230ebb5a75b6be3798211b1594c",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T3: separate native/effective, publication, observed/inference clocks and unknown interval/precision; observed now is not first publication or world freshness."
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0002]",
+        "selected_sha256": "723dbd08d5e870d9cfe3b8f9ae6a390ef646d744a2530dbc8d0741ecbbadb421",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "723dbd08d5e870d9cfe3b8f9ae6a390ef646d744a2530dbc8d0741ecbbadb421",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0002]",
+      "current_register_row_sha256": "96119b617039f5d24f106a66a0019b6133c009eaca270731f1b828f75722d572",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T4/T5: preserve exact as-delivered evidence/version when allowed, linked later correction and explicit lost replay; current view cannot reconstruct earlier knowledge."
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0003]",
+        "selected_sha256": "583c78e096ac056e73a3096f2628372a5a207552074ba6c4ba2a487f9018eac0",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "583c78e096ac056e73a3096f2628372a5a207552074ba6c4ba2a487f9018eac0",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0003]",
+      "current_register_row_sha256": "7f3bb28f0ff32929ced22c351e1dbd99704035ee4c75f98ea68f852ccf4ea917",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T3/T7: historical addition/backfill, conversion and incomplete disappearance are not new economic event or physical closure; all actual source-cycle proof remains."
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "original": {
+        "path": "docs/research/B3_artifacts/requirements.json",
+        "selector": "[req_id=REQ-TIME-0004]",
+        "selected_sha256": "70f58755c4b3f4c6069375747c8cbd35d28adb5a63436f89de9a5580fd34bf67",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "70f58755c4b3f4c6069375747c8cbd35d28adb5a63436f89de9a5580fd34bf67",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-TIME-0004]",
+      "current_register_row_sha256": "84d09528d4038a04ca3499c040edf6ce6ef8f8d52015153127a1ead5c14bc573",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T7: actual channel availability/receipt, buyer deadline and action headroom distinct; real human deadline and separately authorized public timing evidence not supplied by demo."
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original": {
+        "path": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0001",
+        "selected_sha256": "2d35396f5090eac266a6aaf7d497b74b71b93f29af58e5c31b9e14eaa1881cf8",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "2d35396f5090eac266a6aaf7d497b74b71b93f29af58e5c31b9e14eaa1881cf8",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-GROWTH-0001]",
+      "current_register_row_sha256": "b04996d14821ca85239dd793284d538499188e9101228eb61c1342e4df3687d4",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T3: resource/revision/epoch meaning remains source-specific, permitted native/provenance retention only; no forced case equivalence or indefinite originals."
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original": {
+        "path": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0002",
+        "selected_sha256": "7430c2b0259c581c6d88be49a93d4cc6c56d384317f32a8b08493c20f45888ac",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "7430c2b0259c581c6d88be49a93d4cc6c56d384317f32a8b08493c20f45888ac",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-GROWTH-0002]",
+      "current_register_row_sha256": "c2214471784eb6c6f7f1fc7383f8c4dd7d956d0079d63724409deb70bf9190a1",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T7/I3: actual buyer decision, useful increment, unique budget/receipt, added full cash/work and no-addition/strongest substitute remain future evidence, no H7 expansion."
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original": {
+        "path": "docs/research/E2_growth_generalization_requirements.md",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0003",
+        "selected_sha256": "09c610dc5e6913c508a9158af1a0bfe52280ca5a7827daf0f9e542036ece60e3",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "09c610dc5e6913c508a9158af1a0bfe52280ca5a7827daf0f9e542036ece60e3",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-GROWTH-0003]",
+      "current_register_row_sha256": "9b68abdb695806d21102178ac28f001f102bac6e3433b290bdc58e0c7a6fae6d",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "I3/E2/J2: first-three platform AND domain implementation/quality/weekly work/incidents/incremental retained contribution remain actual live/human proof; attractive UI proves no reuse."
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "original": {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0001]",
+        "selected_sha256": "699469e292a39dfa84008dfdbf26df50c8f903de6ea3e97fa474ad841b035532",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "699469e292a39dfa84008dfdbf26df50c8f903de6ea3e97fa474ad841b035532",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-ACQ-0001]",
+      "current_register_row_sha256": "b9d20cf9b04c43127291e2badcaae73a46d7f72c159c36bbb6bf642f60f90e30",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T3/T5: incomplete partition/input remains visible, no partial canonical completion; immutable attempts/policy/lease/idempotent acquisition actual runtime remains upstream."
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "original": {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0002]",
+        "selected_sha256": "755a3373d4e60a3117a6fa8a7e9885ca998e079e55f236efd1a8f4fe8801dfef",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "755a3373d4e60a3117a6fa8a7e9885ca998e079e55f236efd1a8f4fe8801dfef",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-ACQ-0002]",
+      "current_register_row_sha256": "b8059063fb27ace0ed56a6a263d90086db54e338db869149bdc47eefb45ec0c9",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T3: preserve lexical ID, native grain/types/null/empty/date state and resource/epoch/parser/profile lineage, no last-row-wins or invented normalized status."
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "original": {
+        "path": "docs/design/F2_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0003]",
+        "selected_sha256": "872752cecacaf9fe6c7ad714c857a197257083b06bb706d82862bfd68dd24194",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "872752cecacaf9fe6c7ad714c857a197257083b06bb706d82862bfd68dd24194",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-ACQ-0003]",
+      "current_register_row_sha256": "5e02c507f09b75115858527e186d1c75811218b7b5d2262fb673b99dc268bd7f",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T3/T5: traversal, transport, frame, consistent snapshot, universe, comparison and replay separate; prefix/mutable/partial never prove absence or full history; supported reset retained."
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original": {
+        "path": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0001]",
+        "selected_sha256": "002ec4b2dd7d8801b1585c7a9fe967c2f4fbca7524ad5cba5eb56ef9c5caedf5",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "002ec4b2dd7d8801b1585c7a9fe967c2f4fbca7524ad5cba5eb56ef9c5caedf5",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-IDENT-0001]",
+      "current_register_row_sha256": "b33df76520a35954f0bcbd5e140ea17aa4a5b449017118de6b7939716a59c509",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2: native permit/revision/resource identity distinct from project/site/operator; leading zeros and supported family preserved; no invented real-world join."
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "original": {
+        "path": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0002]",
+        "selected_sha256": "16ce08243cb30790b1ee3bad8198649d1d7927b4d73be27c19e4e4bdcffd5e04",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "16ce08243cb30790b1ee3bad8198649d1d7927b4d73be27c19e4e4bdcffd5e04",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-IDENT-0002]",
+      "current_register_row_sha256": "2c64e7fb324d1a053f3da237fd5cf1f66c3fcac70f720eb4b987c355332ae35e",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T4: same-claim correction versus distinct successors, supported split/reversal, atomic coherent groups and old acknowledgment preserved; no automatic review inheritance."
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "original": {
+        "path": "docs/design/F3_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0003]",
+        "selected_sha256": "92089f61d376bd30223110150c798c1e3d5bd50fadc6f9545efe5b72b57ad9dd",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "92089f61d376bd30223110150c798c1e3d5bd50fadc6f9545efe5b72b57ad9dd",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-IDENT-0003]",
+      "current_register_row_sha256": "ce9472d2beb79ac950a0b36f7b667985e1e04606728d4e0cd27a7019ecc95f74",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T5: current versus exact published/delivered query and denied/unavailable history distinct; current rights govern, private references do not become shared truth."
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "original": {
+        "path": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0001]",
+        "selected_sha256": "01b6fb107a4f8d5cd21d68f41d4e50824383295a274e8681cc9b50c46cf7ebd2",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "01b6fb107a4f8d5cd21d68f41d4e50824383295a274e8681cc9b50c46cf7ebd2",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-NORM-0001]",
+      "current_register_row_sha256": "167aa150b19104c1bc4ec6371be20c46af41165f351ae39dfaabd8c2ad45f8e6",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T3: native literal versus interpretation/inference, unknown mapping/date meaning and mapping-only changes remain explicit; no UI coercion to convenient milestone."
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "original": {
+        "path": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0002]",
+        "selected_sha256": "fa97a40d4a2f1f249cc3d5ec78a55eb628282f137e5b3281fb75743a5c0008e1",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "fa97a40d4a2f1f249cc3d5ec78a55eb628282f137e5b3281fb75743a5c0008e1",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-NORM-0002]",
+      "current_register_row_sha256": "fc9d02087649442a0654f198c0295c2a1c229b1b26cd9a2fa0945b1fc81beeae",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T3/T9: ambiguity abstains within bounded candidate/review budget, no invented chooser/auto-merge, actual whole-membership/current-impact guards still required."
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "original": {
+        "path": "docs/design/F4_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-NORM-0003]",
+        "selected_sha256": "4286fe4e5c041dfd4e020cab6c91ad2daf1c229ca3e8e4e3ba5e3f79e08c2947",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "4286fe4e5c041dfd4e020cab6c91ad2daf1c229ca3e8e4e3ba5e3f79e08c2947",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-NORM-0003]",
+      "current_register_row_sha256": "e4e12fb7a0db6d5c979c4a25e05655e3153e0fc7ecc44ae6d8103526d189a6b7",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "Independent frozen rubric/initial labels/disagreement and unknown truth in study; source quality/candidate/pair/cluster/case/calibration/holdout layers remain I1 actual human proof, not a quiz result."
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "original": {
+        "path": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0001]",
+        "selected_sha256": "4a9830ad524044521be6511ae6e0858d1a0c1a113492d5a1e66a200654a9ff10",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "4a9830ad524044521be6511ae6e0858d1a0c1a113492d5a1e66a200654a9ff10",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-EVENT-0001]",
+      "current_register_row_sha256": "895203488ecf558db45a4edaac72bd2e48645d1acac47f775b20ea5d9f6bac3a",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T2/T3: separate native/admin/case/identity/coverage/visibility/private-usefulness axes; no opening/closure/physical progress inference."
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "original": {
+        "path": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0002]",
+        "selected_sha256": "2852c3a9bf3b2bf8ae9eac4c02d24db5227658bd192c6edf028270086ee32080",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "2852c3a9bf3b2bf8ae9eac4c02d24db5227658bd192c6edf028270086ee32080",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-EVENT-0002]",
+      "current_register_row_sha256": "712bae22e6d03eb69e789d4cad0a0af42803ad9d5cbccea6adc0f18f460fafea",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T4/T7: baseline/backfill/source/mapping/policy/private causes distinct; corrected same claim retains identity and original delivery, coherent bounded successor updates remain."
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "original": {
+        "path": "docs/design/F5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0003]",
+        "selected_sha256": "5edec9a91f08c56aaae608909396da8d723999eaadf6ecf340f3b000629bc2f8",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "5edec9a91f08c56aaae608909396da8d723999eaadf6ecf340f3b000629bc2f8",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-EVENT-0003]",
+      "current_register_row_sha256": "792db270f7787cca8c39fd396adf7fbb4be08c70c40e0d82c33d297c387b32c1",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T4/T5/T6: sync, private attention and mandatory correction independent; transport is not human receipt; no extra retry/poll/empty/correction monetary charge or silently dropped corrective duty."
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "original": {
+        "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+        "selector": "Spec requirements emitted / REQ-SEC-0001",
+        "selected_sha256": "87553f140e47e7e2b549c8e3486e3c723ec7483eebde3a107de868136029b474",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "87553f140e47e7e2b549c8e3486e3c723ec7483eebde3a107de868136029b474",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-SEC-0001]",
+      "current_register_row_sha256": "3b4bf49407c3424c2a3e1b974a3a820f322d0a63489b568f33f8b107a651fe7f",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T6 plus activation: current owner/tenant/scopes, secure reauthentication/recovery/revocation required in mounted path; simulation supplies no actual principal or provider proof."
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "original": {
+        "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+        "selector": "Spec requirements emitted / REQ-SEC-0002",
+        "selected_sha256": "623946c78392ccf363e050f83e82362d5da733cc5e71c494cd5457e6a47aeb84",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "623946c78392ccf363e050f83e82362d5da733cc5e71c494cd5457e6a47aeb84",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-SEC-0002]",
+      "current_register_row_sha256": "f6cd24c72aa506a7af6d91d1f7dd585e0939bef5b2c655176fe25983889ab060",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T9/J1: customer/operator roles separate, no support impersonation or restored cached release; actual runtime credential/storage/egress/recovery boundaries not enforced by demo navigation."
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "original": {
+        "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+        "selector": "Spec requirements emitted / REQ-JOB-0001",
+        "selected_sha256": "181c349cf0870af3740539eba88108de4d40965147565d3f259bdbc3eef35526",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "181c349cf0870af3740539eba88108de4d40965147565d3f259bdbc3eef35526",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-JOB-0001]",
+      "current_register_row_sha256": "7d1d1e0e5fefd44b77a8959aebc9c2ed123fc5a6b25c79cd002e3fd5b3a5f735",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T9: original-root cumulative spent/reserved budget and unresolved duty persist; unknown effect reconciled before retry, actual lease/cancel/effect scheduling remains runtime evidence."
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "original": {
+        "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+        "selector": "Spec requirements emitted / REQ-JOB-0002",
+        "selected_sha256": "8a36a2339c4fda0b86c5733de5d03682887bdf08c621ce3d24358f3073f75041",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "8a36a2339c4fda0b86c5733de5d03682887bdf08c621ce3d24358f3073f75041",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-JOB-0002]",
+      "current_register_row_sha256": "b9ad60fc988674dc907b7ba73bd7abf7a85ff5b135f1c297da9660a527121f73",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "FU repairs/T9: any changed artifact version receives affected independent review; actual semantic/policy/release approval/test/replay/current-base/recovery chain retained, no self-deploy."
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "original": {
+        "path": "docs/design/G5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-OPS-0001]",
+        "selected_sha256": "3420b002bfe9ab8508ac7d24bb9a4226e90d9ce968ad05c026be44b8ca371642",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "3420b002bfe9ab8508ac7d24bb9a4226e90d9ce968ad05c026be44b8ca371642",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-OPS-0001]",
+      "current_register_row_sha256": "0530ebe52cdbd1a6b32fd70c0a4a2698963b0c697241a426086d02994cc8d5c2",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T9: unavailable current authority blocks effects regardless of old ready state; actual outside-snapshot witness/fencing/readmission and human cutover proof remain G5/I4."
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "original": {
+        "path": "docs/design/G5_artifacts/P01_contract.json",
+        "selector": "/new_requirements[req_id=REQ-OPS-0002]",
+        "selected_sha256": "ddf50c5ce09069952741f83a52356a81758c2f88237b2ac2c1db6779db3e40be",
+        "hash_basis": "canonical_json",
+        "H7_computed_selected_sha256": "ddf50c5ce09069952741f83a52356a81758c2f88237b2ac2c1db6779db3e40be",
+        "H7_hash_basis": "canonical_json sorted keys compact ensure_ascii=false"
+      },
+      "current_register_selector": "[req_id=REQ-OPS-0002]",
+      "current_register_row_sha256": "f3357c73cc58c255a47713524b4ed095964610b477397bc5791057dda82cb264",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T8/T9/I3: exact artifact/device/clock/failed work and real incident/rollback/restore evidence needed; local capture time is not service percentile or workload proof."
+    },
+    {
+      "id": "REQ-UX-0500",
+      "original": {
+        "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+        "selector": "Spec requirements emitted / REQ-UX-0500",
+        "selected_sha256": "afcc48c4d1949ff49864188ebb82e1016f540d1b488febf55d0330e784cf894b",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "afcc48c4d1949ff49864188ebb82e1016f540d1b488febf55d0330e784cf894b",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-UX-0500]",
+      "current_register_row_sha256": "4e131b42a46626098ceecbaeb73d2aed13f9f416681c692a2e7e8e0cecfb2713",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T1–T9/FU1–FU5: semantic controls/focus/reflow/errors/currentness/private attention retained; actual mounted complete-process browser/AT and representative human evidence, founder separate from buyer, all unpassed."
+    },
+    {
+      "id": "REQ-UX-0501",
+      "original": {
+        "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+        "selector": "Spec requirements emitted / REQ-UX-0501",
+        "selected_sha256": "1ad20f04e32054c4fc024679f0e0fc6a7a6519846e1d70f65146e245cdbcbb79",
+        "hash_basis": "exact_definition_line_utf8",
+        "H7_computed_selected_sha256": "1ad20f04e32054c4fc024679f0e0fc6a7a6519846e1d70f65146e245cdbcbb79",
+        "H7_hash_basis": "exact definition line UTF8 without newline"
+      },
+      "current_register_selector": "[req_id=REQ-UX-0501]",
+      "current_register_row_sha256": "532c0b9ec0d7a48498b977d8cf6e7c8d03a4d0d759761d607a412767c329ac79",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "all_original_product_layers": "unpassed; no substitution/reduction",
+      "normative_status": "proposed; RC3/O1/O2/O5 adoption unchanged",
+      "H7_application": "T8 and study records: named device/browser/network plus actual attempts and payload/paging/performance budgets later; no 4-second agent interval implies human speed or live SLA."
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-UX-0600..0699; current requirement-map checked unused",
+  "founder": {
+    "verbatim": "The UI is beautiful. You can reopen the window that I closed and drive the browser and just for yourself, though, please",
+    "ability": "unobserved",
+    "ability_obligation": "H7-FU1",
+    "owner": "Root/H7; carried to J1/J3 before affected claim",
+    "next_action": "No repeated delegated task request; preserve unknown. Actual voluntary task evidence only when needed for consequential design judgment.",
+    "readout": "Actual task account/observed use with task, version, assistance, outcome; date unset",
+    "blocked": "Founder independent task completion claim, not H7 documentary completion or J3 itself"
+  },
+  "walkthrough": {
+    "performer": "root agent, not founder",
+    "capture": "docs/research/H7_artifacts/P01_agent_walkthrough.json",
+    "prototype_sha256": "ad35ebfafe975045feb18c5c6c0a1903c566c25aca6272d3ed2a9ca18f4f9970",
+    "attempted": [
+      "customer evidence A01/A00",
+      "current-version private review",
+      "finite continuation preview and return",
+      "current-authority unavailable disabled action"
+    ],
+    "result": "Captured intended local synthetic states; no material contradiction observed in these paths",
+    "assistance": "CDP focus/scenario selection plus keyboard Enter; no independent human navigation",
+    "human_device_time_errors": "not reported; unknown",
+    "product_layers_passed": []
+  },
+  "study": {
+    "id": "H7-U",
+    "meaning": "UX application of original B2 X1/X2/B3 P5 through accepted I3, no replacement IDs",
+    "state": "planned",
+    "actual_participants": 0,
+    "T0": null,
+    "actual_executor": null,
+    "actual_authorization": null,
+    "tasks": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T9"
+    ],
+    "task_definitions": "Primary §3 table plus scoring/analysis/revise/stop paragraphs",
+    "population": "I3 exploratory12 independent budgets,6new/6mature; unfamiliar actual users, budget holder separate; no power/success quota",
+    "stages": [
+      "authorized synthetic comprehension; no real-use claim",
+      "safe separately authorized mounted real tasks under V01–04; human outcome earned afterwards",
+      "paid only under V07 start readiness; actual settlement/renewal earned afterwards"
+    ],
+    "empirical_gates": "I3 V01–13 and D-ENG/D-QUALITY/D-EXPERIMENT/D-PUBLIC-CLAIM/D-LAUNCH/D-SCALE unchanged; no proxy pass or circular prior-success gate",
+    "resource_readouts": "I3 sixweek recruitment; P5 weekly28day/four opportunities or sparse90day/three, prospectively justified; earlier descriptive actual readout allowed",
+    "sources": [
+      {
+        "id": "X1",
+        "path": "docs/research/B2_artifacts/experiment_cards.md",
+        "selector": "X1 Buyer-task comparison",
+        "selected_sha256": "fe04fd9959a65087a7940eb389e525ecdd03a94dab464901e60869f956e745d3",
+        "I3_application": "§4 five-arm matched buyer tasks",
+        "executed": false
+      },
+      {
+        "id": "X2",
+        "path": "docs/research/B2_artifacts/experiment_cards.md",
+        "selector": "X2 Standard self-service activation and repeat-use test",
+        "selected_sha256": "ebe0ed3c39c60b7d20aae735f0651d1dc99d17862fab53a946a5d2bf94fb7590",
+        "I3_application": "§4 standard first/repeat/pay/refund/renewal",
+        "executed": false
+      },
+      {
+        "id": "P5",
+        "path": "docs/research/B3_artifacts/study_cards.md",
+        "selector": "P5 — Matched buyer task, contactability, repeat use and outcomes",
+        "selected_sha256": "4e6b8551e98235205fb98f51fb25c8874f457e1b9afc115ec80db55f1f1cf754",
+        "I3_application": "§§2/4/8 actual human task/route/deadline/repeat/renewal",
+        "executed": false
+      }
+    ],
+    "claims_withheld": [
+      "founder ability",
+      "unfamiliar customer unassisted usability",
+      "WCAG/AT conformance",
+      "actual source utility/currentness",
+      "payments/renewals/demand",
+      "production performance",
+      "realized economics/reuse"
+    ]
+  },
+  "downstream": {
+    "H2": "T1/T3/T6 scope/offer/payment/activation; no invented available offer",
+    "H3": "T2/T3/T4 exact evidence/current preference/correction",
+    "H4": "T5/T7 complete baseline/groups/snapshot/copy and genuine repeat",
+    "H5": "T9 pending duties/current authority/original root and actual human decisions",
+    "H6": "T8 contextual focus/reflow/AT, version-bound affected repair if new evidence",
+    "J1": "Actual H2-S1–S4/H3-S1 joins; current tenant/identity/authority/head/budget/retention through effect/replay, no new enum or endpoint",
+    "J3": "FU1–FU5 exact unknown/repair ownership, evidence-based consequential UX/quality/work options; no repeat routine approval"
+  },
+  "prototype_changes": [],
+  "author_checks": {
+    "scope_counts": {
+      "A2": 5,
+      "trace": 9,
+      "AC": 6,
+      "OBS": 9,
+      "existing_requirements": 37
+    },
+    "register_layers_match_originals": true,
+    "requirement_range_unused": true,
+    "no_new_browser_execution": true,
+    "all_product_layers": "unpassed",
+    "source_actions": 0,
+    "scope_note": "Mechanical counts and hash checks only; independent substantive review still required"
+  },
+  "resource_use": {
+    "external_sources": 0,
+    "search": 0,
+    "accounts": 0,
+    "payment": 0,
+    "outreach": 0,
+    "downloads": 0,
+    "publication": 0,
+    "implementation": 0,
+    "decomposition": 0,
+    "new_agents": 0,
+    "author_browser_runs": 0,
+    "tokens": "unknown",
+    "billed_cash": "unknown",
+    "active_human_time": "unknown",
+    "elapsed_and_allocated_windows": "root execution record; includes wait/recovery"
+  },
+  "gates": "Q3 answered exactly; Q4/J3, exact-version Q5/O5 and accepted O6 mandatory. All existing source/held-file/custody/retention and positive-reliance repair gates preserved. No additional authority."
+}

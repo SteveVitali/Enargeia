@@ -1,0 +1,78 @@
+{
+  "schema": "enargeia.O207.candidate/1",
+  "frozen_at": "2026-11-15T23:26:45Z",
+  "baseline": "O207-baseline-identity-check.json",
+  "files": [
+    {
+      "path": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "6d2a8fd0da7d4fbe982293e594b9565888ea334362635ce6513695de7ceaa7bc",
+      "bytes": 30199
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "320d3ca557cfa95a9bc7bec0ad7203ba0c93c870a3d15962fed9e5e4dfa647d9",
+      "bytes": 30763
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "3520e9659cf681dfaca21c5997c463f1c1d731735ae334a7308610af02132d81",
+      "bytes": 104939
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "28c6cbbb89318b365266374313187f6b4fff4268fe6df436c10da8bcf8b88624",
+      "bytes": 451853
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "bytes": 3933
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-check.py",
+      "sha256": "10a7139fb6db4b5c3dc8708bd1ab38a6babd463574c92295d01483cee1068ac8",
+      "bytes": 21309
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-validation.json",
+      "sha256": "8a7d56ddd9589137253f396c22c6329137eaba7a1835c41278a04efa7a552078",
+      "bytes": 23664
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-requirements.json",
+      "sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "bytes": 3990
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-inputs.json",
+      "sha256": "847c5a36e1367a513d9c3ec4cf09a47efc392cd98a296efdb40eaf3b53ab3bc2",
+      "bytes": 17514
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-handoff.json",
+      "sha256": "f4e1243f36e5b2aa8b268fc25d80e566af6c0bae4ecdea43af3875362f84802a",
+      "bytes": 5770
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "74c4a2ff3a81126e1431e77d47cfaaea41a8d02e13099639234c193c65f19adb",
+      "bytes": 375974
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.8.json",
+      "sha256": "9074cdd98011d6c3666588baed354e6ec6b97739f1aef7bb227c58760e4f38d6",
+      "bytes": 91253
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-synthesis-map.json",
+      "sha256": "a61a17cdebd5f71aca1429172d8924833f0844d601ad31fc15997aeebe674858",
+      "bytes": 24578
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "17daaa195b7b71e0c6dfbc46ce7ad478c12eb4f052c3a4b95d5f5fc7b01d0ce2",
+      "bytes": 278236
+    }
+  ],
+  "review_scope": "One integrated independent delta review; baseline preserved; no actual source/runtime/adoption proof"
+}

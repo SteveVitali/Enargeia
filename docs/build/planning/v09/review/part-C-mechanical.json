@@ -1,0 +1,201 @@
+{
+  "scope": "independent mechanical documentary checks; not runtime or complete substantive read",
+  "packages": {
+    "O207F12": {
+      "selection_count": 68,
+      "source_hashes": {
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "d87b71591fabe4edecb473312db6f96b787804158d71291c6f4a9a70fb7adb86"
+    },
+    "O207F3": {
+      "selection_count": 5,
+      "source_hashes": {
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "e9a8211fe5ea8372164fc7670da8f313affa5aac2d037fa451f02c845f18d298"
+    },
+    "RES06D": {
+      "selection_count": 142,
+      "source_hashes": {
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+        "docs/design/engine-phase2/O207-lineage-oracle-probe.json": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+        "docs/design/engine-phase2/O207-lineage-repair.json": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "7ac8de2303a7d823f15a3ada9ad483c722b86e0494261afc212005fa85b6d779"
+    },
+    "RES06M2": {
+      "selection_count": 182,
+      "source_hashes": {
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+        "docs/design/engine-phase2/O207-lineage-repair.json": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "d3d34cbeb366025673c39d581303ae72df9b89bf26c9745435e6a10121c5465b"
+    },
+    "RES06C2": {
+      "selection_count": 160,
+      "source_hashes": {
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+        "docs/design/engine-phase2/O207-lineage-repair.json": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "96fe80d172c2814a5e0eda0d105c733e1b92b5f1d7787f03f3d307eee734d3d2"
+    },
+    "RES06S": {
+      "selection_count": 117,
+      "source_hashes": {
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+        "docs/design/engine-phase2/O207-lineage-oracle-probe.json": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+        "docs/design/engine-phase2/O207-lineage-repair.json": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "1fb536ecda47ca0950e75e0bb9082af90d09c5c6c7ba66f7a5c1f81144693899"
+    },
+    "RES06E": {
+      "selection_count": 110,
+      "source_hashes": {
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+        "docs/design/engine-phase2/O207-lineage-repair.json": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "971c26b231d991bca107b1b1a084f2afc03ce26b3df641357fe0adef96b8c9c5"
+    },
+    "RES06V": {
+      "selection_count": 124,
+      "source_hashes": {
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+        "docs/design/engine-phase2/O207-lineage-oracle-probe.json": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+        "docs/design/engine-phase2/O207-lineage-repair.json": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "f2f29bbdae5e809367f29697faf6d6489f6735d05b40ef90b2b329137ecbe139"
+    },
+    "RES05": {
+      "selection_count": 103,
+      "source_hashes": {
+        "docs/design/F2_artifacts/P01_contract.json": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "76f6ef65ebf4bc525f1ad5dcbf74e815a19e58f590ae070910bfc4d8576635a4"
+    },
+    "RES06": {
+      "selection_count": 36,
+      "source_hashes": {
+        "docs/design/engine-phase2/C201-contracts.json": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+        "docs/design/engine-phase2/C202-contracts.json": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+        "docs/design/engine-phase2/D201-contracts.json": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+        "docs/design/engine-phase2/D202-contracts.json": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+        "docs/design/engine-phase2/O207-fixtures.json": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+        "docs/design/engine-phase2/O207-lineage-oracle-probe.json": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+        "docs/design/engine-phase2/O207-lineage-repair.json": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6"
+      },
+      "equal": true,
+      "literal_ref_missing": [],
+      "companion_sha256": "db3dd62be6754e7b65bcca3a7390dcc68029b0b9f7e00c3b4d4917e49dd62a63"
+    }
+  },
+  "errors": [],
+  "assembly": {
+    "graph_deep_equal": true,
+    "records": 58,
+    "edges": 397,
+    "repaired_roles": 398,
+    "oracle_owners": {
+      "/oracle_cases/0": [
+        "RES06D"
+      ],
+      "/oracle_cases/1": [
+        "RES06D"
+      ],
+      "/oracle_cases/2": [
+        "RES06D"
+      ],
+      "/oracle_cases/3": [
+        "RES06D"
+      ],
+      "/oracle_cases/4": [
+        "RES06S"
+      ],
+      "/oracle_cases/5": [
+        "RES06V"
+      ],
+      "/oracle_cases/6": [
+        "RES06V"
+      ],
+      "/oracle_cases/7": [
+        "RES06V"
+      ]
+    },
+    "negative_owners": {
+      "/negative_mutations/0": [
+        "RES06D"
+      ],
+      "/negative_mutations/1": [
+        "RES06D"
+      ],
+      "/negative_mutations/2": [
+        "RES06D"
+      ],
+      "/negative_mutations/3": [
+        "RES06D"
+      ],
+      "/negative_mutations/4": [
+        "RES06D"
+      ],
+      "/negative_mutations/5": [
+        "RES06S"
+      ],
+      "/negative_mutations/6": [
+        "RES06V"
+      ],
+      "/negative_mutations/7": [
+        "RES06V"
+      ],
+      "/negative_mutations/8": [
+        "RES06V"
+      ]
+    }
+  }
+}

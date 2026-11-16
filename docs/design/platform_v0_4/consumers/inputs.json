@@ -1,0 +1,132 @@
+{
+  "core_inventory": {
+    "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/inventory.json",
+    "installed_relative_path": "../inventory.json",
+    "sha256": "d9a0fbf402f633fbeb2d21c10f77a2a9dc1f0e2b2a4393a4397e6e199e150127",
+    "bytes": 12099
+  },
+  "storage_inventory": {
+    "authoring_provenance_path": "/tmp/enargeia-platform-storage-20261112/inventory.json",
+    "installed_relative_path": "../storage/inventory.json",
+    "sha256": "9bb278d361b72419addaeba03d3644f63bdfea07610555ea8155b1b3f27305c7",
+    "bytes": 4355
+  },
+  "core_selected": [
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/core.schema.json",
+      "installed_relative_path": "../core.schema.json",
+      "sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "bytes": 72492
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/operations.json",
+      "installed_relative_path": "../operations.json",
+      "sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "bytes": 8113
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/platform.openapi.json",
+      "installed_relative_path": "../platform.openapi.json",
+      "sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "bytes": 77697
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/authority-joins.json",
+      "installed_relative_path": "../authority-joins.json",
+      "sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "bytes": 8030
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/protocol.md",
+      "installed_relative_path": "../protocol.md",
+      "sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "bytes": 18618
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/permit-profile.schema.json",
+      "installed_relative_path": "../permit-profile.schema.json",
+      "sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "bytes": 4750
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/licence-profile.schema.json",
+      "installed_relative_path": "../licence-profile.schema.json",
+      "sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "bytes": 4222
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/fixtures.json",
+      "installed_relative_path": "../fixtures.json",
+      "sha256": "87a5863a200f92c6baab1b2c52d130772fd5c398f3f61bb4cd2cba549b5049f7",
+      "bytes": 510531
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/export-contract.json",
+      "installed_relative_path": "../export-contract.json",
+      "sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "bytes": 6483
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/schema-registrations.json",
+      "installed_relative_path": "../schema-registrations.json",
+      "sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "bytes": 14398
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/correction-witnesses.json",
+      "installed_relative_path": "../correction-witnesses.json",
+      "sha256": "6e27a5cb704ef3777a63dd40bc5de8fb884ba5079c6178d5354e914492bc07f2",
+      "bytes": 79093
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/csv-roundtrip-fixtures.json",
+      "installed_relative_path": "../csv-roundtrip-fixtures.json",
+      "sha256": "09c47f453aa6314ca9d4c4218034eadd4a0383f9148b5e521e74239a89395226",
+      "bytes": 1665
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-contracts-20261112/fixture-lossless-public.json",
+      "installed_relative_path": "../fixture-lossless-public.json",
+      "sha256": "3678c9dfe7d26dc52288513749d29f94e385d723ed60c76fe68d50f9dea4c084",
+      "bytes": 113063
+    }
+  ],
+  "storage_selected": [
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-storage-20261112/platform_overlay.sql",
+      "installed_relative_path": "../storage/platform_overlay.sql",
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "bytes": 84755
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-storage-20261112/transactions.md",
+      "installed_relative_path": "../storage/transactions.md",
+      "sha256": "d3cb01864590315e43836b775b7ee7ec317e28b53e0eb99c5ca5220a404d8dab",
+      "bytes": 34391
+    }
+  ],
+  "security_selected": [
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-integration-20261112/platform-security.schema.json",
+      "installed_relative_path": "../platform-security.schema.json",
+      "sha256": "4916e651791354891705bc96181546f28ea69dc56fcf096e0858f31af4c01987",
+      "bytes": 40249
+    },
+    {
+      "authoring_provenance_path": "/tmp/enargeia-platform-integration-20261112/permission-bindings.json",
+      "installed_relative_path": "../permission-bindings.json",
+      "sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+      "bytes": 11805
+    }
+  ],
+  "source_policy": "No source capture/held metadata/expired validator read; exact registered design selectors only. Original primary manual/counterexample rows retained unchanged.",
+  "resolved_joins": [
+    "R2 immutable window/session and baseline-completion; independent scope vectors/many actual memberships.",
+    "R3 exact semantic version plus separate projection/publication request/response equality; all owner-session Origin+CSRF.",
+    "R4 injective all-text/header prefix and mandatory closed PublicBundle companion; exact schema selector/digest verification.",
+    "R6 seven literal dual-catalog rows; discriminated manifest composite-FK/trigger replacement; same-unit snapshot-phase joins; policy and current-decision guards."
+  ],
+  "integration_pending": [],
+  "read_boundary": "Exact named files only; provenance paths are historical authoring locators, installed references are portable within platform_v0_4.",
+  "final_pin_reconciliation": "Root reconciled final R4 navigation fix: complete CSV fixtures and explicit unpaired permit navigation row grain; inherited core schemas/rules/API/authority, storage SQL and consumer behavior unchanged. Exact packet index owns current installed paths."
+}

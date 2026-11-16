@@ -1,0 +1,169 @@
+{
+  "scope": "One grouped affected R1-R4 correction only, plus exact R5 edge-role cooperation; accepted scope pair untouched",
+  "prior_inventory_sha256": "d9a6cc9e232973bc2fc437c7a4daa400a75b97d9285118302f2cb34f9d64274a",
+  "changed_files": [
+    {
+      "path": "core.schema.json",
+      "before_sha256": "61b80116a8eb32e1861b838daceaa5de4b90f092043abf31313d28d67ec402ab",
+      "after_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "change": "modified"
+    },
+    {
+      "path": "platform.openapi.json",
+      "before_sha256": "751588913db8f64099b9177a5edcfefb58dac6141724e8a5750f13fd164760ec",
+      "after_sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "change": "modified"
+    },
+    {
+      "path": "operations.json",
+      "before_sha256": "7efbfbad7a34dd54880c921b6ae1359f133de9fb4facf8f34427c180d9ade0bf",
+      "after_sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "change": "modified"
+    },
+    {
+      "path": "export-contract.json",
+      "before_sha256": "d288bfb0d898e3ad3383d06eee1b6ecbb8ce49cadef4bdbeabb0a0625e6f8c87",
+      "after_sha256": "af455b1060bfcfd8e01b19e115ffb9bd10fe261302b22de553f98d0201e83992",
+      "change": "modified"
+    },
+    {
+      "path": "authority-joins.json",
+      "before_sha256": "09f8e04bfc8a739806be83ce582e36aac375e25bc360a8ffba53de164f7aca58",
+      "after_sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "change": "modified"
+    },
+    {
+      "path": "protocol.md",
+      "before_sha256": "eab3a2daa1d2b22ac3c153ca717480a9e09c7c5cfe876e3798b9537d5c305b10",
+      "after_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "change": "modified"
+    },
+    {
+      "path": "fixtures.json",
+      "before_sha256": "626cd0e7cecc7d605852e26aaf2711f1279f8d8281840617baeed097f100e7cf",
+      "after_sha256": "a52e43d765197152bc92e1681ddeb6ba029725848b59e22bb006d833357527ae",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-export-manifest.json",
+      "before_sha256": "fc78ec80eddf5b1778917e22e8d359cf505968e8e4cb6c5e22543323ba0de25b",
+      "after_sha256": "46ec7c3b56221c3b2436aa1fc8f575850e961ff45ea8aa3295a185be219e312e",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-csv-rows.json",
+      "before_sha256": "b607ca2de37c919c7b7d15e5455495ad8138717c0833840f17ab5327c69b5a2a",
+      "after_sha256": "6944629e5cd78e8dc0799bc888cf432e0dc93b4c95834c1657e26702b366f7f7",
+      "change": "modified"
+    },
+    {
+      "path": "validate_design.py",
+      "before_sha256": "9be32f7f71132dae00bb697baa50e4b1e5f0ddff27a8ff5bc133ee5291034ea1",
+      "after_sha256": "cf6a2fb451698d079f8b0ed7210d789e7fc1925e6ddc5aa9d6a15071dbb91fb6",
+      "change": "modified"
+    },
+    {
+      "path": "static-validation.json",
+      "before_sha256": "cf3642450f8b52c37c137709b421e3558a2e7685709e3e1469ad82baa569d55f",
+      "after_sha256": "9d1da92771d045c772e270d5bc57db337ed02edc13ae9a438f20d86c7ccb944c",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-cases.csv",
+      "before_sha256": "9e7d04a09ee31bae95edfe9b8b0c0e5d9b07056aef36e7b357b9129bf41f5e0b",
+      "after_sha256": "beb1379334a73bfad9058f3ac837d1ef109450682e06b1482bf2f9b049f66582",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-events.csv",
+      "before_sha256": "c52fc6bf1e355909c999dd67a52e009f800bd916fad950e976ec6cf50421756e",
+      "after_sha256": "e7af083c3e71994e6cd90f7e4c7406a5c4d822bac16dd0d7a9cae79708440ef6",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-evidence.csv",
+      "before_sha256": "9020924bf756792f76a43885819837475f68ea7ba175645cf93639b1a82c26fb",
+      "after_sha256": "d4d0506b3bb986ae2923c4cdd690c3055cfe63b8b2662e11cc1c2e21502ef6d9",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-permit_profile.csv",
+      "before_sha256": "9f7baf18e2bdcf4864d9f4bd62766d6bc72b49e8cb090f16c5717e1ba25cb75e",
+      "after_sha256": "46151311acfd0ebcf8404f47852db9e39c8b0f42ce2ca5637688afc57300d880",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-licence_profile.csv",
+      "before_sha256": "5dc41fd7a13c215d92b5b08e9371e9e5692041c7cfe2f9c9869e392c5fbfc35f",
+      "after_sha256": "89d815feb552c9b74658bd3a3c90d10cd344595aae299d74ad38c0807ed7dff7",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-coverage.csv",
+      "before_sha256": "bbd8bfc6b0902a77e928aa419739f4761d196cdad51ad61bd7bf0b2ab9c8925a",
+      "after_sha256": "2a14bc33502be6b66ee36e8d60a5c5e78dc7e248703e3f06770483ccbbe99672",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-links.csv",
+      "before_sha256": "069d7486c4f9d50ec18c87f15199a5d987ae891447a9e23b1732e7f64b578a36",
+      "after_sha256": "14fd4357018a24eb0e45e18b53bedb8f5a21784a2f20731074fb8e9cf4cd9231",
+      "change": "modified"
+    },
+    {
+      "path": "fixture-assertions.csv",
+      "before_sha256": "638d90f7158a7f3f20636fdbf52bd8786c4456f262c77e09466322072f8b02bd",
+      "after_sha256": "c11f4bf106dac218f98b65e9c13be32a6673ff74c032bc1fc909f4412ebe4aca",
+      "change": "modified"
+    },
+    {
+      "path": "semantic.schema.json",
+      "before_sha256": null,
+      "after_sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "change": "added"
+    },
+    {
+      "path": "semantic-contract.json",
+      "before_sha256": null,
+      "after_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "change": "added"
+    },
+    {
+      "path": "schema-registrations.json",
+      "before_sha256": null,
+      "after_sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "change": "added"
+    },
+    {
+      "path": "correction-witnesses.json",
+      "before_sha256": null,
+      "after_sha256": "6e27a5cb704ef3777a63dd40bc5de8fb884ba5079c6178d5354e914492bc07f2",
+      "change": "added"
+    },
+    {
+      "path": "fixture-lossless-public.json",
+      "before_sha256": null,
+      "after_sha256": "3678c9dfe7d26dc52288513749d29f94e385d723ed60c76fe68d50f9dea4c084",
+      "change": "added"
+    },
+    {
+      "path": "csv-roundtrip-fixtures.json",
+      "before_sha256": null,
+      "after_sha256": "09c47f453aa6314ca9d4c4218034eadd4a0383f9148b5e521e74239a89395226",
+      "change": "added"
+    }
+  ],
+  "review_findings": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+  ],
+  "unchanged_files": [
+    "permit-profile.schema.json",
+    "licence-profile.schema.json",
+    "csv-row.schema.json",
+    "predecessor-pins.json"
+  ],
+  "validation": "1388 emitted-subset/ref/fixture/CSV/finite-semantic/wire-roundtrip/catalog checks PASS; not standards-engine/SQL/runtime/source/human proof"
+}

@@ -1,0 +1,1621 @@
+{
+  "version": "0.1.0",
+  "compatibility": "Explicit synthetic F4 mapping-profile successor and F5 EventRule-compatible records. Original Toronto R01-R05 unchanged. Local Ref/ContractSelector definitions preserve original EventRule property shape. Native/profile predicates are new registered design identifiers, not REQ IDs or live activation.",
+  "predicates": [
+    {
+      "ref": {
+        "id": "permit.native_status",
+        "version": "0.1"
+      },
+      "profile_kind": "synthetic_permit_v1",
+      "native_selector": "/native_status",
+      "value_type": "FieldText",
+      "meaning": "Literal source-described native_status only; no world-state inference.",
+      "unknown_behavior": "preserve_state_and_reason"
+    },
+    {
+      "ref": {
+        "id": "permit.decision_date",
+        "version": "0.1"
+      },
+      "profile_kind": "synthetic_permit_v1",
+      "native_selector": "/decision_date",
+      "value_type": "FieldText",
+      "meaning": "Literal source-described decision_date only; no world-state inference.",
+      "unknown_behavior": "preserve_state_and_reason"
+    },
+    {
+      "ref": {
+        "id": "permit.resource_membership",
+        "version": "0.1"
+      },
+      "profile_kind": "synthetic_permit_v1",
+      "native_selector": "/resource_membership",
+      "value_type": "FieldText",
+      "meaning": "Literal source-described resource_membership only; no world-state inference.",
+      "unknown_behavior": "preserve_state_and_reason"
+    },
+    {
+      "ref": {
+        "id": "licence.native_status",
+        "version": "0.1"
+      },
+      "profile_kind": "synthetic_licence_v1",
+      "native_selector": "/native_status",
+      "value_type": "FieldText",
+      "meaning": "Literal source-described native_status only; no world-state inference.",
+      "unknown_behavior": "preserve_state_and_reason"
+    },
+    {
+      "ref": {
+        "id": "licence.term",
+        "version": "0.1"
+      },
+      "profile_kind": "synthetic_licence_v1",
+      "native_selector": "/key/term_key",
+      "value_type": "FieldText",
+      "meaning": "Literal source-described term only; no world-state inference.",
+      "unknown_behavior": "preserve_state_and_reason"
+    },
+    {
+      "ref": {
+        "id": "licence.application_link",
+        "version": "0.1"
+      },
+      "profile_kind": "synthetic_licence_v1",
+      "native_selector": "/linked_application",
+      "value_type": "FieldText",
+      "meaning": "Literal source-described application_link only; no world-state inference.",
+      "unknown_behavior": "preserve_state_and_reason"
+    },
+    {
+      "ref": {
+        "id": "licence.business_key",
+        "version": "0.1"
+      },
+      "profile_kind": "synthetic_licence_v1",
+      "native_selector": "/business_key",
+      "value_type": "FieldText",
+      "meaning": "Literal source-described business_key only; no world-state inference.",
+      "unknown_behavior": "preserve_state_and_reason"
+    }
+  ],
+  "mapping_profiles": [
+    {
+      "ref": {
+        "id": "synthetic.permit.mapping",
+        "version": "0.1"
+      },
+      "source_profile_ref": {
+        "id": "synthetic-permit",
+        "version": "0.1"
+      },
+      "native_schema_selector": {
+        "artifact_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+        "contract_version": "0.1.0",
+        "selector": "/$defs/NativeRecord"
+      },
+      "rules": [
+        {
+          "ref": {
+            "id": "synthetic.permit.map.native_status",
+            "version": "0.1"
+          },
+          "input_selector": "/native_status",
+          "output_predicate_ref": {
+            "id": "permit.native_status",
+            "version": "0.1"
+          },
+          "transform": "identity_literal",
+          "mapping_relation": "exact",
+          "meaning_state": "source_label_only",
+          "output_value_type": "NativeValue",
+          "projection_type": "FieldText",
+          "missingness": "preserve state/value/reason without trim/casefold/coercion",
+          "forbidden_interpretations": [
+            "opening",
+            "physical completion",
+            "buyer need",
+            "same legal entity"
+          ]
+        },
+        {
+          "ref": {
+            "id": "synthetic.permit.map.decision_date",
+            "version": "0.1"
+          },
+          "input_selector": "/decision_date",
+          "output_predicate_ref": {
+            "id": "permit.decision_date",
+            "version": "0.1"
+          },
+          "transform": "identity_literal",
+          "mapping_relation": "exact",
+          "meaning_state": "source_label_only",
+          "output_value_type": "NativeValue",
+          "projection_type": "FieldText",
+          "missingness": "preserve state/value/reason without trim/casefold/coercion",
+          "forbidden_interpretations": [
+            "opening",
+            "physical completion",
+            "buyer need",
+            "same legal entity"
+          ]
+        },
+        {
+          "ref": {
+            "id": "synthetic.permit.map.resource_membership",
+            "version": "0.1"
+          },
+          "input_selector": "/resource_membership",
+          "output_predicate_ref": {
+            "id": "permit.resource_membership",
+            "version": "0.1"
+          },
+          "transform": "identity_literal",
+          "mapping_relation": "exact",
+          "meaning_state": "source_label_only",
+          "output_value_type": "NativeValue",
+          "projection_type": "FieldText",
+          "missingness": "preserve state/value/reason without trim/casefold/coercion",
+          "forbidden_interpretations": [
+            "opening",
+            "physical completion",
+            "buyer need",
+            "same legal entity"
+          ]
+        }
+      ],
+      "identity_contract": "resource epoch + ordered native key + native record kind; permit/revision/resource memberships distinct",
+      "conflict_contract": "retain contrary assertions and each supporting record; no last-row-wins and no address\u00d7role multiplication",
+      "policy_state": "synthetic_internal_design_only"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.mapping",
+        "version": "0.1"
+      },
+      "source_profile_ref": {
+        "id": "synthetic-licence",
+        "version": "0.1"
+      },
+      "native_schema_selector": {
+        "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+        "contract_version": "0.1.0",
+        "selector": "/$defs/NativeRecord"
+      },
+      "rules": [
+        {
+          "ref": {
+            "id": "synthetic.licence.map.native_status",
+            "version": "0.1"
+          },
+          "input_selector": "/native_status",
+          "output_predicate_ref": {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          "transform": "identity_literal",
+          "mapping_relation": "exact",
+          "meaning_state": "source_label_only",
+          "output_value_type": "NativeValue",
+          "projection_type": "FieldText",
+          "missingness": "preserve state/value/reason without trim/casefold/coercion",
+          "forbidden_interpretations": [
+            "opening",
+            "physical completion",
+            "buyer need",
+            "same legal entity"
+          ]
+        },
+        {
+          "ref": {
+            "id": "synthetic.licence.map.term",
+            "version": "0.1"
+          },
+          "input_selector": "/key/term_key",
+          "output_predicate_ref": {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          "transform": "identity_literal",
+          "mapping_relation": "exact",
+          "meaning_state": "source_label_only",
+          "output_value_type": "NativeValue",
+          "projection_type": "FieldText",
+          "missingness": "preserve state/value/reason without trim/casefold/coercion",
+          "forbidden_interpretations": [
+            "opening",
+            "physical completion",
+            "buyer need",
+            "same legal entity"
+          ]
+        },
+        {
+          "ref": {
+            "id": "synthetic.licence.map.application_link",
+            "version": "0.1"
+          },
+          "input_selector": "/linked_application",
+          "output_predicate_ref": {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          "transform": "native_relation",
+          "mapping_relation": "exact",
+          "meaning_state": "source_label_only",
+          "output_value_type": "NativeValue",
+          "projection_type": "FieldText",
+          "missingness": "preserve state/value/reason without trim/casefold/coercion",
+          "forbidden_interpretations": [
+            "opening",
+            "physical completion",
+            "buyer need",
+            "same legal entity"
+          ]
+        },
+        {
+          "ref": {
+            "id": "synthetic.licence.map.business_key",
+            "version": "0.1"
+          },
+          "input_selector": "/business_key",
+          "output_predicate_ref": {
+            "id": "licence.business_key",
+            "version": "0.1"
+          },
+          "transform": "identity_literal",
+          "mapping_relation": "exact",
+          "meaning_state": "source_label_only",
+          "output_value_type": "NativeValue",
+          "projection_type": "FieldText",
+          "missingness": "preserve state/value/reason without trim/casefold/coercion",
+          "forbidden_interpretations": [
+            "opening",
+            "physical completion",
+            "buyer need",
+            "same legal entity"
+          ]
+        }
+      ],
+      "identity_contract": "application/licence/term distinct; application business-key contradiction abstains from equivalence; a second application is distinct",
+      "conflict_contract": "retain contrary assertions and each supporting record; no last-row-wins and no address\u00d7role multiplication",
+      "policy_state": "synthetic_internal_design_only"
+    }
+  ],
+  "event_rules": [
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.baseline",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "native_baseline",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "permit.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.decision_date",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.resource_membership",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "positive admitted synthetic baseline; no previous history implied"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.permit.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-permit-baseline"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "baseline_observed"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/0"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "permit.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.decision_date",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.resource_membership",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.update",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "native_difference",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "permit.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.decision_date",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.resource_membership",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "same occurrence, comparable complete before/after frames and mapping version; unknown/partial/incomparable emits no ordinary event"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.permit.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-permit-update"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "permit_administrative_change"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/0"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "permit.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.decision_date",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.resource_membership",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.correction",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "same_claim_correction",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "permit.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.decision_date",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.resource_membership",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence",
+        "retain original occurrence semantic family and initial_transition; repair-rule family does not replace occurrence identity"
+      ],
+      "comparison_requirements": [
+        "same occurrence, comparable complete before/after frames and mapping version; unknown/partial/incomparable emits no ordinary event"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected",
+        "evidence_withdrawal requires F6 current independently admitted repair/notice basis; it is visibility repair, not changed historical truth"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.permit.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-permit-correction"
+      ],
+      "allowed_claim_classes": [
+        "system_interpretation"
+      ],
+      "allowed_labels": [
+        "system_correction",
+        "evidence_withdrawal"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/0"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "permit.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.decision_date",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.resource_membership",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.permit.rule.backfill",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "historical_observation_addition",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "permit.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.decision_date",
+          "version": "0.1"
+        },
+        {
+          "id": "permit.resource_membership",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "positive admitted synthetic baseline; no previous history implied"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.permit.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-permit-backfill"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "permit_activity_observed"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/permit-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/0"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "permit.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.decision_date",
+            "version": "0.1"
+          },
+          {
+            "id": "permit.resource_membership",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.baseline",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "native_baseline",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.business_key",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "positive admitted synthetic baseline; no previous history implied"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-licence-baseline"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "baseline_observed"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/1"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.business_key",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.update",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "native_difference",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.business_key",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "same occurrence, comparable complete before/after frames and mapping version; unknown/partial/incomparable emits no ordinary event"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-licence-update"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "licence_term_update"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/1"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.business_key",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.correction",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "same_claim_correction",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.business_key",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence",
+        "retain original occurrence semantic family and initial_transition; repair-rule family does not replace occurrence identity"
+      ],
+      "comparison_requirements": [
+        "same occurrence, comparable complete before/after frames and mapping version; unknown/partial/incomparable emits no ordinary event"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected",
+        "evidence_withdrawal requires F6 current independently admitted repair/notice basis; it is visibility repair, not changed historical truth"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-licence-correction"
+      ],
+      "allowed_claim_classes": [
+        "system_interpretation"
+      ],
+      "allowed_labels": [
+        "system_correction",
+        "evidence_withdrawal"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/1"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.business_key",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.backfill",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "historical_observation_addition",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.business_key",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "positive admitted synthetic baseline; no previous history implied"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-licence-backfill"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "licence_activity_observed"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/1"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.business_key",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.new-application",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "new_native_member",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.business_key",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence",
+        "distinct application native key in eligible maintained frame; no new business/establishment claim"
+      ],
+      "comparison_requirements": [
+        "positive admitted synthetic baseline; no previous history implied"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-licence-new-application"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "licence_activity_observed"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/1"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.business_key",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.renewal",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "administrative_term_change",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.business_key",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "same occurrence, comparable complete before/after frames and mapping version; unknown/partial/incomparable emits no ordinary event"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-licence-renewal"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "licence_term_update"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/1"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.business_key",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.rule.conversion",
+        "version": "0.1"
+      },
+      "state": "draft",
+      "owner": "F4/F5 synthetic semantic contract; actual runtime activation unpassed",
+      "semantic_family": "administrative_conversion",
+      "input_types": [
+        "F3.AssertionVersion",
+        "F2.CoverageRecord",
+        "Platform synthetic native record"
+      ],
+      "predicate_refs": [
+        {
+          "id": "licence.native_status",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.term",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.application_link",
+          "version": "0.1"
+        },
+        {
+          "id": "licence.business_key",
+          "version": "0.1"
+        }
+      ],
+      "identity_requirements": [
+        "exact native occurrence/profile/epoch; typed supported case binding; no inferred real-world equivalence"
+      ],
+      "comparison_requirements": [
+        "same occurrence, comparable complete before/after frames and mapping version; unknown/partial/incomparable emits no ordinary event"
+      ],
+      "exclusions": [
+        "unknown predicate meaning",
+        "unadmitted profile or use",
+        "quarantined input",
+        "backfill/renewal/conversion never opening",
+        "identity/mapping-only repair never new source activity"
+      ],
+      "evidence_requirements": [
+        "all before/after assertions and exact native evidence refs resolve",
+        "conflicts retained, no wrapper-only change",
+        "native cause explicitly supports renewal/conversion when selected"
+      ],
+      "time_contract": "Preserve source clock roles/precision/unknowns; observed now is not occurrence/publication. Backfill retains old effective date and no_attention.",
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "test_ids": [
+        "SYN-licence-conversion"
+      ],
+      "allowed_claim_classes": [
+        "observed_administrative_activity"
+      ],
+      "allowed_labels": [
+        "licence_term_update"
+      ],
+      "forbidden_claims": [
+        "opening/closure",
+        "physical work/progress",
+        "contactability",
+        "remaining buyer window",
+        "forecast",
+        "legal identity equality"
+      ],
+      "activation_evidence_refs": [],
+      "scope_decision_ref": "current accepted general scope repair; synthetic design only",
+      "source_profile_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/licence-profile.schema.json",
+          "contract_version": "0.1.0",
+          "selector": "/$defs/NativeRecord"
+        }
+      ],
+      "mapping_contracts": [
+        {
+          "artifact_path": "docs/design/platform_v0_4/semantic-contract.json",
+          "contract_version": "0.1.0",
+          "selector": "/mapping_profiles/1"
+        }
+      ],
+      "predicate_roles": {
+        "grouping": [],
+        "difference_emission": [
+          {
+            "id": "licence.native_status",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.term",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.application_link",
+            "version": "0.1"
+          },
+          {
+            "id": "licence.business_key",
+            "version": "0.1"
+          }
+        ],
+        "context_only": []
+      }
+    }
+  ],
+  "materiality": [
+    {
+      "ref": {
+        "id": "synthetic.permit.materiality",
+        "version": "0.1"
+      },
+      "baseline": "baseline",
+      "ordinary_change": "meaningful_administrative_update",
+      "same_claim_correction": "required_correction",
+      "backfill": "no_attention",
+      "renewal": "meaningful_administrative_update",
+      "conversion": "no_attention",
+      "unknown_comparison": "no_emission",
+      "buyer_relevance": "not_established"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "baseline": "baseline",
+      "ordinary_change": "meaningful_administrative_update",
+      "same_claim_correction": "required_correction",
+      "backfill": "no_attention",
+      "renewal": "meaningful_administrative_update",
+      "conversion": "no_attention",
+      "unknown_comparison": "no_emission",
+      "buyer_relevance": "not_established"
+    }
+  ],
+  "activity_families": [
+    {
+      "ref": {
+        "id": "synthetic.permit.activity-family",
+        "version": "0.1"
+      },
+      "query_class": "permit_activity_observed",
+      "ordinary_labels": [
+        "permit_activity_observed",
+        "permit_administrative_change"
+      ],
+      "baseline_label": "baseline_observed",
+      "baseline_requires_include_baseline": true,
+      "required_corrections_ignore_filter": true,
+      "exact_update_class_policy": "exact update label accepted as narrow alternative; family query includes all registered ordinary labels"
+    },
+    {
+      "ref": {
+        "id": "synthetic.licence.activity-family",
+        "version": "0.1"
+      },
+      "query_class": "licence_activity_observed",
+      "ordinary_labels": [
+        "licence_activity_observed",
+        "licence_term_update"
+      ],
+      "baseline_label": "baseline_observed",
+      "baseline_requires_include_baseline": true,
+      "required_corrections_ignore_filter": true,
+      "exact_update_class_policy": "exact update label accepted as narrow alternative; family query includes all registered ordinary labels"
+    }
+  ],
+  "profile_bindings": [
+    {
+      "profile_ref": {
+        "id": "synthetic-permit",
+        "version": "0.1"
+      },
+      "mapping_profile_ref": {
+        "id": "synthetic.permit.mapping",
+        "version": "0.1"
+      },
+      "event_rule_refs": [
+        {
+          "id": "synthetic.permit.rule.baseline",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.permit.rule.update",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.permit.rule.correction",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.permit.rule.backfill",
+          "version": "0.1"
+        }
+      ],
+      "materiality_ref": {
+        "id": "synthetic.permit.materiality",
+        "version": "0.1"
+      },
+      "activity_family_ref": {
+        "id": "synthetic.permit.activity-family",
+        "version": "0.1"
+      }
+    },
+    {
+      "profile_ref": {
+        "id": "synthetic-licence",
+        "version": "0.1"
+      },
+      "mapping_profile_ref": {
+        "id": "synthetic.licence.mapping",
+        "version": "0.1"
+      },
+      "event_rule_refs": [
+        {
+          "id": "synthetic.licence.rule.baseline",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.update",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.correction",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.backfill",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.new-application",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.renewal",
+          "version": "0.1"
+        },
+        {
+          "id": "synthetic.licence.rule.conversion",
+          "version": "0.1"
+        }
+      ],
+      "materiality_ref": {
+        "id": "synthetic.licence.materiality",
+        "version": "0.1"
+      },
+      "activity_family_ref": {
+        "id": "synthetic.licence.activity-family",
+        "version": "0.1"
+      }
+    }
+  ]
+}

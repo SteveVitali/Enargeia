@@ -1,0 +1,1009 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:discovery:0.2",
+  "title": "Discovery current-set wire 0.2",
+  "description": "Closed successor for query semantics, membership resets and baseline-only exports; unchanged native/core records imported without reinterpretation.",
+  "oneOf": [
+    {
+      "$ref": "urn:enargeia:discovery:0.2#/$defs/Page"
+    },
+    {
+      "$ref": "urn:enargeia:discovery:0.2#/$defs/Error"
+    },
+    {
+      "$ref": "urn:enargeia:discovery:0.2#/$defs/ExportManifest"
+    }
+  ],
+  "$defs": {
+    "DiscoveryQuery": {
+      "type": "object",
+      "properties": {
+        "profile_queries": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/ProfileQuery"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "observed_since": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+              "maxLength": 27
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_until": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+              "maxLength": 27
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "include_baseline": {
+          "type": "boolean"
+        },
+        "sort": {
+          "const": "scope_sequence_then_profile_id_then_case_public_id"
+        },
+        "unsupported_filter_policy": {
+          "type": "string",
+          "enum": [
+            "reject",
+            "exclude_profile_with_explicit_coverage"
+          ]
+        },
+        "incomplete_coverage_policy": {
+          "type": "string",
+          "enum": [
+            "return_qualified",
+            "reject"
+          ]
+        }
+      },
+      "required": [
+        "profile_queries",
+        "observed_since",
+        "observed_until",
+        "include_baseline",
+        "sort",
+        "unsupported_filter_policy",
+        "incomplete_coverage_policy"
+      ],
+      "additionalProperties": false
+    },
+    "Session": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "query_fingerprint": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "snapshot_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "schema_ref": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "urn:enargeia:discovery:0.2"
+            },
+            "version": {
+              "const": "0.2"
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "policy_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "projection_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "expires_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "reset_required",
+            "expired",
+            "restricted"
+          ]
+        },
+        "policy_scope_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/PolicyScopeVersion"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "publication_scope_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/PublicationScopeVersion"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "window_kind": {
+          "type": "string",
+          "enum": [
+            "baseline",
+            "changes"
+          ]
+        },
+        "predecessor_session_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predecessor_checkpoint": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:discovery:0.2#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseline_complete": {
+          "type": "boolean"
+        },
+        "query_version": {
+          "const": "discovery-current-set-v2"
+        }
+      },
+      "required": [
+        "session_id",
+        "tenant_id",
+        "query_fingerprint",
+        "snapshot_ref",
+        "profile_refs",
+        "schema_ref",
+        "policy_generation",
+        "projection_generation",
+        "expires_at",
+        "status",
+        "policy_scope_versions",
+        "publication_scope_versions",
+        "window_kind",
+        "predecessor_session_id",
+        "predecessor_checkpoint",
+        "baseline_complete",
+        "query_version"
+      ],
+      "additionalProperties": false
+    },
+    "Cursor": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "snapshot_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "query_fingerprint": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "schema_ref": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "urn:enargeia:discovery:0.2"
+            },
+            "version": {
+              "const": "0.2"
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "policy_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "projection_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "expires_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "query_version": {
+          "const": "discovery-current-set-v2"
+        }
+      },
+      "required": [
+        "token",
+        "session_id",
+        "snapshot_ref",
+        "query_fingerprint",
+        "schema_ref",
+        "profile_refs",
+        "policy_generation",
+        "projection_generation",
+        "position",
+        "expires_at",
+        "query_version"
+      ],
+      "additionalProperties": false
+    },
+    "Page": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/Session"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/PublicationGroup"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Coverage"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "excluded_profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "profile_ref": {
+                "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "unsupported_filter",
+                  "withheld",
+                  "unavailable"
+                ]
+              }
+            },
+            "required": [
+              "profile_ref",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 2
+        },
+        "count": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Count"
+        },
+        "empty_reason": {
+          "type": "string",
+          "enum": [
+            "not_empty",
+            "no_matches_in_complete_declared_frame",
+            "partial_or_unknown_population",
+            "all_profiles_excluded"
+          ]
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "urn:enargeia:discovery:0.2#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkpoint": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/Cursor"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "baseline_label": {
+          "const": "observation_baseline_not_new_opportunity"
+        },
+        "service_notices": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/RepairNotice"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "membership": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/MembershipQualification"
+        },
+        "query_members": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:discovery:0.2#/$defs/QueryMemberRef"
+          },
+          "minItems": 0,
+          "maxItems": 10000,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "session",
+        "groups",
+        "coverage",
+        "excluded_profiles",
+        "count",
+        "empty_reason",
+        "next_cursor",
+        "checkpoint",
+        "has_more",
+        "baseline_label",
+        "service_notices",
+        "membership",
+        "query_members"
+      ],
+      "additionalProperties": false
+    },
+    "CreateDiscoveryRequest": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/DiscoveryQuery"
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "meta": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/RequestMeta"
+        }
+      },
+      "required": [
+        "query",
+        "page_size",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "ReadPageRequest": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/Cursor"
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "cursor",
+        "page_size"
+      ],
+      "additionalProperties": false
+    },
+    "ReadChangesRequest": {
+      "type": "object",
+      "properties": {
+        "checkpoint": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/Cursor"
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "include_required_corrections": {
+          "const": true
+        }
+      },
+      "required": [
+        "checkpoint",
+        "page_size",
+        "include_required_corrections"
+      ],
+      "additionalProperties": false
+    },
+    "CreateExportRequest": {
+      "type": "object",
+      "properties": {
+        "checkpoint": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/Cursor"
+        },
+        "format": {
+          "const": "csv_bundle_v0.1"
+        },
+        "meta": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/RequestMeta"
+        }
+      },
+      "required": [
+        "checkpoint",
+        "format",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "CreateFilterRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "query": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/DiscoveryQuery"
+        },
+        "meta": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/RequestMeta"
+        }
+      },
+      "required": [
+        "name",
+        "query",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "ReplaceFilterRequest": {
+      "type": "object",
+      "properties": {
+        "expected_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "query": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/DiscoveryQuery"
+        },
+        "meta": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/RequestMeta"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "name",
+        "query",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "SavedFilter": {
+      "type": "object",
+      "properties": {
+        "filter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "query": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/DiscoveryQuery"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "deleted",
+            "invalidated"
+          ]
+        },
+        "updated_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "filter_id",
+        "revision",
+        "name",
+        "query",
+        "status",
+        "updated_at"
+      ],
+      "additionalProperties": false
+    },
+    "FilterList": {
+      "type": "object",
+      "properties": {
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:discovery:0.2#/$defs/SavedFilter"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "filters",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "ExportManifest": {
+      "type": "object",
+      "properties": {
+        "export_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "query_fingerprint": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Digest"
+        },
+        "snapshot_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "schema_ref": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "urn:enargeia:discovery:0.2"
+            },
+            "version": {
+              "const": "0.2"
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "policy_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "projection_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "generating",
+            "ready",
+            "failed",
+            "withdrawn",
+            "expired",
+            "reconciliation_hold"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/ExportFile"
+          },
+          "minItems": 0,
+          "maxItems": 9
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10485760
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "expires_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "download_state": {
+          "type": "string",
+          "enum": [
+            "not_attempted",
+            "attempted",
+            "confirmed_transport",
+            "unknown"
+          ]
+        },
+        "correction_notice_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "failure": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "policy_unavailable",
+                "snapshot_unavailable",
+                "payload_too_large",
+                "generation_failure"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "csv_escape_transform": {
+          "const": "all_text_prefix_apostrophe_v2"
+        },
+        "query_version": {
+          "const": "discovery-current-set-v2"
+        },
+        "membership": {
+          "$ref": "urn:enargeia:discovery:0.2#/$defs/MembershipQualification"
+        }
+      },
+      "required": [
+        "export_id",
+        "session_id",
+        "query_fingerprint",
+        "snapshot_ref",
+        "schema_ref",
+        "profile_refs",
+        "policy_generation",
+        "projection_generation",
+        "state",
+        "files",
+        "total_bytes",
+        "created_at",
+        "expires_at",
+        "download_state",
+        "correction_notice_refs",
+        "failure",
+        "csv_escape_transform",
+        "query_version",
+        "membership"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string",
+          "enum": [
+            "invalid_request",
+            "unauthenticated",
+            "forbidden",
+            "not_found",
+            "unsupported_filter",
+            "unsupported_profile",
+            "coverage_incomplete",
+            "conflict",
+            "reset_required",
+            "expired",
+            "policy_unavailable",
+            "quota_exceeded",
+            "payload_too_large",
+            "unavailable",
+            "outcome_unknown"
+          ]
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "safe_message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "retry": {
+          "type": "string",
+          "enum": [
+            "never",
+            "refresh",
+            "same_idempotency_key",
+            "retry_after"
+          ]
+        },
+        "retry_after_seconds": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reset": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "required": {
+                  "const": false
+                }
+              },
+              "required": [
+                "required"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "required": {
+                  "const": true
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "policy_generation",
+                    "projection_generation",
+                    "profile_version",
+                    "schema_version",
+                    "query_changed",
+                    "snapshot_unavailable",
+                    "expired",
+                    "query_membership_changed",
+                    "membership_unavailable",
+                    "baseline_required"
+                  ]
+                },
+                "start_operation": {
+                  "const": "createDiscovery"
+                }
+              },
+              "required": [
+                "required",
+                "reason",
+                "start_operation"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "error",
+        "request_id",
+        "safe_message",
+        "retry",
+        "retry_after_seconds",
+        "reset"
+      ],
+      "additionalProperties": false
+    },
+    "ProfileList": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/ProfileList"
+    },
+    "CoverageList": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/CoverageList"
+    },
+    "Case": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/Case"
+    },
+    "EventProjection": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/EventProjection"
+    },
+    "EvidenceProjection": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/EvidenceProjection"
+    },
+    "DeleteFilterRequest": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/DeleteFilterRequest"
+    },
+    "MutationReceipt": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/MutationReceipt"
+    },
+    "AttentionRead": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/AttentionRead"
+    },
+    "WriteAttentionRequest": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/WriteAttentionRequest"
+    },
+    "Attention": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/Attention"
+    },
+    "DeleteAttentionRequest": {
+      "$ref": "urn:enargeia:platform:0.1#/$defs/DeleteAttentionRequest"
+    },
+    "MembershipQualification": {
+      "type": "object",
+      "properties": {
+        "membership_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "state": {
+          "enum": [
+            "complete_definite_set",
+            "qualified_definite_subset"
+          ]
+        },
+        "definite_count": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Count"
+        },
+        "possible_match_count": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Count"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "possible_predicate",
+              "incomplete_coverage",
+              "excluded_profile"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "possible_disposition": {
+          "const": "not_in_definite_membership_not_false"
+        }
+      },
+      "required": [
+        "membership_ref",
+        "state",
+        "definite_count",
+        "possible_match_count",
+        "reasons",
+        "possible_disposition"
+      ],
+      "additionalProperties": false
+    },
+    "QueryMemberRef": {
+      "type": "object",
+      "properties": {
+        "public_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "profile_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "case_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "binding_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "publication_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        }
+      },
+      "required": [
+        "public_id",
+        "profile_ref",
+        "case_ref",
+        "binding_version",
+        "publication_ref"
+      ],
+      "additionalProperties": false,
+      "description": "Exact case projection carried in this page and in the sealed definite query set; separate from complete group/correction history."
+    }
+  }
+}

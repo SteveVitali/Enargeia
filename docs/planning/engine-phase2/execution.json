@@ -1,0 +1,1530 @@
+{
+  "schema": "enargeia.phase2.execution/1",
+  "updated_at": "2026-11-16T05:51:40Z",
+  "coordinator": "/root",
+  "authority": "META_PLAN.md",
+  "work": [
+    {
+      "unit": "A201",
+      "agent": "/root/phase2_aletheia_probe",
+      "state": "accepted",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "finite_deliverable": "one careful bounded project probe with >=3 concrete traces where available; no whole-repo audit",
+      "time_envelope": "25–35 min initial; progress reports; narrow/surface actual evidence gap instead of silent expansion",
+      "scope": "exact local code/docs/tests; no corpora/secrets/runtime/network/installs/mutations",
+      "review_group": "A204 comparative package",
+      "preflight": "dependencies empty, named roots authorized, exact AGENTS bootstrap required, unique output/requirement range, root sole canonical writer",
+      "preflight_recorded_at": "2026-11-12T21:48:34Z",
+      "dispatch_recorded_at": "2026-11-12T21:51:41Z",
+      "timing_limit": "Recording timestamps; actual worker elapsed/cost not yet reported",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201.md",
+      "candidate_sha256": "af9783baa5fe2ab330266c06ab3dbcbbbe16783a6f6ae176e27451f205ca1733",
+      "input_manifest": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "candidate_recorded_at": "2026-11-12T22:02:59Z",
+      "observed_cost": "unknown; no money/tokens inferred",
+      "accepted_at": "2026-11-12T22:14:23Z",
+      "installed_output": "docs/research/engine-phase2/01_aletheia_probe.md"
+    },
+    {
+      "unit": "A202",
+      "agent": "/root/phase2_episteme_probe",
+      "state": "accepted",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "finite_deliverable": "one careful bounded project probe with >=3 concrete traces where available; no whole-repo audit",
+      "time_envelope": "25–35 min initial; progress reports; narrow/surface actual evidence gap instead of silent expansion",
+      "scope": "exact local code/docs/tests; no corpora/secrets/runtime/network/installs/mutations",
+      "review_group": "A204 comparative package",
+      "preflight": "dependencies empty, named roots authorized, exact AGENTS bootstrap required, unique output/requirement range, root sole canonical writer",
+      "preflight_recorded_at": "2026-11-12T21:48:34Z",
+      "dispatch_recorded_at": "2026-11-12T21:51:41Z",
+      "timing_limit": "Recording timestamps; actual worker elapsed/cost not yet reported",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202.md",
+      "candidate_sha256": "98f67b7279a74c3fc575d1b8636204367cc1b0f249e04a5ac5aeaa945b8ad7fa",
+      "input_manifest": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "candidate_recorded_at": "2026-11-12T22:02:59Z",
+      "observed_cost": "unknown; no money/tokens inferred",
+      "accepted_at": "2026-11-12T22:14:23Z",
+      "installed_output": "docs/research/engine-phase2/02_episteme_probe.md"
+    },
+    {
+      "unit": "A203",
+      "agent": "/root/phase2_eleutheria_probe",
+      "state": "accepted",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "finite_deliverable": "one careful bounded project probe with >=3 concrete traces where available; no whole-repo audit",
+      "time_envelope": "25–35 min initial; progress reports; narrow/surface actual evidence gap instead of silent expansion",
+      "scope": "exact local code/docs/tests; no corpora/secrets/runtime/network/installs/mutations",
+      "review_group": "A204 comparative package",
+      "preflight": "dependencies empty, named roots authorized, exact AGENTS bootstrap required, unique output/requirement range, root sole canonical writer",
+      "preflight_recorded_at": "2026-11-12T21:48:34Z",
+      "dispatch_recorded_at": "2026-11-12T21:51:41Z",
+      "timing_limit": "Recording timestamps; actual worker elapsed/cost not yet reported",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203.md",
+      "candidate_sha256": "17eabdf8ae88a54b9720dcc786bee71b24eb0085e954b38b7c396bdef27adf89",
+      "input_manifest": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "candidate_recorded_at": "2026-11-12T22:02:59Z",
+      "observed_cost": "unknown; no money/tokens inferred",
+      "accepted_at": "2026-11-12T22:14:23Z",
+      "installed_output": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "unit": "A204",
+      "agent": "/root/phase2_cross_project_synthesis",
+      "state": "accepted",
+      "preflight_recorded_at": "2026-11-12T22:02:59Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "All3 frozen candidates available under declared A201–A204 review-group sequencing; substantive acceptance remains pending. Exact inputs/narrow followups only; no source/runtime/test/code mutation.",
+      "scope": "One comparative synthesis from frozen probes plus decisive exact primary anchors when necessary",
+      "time_envelope": "20–30min; bounded integrated conclusion, no re-probing all repositories",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A204.md",
+      "requirement_range": "REQ-P2-REUSE-0001..0030",
+      "accepted_at": "2026-11-12T22:14:23Z",
+      "installed_output": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "candidate_sha256": "d9539cedfecaece32259a9b046ee67de05042297fae1013ae5b4e3e3f701c93d"
+    },
+    {
+      "unit": "B201",
+      "agent": "/root/phase2_ontology_charter",
+      "state": "accepted-charter-ER04-pending",
+      "preflight_recorded_at": "2026-11-12T22:05:00Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "Founder ER01/02/03 answered; original strategy and registered accepted evidence available. May draft independent ontology/workload/proof analysis; must incorporate accepted A204 before freeze/closure. No reliance on unaccepted reuse recommendation.",
+      "scope": "One logical ontology/workload/contrasting-proof charter; targeted reuse-first evidence and explicit pilot/growth assumptions",
+      "time_envelope": "30–45min bounded first complete draft, dependency handoff before freeze",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/B201.md",
+      "requirement_range": "REQ-P2-ONT-0001..0080",
+      "candidate_recorded_at": "2026-11-12T22:20:32Z",
+      "candidate_sha256": "4c90b91f78047c0857d3bd6db8a61c58ef34c75df4aaf60502f893ad1f1d0fca",
+      "workload_sha256": "36702198422eef411d8eacd8f7401ef1980eb1afb49b097d486cf6b8cfc21512",
+      "input_manifest_sha256": "8c02cb434108f78386775302f0a96250908c685075e47905408ff5f2ef78984c",
+      "review": "scratch B201-review.md",
+      "review_findings": [
+        "R1 integrated proof boundary",
+        "R2 seven temporal modes and pre-handoff oracle design"
+      ],
+      "accepted_at": "2026-11-12T22:30:40Z",
+      "installed_output": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "installed_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "review_disposition": "R1/R2 corrected and affected recheck PASS"
+    },
+    {
+      "unit": "A201-A204-review",
+      "agent": "/root/phase2_comparative_review",
+      "state": "complete-pass",
+      "recorded_at": "2026-11-12T22:07:04Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "One grouped comparative substantive review; original brief/criteria first, decisive primary code/test anchors and phase2 plan adequacy",
+      "reported_checks": "19 decisive file hashes matched; code corroborates principal distinctions; final comparative report pending",
+      "no_actions": [
+        "tests",
+        "network",
+        "runtime",
+        "source payloads",
+        "target mutations"
+      ],
+      "completed_at": "2026-11-12T22:14:23Z",
+      "output": "docs/research/engine-phase2/04_cross_project_review.md"
+    },
+    {
+      "unit": "C201",
+      "agent": "/root/phase2_discovery_design",
+      "state": "accepted",
+      "preflight_recorded_at": "2026-11-12T22:11:08Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "Read current contract and immutable founder intent; existing F1/F2/G4 source/permission/job foundations. Primary technical research and generic discovery/acquisition contracts can proceed; must incorporate accepted B201 before freeze/closure.",
+      "scope": "Up to16 unique primary technical documentation/paper pages; no data/API payloads, live acquisition, accounts, payments or installs. Exact admitted local design paths.",
+      "time_envelope": "35–45min first complete research/design candidate, narrowed when ready",
+      "requirement_range": "REQ-P2-DISC-0001..0100",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201.md",
+      "candidate_sha256": "e429efa07088c3b26639c0b87ed47c36d32463d1733097661ab38088518f2e3e",
+      "contracts": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201-contracts.json",
+      "contracts_sha256": "ece321d1b1539aa7dfc43ec4bd1832eff768bdac96f28b4572ac0eb9f7efff62",
+      "documentary_accounting": "14 opened primary URLs (11 usable,3 unusable/inaccessible) plus2 primary navigation excerpts; no dataset/source API calls",
+      "acceptance": "pending B201 integration and one substantive review",
+      "dependency_handoff_at": "2026-11-12T22:34:40Z",
+      "input_manifest_sha256": "6b0cc8c1cd0d60c4060a4fae5b08df111abe1352401033fe97df5016df750ec0",
+      "frozen_at": "2026-11-12T22:36:44Z",
+      "corrected_report_sha256": "79c5439ad22fe4d21a566699d5791aeeecfc46c0e61c38c6cf7bdc412c2c0fbc",
+      "corrected_contracts_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "corrected_inputs_sha256": "648a312c804480a519c755cb75faab9ce416b78f4ca722648227efc5864e6216",
+      "root_standards": "13 schema-instance expectations pass; semantic/runtime/currentness unproved",
+      "accepted_at": "2026-11-12T23:26:38Z",
+      "acceptance_record": "C201-C202-acceptance.json"
+    },
+    {
+      "unit": "C202",
+      "agent": "/root/phase2_semantic_design",
+      "state": "accepted",
+      "preflight_recorded_at": "2026-11-12T22:15:15Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "A204 accepted; founder ER02/03 fixed; independent research/design may start, accepted B201 required before freeze.",
+      "scope": "Up to18 unique primary papers/technical documentation pages; no datasets/accounts/model calls/installs/source actions; exact approved local contracts",
+      "time_envelope": "35–50min bounded first complete candidate with focused progress",
+      "requirement_range": "REQ-P2-SEM-0001..0100",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C202.md",
+      "dependency_handoff_at": "2026-11-12T22:34:40Z",
+      "candidate_sha256": "28a934198241076c07b8bb46300fa274515eaa973161fc9f0b9f4bd45703e789",
+      "contracts_sha256": "a569041b2a32d307deff4f24ff21780d934ec4f0e576a1c9c3dbce86fa24f0d7",
+      "input_manifest_sha256": "c8d2192d13e9415bff61fa6e91c8731baeb1a0618dda2d7356f6e6f1c47f1e9c",
+      "freeze_recorded_at": "2026-11-12T22:40:23Z",
+      "corrected_report_sha256": "8c3799731a4fa842125e5da8a228f6a60b59956f8b474204ad48e539aa950f0d",
+      "corrected_contracts_sha256": "559fa7c2626a4f1b5c0fddac3eaea88da8f6a0df5fd1fb9dc860c2dc2eb4b7b1",
+      "remaining": "none at accepted design contribution scope; actual evidence gates remain",
+      "accepted_at": "2026-11-12T23:26:38Z",
+      "acceptance_record": "C201-C202-acceptance.json"
+    },
+    {
+      "unit": "D201",
+      "agent": "/root/phase2_platform_design",
+      "state": "accepted",
+      "preflight_recorded_at": "2026-11-12T22:34:40Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "Accepted B201/A204, ER03 pilot/growth explicit; independent workload/physical-candidate documentary comparison can proceed. Must incorporate accepted C201/C202 before freeze/closure.",
+      "scope": "Up to20 primary technical documentation/paper pages across a bounded shortlist. No source payloads, accounts, payments, runtime, installation, implementation or source renewal. Exact local contracts only.",
+      "time_envelope": "45–60min complete architecture candidate; concrete progress at milestones, no indefinite candidate catalog",
+      "requirement_range": "REQ-P2-ARCH-0001..0120",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201.md",
+      "root_standards": "28defs/147direct refs and58SQLstatements pass; no instances/transitive-ref/DB/runtime proof",
+      "candidate_sha256": "d280195d110ed6a9ecc2548f46c0eb221006932c752913818b6d13daeb5afffb",
+      "contracts_sha256": "e0754171a31a9fa1896c7f1a9668aa24f7384cd1feff2df8a5d9dac9411e7eac",
+      "sql_sha256": "b842dff57361db5e2eab233b3018bfdf5aa40279cfa7064d8ebf1db51587a517",
+      "review_group": "D201-D202 coherent data core",
+      "group_preflight_recorded_at": "2026-11-12T23:30:10Z",
+      "input_manifest_sha256": "a3ccf4f7a05414922e35857cba2c084f17537284655f646e4012b36164d6e6c6",
+      "freeze_recorded_at": "2026-11-12T23:45:39Z",
+      "fixtures_sha256": "5f43e56fbc9baf492188a24e36046c0a5d84dcc2b66d57b8487c0075097a38b7",
+      "frozen_identity_registry": "D201-D202-review-candidates.json",
+      "correction_dispatch_at": "2026-11-13T00:03:36Z",
+      "affected_standards": "scratch/D201-D202-correction-standards-check.json PASS56schema/109SQLgrammar/14preimageintegrity; nosemantic/runtimeproof",
+      "corrected_identity_registry": "D201-D202-corrected-candidates.json",
+      "last_check": "D201-channel-correction-standards-check.json FAIL:shared_admin is not retainedF1channel; console is supported. Other59shape/SQLassurance retained at previous exactbytes.",
+      "accepted_at": "2026-11-13T00:45:35Z",
+      "acceptance_record": "D201-D202-acceptance.json",
+      "installed_output": "docs/design/engine-phase2/08_data_platform.md"
+    },
+    {
+      "unit": "C201-C202-review",
+      "agent": "/root/phase2_acquisition_semantic_review",
+      "state": "complete-design-pass",
+      "recorded_at": "2026-11-12T22:37:14Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "One coherent discovery/acquisition/semantic handoff review, original intent/B201/contract criteria first; decisive actual primary evidence and counterexamples. No repeated accepted upstream assurance. C202 final freeze required before candidate conclusions.",
+      "time_envelope": "30–45min bounded substantive review plus affected correction recheck if needed",
+      "allowed_actions": "Exact local design reads, up to8 decisive primary documentary pages if unavailable locally; no source payload/runtime/installation/accounts/paid acts/held access",
+      "review_sha256": "ac686be2c957e8d40dd62e9c84bf419d384b19d72a6d108de864c838c053c8b0",
+      "findings": [
+        "R1 C202 executable/activation ABI",
+        "R2 joint native mapping bootstrap bridge",
+        "R3 truthful unknown page/unstarted extraction"
+      ],
+      "review_recorded_at": "2026-11-12T22:46:23Z",
+      "completed_at": "2026-11-12T23:26:38Z"
+    },
+    {
+      "unit": "D202",
+      "agent": "/root/phase2_resolution_design",
+      "state": "accepted",
+      "preflight_recorded_at": "2026-11-12T22:40:23Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "Accepted B201/A204; logical resolution/correction research can proceed. C202 frozen under review; D201 drafting. Accepted D201/C202 required before final freeze/closure.",
+      "scope": "Up to16 primary technical papers/documentation pages, exact local contracts only; no source payload/runtime/install/paid/provider acts.",
+      "time_envelope": "40–55min complete bounded research/design candidate; concrete handoff before final freeze",
+      "requirement_range": "REQ-P2-RES-0001..0100",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202.md",
+      "review_group": "D201-D202 coherent data core",
+      "group_preflight_recorded_at": "2026-11-12T23:30:10Z",
+      "candidate_sha256": "f3e8ac9fe544287364f78a6ffa4e84659e9392a8a42e2d0790ebbb69a67e41a8",
+      "input_manifest_sha256": "d32c1091173db0e8b9b8c9eb8d9e0306f54752b87ae66e30c826260baeecbaa6",
+      "freeze_recorded_at": "2026-11-12T23:45:39Z",
+      "contracts_sha256": "6fef5b70571782b454d8f1feb0fda61beaa701d7f9ea5967686a094cc943d0c9",
+      "fixtures_sha256": "d478fad9a433ad5731f0edf28e9adffdbdc3dc0fb534ba4b1ba8171b74316cb7",
+      "frozen_identity_registry": "D201-D202-review-candidates.json",
+      "correction_dispatch_at": "2026-11-13T00:10:18Z",
+      "corrected_contracts_sha256": "ff3b6185d68be89c0b0f2381a3814020b8905da71bec746b1488011008fbf92e",
+      "remaining": "D201 native registration clock and durable old repair effect reservation; exact final producer pin/review",
+      "corrected_identity_registry": "D201-D202-corrected-candidates.json",
+      "accepted_at": "2026-11-13T00:45:35Z",
+      "acceptance_record": "D201-D202-acceptance.json",
+      "installed_output": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "unit": "E201",
+      "agent": "/root/phase2_admin_api_design",
+      "state": "accepted",
+      "preflight_recorded_at": "2026-11-12T23:02:22Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "Accepted founder admin-first exhaustive capability requirement and B201. Independent IA/shared HTTP/interaction research may proceed using provisional producer capability rows; accepted D202 and all corrected producer contracts required before freeze/closure.",
+      "scope": "One complete API/admin architecture and capability trace; up to10 primary technical/accessibility docs pages where needed; no source/network runtime/provider/install/product implementation.",
+      "time_envelope": "40–55min first complete candidate with concrete workflows; dependency integration before freeze",
+      "requirement_range": "REQ-P2-ADMIN-0001..0120",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201.md",
+      "convergence_handoff": "scratch/E201-convergence-handoff.json",
+      "root_affected_structure_check": "scratch/E201-convergence-openapi-structure-check.json PASS466operations; no semantic/runtime proof",
+      "affected_dispatch_at": "2026-11-13T00:26:57Z",
+      "reported_affected_check": "38shape expectations PASS;473operations; nofinalindependentreview",
+      "freeze_recorded_at": "2026-11-13T00:48:33Z",
+      "frozen_identity_registry": "E201-review-candidates.json",
+      "correction_dispatch_at": "2026-11-13T01:01:25Z",
+      "corrected_handoff": "scratch/E201-correction-handoff.json",
+      "corrected_handoff_sha256": "550addd1601224081a9d1fc7f2e898a52c0cbf0b7d4052910e179b2bf86b8013",
+      "affected_root_validation": "E201-correction-openapi-structure-check.json PASS478operations; O201-E201-schema-dependencies.json PASS4068newexplicitreferenceedges, acceptedcore1556reused; nosemantics/runtimeproof",
+      "accepted_at": "2026-11-13T01:46:31Z",
+      "acceptance_record": "E201-acceptance.json",
+      "installed_output": "docs/design/engine-phase2/10_admin_api.md",
+      "pending_F201_consumer_extension": {
+        "recorded_at": "2026-11-13T02:05:29Z",
+        "scope": "R1 statistical study protocol complete typed author/read/run/lock/readout binding only; accepted E contribution remains intact, no broad reopen",
+        "owner": "/root/phase2_admin_api_design",
+        "review": "same F201 reviewer affected cross-contract recheck",
+        "baseline": "scratch/E201-F201-binding-baseline/snapshot-manifest.json",
+        "status": "accepted",
+        "accepted_at": "2026-11-13T02:30:53Z",
+        "acceptance_record": "E201-F201-acceptance.json"
+      }
+    },
+    {
+      "unit": "F201",
+      "agent": "/root/phase2_evaluation_design",
+      "state": "accepted",
+      "preflight_recorded_at": "2026-11-12T23:07:24Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "Accepted B201/A204/founderER01–03. Independent oracle/economics/obligation conservation can proceed; accepted E201 and all producers required before freeze/closure, ER04 stillpending.",
+      "scope": "One evaluation/proof/economics design with substantive inherited-duty preservation; up to10primary methodology/price docs ifconsequential. No source/model/provider calls, held access, runtime, installation or paid acts.",
+      "time_envelope": "50–70minfirstcompletecandidate, reuseacceptedassurance and targetchangedapplicability ratherthanre-audit500originals",
+      "requirement_range": "REQ-P2-EVAL-0001..0100",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201.md",
+      "convergence_dispatch_at": "2026-11-13T00:35:20Z",
+      "final_convergence_dispatch_at": "2026-11-13T01:36:51Z",
+      "final_handoff_at": "2026-11-13T01:52:40Z",
+      "final_handoff": "F201-review-candidates.json",
+      "correction_dispatch_at": "2026-11-13T02:05:29Z",
+      "review_findings": [
+        "R1 lossless statistical protocol through E owner author/read/run/lock/readout",
+        "R2 strict refusal/native-occurrence oracle alignment",
+        "R3 separate economic sensitivity branches and exact attempt denominators"
+      ],
+      "accepted_at": "2026-11-13T02:30:53Z",
+      "acceptance_record": "F201-acceptance.json",
+      "installed_output": "docs/design/engine-phase2/11_evaluation_proof.md"
+    },
+    {
+      "unit": "D201-D202-review",
+      "agent": "/root/phase2_data_core_review",
+      "state": "complete-design-pass",
+      "recorded_at": "2026-11-12T23:31:52Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "One coherent physical/query/canonicalization/identity/correction review. Original intent/B201/accepted C201-C202 baseline first; no candidate conclusion until exact final frozen D201/D202 handoff.",
+      "time_envelope": "40–55min bounded substantive review plus necessary affected recheck; no repeat accepted upstream reviews",
+      "allowed_actions": "Exact named design/evidence reads; up to8 decisive primary technical documentary pages if needed; no actual source/model/runtime/install/held/paid acts",
+      "review_recorded_at": "2026-11-13T00:03:36Z",
+      "findings": [
+        "DCORE-R1 nativeV2 handle persistence",
+        "DCORE-R2 multi-scope atomic/causal commits",
+        "DCORE-R3 engine delivery/result identity",
+        "DCORE-R4 exact stable digest/fingerprint subjects"
+      ],
+      "review_sha256": "0f87c02710982225a83b9121f55056fad990ef6331b9c4846c10479d765c72fd",
+      "review_json_sha256": "832e81fd38533164b01f60c8b51447b0fc3009d16e87fef35cf3faa667861c95",
+      "recheck_handoff_at": "2026-11-13T00:30:45Z",
+      "recheck_sha256": "c9e0af3af707c02f29e7915bce387378621c314484b7df222ad342037a5f977d",
+      "completed_at": "2026-11-13T00:45:35Z",
+      "final_recheck_sha256": "dfdfd500b7b9c4a8e5606375c506e2acb67bbbc42ce39f03565734e51d0c1e87"
+    },
+    {
+      "unit": "O201",
+      "agent": "/root/phase2_canonical_synthesis",
+      "state": "complete-reviewed-successor-design",
+      "preflight_recorded_at": "2026-11-12T23:57:10Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "preflight": "Accepted A201-A204/B201/C201/C202 and exact preserved founder intent available. Start complete normative core chapters and synthesis map only; accepted D201/D202/E201/F201 required before final convergence, freeze or closure. No unaccepted design promoted. Root owns packet installation/registry.",
+      "scope": "One comprehensive implementer-facing canonical narrative with explicit normative companion/precedence/requirement/acceptance map. Exact registered documentary inputs; no new research, runtime, source, held, install, external or implementation action.",
+      "time_envelope": "30-45min first complete accepted-foundation chapter set; then bounded dependency convergence, one integrated O202 review",
+      "candidate_report": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/O201.md",
+      "requirement_range": "REQ-P2-SYN-0001..0030 only if genuinely new integration duty; no renumbering",
+      "candidate_sha256": "6a2e46f1037e51068830c51dea08a5ffa55388fa60cac073d31dc2f516b7ebff",
+      "candidate_scope": "23chapters,frontmatter,AppendicesA-F,208literalIDs and20newOLlandings; F3corrections pending, nofinalreadiness",
+      "Dcore_handoff_at": "2026-11-13T00:45:35Z",
+      "remaining_integration_notes": [
+        "Accepted E201/F201 final chapters and exact full requirement/oracle/compound-duty map",
+        "PREC-01 supersedes only I23 F2-batch clause; explicitly preserve its unchanged F1 source/processor admission UseEvaluation clause in complete successor overlay",
+        "Root packet target docs/design/engine-phase2/packet-index.json; canonical O201-synthesis-map.json/inputs same directory after final author freeze",
+        "Root accepted-core explicit schema-reference check1556refs/379defs with uniquealiases PASS, scratch/O201-accepted-core-schema-dependencies.json; E/F final extension and non-schema protocol closure still required",
+        "Root combined J1->platform_overlay->D201 SQL grammar PASS1067statements at01:26:22; scratch/O201-SQL-composition-grammar-check.json. Grammar only, no DB/runtime proof.",
+        "Root exact inherited146unique-path packet identity check PASS2026-11-13; scratch/O201-inherited-packet-identity-check.json; no changed baseline bytes or source authority.",
+        "Final parser pattern must be exact tested REQ-([A-Z]+|P2-[A-Z]+)-[0-9]+, not alternate draft expression",
+        "F201 R1 narrowEStudyProtocolV1 binding; R2 strictrefusal/nativegrain3occurrences; R3 sixseparatepricebranches, pendingaffectedreview"
+      ],
+      "E201_candidate_handoff_at": "2026-11-13T01:41:17Z",
+      "F_candidate_handoff_at": "2026-11-13T01:52:40Z",
+      "completed_at": "2026-11-13T02:41:34Z",
+      "installed_output": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "installed_sha256": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c",
+      "packet_sha256": "6c8ebf56cace8438be7199c4eabb6b6c8539de6a57aeb7adf052905369a4c6f6",
+      "final_handoff_sha256": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3",
+      "O203_current_spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "O203_current_packet_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+    },
+    {
+      "unit": "E201-review",
+      "agent": "/root/phase2_admin_api_review",
+      "state": "complete-design-pass",
+      "recorded_at": "2026-11-13T00:15:06Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "One substantive API/admin capability coverage and complete HTTP/UI/permission/state/journey integration review; original intent/contracts first, no finalcandidatejudgment until accepted producer handoff and exact E201 freeze.",
+      "time_envelope": "10-15min baseline criteria then yield;30-40min full finalcandidate review plus affected recheck ifneeded",
+      "allowed_actions": "Exact registered documentary reads; up to6primary technical documents only for decisive new claim. No runtime/source/held/install/paid/provider acts.",
+      "baseline": "scratch/E201-review.md/json and E201-review-inputs.json;15criteria,no provisionaljudgment",
+      "final_handoff_at": "2026-11-13T00:48:33Z",
+      "review_sha256": "d47bfe5294edbd28fd2380a27b19b34967959bad8bbd3cc8c9ca0dac8cde1c28",
+      "findings": [
+        "R1 full domain author/read closure",
+        "R2 collection precondition bootstrap and typed unknown-outcome lookup",
+        "R3 capability discovery enum closure",
+        "R4 actual fixture operation grants"
+      ],
+      "affected_handoff_at": "2026-11-13T01:36:51Z",
+      "completed_at": "2026-11-13T01:47:31Z",
+      "recheck_sha256": "2452b5932b530a3269f8506a1c675589a2ec609e6618c894329d6fad918c65d0",
+      "narrow_correction_check": "E201-narrow-correction-check.json"
+    },
+    {
+      "unit": "F201-review",
+      "agent": "/root/phase2_evaluation_review",
+      "state": "complete-design-pass",
+      "recorded_at": "2026-11-13T00:19:22Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "One evaluation/oracle/economics/conservation substantive review; original B201/founder/inherited criteria first. No finalcandidatejudgment until F201 accepted-producer integration/freeze.",
+      "time_envelope": "10-15min criteria thenyield;30-45min finalcandidate review plus affectedrecheck",
+      "allowed_actions": "Exact registered documentary/standard-library analysis only; up to6primarymethodology pages ifspecificclaimneedsit. No source/model/runtime/held/install/paidacts.",
+      "baseline": "scratch/F201-review.md/json and F201-review-inputs.json;18criteria,no candidatejudgment",
+      "final_handoff_at": "2026-11-13T01:52:40Z",
+      "review_sha256": "32b0e7a2fb2b8f95c86af09a1b09582f277243d71ec9ed74456f973052363da6",
+      "review_recorded_at": "2026-11-13T02:05:29Z",
+      "completed_at": "2026-11-13T02:30:53Z",
+      "recheck_sha256": "c81e1db5dee31e3896738fc6cfa243dfeeaab8e8b6b40fffa1f70f2fd08bc733"
+    },
+    {
+      "unit": "O202-review",
+      "agent": "/root/phase2_integrated_review",
+      "state": "complete-design-pass",
+      "recorded_at": "2026-11-13T01:32:26Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "One final integrated substantive review, reusing accepted unit assurance. First establish original intent, complete requirement/duty and implementability criteria without reading candidate conclusions; no candidate judgment before exact final O201/E/F handoff.",
+      "time_envelope": "8-12min bounded original-first criteria preparation then yield; 35-50min integrated final review plus affected correction recheck only",
+      "allowed_actions": "Exact registered documentary reads and deterministic design analysis only; no source/held/runtime/install/paid/provider/build acts.",
+      "preflight": "Founder intent, phase2 unit contracts, accepted B/C/D and skill compatibility available. E201 corrections/F201 final convergence pending. Root owns all canonical writes; reviewer scratch only.",
+      "baseline": "scratch/O202-review.md/json and O202-review-inputs.json;22criteria,no candidatejudgment",
+      "criteria_sha256": "ac3bdda5aa238af2fc4386a4bfab73da0720e20c7244a6a5c27aeb256277c365",
+      "final_handoff_at": "2026-11-13T02:41:34Z",
+      "completed_at": "2026-11-13T03:03:22Z",
+      "review_sha256": "c1605a8a143640611f27a6e0a5db0923b45efba4baa52b8487e9fd80a38af063",
+      "recheck_sha256": "71840251e7d8d82de4b4601373d8b68d930beca2caa024911ecca3092b49ccb0",
+      "findings": [
+        "O202-R1 exact documentary relocation closure — closed"
+      ],
+      "remaining_findings": []
+    },
+    {
+      "unit": "O203",
+      "agent": "/root",
+      "state": "complete-static-verification-and-correction",
+      "completed_at": "2026-11-13T03:03:22Z",
+      "scope": "Exact packet/input/selector conservation and complete-run parser checks; O202-R1 normative relocation and O203-C1 formatting, same reviewer affected closure. No repeated accepted subsystem audit.",
+      "output": "docs/design/engine-phase2/13_verification_handoff_candidate.md",
+      "empirical_proof": false
+    },
+    {
+      "unit": "B202",
+      "agent": "/root",
+      "state": "accepted",
+      "recorded_at": "2026-11-15T20:06:17Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "One bounded opportunity/ontology portfolio discovery and independent review; no canonical contract mutation",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws",
+      "author_slots": [
+        "B202-opportunities",
+        "B202-ontology-value"
+      ],
+      "source_limit": "Each author up to10 public primary documentary pages; root up to4; no data payloads/held/source renewal/external/build acts",
+      "review": "one fresh integrated reviewer; affected corrections only",
+      "time_envelope": "12–18min first complete author contributions;5–10min integrated review; root intervenes on concrete duty",
+      "completed_at": "2026-11-15T20:23:05Z",
+      "acceptance_record": "B202-acceptance.json",
+      "installed_output": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "review_verdict": "PASS, no material findings; no recheck needed",
+      "cost_record": "B202-acceptance.json#/cost_accounting",
+      "source_envelope_usage": {
+        "author_opportunities_unique_pages": 10,
+        "author_ontology_unique_pages": 2,
+        "coordinator_unique_pages": 4,
+        "reviewer_unique_pages": 6,
+        "data_payloads": 0
+      }
+    },
+    {
+      "unit": "O204-continuity-status-review",
+      "agent": "/root",
+      "state": "complete",
+      "recorded_at": "2026-11-15T20:39:45Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scope": "User-requested careful review of founding strategy and phase1 research continuity, current status and concrete next step; no upstream research restart, source-data access or normative change",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-continuity-soktnamd",
+      "deliverable": "docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+      "review": "one fresh Astra High original-first review + final draft check in same review; PASS, no material findings",
+      "time_envelope": "8–12min reviewer contribution and concise root integration; no web research needed for historical program-state claims",
+      "restrictions": "Exact named documentary paths only, no enumeration or held metadata, no source renewal/build/external actions",
+      "completed_at": "2026-11-15T20:45:43Z",
+      "accepted_by": "/root",
+      "artifacts": [
+        {
+          "path": "docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+          "sha256": "e82763daa7321f2435c7d6e636ef1927d7c23df5bb6ced52224683118020a6d4"
+        },
+        {
+          "path": "docs/planning/engine-phase2/continuity-review.md",
+          "sha256": "e3802e69aa88f3b0cb20d03e515b6a0fd3c4b7955ef37db74f1c44df4468d9b5"
+        },
+        {
+          "path": "docs/planning/engine-phase2/continuity-review-inputs.json",
+          "sha256": "1439f9429e5724a299804b941a8fc5daf68d564b8224d5c3173144b968feabcf"
+        },
+        {
+          "path": "docs/planning/engine-phase2/continuity-status-inputs.json",
+          "sha256": "b45ed7b6279830e0e038d064d047f9b781997c6d2a47e1daa06155882c2ea818"
+        }
+      ],
+      "limitations": "Not an82-unit reaudit; no source/rights/runtime validation; frozen v0.6 unchanged"
+    },
+    {
+      "unit": "B203",
+      "agent": "/root",
+      "state": "accepted",
+      "recorded_at": "2026-11-15T20:50:36Z",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan",
+      "scope": "First connected-knowledge proof: inherited evidence and bounded challenger comparison",
+      "author_slots": [
+        "B203-legacy",
+        "B203-challenger"
+      ],
+      "review": "fresh original-first independent review, grouped findings/affected recheck only",
+      "geographic_contexts": [
+        "NYC",
+        "Chicago"
+      ],
+      "source_envelope": "Documentary author <=10 primary descriptive/codebook pages; root <=6 choice-changing pages if necessary; reviewer <=6. No dataset/API payloads/held/expired originals/source renewal/external/build actions.",
+      "time_envelope": "15–20min first complete contributions;8–12min review; root intervention if no concrete duty resolves",
+      "output": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "completed_at": "2026-11-15T21:11:20Z",
+      "acceptance_record": "B203-acceptance.json",
+      "installed_output": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "review_verdict": "PASS, no material findings; no recheck needed",
+      "source_envelope_usage": {
+        "legacy_new_web_pages": 0,
+        "challenger_primary_targets": 9,
+        "challenger_substantive_bodies": 7,
+        "coordinator_primary_catalog_targets": 3,
+        "coordinator_catalog_bodies": "headings only; indexed descriptions partial",
+        "reviewer_primary_targets": 5,
+        "dataset_api_requests": 0,
+        "held_or_expired_original_reads": 0,
+        "denied_route_retries": 0
+      },
+      "cost_record": "B203-acceptance.json#/cost_accounting"
+    },
+    {
+      "unit": "B204",
+      "agent": "/root",
+      "state": "accepted",
+      "recorded_at": "2026-11-15T21:25:50Z",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s",
+      "scope": "Bounded NYC first-workload recommendation; missing building/parcel documentary relation only",
+      "author": "fresh Astra High bounded bridge author",
+      "review": "fresh Astra High original-first integrated reviewer; affected corrections only",
+      "source_envelope": "author<=8 primary documentary pages; root<=4 if needed; reviewer<=5; no dataset/API payloads/held/expired originals/renewal/build/external acts",
+      "time_envelope": "12–18min author;8–12min review; intervene on concrete duty",
+      "output": "docs/research/engine-phase2/14_nyc_first_workload.md",
+      "author_agent": "/root/b204_nyc_bridge",
+      "review_agent": "/root/b204_independent_review",
+      "author_complete_at": "2026-11-15T21:30:44Z",
+      "candidate_frozen_at": "2026-11-15T21:32:38Z",
+      "candidate_sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1",
+      "review_state": "PASS; no material findings; no recheck needed",
+      "model_effort": {
+        "author": "gpt-6-astra high",
+        "reviewer": "gpt-6-astra high",
+        "escalation": null
+      },
+      "completed_at": "2026-11-15T21:36:22Z",
+      "acceptance_record": "B204-acceptance.json",
+      "installed_output": "docs/research/engine-phase2/14_nyc_first_workload.md",
+      "source_envelope_usage": {
+        "author_primary_targets": 5,
+        "author_substantive": 4,
+        "root_primary_targets": 2,
+        "root_substantive": 1,
+        "reviewer_primary_targets": 5,
+        "dataset_api_requests": 0
+      },
+      "cost_record": "B204-acceptance.json#/cost_accounting"
+    },
+    {
+      "unit": "B205",
+      "agent": "/root",
+      "state": "accepted",
+      "recorded_at": "2026-11-15T21:43:31Z",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h",
+      "review_group": "B205-D203-O206 one original-first integrated review",
+      "model_effort": "fresh Astra High author/reviewer; no escalation",
+      "scope": "selected NYC workload and business/POI amendment",
+      "restrictions": "documentary/design only; no source activation/held/raw/expired/build/external acts",
+      "author": "/root/nyc_poi_research",
+      "author_model": "gpt-6-astra",
+      "effort": "high",
+      "candidate_complete": true,
+      "candidate_report_sha256": "a4c63d08581a8caa62cd0c4c4a6bd0719268ca752f6ba7935e761273f869877a",
+      "candidate_inputs_sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e",
+      "source_usage": "10 author primary targets; root6 nested-schema targets; actual data/API requests0",
+      "coordinator_disposition": "Include concrete business/POI representations/proposal/review/query/correction/admin now; initial H2/H3 J01 retained, actual business/property extension separately owed",
+      "acceptance": "docs/planning/engine-phase2/B205-D203-O206-acceptance.json",
+      "accepted_at": "2026-11-15T22:36:24Z",
+      "acceptance_sha256": "db8c5da0c52569b622cb708b6d4360895329f72c61aab8bde7505975fac8369b",
+      "remaining": "none within bounded unit; actual adoption/source/runtime/human/commercial gates preserved"
+    },
+    {
+      "unit": "D203",
+      "agent": "/root",
+      "state": "accepted",
+      "recorded_at": "2026-11-15T21:43:31Z",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h",
+      "review_group": "B205-D203-O206 one original-first integrated review",
+      "model_effort": "fresh Astra High author/reviewer; no escalation",
+      "scope": "selected NYC workload and business/POI amendment",
+      "restrictions": "documentary/design only; no source activation/held/raw/expired/build/external acts",
+      "author": "/root/nyc_workload_design",
+      "author_model": "gpt-6-astra",
+      "effort": "high",
+      "convergence": "Corrected complete synthetic execution/link/query/correction closure integrated; same-reviewer affected recheck active",
+      "candidate_complete": true,
+      "final_author_check_count": 1410,
+      "correction": {
+        "started_at": "2026-11-15T22:11:20Z",
+        "window": "30–40min first coherent correction; original time retained",
+        "findings": [
+          "R1 missing complete synthetic semantic-rule/program/native-binding/emission/acceptance/business correction closure",
+          "R2 population oracle lacks actual owner query/page/filter/completeness/unknown/current-policy composition"
+        ],
+        "writer": "/root/nyc_workload_design",
+        "bounded_contributor": "/root/nyc_population_correction",
+        "contributor_window": "15–20min first R2 contribution",
+        "model_effort": "gpt-6-astra high; no escalation",
+        "scope": "design/synthetic only; no new external source requests or implementation",
+        "acceptance": "same independent reviewer affected recheck; no second full audit"
+      },
+      "corrected_candidate_complete": true,
+      "final_handoff_sha256": "2476f858a56ded7fb1cbc149aaa1901f8eefcf1ec345aaba017702ef8f2ad2d7",
+      "accepted_at": "2026-11-15T22:36:24Z",
+      "acceptance": "docs/planning/engine-phase2/B205-D203-O206-acceptance.json",
+      "acceptance_sha256": "db8c5da0c52569b622cb708b6d4360895329f72c61aab8bde7505975fac8369b",
+      "remaining": "none within bounded unit; actual adoption/source/runtime/human/commercial gates preserved"
+    },
+    {
+      "unit": "O206",
+      "agent": "/root",
+      "state": "accepted",
+      "recorded_at": "2026-11-15T21:43:31Z",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h",
+      "review_group": "B205-D203-O206 one original-first integrated review",
+      "model_effort": "fresh Astra High author/reviewer; no escalation",
+      "scope": "selected NYC workload and business/POI amendment",
+      "restrictions": "documentary/design only; no source activation/held/raw/expired/build/external acts",
+      "coordinator_draft": "scratch/O206-canonical-base.md",
+      "reviewer": "/root/nyc_amendment_review",
+      "review_model": "gpt-6-astra high",
+      "original_first_criteria": "scratch/review.md and review-inputs.json, frozen before candidate",
+      "identity_check": "scratch/O206-inherited-current-identity-check.json PASS199explicit registered current artifacts",
+      "remaining": "none within bounded unit; actual adoption/source/runtime/human/commercial gates preserved",
+      "review_started_at": "2026-11-15T22:07:29Z",
+      "candidate_index": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/O206-candidate-index.json",
+      "root_checks": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/O206-static-core-checks.json",
+      "substantive_review": {
+        "status": "CHANGES REQUIRED",
+        "report_sha256": "68e759fc5c6890a3b231061e9b601647ec566bc88e158fe9ef406a4c9a5fbf08",
+        "inputs_sha256": "a2584fb770b202c098cfaf94db7d65f8b4a47ba532594ef41760821b9a456082",
+        "material_findings": [
+          "R1",
+          "R2"
+        ],
+        "source_targets": 5,
+        "scope": "one original-first integrated review; frozen initial candidate; affected recheck only follows"
+      },
+      "affected_recheck": {
+        "started_at": "2026-11-15T22:31:17Z",
+        "window": "10–15min first affected disposition",
+        "reviewer": "/root/nyc_amendment_review",
+        "new_source_allowance": 0,
+        "candidate_index_sha256": "e1158ae19c3aef879fe51632ff4ac7baec45210443c08a7a89adf408ed1804eb",
+        "packet_sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b",
+        "status": "PASS R1/R2 closed",
+        "report": "docs/design/engine-phase2/O206-recheck.md"
+      },
+      "root_final_static_checks": {
+        "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-nyc-places-design-mnspxb5h/O206-final-static-checks.json",
+        "sha256": "bedc1e7ca1b3157ba2a6dd29249acff2e6e71b6fcc7188d862f383e2840929c7",
+        "status": "PASS",
+        "scope": "Exact parser/body/registry/current packet identity/local link checks plus supplied offline design checker; no runtime/source/independent truth or adoption proof"
+      },
+      "accepted_at": "2026-11-15T22:36:24Z",
+      "acceptance": "docs/planning/engine-phase2/B205-D203-O206-acceptance.json",
+      "acceptance_sha256": "db8c5da0c52569b622cb708b6d4360895329f72c61aab8bde7505975fac8369b"
+    },
+    {
+      "unit": "O207",
+      "agent": "/root",
+      "state": "done",
+      "started_at": "2026-11-15T23:06:07Z",
+      "workflow": "unit-deliverable-v2 phase2 adaptation",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-milestone-amendment-47tbviag",
+      "scope": "One ER06/ER07 milestone amendment; reuse unchanged v0.7 assurance",
+      "author_model": "gpt-6-astra",
+      "author_effort": "high",
+      "review_model": "gpt-6-astra",
+      "review_effort": "high",
+      "windows": {
+        "author": "25–35min first complete contribution",
+        "review": "15–20min plus affected corrections"
+      },
+      "source_targets": 0,
+      "restrictions": "Exact named documentary/design inputs only; no held/raw/expired/source/provider/build/implementation/external acts",
+      "baseline_identity_check": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-milestone-amendment-47tbviag/O207-baseline-identity-check.json",
+      "completion": "Reviewed concrete v0.8 packet with typed guard/evidence/owner closure, actual scoped checks, planning/review-copy reconciliation; exact adoption pending",
+      "author_agent": "/root/milestone_amendment_author",
+      "review_agent": "/root/milestone_amendment_review",
+      "preflight_validation": "O207-preflight-planning.json: PASS on isolated ledger after explicit last-completed reconciliation; initial failure retained in scratch",
+      "author_candidate_at": "2026-11-15T23:25:55.538960+00:00",
+      "review_started_at": "2026-11-15T23:27:18Z",
+      "author_state": "complete; grouped R1/R2 corrections integrated",
+      "review_state": "one substantive delta review complete; affected R1/R2 recheck PASS",
+      "candidate_index_sha256": "31b306daf4a47f7a62b42a40cbd1315a059154f7fe17fa00fe6cd195507aad3f",
+      "pre_review_checks": {
+        "static": "docs/design/engine-phase2/O207-initial-final-static-checks.json",
+        "composition": "docs/design/engine-phase2/O207-initial-composition-check.json",
+        "qualification": "Historical initial197 diagnostics only; failed omissions and subsequent corrections remain in review/recheck snapshots"
+      },
+      "review_findings": {
+        "R1": "nested milestone lock vs inherited top-level study guard",
+        "R2": "complete positive identity digest/allocation/owner closure and two role-specific study chains"
+      },
+      "correction_started_at": "2026-11-15T23:32:23Z",
+      "review_report_sha256": "05d95adcd3c10268c6084de3bae458583b835e4fc7ff017b3e6703993de9ecaa",
+      "corrected_candidate_index_sha256": "31b306daf4a47f7a62b42a40cbd1315a059154f7fe17fa00fe6cd195507aad3f",
+      "corrected_static_result": "PASS:470 qualified composition diagnostics;223 actual parser IDs; original221 bodies/full tail/full-run packaging and219 baseline files preserved; final independent R1/R2 closure",
+      "recheck_1": "O207-recheck-1.md",
+      "residual": [],
+      "intervention": "Check every newly registered positive-effect body against its owner schema and all cited acceptance invariants; no opaque metadata skipped as an owner artifact, no invented production authority",
+      "effort_disposition": "Astra High coordination/author/substantive review; one fresh Astra Extra High author correction confined to unresolved consequential lineage dependency semantics, with exact reason and completion in lineage_correction",
+      "preserved_checkpoints": [
+        "initial-candidate",
+        "first-correction-candidate",
+        "second-correction-candidate"
+      ],
+      "lineage_correction": {
+        "agent": "/root/milestone_lineage_correction",
+        "model": "gpt-6-astra",
+        "effort": "xhigh",
+        "started_at": "2026-11-16T00:08:42Z",
+        "window": "10–15min complete finite semantic mapping",
+        "reason": "Specific consequential cross-system dependency semantics remain wrong after bounded owner-closure corrections:384/397 new lineage edges violate exact D201 rule18. Fresh focused author will classify actual influence and supply exhaustive finite oracle; no broad review/research restart.",
+        "scope": "Only new O207 lineage graph classifications, derivative identities and affected checks; original reviewer retains independent closure",
+        "source_targets": 0,
+        "mapping_completed_at": "2026-11-16T00:16:24Z",
+        "mapping": "O207-lineage-repair.json",
+        "mapping_sha256": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6",
+        "status": "complete; exact semantic mapping integrated and independently rechecked",
+        "gaps": 0
+      },
+      "resolved_residuals": [
+        "D201 rule18 exact dependency kind/influence role/selector agreement"
+      ],
+      "completed_at": "2026-11-16T00:21:33Z",
+      "acceptance": "docs/planning/engine-phase2/O207-acceptance.json",
+      "verification_handoff": "docs/design/engine-phase2/O207-verification-handoff.md",
+      "verification_index": "docs/design/engine-phase2/O207-verification-index.json",
+      "actual_milestone": "UNPERFORMED; synthetic design checks and review only",
+      "remaining": "Actual ER05 adoption; O205 handoff; future source/runtime/human/currentness gates at their triggers",
+      "historical_progress_fields_before_closeout_reconciliation": {
+        "candidate_index_sha256": "e3cabaa0e9ce0977abccc512848c549275ed356bb5592a6fe9562ad42a2cb126",
+        "corrected_candidate_index_sha256": "fcf188fec7a50b45cae5adeef1928b6158dbafa45e50d46d5932d65e9db9317c",
+        "corrected_static_result": "PASS;394 qualified composition diagnostics,223 actual parser IDs; prior bodies/baseline unchanged",
+        "effort_disposition": "Astra High retained: exact existing owner rules and concrete fixes; no unresolved architecture requiring Extra High",
+        "pre_review_checks": {
+          "static": "O207-final-static-checks.json",
+          "composition": "O207-composition-check.json",
+          "qualification": "197 synthetic design diagnostics; prior221 definitions/fulltail/109registry/219baseline preserved; no actual milestone proof"
+        }
+      }
+    },
+    {
+      "unit": "O208",
+      "agent": "/root",
+      "state": "done",
+      "started_at": "2026-11-16T04:52:04Z",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s",
+      "scope": "One post-walkthrough milestone and empirical-method refinement",
+      "author_model": "gpt-6-astra",
+      "author_effort": "high",
+      "review_model": "gpt-6-astra",
+      "review_effort": "high",
+      "windows": {
+        "author": "25–35min first complete candidate",
+        "review": "15–20min plus affected corrections"
+      },
+      "source_targets": 0,
+      "baseline_reconciliation": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-baseline-reconciliation.json",
+      "restrictions": "Exact named documentary/design inputs only; no held/raw/source/paid/provider/build/implementation/external acts",
+      "completion": "Reviewed v0.9 exact packet, all required checks and shared-state/Zed reconciliation; final adoption pending",
+      "author_agent": "/root/adoption_refinement_author",
+      "review_agent": "/root/adoption_refinement_review",
+      "preflight_validation": "O208-preflight-planning.json: actual checker PASS, zero violations/warnings, ledger-only isolated projection",
+      "review_criteria": "review/O208-review-criteria.md",
+      "review_criteria_sha256": "ec54815ca07b25b05349e12ab2a58278a6f49107ec1fa34166d95855699d4859",
+      "review_state": "PASS; R1/R2 closed, no unresolved substantive findings; documentary/static/synthetic scope only",
+      "validator_environment": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-validator-environment.json",
+      "author_state": "complete; grouped R1/R2 corrections integrated",
+      "candidate_index_sha256": "7cb77132cd24e0ca3f0f0b66f2059a9695b99e52a01091296542cfe229edc349",
+      "canonical_sha256": "effb8724656b0560051f04db4ae41d3a7728f92b6eb184723365621ae70aa6ef",
+      "packet_sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b",
+      "pre_review_checks": {
+        "static": "O208-final-static-checks.json",
+        "composition": "O208-composition-check.json",
+        "status": "Corrected candidate PASS:226 literal IDs; prior223/full tail/context/human protocol preserved;363 qualified offline diagnostics, actual_complete=false"
+      },
+      "initial_snapshot": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/review-inputs/O208-initial-candidate",
+      "review_observed_running_at": "2026-11-16T05:15:57Z",
+      "correction_started_at": "2026-11-16T05:17:51Z",
+      "review_findings": {
+        "R1": "Finite positive business role/threshold/resolved owner-reference closure and adverse rehashed substitutions/staleness/false assertion refs",
+        "R2": "Phase-specific BR-PROOF author/run/read/lock/claim preconditions; prevent circular whole-readout prerequisite while preserving full claim guard"
+      },
+      "root_packaging_correction": "Applied: unused reservation metadata excluded from normative selectors; REFINE owner named in canonical §0.2",
+      "effort_disposition": "Astra High retained; known concrete owner/phase-contract corrections, no unresolved architecture requiring escalation",
+      "corrected_candidate_at": "2026-11-16T05:30:07Z",
+      "completed_at": "2026-11-16T05:35:59Z",
+      "remaining": "Actual exact ER05 adoption and O205 handoff; future empirical/source/human/currentness gates at their triggers",
+      "acceptance": "docs/planning/engine-phase2/O208-acceptance.json",
+      "acceptance_sha256": "ac883a8c1941f9bf9d1c35c9de18e495e21ec3355c1edabaab825a6313118e79",
+      "verification_handoff": "docs/design/engine-phase2/O208-verification-handoff.md",
+      "verification_index": "docs/design/engine-phase2/O208-verification-index.json",
+      "final_review": "docs/design/engine-phase2/O208-recheck.md"
+    },
+    {
+      "unit": "O205",
+      "agent": "/root",
+      "state": "done",
+      "started_at": "2026-11-16T05:40:52Z",
+      "scratch": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r",
+      "scope": "Exact ratification/handoff, original and phase2 parser conservation, full context and verification tail; no redesign",
+      "author_model": "gpt-6-astra",
+      "author_effort": "high",
+      "review_model": "gpt-6-astra",
+      "review_effort": "high",
+      "window": "15min handoff draft,10min independent handoff review plus affected correction",
+      "source_targets": 0,
+      "completed_at": "2026-11-16T05:51:40Z",
+      "author_agent": "/root/v09_handoff_author",
+      "review_agent": "/root/v09_handoff_review",
+      "acceptance": "docs/planning/engine-phase2/O205-acceptance.json",
+      "review": "PASS; no consequential findings"
+    }
+  ],
+  "validation": {
+    "status": "Recorded in exact O205 planning report",
+    "report": "docs/planning/engine-phase2/O205-planning-validation.json",
+    "inputs": "docs/planning/engine-phase2/O205-validation-inputs.json",
+    "scope": "Frozen phase2 all24 units done; adopted identities and accepted handoff; no implementation"
+  },
+  "coordinator_next_actions": [
+    "Phase2 design/handoff complete; recover authorized decomposition from docs/build/planning/v09/state.json",
+    "Preserve accepted assurance; do not reopen O204/O205 or completed research",
+    "Stop at decomposition handoff; no implementation/source/external acts"
+  ],
+  "interactive_review": {
+    "recorded_at": "2026-11-16T05:35:59Z",
+    "decision_status": "Exact v0.9 adopted and O205 accepted",
+    "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+    "research": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+    "acceptance": "docs/planning/engine-phase2/O208-acceptance.json",
+    "geographic_ruling": {
+      "initial_country_scope": "United States",
+      "preferred_first": "New York",
+      "working_city_interpretation": "New York City",
+      "non_us": "deferred for an unspecified period",
+      "other_us_cities": "eligible later; no fixed order",
+      "workload_selected": "NYC property/building/parcel context plus permitting"
+    },
+    "pending_question": {
+      "id": "ER-05",
+      "question": "Do you adopt the reviewed v0.9 design packet 05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b as the canonical design, retaining its stated source, human, observation and operating gates?",
+      "status": "answered",
+      "answer": "Yes, I accept this design.",
+      "recorded_at": "2026-11-16T05:40:52Z"
+    },
+    "next_step": "Accepted O205 complete; fresh authorized decomposition",
+    "frozen_packet_unchanged": {
+      "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+    },
+    "historical_assurance": "Previous exact snapshots retain their scope. O208 preserves frozen v0.8 and registered owner contracts, adds its reviewed successor closure, and reconciles mutable planning metadata. No empirical proof follows.",
+    "validation": {
+      "status": "Recorded in exact O205 planning report",
+      "report": "docs/planning/engine-phase2/O205-planning-validation.json",
+      "inputs": "docs/planning/engine-phase2/O205-validation-inputs.json",
+      "scope": "Frozen phase2 all24 units done; adopted identities and accepted handoff; no implementation"
+    },
+    "acceptance_sha256": "ac883a8c1941f9bf9d1c35c9de18e495e21ec3355c1edabaab825a6313118e79",
+    "current_candidate": {
+      "canonical": "docs/2_canonical_design_spec_v0.9.md",
+      "canonical_sha256": "7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f",
+      "packet": "docs/design/engine-phase2/packet-index-v0.9-canonical.json",
+      "packet_sha256": "d4ac64bb459910469708d51a6c700bdfcad56ed448c5d49ec431932dda1c21fa"
+    },
+    "latest_answer": {
+      "id": "ER-09",
+      "answer": "We can leave it for now. We may need to lean heavily on frontier max-effort models like e.g. GPT-6 Astra Extra High or Claude Fable 5.2 or so on to fill in the lack of human labelers, but we will cross that bridge when we come to it. Otherwise, please continue",
+      "status": "answered; current human protocol retained, possible future model substitution deferred",
+      "recorded_at": "2026-11-16T04:52:04Z",
+      "source": "docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md"
+    },
+    "revision_queue": [
+      {
+        "id": "ER06-machine-draft-milestone",
+        "status": "integrated and independently reviewed in O207",
+        "contract": "docs/design/engine-phase2/16_first_complete_milestone.md"
+      },
+      {
+        "id": "ER07-bounded-real-identity-milestone",
+        "status": "integrated and independently reviewed in O207",
+        "contract": "docs/design/engine-phase2/16_first_complete_milestone.md"
+      },
+      {
+        "id": "ER08-ER09-walkthrough-refinements",
+        "status": "integrated and independently reviewed in O208",
+        "contract": "docs/design/engine-phase2/17_adoption_refinement.md"
+      }
+    ],
+    "walkthrough_closeout": {
+      "completed": [
+        "source-understanding assistance: ER06 answered",
+        "assertions/identity/resolution: ER07 answered",
+        "complete admin and quality/cost/operating limits: existing contracts explained; no new operator choice required",
+        "confirmed actual business/POI milestone and method/lifecycle refinements integrated in O208",
+        "existing independent human evaluation retained; future model alternatives deferred",
+        "one consolidated independent review and affected R1/R2 closure; exact v0.9 installed"
+      ],
+      "remaining": [],
+      "then": [
+        "fresh authorized decomposition, independent review, validation and handoff"
+      ],
+      "do_not_repeat": [
+        "geography/workload choice",
+        "budget availability question already answered undecided",
+        "earned-autonomy policy",
+        "accepted research or unchanged architecture audit"
+      ]
+    },
+    "adoption_walkthrough": {
+      "record": "docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md",
+      "topic": "complete; all confirmed amendments integrated and reviewed",
+      "answer_status": "Complete; ER05 adopted",
+      "normative_revision_applied": true,
+      "prior_verification_scope": "O207 verification remains about its exact recorded inputs; later planning updates are not retroactively included",
+      "confirmed_at": "2026-11-16T04:18:34Z",
+      "candidate_disposition": "Exact reviewed v0.9 successor; O208 accepted design only",
+      "revision_queue": [
+        "Bring bounded useful actual business/POI relationship proof into first complete milestone while preserving all its evidence/correction/API/admin/cost duties and separate same-entity proof",
+        "Make ER empirical uncertainty, iterative method evaluation and generality/performance/engineering-complexity tradeoffs explicit without mandating speculative approaches",
+        "Preserve continuing evidence-led historical/frontier academic/practical research and generic full-lifecycle model/backend; verify existing coverage and add only genuine missing obligations or explanations"
+      ],
+      "latest_confirmation_at": "2026-11-16T04:52:04Z",
+      "pending_checkpoint": {
+        "id": "walkthrough-human-evaluation",
+        "scope": "Existing canonical §18.2 domain-qualified human labeling, independent second review and disagreement adjudication",
+        "question": "Retain independently staffed evaluation gates with task-specific staffing/budgets decided before execution, or reconsider this protocol before final adoption?",
+        "status": "answered: retain existing protocol for now",
+        "not_authorized": "No hiring, spending, source access or implementation follows from topic-level confirmation",
+        "answer": "We can leave it for now. We may need to lean heavily on frontier max-effort models like e.g. GPT-6 Astra Extra High or Claude Fable 5.2 or so on to fill in the lack of human labelers, but we will cross that bridge when we come to it. Otherwise, please continue",
+        "recorded_at": "2026-11-16T04:52:04Z"
+      }
+    },
+    "validation_history": [
+      {
+        "report": "docs/planning/engine-phase2/O207-planning-validation.json",
+        "inputs": "docs/planning/engine-phase2/O207-validation-inputs.json",
+        "scope": "Current isolated ledger plus exact named dependency/status/identity checks; no historical runner or source/runtime audit"
+      }
+    ],
+    "answer_history": [
+      {
+        "id": "ER-07",
+        "question": "Should the first complete engine milestone also demonstrate independently evaluated cross-source entity resolution for at least one clearly defined entity type—for example, determining which records describe the same building or establishment—with real-source positive, negative and ambiguous cases plus tested merge/split reversal? This would supplement the existing cross-domain linking proof; it would not require universal resolution across every domain or autonomous merging.",
+        "answer": "Require a bounded entity-resolution proof in the first complete milestone (Recommended)",
+        "status": "answered",
+        "recorded_at": "2026-11-15T23:01:14Z"
+      }
+    ],
+    "ratification": "docs/planning/engine-phase2/O204-acceptance.json"
+  },
+  "interactive_review_history": [
+    {
+      "recorded_at": "2026-11-15T19:45:21Z",
+      "user_preference": "Tentative interest A/B/C; probably A before B and both before C; C explanation and other-family consideration requested",
+      "decision_status": "ER04 open; ER05/adoption unanswered",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "navigation": "docs/planning/REVIEW_INDEX.md",
+      "prior_execution_sha256": "8bd3b7a8ef8bd0368d5b73de422610f2824e51f8e1b2c27e9c29bf926e92d741",
+      "changed_discussion_files": [
+        {
+          "path": "docs/planning/DECISIONS.md",
+          "previous_sha256": "d5a8074f2ef8b23078ce2637b968759f916d64b4a88a3728a8b3fe4140b2f52a",
+          "current_sha256": "633565d354e2c48cab565c25fd974e6687c85984d597194be1f0e446408382f0"
+        },
+        {
+          "path": "docs/planning/engine-phase2/research-ledger.md",
+          "previous_sha256": "2ad0a0cfd0818844f54edc783223d4c04fb872ec5e825a49841f6be42c1a333d",
+          "current_sha256": "3ad10f488d6005c53fd1759060f9ea3fc9b07b232237e5a15748ae94a0e64aa2"
+        },
+        {
+          "path": "docs/planning/INTERACTIVE_SPEC_REVIEW.md",
+          "previous_sha256": "e6c4185f2f59732f162008fb1fd5db2378c8bc563f5014620a8b01633e3afec4",
+          "current_sha256": "91060ac4577f0ba180f1c09d616db17c57a19916d2fcc4bab5fdcd4f583c39c7"
+        },
+        {
+          "path": "docs/design/engine-phase2/14_founder_adoption.md",
+          "previous_sha256": "2370c28da5679465fef6fe90f0354a84e08ce994702d004953a9019583b4d53a",
+          "current_sha256": "72c49460013d9fe0b26caf165143913af972fa1540c957cbb9974e4122e8d55b"
+        },
+        {
+          "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+          "previous_sha256": "55dad46cd38ab46047bbc01e8f18e106b58cb3fab9fd80ccaa4d71f37dfd7cbc",
+          "current_sha256": "e612fdf07ca8a54173bcdfee662def41efb15ce362d2e1b24caa17e7fc8132c4"
+        }
+      ],
+      "frozen_packet_unchanged": {
+        "spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "packet_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+      },
+      "historical_assurance": "O203 verification index pins the then-current planning state; this explicit discussion amendment supersedes only those mutable navigation/answer snapshots, not accepted contract bytes or design assurance.",
+      "validation": {
+        "report": "docs/planning/engine-phase2/interactive-planning-validation-2026-11-15.json",
+        "sha256": "a1704418072e1fe274d424a4de842ce7a40b534d60abe2c129bfdf977bd8b45b",
+        "projection": {
+          "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-interactive-planning-xiac59ng",
+          "path": "docs/planning/engine-phase2/research-ledger.md",
+          "sha256": "3ad10f488d6005c53fd1759060f9ea3fc9b07b232237e5a15748ae94a0e64aa2",
+          "created_at": "2026-11-15T19:45:21Z"
+        },
+        "exit_code": 0,
+        "warnings": 0,
+        "scope": "Ledger-only planning validator plus103explicit guide-link checks; canonical spec/packet hashes unchanged. No source/runtime or repeated substantive validation."
+      }
+    },
+    {
+      "recorded_at": "2026-11-15T20:00:11Z",
+      "decision_status": "ER04 criteria clarified; concrete portfolio and exact adoption remain open",
+      "user_preference": "Places/POI and economic cross-domain joins important; all three motivations attractive; no strong starting-sector preference; feasibility/market evidence should decide",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "navigation": "docs/planning/REVIEW_INDEX.md",
+      "changed_discussion_files": [
+        {
+          "path": "docs/planning/DECISIONS.md",
+          "previous_sha256": "633565d354e2c48cab565c25fd974e6687c85984d597194be1f0e446408382f0",
+          "current_sha256": "f503bb2bd8fa60f5e310b1ef115f23336a4bdcf981d496a5856b74e39d0ef0d7"
+        },
+        {
+          "path": "docs/design/engine-phase2/14_founder_adoption.md",
+          "previous_sha256": "72c49460013d9fe0b26caf165143913af972fa1540c957cbb9974e4122e8d55b",
+          "current_sha256": "7200d7e88b018ce584141257334f3ca03b4afe74d086adb835a917f063de9e0f"
+        },
+        {
+          "path": "docs/planning/engine-phase2/research-ledger.md",
+          "previous_sha256": "3ad10f488d6005c53fd1759060f9ea3fc9b07b232237e5a15748ae94a0e64aa2",
+          "current_sha256": "23d1de73c451652f5b55d440bfd9b3baa7946f2c9623419c46ab24ee8d7ceed6"
+        },
+        {
+          "path": "docs/planning/REVIEW_INDEX.md",
+          "previous_sha256": "2f6838a9c7dd4c3af6febe14ed2c07ab8ddb84c0141a4d2d174b5a02a020b7ef",
+          "current_sha256": "9bc2b2e5d9c2df43b4caf65de4287384375086ec966cfae84fe06a7a9db30247"
+        },
+        {
+          "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+          "previous_sha256": "e612fdf07ca8a54173bcdfee662def41efb15ce362d2e1b24caa17e7fc8132c4",
+          "current_sha256": "9e2fb967518bf7f17a1313bad81ea0b3016750aca81d53310fac612a79e4ce56"
+        }
+      ],
+      "documentary_inputs": [
+        {
+          "path": "docs/research/E1_entry_market_portfolio.md",
+          "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+          "read_scope": "Opening10500characters and heading navigation; qualifications/criteria and opening comparisons only, not complete dossier audit"
+        },
+        {
+          "path": "docs/research/E2_growth_generalization_requirements.md",
+          "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+          "read_scope": "Opening10500characters and heading navigation; qualifications/criteria and opening comparisons only, not complete dossier audit"
+        },
+        {
+          "path": "docs/research/E3_selection_challenge.md",
+          "sha256": "44074c4e44808129e422e0a444f7e8daa7d94efc3962cbd589c15a06716f7cbc",
+          "read_scope": "Opening10500characters and heading navigation; qualifications/criteria and opening comparisons only, not complete dossier audit"
+        }
+      ],
+      "pending_clarification": "Resolved: tax/judgment examples are inspirational, not required scope; proactive candidate discovery delegated",
+      "frozen_packet_unchanged": {
+        "spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "packet_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+      },
+      "historical_assurance": "O203 verification index pins the then-current planning state; this explicit discussion amendment supersedes only those mutable navigation/answer snapshots, not accepted contract bytes or design assurance.",
+      "validation": {
+        "report": "docs/planning/engine-phase2/interactive-planning-validation-poi-2026-11-15.json",
+        "sha256": "9b0ed4b3d31c94fc366b9072fd3f4f01fc12c57c9a8e9c704f89bd38d31e6085",
+        "projection": {
+          "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-poi-planning-bcorx1fc",
+          "path": "docs/planning/engine-phase2/research-ledger.md",
+          "sha256": "23d1de73c451652f5b55d440bfd9b3baa7946f2c9623419c46ab24ee8d7ceed6",
+          "created_at": "2026-11-15T20:00:11Z"
+        },
+        "exit_code": 0,
+        "warnings": 0,
+        "scope": "Ledger-only isolated planning check; canonical spec/packet unchanged; no repeated substantive/source/runtime validation."
+      }
+    },
+    {
+      "recorded_at": "2026-11-15T20:23:05Z",
+      "decision_status": "Examples clarified; proactive discovery delegated and B202 accepted; ER04 concrete portfolio/ER05 exact adoption remain open",
+      "user_preference": "Places/POI and all three motivations attractive; no strong sector preference; named tax/judgment examples are inspiration only",
+      "pending_clarification": "none; no repeated taxonomy question",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "research": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "acceptance": "docs/planning/engine-phase2/B202-acceptance.json",
+      "frozen_packet_unchanged": {
+        "spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "packet_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+      },
+      "historical_assurance": "Earlier O203 index pins then-current planning bytes; these explicit supplemental planning changes do not mutate accepted normative packet or invalidate unchanged design assurance.",
+      "validation": {
+        "status": "PASS: zero violations/warnings; eight named structure/identity checks pass",
+        "report": "B202-planning-validation.json",
+        "inputs": "B202-validation-inputs.json",
+        "inputs_sha256": "3e402898a69f4c0cd4083a729d6ed211a5f8f40791edd928efb7761ebf34520f",
+        "scope": "Isolated ledger and selected named contract/state checks; not source/empirical/runtime proof"
+      },
+      "acceptance_sha256": "30ae829e40f1cdc8f5409faae96130e487ae1c070abff00a5f7b63c1108495d7"
+    },
+    {
+      "recorded_at": "2026-11-15T20:45:43Z",
+      "decision_status": "B202 direction reasonable; continuity assessment complete; ER04 proof choice and ER05 exact adoption remain open",
+      "user_preference": "Places/POI and all three motivations attractive; no strong sector preference; named tax/judgment examples are inspiration only",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "status_summary": "docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+      "review": "docs/planning/engine-phase2/continuity-review.md",
+      "next_step": "Proposed finite comparison of a concrete first proof using applicable accepted research and strongest new challenger; not yet executed",
+      "frozen_packet_unchanged": {
+        "spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "packet_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+      },
+      "historical_assurance": "Earlier O203 index pins then-current planning bytes; these explicit supplemental planning changes do not mutate accepted normative packet or invalidate unchanged design assurance.",
+      "validation": {
+        "status": "PASS; isolated planning zero warnings and all status-note local links resolve",
+        "report": "docs/planning/engine-phase2/continuity-planning-validation.json",
+        "sha256": "a462ebf8b9a4affe9608a7b28f3151123d9e88ec70734b94d8b5010772db6034",
+        "projection": {
+          "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-continuity-planning-h87aghxp",
+          "path": "docs/planning/engine-phase2/research-ledger.md",
+          "sha256": "5fb17c48381db37cad211e63d4cff571f4149ff1a2c0afabcacc1fc69aac2239"
+        },
+        "local_links": 4,
+        "scope": "Ledger and named documentary links only; no repeated source/subsystem/runtime review"
+      }
+    },
+    {
+      "recorded_at": "2026-11-15T21:11:20Z",
+      "decision_status": "B203 accepted; informed ER04 sequence question pending; ER05 exact adoption remains open",
+      "user_preference": "Places/POI and all three motivations attractive; no strong sector preference; examples inspirational",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "research": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "acceptance": "docs/planning/engine-phase2/B203-acceptance.json",
+      "next_step": "Actual first-proof sequence answer, affected design/review and remaining walkthrough before exact adoption",
+      "pending_question": {
+        "question": "For the first complete engine demonstration, I recommend Chicago licensing + inspections: earlier research found real candidate relationships and useful conflict cases, so we can focus on discovery, semantic mapping, resolution, refresh/correction and the admin workbench. NYC building-performance reports + buildings + permits are the strongest next extension candidate, but require additional design for campus boundaries and measurements. This chooses a test sequence for the general platform, not a city-specific product or permission to acquire data. Which sequence fits your priorities?",
+        "options": [
+          "Chicago first; NYC performance as the next extension candidate (Recommended)",
+          "NYC performance first; accept the additional domain-design and evidence work"
+        ],
+        "answer": null,
+        "presented": true,
+        "status": "superseded by geographic ruling; no specific NYC workload selected"
+      },
+      "frozen_packet_unchanged": {
+        "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+      },
+      "historical_assurance": "O203 pins then-current planning snapshots; explicit B202/B203/interactive amendments supersede mutable navigation/status only. Unchanged accepted normative assurance reused.",
+      "validation": {
+        "status": "PASS; zero violations/warnings",
+        "report": "B203-planning-validation.json",
+        "report_sha256": "b43e68bbaa048ac1f3b33f236ef19c15427441b6a2841fec209e09b9164c6380",
+        "inputs": "B203-validation-inputs.json",
+        "inputs_sha256": "45da4e09b433c87225cdd2c867ac07f4a2618c172ac5808f975e0ccbcf75a8ee",
+        "named_checks": 10,
+        "scope": "Isolated ledger planning and exact named status/identity/link checks only; no canonical tree enumeration, subsystem/source/runtime assurance or historical runner claims"
+      },
+      "acceptance_sha256": "864af1d54a61a1275eee7fff6639b6d678800361951b92ae5c5a0c186d346ef6"
+    },
+    {
+      "recorded_at": "2026-11-15T21:23:50Z",
+      "decision_status": "ER04 geography partially answered; NYC workload open; ER05 exact adoption pending",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "user_preference": "U.S.-only start; strongly New York/NYC first; other major U.S. cities eligible later; Places/POI and existing feasibility/value criteria retained",
+      "geographic_ruling": {
+        "initial_country_scope": "United States",
+        "preferred_first": "New York",
+        "working_city_interpretation": "New York City",
+        "non_us": "deferred for an unspecified period",
+        "other_us_cities": "eligible later; no fixed order",
+        "workload_selected": null
+      },
+      "superseded_question": {
+        "question": "For the first complete engine demonstration, I recommend Chicago licensing + inspections: earlier research found real candidate relationships and useful conflict cases, so we can focus on discovery, semantic mapping, resolution, refresh/correction and the admin workbench. NYC building-performance reports + buildings + permits are the strongest next extension candidate, but require additional design for campus boundaries and measurements. This chooses a test sequence for the general platform, not a city-specific product or permission to acquire data. Which sequence fits your priorities?",
+        "status": "superseded; do not interpret as NYC-performance selection"
+      },
+      "pending_question": {
+        "question": "Which NYC connected-knowledge workload should lead under the U.S.-only/New York-first direction?",
+        "answer": null,
+        "presented": false,
+        "next_step": "Coordinator reframe from accepted evidence; do not ask founder to invent candidate universe"
+      },
+      "next_step": "Reframe concrete NYC workload options using accepted research, then affected design/review and remaining walkthrough before exact adoption",
+      "frozen_packet_unchanged": {
+        "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+        "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+      },
+      "historical_assurance": "B203 recommendation superseded by explicit geography preference; accepted evidence and unchanged normative assurance preserved. Prior planning validations retain their historical input scope.",
+      "validation": {
+        "status": "PASS",
+        "scope": "Isolated ledger planning check; exact founder wording and unchanged reviewed pins; no source/runtime/full-packet re-audit",
+        "command": [
+          "bash",
+          "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+          "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-geography-planning-z6mmjnpt",
+          "--planning",
+          "docs/planning/engine-phase2/research-ledger.md",
+          "--json",
+          "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/geography-planning-validation-2026-11-15.json"
+        ],
+        "exit_code": 0,
+        "projection": {
+          "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-geography-planning-z6mmjnpt",
+          "path": "docs/planning/engine-phase2/research-ledger.md",
+          "sha256": "4e7a13406c297e9c53ff0f3d238761e5296ac9ebabf71ec12e7608c02ebfd36a"
+        },
+        "report": "docs/planning/engine-phase2/geography-planning-validation-2026-11-15.json",
+        "report_sha256": "7a99d121270e709e9ebcb2c73b39eff987089c2dac0c2d949fa6e51264ded6f3"
+      },
+      "geography_amendment": {
+        "path": "docs/planning/engine-phase2/geography-amendment-2026-11-15.json",
+        "sha256": "5e6dac4bb839ceb506dbc7bbee5794b3df10451dd37533e45e4c5d23085bc530"
+      }
+    },
+    {
+      "recorded_at": "2026-11-15T21:36:22Z",
+      "decision_status": "B204 accepted; informed NYC workload choice pending; exact adoption pending",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "research": "docs/research/engine-phase2/14_nyc_first_workload.md",
+      "acceptance": "docs/planning/engine-phase2/B204-acceptance.json",
+      "geographic_ruling": {
+        "initial_country_scope": "United States",
+        "preferred_first": "New York",
+        "working_city_interpretation": "New York City",
+        "non_us": "deferred for an unspecified period",
+        "other_us_cities": "eligible later; no fixed order",
+        "workload_selected": null
+      },
+      "pending_question": {
+        "question": "I recommend NYC building/parcel context + permitting activity as the first complete engine workload—for example, discovering where recorded permitting activity appears across different land-use classes, with evidence and uncertainty visible. The documents support a concrete reference path, though actual links still need validation. This requires less new domain design than starting with campus-level performance measurements and keeps the full discovery-to-correction/admin workflow mandatory. Which priority should guide the detailed revision?",
+        "options": [
+          "Start with NYC property context + permits (Recommended)",
+          "Include building-performance measurements in the first workload",
+          "Prioritize businesses/POI relationships; resolve that evidence gap before choosing"
+        ],
+        "answer": null,
+        "presented": true
+      },
+      "next_step": "Actual NYC workload choice then affected detailed design/review and remaining walkthrough before exact adoption",
+      "frozen_packet_unchanged": {
+        "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+        "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+      },
+      "historical_assurance": "Previous O203/planning validation snapshots retain their exact historic scope. Explicit B204/interactive amendments change live planning, not the frozen normative packet or accepted research bytes.",
+      "validation": {
+        "status": "PASS; zero violations/warnings",
+        "report": "B204-planning-validation.json",
+        "report_sha256": "27f49decceb5152d991b5b5a6115a3d65300114e081dbd67368413fab1835c11",
+        "inputs": "B204-validation-inputs.json",
+        "inputs_sha256": "fedf011ea9fdd1f44d1ce52fc10f19162da30117a4435eed5427a3a8a5533b90",
+        "scope": "Isolated ledger planning and exact named unit/dependency/status/identity/geography/link checks only; no repository scan or source/runtime/subsystem audit"
+      },
+      "acceptance_sha256": "96d8dec851ce4f48b8259bc713cf5c4ef201c7fb72670baaea9365f1dbff5cdd"
+    },
+    {
+      "recorded_at": "2026-11-15T22:36:24Z",
+      "decision_status": "ER04 answered; business/POI scope researched and detailed v0.7 accepted as design; ER05 pending",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "research": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "acceptance": "docs/planning/engine-phase2/B205-D203-O206-acceptance.json",
+      "geographic_ruling": {
+        "initial_country_scope": "United States",
+        "preferred_first": "New York",
+        "working_city_interpretation": "New York City",
+        "non_us": "deferred for an unspecified period",
+        "other_us_cities": "eligible later; no fixed order",
+        "workload_selected": "NYC property/building/parcel context plus permitting"
+      },
+      "pending_question": {
+        "question": "I recommend NYC building/parcel context + permitting activity as the first complete engine workload—for example, discovering where recorded permitting activity appears across different land-use classes, with evidence and uncertainty visible. The documents support a concrete reference path, though actual links still need validation. This requires less new domain design than starting with campus-level performance measurements and keeps the full discovery-to-correction/admin workflow mandatory. Which priority should guide the detailed revision?",
+        "options": [
+          "Start with NYC property context + permits (Recommended)",
+          "Include building-performance measurements in the first workload",
+          "Prioritize businesses/POI relationships; resolve that evidence gap before choosing"
+        ],
+        "answer": "Looks reasonable to me. I believe business and POI relationships are also quite important and should be included in the plan, if possible, in addition to potentially other things, but you should research carefully and decide what makes sense",
+        "presented": true
+      },
+      "next_step": "Continue remaining interactive walkthrough of discovery/profile production, semantic mapping/resolution and complete admin operation",
+      "frozen_packet_unchanged": {
+        "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+        "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+      },
+      "historical_assurance": "Prior snapshots and v0.6 preserved. O206 registers exact bounded normative amendment and one-review/affected closure; unchanged foundation assurance reused.",
+      "validation": {
+        "status": "PASS: isolated planning zero violations/warnings; named dependency/status/identity checks pass",
+        "report": "docs/planning/engine-phase2/O206-planning-validation.json",
+        "inputs": "docs/planning/engine-phase2/O206-validation-inputs.json",
+        "inputs_sha256": "3df9a0c47146a8e60d68098c23756c55bd51aae671397d4df156f1cd362a3c2a",
+        "design_report": "docs/design/engine-phase2/O206-final-static-checks.json",
+        "scope": "Ledger-only isolated checker plus exact named JSON/status/identity checks; no canonical traversal, historical-runner claim, source/runtime or human proof"
+      },
+      "acceptance_sha256": "db8c5da0c52569b622cb708b6d4360895329f72c61aab8bde7505975fac8369b",
+      "current_candidate": {
+        "canonical": "docs/2_canonical_design_spec_v0.7_draft.md",
+        "canonical_sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+        "packet": "docs/design/engine-phase2/packet-index-v0.7.json",
+        "packet_sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b"
+      }
+    },
+    {
+      "recorded_at": "2026-11-15T22:53:23Z",
+      "decision_status": "ER06 answered: useful system-generated drafts mandatory for first complete milestone; consolidated normative integration pending; ER05 unanswered",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "research": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "acceptance": "docs/planning/engine-phase2/B205-D203-O206-acceptance.json",
+      "geographic_ruling": {
+        "initial_country_scope": "United States",
+        "preferred_first": "New York",
+        "working_city_interpretation": "New York City",
+        "non_us": "deferred for an unspecified period",
+        "other_us_cities": "eligible later; no fixed order",
+        "workload_selected": "NYC property/building/parcel context plus permitting"
+      },
+      "pending_question": null,
+      "next_step": "Continue semantic/identity walkthrough; consolidate ER06 and related decisions into one reviewed amendment before exact adoption",
+      "frozen_packet_unchanged": {
+        "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+        "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+      },
+      "historical_assurance": "O206 verification index pins the prior exact planning snapshot. This dated interactive amendment changes only discussion/decisions/live planning; reviewed v0.7 normative bytes and accepted assurance remain unchanged. New ER06 meaning requires consolidation and affected review before adoption.",
+      "validation": {
+        "status": "PASS; isolated ledger zero violations/warnings; exact reviewed normative pins unchanged",
+        "report": "docs/planning/engine-phase2/ER06-planning-validation.json",
+        "report_sha256": "2cb1ac759dab59d3bb3c643c76744849b8f9eac6ee2cbaff7fd478d9a9095c57",
+        "command": [
+          "bash",
+          "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+          "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-ER06-planning-as6m2b7y",
+          "--planning",
+          "docs/planning/engine-phase2/research-ledger.md",
+          "--json",
+          "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/ER06-planning-validation.json"
+        ],
+        "exit_code": 0,
+        "projection": {
+          "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-ER06-planning-as6m2b7y",
+          "only_input": "docs/planning/engine-phase2/research-ledger.md",
+          "sha256": "a8b935ec4df5440147e9b69fc60e3203aeb1ef06d00fc0d949e24dae71834da9"
+        },
+        "scope": "Interactive answer/revision-queue planning only; no repeated source/subsystem/review/runtime audit",
+        "normative_baseline": {
+          "docs/2_canonical_design_spec_v0.7_draft.md": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+          "docs/design/engine-phase2/packet-index-v0.7.json": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b"
+        }
+      },
+      "acceptance_sha256": "db8c5da0c52569b622cb708b6d4360895329f72c61aab8bde7505975fac8369b",
+      "current_candidate": {
+        "canonical": "docs/2_canonical_design_spec_v0.7_draft.md",
+        "canonical_sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+        "packet": "docs/design/engine-phase2/packet-index-v0.7.json",
+        "packet_sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b"
+      },
+      "latest_answer": {
+        "id": "ER-06",
+        "question": "For the first complete engine milestone, should Enargeia be required to produce a useful first draft of a newly onboarded source’s meaning and ontology mappings—with evidence, uncertainty and proposed joins—for an operator to review? I recommend making this mandatory for the supported source classes. This concerns assistance with interpretation, not unattended activation or forcing an LLM into every ingestion run.",
+        "answer": "Require useful system-generated drafts in the first complete milestone (Recommended)",
+        "status": "answered",
+        "recorded_at": "2026-11-15T22:53:23Z"
+      },
+      "revision_queue": [
+        {
+          "id": "ER06-machine-draft-milestone",
+          "status": "required-not-yet-integrated",
+          "contract": "docs/design/engine-phase2/14_founder_adoption.md latest walkthrough and concrete pending revision",
+          "preserve": "A0 baseline, deterministic runtime, independent activation, full J01/ER/holdouts/source/full tail"
+        }
+      ]
+    },
+    {
+      "recorded_at": "2026-11-16T00:21:33Z",
+      "decision_status": "ER06/ER07 answered and integrated; finite walkthrough complete; exact ER05 unanswered",
+      "discussion": "docs/design/engine-phase2/14_founder_adoption.md",
+      "research": "docs/research/engine-phase2/15_nyc_business_poi_scope.md",
+      "acceptance": "docs/planning/engine-phase2/O207-acceptance.json",
+      "geographic_ruling": {
+        "initial_country_scope": "United States",
+        "preferred_first": "New York",
+        "working_city_interpretation": "New York City",
+        "non_us": "deferred for an unspecified period",
+        "other_us_cities": "eligible later; no fixed order",
+        "workload_selected": "NYC property/building/parcel context plus permitting"
+      },
+      "pending_question": {
+        "id": "ER-05",
+        "question": "Do you adopt the reviewed v0.8 design packet 87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f as the canonical design, retaining its stated source, human, observation and operating gates?",
+        "status": "prepared for final presentation; unanswered"
+      },
+      "next_step": "Actual exact v0.8 adoption, then O205 successor/decomposition handoff",
+      "frozen_packet_unchanged": {
+        "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+        "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+        "docs/research/engine-phase2/13_first_proof_comparison.md": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef"
+      },
+      "historical_assurance": "Previous snapshots retain their exact scope. O207 preserves immutable v0.7 and adds only registered milestone/narrow owner successors. Old reviews do not imply new empirical proof.",
+      "validation": {
+        "report": "docs/planning/engine-phase2/O207-planning-validation.json",
+        "inputs": "docs/planning/engine-phase2/O207-validation-inputs.json",
+        "scope": "Current isolated ledger plus exact named dependency/status/identity checks; no historical runner or source/runtime audit"
+      },
+      "acceptance_sha256": "db8c5da0c52569b622cb708b6d4360895329f72c61aab8bde7505975fac8369b",
+      "current_candidate": {
+        "canonical": "docs/2_canonical_design_spec_v0.8_draft.md",
+        "canonical_sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc",
+        "packet": "docs/design/engine-phase2/packet-index-v0.8.json",
+        "packet_sha256": "87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f"
+      },
+      "latest_answer": {
+        "id": "ER-07",
+        "question": "Should the first complete engine milestone also demonstrate independently evaluated cross-source entity resolution for at least one clearly defined entity type—for example, determining which records describe the same building or establishment—with real-source positive, negative and ambiguous cases plus tested merge/split reversal? This would supplement the existing cross-domain linking proof; it would not require universal resolution across every domain or autonomous merging.",
+        "answer": "Require a bounded entity-resolution proof in the first complete milestone (Recommended)",
+        "status": "answered",
+        "recorded_at": "2026-11-15T23:01:14Z"
+      },
+      "revision_queue": [
+        {
+          "id": "ER06-machine-draft-milestone",
+          "status": "integrated and independently reviewed in O207",
+          "contract": "docs/design/engine-phase2/16_first_complete_milestone.md"
+        },
+        {
+          "id": "ER07-bounded-real-identity-milestone",
+          "status": "integrated and independently reviewed in O207",
+          "contract": "docs/design/engine-phase2/16_first_complete_milestone.md"
+        }
+      ],
+      "walkthrough_closeout": {
+        "completed": [
+          "source-understanding assistance: ER06 answered",
+          "assertions/identity/resolution: ER07 answered",
+          "complete admin and quality/cost/operating limits: existing contracts explained; no new operator choice required"
+        ],
+        "remaining": [],
+        "then": [
+          "one concrete consolidated canonical/typed-contract amendment",
+          "fresh bounded author and one substantive independent review; affected corrections and qualified checks",
+          "exact revised-packet adoption"
+        ],
+        "do_not_repeat": [
+          "geography/workload choice",
+          "budget availability question already answered undecided",
+          "earned-autonomy policy",
+          "accepted research or unchanged architecture audit"
+        ]
+      }
+    }
+  ],
+  "validation_history": [
+    {
+      "status": "PASS; isolated ledger zero violations/warnings; reviewed normative pins unchanged",
+      "report": "docs/planning/engine-phase2/ER07-planning-validation.json",
+      "report_sha256": "edd1fdc8f64d2f4c4ebaca45e1fc9d05086a163c67c1a51525a41bdef4799b4b",
+      "command": [
+        "bash",
+        "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+        "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-ER07-planning-jmckz2ys",
+        "--planning",
+        "docs/planning/engine-phase2/research-ledger.md",
+        "--json",
+        "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/ER07-planning-validation.json"
+      ],
+      "exit_code": 0,
+      "projection": {
+        "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-ER07-planning-jmckz2ys",
+        "only_input": "docs/planning/engine-phase2/research-ledger.md",
+        "sha256": "b62f86d73fe3d3a1a6db30e8dccc6096789ba2135ddf493209f3995e136c6d29"
+      },
+      "scope": "Interactive ER07 answer and consolidated revision-queue planning; no repeated source/subsystem/runtime audit",
+      "normative_baseline": {
+        "docs/2_canonical_design_spec_v0.7_draft.md": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+        "docs/design/engine-phase2/packet-index-v0.7.json": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b"
+      }
+    },
+    {
+      "status": "PASS; isolated planning checker zero violations/warnings plus named dependency/state/identity checks",
+      "report": "docs/planning/engine-phase2/O208-planning-validation.json",
+      "inputs": "docs/planning/engine-phase2/O208-validation-inputs.json",
+      "scope": "O208 final installed design planning snapshot; no source/runtime proof"
+    }
+  ]
+}

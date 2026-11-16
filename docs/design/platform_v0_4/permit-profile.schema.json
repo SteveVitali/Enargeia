@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:enargeia:profile:synthetic-permit:0.1",
+  "$comment": "Candidate typed design; synthetic only; not deployed, not source admission.",
+  "$defs": {
+    "NativeKey": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "synthetic_permit_v1"
+        },
+        "permit_number": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision_number": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        }
+      },
+      "required": [
+        "kind",
+        "permit_number",
+        "revision_number"
+      ],
+      "additionalProperties": false
+    },
+    "NativeRecord": {
+      "type": "object",
+      "properties": {
+        "profile_kind": {
+          "const": "synthetic_permit_v1"
+        },
+        "key": {
+          "$ref": "urn:enargeia:profile:synthetic-permit:0.1#/$defs/NativeKey"
+        },
+        "resource_membership": {
+          "type": "string",
+          "enum": [
+            "active_view",
+            "cleared_view"
+          ]
+        },
+        "native_status": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "decision_date": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        },
+        "address_roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "address_token": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "project_site",
+                  "mailing",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "address_token",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 10
+        },
+        "party_roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "party_token": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "role_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "party_token",
+              "role_code"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "project_area": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/FieldText"
+        }
+      },
+      "required": [
+        "profile_kind",
+        "key",
+        "resource_membership",
+        "native_status",
+        "decision_date",
+        "address_roles",
+        "party_roles",
+        "source_revision",
+        "project_area"
+      ],
+      "additionalProperties": false
+    },
+    "DomainCase": {
+      "type": "object",
+      "properties": {
+        "profile_kind": {
+          "const": "synthetic_permit_v1"
+        },
+        "permit_occurrence_ref": {
+          "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+        },
+        "revision_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:enargeia:platform:0.1#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "resource_memberships": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "active_view",
+              "cleared_view"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "decision_date_state": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "conflicting",
+            "unknown"
+          ]
+        },
+        "physical_project_state": {
+          "const": "not_established"
+        },
+        "role_association_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "project_count_claim": {
+          "const": "not_established"
+        }
+      },
+      "required": [
+        "profile_kind",
+        "permit_occurrence_ref",
+        "revision_refs",
+        "resource_memberships",
+        "decision_date_state",
+        "physical_project_state",
+        "role_association_count",
+        "project_count_claim"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

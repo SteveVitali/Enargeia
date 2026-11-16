@@ -1,0 +1,50 @@
+[
+  {
+    "req_id": "REQ-TIME-0001",
+    "text": "Selected source/case outputs preserve distinct occurrence/effective, publication, actual observation and inference clocks with original precision/timezone, scoped evidence, nullable/interval bounds and version history; no fabricated first-publication instant.",
+    "outline_ids": "OL-A2-0017;OL-A2-0018;OL-A2-0019;OL-A2-0020;OL-A2-0145",
+    "owner": "F2/F3/G2",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+    "proof": "Typed storage/API contracts; date-only/unknown/timezone/late-source fixtures on actual code; composed staging import/query; actual admitted source capture traces.",
+    "disposition": "proposed",
+    "all_layers_status": "unpassed",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+  },
+  {
+    "req_id": "REQ-TIME-0002",
+    "text": "When evaluating or explaining a delivered case, preserve its policy-permitted original input/output/identity/model/rule versions and actual delivery state; later evidence/corrections append linked versions and cannot silently replace what was known or delivered. Erasure retains only permitted tombstones and explicit replay limitations.",
+    "outline_ids": "OL-A2-0020;OL-A2-0142;OL-A2-0228",
+    "owner": "F3/F5/F6/G2/H3/H4",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+    "proof": "Versioned storage/serving/delivery contract; actual code leakage/replay/correction/erasure tests; staged end-to-end recovery of original view and corrected view; actual authorized delivery and correction evidence.",
+    "disposition": "proposed",
+    "all_layers_status": "unpassed",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+  },
+  {
+    "req_id": "REQ-TIME-0003",
+    "text": "Selected live feeds distinguish newly observed historical additions, administrative conversions and unsupported disappearances from new economic events: suppress or explicitly label backfill under the adopted materiality policy, and never infer closure from partial/failed acquisition.",
+    "outline_ids": "OL-A2-0025;OL-A2-0144;OL-A2-0398",
+    "owner": "F2/F3/F5/H3/H4",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+    "proof": "Explicit event/version policy; real and synthetic backfill/ID-reuse/migration/partial fixtures on implemented logic; staged UI/API/export/notification propagation; repeated actual source evidence for live semantics.",
+    "disposition": "proposed",
+    "all_layers_status": "unpassed",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+  },
+  {
+    "req_id": "REQ-TIME-0004",
+    "text": "Selected user-facing timing and evaluation claims distinguish collector discovery headroom, each channel/arm’s actual availability or receipt, buyer decision/action headroom and economic-transition lead; show scope, unknown/bounded timing and evidence, and withhold unsupported earliest/real-time/actionability/forecast assertions.",
+    "outline_ids": "OL-A2-0143;OL-A2-0303;OL-A2-0304;OL-A2-0289;OL-A2-0312",
+    "owner": "F3/H2/H3/H4/I1/I3",
+    "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;public;human-completed",
+    "proof": "Contract and copy review; implemented interval/late procurement cases; mounted staging displays/delivery semantics; actual delivery/elapsed observations; exact authorized public claim matches evidence; actual human buyer deadline/action evidence when that assertion is made, not generic agent labeling.",
+    "disposition": "proposed",
+    "all_layers_status": "unpassed",
+    "decision_ids": "Q-3;Q-4;Q-5",
+    "support": "strategy §§2/12/17; accepted A4/B2; B3 operating protocol and findings; synthetic exercise only checks research utility mechanics"
+  }
+]

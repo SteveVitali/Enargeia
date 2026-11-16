@@ -1,0 +1,365 @@
+{
+  "version": "0.1.0",
+  "status": "candidate_design_not_runtime_grant",
+  "schema_id": "urn:enargeia:platform-security:0.1",
+  "baseline": {
+    "path": "docs/research/J1_artifacts/P01_contract.json",
+    "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+    "selector": "/effective_security_schema"
+  },
+  "exact_changes": [
+    {
+      "selector": "/$defs/CredentialMetadata",
+      "change": "Append5 platform scope names to generalenum, only3 readonlysurface names to api-keyrestrictedenum, addsessiononlyguardfor2private names; unchangedsecret/currentgeneration/lifecycle restrictions."
+    },
+    {
+      "selector": "/$defs/SecurityContext",
+      "change": "Sameexplicit scopeenumextensions; privateplatform scopes require tenant_owner session; anyplatformscopes restrict totenant_owner or tenant_api; server-authenticated fields/currentmembershipremain."
+    }
+  ],
+  "permission_catalog_additions": [
+    "platform.read",
+    "platform.discover",
+    "platform.export",
+    "platform.preferences.read",
+    "platform.preferences.write"
+  ],
+  "role_additions": {
+    "tenant_owner": [
+      "platform.read",
+      "platform.discover",
+      "platform.export",
+      "platform.preferences.read",
+      "platform.preferences.write"
+    ],
+    "tenant_api": [
+      "platform.read",
+      "platform.discover",
+      "platform.export"
+    ],
+    "tenant_reader": []
+  },
+  "disabled_roles": [
+    "tenant_reader"
+  ],
+  "other_roles": "No implicit platform grants to any other role. serving_gateway executes fixed checked operations on behalf of a currently authenticated permitted principal; its DB role is not that principal. Preserve inherited trusted-gateway compromise boundary, never claim RLS proves principal authenticity.",
+  "operation_permissions": [
+    {
+      "operation_id": "listProfiles",
+      "permission": "platform.read",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "listCoverage",
+      "permission": "platform.read",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "createDiscovery",
+      "permission": "platform.discover",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "readDiscoveryPage",
+      "permission": "platform.discover",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "readChanges",
+      "permission": "platform.discover",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "readCase",
+      "permission": "platform.read",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "readEvent",
+      "permission": "platform.read",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "readEvidence",
+      "permission": "platform.read",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "createExport",
+      "permission": "platform.export",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "readExport",
+      "permission": "platform.export",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "downloadExport",
+      "permission": "platform.export",
+      "credential_kinds": [
+        "session",
+        "api_key"
+      ],
+      "principal_roles": [
+        "tenant_owner",
+        "tenant_api"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "listFilters",
+      "permission": "platform.preferences.read",
+      "credential_kinds": [
+        "session"
+      ],
+      "principal_roles": [
+        "tenant_owner"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "createFilter",
+      "permission": "platform.preferences.write",
+      "credential_kinds": [
+        "session"
+      ],
+      "principal_roles": [
+        "tenant_owner"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "replaceFilter",
+      "permission": "platform.preferences.write",
+      "credential_kinds": [
+        "session"
+      ],
+      "principal_roles": [
+        "tenant_owner"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "deleteFilter",
+      "permission": "platform.preferences.write",
+      "credential_kinds": [
+        "session"
+      ],
+      "principal_roles": [
+        "tenant_owner"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "readAttention",
+      "permission": "platform.preferences.read",
+      "credential_kinds": [
+        "session"
+      ],
+      "principal_roles": [
+        "tenant_owner"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "writeAttention",
+      "permission": "platform.preferences.write",
+      "credential_kinds": [
+        "session"
+      ],
+      "principal_roles": [
+        "tenant_owner"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    },
+    {
+      "operation_id": "deleteAttention",
+      "permission": "platform.preferences.write",
+      "credential_kinds": [
+        "session"
+      ],
+      "principal_roles": [
+        "tenant_owner"
+      ],
+      "origin_csrf": true,
+      "origin_csrf_applies_to": [
+        "session"
+      ],
+      "api_key_alternative_requires_csrf": false
+    }
+  ],
+  "grant_protocol": [
+    "Default deny; catalog membership and schema validity are not a grant.",
+    "An explicitly enabled internal synthetic realm may issue only synthetic-profile platform scopes after inherited account/membership/credential-management checks, actual scoped owner authorization and required recent authentication. Never automatically expand existing credentials.",
+    "Credentials contain no raw secret material in schema/artifacts. Actual secret/token generation and expiry/current-generation validation remain inherited security duties.",
+    "Effective scopes are the intersection of explicit issued scopes, current active membership/role, enabled realm/capability, current profile/source/field/purpose/recipient policy and current independent control; current grants are checked on first request, every page/chunk, idempotent shortcut and private mutation.",
+    "New private scopes can never be delegated to API keys. Serving/support/operator/agent/database roles receive no implicit customer identity or access.",
+    "Each runtime requires finite realm rate/bytes/time/cursor/credential bounds before activation; undefined is disabled. Synthetic realm cannot satisfy production paid/source authorization.",
+    "Actual customer/production scope issuance requires its own admitted real profile, selected capability/realm and all existing source/provider/customer/paid gates. This design creates neither credentials nor source rights."
+  ],
+  "wire_compatibility": [
+    "The new security schema is the effective typed validator/metadata contract for platform contexts only. Historic J1/G3 schemas remain pinned for historic wire.",
+    "No old /v1 request or response enum is silently widened. The internal platform authenticator and explicit synthetic-realm issuance consume this new schema; no new public credential-management endpoint is declared by these18operations.",
+    "A future exposed production credential-management surface must explicitly select/validate versioned platform metadata through its registered account contract; exposing that surface needs a reviewed exact wire change, not returning new enum values through the old closed contract."
+  ],
+  "adversarial_acceptance": [
+    "Old API key with only data.read cannot access platform endpoints.",
+    "platform.read does not imply data.read or platform.discover/export.",
+    "API key including platform.preferences.read or.write fails metadata and context validation.",
+    "tenant_reader remains disabled even if forged claim lists platform scopes.",
+    "Revoked/expired membership/credential or changed generation invalidates prior context and completed response.",
+    "Synthetic principal cannot serve real source or customer data.",
+    "Owner session private mutation without origin/CSRF/currenthead/currentpolicy is denied.",
+    "Support/operator/gateway DBrole cannot use their role alone as platformcustomercredential."
+  ],
+  "session_csrf_rule": "Every owner-session platform request, including public-namespace reads and GETs, requires the declared allowed Origin and valid CSRF token, matching OpenAPI OwnerSession+CSRF security. The separately declared API-key authentication alternative requires neither session nor CSRF and cannot invoke owner-only mutations. CSRF is never evidence of source/tenant/role authority."
+}

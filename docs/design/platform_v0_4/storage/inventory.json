@@ -1,0 +1,113 @@
+{
+  "status": "corrected_frozen_candidate_pending_affected_review",
+  "frozen_at": "2026-11-12T04:41:24.710126+00:00",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/README.md",
+      "bytes": 3766,
+      "sha256": "8e753f84aeb18677ff1d4fb40d8316cac18a7b48bd380319081aed6a7c8329ac",
+      "normative": false
+    },
+    {
+      "path": "platform_overlay.sql",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "bytes": 84755,
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "normative": true
+    },
+    {
+      "path": "transactions.md",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/transactions.md",
+      "bytes": 34391,
+      "sha256": "d3cb01864590315e43836b775b7ee7ec317e28b53e0eb99c5ca5220a404d8dab",
+      "normative": true
+    },
+    {
+      "path": "inputs.json",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/inputs.json",
+      "bytes": 11552,
+      "sha256": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "normative": true
+    },
+    {
+      "path": "schema-bindings.json",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/schema-bindings.json",
+      "bytes": 38487,
+      "sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f",
+      "normative": true
+    },
+    {
+      "path": "check_design.py",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/check_design.py",
+      "bytes": 3814,
+      "sha256": "3241178a407195bff1cd137e0cf7828d5526c0b7a3a9913d152ec4b875e328a6",
+      "normative": false
+    },
+    {
+      "path": "static-checks.json",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/static-checks.json",
+      "bytes": 19990,
+      "sha256": "223a8f47a89b7203884010ec4832f189913dfda00a054fd94eb71ab0dc8bc0af",
+      "normative": false
+    },
+    {
+      "path": "check_corrections.py",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/check_corrections.py",
+      "bytes": 8588,
+      "sha256": "0e6f3802f0a697eef43875c585656581b76e9473749d16eb89f5d4a40c1ec34d",
+      "normative": false
+    },
+    {
+      "path": "correction-checks.json",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/correction-checks.json",
+      "bytes": 15273,
+      "sha256": "abd1e06b38424f008afc123f3ad7a0cf9b69912f384e824a27f65c0275008282",
+      "normative": false
+    },
+    {
+      "path": "changed-files-R2-R4-R5.json",
+      "intended_installed_path": "docs/design/platform_v0_4/storage/changed-files-R2-R4-R5.json",
+      "bytes": 2232,
+      "sha256": "ab2e0f633e38ee908b05d7c078f48d1a211f858f7d7ebe0466fba3771b065371",
+      "normative": false
+    }
+  ],
+  "composition_order": [
+    "exact J1 SQL SHA45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+    "platform_overlay.sql once",
+    "schema-bindings.json exact current registration values under future authorized installation",
+    "separate consumers/evaluation_overlay.sql and its exact registries"
+  ],
+  "core_inventory_sha256": "e95fea0093159d52c8cca3ddee4a8a2b824a566426b0fa666a7200ee1d6a60b9",
+  "checks": {
+    "structural_passed": 166,
+    "affected_model_registration_passed": 111,
+    "failed": 0,
+    "unperformed": [
+      "SQL grammar",
+      "SQL/runtime/constraints/RLS/races",
+      "full JSON Schema engine",
+      "source/human/product evidence"
+    ]
+  },
+  "history_excluded_from_active_artifacts": [
+    "reviewed-v1-platform_overlay.sql",
+    "reviewed-v1-transactions.md",
+    "reviewed-v1-schema-bindings.json",
+    "reviewed-v1-inputs.json",
+    "reviewed-v1-inventory.json",
+    "reviewed-v1-check_design.py",
+    "reviewed-v1-static-checks.json",
+    "platform_overlay.pre-self-review.sql",
+    "inventory.pre-self-review.json"
+  ],
+  "authority": "Root sole canonical writer; one completed grouped review, affected correction recheck only. No source/runtime/install/external act.",
+  "root_final_pin_reconciliation": {
+    "previous_inventory_sha256": "c801838d7bc7f5da1af56b30f38be765b57a6ae3558d2ac76a2a7a8a450eb3a9",
+    "changed_artifacts": [
+      "inputs.json"
+    ],
+    "reason": "Final R4 export/navigation input identity only; accepted unchanged substantive assurance reused."
+  }
+}

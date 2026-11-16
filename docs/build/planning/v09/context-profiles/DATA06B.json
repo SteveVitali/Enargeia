@@ -1,0 +1,64 @@
+{
+  "ticket": "DATA06B",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 3385,
+    "DEFERRALS": 1835,
+    "worker_context": 698,
+    "current_manifest_global": 3022,
+    "current_ledger": 1458,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "current_own_dependency_requirement_rows": 289,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/DATA06B/companion.json",
+      "sha256": "867d1a689e34e51e76ff715ec4d64170edfdcb9643d72e493a6d96aa79fb2331",
+      "bytes": 51576,
+      "tokens": 12529
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DATA06B/owning-sections.md",
+      "sha256": "9106bb5ddf53680e4051a4d3ac1ae27bb4882be0eb61402013ccdd5f462c4bdf",
+      "bytes": 62258,
+      "tokens": 11825
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DATA06B/schema.sql",
+      "sha256": "26b25c4d2d5bdfe3e791fd7cd7321c6afac691ebb801163346ff07d0ed60df95",
+      "bytes": 2787,
+      "tokens": 627
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DATA06B/requirements-owner.json",
+      "sha256": "55993eb7749ec07c6f580b8d9559d2d71d342526c3b6e986464cafe96a88d025",
+      "bytes": 3751,
+      "tokens": 896
+    }
+  ],
+  "companion_tokens": 25877,
+  "ticket_initial_and_reread": 4838,
+  "work_reserves": {
+    "relevant_code_read_allowance": 4000,
+    "implementation_generated_code_and_reasoning": 6000,
+    "tool_output_and_debugging": 2000,
+    "tests_and_downstream_verification": 4000,
+    "self_review_and_gap_analysis": 3000,
+    "gap_repair_allowance": 3000,
+    "PR_CI_evidence_build_memory_closeout": 2500
+  },
+  "complete_companion_reread_reserve": 2588,
+  "unknown_tokenizer_margin": 4710,
+  "full_run_estimate": 93670,
+  "independent_reviewer_estimate": 73321,
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow. Original instruction/layers and all mandatory inputs counted, not initial-read only."
+}

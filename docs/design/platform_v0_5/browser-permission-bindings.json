@@ -1,0 +1,731 @@
+{
+  "version": "0.5.0",
+  "status": "normative_design_not_runtime_grant",
+  "policy": "browser-security.md#request-classes",
+  "precedence": "Replaces only effective route/transport binding; original credential enums and explicit issuance/current-role restrictions remain. Discovery0.2, account0.1 and four inherited source-independent service operations are distinct namespaces.",
+  "operations": [
+    {
+      "operation_id": "listProfiles",
+      "method": "get",
+      "path": "/platform/v0.2/profiles",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "listCoverage",
+      "method": "get",
+      "path": "/platform/v0.2/coverage",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "createDiscovery",
+      "method": "post",
+      "path": "/platform/v0.2/discoveries",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.discover",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "readDiscoveryPage",
+      "method": "post",
+      "path": "/platform/v0.2/discoveries/{session_id}/pages",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.discover",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "readChanges",
+      "method": "post",
+      "path": "/platform/v0.2/discoveries/{session_id}/changes",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.discover",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "readCase",
+      "method": "get",
+      "path": "/platform/v0.2/cases/{case_public_id}",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "createExport",
+      "method": "post",
+      "path": "/platform/v0.2/exports",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.export",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "readExport",
+      "method": "get",
+      "path": "/platform/v0.2/exports/{export_id}",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.export",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "downloadExport",
+      "method": "get",
+      "path": "/platform/v0.2/exports/{export_id}/content",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.export",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "listFilters",
+      "method": "get",
+      "path": "/console/platform/v0.2/filters",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.preferences.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "createFilter",
+      "method": "post",
+      "path": "/console/platform/v0.2/filters",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.preferences.write",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "replaceFilter",
+      "method": "put",
+      "path": "/console/platform/v0.2/filters/{filter_id}",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.preferences.write",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "deleteFilter",
+      "method": "delete",
+      "path": "/console/platform/v0.2/filters/{filter_id}",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.preferences.write",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "readAttention",
+      "method": "get",
+      "path": "/console/platform/v0.2/cases/{case_public_id}/attention",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.preferences.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "writeAttention",
+      "method": "put",
+      "path": "/console/platform/v0.2/cases/{case_public_id}/attention",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.preferences.write",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "deleteAttention",
+      "method": "delete",
+      "path": "/console/platform/v0.2/cases/{case_public_id}/attention",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.preferences.write",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "readEvent",
+      "method": "get",
+      "path": "/platform/v0.2/events/{event_id}/versions/{event_version}",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "readEvidence",
+      "method": "get",
+      "path": "/platform/v0.2/evidence/{evidence_id}/versions/{evidence_version}",
+      "openapi": "discovery.openapi.json",
+      "permission_or_proof": "platform.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "apiKey": []
+        },
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "requestSignup",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/signup",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "signup.request",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "preauthSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "verifyMailbox",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/verify",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "purpose-bound mailbox proof",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "preauthSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "createSession",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/login",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "actual credential/MFA proof",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "preauthSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "endSession",
+      "method": "delete",
+      "path": "/console/platform/v0.1/account/session",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "account.manage",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "reauthenticate",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/reauth",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "account.manage + actual credential/MFA proof",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "requestRecovery",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/recovery",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "recovery.request",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "preauthSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "completeRecovery",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/recovery/complete",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "purpose-bound recovery proof",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "preauthSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "listCredentials",
+      "method": "get",
+      "path": "/console/platform/v0.1/account/credentials",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "credentials.manage",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "issueCredential",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/credentials",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "credentials.manage",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": 300,
+      "recent_auth_applies_to": [
+        "ownerSession"
+      ]
+    },
+    {
+      "operation_id": "revokeCredential",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/credentials/{id}/revoke",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "credentials.manage",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": 300,
+      "recent_auth_applies_to": [
+        "ownerSession"
+      ]
+    },
+    {
+      "operation_id": "createPrivacyRequest",
+      "method": "post",
+      "path": "/console/platform/v0.1/account/privacy",
+      "openapi": "account.openapi.json",
+      "permission_or_proof": "privacy.request",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": 300,
+      "recent_auth_applies_to": [
+        "ownerSession"
+      ]
+    },
+    {
+      "operation_id": "createSubscription",
+      "method": "post",
+      "path": "/console/subscription",
+      "openapi": "service.openapi.json",
+      "permission_or_proof": "subscription.create",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": 300,
+      "recent_auth_applies_to": [
+        "ownerSession"
+      ]
+    },
+    {
+      "operation_id": "getSubscription",
+      "method": "get",
+      "path": "/v1/subscription",
+      "openapi": "service.openapi.json",
+      "permission_or_proof": "subscription.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        },
+        {
+          "apiKey": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    },
+    {
+      "operation_id": "cancelSubscription",
+      "method": "post",
+      "path": "/v1/subscription/cancel",
+      "openapi": "service.openapi.json",
+      "permission_or_proof": "subscription.cancel",
+      "browser_request_class": "unsafe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        },
+        {
+          "apiKey": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": 300,
+      "recent_auth_applies_to": [
+        "ownerSession"
+      ],
+      "api_key_qualifier": "Only explicit subscription.cancel delegation issued by owner after recent reauthentication; API caller is not required to present an owner session. Current key/membership/generation and original delegated scope still mandatory."
+    },
+    {
+      "operation_id": "getUsage",
+      "method": "get",
+      "path": "/v1/usage",
+      "openapi": "service.openapi.json",
+      "permission_or_proof": "usage.read",
+      "browser_request_class": "safe_json",
+      "security_alternatives": [
+        {
+          "ownerSession": [],
+          "csrfToken": []
+        },
+        {
+          "apiKey": []
+        }
+      ],
+      "current_checks": "Current principal/membership/generations, exact purpose/scope, retention, independent control; ordinary content also source/profile/entitlement and replacement service gate. Proof-only preauthentication never grants tenant data.",
+      "recent_auth_seconds": null
+    }
+  ],
+  "html_routes": [
+    {
+      "method": "get",
+      "path": "/",
+      "class": "public_or_preauth_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/coverage",
+      "class": "public_or_preauth_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/plan",
+      "class": "public_or_preauth_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/signup",
+      "class": "public_or_preauth_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/verify",
+      "class": "public_or_preauth_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/signin",
+      "class": "public_or_preauth_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/recover",
+      "class": "public_or_preauth_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/discover",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/cases/:publicId",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/filters",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/exports/:exportId",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/developer",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/account",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/account/keys",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/account/service",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/app/help",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/operator/work",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/operator/source",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/operator/service",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/operator/release",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    },
+    {
+      "method": "get",
+      "path": "/operator/work-cost",
+      "class": "authenticated_html",
+      "authority": "Exact §12/§15/§19 route ownership; operator routes require current action-specific operator session, never customer ownership. No GET account/effect mutation."
+    }
+  ],
+  "form_adapters": "Fixed same-path POST form adapters for /signup,/verify,/signin,/recover map only to their named account commands with hidden CSRF; /recover purpose/action is closed server routing, no generic command dispatcher. JSON routes never reclassify by Content-Type/Accept.",
+  "api_keys": "Only declared alternatives and explicitly issued existing scopes. Mixed session+API credentials reject; no account/preferences API keys.",
+  "source_boundary": "No source data/read grants, permission renewal or external-action authorization."
+}

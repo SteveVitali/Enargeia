@@ -1,0 +1,328 @@
+{
+  "id": "OPS02",
+  "title": "Durable execution and root-budget kernel",
+  "depends_on": [
+    "FUND01.2",
+    "FUND02",
+    "FUND03",
+    "FUND04",
+    "ADMIN01",
+    "OPS01"
+  ],
+  "accountable_requirements": [],
+  "sole_owner": [
+    "Complete G4/J1 job-state, dependency, lease/cancel/fence/effect identity and original-root reservation algorithms as one disabled kernel. OPS02 mounts this same authority; no second scheduler, budget ledger or effect writer."
+  ],
+  "consumers": [
+    "DISC02",
+    "DISC03",
+    "DISC04",
+    "SEM02",
+    "SEM04",
+    "DATA06",
+    "EVAL02",
+    "EVAL03",
+    "OPS03",
+    "OPS04"
+  ],
+  "acceptance_criteria": [
+    "Implement the complete referenced G4/J1 state transition and atomic persistence contract, with fixture cases for retry/child/cancel/unknown effects and cumulative budgets. Preserve all release-only case obligations for OPS04.",
+    "Keep production dispatch/admission disabled until OPS02 mounts the exact kernel with current G5 checks and full API/admin controls. Tests invoke isolated synthetic fixtures only."
+  ],
+  "test_obligations": [
+    "Pure and actual isolated DB transition/lease/root-reservation/fence tests, races/crash/restart and unknown-effect reconciliation; every own algorithmic guard removal fails.",
+    "No usable headless operational scheduler or implicit actual spend/admission."
+  ],
+  "human_and_gates": [
+    "Actual budget and release/repair approvals cannot be agent-created booleans; installing scheduler does not authorize spend/provider effects."
+  ],
+  "planned_code_anchors": {
+    "verified": false,
+    "rule": "Implementation module/migration/API/admin service names are planned; no source inventory or code read was performed. Root must choose concrete paths from authorized named code reads."
+  },
+  "context_fit": "NOT CERTIFIED: exact transitive inputs plus full implementation/test/review/gap/repair/CI run must be measured; target89600, well below128000, outer153600 against256000 baseline.",
+  "closure_rule": "Complete selected semantic bodies plus recursive exact schema/import refs, guards, lifecycle/storage/wire and full relevant fixture starting states/oracles. No field-only extraction, empty schema placeholder or blanket huge registry dump.",
+  "key": "FUND06",
+  "prose_specs": [
+    [
+      "docs/design/G4_production-jobs-and-agent-assistance.md",
+      2
+    ],
+    [
+      "docs/design/G4_production-jobs-and-agent-assistance.md",
+      3
+    ],
+    [
+      "docs/design/G4_production-jobs-and-agent-assistance.md",
+      4
+    ],
+    [
+      "docs/design/G4_production-jobs-and-agent-assistance.md",
+      5
+    ],
+    [
+      "docs/design/G4_production-jobs-and-agent-assistance.md",
+      6
+    ]
+  ],
+  "sql": [],
+  "json_roots": [
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/job_states",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/budget_dimensions",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/dependency_predicates",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/consumed_interfaces",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/semantic_invariants",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/proposed_limits",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/g2_persistence_bridge",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/storage_semantics",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/typed_document_projections/job",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/typed_document_projections/cancellation_scope",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/typed_document_projections/root_budget",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/typed_document_projections/staging_attempt",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "selector": "/cases",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "selector": "/operator_origin_protocol",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5"
+    }
+  ],
+  "prose_recipe": [
+    {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "lines": [
+        27,
+        62
+      ],
+      "heading": "## 2. Worker and persistence boundaries",
+      "extract_sha256": "e9001f61636846a3c5ad1ba596100fe8ccdfb63fdcdafc9fce2268b8267cb18f"
+    },
+    {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "lines": [
+        63,
+        84
+      ],
+      "heading": "## 3. States, dependencies, leases and cancellation",
+      "extract_sha256": "18a6291ee61251837b95990293b92dc0b3829dffe9a84b02e75011d1fbf749d1"
+    },
+    {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "lines": [
+        85,
+        111
+      ],
+      "heading": "## 4. Failure classes, replay, publication and bounded effects",
+      "extract_sha256": "48aa404a27e37e82070d4313a31925a3a725ac1e4007c00dbcbf85081dad44f3"
+    },
+    {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "lines": [
+        112,
+        131
+      ],
+      "heading": "## 5. Agent authority and model/tool budgets",
+      "extract_sha256": "1178eca7bed1d4c3ac5660e0eca623fddab136110d9d3b0be25f42b4824138c4"
+    },
+    {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "lines": [
+        132,
+        151
+      ],
+      "heading": "## 6. Proposal-to-release ownership and reversible recovery",
+      "extract_sha256": "2c050cceb0dd4e910befabd456991474419d83c9ef2bec67819a312426568a17"
+    }
+  ],
+  "literal_ref_closure": {
+    "closed_variant_edges": [],
+    "selected_nodes": 17,
+    "maximal_selections": 15,
+    "tokens": {
+      "cl100k_base": 10541,
+      "o200k_base": 10763
+    },
+    "unresolved_refs": [],
+    "selections": [
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/design_schema",
+        "tokens": 5019
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/job_states",
+        "tokens": 36
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/budget_dimensions",
+        "tokens": 38
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/dependency_predicates",
+        "tokens": 18
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/consumed_interfaces",
+        "tokens": 419
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/semantic_invariants",
+        "tokens": 543
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/proposed_limits",
+        "tokens": 134
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/g2_persistence_bridge",
+        "tokens": 1082
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/storage_semantics",
+        "tokens": 414
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections/job",
+        "tokens": 10
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections/cancellation_scope",
+        "tokens": 10
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections/root_budget",
+        "tokens": 10
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/typed_document_projections/staging_attempt",
+        "tokens": 11
+      },
+      {
+        "path": "docs/design/G4_artifacts/P01_contract.json",
+        "selector": "/cases",
+        "tokens": 2281
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selector": "/operator_origin_protocol",
+        "tokens": 390
+      }
+    ]
+  },
+  "measurements": {
+    "contracts.json": {
+      "sha256": "d965f5c301ae8a175cc0f8b9f8c10eccee0f8e2b6a6e32100d2e75a00f0dc59d",
+      "bytes": 45195,
+      "tokens": {
+        "cl100k_base": 10308,
+        "o200k_base": 10523
+      }
+    },
+    "prose.md": {
+      "sha256": "7f11cedc4d955208e9ae9d2f8cdc7c02f77ea1f7be790b830924156003d407ee",
+      "bytes": 35642,
+      "tokens": {
+        "cl100k_base": 7081,
+        "o200k_base": 7064
+      }
+    }
+  },
+  "companion_tokens": 17604,
+  "fit_status": "pending full run and independent semantic/protocol/fixture closure review",
+  "input_semantic_scope": "All selected JSON bodies exact after full mandatory overlays; schemas include complete transitive literal refs. Typed instance/protocol dependencies require separate semantic edge evidence.",
+  "full_run_estimate": {
+    "fixed_skill_agent_memory_allowance": 30000,
+    "code_tools_tests_review_repair_CI_closeout": 26000,
+    "ticket_two_reads_allowance": 5000,
+    "proxy_unknown_margin": 2112,
+    "total": 80716
+  }
+}

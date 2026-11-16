@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "scope": "Current navigation markdown links resolve to exact named review inventory; no canonical discovery or held-path stat",
+  "checked_documents": [
+    "docs/design/engine-phase2/REVIEW_START_HERE.md",
+    "docs/planning/REVIEW_INDEX.md",
+    "docs/design/engine-phase2/14_founder_adoption.md",
+    "docs/design/engine-phase2/O207-verification-handoff.md",
+    "docs/2_canonical_design_spec_v0.8_draft.md"
+  ],
+  "local_links": 159
+}

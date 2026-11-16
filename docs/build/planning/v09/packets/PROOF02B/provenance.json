@@ -1,0 +1,86 @@
+{
+  "roots": [
+    {
+      "path": "docs/design/engine-phase2/O208-contracts.json",
+      "source_sha256": "b57ecd4c602f06d32c0dd3ad28f54f097797a1837bb83b38ab9485c3bcac5571",
+      "effective_sha256": "8d1172777ae481263a08430088229f1606fd4d68fe1a21d5f8cd3aeef00cb08a",
+      "effective_derivation_index": "effective-index.json#/files/109",
+      "selector": "",
+      "role": "interpreted",
+      "value_sha256": "e9dd555ee3b2354d7ea6761c9084785e0520effe7c365419f6e62efd8f5f852b",
+      "root_index": 0
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "source_sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "effective_sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "effective_derivation_index": "effective-index.json#/files/110",
+      "selector": "/complete_claim_predicate/business_requirements",
+      "role": "interpreted",
+      "value_sha256": "5b9931a7a4b856c02a7232a964f2f4e9b5867b9790f5fe515ebd182f6f9d1ffc",
+      "root_index": 1
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/StudyProtocolRef",
+      "role": "schema_ref_closure",
+      "value_sha256": "4aaf25bf076f6eb492fce16c045ef660378ebbdfb5c16b02bd29235aee6758c0",
+      "root_index": 2
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/VersionedRef",
+      "role": "schema_ref_closure",
+      "value_sha256": "d584a252eac3c308966ec92ea9578136b1f2efc74d10eee5a0f4e90fd50ba932",
+      "root_index": 3
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "source_sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+      "effective_derivation_index": "effective-index.json#/files/82",
+      "selector": "/$defs/ArtifactRef",
+      "role": "schema_ref_closure",
+      "value_sha256": "2805a335043354a5e53760614579630689a9e4f31fe238da2a46450831f8d5ca",
+      "root_index": 4
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/StudyReadoutRef",
+      "role": "schema_ref_closure",
+      "value_sha256": "83eb159ee7362073eed9d9a1aca7050934b61e5836c6206095bf658f32851d9e",
+      "root_index": 5
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-fixtures.json",
+      "source_sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f",
+      "effective_sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f",
+      "effective_derivation_index": "effective-index.json#/files/111",
+      "selector": "",
+      "role": "fixture",
+      "value_sha256": "5f7dd02948922fd88ed52bbbd00409643edbd11acade028d17761d81db3dbb6f",
+      "root_index": 6
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "source_sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "effective_sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "effective_derivation_index": "effective-index.json#/files/110",
+      "selector": "/handler_guards",
+      "role": "descriptor",
+      "value_sha256": "6f98784774623e0a075aa979899b7ec66c5939c8915ae8c2e5362f2820a01eb5",
+      "root_index": 7
+    }
+  ],
+  "reconstruction": "factor_probe.decode(normative.json)[root_index] equals exact effective RFC6901 selected value; source object hashes include types, array order and nulls.",
+  "unresolved_schema_refs": []
+}

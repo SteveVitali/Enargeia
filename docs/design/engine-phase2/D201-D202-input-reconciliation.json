@@ -1,0 +1,585 @@
+{
+  "checked_at": "2026-11-13T00:43:23Z",
+  "scope": "Exact registered input paths only, no directory discovery/source/held metadata",
+  "checks": [
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "recorded_sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "current_sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "recorded_sha256": "188bcd01d5be7b23c34f6047168bdaf6e8f22463af0cc115e7d0be120f17b861",
+      "current_sha256": "2b9e6d4a7559de2eeeab3f64f1e30020df6c04b4d1c539abe8c4857382eff892",
+      "match": false,
+      "disposition": "Mutable phase2 status or prospective coherent-group/full-run-packaging amendment; substantive contract and source bounds unchanged"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "recorded_sha256": "4e77a4e3f75b93995c3dcb96338cbfb9f5456de317d9e80d21e21390fa2a5f40",
+      "current_sha256": "cdc00a461954a597a160e05608c7c5d6ebe91583dea254dce3b1c364b6a1e06a",
+      "match": false,
+      "disposition": "Mutable phase2 status or prospective coherent-group/full-run-packaging amendment; substantive contract and source bounds unchanged"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "recorded_sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "current_sha256": "97d0d2bf891f6a32fe5104e8d9f7a3a82a14cbc918e29cc22c5dbe9c39c062fc",
+      "match": false,
+      "disposition": "Mutable phase2 status or prospective coherent-group/full-run-packaging amendment; substantive contract and source bounds unchanged"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "recorded_sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "current_sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_ASSESSMENT.md",
+      "recorded_sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "current_sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "recorded_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "current_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/B201-workloads.json",
+      "recorded_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "current_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "recorded_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "current_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/resynthesis/input-index.json",
+      "recorded_sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "current_sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/platform_v0_5/packet-index.json",
+      "recorded_sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "current_sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.5_draft.md",
+      "recorded_sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "current_sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "recorded_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "current_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "recorded_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "current_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F6_artifacts/P01_contract.json",
+      "recorded_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "current_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G2_artifacts/P01_contract.json",
+      "recorded_sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "current_sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G3_artifacts/P01_contract.json",
+      "recorded_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "current_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G4_artifacts/P01_contract.json",
+      "recorded_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "current_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G5_artifacts/P01_contract.json",
+      "recorded_sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "current_sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G6_artifacts/P01_contract.json",
+      "recorded_sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "current_sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_contract.json",
+      "recorded_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "current_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_schema.sql",
+      "recorded_sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "current_sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "recorded_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "current_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "recorded_sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "current_sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/C201-C202-acceptance.json",
+      "recorded_sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "current_sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/06_discovery_acquisition.md",
+      "recorded_sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "current_sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "recorded_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "current_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "recorded_sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "current_sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "recorded_sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "current_sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202.md",
+      "recorded_sha256": "bb4e4b6101b2d865231477cea77ea5081801add4def05153e8aac68484908e7d",
+      "current_sha256": "0de5ca125cb54837851794bf582949ef4498f560c1fac5105115b43150ec95ec",
+      "match": false,
+      "disposition": "Final coordinated RepairTransition/effect-history and distinct execution-AB alignment checked by D201-D202-recheck; final bodies independently pinned by root"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-contracts.json",
+      "recorded_sha256": "ff3b6185d68be89c0b0f2381a3814020b8905da71bec746b1488011008fbf92e",
+      "current_sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "match": false,
+      "disposition": "Final coordinated RepairTransition/effect-history and distinct execution-AB alignment checked by D201-D202-recheck; final bodies independently pinned by root"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-fixtures.json",
+      "recorded_sha256": "7d149223544b222d644f066a8d34aee6dea0179743a3b8eb52c9e0bdb57b283f",
+      "current_sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+      "match": false,
+      "disposition": "Final coordinated RepairTransition/effect-history and distinct execution-AB alignment checked by D201-D202-recheck; final bodies independently pinned by root"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F5_artifacts/P01_contract.json",
+      "recorded_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "current_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F1_artifacts/P01_contract.json",
+      "recorded_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "current_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review.md",
+      "recorded_sha256": "0f87c02710982225a83b9121f55056fad990ef6331b9c4846c10479d765c72fd",
+      "current_sha256": "0f87c02710982225a83b9121f55056fad990ef6331b9c4846c10479d765c72fd",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review.json",
+      "recorded_sha256": "832e81fd38533164b01f60c8b51447b0fc3009d16e87fef35cf3faa667861c95",
+      "current_sha256": "832e81fd38533164b01f60c8b51447b0fc3009d16e87fef35cf3faa667861c95",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-correction-standards-check.json",
+      "recorded_sha256": "8dda8f5b73932bcaf1b92453f0f396fcac0dce7d719a2c724ad761e30aa93d6d",
+      "current_sha256": "8dda8f5b73932bcaf1b92453f0f396fcac0dce7d719a2c724ad761e30aa93d6d",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review-baseline/snapshot-manifest.json",
+      "recorded_sha256": "026ffa5b6972f556f5c8e5cc8b2dc3182a227e5d05b029af827278d3e7e3eecc",
+      "current_sha256": "026ffa5b6972f556f5c8e5cc8b2dc3182a227e5d05b029af827278d3e7e3eecc",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-recheck.md",
+      "recorded_sha256": "c9e0af3af707c02f29e7915bce387378621c314484b7df222ad342037a5f977d",
+      "current_sha256": "c9e0af3af707c02f29e7915bce387378621c314484b7df222ad342037a5f977d",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-recheck.json",
+      "recorded_sha256": "1903bab71a3062d6d2e55538f0e8f9d1890628a223d50a7910112264293c9de0",
+      "current_sha256": "1903bab71a3062d6d2e55538f0e8f9d1890628a223d50a7910112264293c9de0",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-correction-baseline/snapshot-manifest.json",
+      "recorded_sha256": "2db542c713f49be216ea16559ddd5f521092ea4df3e587c5bfdc45bd14b0ebf8",
+      "current_sha256": "2db542c713f49be216ea16559ddd5f521092ea4df3e587c5bfdc45bd14b0ebf8",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D201-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-channel-correction-standards-check.json",
+      "recorded_sha256": "7a8b5fc97082c8ec65e8aca0742db4d647340bebf07ac1a37d3905c65c54c1c5",
+      "current_sha256": "7a8b5fc97082c8ec65e8aca0742db4d647340bebf07ac1a37d3905c65c54c1c5",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "recorded_sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "current_sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "recorded_sha256": "4e77a4e3f75b93995c3dcb96338cbfb9f5456de317d9e80d21e21390fa2a5f40",
+      "current_sha256": "cdc00a461954a597a160e05608c7c5d6ebe91583dea254dce3b1c364b6a1e06a",
+      "match": false,
+      "disposition": "Mutable phase2 status or prospective coherent-group/full-run-packaging amendment; substantive contract and source bounds unchanged"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "recorded_sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "current_sha256": "97d0d2bf891f6a32fe5104e8d9f7a3a82a14cbc918e29cc22c5dbe9c39c062fc",
+      "match": false,
+      "disposition": "Mutable phase2 status or prospective coherent-group/full-run-packaging amendment; substantive contract and source bounds unchanged"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "recorded_sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "current_sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_ASSESSMENT.md",
+      "recorded_sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "current_sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "recorded_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "current_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/B201-workloads.json",
+      "recorded_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "current_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "recorded_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "current_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/01_aletheia_probe.md",
+      "recorded_sha256": "58bb38b9bb8c7af00cb1b7c41b6d1572fa87e89c38ab9ca85f6e47660abb5846",
+      "current_sha256": "58bb38b9bb8c7af00cb1b7c41b6d1572fa87e89c38ab9ca85f6e47660abb5846",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/03_eleutheria_probe.md",
+      "recorded_sha256": "bb0ee8d2d298188d31fff2b4598e609f89bb098452eefcf0628eb5145c22600a",
+      "current_sha256": "bb0ee8d2d298188d31fff2b4598e609f89bb098452eefcf0628eb5145c22600a",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/resynthesis/input-index.json",
+      "recorded_sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "current_sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/platform_v0_5/packet-index.json",
+      "recorded_sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "current_sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.5_draft.md",
+      "recorded_sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "current_sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "recorded_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "current_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "recorded_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "current_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F4_artifacts/P01_contract.json",
+      "recorded_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "current_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F5_artifacts/P01_contract.json",
+      "recorded_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "current_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F6_artifacts/P01_contract.json",
+      "recorded_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "current_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/I1_artifacts/P01_contract.json",
+      "recorded_sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "current_sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/research/J1_artifacts/P01_contract.json",
+      "recorded_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "current_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201.md",
+      "recorded_sha256": "f3afebaa99480d316fd586d2af43bd9fb289e697bceccb27d26541f575b33890",
+      "current_sha256": "47aacce0ee6983f56c89ee67e18db510d15a71d7ace1f0fde4069b54829d5065",
+      "match": false,
+      "disposition": "Final R3 console-channel owner/fixture correction checked by D201-D202-final-recheck; D202 semantics unchanged, final imported schema passes59expectations"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "recorded_sha256": "dc0b0d549c51f74e31ecae8ec3c799bdc0dc823e848fc3a84d487498f1a5d684",
+      "current_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "match": false,
+      "disposition": "Final R3 console-channel owner/fixture correction checked by D201-D202-final-recheck; D202 semantics unchanged, final imported schema passes59expectations"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-schema.sql",
+      "recorded_sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "current_sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/06_discovery_acquisition.md",
+      "recorded_sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "current_sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "recorded_sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "current_sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "recorded_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "current_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "recorded_sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "current_sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-fixtures.json",
+      "recorded_sha256": "4d023f22565d97a2452d8d1aeb2ff7131cb8a210a389cbf394a1268a9dc5ac71",
+      "current_sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "match": false,
+      "disposition": "Final R3 console-channel owner/fixture correction checked by D201-D202-final-recheck; D202 semantics unchanged, final imported schema passes59expectations"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review.md",
+      "recorded_sha256": "0f87c02710982225a83b9121f55056fad990ef6331b9c4846c10479d765c72fd",
+      "current_sha256": "0f87c02710982225a83b9121f55056fad990ef6331b9c4846c10479d765c72fd",
+      "match": true,
+      "disposition": "unchanged exact input"
+    },
+    {
+      "manifest": "D202-inputs.json",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-D202-review.json",
+      "recorded_sha256": "832e81fd38533164b01f60c8b51447b0fc3009d16e87fef35cf3faa667861c95",
+      "current_sha256": "832e81fd38533164b01f60c8b51447b0fc3009d16e87fef35cf3faa667861c95",
+      "match": true,
+      "disposition": "unchanged exact input"
+    }
+  ],
+  "status": "PASS exact inherited/accepted dependency identities;11 recorded planning/peer deltas explicitly reconciled",
+  "limitations": "Historical author read hashes preserved; current planning changes and coordinated peer correction hashes are not silently overwritten. Final acceptance must explicitly reconcile affected joins.",
+  "accepted_at": "2026-11-13T00:45:35Z"
+}

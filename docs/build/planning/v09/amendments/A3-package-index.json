@@ -1,0 +1,161 @@
+{
+  "schema": "enargeia.A3-author-package/1",
+  "status": "Ready for root installation and fresh independent affected recheck; author mechanical checks only",
+  "install_root": "install/",
+  "files": [
+    {
+      "path": "docs/2_canonical_design_spec_v0.9.1.md",
+      "sha256": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9",
+      "bytes": 394991
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-affected-packaging.md",
+      "sha256": "c3fe5039f9d1cdcc342648583a15b0359ced67a8de9115f18c83ab1044a87fd1",
+      "bytes": 2438
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-approval.json",
+      "sha256": "6a90afb6a88b97499d2427ff0f35e3826c84fec75d3a3d0ced776e49e4e549ff",
+      "bytes": 1057
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-author-mechanical.json",
+      "sha256": "2e75c23ad76adc780a25477d6a96c0d36910c94eca201f8c0c3764ef485c6c19",
+      "bytes": 2613
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-prompt-change-map.json",
+      "sha256": "bc57cf627ed38a3a1bd086ba9b7d3d65986dce11bcee5fb61bdcd9c1ad758420",
+      "bytes": 4725
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-proposal-mechanical.json",
+      "sha256": "d87385bacede1519f0e342af40065ef75ce51bdf7efba643907672f0533d5ff2",
+      "bytes": 1113
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-proposal-review.json",
+      "sha256": "302f21ed6087c2629d5629b4eada48dca6db142d6dbbf9406f1def847deaf93b",
+      "bytes": 3863
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/A3-proposal-review.md",
+      "sha256": "30b897e5a106fb16760506af5a45d9616a8f43765b63741f439ddcef62c16336",
+      "bytes": 2600
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/PROPOSED-A3-CLARIFICATION.md",
+      "sha256": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+      "bytes": 5239
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/analysis/generation-binding-resolution.json",
+      "sha256": "413b17b081e27b41616d8fae0dc7c6d163b411d75d0d197ba32f5e678f9c9c36",
+      "bytes": 19480
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/analysis/generation-binding-resolution.md",
+      "sha256": "d69d369b0f743caaac13265b1520e623a4d1b61171d37474b1c81f54cca3b423",
+      "bytes": 7481
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/analysis/proposed-A3-clarification.md",
+      "sha256": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+      "bytes": 5239
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/archive/O205-decomposition-prompt.md",
+      "sha256": "0d977c5427b7aae362bfb21a660114d69acbac593f08cdabe0c7b5da88488de8",
+      "bytes": 30192
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/generation-binding-resolution.json",
+      "sha256": "413b17b081e27b41616d8fae0dc7c6d163b411d75d0d197ba32f5e678f9c9c36",
+      "bytes": 19480
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/generation-binding-resolution.md",
+      "sha256": "d69d369b0f743caaac13265b1520e623a4d1b61171d37474b1c81f54cca3b423",
+      "bytes": 7481
+    },
+    {
+      "path": "docs/build/planning/v09/amendments/review/A3-proposal-mechanical.json",
+      "sha256": "d87385bacede1519f0e342af40065ef75ce51bdf7efba643907672f0533d5ff2",
+      "bytes": 1113
+    },
+    {
+      "path": "docs/decomposition-prompt.md",
+      "sha256": "a63dabc8da9258e0c80700fa1edbf46825f1477b2fbad9457867c7b97066b32a",
+      "bytes": 32195
+    },
+    {
+      "path": "docs/design/engine-phase2/A3-approved-clarification.md",
+      "sha256": "16fa622ad59d4c9f04cf022d9e1e75a313592b9bef62a70d3299655b4f1bbeae",
+      "bytes": 3722
+    },
+    {
+      "path": "docs/design/engine-phase2/A3-fixture-consumption-binding.json",
+      "sha256": "f7d8407c22505ef3eaf0909d37d6c5abfdd0e3c43c5fa06cf9be55d15d4a04e2",
+      "bytes": 14326
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9.1-canonical.json",
+      "sha256": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8",
+      "bytes": 5535
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "docs/2_canonical_design_spec_v0.9.md",
+      "sha256": "7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f",
+      "bytes": 392771
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9-canonical.json",
+      "sha256": "d4ac64bb459910469708d51a6c700bdfcad56ed448c5d49ec431932dda1c21fa",
+      "bytes": 290191
+    },
+    {
+      "path": "docs/decomposition-prompt.md",
+      "sha256": "0d977c5427b7aae362bfb21a660114d69acbac593f08cdabe0c7b5da88488de8",
+      "bytes": 30192
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "1fed11a3220b9638192e9303ba08b436f1adab0b1d3cb399342e1117b8dfd5e3",
+      "bytes": 962944
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "bytes": 542782
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "bytes": 1331342
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "bytes": 98721
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "bytes": 1287137
+    }
+  ],
+  "changes": {
+    "canonical": "New v0.9.1 addendum followed by exact unchanged v0.9 bytes",
+    "packet": "New small additive wrapper; exact base retained",
+    "prompt": "Archived exact O205 and scoped current replacements",
+    "fixtures_schemas_history": "No writes"
+  },
+  "byte_deltas": {
+    "canonical_addendum": 2220,
+    "packet_wrapper_new": 5535,
+    "prompt": 2003
+  },
+  "required_next": "Root reconciles current planning pointers/actual consumers and runs affected checks plus fresh independent review. No implementation or source access."
+}

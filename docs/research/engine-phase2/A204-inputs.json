@@ -1,0 +1,575 @@
+{
+  "unit": "A204",
+  "author": "/root/phase2_cross_project_synthesis",
+  "status": "frozen candidate; single integrated A201-A204 independent review pending",
+  "first_explicit_clock_utc": "2026-11-12T22:05:09Z",
+  "timing_limit": "Intake began before first explicit clock; coordinator execution record owns dispatch start and allocation. No elapsed/compute claim reconstructed.",
+  "frozen_at_utc": "2026-11-12T22:10:06Z",
+  "input_hashes": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201.md",
+      "sha256": "af9783baa5fe2ab330266c06ab3dbcbbbe16783a6f6ae176e27451f205ca1733",
+      "bytes": 41144,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Report substantive content read; targeted recovery of truncated F8/F9 blocks.",
+      "kind": "frozen_candidate",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "sha256": "4348a02e17ba8c9cd2da395f097c244b3d612772ef526bccc6d844c211dd8ace",
+      "bytes": 45157,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Parsed manifest; observation, scope, drift and selected decisive source-anchor entries reviewed; full hash listing not a new source-code audit.",
+      "kind": "frozen_candidate",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202.md",
+      "sha256": "98f67b7279a74c3fc575d1b8636204367cc1b0f249e04a5ac5aeaa945b8ad7fa",
+      "bytes": 31754,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Report substantive content read; targeted recovery of truncated F8/F9 blocks.",
+      "kind": "frozen_candidate",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "sha256": "04114cf53081f8a36dee33390c7527bd86f0290bbe720ff6d31dee5ae9e0b019",
+      "bytes": 26014,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Parsed manifest; observation, scope, drift and selected decisive source-anchor entries reviewed; full hash listing not a new source-code audit.",
+      "kind": "frozen_candidate",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203.md",
+      "sha256": "17eabdf8ae88a54b9720dcc786bee71b24eb0085e954b38b7c396bdef27adf89",
+      "bytes": 42871,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Report substantive content read; targeted recovery of truncated F8/F9 blocks.",
+      "kind": "frozen_candidate",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "sha256": "a7ec543befce79081f16774719d7a998465e48eed7b28a1e7f74a0691a32cfc7",
+      "bytes": 51181,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Parsed manifest; observation, scope, drift and selected decisive source-anchor entries reviewed; full hash listing not a new source-code audit.",
+      "kind": "frozen_candidate",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "66f9d2582ac6bfa2c03e11ed564265f7fa289b672c5fcb1f988989045d29bfb8",
+      "bytes": 15426,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full recovery authority",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "4c325342d2de02c84ce6cf731806cae297530d48cf452a54ba0908dcb5022513",
+      "bytes": 17664,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full recovery sequence",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+      "sha256": "2c79f9455832d6452d1d928fa1c68138579ef71d13c332460ee0d85baea89398",
+      "bytes": 31225,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Current recovery and retained boundaries; initial long output partly truncated",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "211118e09ee90ae29254c38bc0abc1847c94d10acf96bc582096310825febcf8",
+      "bytes": 23824,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full current procedure",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "bytes": 10312,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full founder original, read before candidate conclusions",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/FOUNDER_AMENDMENT_2026-11-12.md",
+      "sha256": "edbff7d3ae842b79c52b008481fa4c559592c7a7457ef3186f903f29d9a4eaf2",
+      "bytes": 3116,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full founder original, read before candidate conclusions",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "d0990cb4be3efe04e7f579b14b46df767675bc5ad7d79064e25bd0f1888c49f6",
+      "bytes": 12835,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full initial read; latest eight-family clarification specifically reread following coordinator notice",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "3738b07815341a1e8e62ccd43303b380c87fccc4c96c36526470d7f1ebd5dd5a",
+      "bytes": 4537,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Current status, ER-01/02/03 and comparative review-group scope",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "bytes": 20405,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "A204 exact contract and relevant downstream unit contracts",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_ASSESSMENT.md",
+      "sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "bytes": 29940,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full assessment recovered across initial read and targeted middle-block read",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "bytes": 6866,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full finding/report and evidence convention",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "6fc67fd87d735ce12d16e9a717d33943bc71aad45ff6694a99adfe894e42ba28",
+      "bytes": 2230,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Full outline obligations",
+      "kind": "authority_or_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/AGENTS.md",
+      "sha256": "b5723b5d364c9f5f79ce846525e7b03d37a400342dfff8abedede696a2b7473a",
+      "bytes": 32738,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Boundary orientation only; combined output partly truncated for Aletheia/Episteme; not used as product implementation evidence. No additional comparator source files read.",
+      "kind": "instruction_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/AGENTS.md",
+      "sha256": "b09115fd334ff14aee7efa9cc56c58df9febfa70f8497d57e0e9355733416e17",
+      "bytes": 12986,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Boundary orientation only; combined output partly truncated for Aletheia/Episteme; not used as product implementation evidence. No additional comparator source files read.",
+      "kind": "instruction_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/AGENTS.md",
+      "sha256": "378e891f12f12ee7309fef64ca8bdc3706dd0b3c639de5ea5ec00a95d4adb111",
+      "bytes": 17050,
+      "hashed_at_utc": "2026-11-12T22:10:06Z",
+      "inspection_scope": "Boundary orientation only; combined output partly truncated for Aletheia/Episteme; not used as product implementation evidence. No additional comparator source files read.",
+      "kind": "instruction_context",
+      "hash_timing": "Exact-file hash after substantive reads; not an atomic snapshot or assertion that all lines were reviewed."
+    }
+  ],
+  "inherited_decisive_anchors": [
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/EntityResolver.scala",
+      "probe_recorded_sha256": "1af6a9079ffce5c75436ae5eacd9c7952e1cb133696c5c3f997bce5ee358687d",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "probe_inspection_scopes": [
+        "Substantive file content inspected; relied-on anchors stated in A201.md."
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/bootstrap/src/main/scala/aletheia/bootstrap/DomainPackBuilder.scala",
+      "probe_recorded_sha256": "56eaa11db332bde167904a4bf83332eec7db13b7bf325e6d3947b51b1a3bd6b2",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "probe_inspection_scopes": [
+        "Substantive file content inspected; relied-on anchors stated in A201.md."
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/agents/src/orchestrator/orchestrator.ts",
+      "probe_recorded_sha256": "d4cfc535498c7973ba9855c8673f6f758de8c4c33b3c9d6b89be39d0bb321e4c",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "probe_inspection_scopes": [
+        "Substantive file content inspected; relied-on anchors stated in A201.md."
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/services/IncrementalRefreshService.scala",
+      "probe_recorded_sha256": "628f3077d9897355809428353d9f294668205c42bbe3c3e360e9f0d0ff95d03e",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "probe_inspection_scopes": [
+        "Substantive file content inspected; relied-on anchors stated in A201.md."
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/core/src/main/scala/aletheia/eval/EvalMetrics.scala",
+      "probe_recorded_sha256": "83257123072e8850d0ee4b55217d14ab386da0cade9ef2c6d44eb9967963fe36",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "probe_inspection_scopes": [
+        "Substantive file content inspected; relied-on anchors stated in A201.md."
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/pipeline/runtime/ProcessorStages.scala",
+      "probe_recorded_sha256": "02ddf69636e3a154eb6c9c8342849ddfb2ea52d8d41230abb42122f5c52155fb",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "probe_inspection_scopes": [
+        "Registered, Wiring/default/linkerRefusal, landed, version, scope, dedup, index, cluster bindings"
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/server/admin/AdminRouter.scala",
+      "probe_recorded_sha256": "bc80956c8fa0dca6b1dff7ce0019f70f7741964a831936bcf5bcb7d01884e491",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "probe_inspection_scopes": [
+        "1-160"
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/domain/canonical/ObjectType.scala",
+      "probe_recorded_sha256": "546809da69f7cd38661f00a9e5fb3c53fdd11bde75845f0435342f5a6613cc5b",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "probe_inspection_scopes": [
+        "full"
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/src/main/scala/com/episteme/modelgateway/ModelGateway.scala",
+      "probe_recorded_sha256": "fa5b86136c81c7dee1c31a6df755c36f446511e8214dd603108ff38cd0e730cd",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "probe_inspection_scopes": [
+        "1-220"
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/pipeline/runtime/ProcessorStages.scala",
+      "probe_recorded_sha256": "bb7916d54cc2b452b1a281f6d678d6737bae82e6e82063890f85593886c1180d",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "probe_inspection_scopes": [
+        "Registered, empty linker/knowledge binding"
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme/src/main/scala/com/episteme/domain/canonical/ObjectType.scala",
+      "probe_recorded_sha256": "546809da69f7cd38661f00a9e5fb3c53fdd11bde75845f0435342f5a6613cc5b",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "probe_inspection_scopes": [
+        "byte-identical to inspected r2"
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/src/ontology/generate.py",
+      "probe_recorded_sha256": "92d2f366db5fcb4160baa03798dcf7be2a0dfa04f23df81301472dafcd67c617",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "probe_inspection_scopes": [
+        [
+          [
+            1,
+            220
+          ]
+        ],
+        [
+          [
+            575,
+            618
+          ]
+        ]
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/src/db/claim_sink.py",
+      "probe_recorded_sha256": "37e344abf403320627d92b3bea2bd7ffec95a9e51b7b95321080374b699f9047",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "probe_inspection_scopes": [
+        [
+          [
+            1772,
+            1850
+          ],
+          [
+            2060,
+            2150
+          ],
+          [
+            2203,
+            2290
+          ]
+        ],
+        [
+          [
+            2060,
+            2149
+          ],
+          [
+            2203,
+            2230
+          ],
+          [
+            2258,
+            2336
+          ]
+        ]
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/reconcile/src/reconcile/resolve.py",
+      "probe_recorded_sha256": "ca501327c74cb1c48bef2e404e1e58d69da0c44f9c3677577888321f7e66b2ed",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "probe_inspection_scopes": [
+        [
+          [
+            1,
+            125
+          ]
+        ],
+        [
+          [
+            475,
+            632
+          ],
+          [
+            633,
+            698
+          ],
+          [
+            856,
+            930
+          ],
+          [
+            1045,
+            1124
+          ]
+        ]
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/camera_sites.py",
+      "probe_recorded_sha256": "8b3051ef2a5b7893f499de283641c19bbd164f0e96b831e2b9edd4bd4233269b",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "probe_inspection_scopes": [
+        [
+          [
+            1,
+            140
+          ]
+        ],
+        [
+          [
+            2662,
+            2743
+          ],
+          [
+            3176,
+            3298
+          ]
+        ]
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/exports/src/exports/mech_eval.py",
+      "probe_recorded_sha256": "1ef2a85f30463f016bb291c0972576300ca1121e7cd509d7e26504b0b13d9d8f",
+      "inherited_from": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "probe_inspection_scopes": [
+        [
+          [
+            1,
+            87
+          ],
+          [
+            138,
+            192
+          ],
+          [
+            630,
+            700
+          ]
+        ]
+      ],
+      "observation_limit": "Metadata copied from frozen probe manifest; source bytes not read or rehashed by A204."
+    }
+  ],
+  "probe_report_self_hash_matches": {
+    "A202": true,
+    "A203": true
+  },
+  "probe_limits": {
+    "A201": "HEAD unchanged in probe; bounded input hashes stable; phase-plan changed; no clean-tree/deployed/test claim.",
+    "A202": "Active r2 HEAD advanced during probe; bounded freeze rehash stable; old checkout and current r2 distinguished.",
+    "A203": "HEAD and exact target hashes stable in probe; phase-plan changed; reported runtime and test definitions retain their scopes."
+  },
+  "authority_update": "Coordinator notified latest META_PLAN explicitly enumerates eight ontology families; exact relevant paragraphs reread and clarification incorporated. Earlier plan bytes were not hash-captured by A204; no fabricated initial hash.",
+  "not_performed": [
+    "tests",
+    "startup",
+    "network",
+    "install",
+    "source acquisition",
+    "repository traversal",
+    "git status or git metadata inspection",
+    "protected corpus or metadata access",
+    "environment or secret access",
+    "private Aletheia .docs access",
+    "target repository edits",
+    "external action",
+    "independent review or self-acceptance"
+  ],
+  "requirements_emitted": [],
+  "unused_requirement_reservation": "REQ-P2-REUSE-0001..0030",
+  "validation_duties": "Reuse existing ALE-VAL, A202 duty rows and O-ELE obligations as mapped in report; no duplicate observation register created.",
+  "report": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A204.md",
+    "sha256": "d9539cedfecaece32259a9b046ee67de05042297fae1013ae5b4e3e3f701c93d",
+    "bytes": 27407,
+    "words_whitespace_count": 3333
+  },
+  "final_exact_input_rehash": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201.md",
+      "sha256": "af9783baa5fe2ab330266c06ab3dbcbbbe16783a6f6ae176e27451f205ca1733",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A201-inputs.json",
+      "sha256": "4348a02e17ba8c9cd2da395f097c244b3d612772ef526bccc6d844c211dd8ace",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202.md",
+      "sha256": "98f67b7279a74c3fc575d1b8636204367cc1b0f249e04a5ac5aeaa945b8ad7fa",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A202-inputs.json",
+      "sha256": "04114cf53081f8a36dee33390c7527bd86f0290bbe720ff6d31dee5ae9e0b019",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203.md",
+      "sha256": "17eabdf8ae88a54b9720dcc786bee71b24eb0085e954b38b7c396bdef27adf89",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-inputs.json",
+      "sha256": "a7ec543befce79081f16774719d7a998465e48eed7b28a1e7f74a0691a32cfc7",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "66f9d2582ac6bfa2c03e11ed564265f7fa289b672c5fcb1f988989045d29bfb8",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "4c325342d2de02c84ce6cf731806cae297530d48cf452a54ba0908dcb5022513",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+      "sha256": "2c79f9455832d6452d1d928fa1c68138579ef71d13c332460ee0d85baea89398",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "211118e09ee90ae29254c38bc0abc1847c94d10acf96bc582096310825febcf8",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/FOUNDER_AMENDMENT_2026-11-12.md",
+      "sha256": "edbff7d3ae842b79c52b008481fa4c559592c7a7457ef3186f903f29d9a4eaf2",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "d0990cb4be3efe04e7f579b14b46df767675bc5ad7d79064e25bd0f1888c49f6",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "3738b07815341a1e8e62ccd43303b380c87fccc4c96c36526470d7f1ebd5dd5a",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_ASSESSMENT.md",
+      "sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "6fc67fd87d735ce12d16e9a717d33943bc71aad45ff6694a99adfe894e42ba28",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Aletheia/AGENTS.md",
+      "sha256": "b5723b5d364c9f5f79ce846525e7b03d37a400342dfff8abedede696a2b7473a",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Episteme-r2/AGENTS.md",
+      "sha256": "b09115fd334ff14aee7efa9cc56c58df9febfa70f8497d57e0e9355733416e17",
+      "changed_since_hash": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/AGENTS.md",
+      "sha256": "378e891f12f12ee7309fef64ca8bdc3706dd0b3c639de5ea5ec00a95d4adb111",
+      "changed_since_hash": false
+    }
+  ]
+}

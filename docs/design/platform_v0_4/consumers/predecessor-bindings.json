@@ -1,0 +1,172 @@
+{
+  "F5": {
+    "path": "docs/design/F5_artifacts/P01_contract.json",
+    "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+    "selectors": [
+      "/design_schema",
+      "/rule_catalog",
+      "/rule_profile_binding",
+      "/operation_bridge",
+      "/semantic_invariants",
+      "/evaluation_contract",
+      "/predicate_bindings",
+      "/occurrence_identity_owner",
+      "/acceptance",
+      "/import_usage",
+      "/new_requirements"
+    ]
+  },
+  "H1": {
+    "path": "docs/design/H1_artifacts/P01_contract.json",
+    "sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+    "selectors": [
+      "/journeys",
+      "/state_authority",
+      "/consumed_interfaces",
+      "/operations",
+      "/consumer_contracts",
+      "/gates"
+    ]
+  },
+  "H2": {
+    "path": "docs/design/H2_artifacts/P01_contract.json",
+    "sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21",
+    "selectors": [
+      "/screens",
+      "/consumed_interfaces",
+      "/consumer_contracts",
+      "/experiments",
+      "/gates"
+    ]
+  },
+  "H3": {
+    "path": "docs/design/H3_artifacts/P01_contract.json",
+    "sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+    "selectors": [
+      "/wireframes",
+      "/consumed_interfaces",
+      "/operations",
+      "/csv_contract",
+      "/consumer_contracts",
+      "/display_composition",
+      "/gates"
+    ]
+  },
+  "H4": {
+    "path": "docs/design/H4_artifacts/P01_contract.json",
+    "sha256": "1ac7a0f2661b8bd7888416cda0f9a65f9a49379d07611e84261e3669c49219d8",
+    "selectors": [
+      "/schema_authority",
+      "/accepted_handoffs",
+      "/gates",
+      "/synthetic_provenance",
+      "/examples",
+      "/csv_example"
+    ]
+  },
+  "H5": {
+    "path": "docs/design/H5_artifacts/P01_contract.json",
+    "sha256": "a3ad3f14fba9de2442e89183f80f51c4f667e8049d32679836d69cc6515ed2a0",
+    "selectors": [
+      "/manual_inventory",
+      "/console_views",
+      "/state_authority",
+      "/typed_projection_contract",
+      "/consumed_interfaces",
+      "/accepted_handoffs",
+      "/gates"
+    ]
+  },
+  "H6": {
+    "path": "docs/design/H6_artifacts/P01_contract.json",
+    "sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+    "selectors": [
+      "/design_tokens",
+      "/component_contract",
+      "/resources",
+      "/gates"
+    ]
+  },
+  "H7": {
+    "path": "docs/research/H7_artifacts/P01_contract.json",
+    "sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+    "selectors": [
+      "/study",
+      "/downstream",
+      "/gates"
+    ]
+  },
+  "I1": {
+    "path": "docs/design/I1_artifacts/P01_contract.json",
+    "sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+    "selectors": [
+      "/dataset_contract",
+      "/proposed_policy",
+      "/customer_advantage",
+      "/decision_stages"
+    ]
+  },
+  "I2": {
+    "path": "docs/design/I2_artifacts/P01_contract.json",
+    "sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+    "selectors": [
+      "/counterexamples",
+      "/scenario_index",
+      "/source_study_boundary"
+    ]
+  },
+  "I3": {
+    "path": "docs/design/I3_artifacts/P01_contract.json",
+    "sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+    "selectors": [
+      "/protocol_originals",
+      "/studies",
+      "/consumer_interfaces",
+      "/gates",
+      "/growth_originals",
+      "/customer_advantage_contract",
+      "/decision_stages"
+    ]
+  },
+  "I4": {
+    "path": "docs/design/I4_artifacts/P01_contract.json",
+    "sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+    "selectors": [
+      "/counterexamples",
+      "/scenario_index",
+      "/rehearsals",
+      "/capability_matrix",
+      "/verification_record",
+      "/decision_stages",
+      "/live_human_readout_schedule",
+      "/consumer_interfaces",
+      "/existing_requirements",
+      "/source_market_requirements"
+    ]
+  },
+  "J1": {
+    "path": "docs/research/J1_artifacts/P01_contract.json",
+    "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+    "selectors": [
+      "/schema_imports",
+      "/design_schema",
+      "/effective_security_schema",
+      "/permission_extension",
+      "/seams",
+      "/inherited_record_seams",
+      "/public_operations",
+      "/public_openapi",
+      "/sql",
+      "/console_openapi",
+      "/document_schema_catalog",
+      "/provider_verifier_bindings",
+      "/storage_semantics",
+      "/typed_document_projections",
+      "/evaluation_convergence",
+      "/refund_authority_binding",
+      "/reconciliation_protocol",
+      "/operator_origin_protocol",
+      "/private_head_authority"
+    ]
+  }
+}

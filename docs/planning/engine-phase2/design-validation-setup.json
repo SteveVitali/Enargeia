@@ -1,0 +1,80 @@
+{
+  "recorded_at": "2026-11-12T22:35:54Z",
+  "target": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-schema-tools-2uq910nj",
+  "purpose": "Design-only standards validation; no production code or source execution",
+  "allowed_packages": [
+    "jsonschema==4.25.1",
+    "pglast==8.7"
+  ],
+  "dependency_scope": "normal required dependencies only; official PyPI, binary wheels; no executable project build",
+  "install_status": "completed",
+  "validation_limits": "JSON Schema structural validation and SQL grammar cannot prove state authorization, DB behavior or source truth",
+  "completed_at": "2026-11-12T22:36:37Z",
+  "install_report_sha256": "171d50c6de8d7c4552fafe7670c2a0bca99255d11ab2aa7866da3fa6841e9902",
+  "packages": [
+    {
+      "name": "jsonschema",
+      "version": "4.25.1",
+      "url": "https://files.pythonhosted.org/packages/bf/9c/8c95d856233c1f82500c2450b8c68576b4cf1c871db3afac5c34ff84e6fd/jsonschema-4.25.1-py3-none-any.whl",
+      "hashes": {
+        "sha256": "3fba0169e345c7175110351d456342c364814cfcf3b964ba4587f22915230a63"
+      }
+    },
+    {
+      "name": "pglast",
+      "version": "8.7",
+      "url": "https://files.pythonhosted.org/packages/41/6b/549a615b2e76c058ccebcd798a4666efa1ed7490e8cb1ea72a025593b297/pglast-8.7-cp315-cp315-macosx_11_0_arm64.whl",
+      "hashes": {
+        "sha256": "a916cf71961b12c47d0987fec6765f3cd1699260153309bb63923d7b2186a7a9"
+      }
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+      "hashes": {
+        "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+      }
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "hashes": {
+        "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+      }
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+      "hashes": {
+        "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+      }
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "url": "https://files.pythonhosted.org/packages/ae/3f/ad45d03df4f84ebae5439577ee81f3999d182711e82235c8037b6528890e/rpds_py-2026.9.1-cp315-cp315-macosx_11_0_arm64.whl",
+      "hashes": {
+        "sha256": "00ba2d8c7dd4ee537978ddf4b3fbd712bef2d8751603f7f3146b3f4287768e25"
+      }
+    }
+  ],
+  "host_environment_modified": false,
+  "official_schema_documents": [
+    {
+      "purpose": "OpenAPI3.1 document-structure validation, combined with separate JSONSchema component/instance checks; official schema is informational, prose spec governs semantic violations",
+      "url": "https://spec.openapis.org/oas/3.1/schema/2026-08-03",
+      "source_index": "https://spec.openapis.org/oas/",
+      "retrieved_at": "2026-11-12T23:40:51Z",
+      "final_url": "https://spec.openapis.org/oas/3.1/schema/2026-08-03",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "bytes": 33483,
+      "sha256": "59f106413cb48c31299f96f024c938d3628aed6cd02cd14bcfb2fcaae7a130b6",
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-schema-tools-2uq910nj/openapi-3.1-document-schema-2026-08-03.json",
+      "bounds": "one exact public technical schema download,1MiB cap, no application/data API/source payload"
+    }
+  ]
+}

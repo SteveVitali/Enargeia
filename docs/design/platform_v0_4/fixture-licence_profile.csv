@@ -1,0 +1,5 @@
+"'case_id","'case_version","'profile_id","'profile_version","'application_id","'application_version","'licence_id","'licence_version","'term_id","'term_version","'application_link_state","'business_identity_state","'episode_continuity","'administrative_cause","'opening_state"
+"'case-licence","'1","'synthetic-licence","'0.1","'application-A9","'1","'licence-L9","'1","'term-2","'1","'conflicting","'conflicting","'unknown","'renewal","'not_established"
+"'case-licence","'2","'synthetic-licence","'0.1","'application-A9","'1","'licence-L9","'1","'term-3","'1","'conflicting","'conflicting","'unknown","'renewal","'not_established"
+"'case-licence","'3","'synthetic-licence","'0.1","'application-A9","'1","'licence-L9","'1","'term-3","'1","'conflicting","'conflicting","'unknown","'renewal","'not_established"
+"'case-licence-A10","'1","'synthetic-licence","'0.1","'application-A10","'1","'","'","'","'","'unknown","'unknown","'unknown","'issue","'not_established"

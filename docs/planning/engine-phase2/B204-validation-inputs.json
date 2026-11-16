@@ -1,0 +1,52 @@
+{
+  "recorded_at": "2026-11-15T21:37:01Z",
+  "status": "PASS",
+  "scope": "Isolated ledger planning and exact named unit/dependency/status/identity/geography/link checks only; no repository scan or source/runtime/subsystem audit",
+  "projection": {
+    "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-planning-luvhoqcw",
+    "path": "docs/planning/engine-phase2/research-ledger.md",
+    "sha256": "bf6d79d1ab13368427a4f15f810fdbe7a050431d79944c7faa313c7fc9574b96"
+  },
+  "command": [
+    "bash",
+    "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-planning-luvhoqcw",
+    "--planning",
+    "docs/planning/engine-phase2/research-ledger.md",
+    "--json",
+    "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/B204-planning-validation.json"
+  ],
+  "exit_code": 0,
+  "planning_report": {
+    "path": "docs/planning/engine-phase2/B204-planning-validation.json",
+    "sha256": "27f49decceb5152d991b5b5a6115a3d65300114e081dbd67368413fab1835c11"
+  },
+  "named_inputs": [
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "9964ad592983cc033e32eddb1cd06e54bc1968c0674acc81b94c5bcca076baa5"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "bf6d79d1ab13368427a4f15f810fdbe7a050431d79944c7faa313c7fc9574b96"
+    }
+  ],
+  "passed_checks": [
+    "unique unit IDs",
+    "registered dependencies",
+    "acyclic dependency graph",
+    "ledger unit coverage",
+    "accepted dependencies done",
+    "B204/O204/O205 cursor consistency",
+    "seven exact installed reviewed identities",
+    "three unchanged spec/packet/B203 pins",
+    "execution acceptance with unanswered workload and preserved US geography",
+    "named local links"
+  ],
+  "local_links": [
+    {
+      "from": "docs/research/engine-phase2/14_nyc_first_workload.md",
+      "link": "B204-bridge.md"
+    }
+  ]
+}

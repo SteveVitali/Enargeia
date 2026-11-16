@@ -1,0 +1,1031 @@
+{
+  "checked_at": "2026-11-13T01:40:33Z",
+  "scope": "Exact named canonical/98 inherited entries/34retained/20new entries from frozen v0.5 index; duplicate paths checked once. No directory/repository/history enumeration; no held-source paths followed.",
+  "index_sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+  "status": "PASS",
+  "checks": [
+    {
+      "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+      "expected_sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "actual_sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "matches": true,
+      "registered_by": "canonical"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "expected_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "actual_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "expected_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "actual_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "expected_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "actual_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "expected_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "actual_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "expected_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "actual_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "expected_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "actual_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "expected_sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "actual_sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "expected_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "actual_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "expected_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "actual_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "expected_sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "actual_sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "expected_sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "actual_sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "expected_sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999",
+      "actual_sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "expected_sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "actual_sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H2_artifacts/P01_contract.json",
+      "expected_sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21",
+      "actual_sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H3_artifacts/P01_contract.json",
+      "expected_sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+      "actual_sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H4_artifacts/P01_contract.json",
+      "expected_sha256": "1ac7a0f2661b8bd7888416cda0f9a65f9a49379d07611e84261e3669c49219d8",
+      "actual_sha256": "1ac7a0f2661b8bd7888416cda0f9a65f9a49379d07611e84261e3669c49219d8",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H5_artifacts/P01_contract.json",
+      "expected_sha256": "a3ad3f14fba9de2442e89183f80f51c4f667e8049d32679836d69cc6515ed2a0",
+      "actual_sha256": "a3ad3f14fba9de2442e89183f80f51c4f667e8049d32679836d69cc6515ed2a0",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H6_artifacts/P01_contract.json",
+      "expected_sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+      "actual_sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_contract.json",
+      "expected_sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+      "actual_sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "expected_sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "actual_sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I2_artifacts/P01_contract.json",
+      "expected_sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "actual_sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "expected_sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "actual_sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I4_artifacts/P01_contract.json",
+      "expected_sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+      "actual_sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "expected_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "actual_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_schema.sql",
+      "expected_sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "actual_sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_openapi.json",
+      "expected_sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "actual_sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "expected_sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+      "actual_sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/J2_artifacts/P01_contract.json",
+      "expected_sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+      "actual_sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/J3_artifacts/P01_contract.json",
+      "expected_sha256": "920718972fdd3b0c132405fac6705c3bf67efddd74dc788c24037c29534c9b3e",
+      "actual_sha256": "920718972fdd3b0c132405fac6705c3bf67efddd74dc788c24037c29534c9b3e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "expected_sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "actual_sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "expected_sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283",
+      "actual_sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+      "expected_sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925",
+      "actual_sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I4_composed-verification-and-launch-readiness.md",
+      "expected_sha256": "2c245e14941cc3994a364a4f88cf8346b8a503cce1e28244386318b6815d8053",
+      "actual_sha256": "2c245e14941cc3994a364a4f88cf8346b8a503cce1e28244386318b6815d8053",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B2_artifacts/matched_task_protocol.md",
+      "expected_sha256": "0c4aa8079d7c8bfc89c755c02b747f2bf07b66321ad1fcfc2b652ac9be6e6420",
+      "actual_sha256": "0c4aa8079d7c8bfc89c755c02b747f2bf07b66321ad1fcfc2b652ac9be6e6420",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B2_artifacts/experiment_cards.md",
+      "expected_sha256": "ddbbcce6ee4fd09fbab57f4334c8be2b04351f24b86ab15013377f9cc7472fe2",
+      "actual_sha256": "ddbbcce6ee4fd09fbab57f4334c8be2b04351f24b86ab15013377f9cc7472fe2",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_cards.md",
+      "expected_sha256": "bcff5d708ec81614c9bf8f58ed0f6617b14495fdbfae4c1fb046c827d8395d52",
+      "actual_sha256": "bcff5d708ec81614c9bf8f58ed0f6617b14495fdbfae4c1fb046c827d8395d52",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/operating_protocol.md",
+      "expected_sha256": "c3826107e7ba1ac32cc1aa027875a842e65cbe1a8e766d9ed7eea7b9579b8fd5",
+      "actual_sha256": "c3826107e7ba1ac32cc1aa027875a842e65cbe1a8e766d9ed7eea7b9579b8fd5",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_template.json",
+      "expected_sha256": "be0886702b6fa603e7a1402075a6999bc91993f1a21268f4321aa27669d10660",
+      "actual_sha256": "be0886702b6fa603e7a1402075a6999bc91993f1a21268f4321aa27669d10660",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/metrics.md",
+      "expected_sha256": "550d00e5948e1ac7c908d474d712c9cc753acebd3fd32e7379d963047ab7a26b",
+      "actual_sha256": "550d00e5948e1ac7c908d474d712c9cc753acebd3fd32e7379d963047ab7a26b",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/label_template.json",
+      "expected_sha256": "6808681b4f6c53090387c97825739cecf8fd3015f61528919fe516962dad8f7d",
+      "actual_sha256": "6808681b4f6c53090387c97825739cecf8fd3015f61528919fe516962dad8f7d",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B1_artifacts/assessment_contract.md",
+      "expected_sha256": "e6bbea40fdef449d5d10fb643d260e7b7485a0118295513143203b07b783d08d",
+      "actual_sha256": "e6bbea40fdef449d5d10fb643d260e7b7485a0118295513143203b07b783d08d",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "expected_sha256": "c3bf31f07cdf19566877e48ec4b24f366af0c2613738f16a2b7e234265711862",
+      "actual_sha256": "c3bf31f07cdf19566877e48ec4b24f366af0c2613738f16a2b7e234265711862",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B1_access_rights_framework.md",
+      "expected_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "actual_sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B2_market_comparison_protocol.md",
+      "expected_sha256": "eaf5d14d6e7725beef586655d7db4bb5e773cde754618248f80bdac4a187fc6f",
+      "actual_sha256": "eaf5d14d6e7725beef586655d7db4bb5e773cde754618248f80bdac4a187fc6f",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_temporal_evaluation_protocol.md",
+      "expected_sha256": "ae27b8696d7bd627e89efb7f4e8e00a017e80ddc9b6aa5aa3889381bb6103497",
+      "actual_sha256": "ae27b8696d7bd627e89efb7f4e8e00a017e80ddc9b6aa5aa3889381bb6103497",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C1_florida_food_lifecycle.md",
+      "expected_sha256": "50b4842d14f28b5445c22234cc380db66d632ebf08aaac89569fe0ac7d4dd490",
+      "actual_sha256": "50b4842d14f28b5445c22234cc380db66d632ebf08aaac89569fe0ac7d4dd490",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C2_florida_plan_review_inspections.md",
+      "expected_sha256": "2f526a8ccd4b2ab09b0933699f0c86635d4a720c0cb25bd9858aa4c8983e4541",
+      "actual_sha256": "2f526a8ccd4b2ab09b0933699f0c86635d4a720c0cb25bd9858aa4c8983e4541",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C3_florida_local_options.md",
+      "expected_sha256": "02e8b92e14cb22bf598a8490d6607a1388e146963320e8bba7e048903c868b5f",
+      "actual_sha256": "02e8b92e14cb22bf598a8490d6607a1388e146963320e8bba7e048903c868b5f",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C4_chicago_licenses_inspections.md",
+      "expected_sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6",
+      "actual_sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C5_chicago_permits.md",
+      "expected_sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e",
+      "actual_sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C6_seattle_austin_permits.md",
+      "expected_sha256": "7e42cf3c805379e156fe40e0a64f92f825a1bbc2a7d53a771c61f950f7434314",
+      "actual_sha256": "7e42cf3c805379e156fe40e0a64f92f825a1bbc2a7d53a771c61f950f7434314",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C7_nyc_permit_systems.md",
+      "expected_sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "actual_sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C8_contractor_ca_wa.md",
+      "expected_sha256": "48d7d9f844b81bea19934df867e5e1facf0aee1a6bb072019c08d3dc53aa874f",
+      "actual_sha256": "48d7d9f844b81bea19934df867e5e1facf0aee1a6bb072019c08d3dc53aa874f",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C11_nonprofit_institutional_sources.md",
+      "expected_sha256": "b145dbd3c478c27d391f753404dcacb4c50e608364b1c5242e90d97ea80fa84e",
+      "actual_sha256": "b145dbd3c478c27d391f753404dcacb4c50e608364b1c5242e90d97ea80fa84e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/D5_institutional_market.md",
+      "expected_sha256": "d2d9bd77f94078ae4362a6cb0cb0989623c48e55fd6100a20f8b51c043184ac7",
+      "actual_sha256": "d2d9bd77f94078ae4362a6cb0cb0989623c48e55fd6100a20f8b51c043184ac7",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/D2_commercial_construction_market.md",
+      "expected_sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e",
+      "actual_sha256": "a850cff185ac44b49872d74c9e936e67d6bcc4240040afd6bbb33bb19403c41e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/D3_contractor_market.md",
+      "expected_sha256": "3f97e92d31f09fc6e49e1537cbc266f97b7b8f502ec3dab260ea536d45a5135d",
+      "actual_sha256": "3f97e92d31f09fc6e49e1537cbc266f97b7b8f502ec3dab260ea536d45a5135d",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C9_ucc_texas_comparator.md",
+      "expected_sha256": "906e35a679f240ac566b686d2543f0bbe71358b7af03cf91d0582e2b7b201636",
+      "actual_sha256": "906e35a679f240ac566b686d2543f0bbe71358b7af03cf91d0582e2b7b201636",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C10_government_intent_sources.md",
+      "expected_sha256": "50db4e44cd4fb772686da1164d614ee64cfb3460aeca2386ce23034f36aa7398",
+      "actual_sha256": "50db4e44cd4fb772686da1164d614ee64cfb3460aeca2386ce23034f36aa7398",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "expected_sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "actual_sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F2_source-contracts-and-reproducible-acquisition.md",
+      "expected_sha256": "7ee8a7e5b05a48273b2c78d1734d9b443b9aaed14e14b258d3df7e10302846e2",
+      "actual_sha256": "7ee8a7e5b05a48273b2c78d1734d9b443b9aaed14e14b258d3df7e10302846e2",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F3_typed-identities-and-temporal-model.md",
+      "expected_sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8",
+      "actual_sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F4_normalization-and-resolution-contracts.md",
+      "expected_sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+      "actual_sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md",
+      "expected_sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86",
+      "actual_sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "expected_sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "actual_sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "expected_sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "actual_sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/G5_infrastructure-reliability-and-recovery.md",
+      "expected_sha256": "4e60ef85731cff49abb9e3ec8c2478d9004d70d942b60ee30e536ccfcf5495ae",
+      "actual_sha256": "4e60ef85731cff49abb9e3ec8c2478d9004d70d942b60ee30e536ccfcf5495ae",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "expected_sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "actual_sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C1_artifacts/requirements_proposed.json",
+      "expected_sha256": "b4d410da0900f84e121dbb1370b5e714ea308e310de7d1bdf11f31efb75935ea",
+      "actual_sha256": "b4d410da0900f84e121dbb1370b5e714ea308e310de7d1bdf11f31efb75935ea",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C5_artifacts/requirements.json",
+      "expected_sha256": "4f260ff180b13f431ab8279495adbf2213622e15ee70a2284d8e6774f4471759",
+      "actual_sha256": "4f260ff180b13f431ab8279495adbf2213622e15ee70a2284d8e6774f4471759",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "expected_sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb",
+      "actual_sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/A4_artifacts/source_probe_template.md",
+      "expected_sha256": "4af0bc4238bbb19fb8e061d58ca1e9c6015e2b49909a343fb84ba1db9b9da8d8",
+      "actual_sha256": "4af0bc4238bbb19fb8e061d58ca1e9c6015e2b49909a343fb84ba1db9b9da8d8",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B2_artifacts/matched_case_record.json",
+      "expected_sha256": "526a4d107295ebe9bff3607c755e84307fa963636188b85582287808f7559439",
+      "actual_sha256": "526a4d107295ebe9bff3607c755e84307fa963636188b85582287808f7559439",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/case_extension_template.json",
+      "expected_sha256": "9cd1a4b7749e3c2d81e2294f8e7d1dd0ce1b42c743b08bb8d05ee750722437dc",
+      "actual_sha256": "9cd1a4b7749e3c2d81e2294f8e7d1dd0ce1b42c743b08bb8d05ee750722437dc",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/work_log_template.json",
+      "expected_sha256": "fc75d7abfb9c5aba159e189e72db4a4f6880b299e94898b81bf32b025ac786e4",
+      "actual_sha256": "fc75d7abfb9c5aba159e189e72db4a4f6880b299e94898b81bf32b025ac786e4",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "expected_sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "actual_sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+      "expected_sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80",
+      "actual_sha256": "c19702b97e561b7bf3a262edc3f180c97f4ff1362475b38c66d6ed983bf0ab80",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H2_discovery-purchase-and-activation.md",
+      "expected_sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+      "actual_sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H3_case-work-queue-evidence-and-updates.md",
+      "expected_sha256": "0d0e5ff830e625db0c6cfa175ecf90003657eeb2a49a633eb896a5f55b659dea",
+      "actual_sha256": "0d0e5ff830e625db0c6cfa175ecf90003657eeb2a49a633eb896a5f55b659dea",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H5_operator-workflows-and-bounded-maintenance.md",
+      "expected_sha256": "cf46041c88c59dcffb081b9b5cc3e7574f2de3222caf4d7cbaa4906219686d58",
+      "actual_sha256": "cf46041c88c59dcffb081b9b5cc3e7574f2de3222caf4d7cbaa4906219686d58",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+      "expected_sha256": "18d3aaca2f9ff47922b36d0703a827e752f9cea6cbc0c5ce3e866859ef5f47ba",
+      "actual_sha256": "18d3aaca2f9ff47922b36d0703a827e752f9cea6cbc0c5ce3e866859ef5f47ba",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/I2_counterexamples-and-cross-system-test-matrix.md",
+      "expected_sha256": "caf4dc21579bfe51ac830a354bedc042a0656a19a43970b525dab872daad59ae",
+      "actual_sha256": "caf4dc21579bfe51ac830a354bedc042a0656a19a43970b525dab872daad59ae",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "expected_sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "actual_sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B1_artifacts/requirements.json",
+      "expected_sha256": "b101045b176badb2cfd705d6b2e8c9da58b46867ea96fdd4c1a88de1f2582f0e",
+      "actual_sha256": "b101045b176badb2cfd705d6b2e8c9da58b46867ea96fdd4c1a88de1f2582f0e",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "expected_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "actual_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C2_artifacts/requirements_proposed.json",
+      "expected_sha256": "96bea9b5040929f870df7610ba0021fbbc319d99bba15ef11d7e834df5809354",
+      "actual_sha256": "96bea9b5040929f870df7610ba0021fbbc319d99bba15ef11d7e834df5809354",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C4_artifacts/register_proposals/requirement_details.json",
+      "expected_sha256": "931d025f2acc0af1ee52c2a0233761fdeb2f74bc80f5315dbb32b68d1f1908e0",
+      "actual_sha256": "931d025f2acc0af1ee52c2a0233761fdeb2f74bc80f5315dbb32b68d1f1908e0",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C4_artifacts/register_proposals/requirement-map.csv",
+      "expected_sha256": "45b53f5fe041d593f84ce4a760efa69f7e390fcff7d00c7cd2747df33ecbc875",
+      "actual_sha256": "45b53f5fe041d593f84ce4a760efa69f7e390fcff7d00c7cd2747df33ecbc875",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C6_artifacts/requirements.json",
+      "expected_sha256": "8b59c40773a3ca1a9766c186d62911862c0a9aa7e256d9660c2a3129a46bcdca",
+      "actual_sha256": "8b59c40773a3ca1a9766c186d62911862c0a9aa7e256d9660c2a3129a46bcdca",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/research/C6_artifacts/register_proposals/requirement-map.csv",
+      "expected_sha256": "209cdf6dd03ff3407f60c48553a2dc7f407b6570002d86796e8a621920d3f75f",
+      "actual_sha256": "209cdf6dd03ff3407f60c48553a2dc7f407b6570002d86796e8a621920d3f75f",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/H4_exports-digests-and-developer-experience.md",
+      "expected_sha256": "0f36085fdcee68d3e579dc45c6a4a8c48d927e2881da33be932d45f47f030998",
+      "actual_sha256": "0f36085fdcee68d3e579dc45c6a4a8c48d927e2881da33be932d45f47f030998",
+      "matches": true,
+      "registered_by": "inherited"
+    },
+    {
+      "path": "docs/design/platform_v0_4/core.schema.json",
+      "expected_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "actual_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/permit-profile.schema.json",
+      "expected_sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "actual_sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/licence-profile.schema.json",
+      "expected_sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "actual_sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform.openapi.json",
+      "expected_sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "actual_sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/operations.json",
+      "expected_sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "actual_sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/export-contract.json",
+      "expected_sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "actual_sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "expected_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "actual_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/authority-joins.json",
+      "expected_sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "actual_sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/predecessor-pins.json",
+      "expected_sha256": "31c22035ae28a664faf98f470214a644a3c4025d592420eddf1c8690f8144670",
+      "actual_sha256": "31c22035ae28a664faf98f470214a644a3c4025d592420eddf1c8690f8144670",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/protocol.md",
+      "expected_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "actual_sha256": "07b68bd2facadd48f782ec14fe101140f30d7e8fe15dc7e7ebf33bc53ce55b81",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic.schema.json",
+      "expected_sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "actual_sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic-contract.json",
+      "expected_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "actual_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/schema-registrations.json",
+      "expected_sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "actual_sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "expected_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "actual_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/transactions.md",
+      "expected_sha256": "d3cb01864590315e43836b775b7ee7ec317e28b53e0eb99c5ca5220a404d8dab",
+      "actual_sha256": "d3cb01864590315e43836b775b7ee7ec317e28b53e0eb99c5ca5220a404d8dab",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/inputs.json",
+      "expected_sha256": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "actual_sha256": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/schema-bindings.json",
+      "expected_sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f",
+      "actual_sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/consumer-contract.md",
+      "expected_sha256": "5e6575073354db5e454a7613abf578611004db73393c8ce122eaebda9f896418",
+      "actual_sha256": "5e6575073354db5e454a7613abf578611004db73393c8ce122eaebda9f896418",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/interactions.json",
+      "expected_sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247",
+      "actual_sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/operator-duties.json",
+      "expected_sha256": "1a22de1548c4dbb8d960ffce6c683349c4e9360aca68a8b61edbd46e58bc0b79",
+      "actual_sha256": "1a22de1548c4dbb8d960ffce6c683349c4e9360aca68a8b61edbd46e58bc0b79",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/visual-tokens.json",
+      "expected_sha256": "41b6a9c2d2fa4799b156dfbbd4abc83d490256b069d626ca25b6cde1c7d0b467",
+      "actual_sha256": "41b6a9c2d2fa4799b156dfbbd4abc83d490256b069d626ca25b6cde1c7d0b467",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation.schema.json",
+      "expected_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0",
+      "actual_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation_overlay.sql",
+      "expected_sha256": "9ea264b95b69adf209d4bd8742ccffd5e0c05c274c52cc2f34c803ad5eb40b2d",
+      "actual_sha256": "9ea264b95b69adf209d4bd8742ccffd5e0c05c274c52cc2f34c803ad5eb40b2d",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-binding.md",
+      "expected_sha256": "f229b5919e9f4af7517423a33f822e05fe12e99e9c3f2085650b08b2dc3e0384",
+      "actual_sha256": "f229b5919e9f4af7517423a33f822e05fe12e99e9c3f2085650b08b2dc3e0384",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/scenario-matrix.json",
+      "expected_sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c",
+      "actual_sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/legacy-evaluation-preservation.json",
+      "expected_sha256": "5f2c694ac4e7cfeb6dbeedeaeee91b060863205747fc238f9197af35028e91ff",
+      "actual_sha256": "5f2c694ac4e7cfeb6dbeedeaeee91b060863205747fc238f9197af35028e91ff",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/predecessor-bindings.json",
+      "expected_sha256": "774126903798499be6b6fbd52438d9b273acb39863dfabbdf0d20b1776f9442c",
+      "actual_sha256": "774126903798499be6b6fbd52438d9b273acb39863dfabbdf0d20b1776f9442c",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/inputs.json",
+      "expected_sha256": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "actual_sha256": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-catalog.json",
+      "expected_sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798",
+      "actual_sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-repair.md",
+      "expected_sha256": "b3fe4e28e018e83ab1fb716babd8c86515c10b386de4d63b9439be38d9afd29e",
+      "actual_sha256": "b3fe4e28e018e83ab1fb716babd8c86515c10b386de4d63b9439be38d9afd29e",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-impact.json",
+      "expected_sha256": "35b1e3ec33d02d6a5eb185f1544b1fd06ada4ab085ea5ab75f506111b1b2f265",
+      "actual_sha256": "35b1e3ec33d02d6a5eb185f1544b1fd06ada4ab085ea5ab75f506111b1b2f265",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform-security.schema.json",
+      "expected_sha256": "4916e651791354891705bc96181546f28ea69dc56fcf096e0858f31af4c01987",
+      "actual_sha256": "4916e651791354891705bc96181546f28ea69dc56fcf096e0858f31af4c01987",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_4/permission-bindings.json",
+      "expected_sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+      "actual_sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.4_draft.md",
+      "expected_sha256": "d14b0bf570380553f0cfc515d42e60618010bab3d445f87451eb19f8f8d18994",
+      "actual_sha256": "d14b0bf570380553f0cfc515d42e60618010bab3d445f87451eb19f8f8d18994",
+      "matches": true,
+      "registered_by": "retained_platform"
+    },
+    {
+      "path": "docs/design/platform_v0_5/product-policy.schema.json",
+      "expected_sha256": "b44a96f0573210cba68fb8db82cc7a81c04573c46c3994b3b2d76ae876b097e9",
+      "actual_sha256": "b44a96f0573210cba68fb8db82cc7a81c04573c46c3994b3b2d76ae876b097e9",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/policy-validation.md",
+      "expected_sha256": "ddeeaf7cf295191d0ca359141d7f4f9f8dd9526dcb536c2bdd13058d120906be",
+      "actual_sha256": "ddeeaf7cf295191d0ca359141d7f4f9f8dd9526dcb536c2bdd13058d120906be",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation.schema.json",
+      "expected_sha256": "37aefb39eda8beb6bcb956d41fc69f83e312255f1a0f81f6a8e0558a88b11737",
+      "actual_sha256": "37aefb39eda8beb6bcb956d41fc69f83e312255f1a0f81f6a8e0558a88b11737",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation.sql",
+      "expected_sha256": "86eb5104bbcc6abef3b210907db3ab23e2ad7196cee58f05163743a6ed4be769",
+      "actual_sha256": "86eb5104bbcc6abef3b210907db3ab23e2ad7196cee58f05163743a6ed4be769",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/account.openapi.json",
+      "expected_sha256": "a2805b84ccaf455d3ab96194441b306a559a16d96e3d28b39f7827b9f2e314d1",
+      "actual_sha256": "a2805b84ccaf455d3ab96194441b306a559a16d96e3d28b39f7827b9f2e314d1",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/account-operations.json",
+      "expected_sha256": "334dae65f32731de598159234ee710039f206025a19020d637c0f050b87d1f44",
+      "actual_sha256": "334dae65f32731de598159234ee710039f206025a19020d637c0f050b87d1f44",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/requirement-contracts.json",
+      "expected_sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "actual_sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/obligation-contracts.json",
+      "expected_sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "actual_sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation-protocol.md",
+      "expected_sha256": "3555ae4e2b04fe710fa4b65ded3e5a426a90f8a569449c7f4c1d66a6db239523",
+      "actual_sha256": "3555ae4e2b04fe710fa4b65ded3e5a426a90f8a569449c7f4c1d66a6db239523",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-security.md",
+      "expected_sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+      "actual_sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.schema.json",
+      "expected_sha256": "ed7cc988dbff069122a820a7987ffd67e3d70ff9cc8adbd988c53883ee72ff7c",
+      "actual_sha256": "ed7cc988dbff069122a820a7987ffd67e3d70ff9cc8adbd988c53883ee72ff7c",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.sql",
+      "expected_sha256": "f37166a3c9f893befd35d3fd7529de383590b1779f3e8416920273a88838a9f1",
+      "actual_sha256": "f37166a3c9f893befd35d3fd7529de383590b1779f3e8416920273a88838a9f1",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.md",
+      "expected_sha256": "7e7397638f31dcca441e9bf9b68fe1f342f76e36984dafa860c921a9bf7b2775",
+      "actual_sha256": "7e7397638f31dcca441e9bf9b68fe1f342f76e36984dafa860c921a9bf7b2775",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.schema.json",
+      "expected_sha256": "b9a0917653bba3973cccaf210b165c3556c40ed85f01094f840665f43dfb1ef7",
+      "actual_sha256": "b9a0917653bba3973cccaf210b165c3556c40ed85f01094f840665f43dfb1ef7",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.openapi.json",
+      "expected_sha256": "d9c8ff9448da521d46e8ae38fd07ef87845d1811aceb7a85de7a506f98df59d7",
+      "actual_sha256": "d9c8ff9448da521d46e8ae38fd07ef87845d1811aceb7a85de7a506f98df59d7",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery-operations.json",
+      "expected_sha256": "ea4228a7be3dc54f9ab15e15d6cb298b85b7b732e0d0c31aaa3c5ae12683ad08",
+      "actual_sha256": "ea4228a7be3dc54f9ab15e15d6cb298b85b7b732e0d0c31aaa3c5ae12683ad08",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.sql",
+      "expected_sha256": "53a25489070aec16589fd10d46f1acdf9de08c8ffbba524780576af04cc52095",
+      "actual_sha256": "53a25489070aec16589fd10d46f1acdf9de08c8ffbba524780576af04cc52095",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery-protocol.md",
+      "expected_sha256": "bff6917eb32da5cf625a1e09569f5b3e2ba17b8df573c336942d023acd146f33",
+      "actual_sha256": "bff6917eb32da5cf625a1e09569f5b3e2ba17b8df573c336942d023acd146f33",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+      "expected_sha256": "2d8977bb73d49e1cf09bb285dedd248c4606ca870ab986e6a081af4ef9914f68",
+      "actual_sha256": "2d8977bb73d49e1cf09bb285dedd248c4606ca870ab986e6a081af4ef9914f68",
+      "matches": true,
+      "registered_by": "new_companions"
+    },
+    {
+      "path": "docs/design/platform_v0_5/service.openapi.json",
+      "expected_sha256": "8fd8fae8b4a5ad0cd0c5cb7c0e96f5ba288b41c3dea677d73bb0c02b101be62f",
+      "actual_sha256": "8fd8fae8b4a5ad0cd0c5cb7c0e96f5ba288b41c3dea677d73bb0c02b101be62f",
+      "matches": true,
+      "registered_by": "new_companions"
+    }
+  ],
+  "limits": "Byte-identity only; unchanged accepted scope-specific assurance reused, not a new substantive audit or current source permission."
+}

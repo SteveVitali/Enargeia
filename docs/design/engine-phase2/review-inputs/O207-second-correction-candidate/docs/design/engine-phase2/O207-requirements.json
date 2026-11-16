@@ -1,0 +1,34 @@
+{
+  "unit": "O207",
+  "requirements": [
+    {
+      "id": "REQ-P2-PROOF-0001",
+      "title": "Useful system-generated semantic drafting in the first complete milestone",
+      "origin_unit": "O207",
+      "proposal": "The first complete engine milestone SHALL demonstrate independently evaluated useful system-generated source-meaning and partial ontology-mapping drafts within a prospectively frozen supported source/domain/format and all-opportunity frame, using admitted evidence and excluding a completed target answer; preserve native meaning, grain/key/time/code/coverage hypotheses, evidence/counterevidence, uncertainty and proposed joins or justified nonmapping; bind actual C201 packet/receipt through C202 task/policy/producer/output/review/program/evaluation and any dependent accepted effects to complete shared API/admin inspection; compare the competent manual/deterministic baseline, retain every failure/abstention/major rewrite/unknown and all edit/work/cost, and satisfy prospectively adopted quality/useful-yield/edit/work/cost criteria under current independent gates. Manual fallback, deterministic runtime and a deterministic qualifying automated draft producer remain valid; no model or automatic activation is mandated.",
+      "evidence_acceptance_dependencies": "Actual ER06/ER07 answers; O207 sections3–7; C201/C202/D201/D202/E201/F201/D203 exact owner contracts; later admitted source/independent truth/runtime/admin/currentness evidence",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "acceptance_layers": [
+        "qualified design schema/composition",
+        "independent substantive delta review",
+        "separate future actual runtime/source/human/quality/accounting/current-authority gates"
+      ]
+    },
+    {
+      "id": "REQ-P2-PROOF-0002",
+      "title": "Cumulative bounded real-source identity and reversible first-complete exit",
+      "origin_unit": "O207",
+      "proposal": "The first complete engine milestone SHALL additionally demonstrate independently evaluated real-source cross-source same-scoped-entity resolution for one prospectively defined entity/temporal scope with at least two contributing source populations and explicit origin/dependence, independently supported positive/negative/ambiguous or unavailable opportunities, candidate-retrieval misses, pair and whole-member-set correctness under existing pair_complete/authority_key rules, competent baselines and all-opportunity work/cost; bind D202 tasks/assessments/plans through D201 accepted assignment/effect/receipt and complete shared API/admin history, and demonstrate implemented merge/split/reversal with changed support and dependent repair on controlled cases without requiring a deliberate false production merge. First-complete exit SHALL conjunctively require full existing J01, REQ-P2-PROOF-0001, this actual identity and controlled-runtime proof, and all applicable gates with exact frozen protocol/readout/current-scope/authority dependencies; record partial/unpassed duties and the separately owed business extension, and never allow stale locks, client pass flags, synthetic-only evidence, deduplication or cross-domain association to substitute.",
+      "evidence_acceptance_dependencies": "Actual ER06/ER07 answers; O207 sections3–7; C201/C202/D201/D202/E201/F201/D203 exact owner contracts; later admitted source/independent truth/runtime/admin/currentness evidence",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/16_first_complete_milestone.md",
+      "acceptance_layers": [
+        "qualified design schema/composition",
+        "independent substantive delta review",
+        "separate future actual runtime/source/human/quality/accounting/current-authority gates"
+      ]
+    }
+  ],
+  "preservation": "Two additive compound duties; all221 prior requirement definitions remain unchanged; reservations stay in units.json."
+}

@@ -1,0 +1,23 @@
+{
+  "recorded_at": "2026-11-12T02:12:03Z",
+  "validator_path": "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+  "validator_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "defect": "The OF-21 table-header skip regex at line1179 also matches literal REQ-IDENT-* rows. It suppresses those three rows before owner lookup; their T7 stamps then produce false warnings.",
+  "disposition": "Keep all literal original IDs and sole owner rows. No skill patch, skipped check or hidden stamp. Independent supplementary checker verifies the complete original-derived requirement set and exact selected owners, including all IDENT rows.",
+  "supplemental_checker": "docs/build/planning/2026-11-12_check-decomposition.py",
+  "supplemental_checker_sha256": "c9992a6cb22072aaae0c52e1380f1a1f235bb620fd098b030b9234103b97ae93",
+  "initial_strict_result": "exit0; no violations; exactly3 known false warnings",
+  "scope": "Planning only; checker exact-path reads current canonical index and approved documentation, not held data or metadata.",
+  "supplemental_checker_updates": [
+    {
+      "recorded_at": "2026-11-12T02:22:03Z",
+      "reason": "Derive dependency IDs from chain rather than a fixed family regex, so new authorized-runtime skeleton IDs are checked too.",
+      "sha256": "74af63c7955cefb9db1841dbd5632e4655d131087f2a2f67a41f74e17b909c35"
+    },
+    {
+      "recorded_at": "2026-11-12T02:35:02Z",
+      "reason": "Check each rendered ordinary contract selects its own context-budget object; independently detected T23 split-pointer regression. Derived from chain IDs, no living-record pin.",
+      "sha256": "a5a3a44084fa7c852c6472dac145943339e3595bd82e51f77d3dc92905213ef4"
+    }
+  ]
+}

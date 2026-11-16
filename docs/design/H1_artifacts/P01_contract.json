@@ -1,0 +1,2551 @@
+{
+  "work": "H1-P01",
+  "version": "1.0.0",
+  "status": "frozen corrected author candidate for C1 affected-only recheck; root alone accepts",
+  "prepared_at": "2026-11-11T14:22:16.238466+00:00",
+  "primary": "docs/design/H1_buyer-journeys-and-information-architecture.md",
+  "original_contract": {
+    "scope": {
+      "file": "R01",
+      "selector": "/contract",
+      "selected_sha256": "4e548164cffcbd3e721239ed3d277943d7593a5835a1a211a6f65e3888a6a926",
+      "selected_hash_basis": "json"
+    },
+    "unit": {
+      "file": "R02",
+      "selector": "/units[id=H1]",
+      "selected_sha256": "4e548164cffcbd3e721239ed3d277943d7593a5835a1a211a6f65e3888a6a926",
+      "selected_hash_basis": "json"
+    },
+    "questions": [
+      "What recurring jobs and decisions define the product and its information hierarchy?",
+      "Which roles, territories and cases constitute a useful activation path?",
+      "What claims and information must remain visibly uncertain or unavailable?"
+    ],
+    "deliverables": [
+      "Journey and information architecture maps",
+      "Product scope and terminology contract"
+    ],
+    "acceptance": [
+      "Every journey traces to selected buyer evidence",
+      "No graph browser is substituted for the actual customer task without justification",
+      "Empty/unsupported/uncertain states are first-class"
+    ]
+  },
+  "hash_convention": "Each file reference resolves by its exact key in files to the actual path and whole-file SHA256. selected_sha256 hashes the complete original selected object/row. json = sorted keys, compact separators, ensure_ascii=false, UTF-8; text = exact selected UTF-8 text with no added newline. Reference integrity does not establish substantive review or gate passage.",
+  "evidence": {
+    "Q3": {
+      "file": "R03"
+    },
+    "E4": {
+      "file": "R04"
+    },
+    "D8": {
+      "file": "R05"
+    },
+    "E1": {
+      "file": "R06"
+    },
+    "F1": {
+      "file": "R07"
+    },
+    "F5": {
+      "file": "R08"
+    },
+    "F6": {
+      "file": "R09"
+    },
+    "G2": {
+      "file": "R10"
+    },
+    "G3": {
+      "file": "R11"
+    },
+    "G6": {
+      "file": "R12"
+    },
+    "G7": {
+      "file": "R13"
+    },
+    "G2sql": {
+      "file": "R14"
+    }
+  },
+  "journeys": [
+    {
+      "id": "J01",
+      "goal": "Determine actual task/scope/use/offer fit before paying",
+      "evidence": [
+        "E4 acceptedclauses1-5",
+        "D8 P04.3/4/11",
+        "E1 §§3/6",
+        "F1 M08/U01/U05",
+        "G7 §5"
+      ],
+      "landing": "Primary §4 J01; H1-S1",
+      "unknown": "No qualifiedpayer or currentrealpreview/customerrelease; syntheticformat is not coverageproof.",
+      "handoff": [
+        "H2",
+        "H4",
+        "F1",
+        "G7",
+        "I3"
+      ]
+    },
+    {
+      "id": "J02",
+      "goal": "Establish verified account authority and confirmed standard entitlement",
+      "evidence": [
+        "E4 clauses2/3/5/6",
+        "D8 P04.11",
+        "G3 §4",
+        "G2 §5",
+        "G6 §6"
+      ],
+      "landing": "Primary §4 J02",
+      "unknown": "No provider/payment/access flow executed; offeramount/currency/limits unadopted.",
+      "handoff": [
+        "H2",
+        "G3",
+        "H5"
+      ]
+    },
+    {
+      "id": "J03",
+      "goal": "Understand a supported nativebaseline or qualifiedexception for an authorized reference",
+      "evidence": [
+        "D8 P04.3/8/11 TO-A/B/F/G/J",
+        "F5 §§2/5",
+        "G2 §4",
+        "F1 M09/U03"
+      ],
+      "landing": "Primary §4 J03",
+      "unknown": "No actual customerreference/authority/import/task outcome; observedsource cases are diagnostic.",
+      "handoff": [
+        "H2",
+        "H3",
+        "H4",
+        "I3"
+      ]
+    },
+    {
+      "id": "J04",
+      "goal": "Reconcile repeatdifferences/unchangedintervals and privateattention",
+      "evidence": [
+        "D8 P04.5/10/11",
+        "F5 §§4/5 A04 S01/S07/S08",
+        "G2 §4"
+      ],
+      "landing": "Primary §4 J04; H1-S2",
+      "unknown": "No repeated usefulcustomer use; short unchangedpair does not establish cadence or value.",
+      "handoff": [
+        "H3",
+        "H4",
+        "I3"
+      ]
+    },
+    {
+      "id": "J05",
+      "goal": "Apply correction/withdrawal/reset withoutfalseevents or disclosure",
+      "evidence": [
+        "F5 §§4-6 S02-S06/S09",
+        "F6 §§3-6",
+        "G2 §§4/5",
+        "G3 §5",
+        "D8 TO-F/G counterexamples"
+      ],
+      "landing": "Primary §4 J05",
+      "unknown": "Delivery/recovery examples are prospective synthetic; unknownrecipient/remote-copy limits remain.",
+      "handoff": [
+        "H3",
+        "H4",
+        "H5",
+        "I4"
+      ]
+    },
+    {
+      "id": "J06",
+      "goal": "Obtain fixedsnapshot and handle partial/restricted/failedexport",
+      "evidence": [
+        "D8 P04.11",
+        "F5 §5",
+        "F6 §§4/6",
+        "G2 §§4/5",
+        "G3 §5"
+      ],
+      "landing": "Primary §4 J06",
+      "unknown": "No export/download/customer receipt or usability observed.",
+      "handoff": [
+        "H4",
+        "H5",
+        "I4"
+      ]
+    },
+    {
+      "id": "J07",
+      "goal": "Understand use/access, cancel safely and getboundedsupport",
+      "evidence": [
+        "D8 P04.11",
+        "E4 clause3",
+        "G2 §5",
+        "G3 §§4/5/7",
+        "G6 §§5-7"
+      ],
+      "landing": "Primary §4 J07",
+      "unknown": "No actual quota/price/SLO/refundprovider; account/security/billing andsourcepermission distinct.",
+      "handoff": [
+        "H2",
+        "H4",
+        "H5",
+        "I3"
+      ]
+    },
+    {
+      "id": "J08",
+      "goal": "Triage/contain/repair/escalate and keepoffer sustainable",
+      "evidence": [
+        "D8 P04.8/11/12",
+        "F5 §§4/7",
+        "F6 §§3-6",
+        "G3 §§3/5/7",
+        "G6 §§5/6",
+        "original JOB/OPS requirements"
+      ],
+      "landing": "Primary §4 J08",
+      "unknown": "Actual incident, reviewminutes/weeklytails/currentcontrol recovery andfounder capacity unmeasured.",
+      "handoff": [
+        "H5",
+        "G4",
+        "G5",
+        "G6",
+        "I4"
+      ]
+    }
+  ],
+  "state_authority": {
+    "lookup": {
+      "file": "R15",
+      "selector": "/design_schema/$defs/LookupItem",
+      "selected_sha256": "e753aba5a17e4d5c01bbedea087337e8aca65c1198b90c69bc3514210f673bda",
+      "selected_hash_basis": "json"
+    },
+    "private_match": {
+      "file": "R15",
+      "selector": "/design_schema/$defs/TenantReferenceView",
+      "selected_sha256": "c16acc578dd8ecedcd56cd94f61b92848024e9313bd8b0e138072b996d339d44",
+      "selected_hash_basis": "json"
+    },
+    "preference": {
+      "file": "R16",
+      "selector": "/design_schema/$defs/TenantCasePreference",
+      "selected_sha256": "5d55ea167871ff6047bf131ae8e8d7c5ace2ef766658c0bceff93759ea2e4d5a",
+      "selected_hash_basis": "json"
+    },
+    "subscription": {
+      "file": "R15",
+      "selector": "/design_schema/$defs/SubscriptionView",
+      "selected_sha256": "f99a526cfceead817753a1295bbd680a689ba5873911bc88cfbf02e2c4ee9d6e",
+      "selected_hash_basis": "json"
+    },
+    "export": {
+      "file": "R15",
+      "selector": "/design_schema/$defs/ExportStatus",
+      "selected_sha256": "99f49710671fb14b4e43a545632e5cbbdfa65a093eceda124197782590c01cd1",
+      "selected_hash_basis": "json"
+    },
+    "wording_landing": "Primary §5; explanatory labels never wireenum replacements",
+    "independence": "Coverage,match,case-semantic,identity,visibility,privateattention,entitlement,account,transport axes are independent."
+  },
+  "consumed_interfaces": [
+    {
+      "name": "G2.CoverageResponse",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/CoverageResponse",
+        "selected_sha256": "c46c7f4eb6a290c22f66d393000a482b7d42444fb6742130401d05eeb4cf9282",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.LookupItem",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/LookupItem",
+        "selected_sha256": "e753aba5a17e4d5c01bbedea087337e8aca65c1198b90c69bc3514210f673bda",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.CaseView",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/CaseView",
+        "selected_sha256": "d82a621ebe56135d97755dd4c06c92f2273bc5c7a3b6d5f4ff5948e95190b961",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.TenantReferenceView",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/TenantReferenceView",
+        "selected_sha256": "c16acc578dd8ecedcd56cd94f61b92848024e9313bd8b0e138072b996d339d44",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.BaselinePage",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/BaselinePage",
+        "selected_sha256": "c0732e2060dd39a78f57257d61228eeedb04bcb10337704b9070656b29a20301",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.ChangePage",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/ChangePage",
+        "selected_sha256": "a1ba8e4587a6945db388e20d73900fa11edd5445acde6eaa17dd707fde4b14c0",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.ExportRequest",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/ExportRequest",
+        "selected_sha256": "1bd602e8b9e33444983e653cff07430fd7d1d13cc7dd2727057cd69e40b66e48",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.ExportStatus",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/ExportStatus",
+        "selected_sha256": "99f49710671fb14b4e43a545632e5cbbdfa65a093eceda124197782590c01cd1",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.UsageView",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/UsageView",
+        "selected_sha256": "ce07fa69490788f3aa086cdf5ef4e3c4ffc01498a2852e7f10f0f3665b1cac83",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.SubscriptionView",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/SubscriptionView",
+        "selected_sha256": "f99a526cfceead817753a1295bbd680a689ba5873911bc88cfbf02e2c4ee9d6e",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.ServiceNotice",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/ServiceNotice",
+        "selected_sha256": "6db3221a1a84f8936a86108f45f4aa0f12d1a5bf76c1438bfcd21e2e5ca348c3",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G2.CursorState",
+      "original": {
+        "file": "R15",
+        "selector": "/design_schema/$defs/CursorState",
+        "selected_sha256": "ccd27b30d2c4f9a80b919bf4dcd3ad96a627bbbacaf7500384acb8731091d89a",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "F5.TenantCasePreference",
+      "original": {
+        "file": "R16",
+        "selector": "/design_schema/$defs/TenantCasePreference",
+        "selected_sha256": "5d55ea167871ff6047bf131ae8e8d7c5ace2ef766658c0bceff93759ea2e4d5a",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "F5.MaterialityDecision",
+      "original": {
+        "file": "R16",
+        "selector": "/design_schema/$defs/MaterialityDecision",
+        "selected_sha256": "05e4f4fc1d0872d3d46bc233a023a586baf4839066ea865f138c52bf490f4145",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "F5.CaseVersion",
+      "original": {
+        "file": "R16",
+        "selector": "/design_schema/$defs/CaseVersion",
+        "selected_sha256": "ea6897e33b8042d5009052b37fedded2a64a672302ffe22ba82798635b86814a",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "F5.ChangeOperation",
+      "original": {
+        "file": "R16",
+        "selector": "/design_schema/$defs/ChangeOperation",
+        "selected_sha256": "0d731d294858ddcded485bcad9969295eb1a61f0ff36406a5b18d677b317d17c",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "F5.DeliveryRecord",
+      "original": {
+        "file": "R16",
+        "selector": "/design_schema/$defs/DeliveryRecord",
+        "selected_sha256": "e5f3e7ba0c671cb64315602532faff2a7e91a979cf41a07af15621ffc4d879dd",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G3.SecurityContext",
+      "original": {
+        "file": "R17",
+        "selector": "/design_schema/$defs/SecurityContext",
+        "selected_sha256": "474e29b95d1dcb6a1bc13c659072a9dbb53a08e3406431ae19572ebf2ecbcd61",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G3.CorrectionAuthority",
+      "original": {
+        "file": "R17",
+        "selector": "/design_schema/$defs/CorrectionAuthority",
+        "selected_sha256": "5d8451da5d70e2511aece4ad1afa88119113da8fb2b26eb5c20eb50655bcbc63",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G3.NoticeReleaseCheck",
+      "original": {
+        "file": "R17",
+        "selector": "/design_schema/$defs/NoticeReleaseCheck",
+        "selected_sha256": "4c8cc2bff1217070403c10fb6f14fb270176806017a3710ff23e5af4c2d838fb",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G3.AccountAction",
+      "original": {
+        "file": "R17",
+        "selector": "/design_schema/$defs/AccountAction",
+        "selected_sha256": "ec47a6c893414419f70275cb3a2cf502c8992ea8d104b5f0347f34e4b6f26349",
+        "selected_hash_basis": "json"
+      }
+    },
+    {
+      "name": "G3.RecoveryRequest",
+      "original": {
+        "file": "R17",
+        "selector": "/design_schema/$defs/RecoveryRequest",
+        "selected_sha256": "1c5f41a7f6ca2aadb6afb9fb145ce64fc2d9e147b9a78f9dc32dafd3e73dc089",
+        "selected_hash_basis": "json"
+      }
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "getCoverage",
+      "method": "GET",
+      "path": "/v1/coverage",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1coverage/get",
+        "selected_sha256": "4012ad76650c0f0edfcb1481c3b0b7518a38304aba02fe56c059ab51f3d014ae",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J01",
+        "J03"
+      ],
+      "caveat": "getCoverage remains authenticated data.read; public pre-purchase projection follows H1-S1."
+    },
+    {
+      "operation_id": "createBaseline",
+      "method": "POST",
+      "path": "/v1/baselines",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1baselines/post",
+        "selected_sha256": "f9abef2e381535379d77155eda0268576483a7f6fa0c0f1af4a55e10e2483cbb",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J03",
+        "J05"
+      ]
+    },
+    {
+      "operation_id": "getBaselinePage",
+      "method": "GET",
+      "path": "/v1/baselines/pages",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1baselines~1pages/get",
+        "selected_sha256": "697023363f23c80ef178225bf0e33b1994f560f2906703747e7c8f2b70126419",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J03"
+      ]
+    },
+    {
+      "operation_id": "getChanges",
+      "method": "GET",
+      "path": "/v1/changes",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1changes/get",
+        "selected_sha256": "b07f3fd308c2be2f198a114e1dc4056620d02907b5c463af5426d57548246341",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J04",
+        "J05"
+      ]
+    },
+    {
+      "operation_id": "getCase",
+      "method": "GET",
+      "path": "/v1/cases/{public_id}",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1cases~1{public_id}/get",
+        "selected_sha256": "9306373e2fb3d3d7354c4e070798feeb79b02cff1e2b3000d0cab8e9c5fd45c2",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J03",
+        "J04",
+        "J05"
+      ]
+    },
+    {
+      "operation_id": "getEvidence",
+      "method": "GET",
+      "path": "/v1/evidence/{evidence_id}",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1evidence~1{evidence_id}/get",
+        "selected_sha256": "262986299dd093ba524fac5ec1389987b806e834606abcd53732b8b9a31dfce7",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J03",
+        "J05"
+      ]
+    },
+    {
+      "operation_id": "listReferences",
+      "method": "GET",
+      "path": "/v1/references",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1references/get",
+        "selected_sha256": "da9859772e0d9c20420ec4569142c0298c1356ac3f47bff9acdf81ce479478a3",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J03",
+        "J04"
+      ]
+    },
+    {
+      "operation_id": "createReference",
+      "method": "POST",
+      "path": "/v1/references",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1references/post",
+        "selected_sha256": "e56b86b5451ca3f4864d4d3d02dd3d313e9a48e675ea7ed567ddb359c899161e",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J03"
+      ]
+    },
+    {
+      "operation_id": "getReference",
+      "method": "GET",
+      "path": "/v1/references/{reference_id}",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1references~1{reference_id}/get",
+        "selected_sha256": "db387361ea754b4c78b0fee4ed884975e056d8dc966b0e4063add971cf91c3f5",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J03",
+        "J04"
+      ]
+    },
+    {
+      "operation_id": "deleteReference",
+      "method": "DELETE",
+      "path": "/v1/references/{reference_id}",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1references~1{reference_id}/delete",
+        "selected_sha256": "f6ba61d67fb487d0bf85aa0e83f072586983be46996ac560e28161e45575fec3",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J04"
+      ]
+    },
+    {
+      "operation_id": "createExport",
+      "method": "POST",
+      "path": "/v1/exports",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1exports/post",
+        "selected_sha256": "6c55765ec73bb35f7cde8bd050572516c31e6d2284c49992273af44c96387c47",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J06"
+      ]
+    },
+    {
+      "operation_id": "getExport",
+      "method": "GET",
+      "path": "/v1/exports/{export_id}",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1exports~1{export_id}/get",
+        "selected_sha256": "131498acea6c4f00167f6f7f14f135b8e4b0279a7dc37389a8153cb132b517d7",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J06",
+        "J05"
+      ]
+    },
+    {
+      "operation_id": "downloadExport",
+      "method": "GET",
+      "path": "/v1/exports/{export_id}/download",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1exports~1{export_id}~1download/get",
+        "selected_sha256": "84512f7bc885181099188150d9ec60c0255496c0fc497cd815423735ed82966c",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J06",
+        "J05"
+      ]
+    },
+    {
+      "operation_id": "getUsage",
+      "method": "GET",
+      "path": "/v1/usage",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1usage/get",
+        "selected_sha256": "014457284ec39e3a4268bb3b0ba605bd84e16d44ea4e886c49e47c75c1b3fabd",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J07"
+      ]
+    },
+    {
+      "operation_id": "getSubscription",
+      "method": "GET",
+      "path": "/v1/subscription",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1subscription/get",
+        "selected_sha256": "3f5491e5749214cd7d35a49d4de0ba6c2bde5c4d685bc6c223e4b39ebd319046",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J02",
+        "J07"
+      ]
+    },
+    {
+      "operation_id": "cancelSubscription",
+      "method": "POST",
+      "path": "/v1/subscription/cancel",
+      "original": {
+        "file": "R18",
+        "selector": "/paths/~1v1~1subscription~1cancel/post",
+        "selected_sha256": "1132a90a904a391fda00ec019c8ac037050036401be31661e25570df45cde643",
+        "selected_hash_basis": "json"
+      },
+      "journeys": [
+        "J07"
+      ]
+    }
+  ],
+  "additive_seams": [
+    {
+      "id": "H1-S1",
+      "name": "Public coverage and real-preview projection",
+      "owners": [
+        "H2",
+        "H4",
+        "F1",
+        "F2",
+        "F6",
+        "G7",
+        "founder public-release owner"
+      ],
+      "reason": "G2 getCoverage authenticated; Q3/OL-A2-0319 require actual coverage/permittedpreview beforepurchase.",
+      "authority": "Existing G7 ReleaseCandidate/PublicationAuthorization exact publicartifact and independent F1 U01/U05. No anonymous G2 grant.",
+      "input": "Current permitted scope/denominators/clocks/exclusions plus actually admitted realexample and exactpublicationrights.",
+      "output": "Reviewed dated factual public projection; unavailable and holdoffer when any required gate missing.",
+      "boundary": "Syntheticformat demo stays separate; no customerportfolio/sourceauthoritydiscovery burden; no endpoint/publication implemented."
+    },
+    {
+      "id": "H1-S2",
+      "name": "Session-only private case preference read/change",
+      "owners": [
+        "H3",
+        "G3",
+        "G2",
+        "J1"
+      ],
+      "reason": "F5 selectedprivateattention and H3 save/exclude cannot be conflated with add/remove monitoringreference.",
+      "existing_type": "F5.TenantCasePreference",
+      "existing_persistence": "G2 record_catalog F5.TenantCasePreference; validated_record,semantic_head,knowledge_closure,record_edge",
+      "new_authority": "Explicit proposed preferences.read/preferences.write to active tenant_owner session only; closed G3 catalog means deny until reconciled. No API-key/member invitation.",
+      "input": "SecurityContext; own tenant_reference_id; supported case_public_id; expected preference ref/version or absent; desired exact F5 state; safe reason; idempotency key.",
+      "output": "Safe current preference or conflict/restricted/unavailable; repeated completed response rechecks current authority.",
+      "required_new_constraint": "Unique current (tenant,tenant_reference_id,case_public_id), body/storage/auth tenant equality and validated supported reference-case relation; existing SQL nonnulltenant and recordidentity uniqueness alone do not prove these. G2/J1 add exact constraint/registry with atomic writer expected-head/absence check.",
+      "generation_rule": "Selection-neutral attention separate from matching; actual selectionchange invalidates generation. No materializedcursor mutation.",
+      "boundary": "No freeformnotes/assignments/contact/salesCRM/sharedtruth mutation; no accepted G2/G3 edit or runtimeproof."
+    }
+  ],
+  "consumer_contracts": [
+    {
+      "unit": "H1",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=H1]",
+        "selected_sha256": "4e548164cffcbd3e721239ed3d277943d7593a5835a1a211a6f65e3888a6a926",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    },
+    {
+      "unit": "H2",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=H2]",
+        "selected_sha256": "f176e7495619b8b68c1a1fd1485aec516a506f213d212d61d6f1716fa70f5b0d",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    },
+    {
+      "unit": "H3",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=H3]",
+        "selected_sha256": "0554a8c3f9e6373ad67ed2965590db944c84f8d85d8295cba7ebe03a75201265",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    },
+    {
+      "unit": "H4",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=H4]",
+        "selected_sha256": "28b9b424accb51d4b044e63f547b05017b5786b143fc2775d8222d1cf151785e",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    },
+    {
+      "unit": "H5",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=H5]",
+        "selected_sha256": "0aaa6ea3c79a191de956dcf886a6b62235e86029ba3b8a0d13d599913dfab853",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    },
+    {
+      "unit": "H6",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=H6]",
+        "selected_sha256": "565a3a95386549301161053f75dad021874f15ab6e6778ea9478fda6625b16c5",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    },
+    {
+      "unit": "H7",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=H7]",
+        "selected_sha256": "e088916546a3d1e7a16b0c59c5b2c5ba5b5d1b0df5236c448fb92565f578ec80",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    },
+    {
+      "unit": "I3",
+      "original": {
+        "file": "R02",
+        "selector": "/units[id=I3]",
+        "selected_sha256": "43948a08cc6ac4e859386cc6b83b32df45ee6e517b5141d49993a31251d8c123",
+        "selected_hash_basis": "json"
+      },
+      "landing": "Primary §6 consumer table; H1 original questions/deliverables/acceptance in §7",
+      "status": "H1 design only; original detailed consumer duties and acceptance unchanged"
+    }
+  ],
+  "original_duties": {
+    "A2": [
+      {
+        "id": "OL-A2-0206",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0206]",
+          "selected_sha256": "9ab32bbfb29b6277d37dab35d461c191971386167307adfb8bad8fdef8251b0e",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Sections2-6; J01-J08; H1-S1/S2",
+        "H1_disposition": "Task, ownership, upstream types/storage/current controls, states/failure/resources/consumer placement specified. Detailed H2-H6 and actual composed implementation remain their original duties."
+      },
+      {
+        "id": "OL-A2-0209",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0209]",
+          "selected_sha256": "05b99a1fd7fba8c2cf6793a63a4ccb82687d18f618c14aeaed41b081ee3af1ed",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Sections3-6; J01-J08",
+        "H1_disposition": "Discovery/real preview/signup/activation/queue/history/no-contact/empty/stale/correction/preference/export/billing/developer/accessibility paths preserved. Digests deferred by actualQ3; H2-H6 wireframes/prototype sources and actual proof remain."
+      },
+      {
+        "id": "OL-A2-0230",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0230]",
+          "selected_sha256": "6fc80079f05e951859df0951b6c6e2d82d89f455ad00b3bf24cbc9acb7037b84",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "J03/J04/J06; Sections3/6",
+        "H1_disposition": "Console task and fixed export usable without manual API calls; unfamiliar-user independence unverified. H7/I3/I4 actual mounted task evidence remains; W13 is not a ticket or completion record."
+      },
+      {
+        "id": "OL-A2-0245",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0245]",
+          "selected_sha256": "53c32c21d924290027024cd16792aa59d7cdb8e1368b275475c22f8ba8d2df96",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Section2/7; J07/J08",
+        "H1_disposition": "ActualQ3clause5 confirms no custom contact/eligibility service. Deliberate revised business scope/Q4 and exactQ5 remain revisit gates."
+      },
+      {
+        "id": "OL-A2-0287",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0287]",
+          "selected_sha256": "acc98beecf7c8ba5a137740ead28c7fda616ac06e021e3906178e495626a8206",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Sections1-3/7",
+        "H1_disposition": "ActualQ3 selects TorontoD8J2 API/private console; historical Florida UI/digest/territory feed not initial scope and not disproved market. Original alternate duties remain."
+      },
+      {
+        "id": "OL-A2-0306",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0306]",
+          "selected_sha256": "8d42fdbf9bc7dcf87f7b25205396916df873022a5b168eb0c65cfbbcb9fa67cb",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Section5; J01/J03/J05/J08",
+        "H1_disposition": "Abstain/unsupported/delay/uncertainty are explicit, no bespoke source/contacts or unbudgeted uptime/integration promises. Yield separate from precision; actualI1/I3 proof unpassed."
+      },
+      {
+        "id": "OL-A2-0317",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0317]",
+          "selected_sha256": "2b37386cd0eed53a946ab24cad999acf6e309c003aa102a775df406bfdd1d354",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Section3/5; J03-J05",
+        "H1_disposition": "Task-selected native reference/revision/resource/assertion/evidence/observation/coverage fields replace inappropriate sales card. Documented name/location only if actually admitted in G2 projection, never invented mandatory contacts. H3 detailed rendering remains."
+      },
+      {
+        "id": "OL-A2-0318",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0318]",
+          "selected_sha256": "8701bd739f8a2f0a13d063015a9523c2113dfabb53c4a2899b0b19d8ba36f4be",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Sections3/6; J04/J06",
+        "H1_disposition": "Private reference list and F5 state preferences retained, explicit session seam; bounded local state view not arbitrary API filter. Territory/type/event saved-query object and digests not selected; fixedCSV remains. H3/H4 detail pending."
+      },
+      {
+        "id": "OL-A2-0319",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0319]",
+          "selected_sha256": "44159e12f59308b3388c7ee18b266cd806dcb80f85845bfa48d1f9ec30cd38ce",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "J01/J03; H1-S1",
+        "H1_disposition": "Actual real coverage/permitted preview before lawful paid activation, with exact internal owner/gates; synthetic format demo insufficient. Missing authority/availability holdsoffer; console first-task path requires no manual API call."
+      },
+      {
+        "id": "OL-A2-0325",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0325]",
+          "selected_sha256": "c5708665e95c9241fca5d8b0d1fcf9917898f8d6514b55f8157747304fb9ff4c",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Sections2/7; J07/J08",
+        "H1_disposition": "All seven working exclusions explicitly retained byQ3, with fixedauthorized private reference list distinct from proprietaryCRM merge/shared enrichment; revisedscope before added service."
+      },
+      {
+        "id": "OL-A2-0379",
+        "original": {
+          "file": "R19",
+          "selector": "[id=OL-A2-0379]",
+          "selected_sha256": "cbb1a45ea8bfdfb4ed749a818d72a7238ecbb8dd04fcd3a57464667e6d3f03b7",
+          "selected_hash_basis": "json"
+        },
+        "H1_landing": "Section2; J01/J03/H1-S1",
+        "H1_disposition": "F1/F2/source owner supplies authority/issuer/resource map and source admission before crawling/serving; customer provides only authorized native reference, no authoritydiscovery burden. OBS-A1-03 remains."
+      }
+    ],
+    "formal_trace": [
+      {
+        "id": "OL-SEC-01",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-SEC-01",
+          "selected_sha256": "57d641f372780314fd9d1ca60f02186797b537b696e10babacb6094b1e4cf497",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "F1/Sections1-3/7: selecteddeveloper pilot followsactualQ3, historicalfoodfirstproposal remainsunselected."
+      },
+      {
+        "id": "OL-SEC-02",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-SEC-02",
+          "selected_sha256": "488b69b74b667016a74dc2cb338d8d12d46d773b5d3b52a8c24f88d5a7427f8a",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "J01/J04/Section7: actualcustomer need/value unknown, directadapter countercase, abstention and stopoffer route."
+      },
+      {
+        "id": "OL-SEC-04",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-SEC-04",
+          "selected_sha256": "4fbd37bdd3a76338208641b2c29137f0bdaee09b253a7f826930a7823a20fd63",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Sections2-6: selectedbuyer/selfservice/API/privateconsole/preview/bounded support, exclusionsandfallback."
+      },
+      {
+        "id": "OL-SEC-09",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-SEC-09",
+          "selected_sha256": "fd1f4b3c7d576455efed02cc70a3fa73113b1d0c237a5c882a3f2790e88e5c70",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "J01/J03/H1-S1: internalauthority map beforecollection; nocustomer authorityresearch or inferred universalcoverage."
+      },
+      {
+        "id": "OL-SEC-22",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-SEC-22",
+          "selected_sha256": "47ac48ff72d3e9d2aa7a99d36ed88b095de17455c773b5bcab9c0217c445fee5",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Section6 consumercontracts/Section7 acceptance: future buildplacement withouttickets; actual UX/runtime proofs later."
+      },
+      {
+        "id": "OL-SEC-23",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-SEC-23",
+          "selected_sha256": "f04fe49670ec588b8f1ec1ca280013207a303c416579e2226dde6ee6c1b54e6f",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Section7/J08: strongestcountercase, source/ABN/Philadelphia/exclusion/revisitgates, no false commercialranking."
+      },
+      {
+        "id": "OL-HANDOFF-08",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-HANDOFF-08",
+          "selected_sha256": "393a8e247911f58de0f0ed8148899f0d3b8823d8762e53fc3cca312700b23ef2",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "J01-J03/J07/J08: selfservice signup/purchase/onboarding and bounded measuredsupport with actual gates."
+      },
+      {
+        "id": "OL-USER-01",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-USER-01",
+          "selected_sha256": "ee4cecdc42b63a3e3b409ad2aeaef9b6fad185defcf16abd4536d24cf3cb87e7",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Sections6-7: oneassigned design, independentreview, rootacceptance; no implementation or prematureO6completion."
+      },
+      {
+        "id": "OL-A2-0206",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0206",
+          "selected_sha256": "966cf05b09656e36eae24985889d024296ad504a696c136abb8c3073b40002e1",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Task, ownership, upstream types/storage/current controls, states/failure/resources/consumer placement specified. Detailed H2-H6 and actual composed implementation remain their original duties."
+      },
+      {
+        "id": "OL-A2-0209",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0209",
+          "selected_sha256": "51a752b3d87cc7ba80a76d405b71752449134ab0c6c41a91ce9ad743942baf1f",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Discovery/real preview/signup/activation/queue/history/no-contact/empty/stale/correction/preference/export/billing/developer/accessibility paths preserved. Digests deferred by actualQ3; H2-H6 wireframes/prototype sources and actual proof remain."
+      },
+      {
+        "id": "OL-A2-0230",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0230",
+          "selected_sha256": "338863eea1b0260316eed5962e960c7416d785197b844570f04bd63bf07d24cf",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Console task and fixed export usable without manual API calls; unfamiliar-user independence unverified. H7/I3/I4 actual mounted task evidence remains; W13 is not a ticket or completion record."
+      },
+      {
+        "id": "OL-A2-0245",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0245",
+          "selected_sha256": "b04539683bffe9dc6babe6242dc503eb4216845c9cacdca28604531d71c7a7e9",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "ActualQ3clause5 confirms no custom contact/eligibility service. Deliberate revised business scope/Q4 and exactQ5 remain revisit gates."
+      },
+      {
+        "id": "OL-A2-0287",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0287",
+          "selected_sha256": "71dad2801fe9d36deb2c715512424c4fa76d31719bd6c936ccf06310d38a10a4",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "ActualQ3 selects TorontoD8J2 API/private console; historical Florida UI/digest/territory feed not initial scope and not disproved market. Original alternate duties remain."
+      },
+      {
+        "id": "OL-A2-0306",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0306",
+          "selected_sha256": "0fe39e9abe25c9578db0c64beaaba5fcabe5fa4ad14ca7dab2e9b4d0b898a6b2",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Abstain/unsupported/delay/uncertainty are explicit, no bespoke source/contacts or unbudgeted uptime/integration promises. Yield separate from precision; actualI1/I3 proof unpassed."
+      },
+      {
+        "id": "OL-A2-0317",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0317",
+          "selected_sha256": "de15ae82a6b23943f196abb2b01266a27e0494b5c94407b59512d6050f689667",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Task-selected native reference/revision/resource/assertion/evidence/observation/coverage fields replace inappropriate sales card. Documented name/location only if actually admitted in G2 projection, never invented mandatory contacts. H3 detailed rendering remains."
+      },
+      {
+        "id": "OL-A2-0318",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0318",
+          "selected_sha256": "6f804cdc3068273bf5bfce27cbc814575532583b0d75e3ce74bb5cb7dec87bc9",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Private reference list and F5 state preferences retained, explicit session seam; bounded local state view not arbitrary API filter. Territory/type/event saved-query object and digests not selected; fixedCSV remains. H3/H4 detail pending."
+      },
+      {
+        "id": "OL-A2-0319",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0319",
+          "selected_sha256": "f1237ae8c44ee5438ec1986dfbb5fb89f57bfc118eeb4c6b01591941e5ab1eae",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Actual real coverage/permitted preview before lawful paid activation, with exact internal owner/gates; synthetic format demo insufficient. Missing authority/availability holdsoffer; console first-task path requires no manual API call."
+      },
+      {
+        "id": "OL-A2-0325",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0325",
+          "selected_sha256": "6520a0879ec9c700e842f61386de6ea1f3d53f9f30aa3de25b058aed810faab4",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "All seven working exclusions explicitly retained byQ3, with fixedauthorized private reference list distinct from proprietaryCRM merge/shared enrichment; revisedscope before added service."
+      },
+      {
+        "id": "OL-A2-0379",
+        "original": {
+          "file": "R20",
+          "selector": "Markdown table first column = OL-A2-0379",
+          "selected_sha256": "3e8b503079e05fc2f00fe92fadb0efc87b20f6e2a8958f905d0382453f739f3d",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "F1/F2/source owner supplies authority/issuer/resource map and source admission before crawling/serving; customer provides only authorized native reference, no authoritydiscovery burden. OBS-A1-03 remains."
+      }
+    ],
+    "packet_acceptance": [
+      {
+        "id": "AC-A2-01",
+        "original": {
+          "file": "R21",
+          "selector": "[duty_id=AC-A2-01]",
+          "selected_sha256": "f1e862c8bc2bb4689a7501e0ca0bcf0bfa653c19826f8070ac6a71870cc426e3",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "Sections1-3/7 separate selectedbuyer/job/geography/delivery from private machinery, deferredSDK/digest/webhook and alternatebranches; exactQ3 adoption, Q4/Q5 later."
+      },
+      {
+        "id": "AC-A2-02",
+        "original": {
+          "file": "R21",
+          "selector": "[duty_id=AC-A2-02]",
+          "selected_sha256": "f03d64474813dce4778af96ab9e0a7a9435c0148643b44cde89c35df5f32a039",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "F1-F3/J01-J08 andinterfaces identify evidenceclass/currentverification; no adoptedprice/quotas/SLO/stack/sourcegrant or implemented capability. Actual preview is gated, not defaulted."
+      },
+      {
+        "id": "AC-A2-03",
+        "original": {
+          "file": "R21",
+          "selector": "[duty_id=AC-A2-03]",
+          "selected_sha256": "4d5dcbe563ddfbf812715c33f27221d27b4c6035e25c1bc9b70de553f09800b9",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "Section7 preservesE1/E4 deep alternatives and depth-exception/ABN/Philadelphia limits; no new marketranking or repeatdossiers. J2 original stress work remains."
+      },
+      {
+        "id": "AC-A2-04",
+        "original": {
+          "file": "R21",
+          "selector": "[duty_id=AC-A2-04]",
+          "selected_sha256": "7b73b18cefd69b3f44db41b355998bf11be8a00b3236c0cf684f9a9e2733d402",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "J07/J08 consumeG6 full cash/work accounting: source/product/company, paidmonth/recurring/oneoff/sharedallocation/founder noncash distinct. No cost or workforecast from H1; actualG6/I3 observations remain."
+      },
+      {
+        "id": "AC-A2-05",
+        "original": {
+          "file": "R21",
+          "selector": "[duty_id=AC-A2-05]",
+          "selected_sha256": "e9272a03f4bc639dbd0da9ffad5a4a28428d173709e21af2355cfc9fb2cf2c54",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "J01-J08 standardselfservice and bounded support with activefounder/no inventedhourcap; allworkingexclusions dispositioned, failed/assisted interventions counted. H7 actualwalkthrough and G6 observedwork remain."
+      },
+      {
+        "id": "AC-A2-06",
+        "original": {
+          "file": "R21",
+          "selector": "[duty_id=AC-A2-06]",
+          "selected_sha256": "f2caea0792b52a0dbbf88e8c544c871defec5371020a54651b4f0073121a55ab",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "Section7/Openquestions separate design/source/engineering/buyer/launch/reuse verdicts; originalOBS owners/readouts/evidence/blockedclaims retained, nofixture substitution."
+      }
+    ],
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A1-01]",
+          "selected_sha256": "dc1ab2cafaf55121bdef18fd4153e8e8686fbfcb4c3f2c41f9a5f44502b9c8ef",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "No original-chat authentication claim; independent design uses accepted locally inspected notes. Coordinator exactrecovery gate retained."
+      },
+      {
+        "id": "OBS-A1-02",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A1-02]",
+          "selected_sha256": "8c83c068b30567af94b6a35bc9d62e1bf42bd0cbb9d612cc400aba2c5cd2f951",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "No originalChicago sample reproduction/population inference; no source replay. Original protocol/source owners retain newdated versus historic evidence distinction."
+      },
+      {
+        "id": "OBS-A1-03",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A1-03]",
+          "selected_sha256": "d08fac6b297ec209b397903acd6bbf23e9aa54f1949fb7620c66b81700c79470",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "J01/J03/H1-S1 withhold realpreview/customeradmission until current exact intended-use/source evidence; U01-U06 are not fulfilled by Q3."
+      },
+      {
+        "id": "OBS-A1-04",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A1-04]",
+          "selected_sha256": "278f68d445392ba1cb52af8e88f7f59492cdcab0d22e653b8b090c2169d770a9",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "J04/J08 expose unchanged/missing/partial intervals and unmeasuredwork; actual sufficient sourcecycles/representative labels/work remain B3/C/I/G6."
+      },
+      {
+        "id": "OBS-A1-05",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A1-05]",
+          "selected_sha256": "3deff5dd49bde3d84b09fc968ec584eba6565302326b37bd7735980fa52b56da",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "J01-J04/J07 andI3handoff separate qualified budget, usefulactivation, assistance, repeat/payment/renewal; no field workor actual buyer outcome."
+      },
+      {
+        "id": "OBS-A1-06",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A1-06]",
+          "selected_sha256": "ac2744ce7b4a2f4328325e5327ed9526c93137bff49edc4775ca147121af89cd",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "No independentbackup/restore claim for research; existingstorage/heldfile conditions unchanged, no metadata inspection of held originals."
+      },
+      {
+        "id": "OBS-A2-01",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A2-01]",
+          "selected_sha256": "acad0d957e28bc99808afc15422b4b5f9fe74f09fd348775f7b2a71af660c6a0",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "All journeys are prospective; actual mounted account/tenant/delivery/usage/correction/restore/provider traces remain later G5/I4/O6assigned owner."
+      },
+      {
+        "id": "OBS-A2-02",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A2-02]",
+          "selected_sha256": "cf7de85b65bb176bbe8c23120b4acf15d1d9897822eacc9281780259d6b9cdbb",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "No factoryreuse from shared schemas/IA; original second/thirdsource implementation/operation/customerfollowup and work/cash/overlap evidence remain."
+      },
+      {
+        "id": "OBS-A3-05",
+        "original": {
+          "file": "R22",
+          "selector": "CSV[obligation_id=OBS-A3-05]",
+          "selected_sha256": "57356edda22f0dfdae4993996e25bad508babaf8e32cccca33dea0b9fba1ff2e",
+          "selected_hash_basis": "json"
+        },
+        "H1_claim_disposition": "Nativepermit case does not establish corporate/owner identity; originalC13/B1/B3 supply/linkage and strongerclaim gate retained."
+      }
+    ],
+    "RC": [
+      {
+        "id": "RC-1",
+        "original": {
+          "file": "R23",
+          "selector": "Explicit remaining consolidation duties / RC-1",
+          "selected_sha256": "c01be54a28182e55183c341aefeb67cd1b58594dbb25afb73aea5f8116c4dc87",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "No dependency on unaccepted legacy novelty or assertion of archivewideconservation; material future reliance returns to root/affectedowner before acceptance."
+      },
+      {
+        "id": "RC-2",
+        "original": {
+          "file": "R23",
+          "selector": "Explicit remaining consolidation duties / RC-2",
+          "selected_sha256": "77e5b0f1ed0336c1e4ac62f4a6c949f60124b6d2081b66eae7e055d7054034b8",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Exact current evidence refs verified for design; no originalbodyreplay or renewedsourcepermission. Held/private locators untouched."
+      },
+      {
+        "id": "RC-3",
+        "original": {
+          "file": "R23",
+          "selector": "Explicit remaining consolidation duties / RC-3",
+          "selected_sha256": "5bf6146f804afb51386af42329bcaf101b4af068149198c8542684b2341241ee",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Zero newrequirements; allpriorproposed. O1/O2 explicit normative disposition and exactQ5 remain."
+      },
+      {
+        "id": "RC-4",
+        "original": {
+          "file": "R23",
+          "selector": "Explicit remaining consolidation duties / RC-4",
+          "selected_sha256": "56e02b36210e44f2d32987d8e872af4cc164f98426fb8f3c2448272279f26c4a",
+          "selected_hash_basis": "text"
+        },
+        "H1_claim_disposition": "Full referenced originals and allcompoundlayers retained; sectionmap cannot substitute for their meanings. Independentreview required."
+      }
+    ]
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0001",
+        "selected_sha256": "29285ea0ded2ddc540fb9d50ed63f5b90e4318b95d2d120fad42929b2217916b",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/0"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/0"
+        },
+        "original_definition_sha256": "c49dc762676754226b6933b5812a6b63a63364f610fbcf5f98b8e1a4b739c0d1"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J01/J03/J05: exact use/channel/current policy gates precede preview, private matching and serving; unrelated permitted tasks can continue."
+    },
+    {
+      "id": "REQ-POL-0002",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0002",
+        "selected_sha256": "d99d4119a1e0d63f87c036b97edb7759f9c509ec2a174925df55b2a85d73553a",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/1"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/1"
+        },
+        "original_definition_sha256": "644f1e41135b7d32d1551585a9328a2fb20ea7f27c8a4f406e29832c80fd8d64"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H1_claim_disposition": "J05/J06: all contributing-input lineage and restrictions reach evidence, console and fixed exports; public projection is separately gated."
+    },
+    {
+      "id": "REQ-POL-0003",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0003",
+        "selected_sha256": "89f63602ed11a06cf7dfc21a7b1a3401d76d1ca9b76e1ccb8e59d25e65e42109",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/2"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/2"
+        },
+        "original_definition_sha256": "911235c89c55f15793cc1b1e12023d9b82e60792a0573c0ed0d31601ec773bd4"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H1_claim_disposition": "J08: operator and optional agent roles cannot widen admission; current authority and supported transitions remain upstream-owned."
+    },
+    {
+      "id": "REQ-POL-0004",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0004",
+        "selected_sha256": "8985e3800494b2f0e064a4a826f305d65e13e50c4ddf59a81a49bb98c16c63ae",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/3"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/3"
+        },
+        "original_definition_sha256": "a0feb661e89b83e8744d5563bf940304d820bec6d842fb91d334a0d34820a2f1"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H1_claim_disposition": "J01/J03/J07: minimum input/support fields, no contact enrichment or eligibility claims; source IDs remain potentially linkable."
+    },
+    {
+      "id": "REQ-POL-0005",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0005",
+        "selected_sha256": "03eedffb6c9bacb4127209b3639387691915671f3fa7f7e8ccc126f05a2398ac",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/4"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/4"
+        },
+        "original_definition_sha256": "c9200fd8c084072c15345da2760aafdbc260e24482dae81bb1cf4ce02eb9208b"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J05/J06/J08: controlled-copy propagation, permitted residuals, unavailable replay and feasible recipient repair; no remote recall claim."
+    },
+    {
+      "id": "REQ-POL-0006",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0006",
+        "selected_sha256": "7fa2336a3d728e715e811530d3d54714c8187b4d41876959ea3edbd2009b6706",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/5"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/5"
+        },
+        "original_definition_sha256": "ca88a824714b0745b63e3e0f73d35e8d5939bcf7cfb6af8fdcee56d652993af3"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "H1_claim_disposition": "J01/J03/J06: source/version/date/attribution and nonendorsement notices follow permitted projection; actual public layer unpassed."
+    },
+    {
+      "id": "REQ-POL-0007",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0007",
+        "selected_sha256": "26f5cc37d2b12c807ef905497ddab24501e87bb1921e108a21514384f31ea35b",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/6"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/6"
+        },
+        "original_definition_sha256": "917d32717516d73ed1713e4f09c11303716a37911b94559148fd288ea69d13a8"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "H1_claim_disposition": "J05/J08: policy change/expiry stops affected reliance; restoration requires current evidence and does not resurrect semantic heads."
+    },
+    {
+      "id": "REQ-POL-0008",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0008",
+        "selected_sha256": "799e453af896e3a1a74f9c3ad8e5372febdaab9f5192f593ce6288fd2bc5f2cb",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/7"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/7"
+        },
+        "original_definition_sha256": "afe8313534872f58dcfb667c668994845a4a6ad68a06120868cab84a27aad185"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J08: no source collection in H1; later collector retains approved transport/method and challenge/denial controls, no customer-supplied arbitrary URL."
+    },
+    {
+      "id": "REQ-POL-0009",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0009",
+        "selected_sha256": "b9cf520590f5bc854482b4520a242abcab6fd4801618dfc07d4ae4900e5c6289",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/8"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/8"
+        },
+        "original_definition_sha256": "16fa18925079f1ac547dc7bf0e765feb8b9d0b5d2afe27bf32634bf2c8735991"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J01/J03/J05/J06: subscription does not grant universal embedding/resale; actual downstream recipient/copy terms and correction duties remain."
+    },
+    {
+      "id": "REQ-POL-0010",
+      "original": {
+        "file": "R24",
+        "selector": "Spec requirements emitted / REQ-POL-0010",
+        "selected_sha256": "716905fd1295813d532ca8d7798d1fa05d255a88aeb717ecf77d9b6329e2cf3c",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/9"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/9"
+        },
+        "original_definition_sha256": "284cdebbaa6c6687d2004456ceb463acebe7f7c35bf52af520dbd556a5718432"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J01/H1-S1: G7 synthetic/schema/docs licences separate from real preview data and exact publication authority."
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "original": {
+        "file": "R27",
+        "selector": "[req_id=REQ-TIME-0001]",
+        "selected_sha256": "79ae52dab12f9f9bff7f1a8374817bf7336e693212d3bcd7f700b58b7b5d118d",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/10"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/10"
+        },
+        "original_definition_sha256": "8d476c7edaf3248d021f2eae4f8b2d1fcfe99f217a33e48f3db6b2edfeea309f"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J04/terminology: native event/effective, publication, observation and inference clocks retain nulls, precision and scope."
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "original": {
+        "file": "R27",
+        "selector": "[req_id=REQ-TIME-0002]",
+        "selected_sha256": "723dbd08d5e870d9cfe3b8f9ae6a390ef646d744a2530dbc8d0741ecbbadb421",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/11"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/11"
+        },
+        "original_definition_sha256": "c725c09db6df9d2ac7080b83a49a820077f4e3b7247d2759be36d4f9af5df714"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J05/J06: current/as-published/as-delivered are distinct; correction appends versions and lost history is not reconstructed."
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "original": {
+        "file": "R27",
+        "selector": "[req_id=REQ-TIME-0003]",
+        "selected_sha256": "583c78e096ac056e73a3096f2628372a5a207552074ba6c4ba2a487f9018eac0",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/12"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/12"
+        },
+        "original_definition_sha256": "3601cdf9842b39185b7413f80746308d1b36c7d267862e330f870d95f9e6247e"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J04/J05: historical additions, partial missingness, key/epoch replacement and administrative state never imply new business activity or closure."
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "original": {
+        "file": "R27",
+        "selector": "[req_id=REQ-TIME-0004]",
+        "selected_sha256": "70f58755c4b3f4c6069375747c8cbd35d28adb5a63436f89de9a5580fd34bf67",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/13"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/13"
+        },
+        "original_definition_sha256": "cd07d38d962259597aff2f0df6af31c8a818b281f12ceedd7439b5d12a56f561"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J01/J04/I3 handoff: no real-time, earliest, useful lead or buyer-actionability claim without actual separate availability/decision evidence."
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "original": {
+        "file": "R28",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0001",
+        "selected_sha256": "2d35396f5090eac266a6aaf7d497b74b71b93f29af58e5c31b9e14eaa1881cf8",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/14"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/14"
+        },
+        "original_definition_sha256": "449d9861e206e49b9c6fc98beb81048da78ae9cfd7c605c76731bc96f71369cc"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J05/J08: native revision/resource/clock/policy meaning remains isolated; no new source, forced equivalence or indefinite replay."
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "original": {
+        "file": "R28",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0002",
+        "selected_sha256": "7430c2b0259c581c6d88be49a93d4cc6c56d384317f32a8b08493c20f45888ac",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/15"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/15"
+        },
+        "original_definition_sha256": "796b4280c136c47ee1ed53232b9d75b9cbb811c22f047e57185bf03cd080a73b"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "Section7/J08: explicit stop/hold and Toronto D2a J3/D3 J1/Cardiff alternatives; expansion needs actual distinct value, budget union and revised scope."
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "original": {
+        "file": "R28",
+        "selector": "Spec requirements emitted / REQ-GROWTH-0003",
+        "selected_sha256": "09c610dc5e6913c508a9158af1a0bfe52280ca5a7827daf0f9e542036ece60e3",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/16"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/16"
+        },
+        "original_definition_sha256": "e58367d345fa33c1272fef3526293de2f1e5aced7f27148e51e90663a87dee42"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J08/I3/J2 handoff: first/second/third-source work and founder support remain measured later; no reuse economics from a UI design."
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "original": {
+        "file": "R29",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0001]",
+        "selected_sha256": "699469e292a39dfa84008dfdbf26df50c8f903de6ea3e97fa474ad841b035532",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/17"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/17"
+        },
+        "original_definition_sha256": "ce582a1ed15e4b90a33e1ef6511ab183e0bf06861ea299480570e0050ae475e9"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J04/J08: consume accepted batches and actual publication only; failed partitions cannot become complete baseline or missing records."
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "original": {
+        "file": "R29",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0002]",
+        "selected_sha256": "755a3373d4e60a3117a6fa8a7e9885ca998e079e55f236efd1a8f4fe8801dfef",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/18"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/18"
+        },
+        "original_definition_sha256": "a07bbda9d561a950cedd9690df67f2d096844be9e0e7710635962336058eccde"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/terminology: exact lexical native IDs and missingness/date states preserved; unmapped/quarantined data stays explicit, not coerced."
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "original": {
+        "file": "R29",
+        "selector": "/new_requirements[req_id=REQ-ACQ-0003]",
+        "selected_sha256": "872752cecacaf9fe6c7ad714c857a197257083b06bb706d82862bfd68dd24194",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/19"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/19"
+        },
+        "original_definition_sha256": "4a0afc3334a2b72410c2e8e95b6f7d0d255921d7a2695f17dcac63b96f38ef7c"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J04/J05: completeness/history/replay separate; source replacement/fiscal gap resets, partial absence cannot imply deletion."
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "original": {
+        "file": "R30",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0001]",
+        "selected_sha256": "002ec4b2dd7d8801b1585c7a9fe967c2f4fbca7524ad5cba5eb56ef9c5caedf5",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/20"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/20"
+        },
+        "original_definition_sha256": "88d3ab224f8b3944811427e214c810359ca2a6091e4ff14b35e2f9933c939eaf"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/terminology: scoped native reference, revision and case differ from project/site/legal organization; no recycled or address-derived identity."
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "original": {
+        "file": "R30",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0002]",
+        "selected_sha256": "16ce08243cb30790b1ee3bad8198649d1d7927b4d73be27c19e4e4bdcffd5e04",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/21"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/21"
+        },
+        "original_definition_sha256": "904905e2ecaf96ca1fb732855ca4c903b3f164a02fdcd5f9379a926965c6c67f"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J05: same-claim correction keeps identity, split successors remain explicit/ambiguous and reversal appends; H5 owns adjudication."
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "original": {
+        "file": "R30",
+        "selector": "/new_requirements[req_id=REQ-IDENT-0003]",
+        "selected_sha256": "92089f61d376bd30223110150c798c1e3d5bd50fadc6f9545efe5b72b57ad9dd",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/22"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/22"
+        },
+        "original_definition_sha256": "8474f2d3dbb1195ecafa053fe20438b6a797b1cfb319323c99d7140ca47e23ed"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J05: exact selected modes and current rights; private reference lookup does not leak or create shared evidence; unavailable history explicit."
+    },
+    {
+      "id": "REQ-NORM-0001",
+      "original": {
+        "file": "R31",
+        "selector": "/new_requirements[req_id=REQ-NORM-0001]",
+        "selected_sha256": "01b6fb107a4f8d5cd21d68f41d4e50824383295a274e8681cc9b50c46cf7ebd2",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/23"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/23"
+        },
+        "original_definition_sha256": "676c83ceadae72b6d593889f7e3a2782ad4734a93a7a2c2cfa19eb554f7bd34a"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J04: native mapping versus meaning versus interpretation separated; future completion anomaly and mapping repair are not source/physical event."
+    },
+    {
+      "id": "REQ-NORM-0002",
+      "original": {
+        "file": "R31",
+        "selector": "/new_requirements[req_id=REQ-NORM-0002]",
+        "selected_sha256": "fa97a40d4a2f1f249cc3d5ec78a55eb628282f137e5b3281fb75743a5c0008e1",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/24"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/24"
+        },
+        "original_definition_sha256": "6380004c4bf981e40dafa7e9e8facf027659204d66c55c5e621a4389330d26c2"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03/J08: bounded supported matching or abstention; complete impact/current heads/policy required; no auto pick of an ambiguous candidate."
+    },
+    {
+      "id": "REQ-NORM-0003",
+      "original": {
+        "file": "R31",
+        "selector": "/new_requirements[req_id=REQ-NORM-0003]",
+        "selected_sha256": "4286fe4e5c041dfd4e020cab6c91ad2daf1c229ca3e8e4e3ba5e3f79e08c2947",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/25"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/25"
+        },
+        "original_definition_sha256": "32814dcdcc65724872bd4f8d21fdcecbfb05d0b15e1b5d8afc217690384b748e"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J07/J08/I3: private exclusions are not factual labels; quality/unknown/yield/work are separate, no confidence percentage or achieved quality from design."
+    },
+    {
+      "id": "REQ-EVENT-0001",
+      "original": {
+        "file": "R16",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0001]",
+        "selected_sha256": "4a9830ad524044521be6511ae6e0858d1a0c1a113492d5a1e66a200654a9ff10",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/26"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/26"
+        },
+        "original_definition_sha256": "6d0871da3e08ccc5eeca6ccb2c1cd967855bb8786e9174619b811f8a45967b93"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "Sections2/5, J03/J04: independent case/source/identity/coverage/private axes; native_reference_only, no physical opening/progress/legal inference."
+    },
+    {
+      "id": "REQ-EVENT-0002",
+      "original": {
+        "file": "R16",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0002]",
+        "selected_sha256": "2852c3a9bf3b2bf8ae9eac4c02d24db5227658bd192c6edf028270086ee32080",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/27"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/27"
+        },
+        "original_definition_sha256": "cdf720f9815745dc262fdb383e122359a012a31d2ff318ffbd5e8d551eb2edda"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J05: cause-aware same-claim repair and distinct successor/reversal semantics; no unearned current/as-delivered continuity."
+    },
+    {
+      "id": "REQ-EVENT-0003",
+      "original": {
+        "file": "R16",
+        "selector": "/new_requirements[req_id=REQ-EVENT-0003]",
+        "selected_sha256": "5edec9a91f08c56aaae608909396da8d723999eaadf6ecf340f3b000629bc2f8",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/28"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/28"
+        },
+        "original_definition_sha256": "62bea0242585bddd4007a2719182133e593f5a023aa8635a1c1c40a791663022"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J04-J07: sync versus attention versus required notice; dedup, private preferences, transport/reading distinction, no extra poll/retry/correction charge."
+    },
+    {
+      "id": "REQ-SEC-0001",
+      "original": {
+        "file": "R11",
+        "selector": "Spec requirements emitted / REQ-SEC-0001",
+        "selected_sha256": "87553f140e47e7e2b549c8e3486e3c723ec7483eebde3a107de868136029b474",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/29"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/29"
+        },
+        "original_definition_sha256": "494112f5b3a670be87fec6af7b9c9b64b53658de0e5ef97cbda4b26bbad27b00"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J02/J07: one verified owner, scoped API credentials, current generation, sensitive-action reauth and independent recovery; no enabled invites/reader."
+    },
+    {
+      "id": "REQ-SEC-0002",
+      "original": {
+        "file": "R11",
+        "selector": "Spec requirements emitted / REQ-SEC-0002",
+        "selected_sha256": "623946c78392ccf363e050f83e82362d5da733cc5e71c494cd5457e6a47aeb84",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/30"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/30"
+        },
+        "original_definition_sha256": "2dead7901c3ebe396ed867ce900a6f1dd4eaf4889b645a531a629f538b25a00a"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J03-J08: exact tenant/principal/role/current policy across console/evidence/export/support; separate operator capabilities and already-released limits."
+    },
+    {
+      "id": "REQ-JOB-0001",
+      "original": {
+        "file": "R32",
+        "selector": "Spec requirements emitted / REQ-JOB-0001",
+        "selected_sha256": "181c349cf0870af3740539eba88108de4d40965147565d3f259bdbc3eef35526",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/31"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/31"
+        },
+        "original_definition_sha256": "2e3dcced520152860ca5e4fcc218327a642988c4b7268e4a8b7335424cd7eaee"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "H1_claim_disposition": "J05/J08: durable unknown effects, cumulative finite work and pending correction remain G4/G2-owned; retry is not new budget or duplicated effect."
+    },
+    {
+      "id": "REQ-JOB-0002",
+      "original": {
+        "file": "R32",
+        "selector": "Spec requirements emitted / REQ-JOB-0002",
+        "selected_sha256": "8a36a2339c4fda0b86c5733de5d03682887bdf08c621ce3d24358f3073f75041",
+        "selected_hash_basis": "text"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/32"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/32"
+        },
+        "original_definition_sha256": "97093caa95c60d8ae6f1ec8912b46fdda6f89272d98cbac16526c408bb771aea"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J08: optional repair proposal requires independent exact artifact/evidence/authority release and rollback chain; human decisions remain unpassed."
+    },
+    {
+      "id": "REQ-OPS-0001",
+      "original": {
+        "file": "R33",
+        "selector": "/new_requirements[req_id=REQ-OPS-0001]",
+        "selected_sha256": "3420b002bfe9ab8508ac7d24bb9a4226e90d9ce968ad05c026be44b8ca371642",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/33"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/33"
+        },
+        "original_definition_sha256": "8fbe2b32793feee2347021761f78efd3eb6199784a2dfd15d5cb68bbf662a3b2"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J05/J08: current-control witness and fencing before recovery; unavailable complete frontier can force reset-only, not invented continuous recovery."
+    },
+    {
+      "id": "REQ-OPS-0002",
+      "original": {
+        "file": "R33",
+        "selector": "/new_requirements[req_id=REQ-OPS-0002]",
+        "selected_sha256": "ddf50c5ce09069952741f83a52356a81758c2f88237b2ac2c1db6779db3e40be",
+        "selected_hash_basis": "json"
+      },
+      "accepted_chain": {
+        "G6": {
+          "file": "R25",
+          "selector": "/existing_requirements/34"
+        },
+        "G7": {
+          "file": "R26",
+          "selector": "/existing_requirements/34"
+        },
+        "original_definition_sha256": "9e251568015b3f47a7bb15947a135a5cf20384d6b09ec6cfa1f7bbd18e044bef"
+      },
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "H1_claim_disposition": "J01/J08: no SLA or observed weekly work from scenario; actual deployment/incident/canary/work evidence and human decisions remain later gates."
+    }
+  ],
+  "new_requirements": [],
+  "reserved_unused": "REQ-UX-0001..0099",
+  "composition_inspections": [
+    {
+      "case": "Allowed baseline control versus ambiguous input",
+      "entrypoint": "createBaseline -> LookupItem -> J03/H3",
+      "decisive_input": "lookup status/support",
+      "readout": "success has supportedcases; ambiguous has cases=null, no fabricatedchooser/case; no-match staysempty qualifiedquery.",
+      "evidence": "Exact G2 schema + primary J03/§5; designinspection only."
+    },
+    {
+      "case": "Ready export or successfulretry then permission revoked",
+      "entrypoint": "getExport/downloadExport/getCase -> current G3/F6 gate -> J05/J06",
+      "decisive_input": "current authorization/policy epoch",
+      "readout": "Ready/completed effect never bypasses currentgate; no directrawURL; safe restricted/reset/unavailable, oldoutsidecopy not recalled.",
+      "evidence": "G2§§4-6/G3§5/F6§3; no runtime test."
+    },
+    {
+      "case": "Baseline/watchlist generation changes",
+      "entrypoint": "deleteReference -> bound cursor -> getChanges/J04",
+      "decisive_input": "watchlist/auth/policy/projectiongeneration",
+      "readout": "Reset/rebaseline, not silent mixedselection or no-change success. Preference-only attention does not mutate source/referenceidentity.",
+      "evidence": "G2§4/F5§5/H1-S2; no runtime test."
+    },
+    {
+      "case": "Pending cancellation/providerunknown",
+      "entrypoint": "cancelSubscription -> getSubscription -> J07",
+      "decisive_input": "provider confirmation/localstate",
+      "readout": "202 request never says cancelled; reconciledperiod/end and access explained separately; no newchargeidentity ontimeout.",
+      "evidence": "G2 SubscriptionView/§5; no provider act."
+    },
+    {
+      "case": "Public realpreviewauthority or actualavailability missing",
+      "entrypoint": "H1-S1 -> J01 offer -> H2checkout",
+      "decisive_input": "exactpublicrelease/currentU01U05/actualsourceevidence",
+      "readout": "Holdoffer; syntheticexample remainsformatonly and cannot satisfy realpreview duty.",
+      "evidence": "Q3clause2/F1M08/G7§5/OL-A2-0319; actual gate unpassed."
+    },
+    {
+      "case": "Ordinaryquota exhausted/cancelled withnecessarycorrection",
+      "entrypoint": "G3 CorrectionAuthority/NoticeReleaseCheck -> existing narrow G2 path -> J05/J07",
+      "decisive_input": "exact obligation/recipient/operation/payload/currentbasis, not customerpurpose label",
+      "readout": "Only admitted bound correction; no ordinarypayload bypass. Missingauthority/budget -> pendingownedservice, no dropped duty/extra charge.",
+      "evidence": "G3§5/F6§6/G2§5; no runtime proof."
+    }
+  ],
+  "gates": [
+    "Actual Q3 clauses1-8 accepted; historicalproposal pendinglanguage superseded.",
+    "Phase0 full lawfuluse/profileableactualfiles/testablebuyer task conjunction remains; no actualsource/customerstudy performed.",
+    "F1U01-U06 current exactsource/customer/privateinput/notice/processor/publicrelease remain.",
+    "H7 actualfounderwalkthrough distinct from actualI3 buyer/source/payment/renewal evidence.",
+    "AllOBS/RC open at originalscope, including actualmountedruntime and demonstratedreuse.",
+    "Q4/J3 price/limits/support/recovery tradeoffs; exactversionQ5/O5; acceptedmandatoryO6; noimplementation/decomposition/tickets.",
+    "ABN/C16 currentroundexclusion only; entireoriginalsource/fullthirdapp atpositive reliance. Philadelphiaunresolved/unranked/Q20unsent. C8Q9/C9Q11/C10Q15Q16/C15Q17 and allprivate/retentionholds unchanged."
+  ],
+  "author_checks": {
+    "original_requirement_sources_verified_against_full_G7_definitions": [
+      "REQ-POL-0001",
+      "REQ-POL-0002",
+      "REQ-POL-0003",
+      "REQ-POL-0004",
+      "REQ-POL-0005",
+      "REQ-POL-0006",
+      "REQ-POL-0007",
+      "REQ-POL-0008",
+      "REQ-POL-0009",
+      "REQ-POL-0010",
+      "REQ-TIME-0001",
+      "REQ-TIME-0002",
+      "REQ-TIME-0003",
+      "REQ-TIME-0004",
+      "REQ-GROWTH-0001",
+      "REQ-GROWTH-0002",
+      "REQ-GROWTH-0003",
+      "REQ-ACQ-0001",
+      "REQ-ACQ-0002",
+      "REQ-ACQ-0003",
+      "REQ-IDENT-0001",
+      "REQ-IDENT-0002",
+      "REQ-IDENT-0003",
+      "REQ-NORM-0001",
+      "REQ-NORM-0002",
+      "REQ-NORM-0003",
+      "REQ-EVENT-0001",
+      "REQ-EVENT-0002",
+      "REQ-EVENT-0003",
+      "REQ-SEC-0001",
+      "REQ-SEC-0002",
+      "REQ-JOB-0001",
+      "REQ-JOB-0002",
+      "REQ-OPS-0001",
+      "REQ-OPS-0002"
+    ],
+    "requirement_count": 35,
+    "source_check": "Exact named authoritative files/objects, no repositorydiscovery; all sourceobjects matched retained full original definitions.",
+    "scope_integrity": "Original3Q/2D/3criteria;11A2/19trace/6AC/9OBS/4RC have individual claimdispositionrefs. Counts are navigation only; independent fullmeaningreview pending.",
+    "limitations": "No product validator, prototype, runtime/customer test or actual publicartifact; checks verify reference integrity and documentary composition only."
+  },
+  "resource_use": {
+    "source_actions": 0,
+    "search_queries": 0,
+    "documentary_requests": 0,
+    "native_requests": 0,
+    "inference_requests": 0,
+    "software_downloads": 0,
+    "accounts_payments_messages_publication_implementation": 0,
+    "actual_tokens": null,
+    "actual_cash": null,
+    "active_compute": null,
+    "actual_founder_work": null,
+    "availability_end": null,
+    "wall_and_allocated_budget": "Root existing execution record;45wall/125allocated from14:05:10UTC;deadline14:50:10UTC",
+    "availability_note": "Author draft frozen at frozen_at; available for actual grouped reviewer findings. Root records final actual availability end separately; tokens/cash/active compute unknown."
+  },
+  "files": {
+    "R01": {
+      "path": "docs/design/H1_artifacts/P01_scope.json",
+      "sha256": "a61053163127d631d4032f2367ff22d7ce85c8e0f3d69a904b5b428bc757923c"
+    },
+    "R02": {
+      "path": "docs/planning/units.json",
+      "sha256": "4c46acf27e01bf53f27e790002fcbf0cff29d689517f4f818f711bdae30b330a"
+    },
+    "R03": {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "929db84cde6480ab6fb6c327d00da351cb84df022593d3a1487a1c2ede478daa"
+    },
+    "R04": {
+      "path": "docs/research/E4_initial_wedge_scope_decision.md",
+      "sha256": "c149cfa7d75452fcf7f7dcf4a9e43738653b68d3139cbe14b60ef927c144b4fb"
+    },
+    "R05": {
+      "path": "docs/research/D8_normalized_data_market.md",
+      "sha256": "ac1d9d62b128eed99a4f85238029fd905c1f92a2a90cab5cc7267c4d2bd0262e"
+    },
+    "R06": {
+      "path": "docs/research/E1_entry_market_portfolio.md",
+      "sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6"
+    },
+    "R07": {
+      "path": "docs/design/F1_selected-source-admission-and-intended-use.md",
+      "sha256": "77a5b5cbce509a86d13bb2550b0bbb1872af07f1e80e613d7038a136d31de886"
+    },
+    "R08": {
+      "path": "docs/design/F5_cases-events-materiality-and-delivery-meaning.md",
+      "sha256": "3a69fd3456ee527f6672c85f7d698d629d197ecbbff539e7ba0e4743be91dd86"
+    },
+    "R09": {
+      "path": "docs/design/F6_provenance-policy-propagation-and-suppression.md",
+      "sha256": "57235d7e8e1235b34d5ef51fe469f7326070cff14e9234eca713277ba839fc77"
+    },
+    "R10": {
+      "path": "docs/design/G2_persistence-api-and-transaction-contracts.md",
+      "sha256": "3beeef66ef63374d6434522c2c42633dae1dc4278e80b30f7732c85c0fd5340b"
+    },
+    "R11": {
+      "path": "docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687"
+    },
+    "R12": {
+      "path": "docs/design/G6_economics-workload-and-operational-controls.md",
+      "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96"
+    },
+    "R13": {
+      "path": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+      "sha256": "cc6d8c9af4090dc8f99dacb702bf739d47cbc915ba95e30379e2195877de0671"
+    },
+    "R14": {
+      "path": "docs/design/G2_artifacts/P01_schema.sql",
+      "sha256": "99294ad12930f96e56aaccec7d777b10dc1574999702d23722b21aa9c1750162"
+    },
+    "R15": {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38"
+    },
+    "R16": {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be"
+    },
+    "R17": {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2"
+    },
+    "R18": {
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982"
+    },
+    "R19": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891"
+    },
+    "R20": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b"
+    },
+    "R21": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122"
+    },
+    "R22": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a"
+    },
+    "R23": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3"
+    },
+    "R24": {
+      "path": "docs/research/B1_access_rights_framework.md",
+      "sha256": "e1a6b4e3626fc87d6384a720880e6d3d0856951f9b80857b72e25a12856746ea"
+    },
+    "R25": {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f"
+    },
+    "R26": {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999"
+    },
+    "R27": {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406"
+    },
+    "R28": {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc"
+    },
+    "R29": {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    "R30": {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e"
+    },
+    "R31": {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17"
+    },
+    "R32": {
+      "path": "docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d"
+    },
+    "R33": {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87"
+    }
+  },
+  "conservation_status": "Every inherited original owner, compound meaning, closure condition and acceptance layer is retained without waiver. All35 prior requirements remain proposed, every layer unpassed, RC3/O1/O2/O5 adoption outstanding. All9 OBS remain open with complete original owner/readout/evidence/blocked claim/landing; RC duties remain at original reliance triggers. H1 contributes design only. Original trace historical status is not current unit-acceptance authority. Exact references point to complete originals, not shortened replacements.",
+  "interface_status": "Primary §§4-6 consumers; exact original types/enums unchanged. Every release rechecks current G3/F1/F6 authority on first action, retries and already-completed-result paths. No runtime capability or public exposure is established.",
+  "frozen_at": "2026-11-11T14:26:02.239276+00:00",
+  "review_corrections": [
+    {
+      "id": "C1",
+      "finding": "H7 handoff wording could expand representative founder tasks into exhaustive all-eight journey work.",
+      "change": "Primary §6 H7 consumer row now requires representative customer and operator tasks selected across J01-J08; actual quoted feedback and distinction from customer validation retained.",
+      "original_authority": "docs/planning/units.json /units[id=H7]",
+      "scope": "One wording clarification only; original H7 duties unchanged.",
+      "at": "2026-11-11T14:26:02.239276+00:00"
+    }
+  ]
+}

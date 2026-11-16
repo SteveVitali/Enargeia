@@ -1,0 +1,1603 @@
+{
+  "schema": "O208-validation/1",
+  "evaluated_at": "2026-11-16T05:11:27.057385+00:00",
+  "scope": "Offline exact owner/schema composition and exposed synthetic relation/query/ablation/correction oracle only",
+  "checks": [
+    {
+      "id": "import-prior_milestone",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-business_execution",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-business_population",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-business_population_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-schema_inputs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-prior_overlay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "predecessor-pin",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-pin-docs/design/engine-phase2/O207-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-pin-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-pin-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "owner-pin-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/AuthoringArtifactInput/oneOf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/AuthoredDocument/oneOf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/EvaluationCharter/properties/milestone_protocol_ref",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/EvaluationRunRequest/properties/milestone_protocol_ref",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Input_sem_c07_6/oneOf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Wire_sem_c07_2/properties/milestone_readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/x-authoring-kind-permissions/MilestoneProtocolV1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/x-milestone-enforcement",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/x-milestone-storage",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Wire_sem_c06_2/properties/draft_production",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Input_sem_c07_4/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Input_sem_c06_4/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Input_sem_c07_6/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Input_sem_c09_5/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Input_sem_c09_4/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/Input_arch_c04_5/x-command-semantics/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1tasks/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1tasks/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1evaluations/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1authoring-artifacts/post/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-milestone-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-openapi.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/x-milestone-schema",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/19/operations/7/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/19/operations/8/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/23/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/23/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/24/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/24/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/24/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/26/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/26/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/34/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/69/operations/7/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/69/operations/8/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/77/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/77/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/77/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/78/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/78/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/78/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/79/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/79/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/81/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/81/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/capabilities/81/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-capabilities.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/milestone_protocol_binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/x-study-enforcement/2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/EvaluationCharter/properties/milestone_role",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/$defs/EvaluationRunRequest/properties/milestone_role",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-base-docs/design/engine-phase2/E201-contracts.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O207-exact-old-/x-milestone-study-roles",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/MilestoneProtocolV1/properties/business_protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/MilestoneProtocolV1/required",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/MilestoneReadoutV1/properties/business_readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/MilestoneReadoutV1/required",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/DutyState/properties/duty/enum",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/MilestoneReadoutV1/properties/duties/minItems",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/MilestoneReadoutV1/allOf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/MilestoneLockRequest/properties/study_role/enum",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/Threshold/properties/duty/enum",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/EvaluationCharter/properties/milestone_role/enum",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/$defs/EvaluationRunRequest/properties/milestone_role/enum",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/x-milestone-study-roles",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/x-milestone-enforcement",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/x-business-milestone-enforcement",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-mandatory-handler-guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/19/operations/7/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/19/operations/8/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/24/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/24/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/24/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/26/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/26/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/34/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/69/operations/7/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/69/operations/8/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/77/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/77/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/77/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/78/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/78/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/78/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/79/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/79/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/81/operations/1/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/81/operations/3/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/capabilities/81/operations/4/milestone_guards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/milestone_protocol_binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "O208-exact-old-/x-milestone-schema",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-C201",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-C202",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-D201",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-D202",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-E201",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-F1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-F2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-F3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-G4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-G5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "schema-pin-J1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "metaschema-O208",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "metaschema-O207",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-pending-protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-pending-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-frame",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-split",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-opportunities",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-rubric",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-metric_policy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-charter",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-run",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-task_policy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-owner-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-O208-business-label-dev",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-hash-O208-business-label-dev",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-O208-business-label-cal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-hash-O208-business-label-cal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-O208-business-label-u1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-hash-O208-business-label-u1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-O208-business-label-u2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-hash-O208-business-label-u2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-O208-business-label-challenge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "label-hash-O208-business-label-challenge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-frame",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-split",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-opportunities",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-rubric",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-metric_policy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-protocol",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-charter",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-run",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "study-hash-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "native-c202-digest-task_policy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "native-c202-digest-binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-stored-role-charter",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-stored-role-run",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-task-role",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-run-charter",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-study-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-binding-charter",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-binding-readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-not-identity-role",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "route-set-preserved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-sem_c06_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-sem_c06_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-sem_c07_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-sem_c07_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-sem_c07_6",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-sem_c09_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-sem_c09_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-arch_c04_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-e201_authoring_create",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "inherited-route-guards-e201_authoring_read",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-e201_authoring_create",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-sem_c07_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-sem_c07_6",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-sem_c07_2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-e201_authoring_read",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-sem_c09_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-sem_c09_4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "business-route-capability-arch_c04_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "SP-LOCK-preserved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "readout-not-client-authorable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "formal-complete-conjunction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "formal-business-proof-dimensions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "pending-readout-no-actual-pass",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-missing_business_protocol",
+      "pass": true,
+      "detail": "missing_business_proof"
+    },
+    {
+      "id": "adverse-missing_business_readout",
+      "pass": true,
+      "detail": "missing_business_proof"
+    },
+    {
+      "id": "adverse-duplicate_business_duty",
+      "pass": true,
+      "detail": "seven_unique_duties_required"
+    },
+    {
+      "id": "adverse-missing_business_duty",
+      "pass": true,
+      "detail": "seven_unique_duties_required"
+    },
+    {
+      "id": "adverse-stale_protocol_digest",
+      "pass": true,
+      "detail": "stale_protocol"
+    },
+    {
+      "id": "adverse-stale_label_digest",
+      "pass": true,
+      "detail": "unresolved_label"
+    },
+    {
+      "id": "adverse-omit_missed_positive",
+      "pass": true,
+      "detail": "relation_denominator_mismatch"
+    },
+    {
+      "id": "adverse-association_as_identity",
+      "pass": true,
+      "detail": "association_as_identity"
+    },
+    {
+      "id": "adverse-swapped_label_opportunity",
+      "pass": true,
+      "detail": "wrong_label_opportunity"
+    },
+    {
+      "id": "adverse-stale_current_dependencies",
+      "pass": true,
+      "detail": "stale_current_dependencies"
+    },
+    {
+      "id": "adverse-model-truth-rehashed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-client-success-with-empty-proof",
+      "pass": true,
+      "detail": "[] is too short @ ['business_readout', 'query_increment', 'full_result_refs']; [] is too short @ ['business_readout', 'query_increment', 'ablated_result_refs']; [] is too short @ ['business_readout', 'query_increment', 'baseline_result_refs']"
+    },
+    {
+      "id": "client-pass-cannot-bypass-query_increment_ablation_unproved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "client-pass-cannot-bypass-actual_supported_correction_unproved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "client-pass-cannot-bypass-api_admin_unproved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "client-pass-cannot-bypass-all_attempt_cost_unproved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "client-pass-cannot-bypass-synthetic_not_actual",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "client-pass-cannot-bypass-business_study_not_eligible_locked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-legacy-readout-current-schema",
+      "pass": true,
+      "detail": "'business_protocol' is a required property @ ['protocol']; [{'duty': 'full_J01', 'state': 'unexecuted', 'evidence_refs': [], 'reason_codes': ['synthetic_design_only']}, {'duty': 'ER06_draft', 'state': 'unexecuted', 'evidence_refs': [], 'reason_codes': ['synthetic_design_only']}, {'duty': 'ER07_reso @ ['duties']; 'business_readout' is a required property @ []"
+    },
+    {
+      "id": "import-accepted-assertion-0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-accepted-assertion-1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-accepted-assertion-2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-accepted-assertion-3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-accepted-assertion-4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-accepted-assertion-5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-accepted-assertion-6",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-accepted-assertion-7",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-business-query",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-business-result",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "import-business-page-0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-business-full-query-composition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-business-relationship-ablation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-context-contribution-ablation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-business-supported-correction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-old-known-remains",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "query-actual-row-pairs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "query-edge-witness-0-0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "query-edge-witness-0-1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "query-edge-witness-1-0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "query-edge-witness-1-1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "query-no-decorative-business",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "correction-preserves-negative-dependencies",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "interrupted-repair-old-coherent-cut",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-unsupported_source_link",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-association_physical_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-no-actual-correction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "observation-exact-accepted-relation-dev",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "candidate-recall-denominator-includes-missed-positive",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "adverse-missing-business-route-guard",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "positive-retrieval-miss-remains",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "passed": 315,
+  "total": 315,
+  "actual_complete": false,
+  "pending_reasons": [
+    "actual_supported_correction_unproved",
+    "all_attempt_cost_unproved",
+    "api_admin_unproved",
+    "business_study_not_eligible_locked",
+    "current_scope_not_eligible",
+    "query_increment_ablation_unproved",
+    "synthetic_not_actual",
+    "unpassed_inherited_or_business_duty"
+  ],
+  "remaining": [
+    "Actual source admission/meaning and independent human truth",
+    "Actual useful baseline/ablation study",
+    "Actual supported correction and coherent deployed recovery",
+    "Real shared API/admin role/state/human/accessibility",
+    "All-attempt costs and adopted thresholds/budgets",
+    "Current authority, separate complete identity/draft/J01 proof and exact adoption"
+  ]
+}

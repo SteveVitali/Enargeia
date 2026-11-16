@@ -1,0 +1,687 @@
+{
+  "version": "0.1.0",
+  "operations": [
+    {
+      "operation_id": "listProfiles",
+      "method": "get",
+      "path": "/platform/v0.1/profiles",
+      "request_schema": null,
+      "response_schema": "ProfileList",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.read",
+      "semantics": "Return only visible registered synthetic profiles; no source existence leak.",
+      "goal": "Choose supported domain profiles",
+      "request_fields": {},
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "ProfileList.profiles; status, production_admission, unsupported_claims",
+      "authority_join": "authority-joins.json#/joins/profile_registration",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Profile selection heading",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "listCoverage",
+      "method": "get",
+      "path": "/platform/v0.1/coverage",
+      "request_schema": null,
+      "response_schema": "CoverageList",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.read",
+      "semantics": "Return admitted coverage, unknowns and supported filters; coverage geography is not record location.",
+      "goal": "Inspect declared coverage before choosing criteria",
+      "request_fields": {},
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "CoverageList; collection_state/comparison_state/count/missing_partitions/exclusions/clocks",
+      "authority_join": "authority-joins.json#/joins/profile_registration",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Coverage heading",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "createDiscovery",
+      "method": "post",
+      "path": "/platform/v0.1/discoveries",
+      "request_schema": "CreateDiscoveryRequest",
+      "response_schema": "Page",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.discover",
+      "semantics": "No native IDs. Validate all profile predicates; freeze query fingerprint/snapshot/profile/schema/policy generations; first complete groups and checkpoint atomically.",
+      "goal": "Find activity without a native identifier",
+      "request_fields": {
+        "query": "Current form typed against ProfileQuery and DiscoveryQuery; capabilities and refs from current profile/coverage responses. No native ID required.",
+        "page_size": "Explicit bounded user/client choice 1..100.",
+        "meta": "One fresh logical command idempotency key, retained unchanged on unknown-effect retry."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "Page groups, qualified coverage/count/empty_reason/baseline_label",
+      "authority_join": "authority-joins.json#/joins/discovery_session",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Results heading after explicit submit",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "readDiscoveryPage",
+      "method": "post",
+      "path": "/platform/v0.1/discoveries/{session_id}/pages",
+      "request_schema": "ReadPageRequest",
+      "response_schema": "Page",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.discover",
+      "semantics": "Compare stored authority tuple on every replay; do not split publication groups; whole-page replay before client checkpoint is idempotent.",
+      "goal": "Load the next complete result page",
+      "request_fields": {
+        "cursor": "Exact previous complete Page.next_cursor, never reconstructed.",
+        "page_size": "Explicit bounded user/client choice 1..100."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "Page groups/next_cursor/checkpoint/has_more",
+      "authority_join": "authority-joins.json#/joins/discovery_session",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep Load more focus; announce appended count only if known",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "readChanges",
+      "method": "post",
+      "path": "/platform/v0.1/discoveries/{session_id}/changes",
+      "request_schema": "ReadChangesRequest",
+      "response_schema": "Page",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.discover",
+      "semantics": "From committed checkpoint, deliver complete later groups including previously delivered-case corrections even if filter now excludes them; lost comparability resets.",
+      "goal": "Refresh from committed checkpoint and handle correction",
+      "request_fields": {
+        "checkpoint": "Exact fully applied terminal checkpoint with baseline_complete proof. Path session_id equals checkpoint.session_id; new response session/window ID pins predecessor and checkpoint.",
+        "page_size": "Explicit bounded user/client choice 1..100.",
+        "include_required_corrections": "Literal true."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "Page with new immutable Session.window_kind=changes, predecessor_session_id/predecessor_checkpoint, baseline_complete, exact scope vectors and complete publication groups; no old-session mutation.",
+      "authority_join": "authority-joins.json#/joins/correction",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep refresh focus; correction banner before results, no unsolicited focus theft",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "readCase",
+      "method": "get",
+      "path": "/platform/v0.1/cases/{case_public_id}",
+      "request_schema": null,
+      "response_schema": "Case",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.read",
+      "semantics": "Resolve current permitted public binding; no match/existence leakage; explicit ambiguous/withdrawn successor states only where independently permitted.",
+      "goal": "Open exact case and inspect meaning/unknowns",
+      "request_fields": {},
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "Case semantic_state/identity_state/domain_payload/assertions/evidence_refs/limitations",
+      "authority_join": "authority-joins.json#/joins/case_event_evidence",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Case heading; return restores invoking result button",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "case_public_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "readEvent",
+      "method": "get",
+      "path": "/platform/v0.1/events/{event_id}/versions/{event_version}",
+      "request_schema": null,
+      "response_schema": "EventProjection",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.read",
+      "semantics": "Exact requested semantic id/version AND immutable projection id/version; response equality mandatory under current policy; never substitute latest. Missing permitted version=404, lost projection/snapshot=409 reset or503 unavailable without stale payload.",
+      "goal": "Inspect event cause, timing and correction ancestry",
+      "request_fields": {},
+      "path_parameters": {
+        "event_id": "ProjectedRef.id",
+        "event_version": "ProjectedRef.version"
+      },
+      "display": "EventProjection.event with exact projection/publication qualifiers; retain prior meaning/unknowns and all supporting refs.",
+      "authority_join": "authority-joins.json#/joins/case_event_evidence",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Event heading; return to invoking timeline item",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "event_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        {
+          "in": "path",
+          "name": "event_version",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        {
+          "in": "query",
+          "name": "projection_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        {
+          "in": "query",
+          "name": "projection_version",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority.",
+      "query_parameters": {
+        "projection_id": "ProjectedRef.projection_ref.id",
+        "projection_version": "ProjectedRef.projection_ref.version"
+      },
+      "response_equality": {
+        "event.event_ref": "Requested id/version exactly",
+        "projection_ref": "Requested projection_id/projection_version exactly",
+        "publication_ref": "Exact public_projection binding, separately identified"
+      }
+    },
+    {
+      "operation_id": "readEvidence",
+      "method": "get",
+      "path": "/platform/v0.1/evidence/{evidence_id}/versions/{evidence_version}",
+      "request_schema": null,
+      "response_schema": "EvidenceProjection",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.read",
+      "semantics": "Exact requested semantic id/version AND immutable projection id/version; response equality mandatory under current policy; never substitute latest. Missing permitted version=404, lost projection/snapshot=409 reset or503 unavailable without stale payload.",
+      "goal": "Inspect one exact evidence record",
+      "request_fields": {},
+      "path_parameters": {
+        "evidence_id": "ProjectedRef.id",
+        "evidence_version": "ProjectedRef.version"
+      },
+      "display": "EvidenceProjection.evidence with exact projection/publication qualifiers; retain prior meaning/unknowns and all supporting refs.",
+      "authority_join": "authority-joins.json#/joins/case_event_evidence",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Evidence heading; disclosure toggle retains focus",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "evidence_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        {
+          "in": "path",
+          "name": "evidence_version",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        {
+          "in": "query",
+          "name": "projection_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        {
+          "in": "query",
+          "name": "projection_version",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority.",
+      "query_parameters": {
+        "projection_id": "ProjectedRef.projection_ref.id",
+        "projection_version": "ProjectedRef.projection_ref.version"
+      },
+      "response_equality": {
+        "evidence.evidence_ref": "Requested id/version exactly",
+        "projection_ref": "Requested projection_id/projection_version exactly",
+        "publication_ref": "Exact public_projection binding, separately identified"
+      }
+    },
+    {
+      "operation_id": "createExport",
+      "method": "post",
+      "path": "/platform/v0.1/exports",
+      "request_schema": "CreateExportRequest",
+      "response_schema": "ExportManifest",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.export",
+      "semantics": "Bind exact complete snapshot/checkpoint/query/projection and current policy; reserve finite bytes/work idempotently, no export from partial group.",
+      "goal": "Prepare complete pinned CSV bundle",
+      "request_fields": {
+        "checkpoint": "Exact last atomically applied complete Page.checkpoint.",
+        "format": "Literal csv_bundle_v0.1.",
+        "meta": "One fresh logical command idempotency key, retained unchanged on unknown-effect retry."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "ExportManifest state/files/failure/snapshot/query/profile/schema",
+      "authority_join": "authority-joins.json#/joins/export",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Export status heading after explicit submit",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "readExport",
+      "method": "get",
+      "path": "/platform/v0.1/exports/{export_id}",
+      "request_schema": null,
+      "response_schema": "ExportManifest",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.export",
+      "semantics": "Current authority for every manifest; generated/downloaded/unknown remain distinct.",
+      "goal": "Check current export state",
+      "request_fields": {},
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "ExportManifest state/download_state/correction_notice_refs",
+      "authority_join": "authority-joins.json#/joins/export",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep refresh control focus; polite status announcement",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "export_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "downloadExport",
+      "method": "get",
+      "path": "/platform/v0.1/exports/{export_id}/content",
+      "request_schema": null,
+      "response_schema": "binary_export",
+      "authentication": "api_key_or_owner_session",
+      "permission": "platform.export",
+      "semantics": "Stream ready authorized immutable CSV bundle only; recheck policy before each committed chunk and stop on withdrawal; partial bytes are unusable; client verifies full manifest hashes.",
+      "goal": "Retrieve and verify complete bundle",
+      "request_fields": {},
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "Complete currently authorized nine-file maximum archive, including mandatory typed PublicBundle lossless-public.json; verify exact registered schema selectors/digests, invert all_text_prefix_apostrophe_v2 on text and headers, compare overlapping CSV values with companion.",
+      "authority_join": "authority-joins.json#/joins/export",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep download control focus; report complete verification or unusable partial",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "export_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "listFilters",
+      "method": "get",
+      "path": "/console/platform/v0.1/filters",
+      "request_schema": null,
+      "response_schema": "FilterList",
+      "authentication": "owner_session_csrf",
+      "permission": "platform.preferences.read",
+      "semantics": "Tenant-private owner session only; stable bounded pagination; no inserted state on reads.",
+      "goal": "Open saved queries",
+      "request_fields": {},
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "FilterList and stable bounded cursor",
+      "authority_join": "authority-joins.json#/joins/saved_filter",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Saved filters heading",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "createFilter",
+      "method": "post",
+      "path": "/console/platform/v0.1/filters",
+      "request_schema": "CreateFilterRequest",
+      "response_schema": "SavedFilter",
+      "authentication": "owner_session_csrf",
+      "permission": "platform.preferences.write",
+      "semantics": "Validate supported query, create tenant-private versioned filter and immutable request result atomically.",
+      "goal": "Save current supported query",
+      "request_fields": {
+        "name": "User-entered bounded filter name.",
+        "query": "Current form typed against ProfileQuery and DiscoveryQuery; capabilities and refs from current profile/coverage responses. No native ID required.",
+        "meta": "One fresh logical command idempotency key, retained unchanged on unknown-effect retry."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "SavedFilter id/revision/status/query",
+      "authority_join": "authority-joins.json#/joins/saved_filter",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep save focus and announce committed revision",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "replaceFilter",
+      "method": "put",
+      "path": "/console/platform/v0.1/filters/{filter_id}",
+      "request_schema": "ReplaceFilterRequest",
+      "response_schema": "SavedFilter",
+      "authentication": "owner_session_csrf",
+      "permission": "platform.preferences.write",
+      "semantics": "Compare current revision/query/profile authority; a changed filter requires a new discovery baseline, never reinterpret old cursor.",
+      "goal": "Change a saved query deliberately",
+      "request_fields": {
+        "expected_revision": "Current SavedFilter.revision returned to this owner.",
+        "name": "User-entered bounded filter name.",
+        "query": "Current form typed against ProfileQuery and DiscoveryQuery; capabilities and refs from current profile/coverage responses. No native ID required.",
+        "meta": "One fresh logical command idempotency key, retained unchanged on unknown-effect retry."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "SavedFilter new revision; requires fresh discovery",
+      "authority_join": "authority-joins.json#/joins/saved_filter",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep edit form focus; invalidate old baseline visibly",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "filter_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "deleteFilter",
+      "method": "delete",
+      "path": "/console/platform/v0.1/filters/{filter_id}",
+      "request_schema": "DeleteFilterRequest",
+      "response_schema": "MutationReceipt",
+      "authentication": "owner_session_csrf",
+      "permission": "platform.preferences.write",
+      "semantics": "Versioned deletion invalidates associated filter-derived sessions; preserve required correction duty and retention-permitted audit.",
+      "goal": "Remove a saved query",
+      "request_fields": {
+        "expected_revision": "Current SavedFilter.revision returned to this owner.",
+        "meta": "One fresh logical command idempotency key, retained unchanged on unknown-effect retry."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "MutationReceipt; associated sessions invalidated, correction duty survives",
+      "authority_join": "authority-joins.json#/joins/saved_filter",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Next saved filter or saved filters heading",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "filter_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "readAttention",
+      "method": "get",
+      "path": "/console/platform/v0.1/cases/{case_public_id}/attention",
+      "request_schema": null,
+      "response_schema": "AttentionRead",
+      "authentication": "owner_session_csrf",
+      "permission": "platform.preferences.read",
+      "semantics": "No reference-list prerequisite; absent returns null plus opaque absence ETag, no implicit watching insert.",
+      "goal": "Read private attention for this case",
+      "request_fields": {},
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "AttentionRead attention/null/absence/etag",
+      "authority_join": "authority-joins.json#/joins/case_attention",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep case focus; absent means no preference",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "case_public_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "writeAttention",
+      "method": "put",
+      "path": "/console/platform/v0.1/cases/{case_public_id}/attention",
+      "request_schema": "WriteAttentionRequest",
+      "response_schema": "Attention",
+      "authentication": "owner_session_csrf",
+      "permission": "platform.preferences.write",
+      "semantics": "Compare actual case/public binding/publication membership/current head and ETag even on completed retry; reviewed state binds real visible publication; shared truth unchanged.",
+      "goal": "Watch/review/exclude/archive exact current case",
+      "request_fields": {
+        "expected_etag": "Current AttentionRead.etag, including opaque absence ETag.",
+        "expected_case_ref": "Exact currently rendered Case.case_ref; refresh if changed.",
+        "expected_publication_ref": "Exact Case.publication_ref of currently rendered permitted version.",
+        "state": "Deliberate watching/reviewed/excluded/archived choice.",
+        "meta": "One fresh logical command idempotency key, retained unchanged on unknown-effect retry."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "Attention state/revision/reviewed_publication_ref/current_case_ref",
+      "authority_join": "authority-joins.json#/joins/case_attention",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Keep activated control focus; announce committed state only",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "case_public_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    },
+    {
+      "operation_id": "deleteAttention",
+      "method": "delete",
+      "path": "/console/platform/v0.1/cases/{case_public_id}/attention",
+      "request_schema": "DeleteAttentionRequest",
+      "response_schema": "MutationReceipt",
+      "authentication": "owner_session_csrf",
+      "permission": "platform.preferences.write",
+      "semantics": "Same current authorization/head/publication guards; remove private preference by versioned deletion; required correction is independent.",
+      "goal": "Remove private attention",
+      "request_fields": {
+        "expected_etag": "Current AttentionRead.etag, including opaque absence ETag.",
+        "expected_case_ref": "Exact currently rendered Case.case_ref; refresh if changed.",
+        "expected_publication_ref": "Exact Case.publication_ref of currently rendered permitted version.",
+        "meta": "One fresh logical command idempotency key, retained unchanged on unknown-effect retry."
+      },
+      "path_parameters": "Copy exact ID from preceding permitted response; tenant never supplied by UI. Session ID from Page.session; public case ID from Case.public_id; event/evidence ID from exact Ref.id; filter/export ID from returned record.",
+      "display": "MutationReceipt; never deletes case or correction duty",
+      "authority_join": "authority-joins.json#/joins/case_attention",
+      "error_schema": "urn:enargeia:platform:0.1#/$defs/Error",
+      "error_behavior": "consumer-contract.md error protocol; all applicable OpenAPI statuses remain normative",
+      "focus": "Attention section heading",
+      "success_state": "Only after full typed response, current authority and atomic group/command validation. No optimistic persistence.",
+      "wire_parameters": [
+        {
+          "in": "path",
+          "name": "case_public_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "session_security": "Owner session: current Origin + CSRF required for every request, including GET/public namespace. API-key alternative: no CSRF, no owner-preference authority."
+    }
+  ],
+  "request_authority": "Frozen platform.openapi.json owns parameters/security/statuses; no extra endpoint is introduced.",
+  "role_permissions": [
+    {
+      "principal": "current tenant API key",
+      "possible_permissions": [
+        "platform.read",
+        "platform.discover",
+        "platform.export"
+      ],
+      "grant_condition": "Explicit current G3 role/capability assignment plus realm/source/use/entitlement guards; API key alone does not confer these."
+    },
+    {
+      "principal": "current tenant owner session",
+      "possible_permissions": [
+        "platform.read",
+        "platform.discover",
+        "platform.export",
+        "platform.preferences.read",
+        "platform.preferences.write"
+      ],
+      "grant_condition": "Explicit current G3 owner capability assignment; preferences require CSRF/origin and actual tenant ownership."
+    },
+    {
+      "principal": "operator/support",
+      "possible_permissions": [],
+      "grant_condition": "No automatic customer grant or impersonation; original scoped support/operator authorities only."
+    }
+  ],
+  "permission_registry_amendment_owner": "Concrete root-owned ../platform-security.schema.json and ../permission-bindings.json, pinned in inputs.json; exact five capabilities, explicit issuance and current realm authority, all-owner-session Origin+CSRF."
+}

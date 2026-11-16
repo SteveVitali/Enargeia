@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "scope": "Exact identities, actual skill requirement parser, preserved definitions/registry/full-tail/context/human protocol, JSON and local navigation only. Independent substantive review and changed owner-composition probes are separate. No runtime/source/human/performance/adoption proof.",
+  "canonical_sha256": "a05c7f694ce274b5601f4b7f94729d6f283539c5f8f97c7e53ca70db0d77a5ab",
+  "packet_sha256": "5c8d03d98d61e6a8847dd4ba8f5d44e4624a2c6bff116cd0543ed3819513f641",
+  "registry_sha256": "99654b1a8b32bd3d89ef61b8236f6826152e47ec2fd0f14bd06202b89b7e71e4",
+  "actual_parser_ids": 226,
+  "original_requirements": 112,
+  "phase2_requirements": 114,
+  "prior_literal_definitions_preserved": 223,
+  "prior_registry_rows_preserved": 111,
+  "full_tail_and_full_run_packaging_byte_equal": true,
+  "human_truth_protocol_byte_equal": true,
+  "unchanged_projected_baseline_files": 330,
+  "registered_unique_packet_files": 248,
+  "candidate_files": 14,
+  "local_links": 11,
+  "checker_source_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "parser_function_sha256": "e79638e8cedbcdcb7fe9cce8164ddcabc3e3c49c508301c102e82fd2bf77bfa3",
+  "parser_wrapper_sha256": "325d1a5811ba62e3ff089c3b12530bc4f3a45df9c67014d94f74cc45580a73c2"
+}

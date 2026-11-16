@@ -1,0 +1,93 @@
+{
+  "scope": "Affected R4 complete navigation projection repair only",
+  "prior_inventory_sha256": "e95fea0093159d52c8cca3ddee4a8a2b824a566426b0fa666a7200ee1d6a60b9",
+  "changed_files": [
+    {
+      "path": "export-contract.json",
+      "before_sha256": "af455b1060bfcfd8e01b19e115ffb9bd10fe261302b22de553f98d0201e83992",
+      "after_sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df"
+    },
+    {
+      "path": "fixtures.json",
+      "before_sha256": "a52e43d765197152bc92e1681ddeb6ba029725848b59e22bb006d833357527ae",
+      "after_sha256": "87a5863a200f92c6baab1b2c52d130772fd5c398f3f61bb4cd2cba549b5049f7"
+    },
+    {
+      "path": "fixture-export-manifest.json",
+      "before_sha256": "46ec7c3b56221c3b2436aa1fc8f575850e961ff45ea8aa3295a185be219e312e",
+      "after_sha256": "fde844a3669e6630d8d8b8d4cdeac2bbdf84512874fa6748f73b860c43a0794d"
+    },
+    {
+      "path": "fixture-csv-rows.json",
+      "before_sha256": "6944629e5cd78e8dc0799bc888cf432e0dc93b4c95834c1657e26702b366f7f7",
+      "after_sha256": "09697b626e4542ef937db753f11162419cc5e0f61102fbcb6f1ae7f6af55427e"
+    },
+    {
+      "path": "validate_design.py",
+      "before_sha256": "cf6a2fb451698d079f8b0ed7210d789e7fc1925e6ddc5aa9d6a15071dbb91fb6",
+      "after_sha256": "dbacad3ef4a858a29787c435c428d9cf63fdc93107752ff58c34ddae020bed35"
+    },
+    {
+      "path": "static-validation.json",
+      "before_sha256": "9d1da92771d045c772e270d5bc57db337ed02edc13ae9a438f20d86c7ccb944c",
+      "after_sha256": "e73e2ebc59eee4b5b2d4d60409a1ce6be92248957805fba4806a86cebefff67e"
+    },
+    {
+      "path": "fixture-cases.csv",
+      "before_sha256": "beb1379334a73bfad9058f3ac837d1ef109450682e06b1482bf2f9b049f66582",
+      "after_sha256": "1915ba33a8ba70f94f9bf466570367acb9c39d018a4fdedc9ca2d7f9b8c052d1"
+    },
+    {
+      "path": "fixture-events.csv",
+      "before_sha256": "e7af083c3e71994e6cd90f7e4c7406a5c4d822bac16dd0d7a9cae79708440ef6",
+      "after_sha256": "731deae74c716eb5d2a7622efc0fdacaf78f9cf08dd8867d005aa22af2ae3620"
+    },
+    {
+      "path": "fixture-evidence.csv",
+      "before_sha256": "d4d0506b3bb986ae2923c4cdd690c3055cfe63b8b2662e11cc1c2e21502ef6d9",
+      "after_sha256": "ff6563e686785c2a99bd60a600278f35d88c03494d0f3013528cb3cdc6e367f3"
+    },
+    {
+      "path": "fixture-permit_profile.csv",
+      "before_sha256": "46151311acfd0ebcf8404f47852db9e39c8b0f42ce2ca5637688afc57300d880",
+      "after_sha256": "63c5eca2c97fcdda3cee1ac349af0c014d239285c4450c34210939b9cf71ec63"
+    },
+    {
+      "path": "fixture-licence_profile.csv",
+      "before_sha256": "89d815feb552c9b74658bd3a3c90d10cd344595aae299d74ad38c0807ed7dff7",
+      "after_sha256": "f52ed7029c997f67504d711daba82e3879ccb7380aaa77d33b5b84d9588c54e8"
+    },
+    {
+      "path": "fixture-coverage.csv",
+      "before_sha256": "2a14bc33502be6b66ee36e8d60a5c5e78dc7e248703e3f06770483ccbbe99672",
+      "after_sha256": "114df5a086415967dd8a69ea09bff8be353ba9d4ea2c9c425da8f4b79962970a"
+    },
+    {
+      "path": "fixture-links.csv",
+      "before_sha256": "14fd4357018a24eb0e45e18b53bedb8f5a21784a2f20731074fb8e9cf4cd9231",
+      "after_sha256": "5830806f28839d3b95dba22d2d86976f03afe6aee202d1d28bac2b62b1ec4e47"
+    },
+    {
+      "path": "fixture-assertions.csv",
+      "before_sha256": "c11f4bf106dac218f98b65e9c13be32a6673ff74c032bc1fc909f4412ebe4aca",
+      "after_sha256": "77dce70ea1870ea4a91eb983d94f560d158aef27978e8dd6783d81d0d54bb71c"
+    },
+    {
+      "path": "navigation-regeneration.json",
+      "before_sha256": null,
+      "after_sha256": "bc4247092670d7ac0f5f90e70ea1be42014362c6d77802aac81b35cc75b87d94"
+    }
+  ],
+  "normative_delta": "export-contract.json permit_profile row grain and empty-counterpart discriminator clarified; schemas/rules/API/authority/registration unchanged",
+  "row_counts": {
+    "cases.csv": 7,
+    "events.csv": 8,
+    "evidence.csv": 152,
+    "permit_profile.csv": 12,
+    "licence_profile.csv": 4,
+    "coverage.csv": 2,
+    "links.csv": 180,
+    "assertions.csv": 25
+  },
+  "validation": "PASS1426 limited static checks, including full case/event/evidence/coverage/profile/assertion identity sets, complete native cells, required relation links and no invented revision/member association"
+}

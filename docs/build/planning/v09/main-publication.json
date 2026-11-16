@@ -1,0 +1,39 @@
+{
+  "schema": "enargeia.main-publication/1",
+  "prepared_at": "2026-11-16T16:30:14Z",
+  "status": "REVIEWED_DOCUMENTARY_SNAPSHOT",
+  "authorization": "User: Have we opened a PR and gotten these changes into main branch yet? we should do that before we begin, and anything else you think important",
+  "repository": "SteveVitali/Enargeia",
+  "remote_main_before": "6aea45a936d33a99d96b47d3f1d3c36397f067e6",
+  "local_head_preserved": "a025676096d54f082bdb2ab4a82dd310456dfbb7",
+  "scope": "Reviewed canonical design, original approved documentary dependencies, build plan and planning/review evidence; no implementation/source/held action. Exact existing .gitignore retained. Root README is navigation only.",
+  "safe_git_method": "Overlay exact allowlisted documentary paths on remote main tree; commit parent is remote main directly. No push of canonical local research history or unknown paths. User-specific held data and metadata remain untouched.",
+  "root_research_ledger_reconciliation": {
+    "current_sha256": "7a4102f06d0a8dc00c61c2d2c724c2759bdfdcf44a822a6fc4ce85380ea1c184",
+    "prior_review_inventory_sha256": "702121a7be99106a1ee633f8cae1981098ee53b295dcee8396d49a8ac91a79da",
+    "prior_exact_prefix_bytes": [],
+    "disposition": "Historical original82-unit DONE/O6 remains. Latest navigation appends point to successor phases; not a normative current packet input. Current phase authority is v0.9.1/handoff/state.",
+    "checkpoint_sha256": "8020455a6d363064497e30585beb0536701db501ec735756981fef6cfe6f5584",
+    "checkpoint_diff": "Compared exact a0256760:docs/research-ledger.md blob under safe named-file boundary: only successor-navigation prefix and three appended navigation entries differ; historical original82-unit DONE/O6 body unchanged."
+  },
+  "validation": {
+    "report": "docs/build/planning/v09/publication-validation.json",
+    "result": {
+      "violations": 0,
+      "warnings": 0,
+      "exit": 0
+    },
+    "read_at": "2026-11-16T16:36:10Z",
+    "scope": "Unmodified build-memory checker on complete isolated allowlisted publication projection, not canonical filesystem/history scan"
+  },
+  "github_workflows_at_prepare": 0,
+  "remaining_before_build": "Build NOT_STARTED; SETUP must establish isolated authorized checkout/runtime/personnel/current inputs. All source/current-use/budget/human truth and observation gates retain their exact triggers. Publishing docs does not answer them.",
+  "conventions": "Eleutheria, Episteme-r2 and MetaHarness-harnessharness preserve substantial research/design/review/history; Rhema directory absent. Preserve all106 accepted primary outputs and cited independent-review/current-record history. No size-based pruning.",
+  "research_expansion": {
+    "primary_documents_added": 40,
+    "review_current_records_added": 95,
+    "absent_cited_historical_review_locators": []
+  },
+  "independent_packaging_review": "PASS; exact canonical/decomposition inputs plus106primary notes and95additional cited reviews verified; publication-review.md/json",
+  "delivery_state": "GitHub PR/base/head/merge state is read and reported separately; this immutable preparation receipt does not claim a future merge."
+}

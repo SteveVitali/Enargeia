@@ -1,0 +1,3 @@
+"'coverage_id","'coverage_version","'profile_id","'profile_version","'frame_id","'frame_version","'collection_state","'comparison_state","'count_state","'count_value","'authority_area_state","'authority_area_id","'record_location_capability","'observed_state","'observed_value","'policy_generation"
+"'coverage-licence","'1","'synthetic-licence","'0.1","'frame-licence","'1","'complete_declared_frame","'baseline_only","'known","'1","'supported","'fictional-authority","'unavailable","'known","'2030-01-02T10:00:00Z","'1"
+"'coverage-permit","'1","'synthetic-permit","'0.1","'frame-permit","'1","'complete_declared_frame","'baseline_only","'known","'1","'supported","'fictional-authority","'declared_area","'known","'2030-01-02T10:00:00Z","'1"

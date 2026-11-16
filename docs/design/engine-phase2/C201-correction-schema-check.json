@@ -1,0 +1,147 @@
+{
+  "checked_at": "2026-11-12T23:03:52.898728+00:00",
+  "engine": "jsonschema4.25.1 Draft202012",
+  "input_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+  "results": [
+    {
+      "id": "R2-native-preservation",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R2-native-only-unresolved",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R2-first-native-batch",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R2-no-canonical-preload",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        "['permit.approved'] is expected to be empty"
+      ]
+    },
+    {
+      "id": "R2-reject-legacy-mapping-in-v2",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        "Additional properties are not allowed ('semantic_mapping_ref' was unexpected)"
+      ]
+    },
+    {
+      "id": "R3-missing-page",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R3-encrypted-page",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R3-unstarted-extraction",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R3-unlocated-page",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R3-no-exact-unknown-geometry",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        "'exact' is not one of ['ambiguous', 'unavailable', 'restricted']"
+      ]
+    },
+    {
+      "id": "R3-no-completed-without-start",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        "'started' was expected"
+      ]
+    },
+    {
+      "id": "R2-reextraction-retains-capture-clock",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R2-native-preservation-v2",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R2-native-acceptance-store",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "R2-reject-acceptance-act-mismatch",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        "'store' was expected"
+      ]
+    }
+  ],
+  "positive_fixture_exact_act_joins": [
+    {
+      "case": "R2-native-only-unresolved",
+      "path": "/policy_binding",
+      "gate_act": "extract",
+      "evaluated_act": "extract",
+      "equal": true
+    },
+    {
+      "case": "R2-reextraction-retains-capture-clock",
+      "path": "/policy_binding",
+      "gate_act": "extract",
+      "evaluated_act": "extract",
+      "equal": true
+    },
+    {
+      "case": "R2-native-acceptance-store",
+      "path": "/policy_binding",
+      "gate_act": "store",
+      "evaluated_act": "store",
+      "equal": true
+    }
+  ],
+  "status": "PASS",
+  "limits": "Schema and observed fixture act-equality only; not actual current authority or all F1/F2 predicates, chronology, lineage, source/runtime or other semantic guards; format annotations not asserted"
+}

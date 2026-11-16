@@ -1,0 +1,398 @@
+{
+  "unit": "O207",
+  "read_at": "2026-11-15T23:25:55.538960+00:00",
+  "baseline_canonical": {
+    "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+    "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06"
+  },
+  "baseline_packet": {
+    "path": "docs/design/engine-phase2/packet-index-v0.7.json",
+    "sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b"
+  },
+  "inputs": [
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/06_discovery_acquisition.md",
+      "sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/08_data_platform.md",
+      "sha256": "9c3eec25e50875d0237820495f39d4103bfdad9b3285daea648da6c45818c515",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/09_resolution_maintenance.md",
+      "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-fixtures.json",
+      "sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/10_admin_api.md",
+      "sha256": "f80d27a659ce287ab575c9191c41332825d6c6a68efe0670c1933786dcba990a",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-route-successors.json",
+      "sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-requirements.json",
+      "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-extension.md",
+      "sha256": "a78eff1f142d5822e891ad3eb043e09574e371f0dabaac8e539db43b210bc8d9",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-fixtures.json",
+      "sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-oracles.json",
+      "sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-economics.json",
+      "sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "sha256": "c62204b0b1441c1b98ac5b007dd7f29e6c28421ee07bf99dcf34803861e55a4e",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-contracts.json",
+      "sha256": "88039bdd302c1756e2c254c2220cc83b49e0a5162f31eeb6c9c550c6fe3879ea",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-fixtures.json",
+      "sha256": "5c9ed07c39abd9b43e3ebdbfb0dd6ef837b69ef04e694d10a26a2186b8fe6c3b",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-requirements.json",
+      "sha256": "d6924ebe5098c6c745ed0ff67ad95aaf30384a4c97fa5fc9bd70e340b8e5a028",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-contract.json",
+      "sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-documentary-relocations.json",
+      "sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-accepted-core-schema-dependencies.json",
+      "sha256": "474f37f441b1373d10a04f3e41969f6a472db4e834d46d51db5b849f3e550615",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-E201-study-schema-dependencies.json",
+      "sha256": "853af39990a2fc6adbc84e71f7c856dad1f74106873c1b7bf9ab80e91d1a0370",
+      "role": "immutable_v0.7_owner_or_assurance_input",
+      "read_scope": "affected schema/fixture/operation fields and normative sections; existing assurance reused, no broad audit"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "role": "dispatch_authority_read_snapshot",
+      "read_scope": "AGENTS/conventions full; current ledger/O207 unit/meta tail; actual ER06/ER07 questions/answers and concrete queues"
+    },
+    {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "role": "dispatch_authority_read_snapshot",
+      "read_scope": "AGENTS/conventions full; current ledger/O207 unit/meta tail; actual ER06/ER07 questions/answers and concrete queues"
+    },
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "1e480071c48608db94b1a42fbf6797894227284ef883b7d13aeb23407b75507d",
+      "role": "dispatch_authority_read_snapshot",
+      "read_scope": "AGENTS/conventions full; current ledger/O207 unit/meta tail; actual ER06/ER07 questions/answers and concrete queues"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "5c7d487a1d0f38ec6fe912e8ae39beb5f940ceb432482413a743571492d54d87",
+      "role": "dispatch_authority_read_snapshot",
+      "read_scope": "AGENTS/conventions full; current ledger/O207 unit/meta tail; actual ER06/ER07 questions/answers and concrete queues"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "0849a36f5486d0d328e74dc03c71d856f21aee27c5472c6c79cb0ceabd4542a9",
+      "role": "dispatch_authority_read_snapshot",
+      "read_scope": "AGENTS/conventions full; current ledger/O207 unit/meta tail; actual ER06/ER07 questions/answers and concrete queues"
+    },
+    {
+      "path": "docs/design/engine-phase2/14_founder_adoption.md",
+      "sha256": "6eb85542518c9b498d28be19def3de50adf7c3d3391658ddd484c8710520d80f",
+      "role": "dispatch_authority_read_snapshot",
+      "read_scope": "AGENTS/conventions full; current ledger/O207 unit/meta tail; actual ER06/ER07 questions/answers and concrete queues"
+    },
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "ede1e0a796ce061670a24f14f28b3923dbe2b721d9fa8a13b95e037667462acb",
+      "role": "dispatch_authority_read_snapshot",
+      "read_scope": "AGENTS/conventions full; current ledger/O207 unit/meta tail; actual ER06/ER07 questions/answers and concrete queues"
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "role": "exact_accepted_schema_import_only",
+      "read_scope": "/type_system/schema",
+      "owner": "F1"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "role": "exact_accepted_schema_import_only",
+      "read_scope": "/design_schema",
+      "owner": "F2"
+    },
+    {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "role": "exact_accepted_schema_import_only",
+      "read_scope": "/design_schema",
+      "owner": "F3"
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "role": "exact_accepted_schema_import_only",
+      "read_scope": "/design_schema",
+      "owner": "G4"
+    },
+    {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "role": "exact_accepted_schema_import_only",
+      "read_scope": "/design_schema",
+      "owner": "G5"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "role": "exact_accepted_schema_import_only",
+      "read_scope": "/design_schema",
+      "owner": "J1"
+    }
+  ],
+  "skill_procedure": {
+    "path": "/Users/stevenvitali/agent-skills/skills/synthesize-spec/modes/run.md",
+    "sha256": "f9b4a5d081f18369aecc4c520806c363e70e08ef1c71a4fbe3837ff9c05eb46c",
+    "read_scope": "one-row run; scoped ledger/root writer adaptation"
+  },
+  "boundary": "Exact allowlisted paths only; no discovery/traversal/git/source/network/provider/runtime/build acts. Baseline identities are not effective overlaid E201 identities. No new research. Current shared state may change after this read snapshot.",
+  "affected_correction_inputs": {
+    "read_at": "2026-11-15T23:45:43.905308+00:00",
+    "scope": "Only independent R1/R2 findings and exact affected owner fields, initial author snapshots and already allowlisted schema/fixture bodies; prior input identity snapshot preserved.",
+    "records": [
+      {
+        "path": "O207-review.md",
+        "sha256": "05d95adcd3c10268c6084de3bae458583b835e4fc7ff017b3e6703993de9ecaa",
+        "role": "immutable independent review"
+      },
+      {
+        "path": "O207-review-probes.json",
+        "sha256": "ce856ab13a2ab238059808a87f1f90d4590c892f84391229d5e17b037338e88f",
+        "role": "immutable independent probes"
+      },
+      {
+        "path": "O207-initial-candidate-index.json",
+        "sha256": "e3cabaa0e9ce0977abccc512848c549275ed356bb5592a6fe9562ad42a2cb126",
+        "role": "immutable initial author candidate manifest"
+      }
+    ]
+  },
+  "final_residual_inputs": {
+    "read_at": "2026-11-16T00:03:21.774065+00:00",
+    "scope": "Exact R2 residual rule/schema selectors, existing C202 accepted fixture artifacts/registry/codec, D201 typed effect/attempt/lineage, D202 allocation and lineage semantic rules; prior identities preserved.",
+    "records": [
+      {
+        "path": "O207-recheck-1.md",
+        "sha256": "c5b95ab1a02dde50212b7981a16cc006142a8b73c9dd7c5ae9ca6d48da1ac3ca",
+        "role": "immutable affected review or snapshot manifest"
+      },
+      {
+        "path": "O207-recheck-1-probes.json",
+        "sha256": "157f3cdb6b52d28c8b743fc22f434d49f163ad7b3110d1ba1e32bede66a9afb6",
+        "role": "immutable affected review or snapshot manifest"
+      },
+      {
+        "path": "O207-first-correction-candidate-index.json",
+        "sha256": "fcf188fec7a50b45cae5adeef1928b6158dbafa45e50d46d5932d65e9db9317c",
+        "role": "immutable affected review or snapshot manifest"
+      }
+    ]
+  },
+  "lineage_semantic_correction_inputs": {
+    "read_at": "2026-11-16T00:17:24.468846+00:00",
+    "scope": "Exact residual D201 rule18 influence classification; mechanically applied finite specialist map/oracle. No other owner semantics or requirement changes.",
+    "records": [
+      {
+        "path": "O207-recheck-2.md",
+        "sha256": "a564826097ed27eeaf5da16916d46b95d68aa6a673a16f50c579191399454592",
+        "role": "immutable review or bounded specialist classification/evidence"
+      },
+      {
+        "path": "O207-recheck-2-probes.json",
+        "sha256": "c48fc04ca02d42450ce870e8b4e4c3969df7aae0cd7eac87edc826752043726d",
+        "role": "immutable review or bounded specialist classification/evidence"
+      },
+      {
+        "path": "O207-lineage-repair.json",
+        "sha256": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6",
+        "role": "immutable review or bounded specialist classification/evidence"
+      },
+      {
+        "path": "O207-lineage-oracle.py",
+        "sha256": "eeedd77d9e245d5ca21b4d24b4874e77a80e307d7ae5ff1b4907b3bcfe99388a",
+        "role": "immutable review or bounded specialist classification/evidence"
+      },
+      {
+        "path": "O207-lineage-repair.md",
+        "sha256": "c1c188a8d7739fcca46038b0e39a64bfac6f08dfe72a8f4a2fadb506a07ab860",
+        "role": "immutable review or bounded specialist classification/evidence"
+      },
+      {
+        "path": "O207-lineage-oracle-probe.json",
+        "sha256": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+        "role": "immutable review or bounded specialist classification/evidence"
+      }
+    ]
+  }
+}

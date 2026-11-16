@@ -1,0 +1,52 @@
+{
+  "predecessor": "H6 exact design_tokens",
+  "tokens": {
+    "colors": {
+      "canvas": "#f4f5f1",
+      "surface": "#ffffff",
+      "ink": "#172b32",
+      "muted": "#52646b",
+      "brand": "#174f46",
+      "brand_soft": "#e5f1ea",
+      "warning": "#805214",
+      "warning_soft": "#fff4d9",
+      "danger": "#963b31",
+      "danger_soft": "#fcece8",
+      "control": "#75857d",
+      "focus": "#6036a5"
+    },
+    "spacing_px": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48
+    ],
+    "type_px": {
+      "body": 16,
+      "support": 14,
+      "metadata": 12,
+      "subheading": 17,
+      "section": 22,
+      "page": 32,
+      "narrow_page": 28
+    },
+    "focus_px": {
+      "outline": 3,
+      "offset": 3,
+      "full_width_reference_offset": -6
+    },
+    "action_target_px": [
+      44,
+      44
+    ],
+    "breakpoints_px": [
+      1100,
+      760,
+      360
+    ]
+  },
+  "assurance": "Reused design tokens only; no fresh contrast/browser/AT pass claimed."
+}

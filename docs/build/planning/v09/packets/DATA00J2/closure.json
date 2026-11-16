@@ -1,0 +1,69 @@
+{
+  "source": "docs/design/engine-phase2/D203-execution-journey.json",
+  "source_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+  "selections": [
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/evidence_class",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/codec",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/source_document",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/source_registry",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/native_observations",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/accepted_batch",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/native_handles",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/bindings",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/parent_packet",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/consumer_receipt_boundary",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/policy_authority",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "selector": "/locators",
+      "effective_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb"
+    }
+  ],
+  "source_selection_deep_equality_verified": true,
+  "schema_closure_unresolved": [],
+  "schema_owner": "DATA00J0"
+}

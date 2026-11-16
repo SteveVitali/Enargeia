@@ -1,0 +1,11 @@
+{
+  "checked_at": "2026-11-13T01:44:11Z",
+  "status": "PASS",
+  "document": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-openapi.json",
+  "document_sha256": "993244c317a1a73c202c1c695cfe2d4264e2470a16ef00bea028be4ca6e2574b",
+  "official_schema_sha256": "59f106413cb48c31299f96f024c938d3628aed6cd02cd14bcfb2fcaae7a130b6",
+  "schema_errors": [],
+  "operation_count": 478,
+  "path_parameter_assurance": "Reused exact unchanged path/operation/parameter objects from E201-correction-openapi-structure-check; only x-effect-contract.current_checks changed as exact deep-diff proves.",
+  "limits": "Official informational document structure, not SchemaObjects/semantics/runtime; root narrow scalar correction check preserves prior105shape/22static/4068references assurance at unchanged applicable scope."
+}

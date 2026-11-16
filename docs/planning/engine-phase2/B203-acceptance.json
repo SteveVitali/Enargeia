@@ -1,0 +1,157 @@
+{
+  "unit": "B203",
+  "accepted_at": "2026-11-15T21:11:20Z",
+  "accepted_by": "/root",
+  "status": "accepted bounded research/recommendation only",
+  "primary": {
+    "path": "docs/research/engine-phase2/13_first_proof_comparison.md",
+    "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+    "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-synthesis.md",
+    "byte_identical": true
+  },
+  "installed_artifacts": [
+    {
+      "path": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-synthesis.md",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-synthesis-inputs.json",
+      "sha256": "d2d81e9a832eff929da71fc5cd7d1df5b5a5936d044bf09c0a7324dbf951e976",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-synthesis-inputs.json",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-legacy.md",
+      "sha256": "e08cb4e3930dd409eaf9e964074bb7934088c2920fc3176d02d44b8573b259b7",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-legacy.md",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-legacy-inputs.json",
+      "sha256": "23e8d9c84c92ccd341f58674716437e7ebcfa919a736268418288a271af470af",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-legacy-inputs.json",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-challenger.md",
+      "sha256": "9dbba834353d1f2a31bb7167d4d40d2fb2513d6dbf154e5e0cefa1eedd47fd64",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-challenger.md",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-challenger-inputs.json",
+      "sha256": "f6a8edc6c9481545dcc0bd78ed769c67dda1dfdbf6c20953222d917bb824f330",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-challenger-inputs.json",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-root-inputs.json",
+      "sha256": "310e2c1b6953424a3486a9a6ca5def174557873f6c044bda198ccd6054b7bf9e",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-root-inputs.json",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-review.md",
+      "sha256": "381f16281440d4c17162aa953e1ed6171db6f33e28d5c03d4d3ec3ed10ba6e59",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-review.md",
+      "byte_identical": true
+    },
+    {
+      "path": "docs/research/engine-phase2/B203-review-inputs.json",
+      "sha256": "b688974c30dcd3072b7765f0ef937b0981de252133d109613a267694fd0a0ded",
+      "reviewed_source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-review-inputs.json",
+      "byte_identical": true
+    }
+  ],
+  "independent_review": {
+    "agent": "/root/b203_independent_review",
+    "verdict": "PASS",
+    "material_findings": [],
+    "reviewed_synthesis_sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+    "report_sha256": "381f16281440d4c17162aa953e1ed6171db6f33e28d5c03d4d3ec3ed10ba6e59",
+    "manifest_sha256": "b688974c30dcd3072b7765f0ef937b0981de252133d109613a267694fd0a0ded",
+    "affected_recheck": "not needed; synthesis installed byte-identically"
+  },
+  "author_model_effort": "fresh GPT-6 Astra High author and reviewer contexts; no escalation",
+  "recommendation": "Chicago licensing/inspection first; NYC performance/building/permit semantics as next extension candidate and conditional fallback. Experimental sequence only; actual founder choice, source admission and exact packet adoption remain open.",
+  "coverage": [
+    "full J01",
+    "separate within-ontology ER",
+    "prospectively unexposed holdouts",
+    "H1-H8",
+    "original112/552/9OBS/RC1-4/C16",
+    "full CAP/GATE/REC/DOC current-state tail"
+  ],
+  "limits": [
+    "No actual new row acquisition, labels, matches, supported corrections, demand or maintenance measurements",
+    "No source renewal, held access, denied-route retry, source activation, ontology adoption, decomposition or implementation",
+    "Incidental search row/export snippets excluded, not opened/extracted/used/saved; no assertion that no row material appeared",
+    "Catalog index descriptions may be partial; seven substantive author document bodies and two heading-only catalog targets",
+    "Current v0.6 normative packet unchanged; actual ER04 and ER05 remain pending"
+  ],
+  "unchanged_packet_check": {
+    "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+    "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+  },
+  "mutable_planning_amendments": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "previous_sha256": "296b14cd9d5122995b164f8522b3b039c464cf19023ddcb7147ca18e921d555d",
+      "current_sha256": "c2b1aac93f9f7228219c29a6a1768a5be648e5b383f3f7873e5aef435907e315"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "previous_sha256": "222015886833e14a8c24f866908b6e6b39c12490712f045568abdb113571887f",
+      "current_sha256": "41f491f4291138238b8f200417d6b567300b225791630c03772edafb90e6205b"
+    },
+    {
+      "path": "docs/design/engine-phase2/14_founder_adoption.md",
+      "previous_sha256": "91e326b02e5782c1b5bf303800a434cfa00d9bdb6b98420ff302ae0a5ea8900a",
+      "current_sha256": "856f9c19363d9a852616eae856bf72e25bb3db526f65b4196e994a4e8acd9619"
+    },
+    {
+      "path": "docs/planning/REVIEW_INDEX.md",
+      "previous_sha256": "b51b78adc6792227d45a48a34d493f4305d0085212e79e23d7b0931c5ce77f0d",
+      "current_sha256": "cc4d8372121613c23f33940dcf6b8130b3dfc811582e6fd0c5a58f3fedf02d8d"
+    },
+    {
+      "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "previous_sha256": "25e8f70853fe4a37b75ba6bcf077cb205360916165b0604777dc1315e5eebae6",
+      "current_sha256": "9a10a62e83c2da821ac8ed53035ffe67cd9ef3c9d03eb38981697c091b3b0840"
+    }
+  ],
+  "historical_assurance": "O203 pins then-current planning snapshots; explicit B202/B203/interactive amendments supersede mutable navigation/status only. Unchanged accepted normative assurance reused.",
+  "source_envelope_usage": {
+    "legacy_new_web_pages": 0,
+    "challenger_primary_targets": 9,
+    "challenger_substantive_bodies": 7,
+    "coordinator_primary_catalog_targets": 3,
+    "coordinator_catalog_bodies": "headings only; indexed descriptions partial",
+    "reviewer_primary_targets": 5,
+    "dataset_api_requests": 0,
+    "held_or_expired_original_reads": 0,
+    "denied_route_retries": 0
+  },
+  "cost_accounting": {
+    "clock_start": "2026-11-15T20:50:36Z",
+    "accepted_at": "2026-11-15T21:11:20Z",
+    "allocation_method": "Conservative role windows start at common preflight; includes recovery/wait. No measured tokens, money or active compute available.",
+    "role_window_ends": {
+      "legacy": "2026-11-15T20:55:37.030196+00:00",
+      "challenger": "2026-11-15T20:58:11Z",
+      "review": "2026-11-15T21:03:32.554557+00:00",
+      "coordinator": "2026-11-15T21:11:20Z"
+    }
+  },
+  "planning_validation": {
+    "status": "PASS; zero violations/warnings",
+    "report": "B203-planning-validation.json",
+    "report_sha256": "b43e68bbaa048ac1f3b33f236ef19c15427441b6a2841fec209e09b9164c6380",
+    "inputs": "B203-validation-inputs.json",
+    "inputs_sha256": "45da4e09b433c87225cdd2c867ac07f4a2618c172ac5808f975e0ccbcf75a8ee",
+    "named_checks": 10,
+    "scope": "Isolated ledger planning and exact named status/identity/link checks only; no canonical tree enumeration, subsystem/source/runtime assurance or historical runner claims"
+  }
+}

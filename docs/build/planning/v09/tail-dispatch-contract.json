@@ -1,0 +1,144 @@
+{
+  "schema": "enargeia.v09.bounded-full-tail/1",
+  "authority": "Explicit faithful template adaptation for adopted conservative256k whole-run context; all original tail responsibilities retained.",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.9.1.md",
+    "sha256": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9"
+  },
+  "cap1": {
+    "logical_order": "All independent CAP.1 audit contributions and cross-seam verdicts complete before CAP.1 aggregation closes; then CAP.2\u2192CAP.3\u2192GATE-ACCEPT\u2192REC.1\u2192REC.2\u2192REC.3\u2192DOC.1\u2192DOC.2. Auxiliary work is a subtask or explicit suffix insertion under its owning stage, never a reordered or skipped stage.",
+    "replacement_load_text": "Read this CAP.1 coordinator contract in full, the exact frozen audit dispatch/coverage manifest, complete global authority/invariant/out-of-scope/tail excerpts, the complete consolidated per-requirement verdict/evidence/owed-leg matrix, bounded independent audit handbacks, and the exact composed interface/code/test evidence required for cross-seam adjudication. Independent fresh auditors collectively read every canonical section, every applicable original/new definition and normative companion, and every affected composed final file/diff within exact assigned boundaries. They read their complete bounded audit contract and companions. No participant reads any per-ticket run ledger until ALL initial requirement and seam verdicts are durably recorded. The coordinator never claims to have personally read omitted full files; it owns the explicit collective whole-tree judgment and gaps.",
+    "mandatory_shared_roots": [
+      "canonical \u00a70",
+      "canonical \u00a71",
+      "canonical \u00a78",
+      "canonical \u00a720",
+      "canonical \u00a721",
+      "Appendix B complete precedence",
+      "Appendix D complete reserved meanings",
+      "current exact source/held/authority boundaries",
+      "full applicable original cross-cutting conservation duties, not just IDs"
+    ],
+    "bounded_assignment_basis": [
+      "Authority/native/discovery auditors: complete \u00a7\u00a72\u20134 and exact C201/source/native current-control contracts, relevant original definitions and all original acceptance duties for their responsibility.",
+      "Semantic/runtime auditors: complete \u00a7\u00a75\u20137,9 and C202/D202 normalization contracts, exact draft/activation/independence guards and relevant original definitions.",
+      "Data/acceptance/query auditors: complete \u00a7\u00a710\u201311,14\u201315 and D201 SQL/transaction/codec/frontier/query/delivery contracts; split at the same proven interfaces if closure needs it.",
+      "Resolution/correction auditors: complete \u00a7\u00a712\u201313 plus D202/F6/retention/repair/reversal duties and native conditional dispositions.",
+      "HTTP/admin auditors: complete \u00a7\u00a716\u201317, effective E201 closure, every selected operation/permission/typed workbench route/error/recovery path; mixed-owner seam duties explicitly assigned.",
+      "Evidence/economics/milestone auditors: complete \u00a7\u00a718\u201319,22 plus F201/D203/O207/O208 and all human/source/public/commercial/continuing-method proof legs; split by immutable evidence-owner chain if necessary.",
+      "Coverage/conservation owner verifies complete Appendix A literal roster, every full F201 original requirement/outline/packet/OBS/RC/source/tail/consequential-clause row is assigned exactly once as accountable audit coverage; original definitions travel to their semantic auditor. Appendices C,E,F and all preamble/status/precedence text have explicit read owners. Do not load the entire conservation registry into every auditor."
+    ],
+    "whole_build_not_per_ticket": "Audit domains are final behavior/authority seams, not implementation ticket assignments. Pin one exact final tree for the wave. Cross-owner auditors inspect producer AND consumer code and adversarial composed cases, including every cut-added interface. An audit row is not green merely because the ticket says it is.",
+    "parent_handback_contract": [
+      "Exact tree/spec/effective-companion identities and selectors actually read; omissions explicit",
+      "Requirement/compound leg required and achieved layers, code/test evidence, live evidence limits and named owed leg",
+      "Interface read/write authority, identities/hash subjects/currentness/head/root/fence/failure/recovery and observed producer/consumer agreement",
+      "Concrete defects and cross-domain conflicts; no author history or unbounded raw transcript"
+    ],
+    "anti_bias_gate": "No per-ticket run ledgers for any CAP.1 participant until all independent initial rows and seam verdicts are sealed. Later ledger comparison may add findings but cannot erase prior verdict/history.",
+    "freshness": "Current CI every open stack PR with read_at; permitted production probe ID/UTC/result/SHA256\u226424h if production is described, else verified no-production scope. A state-mutating probe remains separately gated.",
+    "fit_control": "Every auditor and coordinator has separate complete-run budget. Parent handbacks/matrix/evidence/code are counted. If parent handbacks do not fit, use another fresh bounded integration adjudication level with complete assigned disputes; never silently truncate or read all then compact. New audit assignments require exact read-set coverage checks.",
+    "not_proved": "No future composed code tree exists in these documentary inputs. Exact auditor count, generated handback sizes and final coordinator context cannot yet be measured. The adaptation is semantically lawful; runtime fit is conditional on measured bounded dispatch packages."
+  },
+  "other_stages": {
+    "CAP.2": "Keep one composed final-tree/environment identity and full selected scenario definitions. Bounded scenario executors may drive complete paths separately; one owner consolidates every path/negative/current-authority/recovery and D-ID skip with actual commands/signals. A scenario is not cut midway without complete recorded state. All CAP.1 verdicts precede CAP.2.",
+    "CAP.3": "Retain one closure/signature-list owner. Actual routed code/verification gaps are unknowable at decomposition; if they exceed one fresh run, create reviewed scoped-extend closure tickets within CAP.3 BEFORE the final CAP.3 close, preserving all rigor phases and exact gap routing. Do not promise a fixed blanket closure budget for unlimited unknown defects.",
+    "GATE-ACCEPT": "Future actual operator words/signature remain mandatory. Distributed review does not create a waiver or answer.",
+    "REC": "All three read current state. Backlog/spec/integration audits can use bounded full-input contributions, but one owner per REC stage consolidates the complete live owed-work/behavior/PR-graph result. Keep stage sequence and gate dependency; no new verification by setting live_verification=false.",
+    "DOC": "DOC.1 then DOC.2 consume reconciled current authoritative behavior/anchors with generated/frozen/append-only dispositions. Bounded documentation areas remain under those stages, not a replacement tail."
+  },
+  "fit": [
+    "Measure actual serialized complete bounded ticket, all initial compulsory inputs and truthful expected code/test reads; include full selected semantic fixture graph, SQL closure and crosscut duties.",
+    "Use conservative maximum of available proxy tokenizers and a separately stated unknown-tokenizer margin; margin is an estimate, not a measured SWE-2 factor.",
+    "Add measured actual installed skills/agent docs/system load where available; report any unknown fixed cost. Add explicit full ticket reread and relevant companion reread/repair allowance. Budget code/implementation/tool output/tests/independent review parent evidence/gap repair/downstream verification/PR/CI/build-memory closeout separately.",
+    "Target89600; any proposed exception must be concrete, consciously recorded, and still demonstrably well below128000. Root conservative exception screen115200; above-target cases require explicit coupling rationale and independent review.153600 remains outer only.",
+    "If residual whole-run cost cannot be bounded, leave candidate unapproved and split at next real owned interface. Do not manufacture small code/output estimates, claim later compaction, or hide inputs as machine-only.",
+    "After all candidates fit and dependencies are exact, test adjacent concern merges by unioned complete closure and repeated setup cost. Stop at the fewest proven coherent safe units. No global minimum claim without those checks."
+  ],
+  "mandatory_current_evidence": "Each stage artifact/readout carries actual CI for every open stack PR with read_at. Described production has permitted probe ID/UTC/result/SHA256 no older than24h at commit; if no production, establish that scope without an invented probe. Read only authorized current state. Any mutating probe needs separate actual authorization, script, prestate, rollback and verification. live_verification=false does not waive current reads.",
+  "pre_dispatch_contract": {
+    "fixed_window": 256000,
+    "target": 89600,
+    "half_boundary_not_dispatch_target": 128000,
+    "outer_only": 153600,
+    "require_actual_measurement": "Future final code, reports, skills and model/harness are unknown now. Before any parent or child is dispatched, materialize its exact full input set and estimate complete run with source/code/test/repeated reads/review/repair/CI/closeout allowances. Unknown sizes are not zero.",
+    "normal_child_input_target": 30000,
+    "normal_parent_consolidated_evidence_target": 24000,
+    "unknown_tokenizer_margin": "Conservative explicitly declared proxy margin; no measured SWE-2 claim.",
+    "overrun_action": "Do not compact or omit evidence. Repartition at a real interface or reviewed scoped-extend insertion within the same owning stage. Preserve full assigned proof. Root checks whole coverage and budgets before execution."
+  },
+  "whole_coverage_controls": [
+    "One immutable composed final tree/environment identity per wave; detect drift before reliance.",
+    "Exact complete canonical sections including all appendices, every literal original/new requirement and compound acceptance leg, all applicable normative imports and all changed final files have audit owners.",
+    "Whole behavior/seam domains, not one audit per implementation ticket; cross-domain reviewers inspect producer AND consumer real code and hostile boundary cases.",
+    "Every initial requirement and seam verdict sealed for ALL auditors and coordinator BEFORE any participant reads any per-ticket run ledger. Later history comparisons append findings, never erase original judgments.",
+    "One parent owns226-row complete matrix, allcrosscutting invariants, conflicts, cut-created seams and collective whole-build conclusion. Bounded handback bodies and parent relevantcode/matrix cost count separately; additional bounded integration adjudication is explicit if needed.",
+    "No count/hash/dictionary equality substitutes semantic/runtime/source/human evidence."
+  ],
+  "original_composed_scenarios": {
+    "accountable_integration_owner": "CAP.2",
+    "runtime_contributor": "PROOF04",
+    "exact_sources": [
+      {
+        "path": "docs/design/I2_artifacts/P01_contract.json",
+        "selectors": [
+          "/counterexamples",
+          "/scenario_index",
+          "/source_study_boundary"
+        ]
+      },
+      {
+        "path": "docs/design/I2_counterexamples-and-cross-system-test-matrix.md",
+        "selectors": [
+          "whole applicable scenario bodies; exact original source/profile activation qualifiers retained"
+        ]
+      },
+      {
+        "path": "docs/design/I4_artifacts/P01_contract.json",
+        "selectors": [
+          "/rehearsals",
+          "/integration_seams",
+          "/counterexamples",
+          "/scenario_index",
+          "/requirement_relevance",
+          "/counterexample_application",
+          "/integration_seam_gate",
+          "/consumer_interfaces"
+        ]
+      },
+      {
+        "path": "docs/design/I4_composed-verification-and-launch-readiness.md",
+        "selectors": [
+          "whole applicable staged/composed obligations and original activation schedule"
+        ]
+      },
+      {
+        "path": "docs/research/J1_artifacts/P01_contract.json",
+        "selectors": [
+          "/seams",
+          "/scope_seam_mapping",
+          "/inherited_record_seams"
+        ]
+      }
+    ],
+    "rule": "All24 original counterexamples,48 scenarios,12 J1 seams and5 composed rehearsals remain. Assign complete applicable cases to bounded CAP.2 scenario executors with whole starting state/actions/forbidden effects/oracle; source/customer/public-only cases retain original triggers and owed homes. New J01/C/Q cases supplement, never exhaust these duties."
+  },
+  "mandatory_global_excerpt": {
+    "path": "docs/build/planning/v09/tail-global-authority.md",
+    "source": "docs/2_canonical_design_spec_v0.9.1.md",
+    "source_sha256": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9",
+    "whole_sections": [
+      "0.",
+      "1.",
+      "8.",
+      "20.",
+      "21.",
+      "Appendix B.",
+      "Appendix D."
+    ],
+    "preambles_and_A3_addendum": "complete",
+    "sha256": "d6122f7b0b3b33a2435e3770e63d132dc5463829c2ecc37ffc174025ea27eb3f",
+    "tokens": 9723
+  },
+  "numerical_envelopes": "docs/build/planning/v09/tail-context-envelopes.json; bounded reservations, NOT measurements of absent future code/artifacts. Actual all-input preflight and reviewed scoped extension required; parent handbacks and every 226-row matrix field count."
+}

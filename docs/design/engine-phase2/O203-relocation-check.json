@@ -1,0 +1,116 @@
+{
+  "checked_at": "2026-11-13T03:00:06Z",
+  "status": "PASS",
+  "overlay": {
+    "path": "docs/design/engine-phase2/O203-documentary-relocations.json",
+    "sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0"
+  },
+  "isolated_projection": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-final-relocation-check-b81dtag2",
+  "copied_registered_files": 12,
+  "positive_import_resolutions": [
+    {
+      "source": "docs/design/engine-phase2/E201-contracts.json",
+      "selector": "/x-imports/0/path",
+      "target": "docs/design/engine-phase2/C201-contracts.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-contracts.json",
+      "selector": "/x-imports/1/path",
+      "target": "docs/design/engine-phase2/C202-contracts.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-contracts.json",
+      "selector": "/x-imports/2/path",
+      "target": "docs/design/engine-phase2/D201-contracts.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-contracts.json",
+      "selector": "/x-imports/3/path",
+      "target": "docs/design/engine-phase2/D202-contracts.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/imports/0/file",
+      "target": "docs/design/engine-phase2/C202-contracts.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/imports/1/file",
+      "target": "docs/design/engine-phase2/D201-fixtures.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/imports/2/file",
+      "target": "docs/design/engine-phase2/D202-fixtures.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/owner_fixture_imports/D201/path",
+      "target": "docs/design/engine-phase2/D201-fixtures.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/owner_fixture_imports/D201/acceptance_record",
+      "target": "docs/planning/engine-phase2/D201-D202-acceptance.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/owner_fixture_imports/D202/path",
+      "target": "docs/design/engine-phase2/D202-fixtures.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/owner_fixture_imports/D202/acceptance_record",
+      "target": "docs/planning/engine-phase2/D201-D202-acceptance.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/F201-oracles.json",
+      "selector": "/evaluation_owner_binding/schema_owner",
+      "target": "docs/design/engine-phase2/E201-contracts.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/F201-oracles.json",
+      "selector": "/evaluation_owner_binding/study_protocol_cases/owner_contract/file",
+      "target": "docs/design/engine-phase2/E201-contracts.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/F201-oracles.json",
+      "selector": "/evaluation_owner_binding/study_protocol_cases/studies/0/closed_owner_fixture/file",
+      "target": "docs/design/engine-phase2/E201-study-fixtures.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/F201-oracles.json",
+      "selector": "/evaluation_owner_binding/study_protocol_cases/studies/1/closed_owner_fixture/file",
+      "target": "docs/design/engine-phase2/E201-study-fixtures.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/F201-oracles.json",
+      "selector": "/evaluation_owner_binding/study_protocol_cases/negative_cases/owner_fixture/file",
+      "target": "docs/design/engine-phase2/E201-study-fixtures.json"
+    },
+    {
+      "source": "docs/design/engine-phase2/F201-economics.json",
+      "selector": "/E201_binding/owner_contract_pin/path",
+      "target": "docs/design/engine-phase2/E201-contracts.json"
+    }
+  ],
+  "negative_checks": [
+    {
+      "case": "wrong-source-hash",
+      "rejected": true
+    },
+    {
+      "case": "unlisted-selector",
+      "rejected": true
+    },
+    {
+      "case": "wrong-old-value",
+      "rejected": true
+    },
+    {
+      "case": "wrong-target-hash",
+      "rejected": true
+    }
+  ],
+  "limits": "Finite documentary lookup check. Only declared source/target files copied; original absolute paths never accessed. No semantic/runtime/rights proof."
+}

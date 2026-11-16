@@ -1,0 +1,290 @@
+{
+  "schema": "enargeia.phase2.O206.amendment/1",
+  "assembled_at": "2026-11-15T22:02:41Z",
+  "canonical": {
+    "path": "docs/2_canonical_design_spec_v0.7_draft.md",
+    "sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06"
+  },
+  "base": {
+    "path": "docs/2_canonical_design_spec_v0.6_draft.md",
+    "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024"
+  },
+  "changed_sections": [
+    {
+      "section": "title",
+      "old": "specification v0.6",
+      "new": "specification v0.7"
+    },
+    {
+      "section": "status",
+      "old": "- **Status:** Draft for operator review \u00b7 2026-11-13 UTC \u00b7 v0.6. All A\u2013F contributions, including the narrow E201 statistical extension, are accepted as design contributions. O202 integrated review/affected recheck and O203 final reconciliation are recorded in the separate verification handoff. Exact O204/O205 founder adoption/handoff remain pending.",
+      "new": "- **Status:** Draft for operator review \u00b7 2026-11-15 UTC \u00b7 v0.7. The accepted v0.6 foundation remains unchanged. This bounded successor incorporates the U.S.-only/NYC-first workload and business/POI plan; its integrated review and exact verification are recorded in the O206 handoff. Exact O204/O205 adoption/handoff remain pending."
+    },
+    {
+      "section": "0 scope",
+      "old": "ER-04's first contrasting proof sequence remains unanswered.",
+      "new": "ER-04 now selects the NYC property-context/permitting starting workload under a U.S.-only initial scope and strong NYC-first preference. Business/POI relationships are important, with careful research and sensible inclusion/sequence delegated to the coordinator; \u00a72.4 makes that disposition concrete."
+    },
+    {
+      "section": "0.1 packet",
+      "old": "[packet index](design/engine-phase2/packet-index.json), installed at `docs/design/engine-phase2/packet-index.json`",
+      "new": "[packet index](design/engine-phase2/packet-index-v0.7.json), installed at `docs/design/engine-phase2/packet-index-v0.7.json`"
+    },
+    {
+      "section": "0.1 map",
+      "old": "The adjacent [O201 synthesis map](design/engine-phase2/O201-synthesis-map.json) binds each chapter to its producer-owned selectors, incoming/outgoing contracts, acceptance duties and requirement IDs.",
+      "new": "The retained [O201 synthesis map](design/engine-phase2/O201-synthesis-map.json) binds unchanged chapters to their producer-owned selectors. The [O206 amendment map](design/engine-phase2/O206-synthesis-map.json) owns the exact changed-section, new requirement and D203 typed-companion bindings. Both are required at their stated scope."
+    },
+    {
+      "section": "0.2 counts",
+      "old": "Original112 plus96 accepted-contribution proposals gives208 literal IDs; listing is not founder adoption or empirical satisfaction.",
+      "new": "Original112 plus96 accepted-contribution proposals are preserved verbatim; Appendix A.3 adds the actual D203 duties from the successor registry. Listing is not founder adoption or empirical satisfaction."
+    },
+    {
+      "section": "0.2 family",
+      "old": "ARCH/RES from D201/D202; ADMIN from E201; EVAL from F201.",
+      "new": "ARCH/RES from D201/D202; ADMIN from E201; EVAL from F201; NYC from the bounded D203 workload/places amendment."
+    },
+    {
+      "section": "0.4",
+      "old": "and unanswered ER/adoption decisions.",
+      "new": "and actual ER-04 scope plus remaining exact adoption decisions."
+    },
+    {
+      "section": "2.4",
+      "old": "## 3. Discovery catalog, source admission and continuous coverage",
+      "new": "### 2.4 Selected NYC workload and substantive business/POI layer\n\nInitial operating and proof scope is U.S.-only, with NYC the preferred starting city. Toronto and other non-U.S. source activation are deferred for an unspecified period. Other U.S. cities remain eligible later; no second city or source is selected. Historical non-U.S. diagnostic semantics remain preserved, but cannot impose a foreign acquisition or launch prerequisite on this initial sequence. A schema or historical source example is not source activation.\n\nThe first complete actual-data engine workload connects NYC source-native permitting activity to qualified building references and role-qualified physical-lot or billing-context records with sourced land-use classifications. The general query asks where declared permitting activity appears across the context categories and which paths are supported, negative or unresolved. It does not require customer-known record keys. Billing context is not a physical parcel; a footprint feature is not necessarily one independently verified building; lot classification is not tenant activity; a native permit occurrence is not a project or completed work. Preserve native identifiers, source versions, key reuse, multiplicity, missing/unassigned classifications and current-context versus event-time applicability. All actual source/key/identity/independent relation/correction evidence remains gated.\n\nBusiness/POI is part of the detailed planned capability, not a decorative name column or an indefinite optional note. The initial design includes source-native DCWP licence/application and Overture place-listing profiles, their category/name/brand/reference assertions, competing location-reference proposals, guarded review/abstention, population queries, correction/retraction and complete shared API/admin histories. A listing, source-described administrative party, brand, physical place, legal organization and operating episode remain separate. Same address/point or publisher identity never grants same-business, tenancy, operator, opening/closure or physical equality. Multiple branded listings at a location may be legitimate; missing support stays visible.\n\nThe exact implementation contracts are [the D203 workload/places amendment](design/engine-phase2/15_nyc_workload_places.md) and its registered typed companions. They bind each profile/type/predicate/field and native-to-canonical path, query population/count/time policy, source metadata qualification, positive/negative synthetic fixtures, owner/persistence/API operation and actual proof criteria. No additional storage authority, hidden code path or untyped extension bag is permitted. Metadata templates must refuse/quarantine an unsupported source epoch or missing required meaning; a candidate source profile is not falsely represented as activated.\n\nCompletion has distinct, cumulative obligations. Implement the specified property/permit and business/POI capabilities and their exact synthetic/contract/runtime layers; execute the complete actual H2/H3 J01 at its admitted scope; then discharge the separately reported business/POI relationship extension before claiming delivered business-linked property knowledge. The latter has its own exact relation, independent labels/adverse/unresolved population, supported actual correction, query/ablation increment, complete admin and full cost readout. DCWP is the preferred issuer-native extension if admission/evidence support it; Overture is the broader listing alternative. Both are designed, but simultaneous source acquisition is not required. Failure/unavailability must produce the named owed-work/readout disposition; unresolved proposals do not count as delivered positive links or discharge within-ontology ER. No scope removal or claim of completion may silently erase this business/POI duty.\n\nPerformance/reporting-boundary measurements, inspection expansion and other useful domains remain qualified later candidates; no extra measurement, equipment, corporate or city module is activated here. The eight-family horizon remains intact. Current NYC documents are exposed development material; reserve untouched U.S. source/domain/jurisdiction/format contrasts prospectively. Monetary, human-time and quality/loss ceilings remain actual later adoption gates, not invented source or experiment authority.\n\n## 3. Discovery catalog, source admission and continuous coverage"
+    },
+    {
+      "section": "9",
+      "old": "## 9. Accepted foundation workload and rationale\n",
+      "new": "## 9. Accepted foundation workload and rationale\n\nThe active initial sequence is \u00a72.4 and D203. Earlier B201 construction/licensing, food and procurement alternatives are retained as design/history, not competing current first-workload instructions. The unchanged Q/C duties below remain at their exact applicability; historical Toronto/SF examples neither authorize source access nor force non-U.S. first proof.\n"
+    },
+    {
+      "section": "18.5",
+      "old": "ER-04 remains unanswered. A explores construction/planning with complementary licensing; B licensing/inspection/operating presence; C structured procurement plus public-decision/document meaning. Each needs genuinely contrasting acquisition/meaning and actual supported typed relation, not another rendering of one source. No geography/buyer/source is chosen implicitly. A selected pair unable to support J01 yields a declared shortfall and authorized revision, not forced join. Every later experiment needs finite source/act/resource/cash/time/human limits and named executor/continuity owner. Descriptive readout follows completion of its frozen finite frame; freshness, correction, buyer action, repeat/renewal retain actual original horizons.",
+      "new": "ER-04 is answered for the initial workload and geography: \u00a72.4 and D203 select U.S.-only/NYC-first property-context plus permitting, with concrete business/POI capabilities and separate actual extension proof. Full J01 still requires genuinely contrasting acquisition/meaning and an independently supported actual relation across complementary modules, not another view of one source. A selected pair unable to support it produces an explicit shortfall/revision, not a forced join. Actual source/use admission remains separate. Every experiment needs finite source/act/resource/cash/time/human limits and named executor/continuity owner. Descriptive readout follows its frozen finite frame; freshness, correction, buyer action, repeat/renewal retain actual original horizons."
+    },
+    {
+      "section": "19.3 current",
+      "old": "Toronto product selection is superseded as universal objective, while its native semantics and actual adopted scoped policy survive.",
+      "new": "Toronto product selection is superseded as universal objective, while its native semantics and actual adopted scoped policy survive. Non-U.S. initial source activation is deferred; preserve exact conditional source/use duties without making foreign operational proof a prerequisite for the unrelated NYC slice."
+    },
+    {
+      "section": "19.4",
+      "old": "ER-04 remains unanswered. Neither unresolved empirical outcomes",
+      "new": "ER-04 is answered as scoped in \u00a72.4. Neither unresolved empirical outcomes"
+    },
+    {
+      "section": "22",
+      "old": "ER-04 is an unanswered technical proof choice. The recommended construction/planning plus complementary licensed-establishment sequence tests revision/resource/role multiplicity, heterogeneous grain and typed linkage with deterministic baselines. Food licensing/inspection/episode work better foregrounds operating-presence truth and scheme differences but can require difficult episode adjudication. Structured procurement plus bounded document/action semantics foregrounds text, deadline/eligibility and stage interpretation with potentially higher review burden. Named cities and sources are diagnostic examples, not launch choices. Whichever sequence is selected retains cumulative J01 and an actual supported complementary-domain relation; the source/use choice and admission occur separately.",
+      "new": "ER-04 is answered: the founder agrees with the NYC property-context/permitting starting workload, requires a U.S.-only start and delegates sensible business/POI inclusion after careful research. The resulting \u00a72.4/D203 scope is concrete, including a separately owed actual business/POI extension. No further repetition of the first-sector choice is required. Exact source/use admission, actual empirical outcomes and this version's O204 adoption remain separate. The shared engine/admin objective and all-eight long-term horizon are unchanged."
+    },
+    {
+      "section": "AppendixB ER04",
+      "old": "|ER-04 / first proof|A construction/planning plus licensing, B licensing/inspection/presence, or C procurement plus public-decision/document meaning remain unanswered. Every route preserves actual J01; no geography/buyer/source inferred.|",
+      "new": "|ER-04 / first proof|U.S.-only initial scope, strongly NYC first; property/building/parcel context plus permitting selected. Business/POI planning important and research/sequence delegated; \u00a72.4/D203 gives concrete staged inclusion. Full J01/ER/holdouts remain; source activation and exact packet adoption separate.|"
+    },
+    {
+      "section": "AppendixB Q4-5",
+      "old": "ER-04 open; exact source proof",
+      "new": "ER-04 now scoped by \u00a72.4; exact source proof"
+    },
+    {
+      "section": "AppendixB precedence",
+      "old": "## Appendix C. Research and design note index",
+      "new": "|PREC-06 / selected NYC workload|\u00a72.4/D203 supersede only the old initial-sequence recommendations/unanswered ER-04 or no-geography shorthand in B201\u00a7\u00a71/9, F201\u00a7\u00a74/6 and the earlier canonical scope/decision text. Existing Q/C contracts, full J01, independent ER/untouched transfer, exact native/source obligations and full tail survive. Initial business/POI capabilities and separately owed actual extension are mandatory at their stated layers. No non-U.S. operational activation is required for this initial slice.|\n\n## Appendix C. Research and design note index"
+    },
+    {
+      "section": "AppendixC packet",
+      "old": "The final packet uses `docs/design/engine-phase2/packet-index.json`,",
+      "new": "The final successor packet uses `docs/design/engine-phase2/packet-index-v0.7.json`,"
+    },
+    {
+      "section": "AppendixF003",
+      "old": "ER-04 actual sequence pending",
+      "new": "ER-04 selected; D203 exact initial/extension obligations"
+    },
+    {
+      "section": "AppendixF020",
+      "old": "actual ER-04 and O204/O205 remain pending",
+      "new": "ER-04 answered; exact O204/O205 remain pending"
+    }
+  ],
+  "new_requirement_bindings": [
+    {
+      "id": "REQ-P2-NYC-0001",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Preserve U.S.-only NYC-first scope with H2/H3 source-described property context and administrative permitting as initial actual workload; implement typed H1/H4 listing and permission/reference workflows now and retain the separately owed actual business/property extension, without making it an invented prerequisite or an indefinite omission.",
+      "author_requirement_selector": "/requirements/0",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 sections1,6,10; B204/B205; frozen initial J01 and separate extension readouts"
+    },
+    {
+      "id": "REQ-P2-NYC-0002",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Produce finite admitted source profiles with exact metadata/schema/codebook/resource epochs, native grain/key/reuse/multiplicity/time/coverage and field binding tests; preserve observation-local occurrences when durable continuity is unproved, and refuse dependent activation or persistent counts on unresolved required binding rather than fabricate keys or uniqueness.",
+      "author_requirement_selector": "/requirements/1",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 section2; profile fixtures and actual C201/C202 production/review gates"
+    },
+    {
+      "id": "REQ-P2-NYC-0003",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Distinguish PLUTO source context, condo billing aggregate, physical Parcel, footprint feature and Building; preserve base/unit/billing references, placeholder/sentinel/multiple-feature cases and dependent NumBldgs lineage; permit source-reference associations without silently asserting physical existence, occupancy or identity.",
+      "author_requirement_selector": "/requirements/2",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 sections2\u20134; typed registry, source-link guard, independent reference/physical labels"
+    },
+    {
+      "id": "REQ-P2-NYC-0004",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Preserve native LandUse/building-class/permit codes and source namespaces; version source-specific concepts and directional partial mappings with explicit unknown/nonmapping states; do not convert context classification to building/unit/POI actual use or treat codebook reinterpretation as source change.",
+      "author_requirement_selector": "/requirements/3",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 sections4\u20135; exact lookup IR and schema/version mismatch negatives"
+    },
+    {
+      "id": "REQ-P2-NYC-0005",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Register every new type/predicate/profile/rule through existing C202/E201 closed contracts, D201 storage and owner transactions; use source-record transport envelopes with exact registered target-type checks, retain existing physical entity types, and reject incompatible schemas, ranges or unclosed dependencies without alternate JSON stores or privileged writer paths.",
+      "author_requirement_selector": "/requirements/4",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 sections3\u20134,8; owner-schema checks, registry/ABI negatives and actual writer/API parity"
+    },
+    {
+      "id": "REQ-P2-NYC-0006",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Qualify native joins under exact namespace/epoch/null/sentinel/ambiguity/multiplicity/evidence/time contracts, retain all legitimate witnesses and explicit contradictions/unresolved candidates, and prohibit reference or geometry equality from granting transitive same-identity, physical membership or historical applicability.",
+      "author_requirement_selector": "/requirements/5",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 sections4,9; separately labeled source-reference, physical and temporal frames"
+    },
+    {
+      "id": "REQ-P2-NYC-0007",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Answer general canonical population queries at one explicit knowledge/release vector through supported AST operations with complete cursor/domain coverage; preserve unassigned contexts/permits/categories/times, distinguish retrospective source-reference from historical membership, count exact native grains and distinct pairs without join inflation, and refuse negative/zero claims from partial or restricted components.",
+      "author_requirement_selector": "/requirements/6",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 section5; exact query schemas and positive/partial/vector/policy/multiplicity oracles"
+    },
+    {
+      "id": "REQ-P2-NYC-0008",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Propagate supported reference/classification/metadata/policy corrections through all value/selection/join/negative-coverage/query/evaluation/control dependencies, expected heads, owed repair and release barriers; retain permitted old-known answers, coherent retry/history/accounting, and no invented physical change or operating episode.",
+      "author_requirement_selector": "/requirements/7",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 section7; correction oracle, full recomputation comparator and actual interruption/current-policy tests"
+    },
+    {
+      "id": "REQ-P2-NYC-0009",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Represent DCWP permissions/applications and Overture source listings with separate identity/term/release/name/category/brand/administrative-premises meanings and property-level lineage; enforce exact selected schema projections and explicit omitted capabilities, distinguish existence/property/match confidence, and retain same-point different brands and mobile-service counterexamples without legal/operator/tenant inference.",
+      "author_requirement_selector": "/requirements/8",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 section6; B205 exact field/root addendum, selected projection tests, independent actual extension gate"
+    },
+    {
+      "id": "REQ-P2-NYC-0010",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Expose all new registry/profile/query/proposal/review/retraction/correction/evaluation controls through exact existing HTTP operations and usable admin panels with current-policy/expected-version checks, evidence/history, blocked/partial/conflict/retry states, preserving the full capability-role-state denominator and separate actual browser/accessibility duties.",
+      "author_requirement_selector": "/requirements/9",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 section8; x_api_admin_bindings and mounted E201 parity acceptance"
+    },
+    {
+      "id": "REQ-P2-NYC-0011",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Freeze independent task-specific discovery/profile/relation/physical/time/query/correction/admin/work frames before outcomes, preserve source dependence and exposed challenge versus untouched holdout roles, include negatives/unavailable truth/retrieval misses and complete accounting, and compare a competent direct SQL/GIS/expert baseline and domain ablations without circular labels.",
+      "author_requirement_selector": "/requirements/10",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 section9; F201/E201 StudyProtocolV1 and independent actual human/source labels"
+    },
+    {
+      "id": "REQ-P2-NYC-0012",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Retain full cumulative actual J01 discovery/profile/general query/complementary relation/negative/unresolved/correction/admin/history/accounting obligations and separate within-ontology ER gates; synthetic positives, supplied-key maintenance, all-unresolved links or design checks cannot complete them or support public/commercial claims.",
+      "author_requirement_selector": "/requirements/11",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 sections9\u201311; B201/F201 Q/C/J01 and original acceptance tail"
+    },
+    {
+      "id": "REQ-P2-NYC-0013",
+      "canonical_section": "AppendixA.3; \u00a72.4/\u00a718.5/\u00a722",
+      "complete_definition": "Package complete standalone normative dependency closures for future implementation under a fresh non-compacted 256000-token full-run budget including repeated reads, verification/repair/closeout; preserve all original literal requirements, outline meanings, OBS/RC/source/C16/full-tail obligations and reserve unused NYC IDs separately.",
+      "author_requirement_selector": "/requirements/12",
+      "contract": "docs/design/engine-phase2/D203-contracts.json",
+      "fixtures": "docs/design/engine-phase2/D203-fixtures.json",
+      "protocol": "docs/design/engine-phase2/15_nyc_workload_places.md",
+      "acceptance": "D203 sections1,10\u201311; full-run compatibility contract and root conservation/packaging checks"
+    }
+  ],
+  "scope_disposition": {
+    "ER04": "answered selected workload and delegated business/POI scope; no repeated sector question",
+    "initial_actual_proof": "Full H2/H3 J01",
+    "business_poi": "Concrete build capabilities now; separately owed actual extension with trigger/readout; not unresolved-only success",
+    "geography": "US-only initial; NYC first; non-US conditional/historical only",
+    "source_authority": "unchanged; no intake/renewal/build"
+  },
+  "assurance": "Unchanged subsystem/research assurance reused; one integrated affected review required; actual gates unperformed",
+  "packaging": "Full complete standalone normative extracts plus transitive schema/IR/state/oracle/API/source acceptance closure, 256k complete run limits unchanged; whole D203 files are not assumed to fit one ticket",
+  "affected_correction_closure": {
+    "review_findings": [
+      "R1",
+      "R2"
+    ],
+    "scope": "Complete invented semantic/native/accepted-link/query/correction closure and actual owner-shaped population composition; original13 new duty meanings unchanged",
+    "companions": [
+      {
+        "path": "docs/design/engine-phase2/D203-execution-journey.json",
+        "sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+        "role": "Normative complete invented execution/acceptance/correction fixture"
+      },
+      {
+        "path": "docs/design/engine-phase2/D203-execution-check.py",
+        "sha256": "976ed930a0a03d4c10f80bbc7226dd3744fc649430d383a062effebbd5a4925f",
+        "role": "Bounded execution-chain oracle"
+      },
+      {
+        "path": "docs/design/engine-phase2/D203-population-contract.json",
+        "sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+        "role": "Normative owner-query/projection/frame/composition contract"
+      },
+      {
+        "path": "docs/design/engine-phase2/D203-population-fixtures.json",
+        "sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+        "role": "Normative owner-shaped query/manifest/page scenarios"
+      },
+      {
+        "path": "docs/design/engine-phase2/D203-population-check.py",
+        "sha256": "8c4e4c8e30ac1cdf50ff5bda7f02d15fd5d741d5e3b04a74f047b250555d5370",
+        "role": "Bounded owner-shaped composition oracle"
+      }
+    ],
+    "assurance": "Same original independent reviewer affected recheck pending; no source/runtime/human proof"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "file": "F201.md",
+      "sha256": "7f2552f61aa85ba404374fef36c9b3f8a7be499739bf0db83d85627d231a0287"
+    },
+    {
+      "file": "F201-inputs.json",
+      "sha256": "236514ef9c4b1466a6999bbeca72c044c092ae6e160a674ee8a39c7ee3401b50"
+    },
+    {
+      "file": "F201-oracles.json",
+      "sha256": "16b302dc39ed6a74571e1103ac56fd2855678d831817c76a99a749fc4d8ce196"
+    },
+    {
+      "file": "F201-economics.json",
+      "sha256": "5ab0247c42c09de6a465e2413d84c087ed96aae55eef3c3d2559716e4808fd88"
+    },
+    {
+      "file": "F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "file": "F201-convergence.md",
+      "sha256": "d7b76404b0a00d2c28394d5a2b8f2bcef853f512a1b20eea0a74f56619f26db6"
+    },
+    {
+      "file": "F201-corrections.md",
+      "sha256": "01f5f7a15f85e8f2d4537675c75bb466e6cd219d8f3cf5055771977864f35aa1"
+    },
+    {
+      "file": "F201-R1-check.json",
+      "sha256": "3d7d2a08c77f4d9c6f435ba03a6b903946b43012e5a3615e36d88f93effde44d"
+    },
+    {
+      "file": "F201-R2-R3-check.json",
+      "sha256": "caae7f375af05c70cb49de592f4486b3d6e124b8a5ad775d67c713520452f53b"
+    },
+    {
+      "file": "F201-corrected-handoff.json",
+      "sha256": "275dbec9d519d65709f0783910f864b3255585fdabbd40423549c9e37aa7df33"
+    }
+  ]
+}

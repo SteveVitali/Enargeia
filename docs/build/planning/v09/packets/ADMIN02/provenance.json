@@ -1,0 +1,796 @@
+{
+  "roots": [
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/BulkPlan",
+      "role": "interpreted",
+      "value_sha256": "ef05d77b3a6bd64eeb4aa16819ab823d46668d9e625bf0ba1d7efe2951921c51",
+      "root_index": 0
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/BulkResult",
+      "role": "interpreted",
+      "value_sha256": "4470a953aa8d466a998dcf1f8505d13bcf3aae5fb652434fcf79a86e3d338562",
+      "root_index": 1
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/WorkDisposition",
+      "role": "interpreted",
+      "value_sha256": "43cbb5df74a458d4dbe40c5ac74f8e510f27d66c4d36ab5a4cda8546d538158e",
+      "root_index": 2
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/WorkInspection",
+      "role": "interpreted",
+      "value_sha256": "e0944476ab26ae23bd00475b09fd9155a674cdd2f64f3b3d25fd4be98a0891e5",
+      "root_index": 3
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-work-renderer",
+      "role": "interpreted",
+      "value_sha256": "995a2bf74f988ebbc7bc767e72fc73a5fc5006a97fb75266f893e9dcd48404b0",
+      "root_index": 4
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-command-protocols/retry",
+      "role": "interpreted",
+      "value_sha256": "c2bf0282e44009ef08a276b88090a835043ca1a5aa26aab26998c0e27fe34b8d",
+      "root_index": 5
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-command-protocols/retire",
+      "role": "interpreted",
+      "value_sha256": "1c1c4efcc2e3b9ff4792bcf7b9763fc006c2f0576224401585a68164fb974426",
+      "root_index": 6
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/operator_origin_protocol",
+      "role": "interpreted",
+      "value_sha256": "dcf6133e747d87075ace96a35691b728eda7a900583c91634d4ee268a09902ec",
+      "root_index": 7
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/reconciliation_protocol",
+      "role": "interpreted",
+      "value_sha256": "9b87a7620d2cebd7f11dea251d337e457f4e98f71268055ef834f50018f86df7",
+      "root_index": 8
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/storage_semantics",
+      "role": "interpreted",
+      "value_sha256": "00ad3aebebf17f5b8b30a010ef1b847fdd1aeb60dfe080c97e3920477ea9debb",
+      "root_index": 9
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/typed_document_projections",
+      "role": "interpreted",
+      "value_sha256": "00a94278eac9321d422b10dce9bdc9453fbc3d38207731770971e7478960c966",
+      "root_index": 10
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/design_schema/$defs/WorkItem",
+      "role": "interpreted",
+      "value_sha256": "2800b61bae5fb627a1729d28ae98085a921199dbb5afe502a43f596cd5680690",
+      "root_index": 11
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/design_schema/$defs/WorkEntry",
+      "role": "interpreted",
+      "value_sha256": "3c86b93f6e65396e3b2862ed6378bfaa872f377180471ec67baecbd903d9e250",
+      "root_index": 12
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/design_schema/$defs/WaitOutcome",
+      "role": "interpreted",
+      "value_sha256": "5b75a13e869fccb63f9bc59902e9c2e1cbb8513a93e2897872078f79f9c9e6eb",
+      "root_index": 13
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/design_schema/$defs/CashEntry",
+      "role": "interpreted",
+      "value_sha256": "8cf0e3d57e97dbe97757d1fd09ab785ef58aecae7c7730a45fd55afa594fb90e",
+      "root_index": 14
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/design_schema/$defs/OriginRef",
+      "role": "interpreted",
+      "value_sha256": "f276e0664e6a17eb9afb00d0982b6530346d41a2a9a30e9675eede1753a15ef0",
+      "root_index": 15
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/401",
+      "role": "interpreted",
+      "value_sha256": "5b0caefa6f57027ea70f99b81f65b33b861e4968bd10baba06b06adf33001f6e",
+      "root_index": 16
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/402",
+      "role": "interpreted",
+      "value_sha256": "e7c64129579300fa654d27ea31aaeb4f1f3fbbd916c1a58cb24431ce74ebef04",
+      "root_index": 17
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/403",
+      "role": "interpreted",
+      "value_sha256": "77e6ba2a5810c31a270ed55a0b50e9ae8b770307c2639c673f9fc2fb6a9a7099",
+      "root_index": 18
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/406",
+      "role": "interpreted",
+      "value_sha256": "4c10f6fee48b2afaaa1da7d70ea29a04c5b28dd803b8e16005020b672e8bfb32",
+      "root_index": 19
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/407",
+      "role": "interpreted",
+      "value_sha256": "bc56643f8dcd3fcf6f9ae5da148144e29cb2d332c3db0a40c9a6166dd01d883e",
+      "root_index": 20
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/408",
+      "role": "interpreted",
+      "value_sha256": "fbc819b399c0d40300b175954df8ee1316c949dc58c0068ec3724128216dfd6d",
+      "root_index": 21
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/409",
+      "role": "interpreted",
+      "value_sha256": "e2aaf182b81a15579f858f6333e6e0b40a97a9d0f9aff7e453c1f5e039fc2b08",
+      "root_index": 22
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/410",
+      "role": "interpreted",
+      "value_sha256": "33f58dc0acc5e405ba12448024290148d3b45793ab244931609b0736a744a997",
+      "root_index": 23
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/411",
+      "role": "interpreted",
+      "value_sha256": "e7aef2fbbaab41e131adc9e951e20e3f7dfad6d05d933ce5075231b224abd722",
+      "root_index": 24
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1bulk-plans/post",
+      "role": "interpreted",
+      "value_sha256": "0b9482136f775cf528f2437cdcd60365c8dbf8ac7e0d9c94f2e056c0e0870962",
+      "root_index": 25
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1bulk-plans~1{id}~1execute/post",
+      "role": "interpreted",
+      "value_sha256": "244fcce958e20b2902fbb7428279a432343b9f8df939039029f66442c53a3392",
+      "root_index": 26
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1bulk-plans~1{id}/get",
+      "role": "interpreted",
+      "value_sha256": "da15e2c8bf2bd46fde2c83287ccf3cf9640cd953ce6d56cedd726b21241b5cbe",
+      "root_index": 27
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1authority-grants/get",
+      "role": "interpreted",
+      "value_sha256": "a34fdda4ab4463cb23745f0243375a1954d801b323b5dcda51b3b89c80f3d0d4",
+      "root_index": 28
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1authority-grants/post",
+      "role": "interpreted",
+      "value_sha256": "5e877d2460d1ee929147df975ab717daaa42e084846cae950f2632093bf12e56",
+      "root_index": 29
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1authority-grants~1{id}/get",
+      "role": "interpreted",
+      "value_sha256": "71a191242d61d0e2dbc6ec5e4542c9bf808ccc2584d40d5e1602e9454101a50f",
+      "root_index": 30
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1authority-grants~1{id}~1history/get",
+      "role": "interpreted",
+      "value_sha256": "2a5dd519db8830cb28c6a13c60c50ad3e46f4f86a675b72fdfd42c3f5153fe2e",
+      "root_index": 31
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1authority-grants~1{id}~1revoke/post",
+      "role": "interpreted",
+      "value_sha256": "87d229196427a558ee1007fd73a22c63f1d4b9fe476c0eaa970077b0849ce769",
+      "root_index": 32
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1inherited-duties/get",
+      "role": "interpreted",
+      "value_sha256": "adfe1a1ba59ce43eaf52f70d2fa1b8b58b092cd7a6caa2639fb5823c36c4137a",
+      "root_index": 33
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/440",
+      "role": "interpreted",
+      "value_sha256": "2e845441ada9b6ef1c8b2bf8538d3b3bf151560c292a831af790b627edfd54d7",
+      "root_index": 34
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1filters/post",
+      "role": "interpreted",
+      "value_sha256": "2de6bb98260976cf89a6ec84f4c21773312e32d214b03f03af2d3a2d43a06dd5",
+      "root_index": 35
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/x-operation-contracts/441",
+      "role": "interpreted",
+      "value_sha256": "3666319503b05c8396b47e76679a1369e20c23d2444140be7ca31e08a03c01b8",
+      "root_index": 36
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/paths/~1v1~1engine~1filters~1{id}/get",
+      "role": "interpreted",
+      "value_sha256": "0365ac01e27a8d136e0eaf29bd9ceb2c9abf611050dedbc799a6eafc1609732d",
+      "root_index": 37
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Ref",
+      "role": "schema_ref_closure",
+      "value_sha256": "f0e232feb91b9a4e89127805badb6b716a8d7b517a7c791ae1155c40a7a44e34",
+      "root_index": 38
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/ControlInput",
+      "role": "schema_ref_closure",
+      "value_sha256": "259418958c55d07902bff5cfaa86e3f65868a20cf16457e0c0f68be8095199d4",
+      "root_index": 39
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Problem",
+      "role": "schema_ref_closure",
+      "value_sha256": "f347f66e33ad8c50c5e7bfce6449e152a970436982ac75b9b04a71e9c409cf81",
+      "root_index": 40
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/design_schema/$defs/Allocation",
+      "role": "schema_ref_closure",
+      "value_sha256": "03f3941cadfee1d09174208f7c8d8167554ed43520da0e9da6158b947df03bcc",
+      "root_index": 41
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "source_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_derivation_index": "effective-index.json#/files/24",
+      "selector": "/design_schema/$defs/VersionRef",
+      "role": "schema_ref_closure",
+      "value_sha256": "f62527289d1acbcb1a2dae454a520047ee6c10ccaab4b1ccd1504eac47d97cec",
+      "root_index": 42
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_bulk_1",
+      "role": "schema_ref_closure",
+      "value_sha256": "a7976fdd07fef9737ddb7b2df7aefdd33a39c1d3ac46eb16f2fc5a16e25a8035",
+      "root_index": 43
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/StatusDocument",
+      "role": "schema_ref_closure",
+      "value_sha256": "e608271fd8f0301d68c987a9d43efb2619ecda15d3613b8f535943519dcac9ed",
+      "root_index": 44
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_bulk_2",
+      "role": "schema_ref_closure",
+      "value_sha256": "6dbde6dadad683c402df8d933aee08069d6d73f0bb359db254c6bb19f2aff921",
+      "root_index": 45
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_access_4",
+      "role": "schema_ref_closure",
+      "value_sha256": "16da1ab97d473a0a367e28a6e7aec7d45377379d3c541641c48c6a1c3e24d007",
+      "root_index": 46
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_access_5",
+      "role": "schema_ref_closure",
+      "value_sha256": "92c9d704a13a54ff26d672a8b5c14897d39d6260254869239e3b3f611bd0a811",
+      "root_index": 47
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Operation",
+      "role": "schema_ref_closure",
+      "value_sha256": "518c9e085a6b962f8fd7d5a039ea864e9e82be7e0e40d35a38a225bfbc91e9b3",
+      "root_index": 48
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_bulk_3",
+      "role": "schema_ref_closure",
+      "value_sha256": "563eefe40ff54ba5d2593b102d736282e631f0fea12c6fe8f5489147660a73f2",
+      "root_index": 49
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_access_1",
+      "role": "schema_ref_closure",
+      "value_sha256": "2c444522c1a8a8444a96d1e9d4e48cb71ca0ad4a918b4043193d80803b33f2c4",
+      "root_index": 50
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_access_2",
+      "role": "schema_ref_closure",
+      "value_sha256": "6c0725e881e6d88f1d6cd585965729b6628d3b742615ffa0a0d7c08dc685c0c1",
+      "root_index": 51
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_access_3",
+      "role": "schema_ref_closure",
+      "value_sha256": "423fc6d657fb68f840db32aa39c8098e5050eaa3a33f12c2d88a5383d93f435f",
+      "root_index": 52
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_access_6",
+      "role": "schema_ref_closure",
+      "value_sha256": "254dd08abd77acd8723cf2012d5414aea77e42efd3ff4c1f08c3a2423404d758",
+      "root_index": 53
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Wire_e201_filters_create",
+      "role": "schema_ref_closure",
+      "value_sha256": "3494009e29f83131832238691ebc5e4d2cc9e7cbe75d4ef4ec9144869656eccb",
+      "root_index": 54
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/FilterDraft",
+      "role": "schema_ref_closure",
+      "value_sha256": "40c5867af7917b1eb3c179996b399ebcba3d38aaa0b8198cd778a7268e122b17",
+      "root_index": 55
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/VersionedRef",
+      "role": "schema_ref_closure",
+      "value_sha256": "d584a252eac3c308966ec92ea9578136b1f2efc74d10eee5a0f4e90fd50ba932",
+      "root_index": 56
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/UnversionedRef",
+      "role": "schema_ref_closure",
+      "value_sha256": "18150b93238589a761a1d1c6e58a8698a8ea4aa171c19e4b692b7b07624e9798",
+      "root_index": 57
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/CommandContext",
+      "role": "schema_ref_closure",
+      "value_sha256": "8123719cc2bd489f414d408425d2bdb1118056b6c6b5802254f9eda1314e3f7e",
+      "root_index": 58
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Input_e201_bulk_1",
+      "role": "schema_ref_closure",
+      "value_sha256": "f408e788c6171f1dbcc67b585bd45d82b9ab3eee6455788e5280b6c970928b3f",
+      "root_index": 59
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/ResourceState",
+      "role": "schema_ref_closure",
+      "value_sha256": "cec957a96d8cef0703e6593da3da5ad2f6eaad852d87d31d0bc34137a9f839ee",
+      "root_index": 60
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Progress",
+      "role": "schema_ref_closure",
+      "value_sha256": "d7e83c4b9fe8431ad25c695a036819118475c0011a8b3bcfe5e7c49273e719b0",
+      "root_index": 61
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Input_e201_bulk_2",
+      "role": "schema_ref_closure",
+      "value_sha256": "7c504af27ae67908eabfa83aa343597a74b3d9e35cb55a56fd15839c9dbe18d2",
+      "root_index": 62
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Input_e201_access_4",
+      "role": "schema_ref_closure",
+      "value_sha256": "7200c7cdb99410f2ff53c3e4b697878f80c3723dce4171a0afd482e9063a111e",
+      "root_index": 63
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Input_e201_access_5",
+      "role": "schema_ref_closure",
+      "value_sha256": "d50eb2b315fdf0303ae4cce6bcdb06d52dfd49dcf9eeebd1f8eb6c4df6b50fe6",
+      "root_index": 64
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/ActionAvailability",
+      "role": "schema_ref_closure",
+      "value_sha256": "8ea5a4c9c6301ed3462fec96a03f2bc60f328994ba8ba40d7a5c38f9d94fc5d9",
+      "root_index": 65
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/AuthorityGrantInspection",
+      "role": "schema_ref_closure",
+      "value_sha256": "1ea3bc7d1ce8a336a045836eb8794328b6ea8d2786061385c67167129003fee5",
+      "root_index": 66
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/HistoryEntry",
+      "role": "schema_ref_closure",
+      "value_sha256": "5b724154a56be607e2966c7f62d8597bdd2b6ad0ec738193a0da643a05f34b10",
+      "root_index": 67
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/InheritedDutyInspection",
+      "role": "schema_ref_closure",
+      "value_sha256": "1b678b6ef5f7a852757e619e63c9d35fa5cd650a8de81671fc4607262f6e7742",
+      "root_index": 68
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Guard",
+      "role": "schema_ref_closure",
+      "value_sha256": "6758a5dad5bf5da30680ff5a5a2e44a0d21afb37df87a2d6526c613911ebe740",
+      "root_index": 69
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Link",
+      "role": "schema_ref_closure",
+      "value_sha256": "af8d953dc98f30d6f34dc9db810ce7bb87195c45ba536c30e862eacbd7b2c74d",
+      "root_index": 70
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/PolicyGrantRequest",
+      "role": "schema_ref_closure",
+      "value_sha256": "1d492f1b2101acab18e40dcc4c3278d4418cfcdf5687e6818beecc4c6539f173",
+      "root_index": 71
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "source_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "effective_derivation_index": "effective-index.json#/files/87",
+      "selector": "/$defs/Scope",
+      "role": "schema_ref_closure",
+      "value_sha256": "d8eed57bdf214d6ae39cf55632f98a5bac1ad80e7209ca8fbbf1f6d67654fb9f",
+      "root_index": 72
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "source_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "effective_sha256": "7ff5e6bdbfe57032a930f65bc6a6c8cdea4931d63e5586a021f05b000988e549",
+      "effective_derivation_index": "effective-index.json#/files/89",
+      "selector": "/capabilities/65",
+      "role": "descriptor",
+      "value_sha256": "2dae6538abe3b82bca716e2b4ca18126e5c7d8c9d96933d439009ef80197b902",
+      "root_index": 73
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "source_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "effective_sha256": "7ff5e6bdbfe57032a930f65bc6a6c8cdea4931d63e5586a021f05b000988e549",
+      "effective_derivation_index": "effective-index.json#/files/89",
+      "selector": "/capabilities/67",
+      "role": "descriptor",
+      "value_sha256": "91e13ba72f39a3d6ae1c9cb14e0e487ef93e4f40fbbe139cf7fa2b1c6d6385dc",
+      "root_index": 74
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "source_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "effective_sha256": "7ff5e6bdbfe57032a930f65bc6a6c8cdea4931d63e5586a021f05b000988e549",
+      "effective_derivation_index": "effective-index.json#/files/89",
+      "selector": "/inherited_manual_duties",
+      "role": "descriptor",
+      "value_sha256": "b3c31bacdea14c165da4e99df79a36dfc52f457d061cfb1104e334ba326b2f39",
+      "root_index": 75
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "source_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "effective_derivation_index": "effective-index.json#/files/88",
+      "selector": "/components/securitySchemes",
+      "role": "descriptor",
+      "value_sha256": "c6d3d57a4775c33c4bb88b5f4fece4ef1b55b83960138c43ab3d22bc8b1b3ee2",
+      "root_index": 76
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "source_sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "effective_sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "effective_derivation_index": "effective-index.json#/files/91",
+      "selector": "/stateful_slices/5",
+      "role": "fixture",
+      "value_sha256": "1860d8c21de3136153ce867765687dfc66eb814a915d7c540b01a0eb64a83a6f",
+      "root_index": 77
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "source_sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "effective_sha256": "1fed11a3220b9638192e9303ba08b436f1adab0b1d3cb399342e1117b8dfd5e3",
+      "effective_derivation_index": "effective-index.json#/files/92",
+      "selector": "/upstream_preconditions/F",
+      "role": "fixture",
+      "value_sha256": "31e691c97177589502c911e584a3e2171fbcf3db81716d7a777ea5aa542d5e0a",
+      "root_index": 78
+    }
+  ],
+  "reconstruction": "factor_probe.decode(normative.json)[root_index] equals exact effective RFC6901 selected value; source object hashes include types, array order and nulls.",
+  "unresolved_schema_refs": []
+}

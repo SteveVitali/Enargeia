@@ -1,0 +1,1372 @@
+{
+  "schema": "enargeia.phase2.requirement-proposals/1",
+  "updated_at": "2026-11-15T23:26:45Z",
+  "meaning": "Accepted research proposals, not ratified normative requirements or implementation ownership. Preserve each complete duty; reconcile original/new overlapping meanings at consuming design units. Bounded NYC amendment appends13 D203 duties; original96 rows unchanged. Exact adoption remains pending. O207 appends two complete compound milestone duties; prior109 rows unchanged. Exact v0.8 adoption pending.",
+  "requirements": [
+    {
+      "id": "REQ-P2-ALE-0001",
+      "origin_unit": "A201",
+      "proposal": "A source mapping/join/identity assertion shall retain its evidence class and authority state through every downstream representation; a numeric heuristic score shall not promote proposed evidence to verified truth. Schema correspondence, joinability and canonical record identity shall have distinct typed contracts.",
+      "evidence_acceptance_dependencies": "F1/F3/F4; contract plus producer\u2192consumer tests and domain truth evaluation; B201/C202/D202 define assertion types and promotion criteria.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/01_aletheia_probe.md"
+    },
+    {
+      "id": "REQ-P2-ALE-0002",
+      "origin_unit": "A201",
+      "proposal": "Verification, approval, repair and application shall reference the same immutable artifact/version. A repair replaces the pending artifact and invalidates prior verification; missing/failed required verification shall prevent application. Required IR fields must survive every transport boundary or fail explicitly.",
+      "evidence_acceptance_dependencies": "F5; deterministic negative/transport tests before permitted runtime use; C202/D201 own execution authority and artifact IDs.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/01_aletheia_probe.md"
+    },
+    {
+      "id": "REQ-P2-ALE-0003",
+      "origin_unit": "A201",
+      "proposal": "Readiness/evaluation records shall distinguish attempted, skipped, degraded, completed, verified and unmeasured outcomes per produced capability; source cursors shall not erase outstanding dependent work, and missing usage/cost measurements shall not be represented as observed zero.",
+      "evidence_acceptance_dependencies": "F2/F6/F7/F8/F9; state/receipt/refresh/failure tests plus measured F201 readout; D201/E201/F201 define lifecycle/accounting schema.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/01_aletheia_probe.md"
+    },
+    {
+      "id": "REQ-P2-EPI-0001",
+      "origin_unit": "A202",
+      "proposal": "Track capability state separately as designed, implemented, bound, fixture-tested, runtime-verified and quality-demonstrated, pinned to exact source/version.",
+      "evidence_acceptance_dependencies": "F1/F6/F8/F9 | Static capability map plus composed-runtime evidence; E201/F201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/02_episteme_probe.md"
+    },
+    {
+      "id": "REQ-P2-EPI-0002",
+      "origin_unit": "A202",
+      "proposal": "Distinguish source/native-record identity, content revision, duplicate evidence, domain entity identity and event association with separate reversible decisions and metrics.",
+      "evidence_acceptance_dependencies": "F3/F5 | Contract scenarios + labeled domain evaluations; B201/D202",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/02_episteme_probe.md"
+    },
+    {
+      "id": "REQ-P2-EPI-0003",
+      "origin_unit": "A202",
+      "proposal": "Commit canonical version and its required change/audit publication atomically, with explicit idempotent recovery for external materializations.",
+      "evidence_acceptance_dependencies": "F4/F7 | Transaction/concurrency/crash tests; D201 physical choice",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/02_episteme_probe.md"
+    },
+    {
+      "id": "REQ-P2-EPI-0004",
+      "origin_unit": "A202",
+      "proposal": "Unconfigured/failed semantic or entity stages produce inspectable deferred/abstained state and bounded independent retry, never fabricated joins or success.",
+      "evidence_acceptance_dependencies": "F6 | Failure/retry contracts and admin paths; C202/E201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/02_episteme_probe.md"
+    },
+    {
+      "id": "REQ-P2-EPI-0005",
+      "origin_unit": "A202",
+      "proposal": "Every supported capability must have an admin inspection/control/history/error path; declared routes, disabled controls and incomplete bindings must be explicit.",
+      "evidence_acceptance_dependencies": "F8 | Capability coverage plus real composed workflow tests; E201/F201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/02_episteme_probe.md"
+    },
+    {
+      "id": "REQ-P2-EPI-0006",
+      "origin_unit": "A202",
+      "proposal": "Promotion evidence must pin data/model/mapping versions and label provenance; synthetic/LLM-only diagnostics and projected costs cannot establish live quality or economics.",
+      "evidence_acceptance_dependencies": "F9 | Evaluation protocol and actual observation gates; F201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/02_episteme_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0001",
+      "origin_unit": "A203",
+      "proposal": "Distinguish source artifact, individual acquisition/capture, assertion, replay, and fresh reobservation; keep identities/time/provenance sufficient to avoid manufactured corroboration.",
+      "evidence_acceptance_dependencies": "F3/F6; contract + isolated replay/resighting tests | Capture/storage model",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0002",
+      "origin_unit": "A203",
+      "proposal": "Preserve typed value, original literal, transformation/locator coordinate system, ontology/parser/model version, and semantic proposal status; validate citation fidelity separately from entailment.",
+      "evidence_acceptance_dependencies": "F3/F4; parser round-trip tests + independent semantic evaluation | Source-semantic workflow",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0003",
+      "origin_unit": "A203",
+      "proposal": "Represent copy lineage separately from entity identity and uncertain candidate links; version identity policy, keep decisions reversible, and never transfer certification across populations without evidence.",
+      "evidence_acceptance_dependencies": "F5/F10; synthetic lineage negatives + held-out human evaluation | Entity semantics per ontology",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0004",
+      "origin_unit": "A203",
+      "proposal": "Canonical results must expose policy/version, world and belief time, supporting/dissenting evidence, dependence assumptions, unresolved alternatives, and separately labelled inference dependencies.",
+      "evidence_acceptance_dependencies": "F6/F7; temporal/conflict contract tests + representative accuracy | Canonical graph/query contract",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0005",
+      "origin_unit": "A203",
+      "proposal": "Specify generated artifacts versus separately authored physical mappings/migrations and test their semantic conformance under ontology evolution.",
+      "evidence_acceptance_dependencies": "F2; generation determinism and migration/round-trip tests | Ontology/storage choice",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0006",
+      "origin_unit": "A203",
+      "proposal": "Every reported quality measure must identify estimand, population, basis/version, method, numerator/denominator or sample, provenance, and availability; mechanical or agent-labelled checks must not substitute for independent human estimates.",
+      "evidence_acceptance_dependencies": "F10; report invariants + independent evidence duties | Evaluation protocol",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0007",
+      "origin_unit": "A203",
+      "proposal": "Maintain complete capability coverage from backend command/query/job/state to shared API, admin UI, authorization/audit and acceptance test, including absence/failure/recovery states.",
+      "evidence_acceptance_dependencies": "F9 and founder vision; coverage audit + operator exercise | Initial admin boundary",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ELE-0008",
+      "origin_unit": "A203",
+      "proposal": "Where reproducible releases are offered, bind content and rules to an immutable basis while keeping current withdrawal/access decisions effective over historical snapshots and rollbacks.",
+      "evidence_acceptance_dependencies": "F8; integrity/parity/withdrawal tests + hosted validation | Release/live-view product contract",
+      "status": "proposed-unratified",
+      "origin_note": "docs/research/engine-phase2/03_eleutheria_probe.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0001",
+      "origin_unit": "B201",
+      "proposal": "Represent exactly the eight accepted H1\u2013H8 ontology horizons through explicit module mapping, separately from D1\u2013D8 research applications; D8 is a cross-domain service, not an eighth ontology. F1; \u00a7\u00a73.2\u20133.3.",
+      "evidence_acceptance_dependencies": "Design trace and module/query coverage; ER-01; actual activation remains separate",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0002",
+      "origin_unit": "B201",
+      "proposal": "Register each domain module's type/predicate/value/grain/cardinality/clock/compatibility contract and bind source profiles to applicable epoch/codebook intervals. F1/F3; \u00a7\u00a73\u20134.",
+      "evidence_acceptance_dependencies": "Registry/consumer contract fixtures; C202/D201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0003",
+      "origin_unit": "B201",
+      "proposal": "General canonical queries must return typed knowledge independent of commercial cases or customer-reference presence, with source-described/candidate/supported identity basis visible. Founder vision; \u00a7\u00a71/3/4.",
+      "evidence_acceptance_dependencies": "Query and admin composed acceptance; D201/E201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0004",
+      "origin_unit": "B201",
+      "proposal": "Maintain a versioned representative query/correction corpus spanning all eight horizons, with declared small initial subset and exact result grain, provenance, unknowns and relation constraints. \u00a7\u00a75\u20136.",
+      "evidence_acceptance_dependencies": "Design + fixture + later runtime/native layers separately; F201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0005",
+      "origin_unit": "B201",
+      "proposal": "Canonical query result contracts must expose coverage, temporal/resolution/module versions, proof paths, qualified-empty/partial/conflict/unavailable states and policy-controlled counts. F2/F3; \u00a74.",
+      "evidence_acceptance_dependencies": "Query/correction/privacy adversarial journeys; D201/E201, preserving original policy authority",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0006",
+      "origin_unit": "B201",
+      "proposal": "Treat ontology/profile evolution as a consumer-impact problem including old queries, labels/calibration, resolution, history and derived projections; version compatibility cannot silently change meaning. \u00a74.1.",
+      "evidence_acceptance_dependencies": "Migration/correction fixtures and later runtime; C202/D202",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0007",
+      "origin_unit": "B201",
+      "proposal": "Evaluate discovery, mapping, joinability, typed resolution, query correctness, admin and commercial usefulness with separate units/denominators and independent truth; no single accuracy substitutes. \u00a76; I1 extension.",
+      "evidence_acceptance_dependencies": "Frozen evaluation methodology and layer-specific readouts; F201",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0008",
+      "origin_unit": "B201",
+      "proposal": "Every B201+ producer emits API/admin and evaluation contracts with inspection/control/history/error paths when it defines a backend capability. Founder vision; \u00a77.",
+      "evidence_acceptance_dependencies": "Complete producer-to-E201/F201 trace and composed journeys",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0009",
+      "origin_unit": "B201",
+      "proposal": "Compare physical/operating choices using the same explicit pilot/growth and correction workloads; record dimensional assumptions and null actual budgets separately from measured outcomes. F4; \u00a78.",
+      "evidence_acceptance_dependencies": "Documentary comparison + later benchmark/operating evidence; D201/F201/ER-03",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0010",
+      "origin_unit": "B201",
+      "proposal": "First-proof selection must state source/domain contrasts, unresolved real-world-link evidence, strongest comparator and founder-chosen scope; no fixture or city example silently selects launch. F5; \u00a79.",
+      "evidence_acceptance_dependencies": "ER-04 decision and exact proof charter; source gates unchanged",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0011",
+      "origin_unit": "B201",
+      "proposal": "First engine proof starts with deterministic reviewed mappings/exact native links; any autonomy increment is task/source/format/relation scoped and requires quality/yield/work evidence against that baseline plus downgrade behavior. ER-02; \u00a76.",
+      "evidence_acceptance_dependencies": "C202/F201 promotion contracts and later independent eval/runtime evidence",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-ONT-0012",
+      "origin_unit": "B201",
+      "proposal": "Show source-native\u2192canonical\u2192typed relationship\u2192query\u2192correction provenance in every activated proof profile without erasing source grain or presenting uncertain links as equality. \u00a7\u00a75.1/7.",
+      "evidence_acceptance_dependencies": "Exact walkthrough fixtures, admin journey and separately admitted native proof",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/05_ontology_workload_charter.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0001",
+      "origin_unit": "C201",
+      "proposal": "Distinct publisher/system/catalog-entry/dataset/distribution/service/stream/schema/group identities and versioned relations; equal titles/URLs/hashes cannot collapse unequal universes; positive and negative relation fixtures",
+      "evidence_acceptance_dependencies": "C201/D202; F01\u201303/F10, \u00a7\u00a73\u20134; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0002",
+      "origin_unit": "C201",
+      "proposal": "Recurrent finite discovery frontier separate from refresh, with provenance, dedup/expansion atomicity, scope/stop reason and cell fairness; crash cannot lose children or exceed root budget",
+      "evidence_acceptance_dependencies": "C201/D201; F02/F05, \u00a76; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0003",
+      "origin_unit": "C201",
+      "proposal": "Per-field metadata freshness and validator scope; metadata revalidation cannot refresh row evidence or revive unavailable body; impactful drift yields owned typed event",
+      "evidence_acceptance_dependencies": "C201/C202; F01/F04, \u00a76; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0004",
+      "origin_unit": "C201",
+      "proposal": "Per-use lifecycle with guarded discovery/sample/qualification/active/quarantine/suspension/retirement transitions and independent health/availability; no metadata-to-data admission shortcut",
+      "evidence_acceptance_dependencies": "C201/E201; F10, \u00a75; E/F/S/L/H",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0005",
+      "origin_unit": "C201",
+      "proposal": "Connector capabilities qualified by deployment/version/epoch and actual authority; bulk/API/delta/browser/document paths obey identical run/coverage/control contract; unsupported/fallback stops are explicit",
+      "evidence_acceptance_dependencies": "C201; F02\u201308, \u00a77; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0006",
+      "origin_unit": "C201",
+      "proposal": "Checkpoints bind plan/representation/epoch/versions/durable unit/counters; resume detects validator/cursor/schema drift and preserves same-root idempotency; no mixed-snapshot acceptance",
+      "evidence_acceptance_dependencies": "C201/D201; F03/F04/F06/F10, \u00a77.2; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0007",
+      "origin_unit": "C201",
+      "proposal": "Shared per-origin scheduling, bounded retries/circuits/backpressure and finite end-to-end budgets across discovery/refresh/children; required unfinished duties remain visible",
+      "evidence_acceptance_dependencies": "C201/D201/E201; F05/F10, \u00a77.3; E/F/S/L/H",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0008",
+      "origin_unit": "C201",
+      "proposal": "Document/page/segment and source-locator contracts bind exact evidence and extraction version, explicit geometry/offset conventions and unavailable/restricted resolution; latest URL cannot stand in",
+      "evidence_acceptance_dependencies": "C201/C202; F08/F09, \u00a78; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0009",
+      "origin_unit": "C201",
+      "proposal": "Extraction confidence/coverage separate from semantic truth; calibrated and raw scores distinguished, uncertain task-critical fields abstain or receive supported review; processing/replay clocks preserved",
+      "evidence_acceptance_dependencies": "C201/C202/F201; F08/F10, \u00a78; E/F/S/L/H",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0010",
+      "origin_unit": "C201",
+      "proposal": "Discovery and document coverage supplement inherited completeness/absence axes; unknown denominators remain unknown and partial/mutable observations cannot emit stronger absence",
+      "evidence_acceptance_dependencies": "C201/F201; F01/F03/F10, \u00a79; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0011",
+      "origin_unit": "C201",
+      "proposal": "Versioned semantic packets/receipts and graph-release consumer constraints preserve native grain, uncertainty, scope and per-stream vectors; accepted fetch is not published graph",
+      "evidence_acceptance_dependencies": "C201/C202/D201/D202; founder intent/F10, \u00a79; E/F/S/L",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0012",
+      "origin_unit": "C201",
+      "proposal": "Mirror/migration/drift/repair preserve distinct upstream lineage, old epochs, exact replay limits and independent approval; unsupported crosswalk produces reset without false mass events",
+      "evidence_acceptance_dependencies": "C201/D202; F01/F10, \u00a7\u00a74/10; E/F/S/L/H",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0013",
+      "origin_unit": "C201",
+      "proposal": "Every C201 capability is operable/inspectable through shared HTTP API and admin, with current guard/conflict/unknown/restriction states and complete retained history; mounted failure journeys required",
+      "evidence_acceptance_dependencies": "C201/E201; founder intent, \u00a711; E/F/S/H",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-DISC-0014",
+      "origin_unit": "C201",
+      "proposal": "Discovery/acquisition/document promotion uses frozen held-out task/coverage baselines and all-attempt all-work economics, separate pilot/growth scenarios and explicit empirical limits",
+      "evidence_acceptance_dependencies": "C201/C202/F201; F07/F08, \u00a7\u00a712\u201313; E/F/S/L/H",
+      "shared_compound_duties": "Complete capability inspection/control/progress/failure/history through API/admin and current F1/F6 policy/retention duties; all original evidence layers remain at actual gates. See entire accepted requirement section, not this row alone.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/06_discovery_acquisition.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0001",
+      "origin_unit": "C202",
+      "proposal": "Maintain a source-meaning profile derived from an exact permitted evidence packet, explicitly separating grain, key/namespace, time, units, codebook, population/change hypotheses and their support/contradictions/unknowns from parser structure and source truth.",
+      "evidence_acceptance_dependencies": "F1/F2/F8; \u00a7\u00a73\u20134. Engineered/fixture schema/locator/provenance tests plus actual source/human semantic evidence where claimed; C201/B201.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0002",
+      "origin_unit": "C202",
+      "proposal": "Preserve separately versioned ontology modules, source knowledge, domain packages, transforms/rules, prompts/models, retrieval and evaluation artifacts with typed dependencies, scoped applicability and explicit incompatibility; no retrieved prose or model output may silently override definitions.",
+      "evidence_acceptance_dependencies": "F6; \u00a7\u00a73/7. Exact-manifest/compatibility/negative tests and real semantic review; B201/D201.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0003",
+      "origin_unit": "C202",
+      "proposal": "Support executable partial, directional, composite and no-supported mappings; preserve native values and unknowns, and compile only typed bounded transformations whose conditions/output grain and prohibited inferences are explicit.",
+      "evidence_acceptance_dependencies": "F1/F6; \u00a74. Mapping/no-match/counterexample and end-to-end source-held-out tests; D201/D202.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0004",
+      "origin_unit": "C202",
+      "proposal": "Separate join opportunities from approved join contracts; require operand grain/key/authority/time/cardinality/null/ambiguity/aggregation semantics, diagnostic coverage and counterexamples before canonical use, retaining unsearched/missing possibilities.",
+      "evidence_acceptance_dependencies": "F2/F3; \u00a74.1/SEM-T03/04/11. Fixture plus actual source/domain join correctness/coverage; D202.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0005",
+      "origin_unit": "C202",
+      "proposal": "Route novel or nonrepresentable meaning into source-local knowledge and explicit ontology-extension proposals with evidence, counterexamples, query value, compatibility/migration/impact and ownership; do not force fit or silently expand the horizon.",
+      "evidence_acceptance_dependencies": "Founder/B201, F1/F6; \u00a74.2. Extension/migration/query tests and scoped semantic owner decisions; B201/D202.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0006",
+      "origin_unit": "C202",
+      "proposal": "Choose the least-discretionary robust/proven task method first and grant additional authoring/tool/decision/promotion discretion only for an exact task/family/population/program scope supported by independent outcome, coverage, work and containment evidence, with expiry/fallback/downgrade.",
+      "evidence_acceptance_dependencies": "Founder ER-02; F3/F5/F7; \u00a7\u00a75/8. Real comparative/held-out/prospective proof appropriate to claim, no model-confidence substitute; F201.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0007",
+      "origin_unit": "C202",
+      "proposal": "Make model routing and semantic optimization explicit versioned challenger programs; evaluate candidate-pruning losses, context/plan changes, provider substitution and full end-to-end outputs against independent truth rather than only a champion model or optimizer judge.",
+      "evidence_acceptance_dependencies": "F1/F3/F4/F5/F6; \u00a7\u00a75/8. Component and complete-task tests plus independent domain evaluation; F201.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0008",
+      "origin_unit": "C202",
+      "proposal": "Detect bounded structural/output/source-knowledge drift and maintain explicit semantic-assurance freshness with periodic/triggered revalidation, documented detection limits, scope-specific expiry behavior and dependency invalidation; unchanged schema must not certify unchanged meaning.",
+      "evidence_acceptance_dependencies": "F1/F8/inherited G4; \u00a77. Same-schema meaning-change/expiry/invalidation controls and repeated real maintenance evidence; C201/D202/F201.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-SEM-0009",
+      "origin_unit": "C202",
+      "proposal": "Bind cached profiles, knowledge retrieval, model judgments and program outputs to exact relevant versions/inputs/scope while rechecking current use/retention and preserving the distinction between result replay, fresh observation and nondeterministic rerun.",
+      "evidence_acceptance_dependencies": "F6/F8; \u00a7\u00a73/6/7. Cache/provider-change/current-withdrawal/replay tests; D201/G3/F6 inherited controls.",
+      "shared_compound_duties": "Complete accepted C202 requirement/context and inherited duties remain; this delta does not replace original rights, lifecycle, admin or evidence layers.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/07_semantic_agent_engine.md"
+    },
+    {
+      "id": "REQ-P2-ARCH-0001",
+      "origin_unit": "D201",
+      "proposal": "Engine storage authority and coherent release: every canonical storage mode and derived projection has one writer, exact semantic/physical manifest binding, per-scope commit vector and current-control gate. Staged objects/catalog snapshots cannot become accepted/published independently. Proof: crash/race, wrong-component and stale-policy cases.",
+      "evidence_acceptance_dependencies": "Complete accepted D201 schemas/DDL/protocol/query/fixture duties and original acceptance layers; report\u00a711 and canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/08_data_platform.md"
+    },
+    {
+      "id": "REQ-P2-ARCH-0002",
+      "origin_unit": "D201",
+      "proposal": "General typed canonical querying: the shared query interface supports B201 population/lookup/path/temporal/spatial/aggregate workloads with declared completeness/grain, closed AST, bounded execution, exact snapshots, current-authorized pagination/explanation/replay and explicit unavailability. Proof: Q01\u2013Q17/seven modes/J01 and budget negatives.",
+      "evidence_acceptance_dependencies": "Complete accepted D201 schemas/DDL/protocol/query/fixture duties and original acceptance layers; report\u00a711 and canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/08_data_platform.md"
+    },
+    {
+      "id": "REQ-P2-ARCH-0003",
+      "origin_unit": "D201",
+      "proposal": "Scalable canonical storage migration: row/segment/lake transitions preserve logical IDs, version/closure/lineage, exact historical/publication/delivery semantics, correction and retention under a verified manifest/cutover/recovery protocol; no per-assertion relational growth assumption or feature-compatibility shortcut. Proof: P/G differential and interrupted cutover/erasure.",
+      "evidence_acceptance_dependencies": "Complete accepted D201 schemas/DDL/protocol/query/fixture duties and original acceptance layers; report\u00a711 and canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/08_data_platform.md"
+    },
+    {
+      "id": "REQ-P2-RES-0001",
+      "origin_unit": "D202",
+      "proposal": "Distinguish byte/capture/observation/occurrence/copy/assertion/entity dedup with typed outputs (\u00a73; founder engine, B201 kernel; R01,R17,R28). D202 semantics/D201 persistence; engineered+fixture+staging; actual native meanings at source gate.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0002",
+      "origin_unit": "D202",
+      "proposal": "Execute C202's exact compiled typed program with explicit operator/value-state ABI and artifact-bound validation (\u00a74; A201 F5,C14; R04,R09,R13,R28). C202/D202/D201; schema/compiler fixtures and composed runtime; semantic truth separately source/human.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0003",
+      "origin_unit": "D202",
+      "proposal": "Preserve candidate frame, every blocking/pruning pass, incomplete space and independently audited recall (\u00a75.1; F4/I1 extended to population engine; R24). D202/F201; bounded algorithm fixtures, runtime accounting and actual independent labels for quality claim.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0004",
+      "origin_unit": "D202",
+      "proposal": "Version method/features/calibration/thresholds and permit scope-specific evidence-earned automation with typed abstention and full work (\u00a75.2,10; ER-02,C202). D202/C202/F201; actual independent evaluation before consequential reliance.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0005",
+      "origin_unit": "D202",
+      "proposal": "Accept only bounded complete membership proof, never unconstrained score transitivity; retain alternative authority-key proof and explicit oversized deferral (\u00a75.3; B201 C05,C12; R14,R25). D202/D201; positive/bridge/overflow/concurrency fixtures and staging.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0006",
+      "origin_unit": "D202",
+      "proposal": "Recompute merge/split/reversal from surviving evidence with original anchors, historical referents and coherent downstream effects (\u00a75.4; B201 C05,Q11; R15,R19). D202/D201/E201; exact before/after partitions, user query and crash/retry staging.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0007",
+      "origin_unit": "D202",
+      "proposal": "Apply registered cross-domain predicate/join/composition semantics independently of identity and require actual supported J01 association (\u00a76.1; B201 Q05,J01). Ontology/C202/D202/F201; synthetic positive/negative plus actual source/independent relation evidence for integrated exit.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0008",
+      "origin_unit": "D202",
+      "proposal": "Version and execute ontology semantic migrations with exact owned replay/compatibility/impact/rollback procedures (\u00a76.2; B201 compatibility,C04). Ontology/C202/D202/D201; breaking/additive/erased-input and staging-generation fixtures.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0009",
+      "origin_unit": "D202",
+      "proposal": "Index full value/control dependencies with exact reverse-index coverage and fail-closed unknown influence (\u00a77.1; F6 engine-scale extension; R18,R21). D202/D201; reverse/full-scan equality and unrelated-positive fixture/staging.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0010",
+      "origin_unit": "D202",
+      "proposal": "Classify maintenance causes and execute bounded durable incremental repair with full-recompute oracle, owed work and idempotency (\u00a77.2\u20134; C01\u2013C14). D202/D201/F201; exact cause/results, failed partition/lost ack/lease/crash staging.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0011",
+      "origin_unit": "D202",
+      "proposal": "Preserve engine-wide current/observed/known/published/delivered/recomputed/availability behavior with current authority and split ambiguity (\u00a78; Q11). D201/D202/E201; all temporal and restriction fixtures, mounted query/history UI.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0012",
+      "origin_unit": "D202",
+      "proposal": "Reconcile canonical values using predicate-specific authority/dependence/conflict rules without majority-copy or latest-arrival truth (\u00a74.3; A203 F6,C09,C11). D202/ontology/F201; R17 plus independently labelled native scope when quality is claimed.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0013",
+      "origin_unit": "D202",
+      "proposal": "Expose every normalization/resolution/migration/repair capability through shared API/admin including evidence/history/blocked/failure/retry states (\u00a79; founder admin first). D202/E201; complete RES-C01..14 capability denominator and browser/API staging.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0014",
+      "origin_unit": "D202",
+      "proposal": "Evaluate normalization, candidates, pairs, membership, queries/corrections and all-in work on separate units with independent truth and loss/yield bounds (\u00a710; I1/B201). D202/F201; frozen oracle/readout, no synthetic/source/human promotion.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0015",
+      "origin_unit": "D202",
+      "proposal": "Carry source-copy dependence and candidate/model/label/control inputs into policy invalidation and independent rebuild, across all F6 layers (\u00a73,7; A203 F5,F6). D202/F6/D201; R17,R18,R26, actual controlled-store evidence at applicable gate.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-RES-0016",
+      "origin_unit": "D202",
+      "proposal": "Compile/evaluate actual J01 pipeline artifacts and correct the same accepted linked population with full admin trace; native-only preliminary success cannot close integrated exit (\u00a71,6,11; B201 J01). C201/C202/D201/D202/E201/F201; independently evidenced actual journey, negative/unresolved paths and complete accounting.",
+      "evidence_acceptance_dependencies": "Complete accepted D202 operator/identity/repair/lineage contracts, fixtures and original layers; canonical review",
+      "shared_compound_duties": "Delta only; full producer and inherited compound duties remain",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/09_resolution_maintenance.md"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0001",
+      "title": "Complete engine action parity",
+      "new_duty": "For every accepted producer resource, command, state and failure branch, maintain an operation-level HTTP/UI/evidence/history/test binding; no privileged CLI-only/backend-only path.",
+      "capability_ids": [
+        "ONT-C01",
+        "ONT-C03",
+        "ARCH-C01"
+      ],
+      "prior_requirements_retained": "REQ-UX-0500; A204 EPI/ELE admin duties",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "For every accepted producer resource, command, state and failure branch, maintain an operation-level HTTP/UI/evidence/history/test binding; no privileged CLI-only/backend-only path.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0002",
+      "title": "Versioned capability denominator",
+      "new_duty": "Freeze producer and operation registry before a parity/J01 readout; retain failed/unknown/blocked rows and version additions.",
+      "capability_ids": [
+        "ARCH-C01",
+        "E201-EVAL"
+      ],
+      "prior_requirements_retained": "B201 J01; REQ-QUALITY-0001",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Freeze producer and operation registry before a parity/J01 readout; retain failed/unknown/blocked rows and version additions.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0003",
+      "title": "One shared engine transport",
+      "new_duty": "All engine UI and engineering API commands/reads use identical scoped handlers and exact producer schemas with current checks.",
+      "capability_ids": [
+        "E201-OPS"
+      ],
+      "prior_requirements_retained": "REQ-SEC-0001/0002; G3/J1",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "All engine UI and engineering API commands/reads use identical scoped handlers and exact producer schemas with current checks.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0004",
+      "title": "Shell and rich-client boundary",
+      "new_duty": "Django shell renders authentication/bootstrap only; React domain interactions use shared HTTP and cannot use privileged SSR/admin ORM mutation.",
+      "capability_ids": [
+        "E201-ACCESS"
+      ],
+      "prior_requirements_retained": "G3/J1; REQ-UX-0500",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Django shell renders authentication/bootstrap only; React domain interactions use shared HTTP and cannot use privileged SSR/admin ORM mutation.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0005",
+      "title": "Explicit route successors",
+      "new_duty": "Map every proposed producer route and immutable artifact ABI to one canonical operation without silently dropping controls or widening authority.",
+      "capability_ids": [
+        "ARCH-C01"
+      ],
+      "prior_requirements_retained": "C201/C202/D201/D202 producer contracts",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Map every proposed producer route and immutable artifact ABI to one canonical operation without silently dropping controls or widening authority.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0006",
+      "title": "Native-to-ontology authoring",
+      "new_duty": "Provide full grain/key/epoch/time/code/evidence/unknown/nonmapping and typed mapping/rule editing, compile/diff/review/impact/activation.",
+      "capability_ids": [
+        "ONT-C01",
+        "ONT-C02",
+        "SEM-C02",
+        "SEM-C04",
+        "SEM-C05"
+      ],
+      "prior_requirements_retained": "REQ-NORM-0001..0003",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Provide full grain/key/epoch/time/code/evidence/unknown/nonmapping and typed mapping/rule editing, compile/diff/review/impact/activation.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0007",
+      "title": "Discovery steering",
+      "new_duty": "Expose candidate-producing seeded campaigns/frontiers, ranking/exploration/stop budgets and current provenance, separately from refresh schedules.",
+      "capability_ids": [
+        "C201-UI05",
+        "C201-UI06",
+        "C201-UI08"
+      ],
+      "prior_requirements_retained": "C201 acquisition requirements",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose candidate-producing seeded campaigns/frontiers, ranking/exploration/stop budgets and current provenance, separately from refresh schedules.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0008",
+      "title": "Canonical population query workbench",
+      "new_duty": "Expose across/within ontology population AST queries, aggregate/traverse/spatial/temporal plans, coverage and typed uncertainty with all17 workloads.",
+      "capability_ids": [
+        "ONT-C03",
+        "ARCH-C06",
+        "ARCH-C07"
+      ],
+      "prior_requirements_retained": "B201 Q01-Q17; D201 query contract",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose across/within ontology population AST queries, aggregate/traverse/spatial/temporal plans, coverage and typed uncertainty with all17 workloads.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0009",
+      "title": "Bounded graph with equivalent table",
+      "new_duty": "Expose bounded node/edge/frontier expansion and every graph action via accessible paged tables; partial graph is never complete impact.",
+      "capability_ids": [
+        "ARCH-C09",
+        "RES-C10"
+      ],
+      "prior_requirements_retained": "REQ-UX-0500; D202 lineage",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose bounded node/edge/frontier expansion and every graph action via accessible paged tables; partial graph is never complete impact.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0010",
+      "title": "Temporal spatial presentation",
+      "new_duty": "Expose seven temporal modes and explicit availability/uncertain endpoints/geometry precision without synthetic historical substitution.",
+      "capability_ids": [
+        "ONT-C03",
+        "ARCH-C09",
+        "RES-C13"
+      ],
+      "prior_requirements_retained": "REQ-TIME original compound duties; B201 Q11",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose seven temporal modes and explicit availability/uncertain endpoints/geometry precision without synthetic historical substitution.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0011",
+      "title": "Resolution steering",
+      "new_duty": "Expose blocking partitions, assessments, full membership proofs, relation contracts and reversible merge/split decisions with exact evidence/constraints.",
+      "capability_ids": [
+        "RES-C02",
+        "RES-C03",
+        "RES-C04",
+        "RES-C05",
+        "RES-C06",
+        "RES-C07"
+      ],
+      "prior_requirements_retained": "REQ-IDENT-0001..0003",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose blocking partitions, assessments, full membership proofs, relation contracts and reversible merge/split decisions with exact evidence/constraints.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0012",
+      "title": "Model prompt knowledge editing",
+      "new_duty": "Expose versioned model/task/prompt/domain-knowledge configuration and safe traces, compiled dependencies, omissions and retirement impacts.",
+      "capability_ids": [
+        "SEM-C03",
+        "SEM-C06",
+        "SEM-C11"
+      ],
+      "prior_requirements_retained": "C202 semantic requirements",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose versioned model/task/prompt/domain-knowledge configuration and safe traces, compiled dependencies, omissions and retirement impacts.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0013",
+      "title": "Experiment-to-autonomy workflow",
+      "new_duty": "Expose frozen baseline/challenger arms, independent truth/readouts, quality-yield-cost unknowns and exact promotion/downgrade/expiry through same owners.",
+      "capability_ids": [
+        "SEM-C07",
+        "SEM-C09",
+        "SEM-C10",
+        "EVAL-C01",
+        "EVAL-C04"
+      ],
+      "prior_requirements_retained": "REQ-QUALITY-0001; C202 autonomy",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose frozen baseline/challenger arms, independent truth/readouts, quality-yield-cost unknowns and exact promotion/downgrade/expiry through same owners.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0014",
+      "title": "Immutable CRUD semantics",
+      "new_duty": "Distinguish proposal revision and retirement from immutable facts/results; route correction/retraction/purge to actual owners and preserve safe unavailable history.",
+      "capability_ids": [
+        "C201-UI01",
+        "ARCH-C02",
+        "RES-C09"
+      ],
+      "prior_requirements_retained": "REQ-NORM; F6/J1 original correction duties",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Distinguish proposal revision and retirement from immutable facts/results; route correction/retraction/purge to actual owners and preserve safe unavailable history.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0015",
+      "title": "Bounded source-group control",
+      "new_duty": "Freeze group membership and per-member authority/budget; bulk pause/resume/cancel/retry preserves partial outcomes, same-effect identity and owed duties.",
+      "capability_ids": [
+        "C201-UI04",
+        "E201-BULK"
+      ],
+      "prior_requirements_retained": "REQ-JOB-0001/0002",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Freeze group membership and per-member authority/budget; bulk pause/resume/cancel/retry preserves partial outcomes, same-effect identity and owed duties.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0016",
+      "title": "Durable uncertainty interaction",
+      "new_duty": "Display pause/cancel requests versus observed state and reconcile transport-unknown effects with original key; aborting fetch does not cancel job.",
+      "capability_ids": [
+        "ARCH-C11",
+        "E201-OPS"
+      ],
+      "prior_requirements_retained": "REQ-JOB-0001/0002; G4",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Display pause/cancel requests versus observed state and reconcile transport-unknown effects with original key; aborting fetch does not cancel job.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0017",
+      "title": "Engine version impact review",
+      "new_duty": "Show exact base/intervening versions and dependencies before semantic or operational activation; stale preview never applies silently.",
+      "capability_ids": [
+        "ARCH-C04",
+        "RES-C11",
+        "SEM-C09"
+      ],
+      "prior_requirements_retained": "G4/G5 full approval/cutover duties",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Show exact base/intervening versions and dependencies before semantic or operational activation; stale preview never applies silently.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0018",
+      "title": "Complete operation and storage tools",
+      "new_duty": "Expose current components, compatibility, commits/generations/releases/indexes/copies, maintenance/migration/restore barriers and all failures.",
+      "capability_ids": [
+        "ARCH-C01",
+        "ARCH-C02",
+        "ARCH-C03",
+        "ARCH-C04",
+        "ARCH-C10",
+        "ARCH-C13",
+        "ARCH-C14",
+        "ARCH-C15",
+        "ARCH-C16",
+        "ARCH-C17"
+      ],
+      "prior_requirements_retained": "REQ-OPS original full duties; G5",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Expose current components, compatibility, commits/generations/releases/indexes/copies, maintenance/migration/restore barriers and all failures.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0019",
+      "title": "Inherited work integration",
+      "new_duty": "Every H5 M01-M28 remains discoverable with complete trigger/evidence/authority/effect/owner/work/failure/readout fields; UI closure resolves current upstream effect.",
+      "capability_ids": [
+        "E201-ACCESS",
+        "C201-UI16"
+      ],
+      "prior_requirements_retained": "H5/J1 operator_origin_protocol; no renumbering",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Every H5 M01-M28 remains discoverable with complete trigger/evidence/authority/effect/owner/work/failure/readout fields; UI closure resolves current upstream effect.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0020",
+      "title": "Mounted engine acceptance",
+      "new_duty": "Test every operation with successful and adverse browser/API paths, concrete three workflows and actual task/a11y evidence kept separate from static proof.",
+      "capability_ids": [
+        "E201-EVAL",
+        "E201-OPS"
+      ],
+      "prior_requirements_retained": "REQ-UX-0500/0501; H7/I4; B201 J01",
+      "acceptance_layers": [
+        "design schema/route closure",
+        "engineered handler/UI implementation",
+        "fixture and mounted browser/API behavior",
+        "staging current-control/concurrency/recovery",
+        "actual human/AT tasks where applicable",
+        "source/live/public/commercial original gates remain separate"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Test every operation with successful and adverse browser/API paths, concrete three workflows and actual task/a11y evidence kept separate from static proof.",
+      "origin_status": "proposed; no implementation/runtime/human pass"
+    },
+    {
+      "id": "REQ-P2-ADMIN-0021",
+      "title": "Workbench accompanies engine buildout",
+      "new_duty": "Land the authenticated shared shell, resource/action registry and job/evidence/history observability early; each new supported backend capability supplies usable shared HTTP and appropriate admin inspection/control/history/error paths before operational activation. Foundational internals may land disabled; a long headless implementation followed by a final UI batch is not conformant.",
+      "capability_ids": [
+        "ARCH-C01",
+        "E201-OPS",
+        "E201-ACCESS"
+      ],
+      "prior_requirements_retained": "Founder engine vision complete workbench during buildout; REQ-P2-ADMIN-0001/0003/0004; no new deployment permission",
+      "acceptance_layers": [
+        "design/decomposition slice contract",
+        "engineered shared API/admin integration",
+        "mounted feature activation parity check"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "E201",
+      "origin_note": "docs/design/engine-phase2/10_admin_api.md",
+      "origin_companion": "docs/design/engine-phase2/E201-requirements.json",
+      "proposal": "Land the authenticated shared shell, resource/action registry and job/evidence/history observability early; each new supported backend capability supplies usable shared HTTP and appropriate admin inspection/control/history/error paths before operational activation. Foundational internals may land disabled; a long headless implementation followed by a final UI batch is not conformant.",
+      "origin_status": "proposed; implementation/decomposition not performed"
+    },
+    {
+      "id": "REQ-P2-EVAL-0001",
+      "proposal": "Freeze engine discovery/profile/population/actual relation/correction/admin J01 denominator and exact synthetic Q/C/time expected corpus before handoff.",
+      "owner": "F201 methodology; producers own behavior; E201 transport; O201 adoption",
+      "test_refs": [
+        "J01-synthetic",
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08",
+        "Q09",
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16",
+        "Q17",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "gates": [
+        "G-DESIGN",
+        "G-RUNTIME",
+        "G-NATIVE",
+        "G-AUTONOMY"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "F201",
+      "origin_note": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "origin_companion": "docs/design/engine-phase2/F201-conservation.json"
+    },
+    {
+      "id": "REQ-P2-EVAL-0002",
+      "proposal": "Same-scope A0 deterministic/A1 typed model/A2 bounded agent comparison with source/domain holdout, all-attempt/all-in costs and least autonomous qualifying selection.",
+      "owner": "F201 methodology; producers own behavior; E201 transport; O201 adoption",
+      "test_refs": [
+        "AUTO01",
+        "ID01",
+        "EVAL01"
+      ],
+      "gates": [
+        "G-DESIGN",
+        "G-RUNTIME",
+        "G-NATIVE",
+        "G-AUTONOMY"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "F201",
+      "origin_note": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "origin_companion": "docs/design/engine-phase2/F201-conservation.json"
+    },
+    {
+      "id": "REQ-P2-EVAL-0003",
+      "proposal": "Growth decisions account absolute error propagation/dependence/fanout/recovery/deletion/backfill/peak work beside error/yield under adopted caps.",
+      "owner": "F201 methodology; producers own behavior; E201 transport; O201 adoption",
+      "test_refs": [
+        "EC01",
+        "EC02",
+        "EC03",
+        "C06",
+        "C08"
+      ],
+      "gates": [
+        "G-DESIGN",
+        "G-RUNTIME",
+        "G-NATIVE",
+        "G-AUTONOMY"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "F201",
+      "origin_note": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "origin_companion": "docs/design/engine-phase2/F201-conservation.json"
+    },
+    {
+      "id": "REQ-P2-EVAL-0004",
+      "proposal": "Complete mounted admin eval/accounting/readout/eligibility states over earlier-owned APIs, with independent truth separate from reference agreement.",
+      "owner": "F201 methodology; producers own behavior; E201 transport; O201 adoption",
+      "test_refs": [
+        "EVAL01",
+        "C14",
+        "T-denied-all"
+      ],
+      "gates": [
+        "G-DESIGN",
+        "G-RUNTIME",
+        "G-NATIVE",
+        "G-AUTONOMY"
+      ],
+      "status": "proposed-unratified",
+      "origin_unit": "F201",
+      "origin_note": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "origin_companion": "docs/design/engine-phase2/F201-conservation.json"
+    },
+    {
+      "id": "REQ-P2-NYC-0001",
+      "origin_unit": "D203",
+      "proposal": "Preserve U.S.-only NYC-first scope with H2/H3 source-described property context and administrative permitting as initial actual workload; implement typed H1/H4 listing and permission/reference workflows now and retain the separately owed actual business/property extension, without making it an invented prerequisite or an indefinite omission.",
+      "evidence_acceptance_dependencies": "D203 sections1,6,10; B204/B205; frozen initial J01 and separate extension readouts",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0002",
+      "origin_unit": "D203",
+      "proposal": "Produce finite admitted source profiles with exact metadata/schema/codebook/resource epochs, native grain/key/reuse/multiplicity/time/coverage and field binding tests; preserve observation-local occurrences when durable continuity is unproved, and refuse dependent activation or persistent counts on unresolved required binding rather than fabricate keys or uniqueness.",
+      "evidence_acceptance_dependencies": "D203 section2; profile fixtures and actual C201/C202 production/review gates",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0003",
+      "origin_unit": "D203",
+      "proposal": "Distinguish PLUTO source context, condo billing aggregate, physical Parcel, footprint feature and Building; preserve base/unit/billing references, placeholder/sentinel/multiple-feature cases and dependent NumBldgs lineage; permit source-reference associations without silently asserting physical existence, occupancy or identity.",
+      "evidence_acceptance_dependencies": "D203 sections2\u20134; typed registry, source-link guard, independent reference/physical labels",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0004",
+      "origin_unit": "D203",
+      "proposal": "Preserve native LandUse/building-class/permit codes and source namespaces; version source-specific concepts and directional partial mappings with explicit unknown/nonmapping states; do not convert context classification to building/unit/POI actual use or treat codebook reinterpretation as source change.",
+      "evidence_acceptance_dependencies": "D203 sections4\u20135; exact lookup IR and schema/version mismatch negatives",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0005",
+      "origin_unit": "D203",
+      "proposal": "Register every new type/predicate/profile/rule through existing C202/E201 closed contracts, D201 storage and owner transactions; use source-record transport envelopes with exact registered target-type checks, retain existing physical entity types, and reject incompatible schemas, ranges or unclosed dependencies without alternate JSON stores or privileged writer paths.",
+      "evidence_acceptance_dependencies": "D203 sections3\u20134,8; owner-schema checks, registry/ABI negatives and actual writer/API parity",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0006",
+      "origin_unit": "D203",
+      "proposal": "Qualify native joins under exact namespace/epoch/null/sentinel/ambiguity/multiplicity/evidence/time contracts, retain all legitimate witnesses and explicit contradictions/unresolved candidates, and prohibit reference or geometry equality from granting transitive same-identity, physical membership or historical applicability.",
+      "evidence_acceptance_dependencies": "D203 sections4,9; separately labeled source-reference, physical and temporal frames",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0007",
+      "origin_unit": "D203",
+      "proposal": "Answer general canonical population queries at one explicit knowledge/release vector through supported AST operations with complete cursor/domain coverage; preserve unassigned contexts/permits/categories/times, distinguish retrospective source-reference from historical membership, count exact native grains and distinct pairs without join inflation, and refuse negative/zero claims from partial or restricted components.",
+      "evidence_acceptance_dependencies": "D203 section5; exact query schemas and positive/partial/vector/policy/multiplicity oracles",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0008",
+      "origin_unit": "D203",
+      "proposal": "Propagate supported reference/classification/metadata/policy corrections through all value/selection/join/negative-coverage/query/evaluation/control dependencies, expected heads, owed repair and release barriers; retain permitted old-known answers, coherent retry/history/accounting, and no invented physical change or operating episode.",
+      "evidence_acceptance_dependencies": "D203 section7; correction oracle, full recomputation comparator and actual interruption/current-policy tests",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0009",
+      "origin_unit": "D203",
+      "proposal": "Represent DCWP permissions/applications and Overture source listings with separate identity/term/release/name/category/brand/administrative-premises meanings and property-level lineage; enforce exact selected schema projections and explicit omitted capabilities, distinguish existence/property/match confidence, and retain same-point different brands and mobile-service counterexamples without legal/operator/tenant inference.",
+      "evidence_acceptance_dependencies": "D203 section6; B205 exact field/root addendum, selected projection tests, independent actual extension gate",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0010",
+      "origin_unit": "D203",
+      "proposal": "Expose all new registry/profile/query/proposal/review/retraction/correction/evaluation controls through exact existing HTTP operations and usable admin panels with current-policy/expected-version checks, evidence/history, blocked/partial/conflict/retry states, preserving the full capability-role-state denominator and separate actual browser/accessibility duties.",
+      "evidence_acceptance_dependencies": "D203 section8; x_api_admin_bindings and mounted E201 parity acceptance",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0011",
+      "origin_unit": "D203",
+      "proposal": "Freeze independent task-specific discovery/profile/relation/physical/time/query/correction/admin/work frames before outcomes, preserve source dependence and exposed challenge versus untouched holdout roles, include negatives/unavailable truth/retrieval misses and complete accounting, and compare a competent direct SQL/GIS/expert baseline and domain ablations without circular labels.",
+      "evidence_acceptance_dependencies": "D203 section9; F201/E201 StudyProtocolV1 and independent actual human/source labels",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0012",
+      "origin_unit": "D203",
+      "proposal": "Retain full cumulative actual J01 discovery/profile/general query/complementary relation/negative/unresolved/correction/admin/history/accounting obligations and separate within-ontology ER gates; synthetic positives, supplied-key maintenance, all-unresolved links or design checks cannot complete them or support public/commercial claims.",
+      "evidence_acceptance_dependencies": "D203 sections9\u201311; B201/F201 Q/C/J01 and original acceptance tail",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-NYC-0013",
+      "origin_unit": "D203",
+      "proposal": "Package complete standalone normative dependency closures for future implementation under a fresh non-compacted 256000-token full-run budget including repeated reads, verification/repair/closeout; preserve all original literal requirements, outline meanings, OBS/RC/source/C16/full-tail obligations and reserve unused NYC IDs separately.",
+      "evidence_acceptance_dependencies": "D203 sections1,10\u201311; full-run compatibility contract and root conservation/packaging checks",
+      "status": "proposed-unratified",
+      "origin_note": "Substantive NYC first-workload amendment; no original duty superseded except explicitly scoped workload selection."
+    },
+    {
+      "id": "REQ-P2-PROOF-0001",
+      "origin_unit": "O207",
+      "proposal": "The first complete engine milestone SHALL demonstrate independently evaluated useful system-generated source-meaning and partial ontology-mapping drafts within a prospectively frozen supported source/domain/format and all-opportunity frame, using admitted evidence and excluding a completed target answer; preserve native meaning, grain/key/time/code/coverage hypotheses, evidence/counterevidence, uncertainty and proposed joins or justified nonmapping; bind actual C201 packet/receipt through C202 task/policy/producer/output/review/program/evaluation and any dependent accepted effects to complete shared API/admin inspection; compare the competent manual/deterministic baseline, retain every failure/abstention/major rewrite/unknown and all edit/work/cost, and satisfy prospectively adopted quality/useful-yield/edit/work/cost criteria under current independent gates. Manual fallback, deterministic runtime and a deterministic qualifying automated draft producer remain valid; no model or automatic activation is mandated.",
+      "evidence_acceptance_dependencies": "Actual ER06/ER07 answers; O207 sections3\u20137; C201/C202/D201/D202/E201/F201/D203 exact owner contracts; later admitted source/independent truth/runtime/admin/currentness evidence",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/16_first_complete_milestone.md"
+    },
+    {
+      "id": "REQ-P2-PROOF-0002",
+      "origin_unit": "O207",
+      "proposal": "The first complete engine milestone SHALL additionally demonstrate independently evaluated real-source cross-source same-scoped-entity resolution for one prospectively defined entity/temporal scope with at least two contributing source populations and explicit origin/dependence, independently supported positive/negative/ambiguous or unavailable opportunities, candidate-retrieval misses, pair and whole-member-set correctness under existing pair_complete/authority_key rules, competent baselines and all-opportunity work/cost; bind D202 tasks/assessments/plans through D201 accepted assignment/effect/receipt and complete shared API/admin history, and demonstrate implemented merge/split/reversal with changed support and dependent repair on controlled cases without requiring a deliberate false production merge. First-complete exit SHALL conjunctively require full existing J01, REQ-P2-PROOF-0001, this actual identity and controlled-runtime proof, and all applicable gates with exact frozen protocol/readout/current-scope/authority dependencies; record partial/unpassed duties and the separately owed business extension, and never allow stale locks, client pass flags, synthetic-only evidence, deduplication or cross-domain association to substitute.",
+      "evidence_acceptance_dependencies": "Actual ER06/ER07 answers; O207 sections3\u20137; C201/C202/D201/D202/E201/F201/D203 exact owner contracts; later admitted source/independent truth/runtime/admin/currentness evidence",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/16_first_complete_milestone.md"
+    }
+  ]
+}

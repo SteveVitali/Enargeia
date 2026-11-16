@@ -1,0 +1,19 @@
+{
+  "basis": "frozen fixture-lossless-public.json",
+  "mapping": "all8 navigation tables regenerated from complete PublicBundle; duplicate exact rows collapsed only after retaining case/version bindings",
+  "permit_profile": "revision-only rows leave membership empty; membership-only rows leave revision Ref pair empty. Arrays have no authored canonical pairing; do not zip or manufacture one. Exact native revision/resource relationships remain in evidence.csv and typed companion.",
+  "row_counts": {
+    "cases.csv": 7,
+    "events.csv": 8,
+    "evidence.csv": 152,
+    "permit_profile.csv": 12,
+    "licence_profile.csv": 4,
+    "coverage.csv": 2,
+    "links.csv": 180,
+    "assertions.csv": 25
+  },
+  "normative_files_changed": [
+    "export-contract.json /row_grain/permit_profile.csv",
+    "export-contract.json /null_rule"
+  ]
+}

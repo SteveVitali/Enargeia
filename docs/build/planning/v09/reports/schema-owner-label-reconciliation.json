@@ -1,0 +1,130 @@
+[
+  {
+    "key": "DISC01A",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/DISC01A/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/DISC01A/interface-contracts.json",
+    "before": "ef2efa242f2590bff91fab68ca98619b98ea6c8081f95a17003650d50eb21006",
+    "after": "83cb9f9200f01772b5b0a1b6ef322f76bbf5f6f8c7a1fe48eab19bb135f5a0d6",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "DISC01B",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/DISC01B/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/DISC01B/interface-contracts.json",
+    "before": "441b62cb597106ff4aa67a5302b8c5cd467d7ed271ac8e5ffb2e040cafaffdf2",
+    "after": "c32c0135e6b9182b6ce7936943c6e58c0271376f06b75d216890e58dda203468",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "DISC02",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/DISC02/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/DISC02/interface-contracts.json",
+    "before": "591088557819e72aa6680eb5c98bfd6118f1971cb4c076184c7f785067f85632",
+    "after": "dabdfa23cc7899acd8e368e7360c13b951a6110ec4e7596ef35fbcbc01c878b9",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "DISC03A",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/DISC03A/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/DISC03A/interface-contracts.json",
+    "before": "74b7d5c08bcd8a789f34e20ceb60bdae64c07e5549ebddabbff0769f64b5dacf",
+    "after": "60b260db9b9eac9b027a86a6bcd09e257f5a4ba84578abeae52766adebb272d8",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "DISC03C",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/DISC03C/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/DISC03C/interface-contracts.json",
+    "before": "efd675ecb7191ac394612f90936961eec1e3a9f90aa6c7df5f96238b9c5a3bc1",
+    "after": "32c5a6aeb1827b19c410f75e2528a17a727ec41275ee8285f70e550802b9b436",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "DISC04",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/DISC04/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/DISC04/interface-contracts.json",
+    "before": "8fe8cd155fdc1f7cddd39767f2aae45b17c3587ef5bbd9ad04d62161608c2240",
+    "after": "2a6c3fc3520b4305bd873dc607b5d94b8d4b3efbf4fb2b9da10eace0f86c5152",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "DISC05",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/DISC05/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/DISC05/interface-contracts.json",
+    "before": "4182d49fbfb1e8d61968d07689ecd55befde678836abebdae1bce2acd3da5345",
+    "after": "ee6052c9f308060b2e7e9bc284bb0a23d095d119cf969f72fbcace985ac9d4ae",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM01A",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM01A/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM01A/interface-contracts.json",
+    "before": "2cb94596461934100a8d178671d09560d3ee233714acac973f629c8505da248c",
+    "after": "90fbf9d67d52f3bc3958ec4deb077b42f596d43a6d6afd6fcabb7065753183b5",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM01B",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM01B/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM01B/interface-contracts.json",
+    "before": "74033fee307256f9fb8484a85650ce57177b03c8161c5d81879546745da0c178",
+    "after": "e33d65df146821f29dd7afa6b9334c18ca5eb85fcd4acc5ee0323390b0420351",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM01C",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM01C/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM01C/interface-contracts.json",
+    "before": "9c78825a187a4dc9d21086a59677e20b778bc98e08b32fc60490ac4568b4907c",
+    "after": "552d8e3ed2303edf297782c0d30724674f41f464ff74dce953d7eaf6385526cd",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM03A",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM03A/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM03A/interface-contracts.json",
+    "before": "0170dc0c11b4a569fa42ad730bf8e90812d96fc2c9da839b56354ae138546097",
+    "after": "dfdbb0cfa6d92adcc781a03054452e6949942c14e99f9f29a3cfa61e4abfc128",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM04A",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM04A/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM04A/interface-contracts.json",
+    "before": "339a9251a26ac18da118d16c1305224185cd08a2c817816eedeaa5b296998822",
+    "after": "3c14417474f902876ec97409a3ea0a389e23539461e36779286a3a9c2bab82b1",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM04B",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM04B/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM04B/interface-contracts.json",
+    "before": "0afd250c39dc3cd1b59be7fee9d53fa4c90efd5022cb601208077cc2505f7ef2",
+    "after": "eaee534ced7c01a5df5ce8bf6f3c36a84551b7d66515e6e51417f70c633eae2e",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM00F",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-fit/SEM00F/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM00F/interface-contracts.json",
+    "before": "e50677dfbc0972219a59de95721ede6ad027b9aff54530aed69130efd6d63882",
+    "after": "75b8fab360dd143103cfb41991281da992ca64ebf00bd8db6910094322470cb9",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM04E",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM04E/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM04E/interface-contracts.json",
+    "before": "23b2bee1c56983c59432f22c37b15014c7147c83fa6dffe75925ec25811dd282",
+    "after": "f7757d5fdb88350ab1acefdb39e9400ae2f947c6d67ab62f5d3f6bc790233e91",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  },
+  {
+    "key": "SEM05",
+    "source": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/discovery/SEM05/interface-contracts.json",
+    "destination": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-v09-decomposition-73qo8j0r/drafting/integrated-labels/SEM05/interface-contracts.json",
+    "before": "4da0aa2bef224d04dd61cafed76c1531aff87fad538887d4909bd42be22bb6b0",
+    "after": "31ec401e94aa4211afcdcef28db2fb82e65bb45d4e9a9d67ffa18bd1815adf21",
+    "change": "Only complete static schema-adapter documentary owner SEM02A\u2192DATA00F0; actual semantic/registry ownership unchanged; no new backwards dependency."
+  }
+]

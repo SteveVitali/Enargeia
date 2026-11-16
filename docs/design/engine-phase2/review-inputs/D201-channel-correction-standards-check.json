@@ -1,0 +1,365 @@
+{
+  "checked_at": "2026-11-13T00:38:05Z",
+  "status": "FAIL",
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "selector": ""
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "selector": ""
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "sha256": "dc0b0d549c51f74e31ecae8ec3c799bdc0dc823e848fc3a84d487498f1a5d684",
+      "selector": ""
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "selector": "/design_schema"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "selector": "/design_schema"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-fixtures.json",
+      "sha256": "78012aa3c8dfacaec7241a25f719be6171c04e532e1d69e20bba0262fa6a8db2"
+    }
+  ],
+  "schema_expectations": [
+    {
+      "id": "new-native-handle-0",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "new-native-handle-1",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "native-plan",
+      "definition": "NativeHandlePlan",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "native-registration-command",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "native-registration-group",
+      "definition": "CommitGroupReceipt",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "attach-A",
+      "definition": "NativeHandleAttachment",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "attach-B",
+      "definition": "NativeHandleAttachment",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "two-scope-proposal",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "allocation-AB",
+      "definition": "EffectAllocationManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "group-receipt",
+      "definition": "CommitGroupReceipt",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "accepted-envelope-0",
+      "definition": "AcceptedAssertionEnvelope",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "accepted-envelope-1",
+      "definition": "AcceptedAssertionEnvelope",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "vector-validation",
+      "definition": "KnowledgeVectorValidation",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "two-scope-release",
+      "definition": "EngineReleaseManifest",
+      "expected_valid": true,
+      "actual_valid": false,
+      "pass": false,
+      "errors": [
+        {
+          "path": [
+            "publish_attempt",
+            "participants",
+            0,
+            "current_policy_bindings",
+            0,
+            "f1_evaluation",
+            "request_scope",
+            "channels",
+            0
+          ],
+          "message": "'shared_admin' is not one of ['internal_design', 'internal_research', 'pull_api', 'console', 'json_download', 'csv_download', 'customer_embedded', 'docs_preview', 'service_notice', 'correction_notice', 'webhook_deferred', 'digest_deferred', 'public_release']"
+        },
+        {
+          "path": [
+            "publish_attempt",
+            "read_policy_bindings",
+            0,
+            "f1_evaluation",
+            "request_scope",
+            "channels",
+            0
+          ],
+          "message": "'shared_admin' is not one of ['internal_design', 'internal_research', 'pull_api', 'console', 'json_download', 'csv_download', 'customer_embedded', 'docs_preview', 'service_notice', 'correction_notice', 'webhook_deferred', 'digest_deferred', 'public_release']"
+        }
+      ]
+    },
+    {
+      "id": "population-query",
+      "definition": "QueryRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "result-exact-parts",
+      "definition": "EngineResultManifest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "shared-admin-delivery",
+      "definition": "EngineDeliveryRecord",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "actual-server-completion",
+      "definition": "EngineDeliveryReceipt",
+      "expected_valid": true,
+      "actual_valid": false,
+      "pass": false,
+      "errors": [
+        {
+          "path": [
+            "current_policy_binding",
+            "f1_evaluation",
+            "request_scope",
+            "channels",
+            0
+          ],
+          "message": "'shared_admin' is not one of ['internal_design', 'internal_research', 'pull_api', 'console', 'json_download', 'csv_download', 'customer_embedded', 'docs_preview', 'service_notice', 'correction_notice', 'webhook_deferred', 'digest_deferred', 'public_release']"
+        }
+      ]
+    },
+    {
+      "id": "old-delivery-query",
+      "definition": "QueryRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "false-legacy-observation",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "observation_refs",
+            0,
+            "kind"
+          ],
+          "message": "'C201.NativeObservationV2' was expected"
+        }
+      ]
+    },
+    {
+      "id": "uncommitted-native-handle",
+      "definition": "SourceRecordHandleV2",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "created_commit",
+            "sequence"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "missing-B-participant",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "generated-result-not-delivery",
+      "definition": "QueryRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "temporal"
+          ],
+          "message": "{'mode': 'as_delivered', 'delivery_ref': {'kind': 'ResultManifest', 'id': 'R1', 'version': '1', 'digest': 'd6cedf5eee9a7b21b0750310fc20ac5565d230a33b4d9584ae582a2a924758b2'}} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "id": "refenced-same-effect",
+      "definition": "CanonicalChangeProposal",
+      "expected_valid": true,
+      "actual_valid": true,
+      "pass": true,
+      "errors": []
+    }
+  ],
+  "digest_preimage_integrity": [
+    {
+      "id": "proposal-stable",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "proposal-refenced",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "proposal-dependency-change",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "accepted-semantic",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "accepted-record",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-manifest",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-effect",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "query-effect",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "repair-stable",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "repair-retry",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-record",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "release-refenced",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "query-same-key-changed-purpose",
+      "sha256_matches": true,
+      "hex_matches": true
+    },
+    {
+      "id": "normalization-stable",
+      "sha256_matches": true,
+      "hex_matches": true
+    }
+  ],
+  "reused_unchanged": "D201schema/SQL/report unchanged;109SQLgrammar pass reused. D202final35shape/9preimage checks unchanged.",
+  "limits": "Offline Draft202012 shape/ref checks with format annotations not asserted; declared UTF8/hex/SHA agreement, not profile projection/codec/runtime semantics. Channelpositive/negative semantic path remains independent affected review; no DB/transport/source/model/human/J01 proof."
+}

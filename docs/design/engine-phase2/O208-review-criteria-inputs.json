@@ -1,0 +1,84 @@
+{
+  "recorded_at": "2026-11-16T04:54:39Z",
+  "candidate_inspected": false,
+  "files": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "bytes": 15364,
+      "read_scope": "complete"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/AGENTS.md",
+      "sha256": "cd72b8ae4d18a3a26c77b780c684669fe5f249ddca14aef13cc32fb21da68816",
+      "bytes": 387,
+      "read_scope": "complete"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-brief.json",
+      "sha256": "c5ee9b029075b2b0832253c8aac57082e07c3909db78d81624d68b16bdc8663b",
+      "bytes": 994,
+      "read_scope": "complete"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/O208-baseline-reconciliation.json",
+      "sha256": "15381f1dea70ff8f57db023708118d2a5f0767196fe55cd04ffe18e10d009b28",
+      "bytes": 89108,
+      "read_scope": "files[].path allowlist only"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/planning/engine-phase2/ADOPTION_WALKTHROUGH.md",
+      "sha256": "494f6cc8db005c27bc9e101c3676df32d4ae5d1d19f8e6a8abac2a66ead23657",
+      "bytes": 29346,
+      "read_scope": "complete actual founder responses and dispositions"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/2_canonical_design_spec_v0.8_draft.md",
+      "sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc",
+      "bytes": 377352,
+      "read_scope": "heading index; \u00a7\u00a72.4,18.1\u201318.2,18.4\u201318.6,20\u201322; some initial combined output truncated, consequential human protocol reread separately"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/packet-index-v0.8.json",
+      "sha256": "87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f",
+      "bytes": 280360,
+      "read_scope": "top authority and visible closure/packaging/overlay fields; full file command output truncated, not full substantive review"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/15_nyc_workload_places.md",
+      "sha256": "c62204b0b1441c1b98ac5b007dd7f29e6c28421ee07bf99dcf34803861e55a4e",
+      "bytes": 41759,
+      "read_scope": "\u00a7\u00a71\u201310 and assurance; successive bounded reads recover business proof \u00a76\u201310"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/16_first_complete_milestone.md",
+      "sha256": "d150cc018c04c549c1de42a1ad60a1a774a989b5e1e087311245374ce61b6544",
+      "bytes": 41342,
+      "read_scope": "visible initial combined output and heading index, especially \u00a7\u00a76\u201311 and requirements; initial output truncated, unchanged assurance reused"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/09_resolution_maintenance.md",
+      "sha256": "5521dbb3dda39ed3f5a3c9830431cbed13e688eecee08df59d8eee07c5f10f91",
+      "bytes": 112636,
+      "read_scope": "heading index; \u00a7\u00a72,3,5,10; combined output partly truncated; candidate/group/evaluation passages visible"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "bytes": 39055,
+      "read_scope": "heading index; \u00a7\u00a71\u20139 with truncated portions of \u00a7\u00a72\u20133; retained scope/arms/economics/tail visible"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/O207-contracts.json",
+      "sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85",
+      "bytes": 44911,
+      "read_scope": "$defs required/property summaries; complete DutyState and MilestoneLockRequest"
+    },
+    {
+      "path": "/private/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline/docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "bytes": 112531,
+      "read_scope": "top-level composition/registration summaries; complete handler_guards"
+    }
+  ]
+}

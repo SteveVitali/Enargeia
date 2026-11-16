@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "Exact parser, preserved bodies/registry/tail, current packet identities and local links only; substantive review and owner-composition checker are separate. No runtime/source/independent truth/adoption proof.",
+  "canonical_sha256": "21f560cb92537451409ac440fbf151d00b05a25597a9e01c060923e5effc6ebc",
+  "packet_sha256": "87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f",
+  "registry_sha256": "d141bd54c4d810084bfa29d5fd9ecc8f8867b932047aa93660428bd6118a796f",
+  "actual_parser_ids": 223,
+  "original_requirements": 112,
+  "phase2_with_amendment": 111,
+  "prior_literal_requirement_bodies_byte_equal": true,
+  "prior_full_tail_byte_equal": true,
+  "prior_registry_rows_equal": 109,
+  "prior_full_run_packaging_byte_equal": true,
+  "packet_context_limits_equal": true,
+  "unchanged_baseline_files": 219,
+  "registered_unique_files": 236,
+  "candidate_files": 19,
+  "markdown_local_links": 9,
+  "parser_function_sha256": "e79638e8cedbcdcb7fe9cce8164ddcabc3e3c49c508301c102e82fd2bf77bfa3",
+  "parser_wrapper_sha256": "325d1a5811ba62e3ff089c3b12530bc4f3a45df9c67014d94f74cc45580a73c2",
+  "checker_source_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe"
+}

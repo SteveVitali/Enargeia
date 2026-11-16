@@ -1,0 +1,2159 @@
+{
+  "scope": "Exact documentary lookup aliases and O207\u2192O208 owner composition; no producer bytes changed and no implementation. Effective values are planning-derived; original identities remain provenance, not hashes of derived files.",
+  "registered_identities": 251,
+  "effective_json_files": 159,
+  "changes": 131,
+  "files": [
+    {
+      "path": "docs/design/platform_v0_5/packet-index.json",
+      "original_sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "effective_file_sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "original_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "effective_file_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "original_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "effective_file_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "original_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "effective_file_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "original_sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "effective_file_sha256": "e839155c0b14bb731578224b5b6cd4cbfef04c2db0aff7a2260f580c2b9294ea",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "original_sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "effective_file_sha256": "95bc626a3b55aacf1fcef7880ce69ee0522b6eedbb6ba91f8e3999fe4c527d11",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "original_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "effective_file_sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_contract.json",
+      "original_sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "effective_file_sha256": "7e6f940adde551b60d2005d08d3367e39e27453cbd8fa9fb3d2d532ac3d1da38",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json",
+      "original_sha256": "823f31b9b3066e75c12896ee1a673429d95b71f1e7972009be400e8f46fca5a2",
+      "effective_file_sha256": "b8df80aa24b283e866cc9d3429f42e1738df8da8f7a100371ed7ea46e2dcd3c9",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/G4_artifacts/P01_contract.json",
+      "original_sha256": "40199ce9074a9c87e21dba32db9ba2e13d48343608778532c049685b59fd4b3e",
+      "effective_file_sha256": "24c1459b5d5438f113655e045d5dbae2589a6b459d66817562f02a1d89afeb1a",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "original_sha256": "14bbe7014e46f3fd9c27039db260f026778e40591d63311859dbfe4b14b6080e",
+      "effective_file_sha256": "275df8d5cdc561d52a059485fbc41da74ebb45b302c5e7555bdabcba33510b2e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/G6_artifacts/P01_contract.json",
+      "original_sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "effective_file_sha256": "ffd975d6692411683e886fee1ff3b8e6f6798dc70ba0f15e4c91a188496eff9f",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/G7_artifacts/P01_contract.json",
+      "original_sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999",
+      "effective_file_sha256": "ddba02069124aff5c3f65b76540981a0f396359a6c664588bd604b38c5cee999",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/H1_artifacts/P01_contract.json",
+      "original_sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "effective_file_sha256": "23a75854386b71f2704d970c183f0a67e5175469fda1f06cce24775fd1167200",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/H2_artifacts/P01_contract.json",
+      "original_sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21",
+      "effective_file_sha256": "210bc13c52319e3ceb6b0d7bbbf371c4b648c0a246b40e550d1541124fd1ec21",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/H3_artifacts/P01_contract.json",
+      "original_sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+      "effective_file_sha256": "c6c83ddff47e9b40e621b8199a2d3fad0553d9fdc27d683932804c2836e82d22",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/H4_artifacts/P01_contract.json",
+      "original_sha256": "1ac7a0f2661b8bd7888416cda0f9a65f9a49379d07611e84261e3669c49219d8",
+      "effective_file_sha256": "1ac7a0f2661b8bd7888416cda0f9a65f9a49379d07611e84261e3669c49219d8",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/H5_artifacts/P01_contract.json",
+      "original_sha256": "a3ad3f14fba9de2442e89183f80f51c4f667e8049d32679836d69cc6515ed2a0",
+      "effective_file_sha256": "a3ad3f14fba9de2442e89183f80f51c4f667e8049d32679836d69cc6515ed2a0",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/H6_artifacts/P01_contract.json",
+      "original_sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+      "effective_file_sha256": "63ff593f740988fb0c1d7236489c5ec1fc933f6a02e9909cc2bc355d08a47e1d",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/H7_artifacts/P01_contract.json",
+      "original_sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+      "effective_file_sha256": "6ace3d6217a1d4b0fae94d04803dcdfe123379c61b0dd30e446e7894d5c42a24",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "original_sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "effective_file_sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/I2_artifacts/P01_contract.json",
+      "original_sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "effective_file_sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/I3_artifacts/P01_contract.json",
+      "original_sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "effective_file_sha256": "17de3e41e5d096dc247c92a1d074cc8ba4fec2b6580bfc3fb58d75858fddf853",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/I4_artifacts/P01_contract.json",
+      "original_sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+      "effective_file_sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "original_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "effective_file_sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_openapi.json",
+      "original_sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "effective_file_sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/G2_artifacts/P01_openapi.json",
+      "original_sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+      "effective_file_sha256": "e59928a003e7d342b2c1f48f2ada06c16667d4b96c5130207737193197dea982",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/J2_artifacts/P01_contract.json",
+      "original_sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+      "effective_file_sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/J3_artifacts/P01_contract.json",
+      "original_sha256": "920718972fdd3b0c132405fac6705c3bf67efddd74dc788c24037c29534c9b3e",
+      "effective_file_sha256": "920718972fdd3b0c132405fac6705c3bf67efddd74dc788c24037c29534c9b3e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/B3_artifacts/study_template.json",
+      "original_sha256": "be0886702b6fa603e7a1402075a6999bc91993f1a21268f4321aa27669d10660",
+      "effective_file_sha256": "be0886702b6fa603e7a1402075a6999bc91993f1a21268f4321aa27669d10660",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/B3_artifacts/label_template.json",
+      "original_sha256": "6808681b4f6c53090387c97825739cecf8fd3015f61528919fe516962dad8f7d",
+      "effective_file_sha256": "6808681b4f6c53090387c97825739cecf8fd3015f61528919fe516962dad8f7d",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/E2_artifacts/P01_expansion.json",
+      "original_sha256": "c3bf31f07cdf19566877e48ec4b24f366af0c2613738f16a2b7e234265711862",
+      "effective_file_sha256": "c3bf31f07cdf19566877e48ec4b24f366af0c2613738f16a2b7e234265711862",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/C1_artifacts/requirements_proposed.json",
+      "original_sha256": "b4d410da0900f84e121dbb1370b5e714ea308e310de7d1bdf11f31efb75935ea",
+      "effective_file_sha256": "b4d410da0900f84e121dbb1370b5e714ea308e310de7d1bdf11f31efb75935ea",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/C5_artifacts/requirements.json",
+      "original_sha256": "4f260ff180b13f431ab8279495adbf2213622e15ee70a2284d8e6774f4471759",
+      "effective_file_sha256": "0f68b0fdb6741e3fbe323f61d048a554f673341f6fe6840c1358e6a9ba8f3e37",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/B2_artifacts/matched_case_record.json",
+      "original_sha256": "526a4d107295ebe9bff3607c755e84307fa963636188b85582287808f7559439",
+      "effective_file_sha256": "526a4d107295ebe9bff3607c755e84307fa963636188b85582287808f7559439",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/B3_artifacts/case_extension_template.json",
+      "original_sha256": "9cd1a4b7749e3c2d81e2294f8e7d1dd0ce1b42c743b08bb8d05ee750722437dc",
+      "effective_file_sha256": "9cd1a4b7749e3c2d81e2294f8e7d1dd0ce1b42c743b08bb8d05ee750722437dc",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/B3_artifacts/work_log_template.json",
+      "original_sha256": "fc75d7abfb9c5aba159e189e72db4a4f6880b299e94898b81bf32b025ac786e4",
+      "effective_file_sha256": "fc75d7abfb9c5aba159e189e72db4a4f6880b299e94898b81bf32b025ac786e4",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/B1_artifacts/requirements.json",
+      "original_sha256": "b101045b176badb2cfd705d6b2e8c9da58b46867ea96fdd4c1a88de1f2582f0e",
+      "effective_file_sha256": "b101045b176badb2cfd705d6b2e8c9da58b46867ea96fdd4c1a88de1f2582f0e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/B3_artifacts/requirements.json",
+      "original_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "effective_file_sha256": "b8d9866a6849437def889f98bca3599419b3233302d1dbd6c7ee70f384a06406",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/C2_artifacts/requirements_proposed.json",
+      "original_sha256": "96bea9b5040929f870df7610ba0021fbbc319d99bba15ef11d7e834df5809354",
+      "effective_file_sha256": "03731435b30e58bea3ce04f08321430b31015476fb63b32f3a919a1818983426",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/C4_artifacts/register_proposals/requirement_details.json",
+      "original_sha256": "931d025f2acc0af1ee52c2a0233761fdeb2f74bc80f5315dbb32b68d1f1908e0",
+      "effective_file_sha256": "931d025f2acc0af1ee52c2a0233761fdeb2f74bc80f5315dbb32b68d1f1908e0",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/C6_artifacts/requirements.json",
+      "original_sha256": "8b59c40773a3ca1a9766c186d62911862c0a9aa7e256d9660c2a3129a46bcdca",
+      "effective_file_sha256": "8b59c40773a3ca1a9766c186d62911862c0a9aa7e256d9660c2a3129a46bcdca",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/core.schema.json",
+      "original_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "effective_file_sha256": "b336c4f1a633f9bf98ba79ff44f0d886e2434130cfb5fe49c1803ec761ae6dbe",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/permit-profile.schema.json",
+      "original_sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "effective_file_sha256": "e584312f9da583ebf350d69fbf2f08124be1f0d61fcac8b0f6b1227f062f010b",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/licence-profile.schema.json",
+      "original_sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "effective_file_sha256": "5e7db7eb8389314f453649ca45e0323b0868de35e19abd6a2e8937ce1c839a64",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform.openapi.json",
+      "original_sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "effective_file_sha256": "3da143774c3018d7114093ed1f73210b191ccac8908ea87497a9dc39256cd5df",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/operations.json",
+      "original_sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "effective_file_sha256": "5e1b42b1247a92b56b7a5e6c1efe5774b24b44e36f8faaa4ed15193d6df0ea5f",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/export-contract.json",
+      "original_sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "effective_file_sha256": "7e009328d3df95527967e2a3fa3bc209483bc4b3e4d5837b7afe11f6958de9df",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/csv-row.schema.json",
+      "original_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "effective_file_sha256": "1b2a7984f0ed7e40c38fe99f3859e5a7d9e11daad806f5ff5b0c749a5baa4f85",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/authority-joins.json",
+      "original_sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "effective_file_sha256": "58ba840c8cb01b7c677af3cb09462155c4bea60950ec7eb9a9661ccf57297ad6",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/predecessor-pins.json",
+      "original_sha256": "31c22035ae28a664faf98f470214a644a3c4025d592420eddf1c8690f8144670",
+      "effective_file_sha256": "6d5ba42f13449be186afea15db9451ffaf699764b44c6524bf44abaf1a97b739",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic.schema.json",
+      "original_sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "effective_file_sha256": "a49821a2bea38302b27c02161cf9e52456f67d8f1ade87e6673a5f60fd2021ed",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/semantic-contract.json",
+      "original_sha256": "f10b03aab7a891b9d3dd1ecd764b4cfeb40658a8d9075a9c37f2ee9ac074dea8",
+      "effective_file_sha256": "6ef06d1ac3771ac0e6bccae469f599105440b186300a06d79e30ef2845e9a92a",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/schema-registrations.json",
+      "original_sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "effective_file_sha256": "2d22a455ca225da88e88ccacaacc0c6777b167a915c4bc3bc28110baa719aff1",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/inputs.json",
+      "original_sha256": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "effective_file_sha256": "1ab3e897cd77a87ddd8e52b7f52f4605793cc17df0ad8d1e9b03e436c6db4d1b",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/schema-bindings.json",
+      "original_sha256": "66634e1177cacd3df6c50d1be7b485b508c1e325688f1a221ad016d8fdff285f",
+      "effective_file_sha256": "4a21ad8099204e1d049190dc881b982759be03069c19ec0b45a9a53687ee8763",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/interactions.json",
+      "original_sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247",
+      "effective_file_sha256": "be47f3daefaad13e2261bc0862492e97f1fb37e9ce0071ffae0673979a8bf247",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/operator-duties.json",
+      "original_sha256": "1a22de1548c4dbb8d960ffce6c683349c4e9360aca68a8b61edbd46e58bc0b79",
+      "effective_file_sha256": "720bd682f5652afb0ffae909a0985ad3fe555b37b0e1d2c4da66eacd35250f77",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/visual-tokens.json",
+      "original_sha256": "41b6a9c2d2fa4799b156dfbbd4abc83d490256b069d626ca25b6cde1c7d0b467",
+      "effective_file_sha256": "41b6a9c2d2fa4799b156dfbbd4abc83d490256b069d626ca25b6cde1c7d0b467",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation.schema.json",
+      "original_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0",
+      "effective_file_sha256": "4579d6ffa5028686b2659c045d2ca1bc454aef8e159634c078c13d76cb2322a0",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/scenario-matrix.json",
+      "original_sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c",
+      "effective_file_sha256": "cf90e56378722c881c42929a123476f229e243ff2bcffa5920f31b83fad94b6c",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/legacy-evaluation-preservation.json",
+      "original_sha256": "5f2c694ac4e7cfeb6dbeedeaeee91b060863205747fc238f9197af35028e91ff",
+      "effective_file_sha256": "313a6e73439ae7b9ce6c6f814214156a7bdbe4fe21a13b441f487b875315bc30",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/predecessor-bindings.json",
+      "original_sha256": "774126903798499be6b6fbd52438d9b273acb39863dfabbdf0d20b1776f9442c",
+      "effective_file_sha256": "774126903798499be6b6fbd52438d9b273acb39863dfabbdf0d20b1776f9442c",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/inputs.json",
+      "original_sha256": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "effective_file_sha256": "be393c441c6d38f84503067d4bf6f3c23c12176b0d8264e8841f8fa1f42c4dc8",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/consumers/evaluation-catalog.json",
+      "original_sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798",
+      "effective_file_sha256": "1004e07fb20ece08f574b516bca1145591004c9764330794c5ee0a29cd158798",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/scope-impact.json",
+      "original_sha256": "35b1e3ec33d02d6a5eb185f1544b1fd06ada4ab085ea5ab75f506111b1b2f265",
+      "effective_file_sha256": "b00cf6417a62a27404049117c452ef3a32882a7b042b065356368ba69ce7b6b5",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/platform-security.schema.json",
+      "original_sha256": "4916e651791354891705bc96181546f28ea69dc56fcf096e0858f31af4c01987",
+      "effective_file_sha256": "4916e651791354891705bc96181546f28ea69dc56fcf096e0858f31af4c01987",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_4/permission-bindings.json",
+      "original_sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+      "effective_file_sha256": "5a9337e93fd35db1ee7721620fa9c90279d74a2e94bfd0b50018895af09768a0",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/product-policy.schema.json",
+      "original_sha256": "b44a96f0573210cba68fb8db82cc7a81c04573c46c3994b3b2d76ae876b097e9",
+      "effective_file_sha256": "1535de8acf263a9f80c52d02d37d2d6e3234e8d89d92fe511c5012f635b7bd19",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/activation.schema.json",
+      "original_sha256": "37aefb39eda8beb6bcb956d41fc69f83e312255f1a0f81f6a8e0558a88b11737",
+      "effective_file_sha256": "9309780e15da5969f36d02bab6b42137659361f74088d4a9e27374125b11a5e4",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/account.openapi.json",
+      "original_sha256": "a2805b84ccaf455d3ab96194441b306a559a16d96e3d28b39f7827b9f2e314d1",
+      "effective_file_sha256": "a2805b84ccaf455d3ab96194441b306a559a16d96e3d28b39f7827b9f2e314d1",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/account-operations.json",
+      "original_sha256": "334dae65f32731de598159234ee710039f206025a19020d637c0f050b87d1f44",
+      "effective_file_sha256": "12719a37da7af3a4eceabd53223528c5746f3da672bc9ea61297ee0920e614e7",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/requirement-contracts.json",
+      "original_sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "effective_file_sha256": "3fef97d320343396eebdf796fbb7e32756bc4f6dfa9bba71ec1d0a84557931fc",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/obligation-contracts.json",
+      "original_sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "effective_file_sha256": "5defafe08b6f54a44f343419aa323a71666faa21da3f0283c19250cccb79f4f2",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/evaluation-extension.schema.json",
+      "original_sha256": "ed7cc988dbff069122a820a7987ffd67e3d70ff9cc8adbd988c53883ee72ff7c",
+      "effective_file_sha256": "ed7cc988dbff069122a820a7987ffd67e3d70ff9cc8adbd988c53883ee72ff7c",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.schema.json",
+      "original_sha256": "b9a0917653bba3973cccaf210b165c3556c40ed85f01094f840665f43dfb1ef7",
+      "effective_file_sha256": "b9a0917653bba3973cccaf210b165c3556c40ed85f01094f840665f43dfb1ef7",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery.openapi.json",
+      "original_sha256": "d9c8ff9448da521d46e8ae38fd07ef87845d1811aceb7a85de7a506f98df59d7",
+      "effective_file_sha256": "d9c8ff9448da521d46e8ae38fd07ef87845d1811aceb7a85de7a506f98df59d7",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/discovery-operations.json",
+      "original_sha256": "ea4228a7be3dc54f9ab15e15d6cb298b85b7b732e0d0c31aaa3c5ae12683ad08",
+      "effective_file_sha256": "ea4228a7be3dc54f9ab15e15d6cb298b85b7b732e0d0c31aaa3c5ae12683ad08",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+      "original_sha256": "2d8977bb73d49e1cf09bb285dedd248c4606ca870ab986e6a081af4ef9914f68",
+      "effective_file_sha256": "2d8977bb73d49e1cf09bb285dedd248c4606ca870ab986e6a081af4ef9914f68",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/platform_v0_5/service.openapi.json",
+      "original_sha256": "8fd8fae8b4a5ad0cd0c5cb7c0e96f5ba288b41c3dea677d73bb0c02b101be62f",
+      "effective_file_sha256": "8fd8fae8b4a5ad0cd0c5cb7c0e96f5ba288b41c3dea677d73bb0c02b101be62f",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "original_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "effective_file_sha256": "68858088016127be6110653c1dc5659c560b0997cb26132f8bba43c3defd367e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "original_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "effective_file_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "original_sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "effective_file_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "original_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "effective_file_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "original_sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "effective_file_sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-contracts.json",
+      "original_sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "effective_file_sha256": "7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D202-fixtures.json",
+      "original_sha256": "203b05c6928054f90b6d7e7e65bd1c247de151dada400f58125dfbde131668bf",
+      "effective_file_sha256": "97f273ef1e0d1b23af7f8bb42e4a11d3142d715ebf9a039ae62aadd3d96343bd",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "original_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "effective_file_sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "changed": true,
+      "applied_selectors": [
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-imports/0/path",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C201-contracts.json",
+          "new": "docs/design/engine-phase2/C201-contracts.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-imports/1/path",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+          "new": "docs/design/engine-phase2/C202-contracts.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-imports/2/path",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-contracts.json",
+          "new": "docs/design/engine-phase2/D201-contracts.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-imports/3/path",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-contracts.json",
+          "new": "docs/design/engine-phase2/D202-contracts.json"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/AuthoringArtifactInput/oneOf",
+          "old_exists": true,
+          "old_value_sha256": "ff44850aa9279cc1296b1e9e8ab06e2d98d1d0a7bac9a89457e0a2f7654ddf5d",
+          "new_value_sha256": "0f0a8b5e321058eb0efd34ec02823f318303c5dac74a054364431796dd2cc58e"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/AuthoredDocument/oneOf",
+          "old_exists": true,
+          "old_value_sha256": "0f07951622372337fa1450c5d610f1321cb823dc96cb7226258984f40dd515b3",
+          "new_value_sha256": "282fb86a64b8e1e137558e90572c92ea600c69aade0f5087b6108d2c3f4a506f"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/EvaluationCharter/properties/milestone_protocol_ref",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "86d28b1508ba5012bc88faddca89da8235c72b577680e6223ef135deac68eadd"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/EvaluationRunRequest/properties/milestone_protocol_ref",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "86d28b1508ba5012bc88faddca89da8235c72b577680e6223ef135deac68eadd"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Input_sem_c07_6/oneOf",
+          "old_exists": true,
+          "old_value_sha256": "e0b9e1a370e2b943eae1e14c27b2ed19a3c5d59e5142f4e893a99e534961e358",
+          "new_value_sha256": "a3afc289cf7716c5cbb0c8d31415fb24be1d57f17a0b79ea219b1fa74fa01f4f"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Wire_sem_c07_2/properties/milestone_readout",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "1f31b9caaf376e37fbff5eeac5167c60170a9f7c538c72cb4abb4488ecdf8d43"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-authoring-kind-permissions/MilestoneProtocolV1",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "52f76e68f1ceec4d0fbb492e082f4653b837440951706e5dafd1ef661176de77"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-milestone-enforcement",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "fd51aa82e75408fd0afc86d4f6940b34d16e9a516eac121da7eaeb17113c50ff"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-milestone-storage",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "2393b346a37f23dc46207edcc56bcdba96dd3982a673d45cf664bec9ddcc1a1d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Wire_sem_c06_2/properties/draft_production",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c9b4dc1baf08b8d71f5b09f13a0538d1827f21ea5585488e760a753933d96c5e"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Input_sem_c07_4/x-command-semantics/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Input_sem_c06_4/x-command-semantics/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "626dfabdb3b240bca962b72425535cc988d69117a1a43b86b17d45de8e0b4ebd"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Input_sem_c07_6/x-command-semantics/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Input_sem_c09_5/x-command-semantics/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Input_sem_c09_4/x-command-semantics/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/Input_arch_c04_5/x-command-semantics/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-study-enforcement/2",
+          "old_exists": true,
+          "old_value_sha256": "eb4314a61265a85d2e2804c948dae74ee8408d3afe154008e8562231eefeb28c",
+          "new_value_sha256": "2cea50d957e6636e0223c5a57fd3ac10914fb4d9b57e0f9e75fcea5b4558c10c"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/EvaluationCharter/properties/milestone_role",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "fc962ade6e63d54dff65cd44d47c3a0980594b90ab06d4cd6491a40e395ae3dc"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/EvaluationRunRequest/properties/milestone_role",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "fc962ade6e63d54dff65cd44d47c3a0980594b90ab06d4cd6491a40e395ae3dc"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-milestone-study-roles",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "6e66062928f416340ca257c3c5af3fe85b29e015f79737f26d8a399644c5e8b3"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/EvaluationCharter/properties/milestone_role/enum",
+          "old_exists": true,
+          "old_value_sha256": "5cf3095531dedbc89eb0434a30dd53165d5815950f1cdb1e39e24cc4ca1b9e7e",
+          "new_value_sha256": "e8e1ec2e6f4a65cf9ae6cf77f6529a9f5fd7db8367976ef8927815b2fb2b9d5b"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/$defs/EvaluationRunRequest/properties/milestone_role/enum",
+          "old_exists": true,
+          "old_value_sha256": "5cf3095531dedbc89eb0434a30dd53165d5815950f1cdb1e39e24cc4ca1b9e7e",
+          "new_value_sha256": "e8e1ec2e6f4a65cf9ae6cf77f6529a9f5fd7db8367976ef8927815b2fb2b9d5b"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-milestone-study-roles",
+          "old_exists": true,
+          "old_value_sha256": "6e66062928f416340ca257c3c5af3fe85b29e015f79737f26d8a399644c5e8b3",
+          "new_value_sha256": "0f09d6f71f8d485e8196280798244eeb4e7ded2f3d4a346810d2b80a49921e09"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-milestone-enforcement",
+          "old_exists": true,
+          "old_value_sha256": "fd51aa82e75408fd0afc86d4f6940b34d16e9a516eac121da7eaeb17113c50ff",
+          "new_value_sha256": "e479bc2ec82d1b68a1b1324ad00e064c43439dc2689156477e5d481affe73b13"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-contracts.json",
+          "selector": "/x-business-milestone-enforcement",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "2f7122ddfeede52bfec67482e5b546a19d9068a7fe9058135e5d490e304722ce"
+        }
+      ]
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-openapi.json",
+      "original_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "effective_file_sha256": "4313180cf5c2ecfb30a014b382bd1cd8a4d52f4109da522c71cca1696a1b4517",
+      "changed": true,
+      "applied_selectors": [
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1tasks/post/x-mandatory-handler-guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "626dfabdb3b240bca962b72425535cc988d69117a1a43b86b17d45de8e0b4ebd"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1tasks/post/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-mandatory-handler-guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9cc132d61dcf4643dd9fbe1a4e8312a39952c72f076d1e3805fb0cd1ec9ebb2d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "31af8ae9c0d446f1c2feefd1ad85ab43630661281efd354597c1f0ec17c237cf",
+          "new_value_sha256": "60093d6409ca7ba08f6d5d71096e2f2f79053675ceb31e27912a79059b53bd42"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations/post/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "bfbe330b60109729d5e325f85bcdacc9bf24d5787268eb3f7bf023541eed5e22",
+          "new_value_sha256": "069088c5f6413cd7577ca180670e89e92128ad7c5ef82b2b3a59432c4e71d3a6"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "9d49a1e2f27749d864f6a29d956c6024c8cdcd77d277e3e4a48c8d13795f2ad8",
+          "new_value_sha256": "fa7dc7302d8d74434c8b09b7151d834ed20fac5ff1c8a14db620cd6b35322243"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "0fc1d319a82bd07cc7786a4d5226e2495aacc685e07f694d932c93e837a4a105",
+          "new_value_sha256": "422d632f20e2e2f143af8dcf4d26635cadfef8cd0dd41c8a7298aeb77afee853"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "0fc1d319a82bd07cc7786a4d5226e2495aacc685e07f694d932c93e837a4a105",
+          "new_value_sha256": "422d632f20e2e2f143af8dcf4d26635cadfef8cd0dd41c8a7298aeb77afee853"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-mandatory-handler-guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "e35e2e84b5e9d1cd62edcff360593fb8cdd036d87fb688faf6e38b05807436d5",
+          "new_value_sha256": "b3727f4c8e494f691829f890b3053d067dc33c73da08665c4880234dc057abcc"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1authoring-artifacts/post/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-mandatory-handler-guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-milestone-binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a58ac61097f77f833e5a2493a0dbe942eac313bdb00a655ea47f42f679dd689d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/x-milestone-schema",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "fc220fbba67224d29740916d608a44a896ee737efab286adb4ee7c15bafd14ca"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "60093d6409ca7ba08f6d5d71096e2f2f79053675ceb31e27912a79059b53bd42",
+          "new_value_sha256": "ffe87a295ea53e6af6e59f5d500e5b58c98cbdf5b30d574a63f7b6c58064e4a2"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "069088c5f6413cd7577ca180670e89e92128ad7c5ef82b2b3a59432c4e71d3a6",
+          "new_value_sha256": "cdba2097f3dc3f80d623b6844f925b9741f5c3e1688e7611772154bbb0ec89a3"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "fa7dc7302d8d74434c8b09b7151d834ed20fac5ff1c8a14db620cd6b35322243",
+          "new_value_sha256": "c4ad2d2d5ba04da639cbf32413d213564aaf1c6c345e5977f1044a1457c5ba5f"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "422d632f20e2e2f143af8dcf4d26635cadfef8cd0dd41c8a7298aeb77afee853",
+          "new_value_sha256": "e422efb8fe19cc6da3420d27646f8f893f901b579a27d9c3ab362c273f7d5e28"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "422d632f20e2e2f143af8dcf4d26635cadfef8cd0dd41c8a7298aeb77afee853",
+          "new_value_sha256": "e422efb8fe19cc6da3420d27646f8f893f901b579a27d9c3ab362c273f7d5e28"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1generations~1{id}~1publish/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee",
+          "new_value_sha256": "d7903e715465ea2d27c44bb2c73c39de2f5e670cc935ff49b604c83e76695497"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "b3727f4c8e494f691829f890b3053d067dc33c73da08665c4880234dc057abcc",
+          "new_value_sha256": "63ed66aee41383f53b8b4a1272c3f8fe08b2254e8b4fbb7ac7ee9eabdce2ba1b"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241",
+          "new_value_sha256": "efe6d684b12599daad21a8c2fcb9eb8ad7906747da31422874cb5dee5e3b4c29"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/x-milestone-schema",
+          "old_exists": true,
+          "old_value_sha256": "fc220fbba67224d29740916d608a44a896ee737efab286adb4ee7c15bafd14ca",
+          "new_value_sha256": "615968b0bcaaec99fec5a716b0a9c53b45283daeacb199e4342d58ddaa2ff99b"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1tasks/post/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "626dfabdb3b240bca962b72425535cc988d69117a1a43b86b17d45de8e0b4ebd",
+          "new_value_sha256": "353f1fdd9a93a60762b9c71d64b3c821eb56bc2c3ecd47f109563b8b6963725d"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-openapi.json",
+          "selector": "/paths/~1v1~1engine~1semantic~1tasks~1{id}/get/x-mandatory-handler-guards",
+          "old_exists": true,
+          "old_value_sha256": "9cc132d61dcf4643dd9fbe1a4e8312a39952c72f076d1e3805fb0cd1ec9ebb2d",
+          "new_value_sha256": "daf0e0209b9dda4c8719800cb1909e12a6726063047552af76efebd1db13eee3"
+        }
+      ]
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-capabilities.json",
+      "original_sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "effective_file_sha256": "7ff5e6bdbfe57032a930f65bc6a6c8cdea4931d63e5586a021f05b000988e549",
+      "changed": true,
+      "applied_selectors": [
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/19/operations/7/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "8fc1ff871c50f0aa018c6ac72c90497fd1ba3d743adab19e5fbb6abb6b283272"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/19/operations/8/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/23/operations/1/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9cc132d61dcf4643dd9fbe1a4e8312a39952c72f076d1e3805fb0cd1ec9ebb2d"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/23/operations/3/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "626dfabdb3b240bca962b72425535cc988d69117a1a43b86b17d45de8e0b4ebd"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/24/operations/1/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/24/operations/3/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/24/operations/4/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/26/operations/3/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/26/operations/4/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/34/operations/4/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/69/operations/7/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "8fc1ff871c50f0aa018c6ac72c90497fd1ba3d743adab19e5fbb6abb6b283272"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/69/operations/8/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/77/operations/1/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/77/operations/3/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/77/operations/4/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/78/operations/1/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/78/operations/3/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/78/operations/4/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/79/operations/3/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/79/operations/4/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/81/operations/1/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/81/operations/3/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/81/operations/4/milestone_guards",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0"
+        },
+        {
+          "stage": "O207",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/milestone_protocol_binding",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "a45e6c414842cebefe2b9449a26ddf5622b35fbff9486d2267cf5749193c2fc7"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/19/operations/7/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "8fc1ff871c50f0aa018c6ac72c90497fd1ba3d743adab19e5fbb6abb6b283272",
+          "new_value_sha256": "eb1750e138f212e176f854e5e79f2192ad6c1365f87254d821fd667e3034be4b"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/19/operations/8/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241",
+          "new_value_sha256": "efe6d684b12599daad21a8c2fcb9eb8ad7906747da31422874cb5dee5e3b4c29"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/24/operations/1/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241",
+          "new_value_sha256": "efe6d684b12599daad21a8c2fcb9eb8ad7906747da31422874cb5dee5e3b4c29"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/24/operations/3/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c",
+          "new_value_sha256": "eb99315687116ba292d30c8ef5aee372de7dddadf56cdd01ae57f7579e04d724"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/24/operations/4/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0",
+          "new_value_sha256": "37b6ff7c2fa41eb6dcd48cd28d2a308bd45827dbe3ee5996fde0dd6d0310dae0"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/26/operations/3/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee",
+          "new_value_sha256": "d7903e715465ea2d27c44bb2c73c39de2f5e670cc935ff49b604c83e76695497"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/26/operations/4/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee",
+          "new_value_sha256": "d7903e715465ea2d27c44bb2c73c39de2f5e670cc935ff49b604c83e76695497"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/34/operations/4/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee",
+          "new_value_sha256": "d7903e715465ea2d27c44bb2c73c39de2f5e670cc935ff49b604c83e76695497"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/69/operations/7/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "8fc1ff871c50f0aa018c6ac72c90497fd1ba3d743adab19e5fbb6abb6b283272",
+          "new_value_sha256": "eb1750e138f212e176f854e5e79f2192ad6c1365f87254d821fd667e3034be4b"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/69/operations/8/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241",
+          "new_value_sha256": "efe6d684b12599daad21a8c2fcb9eb8ad7906747da31422874cb5dee5e3b4c29"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/77/operations/1/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241",
+          "new_value_sha256": "efe6d684b12599daad21a8c2fcb9eb8ad7906747da31422874cb5dee5e3b4c29"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/77/operations/3/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c",
+          "new_value_sha256": "eb99315687116ba292d30c8ef5aee372de7dddadf56cdd01ae57f7579e04d724"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/77/operations/4/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0",
+          "new_value_sha256": "37b6ff7c2fa41eb6dcd48cd28d2a308bd45827dbe3ee5996fde0dd6d0310dae0"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/78/operations/1/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241",
+          "new_value_sha256": "efe6d684b12599daad21a8c2fcb9eb8ad7906747da31422874cb5dee5e3b4c29"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/78/operations/3/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c",
+          "new_value_sha256": "eb99315687116ba292d30c8ef5aee372de7dddadf56cdd01ae57f7579e04d724"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/78/operations/4/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0",
+          "new_value_sha256": "37b6ff7c2fa41eb6dcd48cd28d2a308bd45827dbe3ee5996fde0dd6d0310dae0"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/79/operations/3/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee",
+          "new_value_sha256": "d7903e715465ea2d27c44bb2c73c39de2f5e670cc935ff49b604c83e76695497"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/79/operations/4/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "5ad09345c023338251518878dc6541aecde3585cd0a0aff0a8bd7b8d96eeb3ee",
+          "new_value_sha256": "d7903e715465ea2d27c44bb2c73c39de2f5e670cc935ff49b604c83e76695497"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/81/operations/1/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "c1b22923263e875fdbbeaa0a833c870356f3bb715633903a9a83f09767382241",
+          "new_value_sha256": "efe6d684b12599daad21a8c2fcb9eb8ad7906747da31422874cb5dee5e3b4c29"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/81/operations/3/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "58d33b219811729cfcfbf6b2cbbaac57fd6f078c929c33f6fd1362aa1e9bd42c",
+          "new_value_sha256": "eb99315687116ba292d30c8ef5aee372de7dddadf56cdd01ae57f7579e04d724"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/81/operations/4/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "9e098b42771fdf8cdb5ee9695ca2af44e0de5c33714b01ac0076cc4b82aa11e0",
+          "new_value_sha256": "37b6ff7c2fa41eb6dcd48cd28d2a308bd45827dbe3ee5996fde0dd6d0310dae0"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/milestone_protocol_binding",
+          "old_exists": true,
+          "old_value_sha256": "a45e6c414842cebefe2b9449a26ddf5622b35fbff9486d2267cf5749193c2fc7",
+          "new_value_sha256": "0aee4c2989206fd23126af52e38a3b30d0ae590552b4884fb9eed1c70e9039e7"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/23/operations/1/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "9cc132d61dcf4643dd9fbe1a4e8312a39952c72f076d1e3805fb0cd1ec9ebb2d",
+          "new_value_sha256": "daf0e0209b9dda4c8719800cb1909e12a6726063047552af76efebd1db13eee3"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/E201-capabilities.json",
+          "selector": "/capabilities/23/operations/3/milestone_guards",
+          "old_exists": true,
+          "old_value_sha256": "626dfabdb3b240bca962b72425535cc988d69117a1a43b86b17d45de8e0b4ebd",
+          "new_value_sha256": "353f1fdd9a93a60762b9c71d64b3c821eb56bc2c3ecd47f109563b8b6963725d"
+        }
+      ]
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-route-successors.json",
+      "original_sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "effective_file_sha256": "ed0b6610546eb56bb3c04efebc07eb01e3a229c22ac8544bcc3cbcb1fb908ed6",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "original_sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "effective_file_sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "original_sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "effective_file_sha256": "1fed11a3220b9638192e9303ba08b436f1adab0b1d3cb399342e1117b8dfd5e3",
+      "changed": true,
+      "applied_selectors": [
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+          "selector": "/imports/0/file",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/C202-contracts.json",
+          "new": "docs/design/engine-phase2/C202-contracts.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+          "selector": "/imports/1/file",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-fixtures.json",
+          "new": "docs/design/engine-phase2/D201-fixtures.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+          "selector": "/imports/2/file",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-fixtures.json",
+          "new": "docs/design/engine-phase2/D202-fixtures.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+          "selector": "/owner_fixture_imports/D201/path",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D201-fixtures.json",
+          "new": "docs/design/engine-phase2/D201-fixtures.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+          "selector": "/owner_fixture_imports/D201/acceptance_record",
+          "old": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/D201-D202-acceptance.json",
+          "new": "docs/planning/engine-phase2/D201-D202-acceptance.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+          "selector": "/owner_fixture_imports/D202/path",
+          "old": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/D202-fixtures.json",
+          "new": "docs/design/engine-phase2/D202-fixtures.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+          "selector": "/owner_fixture_imports/D202/acceptance_record",
+          "old": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/D201-D202-acceptance.json",
+          "new": "docs/planning/engine-phase2/D201-D202-acceptance.json"
+        }
+      ]
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-requirements.json",
+      "original_sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "effective_file_sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-fixtures.json",
+      "original_sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "effective_file_sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-oracles.json",
+      "original_sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "effective_file_sha256": "46042d3db16cd5de7554d494ef367129ef2483cdd01ef3cf25beba3bf1e2af13",
+      "changed": true,
+      "applied_selectors": [
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/schema_owner",
+          "old": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+          "new": "docs/design/engine-phase2/E201-contracts.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/owner_contract/file",
+          "old": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+          "new": "docs/design/engine-phase2/E201-contracts.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/studies/0/closed_owner_fixture/file",
+          "old": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-study-fixtures.json",
+          "new": "docs/design/engine-phase2/E201-study-fixtures.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/studies/1/closed_owner_fixture/file",
+          "old": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-study-fixtures.json",
+          "new": "docs/design/engine-phase2/E201-study-fixtures.json"
+        },
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/F201-oracles.json",
+          "selector": "/evaluation_owner_binding/study_protocol_cases/negative_cases/owner_fixture/file",
+          "old": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-study-fixtures.json",
+          "new": "docs/design/engine-phase2/E201-study-fixtures.json"
+        }
+      ]
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-economics.json",
+      "original_sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62",
+      "effective_file_sha256": "c3e048902f721f3d8f46b9251872862d84aee2fe06e6bdcd58f99da18b488934",
+      "changed": true,
+      "applied_selectors": [
+        {
+          "stage": "O203-documentary-lookup-only",
+          "path": "docs/design/engine-phase2/F201-economics.json",
+          "selector": "/E201_binding/owner_contract_pin/path",
+          "old": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-contracts.json",
+          "new": "docs/design/engine-phase2/E201-contracts.json"
+        }
+      ]
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-conservation.json",
+      "original_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "effective_file_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-contracts.json",
+      "original_sha256": "88039bdd302c1756e2c254c2220cc83b49e0a5162f31eeb6c9c550c6fe3879ea",
+      "effective_file_sha256": "8bc08eb6c93205fe026de55120a27fda5ad48a627ef0516fa2f18eaa5ecdd89b",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-fixtures.json",
+      "original_sha256": "5c9ed07c39abd9b43e3ebdbfb0dd6ef837b69ef04e694d10a26a2186b8fe6c3b",
+      "effective_file_sha256": "a37d6b4baec9ad6b6c52dbdd2681dfac7abd472fe5aeeb0120d05ae983367f2a",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-requirements.json",
+      "original_sha256": "d6924ebe5098c6c745ed0ff67ad95aaf30384a4c97fa5fc9bd70e340b8e5a028",
+      "effective_file_sha256": "c3c190231e0a89dc257f8674b0e698c3a690c122d52030781f37b106f350e1d8",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "original_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+      "effective_file_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-contract.json",
+      "original_sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "effective_file_sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-population-fixtures.json",
+      "original_sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+      "effective_file_sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-contracts.json",
+      "original_sha256": "05c6c27a5d1e66c77930aa413c964fd516773fe1f066663ad2ebd0237a15bf85",
+      "effective_file_sha256": "e7fd07f46473b12f7eb80bc02f1f3b0568ecf8429e66d553b8e25be0842832ae",
+      "changed": true,
+      "applied_selectors": [
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/MilestoneProtocolV1/properties/business_protocol",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "6f8fa4f4f5b70e8d8e667035577a02c83c86c70219f43ff0ef96bac0789c6e69"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/MilestoneProtocolV1/required",
+          "old_exists": true,
+          "old_value_sha256": "85b92b3ba7d0fbbce2d7639fc055818eca89bfac3e5e209ce1a50037c573b34f",
+          "new_value_sha256": "9485abfeab53a7ac989d21e465bfedb57c17d9bd6e61f8032c73d79d86d5dcda"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/MilestoneReadoutV1/properties/business_readout",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "9c28ef37cae1c3784f7b5cd6cad5a065c8d1e59eaf189d99c4398e30fdf7ae17"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/MilestoneReadoutV1/required",
+          "old_exists": true,
+          "old_value_sha256": "7fb559e01e91aa4bf600176126269e759fd9910f173ef6b9bae767061bf2e888",
+          "new_value_sha256": "693745134f8c9334d4e3f5d742bccbd9af6db6e812f3f941956de3b029404dc4"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/DutyState/properties/duty/enum",
+          "old_exists": true,
+          "old_value_sha256": "64e782a76657862532374fc81ccbbc5a02464153812bdcd2d02de03bc4e78631",
+          "new_value_sha256": "5c813cb4b4a0c38bfae758dec7f58ce8cd2466047e9979289075429db00f362e"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/MilestoneReadoutV1/properties/duties/minItems",
+          "old_exists": true,
+          "old_value_sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+          "new_value_sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/MilestoneReadoutV1/allOf",
+          "old_exists": false,
+          "old_value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "new_value_sha256": "91007f00d7ebe25fa7c443e3eb384982cf54445548848032616f7e3c7399b149"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/MilestoneLockRequest/properties/study_role/enum",
+          "old_exists": true,
+          "old_value_sha256": "5cf3095531dedbc89eb0434a30dd53165d5815950f1cdb1e39e24cc4ca1b9e7e",
+          "new_value_sha256": "e8e1ec2e6f4a65cf9ae6cf77f6529a9f5fd7db8367976ef8927815b2fb2b9d5b"
+        },
+        {
+          "stage": "O208",
+          "path": "docs/design/engine-phase2/O207-contracts.json",
+          "selector": "/$defs/Threshold/properties/duty/enum",
+          "old_exists": true,
+          "old_value_sha256": "5cf3095531dedbc89eb0434a30dd53165d5815950f1cdb1e39e24cc4ca1b9e7e",
+          "new_value_sha256": "e8e1ec2e6f4a65cf9ae6cf77f6529a9f5fd7db8367976ef8927815b2fb2b9d5b"
+        }
+      ]
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "original_sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "effective_file_sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-fixtures.json",
+      "original_sha256": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+      "effective_file_sha256": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-requirements.json",
+      "original_sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "effective_file_sha256": "5288ced3cc1ec03d5dee602da1ffdf0cfed4d7c92eb03763c3d64a631fe7c9e5",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-repair.json",
+      "original_sha256": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6",
+      "effective_file_sha256": "36f92f15f3ab3338821ed270ba408fbe45960c6b81e2388c58b537dc1357f0e6",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-contracts.json",
+      "original_sha256": "b57ecd4c602f06d32c0dd3ad28f54f097797a1837bb83b38ab9485c3bcac5571",
+      "effective_file_sha256": "8d1172777ae481263a08430088229f1606fd4d68fe1a21d5f8cd3aeef00cb08a",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "original_sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "effective_file_sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-fixtures.json",
+      "original_sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f",
+      "effective_file_sha256": "ea271841705120750ca96721dfe749a31438ce33deeab8ed121139901727e60f",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-requirements.json",
+      "original_sha256": "17a15358223927fc907544ecb455f1034a57a19242fdb8213e3f8a05160ff62f",
+      "effective_file_sha256": "639244321453a94744e05cbf138a9f97dfa645b185ec3c71c4467917d41c99ce",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/comparative-acceptance.json",
+      "original_sha256": "f57c58fc1d489fd3e5c564500ff445dc9eb3c7a5f10d6fd80529b7223fa6a06f",
+      "effective_file_sha256": "9f56bc13856c33a9aad7d006a940dc7bfd2d00db09cde1463a2f6cc59effd0eb",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/B201-acceptance.json",
+      "original_sha256": "242d8afb0759204b08ddc1c4092a628ff4feca271adb5077e9b613aecc1453de",
+      "effective_file_sha256": "43a2f77eefcc8aebea232dd62c2742a40c344d4ffe632e31432ede1e76da14ca",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/C201-C202-acceptance.json",
+      "original_sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "effective_file_sha256": "640d66d3236289b80cfdde0b7577525e342ca05ce4abbefa4752de414667e6bf",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/D201-D202-acceptance.json",
+      "original_sha256": "dcef95082975ac7c3a498751644f57e442f8c125d2904c5aad8badca82991f8a",
+      "effective_file_sha256": "dcef95082975ac7c3a498751644f57e442f8c125d2904c5aad8badca82991f8a",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/E201-acceptance.json",
+      "original_sha256": "ab96663fa0b9dc0e65cf01e9c35d84ac31a9c48b7d917122da35a8309aa7de59",
+      "effective_file_sha256": "ab96663fa0b9dc0e65cf01e9c35d84ac31a9c48b7d917122da35a8309aa7de59",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/E201-F201-acceptance.json",
+      "original_sha256": "db2326cbb9e174e8944b8789b8b0e28477d4c4c5f43b2f1b1abd8c5c6890249e",
+      "effective_file_sha256": "db2326cbb9e174e8944b8789b8b0e28477d4c4c5f43b2f1b1abd8c5c6890249e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/F201-acceptance.json",
+      "original_sha256": "162b5affab25e0700af2c8a454514e335709f08d3cb730f59e463a10c9422b05",
+      "effective_file_sha256": "162b5affab25e0700af2c8a454514e335709f08d3cb730f59e463a10c9422b05",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+      "original_sha256": "89e1d89a0b938db774e3a8493c829321aef87a801153cb89325c4ef1bcbca71a",
+      "effective_file_sha256": "17a46331228fb65cb8a6b157cef61f9cad6c33d7606f5aedf6fcdae003bf243d",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "original_sha256": "245b1cd5e28964b3a48175bba096b94f32450c9aae8b7d6dc21d9a249af2a157",
+      "effective_file_sha256": "fa31d8ec279d7feb47eb5c820bec42b8bebd9d4dd4b96f3b3b9aecaec1adf332",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-inputs.json",
+      "original_sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "effective_file_sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O206-synthesis-map.json",
+      "original_sha256": "842f2cf1be28f2ab6d870b8f053ade14bed1094534b0bfc65f9ac8f9dd642601",
+      "effective_file_sha256": "d6eb5bf4d98f23d6601efdde01753edd19c9b3e7dfddbf177e689b816267bd35",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-synthesis-map.json",
+      "original_sha256": "eff6f778e08755e5c0437f7610eb9cb23f725a1f9d4679b76fc8de27947d070e",
+      "effective_file_sha256": "c2d562ee67b9fe52889b756e52990bb957759cc721bc83b5afd18c38b2e87cc8",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-synthesis-map.json",
+      "original_sha256": "05cd1e27983ed7fcfd811ffca3cd3021ceee67a0daf423ef10fcb5749b8c934d",
+      "effective_file_sha256": "92ff7b7d894c621969b33ee09cf7cca17409128851a69de29565b8b315258f36",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-final-handoff.json",
+      "original_sha256": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3",
+      "effective_file_sha256": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-inherited-packet-identity-check.json",
+      "original_sha256": "2213f1d57b91beec3f3eca28a2e03ac6c95cca6d869515fa84688fe6f247f5d9",
+      "effective_file_sha256": "2213f1d57b91beec3f3eca28a2e03ac6c95cca6d869515fa84688fe6f247f5d9",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-accepted-core-schema-dependencies.json",
+      "original_sha256": "474f37f441b1373d10a04f3e41969f6a472db4e834d46d51db5b849f3e550615",
+      "effective_file_sha256": "474f37f441b1373d10a04f3e41969f6a472db4e834d46d51db5b849f3e550615",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-SQL-composition-grammar-check.json",
+      "original_sha256": "2d6fbe5d9ce8f1d54b30dd13c9045ce96d414bf0092c1231450ca25a0c75310f",
+      "effective_file_sha256": "2d6fbe5d9ce8f1d54b30dd13c9045ce96d414bf0092c1231450ca25a0c75310f",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-openapi-structure-check.json",
+      "original_sha256": "dfc8217c090548e8cc86d80d064065e4e2ec5bdd0652e3ce0a74501a97429a0b",
+      "effective_file_sha256": "dfc8217c090548e8cc86d80d064065e4e2ec5bdd0652e3ce0a74501a97429a0b",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-E201-study-schema-dependencies.json",
+      "original_sha256": "853af39990a2fc6adbc84e71f7c856dad1f74106873c1b7bf9ab80e91d1a0370",
+      "effective_file_sha256": "853af39990a2fc6adbc84e71f7c856dad1f74106873c1b7bf9ab80e91d1a0370",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-study-permission-check.json",
+      "original_sha256": "465e1838ea09914d9e1bfbba90a6bd29b51a3a8af00d2beeffeed15a1df68310",
+      "effective_file_sha256": "465e1838ea09914d9e1bfbba90a6bd29b51a3a8af00d2beeffeed15a1df68310",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-R1-check.json",
+      "original_sha256": "083c15600c1578c5c753254b5a2e332563ce949eee81ea0137eb99c354c01140",
+      "effective_file_sha256": "083c15600c1578c5c753254b5a2e332563ce949eee81ea0137eb99c354c01140",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-R2-R3-check.json",
+      "original_sha256": "12604bc5e23f98a23b977642ec7b899ab8968b33e337e6698839e006d77e9c44",
+      "effective_file_sha256": "12604bc5e23f98a23b977642ec7b899ab8968b33e337e6698839e006d77e9c44",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/F201-narrow-residual-check.json",
+      "original_sha256": "e25ffdc4261ad720c053e24303a0058a306f045eba9b8856030c1c12d3204159",
+      "effective_file_sha256": "e25ffdc4261ad720c053e24303a0058a306f045eba9b8856030c1c12d3204159",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O203-documentary-relocations.json",
+      "original_sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+      "effective_file_sha256": "9446ca7bf51775404236fc2e713c8ee7e30af1b7b496ceb303aaaf6101b508d0",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-review.json",
+      "original_sha256": "640c0ebf1340cc7fdc4341204c04d5cdcbf8ccce0b90857c15610aeb9737ad79",
+      "effective_file_sha256": "b45b92f5dcdf82c0c030c0af11295992a7e20e4dbca3cf0d81b15f7c944889e9",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O202-review-inputs.json",
+      "original_sha256": "01927cd36c742ef3ddf1a922c86725ab28acc21e42837d78ec96399148bcba4d",
+      "effective_file_sha256": "fc76e39de0cdf6d3c565218ca97f3ebaeae1772ab7f086b143f92b32f44b1d13",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/snapshot-manifest.json",
+      "original_sha256": "1e82466fb664d36427caf4a8bc20a42382e69cc8de0b36fc76e764a96c95d778",
+      "effective_file_sha256": "1e82466fb664d36427caf4a8bc20a42382e69cc8de0b36fc76e764a96c95d778",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.8.json",
+      "original_sha256": "87b6e378b34f0446103de51c53d08f05ddd69c7f424310ece386d4ab5dc8a09f",
+      "effective_file_sha256": "db03bfec090751d622ee36500ca35c12c778f60a7171ac9d393e74153a7a04a8",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-inputs.json",
+      "original_sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e",
+      "effective_file_sha256": "496c29b4baeb8487a807ba2749f8598ce3d07df6a6d52bd16a89ed7eebed3b0e",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-field-handoff.json",
+      "original_sha256": "53cf3a6cda817d20f090da350f2578a1bae16d061f7944ac3fe297d729d6d688",
+      "effective_file_sha256": "53cf3a6cda817d20f090da350f2578a1bae16d061f7944ac3fe297d729d6d688",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/research/engine-phase2/B205-root-schema-addendum.json",
+      "original_sha256": "838f8d18bc3ad267f106a9e608228d781f6b6ad3d7bd31a43eae6e98a4e5e369",
+      "effective_file_sha256": "0d9039046bb717af3cb49b5f2e239c59aa4c3f32f65c6531fbbbdfc522155e77",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-inputs.json",
+      "original_sha256": "301f8f2dd391512698a66b7f65e7c5d0499ce546ae5680704ae0bbdec1ed1d9f",
+      "effective_file_sha256": "c035ace976cf15b9d88f294f73a9888369682ac3a1edf4f8b21f4d060155240a",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-check-result.json",
+      "original_sha256": "0dadb1eca9d7e00fbbd75cd782913b387a89be6cb69c7e20d2844847152637f2",
+      "effective_file_sha256": "0dadb1eca9d7e00fbbd75cd782913b387a89be6cb69c7e20d2844847152637f2",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/D203-handoff.json",
+      "original_sha256": "2476f858a56ded7fb1cbc149aaa1901f8eefcf1ec345aaba017702ef8f2ad2d7",
+      "effective_file_sha256": "2476f858a56ded7fb1cbc149aaa1901f8eefcf1ec345aaba017702ef8f2ad2d7",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "original_sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "effective_file_sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-validation.json",
+      "original_sha256": "0aed53d87fbcca9b62ca03e5483be46053eead66d80abd93576704d2ec901af9",
+      "effective_file_sha256": "0aed53d87fbcca9b62ca03e5483be46053eead66d80abd93576704d2ec901af9",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-inputs.json",
+      "original_sha256": "e5e5c8ac431ba9ad56d4c96c6bd00c7079f8ea5e11321d55fec1742e27c177a7",
+      "effective_file_sha256": "e5e5c8ac431ba9ad56d4c96c6bd00c7079f8ea5e11321d55fec1742e27c177a7",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-handoff.json",
+      "original_sha256": "04ace946c6f9a22af547ffc6a3825d7b02875736ee067c21c9096c3c17382b1d",
+      "effective_file_sha256": "04ace946c6f9a22af547ffc6a3825d7b02875736ee067c21c9096c3c17382b1d",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O207-lineage-oracle-probe.json",
+      "original_sha256": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+      "effective_file_sha256": "3fd0f876bd66b651ff6fffd1c490e26a90ae61d36d2109daa9233de7f970eb93",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-amendment.json",
+      "original_sha256": "3a03e19fa8a92fb663178b920ac376bea54d76d3246b1b88b4a993c9fcb2d79e",
+      "effective_file_sha256": "1537fc178d271d4def1b43efa1f0074c42e62a8bf5255b743f072f80ca86a332",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validation.json",
+      "original_sha256": "3cc48737e64254e90734a422f27a4bc15c6e6202fc73c32524bb02bff46a1099",
+      "effective_file_sha256": "3cc48737e64254e90734a422f27a4bc15c6e6202fc73c32524bb02bff46a1099",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-conservation.json",
+      "original_sha256": "17e86d6ec311cc7c1d56e02fa74df7dd1fd0e70533d4abc8b8384583b82c3aa2",
+      "effective_file_sha256": "17e86d6ec311cc7c1d56e02fa74df7dd1fd0e70533d4abc8b8384583b82c3aa2",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-author-handoff.json",
+      "original_sha256": "5973acf818f2084220363761d23667353727ddf9d19bac5bc71292a01595fa57",
+      "effective_file_sha256": "6f40fb99c0b130111b744bff0e82a84de94f403b0c7e7761758fec70f0f7c69d",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index.json",
+      "original_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486",
+      "effective_file_sha256": "66662ab87d4afe256a79430dc85a2b43bedc613d46c6a31565ce966f00266285",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.7.json",
+      "original_sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b",
+      "effective_file_sha256": "b8edbe740dec543a320d0220a715fc738679dad08b6ece308d5aac466ea34b47",
+      "changed": false,
+      "applied_selectors": []
+    },
+    {
+      "path": "docs/design/engine-phase2/packet-index-v0.9.json",
+      "original_sha256": "05516b6bcba7e171d8f1ae0e139a988880865221bc329e53dd6bc0e5a88c9e8b",
+      "effective_file_sha256": "0ec0e04ebd6c65b56d5910920175fccace3ad36fc11cf01c7699692732689c82",
+      "changed": false,
+      "applied_selectors": []
+    }
+  ]
+}

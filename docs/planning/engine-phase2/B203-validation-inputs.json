@@ -1,0 +1,90 @@
+{
+  "recorded_at": "2026-11-15T21:12:30Z",
+  "scope": "Isolated ledger planning and exact named status/identity/link checks only; no canonical tree enumeration, subsystem/source/runtime assurance or historical runner claims",
+  "projection": {
+    "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-planning-5e4zlzmn",
+    "path": "docs/planning/engine-phase2/research-ledger.md",
+    "sha256": "c2b1aac93f9f7228219c29a6a1768a5be648e5b383f3f7873e5aef435907e315"
+  },
+  "command": [
+    "bash",
+    "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-planning-5e4zlzmn",
+    "--planning",
+    "docs/planning/engine-phase2/research-ledger.md",
+    "--json",
+    "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/B203-planning-validation.json"
+  ],
+  "exit_code": 0,
+  "warnings": 0,
+  "planning_report": {
+    "path": "docs/planning/engine-phase2/B203-planning-validation.json",
+    "sha256": "b43e68bbaa048ac1f3b33f236ef19c15427441b6a2841fec209e09b9164c6380"
+  },
+  "named_inputs": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "c2b1aac93f9f7228219c29a6a1768a5be648e5b383f3f7873e5aef435907e315"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "7b98bfee6b9972bed1d2ad0d0400b98a1573a1720dae34cfd1f55e5cd90dfc8e"
+    }
+  ],
+  "checks": [
+    {
+      "name": "unique registered unit IDs",
+      "pass": true
+    },
+    {
+      "name": "all dependencies registered",
+      "pass": true
+    },
+    {
+      "name": "dependency DAG acyclic",
+      "pass": true
+    },
+    {
+      "name": "ledger matches registered unit set",
+      "pass": true
+    },
+    {
+      "name": "accepted unit dependencies done",
+      "pass": true
+    },
+    {
+      "name": "B203 done; O204 pending; O205 open; cursor consistent",
+      "pass": true
+    },
+    {
+      "name": "nine reviewed installed identities exact",
+      "pass": true
+    },
+    {
+      "name": "normative pins unchanged",
+      "pass": true
+    },
+    {
+      "name": "execution accepted; human answer pending",
+      "pass": true
+    },
+    {
+      "name": "new primary/review named local links resolve",
+      "pass": true,
+      "links": 2
+    }
+  ],
+  "local_links": [
+    {
+      "from": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "link": "B203-legacy.md",
+      "exists": true
+    },
+    {
+      "from": "docs/research/engine-phase2/13_first_proof_comparison.md",
+      "link": "B203-challenger.md",
+      "exists": true
+    }
+  ],
+  "mechanical_repair": "Initial post-validator identity expression accidentally indexed a Path; failed with TypeError after successful planning validation. Corrected to Path joining. Reran affected named checks only; ledger and projection unchanged."
+}

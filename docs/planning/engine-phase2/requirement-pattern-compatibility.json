@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-11-13T00:02:06Z",
+  "status": "PASS exact current literal IDs through unmodified extracted actual spec_req_ids function",
+  "pattern": "REQ-([A-Z]+|P2-[A-Z]+)-[0-9]+",
+  "count": 164,
+  "original_count": 112,
+  "phase2_proposal_count": 52,
+  "script": "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+  "script_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "extracted_function_sha256": "e79638e8cedbcdcb7fe9cce8164ddcabc3e3c49c508301c102e82fd2bf77bfa3",
+  "test_root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-id-parser-w3lhqy1s",
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/proposed-requirements.json",
+      "sha256": "ef92114ebbb8aa4536d7afd691743c346c6f6a8a310a59b8bba32fc58085c470"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-conservation.json",
+      "sha256": "b145d646abe1f7929a89fe7f83f340a8b6fc857137f75b01f9ff2593c3e3acae"
+    }
+  ],
+  "limitations": [
+    "Parser test only, not full build-memory validation or semantic conservation acceptance. F201 original-ID list is a provisional candidate used as lexical fixture.",
+    "Final canonical/adopted complete requirement set must be checked at O203/O205; this52-proposal fixture does not include future D/E/F requirements.",
+    "Actual parser expands shorthand ranges/continuations without four-digit padding; canonical must enumerate actual adopted IDs literally and retain unused reservations separately."
+  ]
+}

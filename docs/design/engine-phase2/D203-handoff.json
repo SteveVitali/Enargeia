@@ -1,0 +1,69 @@
+{
+  "unit": "D203",
+  "status": "frozen corrected candidate for same-reviewer affected R1/R2 recheck",
+  "files": {
+    "D203.md": "c62204b0b1441c1b98ac5b007dd7f29e6c28421ee07bf99dcf34803861e55a4e",
+    "D203-contracts.json": "88039bdd302c1756e2c254c2220cc83b49e0a5162f31eeb6c9c550c6fe3879ea",
+    "D203-fixtures.json": "5c9ed07c39abd9b43e3ebdbfb0dd6ef837b69ef04e694d10a26a2186b8fe6c3b",
+    "D203-requirements.json": "d6924ebe5098c6c745ed0ff67ad95aaf30384a4c97fa5fc9bd70e340b8e5a028",
+    "D203-inputs.json": "301f8f2dd391512698a66b7f65e7c5d0499ce546ae5680704ae0bbdec1ed1d9f",
+    "D203-check.py": "688bb751dbf3b2cbcba4b984be2b0a62c92334e0105f99673cdd66a45d534808",
+    "D203-check-result.json": "0dadb1eca9d7e00fbbd75cd782913b387a89be6cb69c7e20d2844847152637f2",
+    "D203-execution-journey.json": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+    "D203-execution-check.py": "976ed930a0a03d4c10f80bbc7226dd3744fc649430d383a062effebbd5a4925f",
+    "D203-population-contract.json": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+    "D203-population-fixtures.json": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+    "D203-population-check.py": "8c4e4c8e30ac1cdf50ff5bda7f02d15fd5d741d5e3b04a74f047b250555d5370",
+    "D203-corrections.md": "9588dd13f38d0c0e3d0a6a30d8a4dfe1e683fcf66c349a722e8bfc546f448baa"
+  },
+  "roles": {
+    "D203.md": "Normative detailed workload amendment",
+    "D203-contracts.json": "Normative domain registry/profile/contracts and companion precedence",
+    "D203-fixtures.json": "Normative isolated guard/schema fixtures and explicit corrected companion binding",
+    "D203-requirements.json": "Thirteen compound proposed-unratified requirements; meanings unchanged",
+    "D203-inputs.json": "Exact bounded input identities and provenance",
+    "D203-check.py": "Offline integrated design checker entrypoint",
+    "D203-check-result.json": "Qualified final offline checker receipt",
+    "D203-execution-journey.json": "Normative complete invented execution/acceptance/correction fixture",
+    "D203-execution-check.py": "Bounded execution-chain oracle",
+    "D203-population-contract.json": "Normative owner-query/projection/frame/composition contract",
+    "D203-population-fixtures.json": "Normative owner-shaped query/manifest/page scenarios",
+    "D203-population-check.py": "Bounded owner-shaped composition oracle",
+    "D203-corrections.md": "Grouped R1/R2 changes and assurance boundary"
+  },
+  "static_checks": 1410,
+  "check_count_is_diagnostic_not_independent_evidence": true,
+  "actual_requirements": 13,
+  "no_sql_extension": true,
+  "owner_files_unchanged": true,
+  "real_source_profiles_activated": false,
+  "cli": "python3 -B -I D203-check.py --design-dir /absolute/final/design/directory --owner-dir /Users/stevenvitali/Enargeia/docs/design/engine-phase2",
+  "imports": {
+    "retained_validator": "/tmp/enargeia-g2-validation-20261111/packages; jsonschema4.17.3; no install",
+    "owner_contract_files": [
+      "C201-contracts.json",
+      "C202-contracts.json",
+      "D201-contracts.json",
+      "D202-contracts.json",
+      "E201-contracts.json"
+    ],
+    "owner_static_files": [
+      "D201-schema.sql",
+      "E201-openapi.json"
+    ],
+    "accepted_artifact_imports": "Exact C202-contracts.json SHA256 and JSON pointers declared in D203-execution-journey.json",
+    "F2_F3": "Exact embedded schema definitions in existing C201/C202 owner contracts; local URI aliases only",
+    "companion_modules": [
+      "D203-execution-check.py",
+      "D203-population-check.py"
+    ],
+    "network": "ssl preloaded then sockets denied; explicit local schema URI store, no remote fallback; no FormatChecker"
+  },
+  "historical_receipts": {
+    "264": "initial harness used FormatChecker; not within retained envelope",
+    "271": "prior frozen candidate, before R1/R2 correction",
+    "1028_1045": "intermediate R1 authoring diagnostics",
+    "1372_1400": "intermediate integrated authoring diagnostics"
+  },
+  "qualification": "Invented owner-shaped offline design closure only; no actual source, engine/API/DB execution, independent human truth or production gate passed. Original candidate/projection retained by root."
+}

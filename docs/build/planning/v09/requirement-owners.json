@@ -1,0 +1,1000 @@
+{
+  "REQ-POL-0001": {
+    "owner": "FUND04"
+  },
+  "REQ-POL-0002": {
+    "owner": "OPS03"
+  },
+  "REQ-POL-0003": {
+    "owner": "FUND04"
+  },
+  "REQ-POL-0004": {
+    "owner": "FUND04"
+  },
+  "REQ-POL-0005": {
+    "owner": "OPS03"
+  },
+  "REQ-POL-0006": {
+    "owner": "DATA05"
+  },
+  "REQ-POL-0007": {
+    "owner": "DISC01B"
+  },
+  "REQ-POL-0008": {
+    "owner": "DISC03B"
+  },
+  "REQ-POL-0009": {
+    "owner": "FUND04"
+  },
+  "REQ-POL-0010": {
+    "owner": "OPS04"
+  },
+  "REQ-MKT-0001": {
+    "deferred": {
+      "target_phase": "CUSTOMER-MKT",
+      "activation_trigger": "Selection of a nonexclusive commercial feed; before every offer/coverage/plan/checkout commitment and separately authorized public release.",
+      "executor": "B2 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-TIME-0001": {
+    "owner": "DATA07"
+  },
+  "REQ-TIME-0002": {
+    "owner": "DATA05"
+  },
+  "REQ-TIME-0003": {
+    "owner": "RES04B"
+  },
+  "REQ-TIME-0004": {
+    "owner": "DATA05"
+  },
+  "REQ-FLIFE-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-FLIFE",
+      "activation_trigger": "Selection and current admission of exact Florida licence resource/version/field/use; native licence/holder/site/term and population semantics remain source-specific.",
+      "executor": "C1 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-FLIFE-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-FLIFE",
+      "activation_trigger": "Selection and current admission of exact Florida licence resource/version/field/use; native licence/holder/site/term and population semantics remain source-specific.",
+      "executor": "C1 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-FLIFE-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-FLIFE",
+      "activation_trigger": "Selection and current admission of exact Florida licence resource/version/field/use; native licence/holder/site/term and population semantics remain source-specific.",
+      "executor": "C1 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-FLIFE-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-FLIFE",
+      "activation_trigger": "Selection and current admission of exact Florida licence resource/version/field/use; native licence/holder/site/term and population semantics remain source-specific.",
+      "executor": "C1 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-FLFOOD-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-FLFOOD",
+      "activation_trigger": "Selection and current admission of exact Florida plan-review/inspection use; separate review/work/transaction/visit-chain semantics and food reassessment duties.",
+      "executor": "C2 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-FLFOOD-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-FLFOOD",
+      "activation_trigger": "Selection and current admission of exact Florida plan-review/inspection use; separate review/work/transaction/visit-chain semantics and food reassessment duties.",
+      "executor": "C2 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-FLFOOD-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-FLFOOD",
+      "activation_trigger": "Selection and current admission of exact Florida plan-review/inspection use; separate review/work/transaction/visit-chain semantics and food reassessment duties.",
+      "executor": "C2 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-FLFOOD-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-FLFOOD",
+      "activation_trigger": "Selection and current admission of exact Florida plan-review/inspection use; separate review/work/transaction/visit-chain semantics and food reassessment duties.",
+      "executor": "C2 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0005": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0006": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0007": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0008": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0009": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-LOCAL-0010": {
+    "deferred": {
+      "target_phase": "NATIVE-LOCAL",
+      "activation_trigger": "Selection of the researched Florida-local jurisdiction/resource/purpose; NYC property/parcel similarity alone does not activate this entire source-specific family.",
+      "executor": "C3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0005": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0006": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0007": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0008": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0009": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHI-0010": {
+    "deferred": {
+      "target_phase": "NATIVE-CHI",
+      "activation_trigger": "Selection/current admission of exact Chicago licence/inspection scope; publisher/era/population/clock/source-use and buyer-value duties remain separate.",
+      "executor": "C4 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0005": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0006": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0007": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0008": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0009": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0010": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CHIPERMIT-0011": {
+    "deferred": {
+      "target_phase": "NATIVE-CHIPERMIT",
+      "activation_trigger": "Selection/current admission of exact Chicago permit source/population/use; issued/preapproval/violation/review scopes and dependent buyer/value claims remain separate.",
+      "executor": "C5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0005": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0006": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0007": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0008": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-SEAAUS-0009": {
+    "deferred": {
+      "target_phase": "NATIVE-SEAAUS",
+      "activation_trigger": "Selection/current admission of exact Seattle or Austin edition/resource/use; commercially motivated source assessment and customer-serving decision remain distinct.",
+      "executor": "C6 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-NYCPERMIT-0001": {
+    "owner": "PROOF01A"
+  },
+  "REQ-NYCPERMIT-0002": {
+    "owner": "PROOF01A"
+  },
+  "REQ-NYCPERMIT-0003": {
+    "owner": "PROOF01A"
+  },
+  "REQ-NYCPERMIT-0004": {
+    "owner": "PROOF01C"
+  },
+  "REQ-NYCPERMIT-0005": {
+    "owner": "PROOF01C"
+  },
+  "REQ-NYCPERMIT-0006": {
+    "owner": "PROOF01A"
+  },
+  "REQ-NYCPERMIT-0007": {
+    "owner": "PROOF01A"
+  },
+  "REQ-NYCPERMIT-0008": {
+    "owner": "PROOF01A"
+  },
+  "REQ-NYCPERMIT-0009": {
+    "owner": "EVAL02B"
+  },
+  "REQ-NYCPERMIT-0010": {
+    "owner": "PROOF01C"
+  },
+  "REQ-CAWA-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-CAWA",
+      "activation_trigger": "Selection of exact CA/WA issuer/program/credential/relationship use, after relevant Q9 source-depth/rights repair before positive qualification; no automatic licence equality.",
+      "executor": "C8 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CAWA-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-CAWA",
+      "activation_trigger": "Selection of exact CA/WA issuer/program/credential/relationship use, after relevant Q9 source-depth/rights repair before positive qualification; no automatic licence equality.",
+      "executor": "C8 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CAWA-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-CAWA",
+      "activation_trigger": "Selection of exact CA/WA issuer/program/credential/relationship use, after relevant Q9 source-depth/rights repair before positive qualification; no automatic licence equality.",
+      "executor": "C8 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CAWA-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-CAWA",
+      "activation_trigger": "Selection of exact CA/WA issuer/program/credential/relationship use, after relevant Q9 source-depth/rights repair before positive qualification; no automatic licence equality.",
+      "executor": "C8 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-INSTPROJECT-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-INSTPROJECT",
+      "activation_trigger": "Selection of an institutional source/relationship; C11 held files and metadata remain inaccessible and design consultation grants no access.",
+      "executor": "C11 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-INSTPROJECT-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-INSTPROJECT",
+      "activation_trigger": "Selection of an institutional source/relationship; C11 held files and metadata remain inaccessible and design consultation grants no access.",
+      "executor": "C11 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-INSTMKT-0001": {
+    "deferred": {
+      "target_phase": "CUSTOMER-INSTMKT",
+      "activation_trigger": "Selection of institutional output making buyer-specific relevance, novelty or next-action claims; context may remain unknown and neutral permitted source facts may still be supplied.",
+      "executor": "D5 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CONSMKT-0001": {
+    "deferred": {
+      "target_phase": "CUSTOMER-CONSMKT",
+      "activation_trigger": "Selection and separate admission of Seattle main-table known-project brief/identical CSV; all submitted native IDs, duplicate/baseline/checked/missing/outside/held outcomes remain reconciled.",
+      "executor": "D2 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-CONTRACTORMKT-0001": {
+    "deferred": {
+      "target_phase": "CUSTOMER-CONTRACTORMKT",
+      "activation_trigger": "Selection of contractor-account summary or credential-review output; preserve J1 account investigation/J2 vendor-review/J3 research differences and exact native/role/account/credential/count boundaries.",
+      "executor": "D3 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-UCC-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-UCC",
+      "activation_trigger": "Selection/current admission of exact filing office/regime/product/use after applicable six Q11 repair cells; Texas access remains deferred and quoted fees are not authority.",
+      "executor": "C9 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-UCC-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-UCC",
+      "activation_trigger": "Selection/current admission of exact filing office/regime/product/use after applicable six Q11 repair cells; Texas access remains deferred and quoted fees are not authority.",
+      "executor": "C9 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-UCC-0003": {
+    "deferred": {
+      "target_phase": "NATIVE-UCC",
+      "activation_trigger": "Selection/current admission of exact filing office/regime/product/use after applicable six Q11 repair cells; Texas access remains deferred and quoted fees are not authority.",
+      "executor": "C9 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-UCC-0004": {
+    "deferred": {
+      "target_phase": "NATIVE-UCC",
+      "activation_trigger": "Selection/current admission of exact filing office/regime/product/use after applicable six Q11 repair cells; Texas access remains deferred and quoted fees are not authority.",
+      "executor": "C9 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-GOVINTENT-0001": {
+    "deferred": {
+      "target_phase": "NATIVE-GOVINTENT",
+      "activation_trigger": "Selection of government-intent functionality/source/assertion use; exact Q15 depth/work, Q16 fidelity/private replay/prospective freeze and Q17 Canadian limits survive; non-US activation deferred.",
+      "executor": "C10 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-GOVINTENT-0002": {
+    "deferred": {
+      "target_phase": "NATIVE-GOVINTENT",
+      "activation_trigger": "Selection of government-intent functionality/source/assertion use; exact Q15 depth/work, Q16 fidelity/private replay/prospective freeze and Q17 Canadian limits survive; non-US activation deferred.",
+      "executor": "C10 and full original named owners",
+      "continuity": "Actual executor and accepted continuity owner appointed before dependent acts; role label is not appointment."
+    }
+  },
+  "REQ-GROWTH-0001": {
+    "owner": "RES04D"
+  },
+  "REQ-GROWTH-0002": {
+    "owner": "EVAL03"
+  },
+  "REQ-GROWTH-0003": {
+    "owner": "EVAL03"
+  },
+  "REQ-ACQ-0001": {
+    "owner": "DISC03B"
+  },
+  "REQ-ACQ-0002": {
+    "owner": "DISC03B"
+  },
+  "REQ-ACQ-0003": {
+    "owner": "DISC03C"
+  },
+  "REQ-IDENT-0001": {
+    "owner": "DATA07"
+  },
+  "REQ-IDENT-0002": {
+    "owner": "RES03"
+  },
+  "REQ-IDENT-0003": {
+    "owner": "DATA05"
+  },
+  "REQ-NORM-0001": {
+    "owner": "SEM02B"
+  },
+  "REQ-NORM-0002": {
+    "owner": "RES02B"
+  },
+  "REQ-NORM-0003": {
+    "owner": "EVAL02A"
+  },
+  "REQ-EVENT-0001": {
+    "owner": "SEM01C"
+  },
+  "REQ-EVENT-0002": {
+    "owner": "RES04A"
+  },
+  "REQ-EVENT-0003": {
+    "owner": "DATA05"
+  },
+  "REQ-SEC-0001": {
+    "owner": "FUND03"
+  },
+  "REQ-SEC-0002": {
+    "owner": "FUND03"
+  },
+  "REQ-JOB-0001": {
+    "owner": "OPS02"
+  },
+  "REQ-JOB-0002": {
+    "owner": "OPS04"
+  },
+  "REQ-OPS-0001": {
+    "owner": "OPS01"
+  },
+  "REQ-OPS-0002": {
+    "owner": "OPS04"
+  },
+  "REQ-UX-0500": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-UX-0501": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-QUALITY-0001": {
+    "owner": "EVAL01A"
+  },
+  "REQ-P2-ALE-0001": {
+    "owner": "SEM01C"
+  },
+  "REQ-P2-ALE-0002": {
+    "owner": "SEM04B"
+  },
+  "REQ-P2-ALE-0003": {
+    "owner": "EVAL03"
+  },
+  "REQ-P2-EPI-0001": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-EPI-0002": {
+    "owner": "RES01C"
+  },
+  "REQ-P2-EPI-0003": {
+    "owner": "DATA03B"
+  },
+  "REQ-P2-EPI-0004": {
+    "owner": "SEM04B"
+  },
+  "REQ-P2-EPI-0005": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-EPI-0006": {
+    "owner": "EVAL02B"
+  },
+  "REQ-P2-ELE-0001": {
+    "owner": "DISC03C"
+  },
+  "REQ-P2-ELE-0002": {
+    "owner": "SEM02B"
+  },
+  "REQ-P2-ELE-0003": {
+    "owner": "RES03"
+  },
+  "REQ-P2-ELE-0004": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-ELE-0005": {
+    "owner": "RES04B"
+  },
+  "REQ-P2-ELE-0006": {
+    "owner": "EVAL02A"
+  },
+  "REQ-P2-ELE-0007": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-ELE-0008": {
+    "owner": "DATA03B"
+  },
+  "REQ-P2-ONT-0001": {
+    "owner": "FUND05"
+  },
+  "REQ-P2-ONT-0002": {
+    "owner": "FUND05"
+  },
+  "REQ-P2-ONT-0003": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-ONT-0004": {
+    "owner": "PROOF04"
+  },
+  "REQ-P2-ONT-0005": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-ONT-0006": {
+    "owner": "RES04C"
+  },
+  "REQ-P2-ONT-0007": {
+    "owner": "EVAL02A"
+  },
+  "REQ-P2-ONT-0008": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-ONT-0009": {
+    "owner": "EVAL03"
+  },
+  "REQ-P2-ONT-0010": {
+    "owner": "PROOF01A"
+  },
+  "REQ-P2-ONT-0011": {
+    "owner": "SEM04B"
+  },
+  "REQ-P2-ONT-0012": {
+    "owner": "PROOF04"
+  },
+  "REQ-P2-DISC-0001": {
+    "owner": "DISC01A"
+  },
+  "REQ-P2-DISC-0002": {
+    "owner": "DISC02"
+  },
+  "REQ-P2-DISC-0003": {
+    "owner": "DISC02"
+  },
+  "REQ-P2-DISC-0004": {
+    "owner": "DISC01B"
+  },
+  "REQ-P2-DISC-0005": {
+    "owner": "DISC03A"
+  },
+  "REQ-P2-DISC-0006": {
+    "owner": "DISC03B"
+  },
+  "REQ-P2-DISC-0007": {
+    "owner": "DISC03C"
+  },
+  "REQ-P2-DISC-0008": {
+    "owner": "DISC04"
+  },
+  "REQ-P2-DISC-0009": {
+    "owner": "DISC04"
+  },
+  "REQ-P2-DISC-0010": {
+    "owner": "DISC03B"
+  },
+  "REQ-P2-DISC-0011": {
+    "owner": "SEM01A"
+  },
+  "REQ-P2-DISC-0012": {
+    "owner": "DISC05"
+  },
+  "REQ-P2-DISC-0013": {
+    "owner": "DISC05"
+  },
+  "REQ-P2-DISC-0014": {
+    "owner": "EVAL02B"
+  },
+  "REQ-P2-SEM-0001": {
+    "owner": "SEM01A"
+  },
+  "REQ-P2-SEM-0002": {
+    "owner": "SEM01B"
+  },
+  "REQ-P2-SEM-0003": {
+    "owner": "SEM02B"
+  },
+  "REQ-P2-SEM-0004": {
+    "owner": "SEM01B"
+  },
+  "REQ-P2-SEM-0005": {
+    "owner": "SEM01C"
+  },
+  "REQ-P2-SEM-0006": {
+    "owner": "SEM04A"
+  },
+  "REQ-P2-SEM-0007": {
+    "owner": "SEM03B"
+  },
+  "REQ-P2-SEM-0008": {
+    "owner": "SEM04B"
+  },
+  "REQ-P2-SEM-0009": {
+    "owner": "SEM04A"
+  },
+  "REQ-P2-ARCH-0001": {
+    "owner": "DATA03B"
+  },
+  "REQ-P2-ARCH-0002": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-ARCH-0003": {
+    "owner": "DATA06C"
+  },
+  "REQ-P2-RES-0001": {
+    "owner": "RES01B"
+  },
+  "REQ-P2-RES-0002": {
+    "owner": "RES01B"
+  },
+  "REQ-P2-RES-0003": {
+    "owner": "RES02A"
+  },
+  "REQ-P2-RES-0004": {
+    "owner": "RES02B"
+  },
+  "REQ-P2-RES-0005": {
+    "owner": "RES03"
+  },
+  "REQ-P2-RES-0006": {
+    "owner": "RES03"
+  },
+  "REQ-P2-RES-0007": {
+    "owner": "RES01C"
+  },
+  "REQ-P2-RES-0008": {
+    "owner": "RES04D"
+  },
+  "REQ-P2-RES-0009": {
+    "owner": "RES04A"
+  },
+  "REQ-P2-RES-0010": {
+    "owner": "RES04C"
+  },
+  "REQ-P2-RES-0011": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-RES-0012": {
+    "owner": "RES01C"
+  },
+  "REQ-P2-RES-0013": {
+    "owner": "DATA07"
+  },
+  "REQ-P2-RES-0014": {
+    "owner": "EVAL02A"
+  },
+  "REQ-P2-RES-0015": {
+    "owner": "RES04C"
+  },
+  "REQ-P2-RES-0016": {
+    "owner": "PROOF03B"
+  },
+  "REQ-P2-ADMIN-0001": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-ADMIN-0002": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-ADMIN-0003": {
+    "owner": "ADMIN01B"
+  },
+  "REQ-P2-ADMIN-0004": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-ADMIN-0005": {
+    "owner": "ADMIN01B"
+  },
+  "REQ-P2-ADMIN-0006": {
+    "owner": "SEM04A"
+  },
+  "REQ-P2-ADMIN-0007": {
+    "owner": "DISC02"
+  },
+  "REQ-P2-ADMIN-0008": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-ADMIN-0009": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-ADMIN-0010": {
+    "owner": "DATA05"
+  },
+  "REQ-P2-ADMIN-0011": {
+    "owner": "DATA07"
+  },
+  "REQ-P2-ADMIN-0012": {
+    "owner": "SEM03A"
+  },
+  "REQ-P2-ADMIN-0013": {
+    "owner": "EVAL02B"
+  },
+  "REQ-P2-ADMIN-0014": {
+    "owner": "RES04B"
+  },
+  "REQ-P2-ADMIN-0015": {
+    "owner": "ADMIN02"
+  },
+  "REQ-P2-ADMIN-0016": {
+    "owner": "ADMIN01B"
+  },
+  "REQ-P2-ADMIN-0017": {
+    "owner": "ADMIN01B"
+  },
+  "REQ-P2-ADMIN-0018": {
+    "owner": "DATA06B"
+  },
+  "REQ-P2-ADMIN-0019": {
+    "owner": "ADMIN02"
+  },
+  "REQ-P2-ADMIN-0020": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-ADMIN-0021": {
+    "owner": "ADMIN01A"
+  },
+  "REQ-P2-EVAL-0001": {
+    "owner": "PROOF04"
+  },
+  "REQ-P2-EVAL-0002": {
+    "owner": "EVAL02B"
+  },
+  "REQ-P2-EVAL-0003": {
+    "owner": "EVAL03"
+  },
+  "REQ-P2-EVAL-0004": {
+    "owner": "EVAL02B"
+  },
+  "REQ-P2-NYC-0001": {
+    "owner": "PROOF01A"
+  },
+  "REQ-P2-NYC-0002": {
+    "owner": "PROOF01A"
+  },
+  "REQ-P2-NYC-0003": {
+    "owner": "PROOF01A"
+  },
+  "REQ-P2-NYC-0004": {
+    "owner": "PROOF01A"
+  },
+  "REQ-P2-NYC-0005": {
+    "owner": "PROOF01A"
+  },
+  "REQ-P2-NYC-0006": {
+    "owner": "PROOF01C"
+  },
+  "REQ-P2-NYC-0007": {
+    "owner": "PROOF01B"
+  },
+  "REQ-P2-NYC-0008": {
+    "owner": "PROOF01B"
+  },
+  "REQ-P2-NYC-0009": {
+    "owner": "PROOF02"
+  },
+  "REQ-P2-NYC-0010": {
+    "owner": "PROOF01B"
+  },
+  "REQ-P2-NYC-0011": {
+    "owner": "PROOF01B"
+  },
+  "REQ-P2-NYC-0012": {
+    "owner": "PROOF04"
+  },
+  "REQ-P2-NYC-0013": {
+    "owner": "PROOF04"
+  },
+  "REQ-P2-PROOF-0001": {
+    "owner": "PROOF03B"
+  },
+  "REQ-P2-PROOF-0002": {
+    "owner": "PROOF03B"
+  },
+  "REQ-P2-REFINE-0001": {
+    "owner": "PROOF02B"
+  },
+  "REQ-P2-REFINE-0002": {
+    "owner": "EVAL02B"
+  },
+  "REQ-P2-REFINE-0003": {
+    "owner": "EVAL03"
+  }
+}

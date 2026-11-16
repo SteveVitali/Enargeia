@@ -1,0 +1,42 @@
+{
+  "projection": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-validation-3yqu8bmz",
+  "files": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "3ce3c8e49694be03b256bcae54c558e9df14fa01bdb9febf30781fface961462"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "465291a29781063248187bf5e4d21f3174c1bd707b0ce3ac4e36eeb76128d30b"
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "sha256": "452023e01bc009533da29001011d1a163d7bee54d967d3431036bb6b8534ad0a"
+    },
+    {
+      "path": "docs/planning/engine-phase2/OUTLINE_TRACE.md",
+      "sha256": "6fc67fd87d735ce12d16e9a717d33943bc71aad45ff6694a99adfe894e42ba28"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "40610625d28c0b549db2cb5a5881c1dbc3e279cda6d89a00e094b31ccede8165"
+    }
+  ],
+  "checks": [
+    "16 unique contracts; dependencies earlier/acyclic",
+    "16 ledger rows exactly match contracts",
+    "20 outline rows cover every unit",
+    "unmodified build-memory V14 planning check in isolated projection"
+  ],
+  "limits": "Structure/freshness only; no substantive/empirical acceptance",
+  "mechanical_note": "Initial inline trace parser omitted whitespace stripping; corrected parser and reran without changing contracts.",
+  "latest_ledger_projection": {
+    "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-final-planning-znerxsot",
+    "path": "docs/planning/engine-phase2/research-ledger.md",
+    "sha256": "2ad0a0cfd0818844f54edc783223d4c04fb872ec5e825a49841f6be42c1a333d",
+    "created_at": "2026-11-13T03:03:22Z",
+    "checked_at": "2026-11-13T03:05:40Z",
+    "exit_code": 0,
+    "scope": "Ledger-only isolated projection; no canonical tree/history scan"
+  }
+}

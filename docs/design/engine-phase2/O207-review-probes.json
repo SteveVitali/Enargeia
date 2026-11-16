@@ -1,0 +1,53 @@
+{
+  "at": "2026-11-15T23:29:09.028426+00:00",
+  "scope": "Independent bounded contract composition probes; no runtime, source or handler execution; no FormatChecker/network",
+  "SP_LOCK_milestone_top_level_errors": [
+    "Additional properties are not allowed ('milestone_protocol_ref', 'milestone_readout_ref', 'study_lock' were unexpected)",
+    "'review' is a required property",
+    "'study_protocol_ref' is a required property",
+    "'study_readout_ref' is a required property"
+  ],
+  "SP_LOCK_nested_projection_errors": [],
+  "SP_LOCK_still_requires_top_level": {
+    "id": "SP-LOCK",
+    "operations": [
+      "sem_c07_6"
+    ],
+    "when": {
+      "resolved_run.charter.study_protocol_ref": "present"
+    },
+    "must": [
+      "input conforms EvaluationProtocolLockRequest",
+      "input.study_protocol_ref equals charter/run/readout exact ref",
+      "input.study_readout_ref resolves exact trusted StudyReadout body",
+      "readout.protocol whole-body hash equals study_protocol_ref digest",
+      "readout metrics implement frozen estimands/roles/weights/unknown/interval rules",
+      "existing actual independent reviewer/current checks"
+    ],
+    "before": "append immutable lock receipt",
+    "failure_status": 409
+  },
+  "resolution_study_legacy_charter_has_milestone_ref": false,
+  "resolution_study_legacy_run_has_milestone_ref": false,
+  "milestone_draft_metric_equals_charter": false,
+  "baseline_identity_mismatches": [],
+  "prior_full_tail_equal": true,
+  "limitations": "No generic claim that JSON Schema alone enforces semantic predicates; probe follows explicit SP-LOCK schema requirement.",
+  "identity_effect_fingerprint_expected": "77aa7861cab09c103512273d5cc4be98b80e70a6dac9df53f1204b64f2aa1757",
+  "identity_effect_fingerprint_supplied": "7271eeea9660cc26025eb6670fc1cc9f222a769c01dee947289cebe1a3e4be22",
+  "identity_expected_head_scopes": [
+    "fixture-scope"
+  ],
+  "identity_owning_scopes": [
+    "A",
+    "B"
+  ],
+  "identity_allocation_is_reused_assertion_allocation": true,
+  "reused_allocation_effect_keys": [
+    "[\"assertion_effects\",\"expected-scoped-relation\"]",
+    "[\"assertion_effects\",\"expected-status\"]"
+  ],
+  "identity_content_membership_ids": [
+    "O207-merge"
+  ]
+}

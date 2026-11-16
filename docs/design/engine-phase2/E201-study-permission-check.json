@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-13T02:22:12.807561+00:00",
+  "status": "Sole authoritative registry correction; narrow static equality evidence only",
+  "checks": [
+    {
+      "id": "author-kind-set-and-permissions",
+      "pass": true,
+      "detail": "Every closed authoring union kind matches exact route and authoritative registry author permission"
+    },
+    {
+      "id": "read-kind-set-and-permissions",
+      "pass": true,
+      "detail": "Every closed readout kind matches exact route and authoritative registry read permission"
+    },
+    {
+      "id": "artifact-plus-study-exact-grants",
+      "pass": true,
+      "detail": "Base artifact permission AND stored-kind permission remain required"
+    },
+    {
+      "id": "sole-registry-entry-change",
+      "pass": true,
+      "detail": "No schema definition, existing guard, route, fixture or other existing permission changed; prior37+105 checks retain exact schema and fixture applicability"
+    }
+  ],
+  "passed": 4,
+  "failed": 0,
+  "baseline_contract_sha256": "fab594ca078ceb3c75fcd6a696805e07e8a38de97bb0adb98c64d550fea7a58e",
+  "contracts_sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+  "openapi_sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+  "limits": "No runtime permission-handler/browser proof. Prior37/105 reports retain their exact historical hashes; schema/fixture bytes and definitions unchanged by this correction."
+}

@@ -1,0 +1,684 @@
+{
+  "schema": "B2 matched case v1",
+  "record_origin": "blank_template",
+  "study_id": null,
+  "job_id": null,
+  "case_id": null,
+  "buyer": {
+    "purchasing_unit_id": null,
+    "parent_enterprise_id": null,
+    "branch_ids": [],
+    "territory": null,
+    "role": null,
+    "authority_evidence": null,
+    "prior_case_knowledge": null
+  },
+  "frame": {
+    "population": null,
+    "window": null,
+    "selection_method": null,
+    "inclusion_probability": null,
+    "cluster_ids": [],
+    "representative_or_challenge": null,
+    "assigned_cases_total": null
+  },
+  "identity": {
+    "source_native_ids": [],
+    "site": null,
+    "establishment_episode": null,
+    "legal_party": null,
+    "project_or_filing": null,
+    "uncertain_links": []
+  },
+  "evidence": {
+    "source_ids": [],
+    "policy_decisions": [],
+    "raw_refs": [],
+    "derivative_refs": [],
+    "hash_scope": null,
+    "record_origin": null,
+    "as_delivered_version": null
+  },
+  "clocks": {
+    "source_effective": null,
+    "source_publication_interval": null,
+    "buyer_decision_deadline_interval": null,
+    "later_corroboration": null,
+    "evidence_inspection_interval": null,
+    "claim_review": null,
+    "claim_recording": null
+  },
+  "arms": [
+    {
+      "arm": "Enargeia_candidate",
+      "state": "not_run",
+      "package": null,
+      "permitted_evaluation_scope": null,
+      "brand_parent_lineage": null,
+      "task_asof": null,
+      "sources_allowed": [],
+      "output_refs": [],
+      "setup_cash": null,
+      "setup_active_minutes": null,
+      "training_minutes": null,
+      "recurring_cash": null,
+      "task_active_minutes": null,
+      "elapsed_minutes": null,
+      "retry_minutes": null,
+      "contact_search_minutes": null,
+      "manual_assistance_minutes": null,
+      "correction_minutes": null,
+      "records_returned": null,
+      "unique_cases": null,
+      "endpoint_requests": null,
+      "returned_record_credits": null,
+      "other_meter_units": null,
+      "amortization_horizon_months": null,
+      "failures": [],
+      "terms_unknowns": [],
+      "actual_availability_interval": null,
+      "first_delivery_interval": null,
+      "first_observation_interval": null,
+      "output_labels": {
+        "event_validity": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "identity_correctness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "relevance": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "novelty_materiality": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "timeliness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "lawful_contact_usability": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "recipient_purchasing_role": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "task_success": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "actual_action": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "incremental_outcome": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "already_known": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        }
+      }
+    },
+    {
+      "arm": "official_files_spreadsheet",
+      "state": "not_run",
+      "package": null,
+      "permitted_evaluation_scope": null,
+      "brand_parent_lineage": null,
+      "task_asof": null,
+      "sources_allowed": [],
+      "output_refs": [],
+      "setup_cash": null,
+      "setup_active_minutes": null,
+      "training_minutes": null,
+      "recurring_cash": null,
+      "task_active_minutes": null,
+      "elapsed_minutes": null,
+      "retry_minutes": null,
+      "contact_search_minutes": null,
+      "manual_assistance_minutes": null,
+      "correction_minutes": null,
+      "records_returned": null,
+      "unique_cases": null,
+      "endpoint_requests": null,
+      "returned_record_credits": null,
+      "other_meter_units": null,
+      "amortization_horizon_months": null,
+      "failures": [],
+      "terms_unknowns": [],
+      "actual_availability_interval": null,
+      "first_delivery_interval": null,
+      "first_observation_interval": null,
+      "output_labels": {
+        "event_validity": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "identity_correctness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "relevance": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "novelty_materiality": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "timeliness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "lawful_contact_usability": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "recipient_purchasing_role": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "task_success": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "actual_action": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "incremental_outcome": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "already_known": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        }
+      }
+    },
+    {
+      "arm": "ordinary_AI_public_research",
+      "state": "not_run",
+      "package": null,
+      "permitted_evaluation_scope": null,
+      "brand_parent_lineage": null,
+      "task_asof": null,
+      "sources_allowed": [],
+      "output_refs": [],
+      "setup_cash": null,
+      "setup_active_minutes": null,
+      "training_minutes": null,
+      "recurring_cash": null,
+      "task_active_minutes": null,
+      "elapsed_minutes": null,
+      "retry_minutes": null,
+      "contact_search_minutes": null,
+      "manual_assistance_minutes": null,
+      "correction_minutes": null,
+      "records_returned": null,
+      "unique_cases": null,
+      "endpoint_requests": null,
+      "returned_record_credits": null,
+      "other_meter_units": null,
+      "amortization_horizon_months": null,
+      "failures": [],
+      "terms_unknowns": [],
+      "actual_availability_interval": null,
+      "first_delivery_interval": null,
+      "first_observation_interval": null,
+      "output_labels": {
+        "event_validity": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "identity_correctness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "relevance": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "novelty_materiality": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "timeliness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "lawful_contact_usability": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "recipient_purchasing_role": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "task_success": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "actual_action": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "incremental_outcome": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "already_known": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        }
+      }
+    },
+    {
+      "arm": "cheapest_task_suitable_API",
+      "state": "not_run",
+      "package": null,
+      "permitted_evaluation_scope": null,
+      "brand_parent_lineage": null,
+      "task_asof": null,
+      "sources_allowed": [],
+      "output_refs": [],
+      "setup_cash": null,
+      "setup_active_minutes": null,
+      "training_minutes": null,
+      "recurring_cash": null,
+      "task_active_minutes": null,
+      "elapsed_minutes": null,
+      "retry_minutes": null,
+      "contact_search_minutes": null,
+      "manual_assistance_minutes": null,
+      "correction_minutes": null,
+      "records_returned": null,
+      "unique_cases": null,
+      "endpoint_requests": null,
+      "returned_record_credits": null,
+      "other_meter_units": null,
+      "amortization_horizon_months": null,
+      "failures": [],
+      "terms_unknowns": [],
+      "actual_availability_interval": null,
+      "first_delivery_interval": null,
+      "first_observation_interval": null,
+      "output_labels": {
+        "event_validity": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "identity_correctness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "relevance": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "novelty_materiality": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "timeliness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "lawful_contact_usability": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "recipient_purchasing_role": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "task_success": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "actual_action": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "incremental_outcome": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "already_known": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        }
+      }
+    },
+    {
+      "arm": "specialist_incumbent",
+      "state": "not_run",
+      "package": null,
+      "permitted_evaluation_scope": null,
+      "brand_parent_lineage": null,
+      "task_asof": null,
+      "sources_allowed": [],
+      "output_refs": [],
+      "setup_cash": null,
+      "setup_active_minutes": null,
+      "training_minutes": null,
+      "recurring_cash": null,
+      "task_active_minutes": null,
+      "elapsed_minutes": null,
+      "retry_minutes": null,
+      "contact_search_minutes": null,
+      "manual_assistance_minutes": null,
+      "correction_minutes": null,
+      "records_returned": null,
+      "unique_cases": null,
+      "endpoint_requests": null,
+      "returned_record_credits": null,
+      "other_meter_units": null,
+      "amortization_horizon_months": null,
+      "failures": [],
+      "terms_unknowns": [],
+      "actual_availability_interval": null,
+      "first_delivery_interval": null,
+      "first_observation_interval": null,
+      "output_labels": {
+        "event_validity": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "identity_correctness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "relevance": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "novelty_materiality": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "timeliness": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "lawful_contact_usability": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "recipient_purchasing_role": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "task_success": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "actual_action": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "incremental_outcome": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        },
+        "already_known": {
+          "value": null,
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "unknown_censored_reason": null,
+          "adjudication_history": []
+        }
+      }
+    }
+  ],
+  "ai_baseline": {
+    "product_model_plan_date": null,
+    "prompt_refs": [],
+    "tool_settings": null,
+    "disclosure_admission": null,
+    "replicate_rule": null,
+    "version_uncertainty": null
+  },
+  "interpretation": {
+    "claim": null,
+    "evidence_category": null,
+    "verification_status": null,
+    "limits": [],
+    "unresolved_owner": null,
+    "blocked_claim": null
+  },
+  "ground_truth": {
+    "rubric_version": null,
+    "source_event_validity": null,
+    "source_identity": null,
+    "later_corroboration": null,
+    "evidence_refs": [],
+    "reviewers": [],
+    "unknown_censored_reason": null,
+    "adjudication_history": []
+  }
+}

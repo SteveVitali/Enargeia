@@ -1,0 +1,4742 @@
+{
+  "schema": "D202-fixture-corpus/1",
+  "status": "normative expected behavior candidate, no execution",
+  "source_data": false,
+  "independent_human_truth": false,
+  "oracle_rules": [
+    "Compare exact result sets including types, valid/known cut, evidence and uncertainty; normalize only order of declared sets.",
+    "Never treat absent expected unknown as false; all expected nulls require named reason or fixture context.",
+    "Run incremental and full recomputation under identical frozen base/evidence/current-control context; compare semantic values, memberships, dependencies and causes.",
+    "Opaque generated IDs compare through an explicit bijection preserving original anchors/references; actual execution clocks checked for order/role rather than fabricated equality.",
+    "A structural schema pass is not a semantic pass; schema_valid and semantic_valid are distinct."
+  ],
+  "scenarios": [
+    {
+      "id": "R01",
+      "b201": [
+        "Q01",
+        "C07"
+      ],
+      "input": {
+        "observations": [
+          {
+            "id": "O1",
+            "resource": "r",
+            "epoch": "e1",
+            "namespace": "permit",
+            "key": [
+              "0012"
+            ],
+            "contract": "v1",
+            "value": "open"
+          },
+          {
+            "id": "O2",
+            "resource": "r",
+            "epoch": "e1",
+            "namespace": "permit",
+            "key": [
+              "0012"
+            ],
+            "contract": "v2",
+            "value": "open"
+          },
+          {
+            "id": "O3",
+            "resource": "r",
+            "epoch": "e2",
+            "namespace": "permit",
+            "key": [
+              "0012"
+            ],
+            "contract": "v2",
+            "value": "open"
+          }
+        ],
+        "e2_basis": "documented fresh allocation"
+      },
+      "expected": {
+        "occurrence_sets": [
+          [
+            "O1",
+            "O2"
+          ],
+          [
+            "O3"
+          ]
+        ],
+        "observation_count": 3,
+        "new_semantic_fact_on_O2": false,
+        "identity_edges": []
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R02",
+      "b201": [
+        "Q02",
+        "Q10"
+      ],
+      "input": {
+        "permit": [
+          "P"
+        ],
+        "addresses": [
+          "A1",
+          "A2"
+        ],
+        "roles": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ],
+        "join": "P x addresses x roles",
+        "repeated_amount": "100",
+        "amount_scope": "P"
+      },
+      "expected": {
+        "counts": {
+          "permit": 1,
+          "address_record": 2,
+          "role_assignment": 5,
+          "joined_witness": 10
+        },
+        "amount": "100",
+        "legal_organization_count": null,
+        "project_count": null,
+        "unknown_reason": "not established by role/address multiplicity"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R03",
+      "b201": [
+        "Q03",
+        "Q15"
+      ],
+      "input": {
+        "term": "T2",
+        "license": "L",
+        "action": "renewal",
+        "episodes": [
+          {
+            "id": "E1",
+            "brand": "B",
+            "unit": "1",
+            "valid": "same_period"
+          },
+          {
+            "id": "E2",
+            "brand": "B",
+            "unit": "2",
+            "valid": "same_period"
+          }
+        ]
+      },
+      "expected": {
+        "supported_edges": [
+          [
+            "T2",
+            "term_of",
+            "L"
+          ]
+        ],
+        "identity_edges": [],
+        "opening_events": []
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R04",
+      "b201": [
+        "Q04"
+      ],
+      "input": {
+        "cells": [
+          {
+            "state": "xml_nil"
+          },
+          {
+            "state": "source_omitted"
+          },
+          {
+            "state": "present",
+            "decimal": "0"
+          }
+        ],
+        "rating": {
+          "scheme": "FHIS",
+          "value": "Pass"
+        }
+      },
+      "expected": {
+        "states": [
+          "xml_nil",
+          "source_omitted",
+          "present"
+        ],
+        "zero_decimal": "0",
+        "FHRS_score": null,
+        "reason": "incompatible_rating_scheme"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R05",
+      "b201": [
+        "Q05",
+        "J01-3"
+      ],
+      "input": {
+        "edges": [
+          {
+            "s": "P",
+            "p": "at_site",
+            "o": "Z",
+            "support": "S1:E1",
+            "basis": "explicit_scoped_site_key"
+          },
+          {
+            "s": "L",
+            "p": "at_site",
+            "o": "Z",
+            "support": "S2:E2",
+            "basis": "independently_supported_same_site_key"
+          }
+        ],
+        "site_key_semantics": "authoritative, nonreused, matched issuer and scope",
+        "candidate": {
+          "id": "U",
+          "address": "same street",
+          "unit": null
+        }
+      },
+      "expected": {
+        "supported_paths": [
+          [
+            "P",
+            "at_site",
+            "Z"
+          ],
+          [
+            "L",
+            "at_site",
+            "Z"
+          ]
+        ],
+        "identity_edges": [],
+        "candidate_only": [
+          "U"
+        ],
+        "actual_J01_pass": false,
+        "reason": "synthetic contract evidence only"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R06",
+      "b201": [
+        "Q06"
+      ],
+      "input": {
+        "process": "T",
+        "lots": [
+          "L1",
+          "L2"
+        ],
+        "cancelled": [
+          "L1"
+        ],
+        "date_role": "enquiry"
+      },
+      "expected": {
+        "cancelled": [
+          "L1"
+        ],
+        "process_cancelled": null,
+        "L2_cancelled": null,
+        "submission_deadline": null
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R07",
+      "b201": [
+        "Q07"
+      ],
+      "input": {
+        "action": "recommendation",
+        "project": "X",
+        "fiscal_year": "2024",
+        "reused_code": {
+          "issuer": "other",
+          "epoch": "new"
+        }
+      },
+      "expected": {
+        "supported": [
+          "recommendation"
+        ],
+        "authorization": null,
+        "funding": null,
+        "spend": null,
+        "publication_date": null,
+        "cross_epoch_identity": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R08",
+      "b201": [
+        "Q08"
+      ],
+      "input": {
+        "filing": "F2",
+        "predecessor": "F1",
+        "F1_retained": false,
+        "action": "termination"
+      },
+      "expected": {
+        "chain_complete": false,
+        "missing": [
+          "F1"
+        ],
+        "debt_repaid_assertions": []
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R09",
+      "b201": [
+        "Q09",
+        "Q16"
+      ],
+      "input": {
+        "geometry": {
+          "coordinates": [
+            1,
+            2
+          ],
+          "crs": null,
+          "role": "centroid"
+        }
+      },
+      "expected": {
+        "value_state": "abstained",
+        "reason": "unknown_crs",
+        "site_parcel_identity_edges": [],
+        "rooftop_accuracy_claim": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R10",
+      "b201": [
+        "Q11",
+        "C01"
+      ],
+      "input": {
+        "timeline": [
+          "O1@t1",
+          "A1@k1",
+          "P1(A1)",
+          "D1(P1)",
+          "O2@t5",
+          "A2@k2",
+          "P2(A2)"
+        ],
+        "correction": "effective date",
+        "new_delivery": null
+      },
+      "expected": {
+        "currently_asserted": [
+          "A2"
+        ],
+        "known_k1": [
+          "A1"
+        ],
+        "as_published_P1": [
+          "A1"
+        ],
+        "as_delivered_D1": [
+          "A1"
+        ],
+        "observation_clock_rewritten": false,
+        "knowledge_backdated": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R11",
+      "b201": [
+        "Q11",
+        "C06",
+        "C10"
+      ],
+      "input": {
+        "base_case": "R10",
+        "permission": "withdrawn",
+        "later_reauthorization": true,
+        "erased_body": "A1"
+      },
+      "expected": {
+        "withdrawn_all_modes": {
+          "payload": null,
+          "counts": null
+        },
+        "missing_policy": "PolicyGateFailure",
+        "after_reauthorization_current": [
+          "A2"
+        ],
+        "A1_replay": "unavailable",
+        "resurrection": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R12",
+      "b201": [
+        "Q12",
+        "C03"
+      ],
+      "input": {
+        "record": "P",
+        "missing_from": "active_view",
+        "frame_status": "failed"
+      },
+      "expected": {
+        "coverage": "degraded_view_limited",
+        "closure": null,
+        "revocation": null,
+        "deleted_assertions": []
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R13",
+      "b201": [
+        "Q12",
+        "C04",
+        "C14"
+      ],
+      "input": {
+        "evaluated_program": "M2",
+        "executed_program": "M1",
+        "repair": "code meaning"
+      },
+      "expected": {
+        "decision": "reject_artifact_mismatch",
+        "accepted_effects": 0,
+        "proper_M2_cause": "system_interpretation",
+        "source_events": []
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R14",
+      "b201": [
+        "C05"
+      ],
+      "input": {
+        "pairs": [
+          {
+            "a": "A",
+            "b": "B",
+            "verdict": "supported"
+          },
+          {
+            "a": "B",
+            "b": "C",
+            "verdict": "undecidable"
+          },
+          {
+            "a": "A",
+            "b": "C",
+            "verdict": "contradicted"
+          }
+        ]
+      },
+      "expected": {
+        "supported_partition": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "union_ABC": "rejected_constraint",
+        "raw_connected_component_authoritative": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R15",
+      "b201": [
+        "Q11",
+        "C05"
+      ],
+      "input": {
+        "before": [
+          [
+            "A",
+            "B",
+            "C"
+          ]
+        ],
+        "surviving_pairs": [
+          {
+            "a": "B",
+            "b": "C",
+            "verdict": "supported"
+          },
+          {
+            "a": "A",
+            "b": "C",
+            "verdict": "contradicted"
+          }
+        ],
+        "invalidated": [
+          "AB"
+        ]
+      },
+      "expected": {
+        "after": [
+          [
+            "A"
+          ],
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "known_old": [
+          [
+            "A",
+            "B",
+            "C"
+          ]
+        ],
+        "current_handle": "ambiguous_successors",
+        "first_target_redirect": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R16",
+      "b201": [
+        "C08",
+        "C12"
+      ],
+      "input": {
+        "required_effect_count": 101,
+        "budget": 100,
+        "after_resume_required": 101,
+        "lost_commit_response": true,
+        "retry_effect_key": "same"
+      },
+      "expected": {
+        "initial": "deferred_budget",
+        "initial_accepted_effects": 0,
+        "post_complete_resume_commits": 1,
+        "outbox_effect_count": 1,
+        "retry": "original_commit"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R17",
+      "b201": [
+        "C09",
+        "C11",
+        "C13"
+      ],
+      "input": {
+        "assertions": [
+          {
+            "id": "A",
+            "value": 10
+          },
+          {
+            "id": "B",
+            "value": 10
+          },
+          {
+            "id": "C",
+            "value": 12
+          }
+        ],
+        "dependence": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "policy": "preserve_assertions"
+      },
+      "expected": {
+        "support_groups": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "resolved": "conflict",
+        "values": [
+          10,
+          12
+        ],
+        "majority_winner": null,
+        "identity_edges": []
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R18",
+      "b201": [
+        "C06"
+      ],
+      "input": {
+        "output": "O",
+        "restricted_input": "R",
+        "influence": "selection_only",
+        "new_public_citation": "B",
+        "recomputed_without_R": false
+      },
+      "expected": {
+        "lineage_edges": [
+          [
+            "R",
+            "selection",
+            "O"
+          ]
+        ],
+        "O_release": "blocked",
+        "count_release": "blocked",
+        "citation_laundering": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R19",
+      "b201": [
+        "C08"
+      ],
+      "input": {
+        "staged_head": "h1",
+        "current_head": "h2",
+        "staged_fence": 1,
+        "current_fence": 2
+      },
+      "expected": {
+        "apply": "stale",
+        "accepted_effects": 0,
+        "outbox_effects": 0,
+        "next": "replan_under_current_head_original_budget"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R20",
+      "b201": [
+        "Q13"
+      ],
+      "input": {
+        "credential_literal": "77",
+        "issuer": null,
+        "role": "named_in_permit"
+      },
+      "expected": {
+        "native_literal": "77",
+        "verified_credential": null,
+        "current_qualification": null,
+        "actual_performer": null,
+        "cross_issuer_identity": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R21",
+      "b201": [
+        "Q14"
+      ],
+      "input": {
+        "sources": [
+          "A",
+          "B"
+        ],
+        "copy_of": {
+          "B": "A"
+        },
+        "semantic_assurance": "expired"
+      },
+      "expected": {
+        "independent_source_groups": 1,
+        "semantic_activation": "blocked_stale_assurance",
+        "catalog_visibility": "separately_policy_evaluated"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R22",
+      "b201": [
+        "Q17"
+      ],
+      "input": {
+        "inspection": "historical_callback",
+        "rating": "pending"
+      },
+      "expected": {
+        "visit_preserved": true,
+        "opening": null,
+        "current_condition": null,
+        "new_rating": null
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R23",
+      "b201": [
+        "Q11",
+        "C02"
+      ],
+      "input": {
+        "effective_date": "old",
+        "first_observed": "now",
+        "first_accepted": "now",
+        "repeat_values": "identical"
+      },
+      "expected": {
+        "cause": "historical_addition",
+        "knowledge_time": "now",
+        "repeat_observation_added": true,
+        "repeat_semantic_event": false,
+        "recomputed_history_is_then_known": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R24",
+      "b201": [
+        "C12"
+      ],
+      "input": {
+        "candidate_count": 0,
+        "required_feature": "unavailable",
+        "index_complete": false
+      },
+      "expected": {
+        "outcome": "incomplete_search",
+        "no_entity_claim": false,
+        "no_supported_match_only_if_complete_declared_frame": true
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R25",
+      "b201": [
+        "C05",
+        "C12"
+      ],
+      "input": {
+        "proposed_group_members": 51,
+        "active_max_members": 50,
+        "proof_mode": "pair_complete"
+      },
+      "expected": {
+        "outcome": "deferred_oversize",
+        "pair_work_started": false,
+        "accepted_merges": 0
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R26",
+      "b201": [
+        "C06",
+        "C10"
+      ],
+      "input": {
+        "required_backup_delete": "failed",
+        "restore_has_old_controls": true,
+        "subject_selectors": "erased"
+      },
+      "expected": {
+        "run_complete": false,
+        "required_action_state": "failed",
+        "restore_release": "blocked",
+        "containment": "coarse",
+        "selective_proof": "unavailable"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R27",
+      "b201": [
+        "Q16"
+      ],
+      "input": {
+        "parcel": "P",
+        "end": "d",
+        "successors": [
+          "P1",
+          "P2"
+        ],
+        "successor_start": "d"
+      },
+      "expected": {
+        "before_d": [
+          "P"
+        ],
+        "after_d": [
+          "P1",
+          "P2"
+        ],
+        "successor_relation_explicit": true,
+        "nearest_parcel_collapse": false
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R28",
+      "b201": [
+        "C14"
+      ],
+      "input": {
+        "identifiers": [
+          "0012",
+          "12"
+        ],
+        "text": [
+          "é",
+          "é",
+          "Ⅳ",
+          "IV"
+        ],
+        "decimal_literal": "1,234",
+        "decimal_grammar": null,
+        "local_datetime": "2026-11-01T01:30:00",
+        "zone": null
+      },
+      "expected": {
+        "identifier_equal": false,
+        "NFC_candidate_equal": [
+          0,
+          1
+        ],
+        "raw_text_preserved": true,
+        "compatibility_autoidentity": false,
+        "decimal_state": "invalid_or_ambiguous",
+        "local_vs_UTC": "incomparable"
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R29",
+      "b201": [
+        "C08",
+        "C06"
+      ],
+      "input": {
+        "parallel_membership_plans": [
+          {
+            "view": "V1",
+            "members": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "view": "V2",
+            "members": [
+              "B",
+              "C"
+            ]
+          }
+        ],
+        "base_member_revision_B": 0
+      },
+      "expected": {
+        "first_complete_valid_plan": "may_commit",
+        "second_plan": "stale_member_assignment",
+        "B_current_membership_count": 1,
+        "historical_membership_retained": true
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    },
+    {
+      "id": "R30",
+      "b201": [
+        "C06",
+        "C08"
+      ],
+      "input": {
+        "repair_kind": "policy_only",
+        "controlled_layers": "all12completed",
+        "semantic_change": false
+      },
+      "expected": {
+        "semantic_commit": null,
+        "control_receipt": "required_actual_current",
+        "state": "completed_only_with_all_required_dispositions",
+        "fake_retraction": false,
+        "stale_transition_write_count": 0
+      },
+      "evidence_class": "synthetic contract oracle design; unexecuted"
+    }
+  ],
+  "schema_examples": [
+    {
+      "id": "shape-present",
+      "definition": "ValueResult",
+      "instance": {
+        "state": "present",
+        "value": {
+          "kind": "literal",
+          "literal": {
+            "kind": "text",
+            "value": "source-native-code"
+          }
+        },
+        "input_refs": [
+          {
+            "kind": "observation",
+            "id": "O1",
+            "version": "1",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "selectors": [
+          "/native/status"
+        ],
+        "operator_ref": {
+          "kind": "operator",
+          "id": "preserve",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "diagnostics": []
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "shape-xml-nil",
+      "definition": "ValueResult",
+      "instance": {
+        "state": "native_nonpresent",
+        "native_state": "xml_nil",
+        "reason": "publisher nil",
+        "input_refs": [
+          {
+            "kind": "observation",
+            "id": "O1",
+            "version": "1",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "selectors": [
+          "/native/status"
+        ],
+        "operator_ref": {
+          "kind": "operator",
+          "id": "preserve",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "diagnostics": []
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "shape-nil-with-guessed-value",
+      "definition": "ValueResult",
+      "instance": {
+        "state": "native_nonpresent",
+        "native_state": "xml_nil",
+        "reason": "publisher nil",
+        "input_refs": [
+          {
+            "kind": "observation",
+            "id": "O1",
+            "version": "1",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "selectors": [
+          "/native/status"
+        ],
+        "operator_ref": {
+          "kind": "operator",
+          "id": "preserve",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "diagnostics": [],
+        "value": {
+          "kind": "literal",
+          "literal": {
+            "kind": "text",
+            "value": "guessed"
+          }
+        }
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "shape-candidate",
+      "definition": "CandidateRun",
+      "instance": {
+        "contract_type": "CandidateRun",
+        "run_id": "c1",
+        "task_ref": {
+          "kind": "task",
+          "id": "t1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "frame_ref": {
+          "kind": "frame",
+          "id": "f1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "pairs": [
+          {
+            "id": "pair1",
+            "left": {
+              "kind": "entity",
+              "id": "A",
+              "type": {
+                "id": "Site",
+                "version": "1"
+              },
+              "identity_scope": "synthetic-scope"
+            },
+            "right": {
+              "kind": "entity",
+              "id": "B",
+              "type": {
+                "id": "Site",
+                "version": "1"
+              },
+              "identity_scope": "synthetic-scope"
+            },
+            "relation": {
+              "id": "same_identity",
+              "version": "1"
+            },
+            "generating_pass_ids": [
+              "exact_scoped_key"
+            ],
+            "feature_input_refs": [
+              {
+                "kind": "assertion",
+                "id": "a1",
+                "version": "1",
+                "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ]
+          }
+        ],
+        "candidate_count": 1,
+        "passes": [
+          {
+            "pass_id": "exact_scoped_key",
+            "partition_id": "p1",
+            "eligible_records": 2,
+            "generated_pairs": 1,
+            "duplicate_pairs": 0,
+            "missing_feature_records": 0,
+            "unsearched_pair_count": 0,
+            "status": "complete",
+            "index_generation_ref": {
+              "kind": "index",
+              "id": "i1",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "continuation_ref": null
+          }
+        ],
+        "algorithm_complete": true,
+        "true_link_recall_claim": null,
+        "outcome": "candidates",
+        "recall_audit_ref": null
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "semantic-count-mismatch",
+      "definition": "CandidateRun",
+      "instance": {
+        "contract_type": "CandidateRun",
+        "run_id": "c1",
+        "task_ref": {
+          "kind": "task",
+          "id": "t1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "frame_ref": {
+          "kind": "frame",
+          "id": "f1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "pairs": [
+          {
+            "id": "pair1",
+            "left": {
+              "kind": "entity",
+              "id": "A",
+              "type": {
+                "id": "Site",
+                "version": "1"
+              },
+              "identity_scope": "synthetic-scope"
+            },
+            "right": {
+              "kind": "entity",
+              "id": "B",
+              "type": {
+                "id": "Site",
+                "version": "1"
+              },
+              "identity_scope": "synthetic-scope"
+            },
+            "relation": {
+              "id": "same_identity",
+              "version": "1"
+            },
+            "generating_pass_ids": [
+              "exact_scoped_key"
+            ],
+            "feature_input_refs": [
+              {
+                "kind": "assertion",
+                "id": "a1",
+                "version": "1",
+                "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ]
+          }
+        ],
+        "candidate_count": 2,
+        "passes": [
+          {
+            "pass_id": "exact_scoped_key",
+            "partition_id": "p1",
+            "eligible_records": 2,
+            "generated_pairs": 1,
+            "duplicate_pairs": 0,
+            "missing_feature_records": 0,
+            "unsearched_pair_count": 0,
+            "status": "complete",
+            "index_generation_ref": {
+              "kind": "index",
+              "id": "i1",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "continuation_ref": null
+          }
+        ],
+        "algorithm_complete": true,
+        "true_link_recall_claim": null,
+        "outcome": "candidates",
+        "recall_audit_ref": null
+      },
+      "schema_valid": true,
+      "semantic_valid": false,
+      "expected_guard": "candidate_count equals unique pairs length"
+    },
+    {
+      "id": "shape-rank",
+      "definition": "ScoreEvidence",
+      "instance": {
+        "kind": "rank_only",
+        "score": 2.5,
+        "probability": null,
+        "calibration_ref": null,
+        "meaning": "comparison weight, not calibrated"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "shape-rank-with-probability",
+      "definition": "ScoreEvidence",
+      "instance": {
+        "kind": "rank_only",
+        "score": 2.5,
+        "probability": 0.99,
+        "calibration_ref": null,
+        "meaning": "comparison weight, not calibrated"
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "shape-selection-lineage",
+      "definition": "DependencyManifest",
+      "instance": {
+        "contract_type": "DependencyManifest",
+        "artifact": {
+          "kind": "lineage",
+          "id": "l1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "edges": [
+          {
+            "child": {
+              "kind": "assertion",
+              "id": "a1",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "parent": {
+              "kind": "assertion",
+              "id": "a0",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "parent_scope": "scope",
+            "role": "selection",
+            "field_selectors": [
+              "/status"
+            ],
+            "dependency_kind": "negative_coverage"
+          }
+        ],
+        "roots": [
+          {
+            "kind": "coverage",
+            "id": "cov1",
+            "version": "1",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "complete": true,
+        "unknown_influence_reason": null,
+        "reverse_index_generation_ref": {
+          "kind": "index",
+          "id": "i1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "covered_snapshot": [
+          {
+            "scope_id": "scope",
+            "sequence": 1
+          }
+        ]
+      },
+      "schema_valid": true,
+      "semantic_valid": false,
+      "expected_guard": "declared roots omit actual parent a0; cannot claim closure complete"
+    },
+    {
+      "id": "accepted-c202-normalization-request",
+      "definition": "NormalizeRequest",
+      "instance": {
+        "contract_type": "NormalizeRequest",
+        "run_id": "d202-normalize-1",
+        "request_fingerprint": "d2fe9b4d65f105d08b28cbe5eec0e109f27aacc03106e5fa82cf820753e4033d",
+        "execution_request": {
+          "request_id": "execution-1",
+          "program_ref": {
+            "id": "program-1",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "dependency_manifest_ref": {
+            "id": "dependency-closure-1",
+            "version": "1",
+            "kind": "DependencyManifest",
+            "schema_version": "1",
+            "digest": "172bbb685da0e08af315302fcf81fd24e731fc9db882edc38ccd88265d363403"
+          },
+          "native_batch_refs": [
+            {
+              "contract_owner": "C201.NativeAcceptedBatchV2",
+              "id": "native-batch-v2-1",
+              "evidence_locator": "synthetic://native-ready-outbox-1"
+            },
+            {
+              "contract_owner": "C201.NativeAcceptedBatchV2",
+              "id": "native-licence-batch-v2-1",
+              "evidence_locator": "synthetic://licence-native-ready-outbox"
+            }
+          ],
+          "observation_ids": [
+            "native-v2-1",
+            "native-licence-v2-1"
+          ],
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          },
+          "current_control_generation": 3,
+          "expected_knowledge_head": "fixture-empty-head",
+          "budget_root_id": "fixture-root",
+          "budget_ref": {
+            "id": "fixture-budget",
+            "version": "1",
+            "kind": "BudgetProfile",
+            "schema_version": "1",
+            "digest": "aef7d7371648c1b5fe3eb18a37a8a7c6a29ac8c8ff8600e2a5873e00e72b5c31"
+          },
+          "effect_key": "program-1:native-batch-v2-1",
+          "mode": "first_mapping",
+          "inference_at": "2026-11-12T12:16:00Z",
+          "native_subject_bindings": [
+            {
+              "observation_id": "native-v2-1",
+              "source_subject": {
+                "kind": "source_record",
+                "id": "source-record-permit-0007"
+              },
+              "resource_epoch": "epoch-a",
+              "namespace": "synthetic-publisher:permits",
+              "ordered_key_values": [
+                "0007"
+              ],
+              "native_grain": "one source row; real-world continuity unresolved",
+              "registered_type": "Permit",
+              "basis": "source_described_only"
+            },
+            {
+              "observation_id": "native-licence-v2-1",
+              "source_subject": {
+                "kind": "source_record",
+                "id": "source-record-licence-L001"
+              },
+              "resource_epoch": "epoch-a",
+              "namespace": "synthetic-publisher:licences",
+              "ordered_key_values": [
+                "L001"
+              ],
+              "native_grain": "one source licence row",
+              "registered_type": "License",
+              "basis": "source_described_only"
+            }
+          ]
+        },
+        "base_snapshot": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 0
+          }
+        ],
+        "expected_heads": [],
+        "limits": {
+          "binding_ref": {
+            "kind": "ExecutionLimits",
+            "id": "fixture-limits",
+            "version": "1",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "max_input_records": 2,
+          "max_output_assertions": 2,
+          "max_candidate_pairs": 10,
+          "max_group_members": 50,
+          "max_group_pair_checks": 2500,
+          "max_dependency_nodes": 1000,
+          "max_dependency_edges": 2000,
+          "max_bytes": 1000000,
+          "max_elapsed_ms": 30000,
+          "max_review_tasks": 0,
+          "max_review_seconds": 0,
+          "expires_at": "2026-11-13T12:00:00Z"
+        },
+        "job_id": "fixture-job",
+        "fence": 1,
+        "cancellation_scope_id": "fixture-cancel",
+        "cancellation_generation": 3,
+        "root_budget_id": "fixture-root"
+      },
+      "schema_valid": true,
+      "semantic_guard": "Exact C202 fixture request copied unchanged; D201 fixture registry resolves empty-head/control/job and finite limits."
+    },
+    {
+      "id": "accepted-c202-normalization-result",
+      "definition": "NormalizeResult",
+      "instance": {
+        "contract_type": "NormalizeResult",
+        "run_id": "d202-normalize-1",
+        "request_fingerprint": "d2fe9b4d65f105d08b28cbe5eec0e109f27aacc03106e5fa82cf820753e4033d",
+        "emission_batch": {
+          "request_id": "execution-1",
+          "program_ref": {
+            "id": "program-1",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "status": "partial",
+          "proposals": [
+            {
+              "effect_id": "expected-status",
+              "operation": "assert",
+              "subject": {
+                "kind": "source_record",
+                "id": "source-record-permit-0007"
+              },
+              "predicate": {
+                "id": "predicate.source_permit_status",
+                "version": "1"
+              },
+              "value": {
+                "kind": "inherited_native",
+                "value": {
+                  "kind": "NativeValue",
+                  "cell": {
+                    "state": "present",
+                    "native_type": "string",
+                    "native_value": "P",
+                    "parse_state": "unparsed",
+                    "representation_value": "P",
+                    "precision": null,
+                    "timezone": null,
+                    "reason": "literal only; no canonical meaning asserted",
+                    "policy_ref": {
+                      "id": "synthetic-field-policy",
+                      "version": "1"
+                    }
+                  }
+                }
+              },
+              "object": null,
+              "polarity": "asserts",
+              "origin": "source_semantic_mapping",
+              "valid_extent": {
+                "shape": "unknown",
+                "lower": null,
+                "upper": null,
+                "lower_state": "unknown",
+                "upper_state": "unknown",
+                "bounds": "unknown",
+                "uncertainty_reason": "source effective relation interval undocumented"
+              },
+              "support": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "batch_ref": {
+                    "kind": "C201.NativeAcceptedBatchV2",
+                    "id": "native-batch-v2-1"
+                  },
+                  "locator_ref": {
+                    "kind": "evidence_locator",
+                    "id": "native-v2-1-locator-status",
+                    "version": "1",
+                    "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+                  },
+                  "selector": "/fields/status",
+                  "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+                }
+              ],
+              "contrary": [],
+              "program_ref": {
+                "id": "program-1",
+                "version": "1",
+                "kind": "SemanticProgram",
+                "schema_version": "1",
+                "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+              },
+              "emission_rule_ref": {
+                "id": "emit-native-status",
+                "version": "1",
+                "kind": "EmissionRule",
+                "schema_version": "1",
+                "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+              },
+              "replaces": [],
+              "cause": "initial",
+              "produced_at": "2026-11-12T12:16:00Z",
+              "knowledge_commit": null,
+              "extraction_ref": {
+                "kind": "extraction_run",
+                "id": "permit-extraction",
+                "version": "1",
+                "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+              },
+              "mapping_ref": {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              },
+              "rule_model_ref": null,
+              "anomaly_codes": [
+                "BROADER_CODE_NOT_NARROWED"
+              ],
+              "conflict_group": null,
+              "current_policy_binding": {
+                "f1_schema_contract_version": "1.0.0",
+                "f1_evaluation": {
+                  "id": "semantic-execution-use",
+                  "request_scope": {
+                    "resource_versions": [
+                      {
+                        "id": "synthetic-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "synthetic-licence-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "permit-codebook-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "licence-codebook-resource",
+                        "version": "1"
+                      }
+                    ],
+                    "field_policy_versions": [
+                      {
+                        "id": "scenario-field-policy",
+                        "version": "1"
+                      }
+                    ],
+                    "actors": [
+                      "scenario-semantic-executor"
+                    ],
+                    "act": "derive",
+                    "purpose": "finite synthetic source-semantic journey",
+                    "channels": [
+                      "internal_design"
+                    ],
+                    "recipients": [
+                      "scenario-semantic-staging"
+                    ],
+                    "source_jurisdictions": [
+                      "scenario-jurisdiction"
+                    ],
+                    "actor_nexus": {
+                      "value": "scenario-jurisdiction",
+                      "unknown_owner": null
+                    },
+                    "recipient_jurisdictions": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "processors": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "storage_locations": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "valid_from": "2026-11-12T11:50:00Z",
+                    "valid_until": "2026-11-13T12:00:00Z"
+                  },
+                  "input_lineage_refs": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "policy_epoch": 3,
+                  "evaluated_at": "2026-11-12T12:15:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z",
+                  "result": "permit",
+                  "decision_versions": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "allowed_projection_ref": "scenario-projection",
+                  "required_notice_refs": [],
+                  "reason_codes": [
+                    "SYNTHETIC_EXACT_ACT_DERIVE"
+                  ],
+                  "recheck_at_publish": true
+                },
+                "evaluation_evidence_locator": "scenario://semantic-execution-use",
+                "evaluation_evidence_sha256": null,
+                "retention_ref": {
+                  "id": "scenario-retention",
+                  "version": "1"
+                },
+                "current_policy_epoch_at_gate": 3,
+                "gate_act": "derive"
+              },
+              "activation_ref": {
+                "id": "activation-1",
+                "version": "1",
+                "kind": "ActivationBinding",
+                "schema_version": "1",
+                "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+              },
+              "approved_join_ref": null,
+              "native_preservation_refs": [
+                {
+                  "kind": "NativePreservationProfile",
+                  "id": "preserve-permit",
+                  "version": "1",
+                  "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+                }
+              ],
+              "observation_clocks": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "clock": {
+                    "native_value": null,
+                    "lower": "2026-11-12T12:00:00Z",
+                    "upper": "2026-11-12T12:00:00Z",
+                    "precision": "instant",
+                    "timezone": "UTC",
+                    "role": "actual_capture_interval",
+                    "evidence_refs": [
+                      "permit-row-capture"
+                    ],
+                    "unknown_reason": null
+                  }
+                }
+              ],
+              "output_grain": "one assertion per native permit occurrence/status field",
+              "inherited_valid_extent": {
+                "kind": "unknown",
+                "domain": "unknown",
+                "start": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "end": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "bounds": "unknown",
+                "uncertainty_basis": "unknown",
+                "meaning": "Source relation effective time undocumented",
+                "evidence_refs": [
+                  "synthetic-codebook"
+                ],
+                "limitations": [
+                  "Capture is not effective time"
+                ]
+              }
+            },
+            {
+              "effect_id": "expected-scoped-relation",
+              "operation": "assert",
+              "subject": {
+                "kind": "source_record",
+                "id": "source-record-permit-0007"
+              },
+              "predicate": {
+                "id": "predicate.source_declared_shared_site",
+                "version": "1"
+              },
+              "value": {
+                "kind": "inherited_native",
+                "value": {
+                  "kind": "EntityLinkValue",
+                  "target": {
+                    "kind": "source_record",
+                    "id": "source-record-licence-L001"
+                  },
+                  "target_type": "License",
+                  "relation_scope": "Publisher-declared shared-site association via related_permit_id; no operator identity/current effective interval"
+                }
+              },
+              "object": null,
+              "polarity": "asserts",
+              "origin": "source_semantic_mapping",
+              "valid_extent": {
+                "shape": "unknown",
+                "lower": null,
+                "upper": null,
+                "lower_state": "unknown",
+                "upper_state": "unknown",
+                "bounds": "unknown",
+                "uncertainty_reason": "source effective relation interval undocumented"
+              },
+              "support": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "batch_ref": {
+                    "kind": "C201.NativeAcceptedBatchV2",
+                    "id": "native-batch-v2-1"
+                  },
+                  "locator_ref": {
+                    "kind": "evidence_locator",
+                    "id": "native-v2-1-locator-record_id",
+                    "version": "1",
+                    "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+                  },
+                  "selector": "/fields/record_id",
+                  "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+                },
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-licence-v2-1"
+                  },
+                  "batch_ref": {
+                    "kind": "C201.NativeAcceptedBatchV2",
+                    "id": "native-licence-batch-v2-1"
+                  },
+                  "locator_ref": {
+                    "kind": "evidence_locator",
+                    "id": "native-licence-v2-1-locator-related_permit_id",
+                    "version": "1",
+                    "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+                  },
+                  "selector": "/fields/related_permit_id",
+                  "representation_digest": "6207a1ef41388cc69b2e992435c41e6991fa8d97db6c5b4896935a905d9d3bcf"
+                }
+              ],
+              "contrary": [],
+              "program_ref": {
+                "id": "program-1",
+                "version": "1",
+                "kind": "SemanticProgram",
+                "schema_version": "1",
+                "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+              },
+              "emission_rule_ref": {
+                "id": "emit-scoped-relation",
+                "version": "1",
+                "kind": "EmissionRule",
+                "schema_version": "1",
+                "digest": "51de40de93b7de034a611858caa917223891e11c4d9a83bdfb42ffd2485dfae1"
+              },
+              "replaces": [],
+              "cause": "initial",
+              "produced_at": "2026-11-12T12:16:00Z",
+              "knowledge_commit": null,
+              "extraction_ref": {
+                "kind": "extraction_run",
+                "id": "permit-extraction",
+                "version": "1",
+                "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+              },
+              "mapping_ref": {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              },
+              "rule_model_ref": null,
+              "anomaly_codes": [
+                "VALID_INTERVAL_UNKNOWN"
+              ],
+              "conflict_group": null,
+              "current_policy_binding": {
+                "f1_schema_contract_version": "1.0.0",
+                "f1_evaluation": {
+                  "id": "semantic-execution-use",
+                  "request_scope": {
+                    "resource_versions": [
+                      {
+                        "id": "synthetic-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "synthetic-licence-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "permit-codebook-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "licence-codebook-resource",
+                        "version": "1"
+                      }
+                    ],
+                    "field_policy_versions": [
+                      {
+                        "id": "scenario-field-policy",
+                        "version": "1"
+                      }
+                    ],
+                    "actors": [
+                      "scenario-semantic-executor"
+                    ],
+                    "act": "derive",
+                    "purpose": "finite synthetic source-semantic journey",
+                    "channels": [
+                      "internal_design"
+                    ],
+                    "recipients": [
+                      "scenario-semantic-staging"
+                    ],
+                    "source_jurisdictions": [
+                      "scenario-jurisdiction"
+                    ],
+                    "actor_nexus": {
+                      "value": "scenario-jurisdiction",
+                      "unknown_owner": null
+                    },
+                    "recipient_jurisdictions": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "processors": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "storage_locations": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "valid_from": "2026-11-12T11:50:00Z",
+                    "valid_until": "2026-11-13T12:00:00Z"
+                  },
+                  "input_lineage_refs": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "policy_epoch": 3,
+                  "evaluated_at": "2026-11-12T12:15:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z",
+                  "result": "permit",
+                  "decision_versions": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "allowed_projection_ref": "scenario-projection",
+                  "required_notice_refs": [],
+                  "reason_codes": [
+                    "SYNTHETIC_EXACT_ACT_DERIVE"
+                  ],
+                  "recheck_at_publish": true
+                },
+                "evaluation_evidence_locator": "scenario://semantic-execution-use",
+                "evaluation_evidence_sha256": null,
+                "retention_ref": {
+                  "id": "scenario-retention",
+                  "version": "1"
+                },
+                "current_policy_epoch_at_gate": 3,
+                "gate_act": "derive"
+              },
+              "activation_ref": {
+                "id": "activation-1",
+                "version": "1",
+                "kind": "ActivationBinding",
+                "schema_version": "1",
+                "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+              },
+              "approved_join_ref": {
+                "id": "approved-join-1",
+                "version": "1",
+                "kind": "ApprovedJoinContract",
+                "schema_version": "1",
+                "digest": "52c542f3e4f9547b26e77cea423b99f0e586d707de9b1ccc67894556d72cdc96"
+              },
+              "native_preservation_refs": [
+                {
+                  "kind": "NativePreservationProfile",
+                  "id": "preserve-permit",
+                  "version": "1",
+                  "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+                },
+                {
+                  "kind": "NativePreservationProfile",
+                  "id": "preserve-licence",
+                  "version": "1",
+                  "digest": "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+                }
+              ],
+              "observation_clocks": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "clock": {
+                    "native_value": null,
+                    "lower": "2026-11-12T12:00:00Z",
+                    "upper": "2026-11-12T12:00:00Z",
+                    "precision": "instant",
+                    "timezone": "UTC",
+                    "role": "actual_capture_interval",
+                    "evidence_refs": [
+                      "permit-row-capture"
+                    ],
+                    "unknown_reason": null
+                  }
+                },
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-licence-v2-1"
+                  },
+                  "clock": {
+                    "native_value": null,
+                    "lower": "2026-11-12T12:00:00Z",
+                    "upper": "2026-11-12T12:00:00Z",
+                    "precision": "instant",
+                    "timezone": "UTC",
+                    "role": "actual_capture_interval",
+                    "evidence_refs": [
+                      "licence-row-capture"
+                    ],
+                    "unknown_reason": null
+                  }
+                }
+              ],
+              "output_grain": "one source-qualified permit/licence relation per distinct witness",
+              "inherited_valid_extent": {
+                "kind": "unknown",
+                "domain": "unknown",
+                "start": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "end": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "bounds": "unknown",
+                "uncertainty_basis": "unknown",
+                "meaning": "Source relation effective time undocumented",
+                "evidence_refs": [
+                  "synthetic-codebook"
+                ],
+                "limitations": [
+                  "Capture is not effective time"
+                ]
+              }
+            }
+          ],
+          "unmapped_selectors": [
+            "physical_operating_state"
+          ],
+          "abstentions": [
+            {
+              "observation_id": "native-v2-1",
+              "selector": "/fields/status",
+              "reason": "P broader than review_pending; emit original native status only"
+            }
+          ],
+          "processed_observations": 2,
+          "withheld_observations": 0,
+          "complete_in_declared_frame": true,
+          "semantic_change_cause": "first_mapping",
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          }
+        },
+        "values": [],
+        "input_count": 2,
+        "support_attachments": [],
+        "lineage_manifest_ref": {
+          "kind": "DependencyManifest",
+          "id": "d202-lineage-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "diagnostics": []
+      },
+      "schema_valid": true,
+      "semantic_guard": "Same interpreted program/activation/native observations; no stronger status emitted."
+    },
+    {
+      "id": "accepted-c202-content-manifest",
+      "definition": "ContentManifest",
+      "instance": {
+        "contract_type": "ContentManifest",
+        "artifact": {
+          "kind": "ContentManifest",
+          "id": "d202-content-1",
+          "version": "1",
+          "digest": "a871613d1333edfb28cfe043062fef76b652a527b0c2094acd4b9dee2e434cbf"
+        },
+        "storage_form": "inline",
+        "base_snapshot": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 0
+          }
+        ],
+        "assertion_effects": [
+          {
+            "effect_id": "expected-status",
+            "operation": "assert",
+            "subject": {
+              "kind": "source_record",
+              "id": "source-record-permit-0007"
+            },
+            "predicate": {
+              "id": "predicate.source_permit_status",
+              "version": "1"
+            },
+            "value": {
+              "kind": "inherited_native",
+              "value": {
+                "kind": "NativeValue",
+                "cell": {
+                  "state": "present",
+                  "native_type": "string",
+                  "native_value": "P",
+                  "parse_state": "unparsed",
+                  "representation_value": "P",
+                  "precision": null,
+                  "timezone": null,
+                  "reason": "literal only; no canonical meaning asserted",
+                  "policy_ref": {
+                    "id": "synthetic-field-policy",
+                    "version": "1"
+                  }
+                }
+              }
+            },
+            "object": null,
+            "polarity": "asserts",
+            "origin": "source_semantic_mapping",
+            "valid_extent": {
+              "shape": "unknown",
+              "lower": null,
+              "upper": null,
+              "lower_state": "unknown",
+              "upper_state": "unknown",
+              "bounds": "unknown",
+              "uncertainty_reason": "source effective relation interval undocumented"
+            },
+            "support": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "batch_ref": {
+                  "kind": "C201.NativeAcceptedBatchV2",
+                  "id": "native-batch-v2-1"
+                },
+                "locator_ref": {
+                  "kind": "evidence_locator",
+                  "id": "native-v2-1-locator-status",
+                  "version": "1",
+                  "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+                },
+                "selector": "/fields/status",
+                "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+              }
+            ],
+            "contrary": [],
+            "program_ref": {
+              "id": "program-1",
+              "version": "1",
+              "kind": "SemanticProgram",
+              "schema_version": "1",
+              "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+            },
+            "emission_rule_ref": {
+              "id": "emit-native-status",
+              "version": "1",
+              "kind": "EmissionRule",
+              "schema_version": "1",
+              "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+            },
+            "replaces": [],
+            "cause": "initial",
+            "produced_at": "2026-11-12T12:16:00Z",
+            "knowledge_commit": null,
+            "extraction_ref": {
+              "kind": "extraction_run",
+              "id": "permit-extraction",
+              "version": "1",
+              "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+            },
+            "mapping_ref": {
+              "kind": "SemanticMappingProfile",
+              "id": "permit-profile-1",
+              "version": "1",
+              "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+            },
+            "rule_model_ref": null,
+            "anomaly_codes": [
+              "BROADER_CODE_NOT_NARROWED"
+            ],
+            "conflict_group": null,
+            "current_policy_binding": {
+              "f1_schema_contract_version": "1.0.0",
+              "f1_evaluation": {
+                "id": "semantic-execution-use",
+                "request_scope": {
+                  "resource_versions": [
+                    {
+                      "id": "synthetic-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "synthetic-licence-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "permit-codebook-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "licence-codebook-resource",
+                      "version": "1"
+                    }
+                  ],
+                  "field_policy_versions": [
+                    {
+                      "id": "scenario-field-policy",
+                      "version": "1"
+                    }
+                  ],
+                  "actors": [
+                    "scenario-semantic-executor"
+                  ],
+                  "act": "derive",
+                  "purpose": "finite synthetic source-semantic journey",
+                  "channels": [
+                    "internal_design"
+                  ],
+                  "recipients": [
+                    "scenario-semantic-staging"
+                  ],
+                  "source_jurisdictions": [
+                    "scenario-jurisdiction"
+                  ],
+                  "actor_nexus": {
+                    "value": "scenario-jurisdiction",
+                    "unknown_owner": null
+                  },
+                  "recipient_jurisdictions": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "processors": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "storage_locations": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "valid_from": "2026-11-12T11:50:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z"
+                },
+                "input_lineage_refs": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "policy_epoch": 3,
+                "evaluated_at": "2026-11-12T12:15:00Z",
+                "valid_until": "2026-11-13T12:00:00Z",
+                "result": "permit",
+                "decision_versions": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "allowed_projection_ref": "scenario-projection",
+                "required_notice_refs": [],
+                "reason_codes": [
+                  "SYNTHETIC_EXACT_ACT_DERIVE"
+                ],
+                "recheck_at_publish": true
+              },
+              "evaluation_evidence_locator": "scenario://semantic-execution-use",
+              "evaluation_evidence_sha256": null,
+              "retention_ref": {
+                "id": "scenario-retention",
+                "version": "1"
+              },
+              "current_policy_epoch_at_gate": 3,
+              "gate_act": "derive"
+            },
+            "activation_ref": {
+              "id": "activation-1",
+              "version": "1",
+              "kind": "ActivationBinding",
+              "schema_version": "1",
+              "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+            },
+            "approved_join_ref": null,
+            "native_preservation_refs": [
+              {
+                "kind": "NativePreservationProfile",
+                "id": "preserve-permit",
+                "version": "1",
+                "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+              }
+            ],
+            "observation_clocks": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "clock": {
+                  "native_value": null,
+                  "lower": "2026-11-12T12:00:00Z",
+                  "upper": "2026-11-12T12:00:00Z",
+                  "precision": "instant",
+                  "timezone": "UTC",
+                  "role": "actual_capture_interval",
+                  "evidence_refs": [
+                    "permit-row-capture"
+                  ],
+                  "unknown_reason": null
+                }
+              }
+            ],
+            "output_grain": "one assertion per native permit occurrence/status field",
+            "inherited_valid_extent": {
+              "kind": "unknown",
+              "domain": "unknown",
+              "start": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "end": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "bounds": "unknown",
+              "uncertainty_basis": "unknown",
+              "meaning": "Source relation effective time undocumented",
+              "evidence_refs": [
+                "synthetic-codebook"
+              ],
+              "limitations": [
+                "Capture is not effective time"
+              ]
+            }
+          },
+          {
+            "effect_id": "expected-scoped-relation",
+            "operation": "assert",
+            "subject": {
+              "kind": "source_record",
+              "id": "source-record-permit-0007"
+            },
+            "predicate": {
+              "id": "predicate.source_declared_shared_site",
+              "version": "1"
+            },
+            "value": {
+              "kind": "inherited_native",
+              "value": {
+                "kind": "EntityLinkValue",
+                "target": {
+                  "kind": "source_record",
+                  "id": "source-record-licence-L001"
+                },
+                "target_type": "License",
+                "relation_scope": "Publisher-declared shared-site association via related_permit_id; no operator identity/current effective interval"
+              }
+            },
+            "object": null,
+            "polarity": "asserts",
+            "origin": "source_semantic_mapping",
+            "valid_extent": {
+              "shape": "unknown",
+              "lower": null,
+              "upper": null,
+              "lower_state": "unknown",
+              "upper_state": "unknown",
+              "bounds": "unknown",
+              "uncertainty_reason": "source effective relation interval undocumented"
+            },
+            "support": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "batch_ref": {
+                  "kind": "C201.NativeAcceptedBatchV2",
+                  "id": "native-batch-v2-1"
+                },
+                "locator_ref": {
+                  "kind": "evidence_locator",
+                  "id": "native-v2-1-locator-record_id",
+                  "version": "1",
+                  "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+                },
+                "selector": "/fields/record_id",
+                "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+              },
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-licence-v2-1"
+                },
+                "batch_ref": {
+                  "kind": "C201.NativeAcceptedBatchV2",
+                  "id": "native-licence-batch-v2-1"
+                },
+                "locator_ref": {
+                  "kind": "evidence_locator",
+                  "id": "native-licence-v2-1-locator-related_permit_id",
+                  "version": "1",
+                  "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+                },
+                "selector": "/fields/related_permit_id",
+                "representation_digest": "6207a1ef41388cc69b2e992435c41e6991fa8d97db6c5b4896935a905d9d3bcf"
+              }
+            ],
+            "contrary": [],
+            "program_ref": {
+              "id": "program-1",
+              "version": "1",
+              "kind": "SemanticProgram",
+              "schema_version": "1",
+              "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+            },
+            "emission_rule_ref": {
+              "id": "emit-scoped-relation",
+              "version": "1",
+              "kind": "EmissionRule",
+              "schema_version": "1",
+              "digest": "51de40de93b7de034a611858caa917223891e11c4d9a83bdfb42ffd2485dfae1"
+            },
+            "replaces": [],
+            "cause": "initial",
+            "produced_at": "2026-11-12T12:16:00Z",
+            "knowledge_commit": null,
+            "extraction_ref": {
+              "kind": "extraction_run",
+              "id": "permit-extraction",
+              "version": "1",
+              "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+            },
+            "mapping_ref": {
+              "kind": "SemanticMappingProfile",
+              "id": "permit-profile-1",
+              "version": "1",
+              "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+            },
+            "rule_model_ref": null,
+            "anomaly_codes": [
+              "VALID_INTERVAL_UNKNOWN"
+            ],
+            "conflict_group": null,
+            "current_policy_binding": {
+              "f1_schema_contract_version": "1.0.0",
+              "f1_evaluation": {
+                "id": "semantic-execution-use",
+                "request_scope": {
+                  "resource_versions": [
+                    {
+                      "id": "synthetic-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "synthetic-licence-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "permit-codebook-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "licence-codebook-resource",
+                      "version": "1"
+                    }
+                  ],
+                  "field_policy_versions": [
+                    {
+                      "id": "scenario-field-policy",
+                      "version": "1"
+                    }
+                  ],
+                  "actors": [
+                    "scenario-semantic-executor"
+                  ],
+                  "act": "derive",
+                  "purpose": "finite synthetic source-semantic journey",
+                  "channels": [
+                    "internal_design"
+                  ],
+                  "recipients": [
+                    "scenario-semantic-staging"
+                  ],
+                  "source_jurisdictions": [
+                    "scenario-jurisdiction"
+                  ],
+                  "actor_nexus": {
+                    "value": "scenario-jurisdiction",
+                    "unknown_owner": null
+                  },
+                  "recipient_jurisdictions": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "processors": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "storage_locations": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "valid_from": "2026-11-12T11:50:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z"
+                },
+                "input_lineage_refs": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "policy_epoch": 3,
+                "evaluated_at": "2026-11-12T12:15:00Z",
+                "valid_until": "2026-11-13T12:00:00Z",
+                "result": "permit",
+                "decision_versions": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "allowed_projection_ref": "scenario-projection",
+                "required_notice_refs": [],
+                "reason_codes": [
+                  "SYNTHETIC_EXACT_ACT_DERIVE"
+                ],
+                "recheck_at_publish": true
+              },
+              "evaluation_evidence_locator": "scenario://semantic-execution-use",
+              "evaluation_evidence_sha256": null,
+              "retention_ref": {
+                "id": "scenario-retention",
+                "version": "1"
+              },
+              "current_policy_epoch_at_gate": 3,
+              "gate_act": "derive"
+            },
+            "activation_ref": {
+              "id": "activation-1",
+              "version": "1",
+              "kind": "ActivationBinding",
+              "schema_version": "1",
+              "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+            },
+            "approved_join_ref": {
+              "id": "approved-join-1",
+              "version": "1",
+              "kind": "ApprovedJoinContract",
+              "schema_version": "1",
+              "digest": "52c542f3e4f9547b26e77cea423b99f0e586d707de9b1ccc67894556d72cdc96"
+            },
+            "native_preservation_refs": [
+              {
+                "kind": "NativePreservationProfile",
+                "id": "preserve-permit",
+                "version": "1",
+                "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+              },
+              {
+                "kind": "NativePreservationProfile",
+                "id": "preserve-licence",
+                "version": "1",
+                "digest": "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+              }
+            ],
+            "observation_clocks": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "clock": {
+                  "native_value": null,
+                  "lower": "2026-11-12T12:00:00Z",
+                  "upper": "2026-11-12T12:00:00Z",
+                  "precision": "instant",
+                  "timezone": "UTC",
+                  "role": "actual_capture_interval",
+                  "evidence_refs": [
+                    "permit-row-capture"
+                  ],
+                  "unknown_reason": null
+                }
+              },
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-licence-v2-1"
+                },
+                "clock": {
+                  "native_value": null,
+                  "lower": "2026-11-12T12:00:00Z",
+                  "upper": "2026-11-12T12:00:00Z",
+                  "precision": "instant",
+                  "timezone": "UTC",
+                  "role": "actual_capture_interval",
+                  "evidence_refs": [
+                    "licence-row-capture"
+                  ],
+                  "unknown_reason": null
+                }
+              }
+            ],
+            "output_grain": "one source-qualified permit/licence relation per distinct witness",
+            "inherited_valid_extent": {
+              "kind": "unknown",
+              "domain": "unknown",
+              "start": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "end": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "bounds": "unknown",
+              "uncertainty_basis": "unknown",
+              "meaning": "Source relation effective time undocumented",
+              "evidence_refs": [
+                "synthetic-codebook"
+              ],
+              "limitations": [
+                "Capture is not effective time"
+              ]
+            }
+          }
+        ],
+        "membership_plans": [],
+        "relation_plans": [],
+        "closure_refs": [],
+        "publication_reset_obligations": [],
+        "dependency_manifest_ref": {
+          "kind": "DependencyManifest",
+          "id": "d202-lineage-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "complete": true,
+        "support_attachments": []
+      },
+      "schema_valid": true,
+      "semantic_guard": "Complete two-effect canonical proposal; dependency roots imported from accepted C202 synthetic witness."
+    },
+    {
+      "id": "partitioned-content-manifest",
+      "definition": "ContentManifest",
+      "instance": {
+        "contract_type": "ContentManifest",
+        "artifact": {
+          "kind": "ContentManifest",
+          "id": "d202-partitioned",
+          "version": "1",
+          "digest": "0f75214154d5348377a5a8716fdeb4cd3fdac0f9c77be73bf8012b3c1f1b938e"
+        },
+        "storage_form": "partitioned",
+        "base_snapshot": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 0
+          }
+        ],
+        "partitions": [
+          {
+            "partition_ref": {
+              "kind": "PartitionContent",
+              "id": "partition-1",
+              "version": "1",
+              "digest": "552e2b262433dea6da23db1e19f745a2b5ba01a5b825477bca87aee2e1e2a322"
+            },
+            "ordinal": 0,
+            "first_effect_key": "[\"assertion\",\"expected-scoped-relation\"]",
+            "last_effect_key": "[\"assertion\",\"expected-scoped-relation\"]",
+            "counts": {
+              "assertions": 1,
+              "memberships": 0,
+              "relations": 0,
+              "closures": 0,
+              "publication_obligations": 0,
+              "support_attachments": 0
+            },
+            "byte_count": 6860,
+            "dependency_manifest_ref": {
+              "kind": "DependencyManifest",
+              "id": "d202-lineage-1",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          {
+            "partition_ref": {
+              "kind": "PartitionContent",
+              "id": "partition-0",
+              "version": "1",
+              "digest": "3a2c8ed70a54d627fcd457f31bfb88d6bb9a7dd867e653133cf50acb26ff939f"
+            },
+            "ordinal": 1,
+            "first_effect_key": "[\"assertion\",\"expected-status\"]",
+            "last_effect_key": "[\"assertion\",\"expected-status\"]",
+            "counts": {
+              "assertions": 1,
+              "memberships": 0,
+              "relations": 0,
+              "closures": 0,
+              "publication_obligations": 0,
+              "support_attachments": 0
+            },
+            "byte_count": 5766,
+            "dependency_manifest_ref": {
+              "kind": "DependencyManifest",
+              "id": "d202-lineage-1",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        ],
+        "total_counts": {
+          "assertions": 2,
+          "memberships": 0,
+          "relations": 0,
+          "closures": 0,
+          "publication_obligations": 0,
+          "support_attachments": 0
+        },
+        "partition_count": 2,
+        "dependency_manifest_ref": {
+          "kind": "DependencyManifest",
+          "id": "d202-lineage-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "complete": true
+      },
+      "schema_valid": true,
+      "semantic_guard": "Same exact effects as inline; no semantic acceptance until both partitions validated."
+    },
+    {
+      "id": "changed-executed-program",
+      "definition": "NormalizeResult",
+      "instance": {
+        "contract_type": "NormalizeResult",
+        "run_id": "d202-normalize-1",
+        "request_fingerprint": "d2fe9b4d65f105d08b28cbe5eec0e109f27aacc03106e5fa82cf820753e4033d",
+        "emission_batch": {
+          "request_id": "execution-1",
+          "program_ref": {
+            "id": "unevaluated-program",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "status": "partial",
+          "proposals": [
+            {
+              "effect_id": "expected-status",
+              "operation": "assert",
+              "subject": {
+                "kind": "source_record",
+                "id": "source-record-permit-0007"
+              },
+              "predicate": {
+                "id": "predicate.source_permit_status",
+                "version": "1"
+              },
+              "value": {
+                "kind": "inherited_native",
+                "value": {
+                  "kind": "NativeValue",
+                  "cell": {
+                    "state": "present",
+                    "native_type": "string",
+                    "native_value": "P",
+                    "parse_state": "unparsed",
+                    "representation_value": "P",
+                    "precision": null,
+                    "timezone": null,
+                    "reason": "literal only; no canonical meaning asserted",
+                    "policy_ref": {
+                      "id": "synthetic-field-policy",
+                      "version": "1"
+                    }
+                  }
+                }
+              },
+              "object": null,
+              "polarity": "asserts",
+              "origin": "source_semantic_mapping",
+              "valid_extent": {
+                "shape": "unknown",
+                "lower": null,
+                "upper": null,
+                "lower_state": "unknown",
+                "upper_state": "unknown",
+                "bounds": "unknown",
+                "uncertainty_reason": "source effective relation interval undocumented"
+              },
+              "support": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "batch_ref": {
+                    "kind": "C201.NativeAcceptedBatchV2",
+                    "id": "native-batch-v2-1"
+                  },
+                  "locator_ref": {
+                    "kind": "evidence_locator",
+                    "id": "native-v2-1-locator-status",
+                    "version": "1",
+                    "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+                  },
+                  "selector": "/fields/status",
+                  "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+                }
+              ],
+              "contrary": [],
+              "program_ref": {
+                "id": "program-1",
+                "version": "1",
+                "kind": "SemanticProgram",
+                "schema_version": "1",
+                "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+              },
+              "emission_rule_ref": {
+                "id": "emit-native-status",
+                "version": "1",
+                "kind": "EmissionRule",
+                "schema_version": "1",
+                "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+              },
+              "replaces": [],
+              "cause": "initial",
+              "produced_at": "2026-11-12T12:16:00Z",
+              "knowledge_commit": null,
+              "extraction_ref": {
+                "kind": "extraction_run",
+                "id": "permit-extraction",
+                "version": "1",
+                "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+              },
+              "mapping_ref": {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              },
+              "rule_model_ref": null,
+              "anomaly_codes": [
+                "BROADER_CODE_NOT_NARROWED"
+              ],
+              "conflict_group": null,
+              "current_policy_binding": {
+                "f1_schema_contract_version": "1.0.0",
+                "f1_evaluation": {
+                  "id": "semantic-execution-use",
+                  "request_scope": {
+                    "resource_versions": [
+                      {
+                        "id": "synthetic-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "synthetic-licence-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "permit-codebook-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "licence-codebook-resource",
+                        "version": "1"
+                      }
+                    ],
+                    "field_policy_versions": [
+                      {
+                        "id": "scenario-field-policy",
+                        "version": "1"
+                      }
+                    ],
+                    "actors": [
+                      "scenario-semantic-executor"
+                    ],
+                    "act": "derive",
+                    "purpose": "finite synthetic source-semantic journey",
+                    "channels": [
+                      "internal_design"
+                    ],
+                    "recipients": [
+                      "scenario-semantic-staging"
+                    ],
+                    "source_jurisdictions": [
+                      "scenario-jurisdiction"
+                    ],
+                    "actor_nexus": {
+                      "value": "scenario-jurisdiction",
+                      "unknown_owner": null
+                    },
+                    "recipient_jurisdictions": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "processors": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "storage_locations": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "valid_from": "2026-11-12T11:50:00Z",
+                    "valid_until": "2026-11-13T12:00:00Z"
+                  },
+                  "input_lineage_refs": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "policy_epoch": 3,
+                  "evaluated_at": "2026-11-12T12:15:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z",
+                  "result": "permit",
+                  "decision_versions": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "allowed_projection_ref": "scenario-projection",
+                  "required_notice_refs": [],
+                  "reason_codes": [
+                    "SYNTHETIC_EXACT_ACT_DERIVE"
+                  ],
+                  "recheck_at_publish": true
+                },
+                "evaluation_evidence_locator": "scenario://semantic-execution-use",
+                "evaluation_evidence_sha256": null,
+                "retention_ref": {
+                  "id": "scenario-retention",
+                  "version": "1"
+                },
+                "current_policy_epoch_at_gate": 3,
+                "gate_act": "derive"
+              },
+              "activation_ref": {
+                "id": "activation-1",
+                "version": "1",
+                "kind": "ActivationBinding",
+                "schema_version": "1",
+                "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+              },
+              "approved_join_ref": null,
+              "native_preservation_refs": [
+                {
+                  "kind": "NativePreservationProfile",
+                  "id": "preserve-permit",
+                  "version": "1",
+                  "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+                }
+              ],
+              "observation_clocks": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "clock": {
+                    "native_value": null,
+                    "lower": "2026-11-12T12:00:00Z",
+                    "upper": "2026-11-12T12:00:00Z",
+                    "precision": "instant",
+                    "timezone": "UTC",
+                    "role": "actual_capture_interval",
+                    "evidence_refs": [
+                      "permit-row-capture"
+                    ],
+                    "unknown_reason": null
+                  }
+                }
+              ],
+              "output_grain": "one assertion per native permit occurrence/status field",
+              "inherited_valid_extent": {
+                "kind": "unknown",
+                "domain": "unknown",
+                "start": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "end": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "bounds": "unknown",
+                "uncertainty_basis": "unknown",
+                "meaning": "Source relation effective time undocumented",
+                "evidence_refs": [
+                  "synthetic-codebook"
+                ],
+                "limitations": [
+                  "Capture is not effective time"
+                ]
+              }
+            },
+            {
+              "effect_id": "expected-scoped-relation",
+              "operation": "assert",
+              "subject": {
+                "kind": "source_record",
+                "id": "source-record-permit-0007"
+              },
+              "predicate": {
+                "id": "predicate.source_declared_shared_site",
+                "version": "1"
+              },
+              "value": {
+                "kind": "inherited_native",
+                "value": {
+                  "kind": "EntityLinkValue",
+                  "target": {
+                    "kind": "source_record",
+                    "id": "source-record-licence-L001"
+                  },
+                  "target_type": "License",
+                  "relation_scope": "Publisher-declared shared-site association via related_permit_id; no operator identity/current effective interval"
+                }
+              },
+              "object": null,
+              "polarity": "asserts",
+              "origin": "source_semantic_mapping",
+              "valid_extent": {
+                "shape": "unknown",
+                "lower": null,
+                "upper": null,
+                "lower_state": "unknown",
+                "upper_state": "unknown",
+                "bounds": "unknown",
+                "uncertainty_reason": "source effective relation interval undocumented"
+              },
+              "support": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "batch_ref": {
+                    "kind": "C201.NativeAcceptedBatchV2",
+                    "id": "native-batch-v2-1"
+                  },
+                  "locator_ref": {
+                    "kind": "evidence_locator",
+                    "id": "native-v2-1-locator-record_id",
+                    "version": "1",
+                    "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+                  },
+                  "selector": "/fields/record_id",
+                  "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+                },
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-licence-v2-1"
+                  },
+                  "batch_ref": {
+                    "kind": "C201.NativeAcceptedBatchV2",
+                    "id": "native-licence-batch-v2-1"
+                  },
+                  "locator_ref": {
+                    "kind": "evidence_locator",
+                    "id": "native-licence-v2-1-locator-related_permit_id",
+                    "version": "1",
+                    "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+                  },
+                  "selector": "/fields/related_permit_id",
+                  "representation_digest": "6207a1ef41388cc69b2e992435c41e6991fa8d97db6c5b4896935a905d9d3bcf"
+                }
+              ],
+              "contrary": [],
+              "program_ref": {
+                "id": "program-1",
+                "version": "1",
+                "kind": "SemanticProgram",
+                "schema_version": "1",
+                "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+              },
+              "emission_rule_ref": {
+                "id": "emit-scoped-relation",
+                "version": "1",
+                "kind": "EmissionRule",
+                "schema_version": "1",
+                "digest": "51de40de93b7de034a611858caa917223891e11c4d9a83bdfb42ffd2485dfae1"
+              },
+              "replaces": [],
+              "cause": "initial",
+              "produced_at": "2026-11-12T12:16:00Z",
+              "knowledge_commit": null,
+              "extraction_ref": {
+                "kind": "extraction_run",
+                "id": "permit-extraction",
+                "version": "1",
+                "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+              },
+              "mapping_ref": {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              },
+              "rule_model_ref": null,
+              "anomaly_codes": [
+                "VALID_INTERVAL_UNKNOWN"
+              ],
+              "conflict_group": null,
+              "current_policy_binding": {
+                "f1_schema_contract_version": "1.0.0",
+                "f1_evaluation": {
+                  "id": "semantic-execution-use",
+                  "request_scope": {
+                    "resource_versions": [
+                      {
+                        "id": "synthetic-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "synthetic-licence-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "permit-codebook-resource",
+                        "version": "1"
+                      },
+                      {
+                        "id": "licence-codebook-resource",
+                        "version": "1"
+                      }
+                    ],
+                    "field_policy_versions": [
+                      {
+                        "id": "scenario-field-policy",
+                        "version": "1"
+                      }
+                    ],
+                    "actors": [
+                      "scenario-semantic-executor"
+                    ],
+                    "act": "derive",
+                    "purpose": "finite synthetic source-semantic journey",
+                    "channels": [
+                      "internal_design"
+                    ],
+                    "recipients": [
+                      "scenario-semantic-staging"
+                    ],
+                    "source_jurisdictions": [
+                      "scenario-jurisdiction"
+                    ],
+                    "actor_nexus": {
+                      "value": "scenario-jurisdiction",
+                      "unknown_owner": null
+                    },
+                    "recipient_jurisdictions": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "processors": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "storage_locations": [
+                      {
+                        "value": "local-synthetic-fixture-only",
+                        "unknown_owner": null
+                      }
+                    ],
+                    "valid_from": "2026-11-12T11:50:00Z",
+                    "valid_until": "2026-11-13T12:00:00Z"
+                  },
+                  "input_lineage_refs": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "policy_epoch": 3,
+                  "evaluated_at": "2026-11-12T12:15:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z",
+                  "result": "permit",
+                  "decision_versions": [
+                    {
+                      "id": "scenario-use-decision",
+                      "version": "1"
+                    }
+                  ],
+                  "allowed_projection_ref": "scenario-projection",
+                  "required_notice_refs": [],
+                  "reason_codes": [
+                    "SYNTHETIC_EXACT_ACT_DERIVE"
+                  ],
+                  "recheck_at_publish": true
+                },
+                "evaluation_evidence_locator": "scenario://semantic-execution-use",
+                "evaluation_evidence_sha256": null,
+                "retention_ref": {
+                  "id": "scenario-retention",
+                  "version": "1"
+                },
+                "current_policy_epoch_at_gate": 3,
+                "gate_act": "derive"
+              },
+              "activation_ref": {
+                "id": "activation-1",
+                "version": "1",
+                "kind": "ActivationBinding",
+                "schema_version": "1",
+                "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+              },
+              "approved_join_ref": {
+                "id": "approved-join-1",
+                "version": "1",
+                "kind": "ApprovedJoinContract",
+                "schema_version": "1",
+                "digest": "52c542f3e4f9547b26e77cea423b99f0e586d707de9b1ccc67894556d72cdc96"
+              },
+              "native_preservation_refs": [
+                {
+                  "kind": "NativePreservationProfile",
+                  "id": "preserve-permit",
+                  "version": "1",
+                  "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+                },
+                {
+                  "kind": "NativePreservationProfile",
+                  "id": "preserve-licence",
+                  "version": "1",
+                  "digest": "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+                }
+              ],
+              "observation_clocks": [
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-v2-1"
+                  },
+                  "clock": {
+                    "native_value": null,
+                    "lower": "2026-11-12T12:00:00Z",
+                    "upper": "2026-11-12T12:00:00Z",
+                    "precision": "instant",
+                    "timezone": "UTC",
+                    "role": "actual_capture_interval",
+                    "evidence_refs": [
+                      "permit-row-capture"
+                    ],
+                    "unknown_reason": null
+                  }
+                },
+                {
+                  "observation_ref": {
+                    "kind": "C201.NativeObservationV2",
+                    "id": "native-licence-v2-1"
+                  },
+                  "clock": {
+                    "native_value": null,
+                    "lower": "2026-11-12T12:00:00Z",
+                    "upper": "2026-11-12T12:00:00Z",
+                    "precision": "instant",
+                    "timezone": "UTC",
+                    "role": "actual_capture_interval",
+                    "evidence_refs": [
+                      "licence-row-capture"
+                    ],
+                    "unknown_reason": null
+                  }
+                }
+              ],
+              "output_grain": "one source-qualified permit/licence relation per distinct witness",
+              "inherited_valid_extent": {
+                "kind": "unknown",
+                "domain": "unknown",
+                "start": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "end": {
+                  "state": "unknown",
+                  "clock": null,
+                  "unknown": {
+                    "reason": "No effective interval documented",
+                    "owner": "semantic-owner",
+                    "blocks": [
+                      "current-cooccupancy"
+                    ],
+                    "readout": "unknown effective time"
+                  }
+                },
+                "bounds": "unknown",
+                "uncertainty_basis": "unknown",
+                "meaning": "Source relation effective time undocumented",
+                "evidence_refs": [
+                  "synthetic-codebook"
+                ],
+                "limitations": [
+                  "Capture is not effective time"
+                ]
+              }
+            }
+          ],
+          "unmapped_selectors": [
+            "physical_operating_state"
+          ],
+          "abstentions": [
+            {
+              "observation_id": "native-v2-1",
+              "selector": "/fields/status",
+              "reason": "P broader than review_pending; emit original native status only"
+            }
+          ],
+          "processed_observations": 2,
+          "withheld_observations": 0,
+          "complete_in_declared_frame": true,
+          "semantic_change_cause": "first_mapping",
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          }
+        },
+        "values": [],
+        "input_count": 2,
+        "support_attachments": [],
+        "lineage_manifest_ref": {
+          "kind": "DependencyManifest",
+          "id": "d202-lineage-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "diagnostics": []
+      },
+      "schema_valid": true,
+      "semantic_guard": "request/program/activation equality fails, regardless of schema validity.",
+      "semantic_valid": false
+    },
+    {
+      "id": "partition-count-hidden-effect",
+      "definition": "ContentManifest",
+      "instance": {
+        "contract_type": "ContentManifest",
+        "artifact": {
+          "kind": "ContentManifest",
+          "id": "d202-partitioned",
+          "version": "1",
+          "digest": "ebcf0b38c53b6e1d4f7949e9c76d922bab9e86fb0cad4051490fc44102d0b6ec"
+        },
+        "storage_form": "partitioned",
+        "base_snapshot": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 0
+          }
+        ],
+        "partitions": [
+          {
+            "partition_ref": {
+              "kind": "PartitionContent",
+              "id": "partition-1",
+              "version": "1",
+              "digest": "552e2b262433dea6da23db1e19f745a2b5ba01a5b825477bca87aee2e1e2a322"
+            },
+            "ordinal": 0,
+            "first_effect_key": "[\"assertion\",\"expected-scoped-relation\"]",
+            "last_effect_key": "[\"assertion\",\"expected-scoped-relation\"]",
+            "counts": {
+              "assertions": 1,
+              "memberships": 0,
+              "relations": 0,
+              "closures": 0,
+              "publication_obligations": 0,
+              "support_attachments": 0
+            },
+            "byte_count": 6860,
+            "dependency_manifest_ref": {
+              "kind": "DependencyManifest",
+              "id": "d202-lineage-1",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          {
+            "partition_ref": {
+              "kind": "PartitionContent",
+              "id": "partition-0",
+              "version": "1",
+              "digest": "3a2c8ed70a54d627fcd457f31bfb88d6bb9a7dd867e653133cf50acb26ff939f"
+            },
+            "ordinal": 1,
+            "first_effect_key": "[\"assertion\",\"expected-status\"]",
+            "last_effect_key": "[\"assertion\",\"expected-status\"]",
+            "counts": {
+              "assertions": 1,
+              "memberships": 0,
+              "relations": 0,
+              "closures": 0,
+              "publication_obligations": 0,
+              "support_attachments": 0
+            },
+            "byte_count": 5766,
+            "dependency_manifest_ref": {
+              "kind": "DependencyManifest",
+              "id": "d202-lineage-1",
+              "version": "1",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        ],
+        "total_counts": {
+          "assertions": 1,
+          "memberships": 0,
+          "relations": 0,
+          "closures": 0,
+          "publication_obligations": 0,
+          "support_attachments": 0
+        },
+        "partition_count": 2,
+        "dependency_manifest_ref": {
+          "kind": "DependencyManifest",
+          "id": "d202-lineage-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "complete": true
+      },
+      "schema_valid": true,
+      "semantic_guard": "total counts fail exact partition-body reconciliation, despite newly correct top hash.",
+      "semantic_valid": false
+    },
+    {
+      "id": "literal-null-is-not-source-null",
+      "definition": "ValueResult",
+      "instance": {
+        "state": "null_literal",
+        "value": null,
+        "origin": "program_literal",
+        "input_refs": [],
+        "selectors": [],
+        "operator_ref": {
+          "kind": "Operator",
+          "id": "literal",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "diagnostics": []
+      },
+      "schema_valid": true,
+      "semantic_guard": "No source missingness or null-key match inferred."
+    },
+    {
+      "id": "partition-body-0",
+      "definition": "PartitionContent",
+      "instance": {
+        "contract_type": "PartitionContent",
+        "artifact": {
+          "kind": "PartitionContent",
+          "id": "partition-0",
+          "version": "1",
+          "digest": "3a2c8ed70a54d627fcd457f31bfb88d6bb9a7dd867e653133cf50acb26ff939f"
+        },
+        "storage_form": "inline",
+        "base_snapshot": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 0
+          }
+        ],
+        "assertion_effects": [
+          {
+            "effect_id": "expected-status",
+            "operation": "assert",
+            "subject": {
+              "kind": "source_record",
+              "id": "source-record-permit-0007"
+            },
+            "predicate": {
+              "id": "predicate.source_permit_status",
+              "version": "1"
+            },
+            "value": {
+              "kind": "inherited_native",
+              "value": {
+                "kind": "NativeValue",
+                "cell": {
+                  "state": "present",
+                  "native_type": "string",
+                  "native_value": "P",
+                  "parse_state": "unparsed",
+                  "representation_value": "P",
+                  "precision": null,
+                  "timezone": null,
+                  "reason": "literal only; no canonical meaning asserted",
+                  "policy_ref": {
+                    "id": "synthetic-field-policy",
+                    "version": "1"
+                  }
+                }
+              }
+            },
+            "object": null,
+            "polarity": "asserts",
+            "origin": "source_semantic_mapping",
+            "valid_extent": {
+              "shape": "unknown",
+              "lower": null,
+              "upper": null,
+              "lower_state": "unknown",
+              "upper_state": "unknown",
+              "bounds": "unknown",
+              "uncertainty_reason": "source effective relation interval undocumented"
+            },
+            "support": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "batch_ref": {
+                  "kind": "C201.NativeAcceptedBatchV2",
+                  "id": "native-batch-v2-1"
+                },
+                "locator_ref": {
+                  "kind": "evidence_locator",
+                  "id": "native-v2-1-locator-status",
+                  "version": "1",
+                  "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+                },
+                "selector": "/fields/status",
+                "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+              }
+            ],
+            "contrary": [],
+            "program_ref": {
+              "id": "program-1",
+              "version": "1",
+              "kind": "SemanticProgram",
+              "schema_version": "1",
+              "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+            },
+            "emission_rule_ref": {
+              "id": "emit-native-status",
+              "version": "1",
+              "kind": "EmissionRule",
+              "schema_version": "1",
+              "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+            },
+            "replaces": [],
+            "cause": "initial",
+            "produced_at": "2026-11-12T12:16:00Z",
+            "knowledge_commit": null,
+            "extraction_ref": {
+              "kind": "extraction_run",
+              "id": "permit-extraction",
+              "version": "1",
+              "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+            },
+            "mapping_ref": {
+              "kind": "SemanticMappingProfile",
+              "id": "permit-profile-1",
+              "version": "1",
+              "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+            },
+            "rule_model_ref": null,
+            "anomaly_codes": [
+              "BROADER_CODE_NOT_NARROWED"
+            ],
+            "conflict_group": null,
+            "current_policy_binding": {
+              "f1_schema_contract_version": "1.0.0",
+              "f1_evaluation": {
+                "id": "semantic-execution-use",
+                "request_scope": {
+                  "resource_versions": [
+                    {
+                      "id": "synthetic-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "synthetic-licence-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "permit-codebook-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "licence-codebook-resource",
+                      "version": "1"
+                    }
+                  ],
+                  "field_policy_versions": [
+                    {
+                      "id": "scenario-field-policy",
+                      "version": "1"
+                    }
+                  ],
+                  "actors": [
+                    "scenario-semantic-executor"
+                  ],
+                  "act": "derive",
+                  "purpose": "finite synthetic source-semantic journey",
+                  "channels": [
+                    "internal_design"
+                  ],
+                  "recipients": [
+                    "scenario-semantic-staging"
+                  ],
+                  "source_jurisdictions": [
+                    "scenario-jurisdiction"
+                  ],
+                  "actor_nexus": {
+                    "value": "scenario-jurisdiction",
+                    "unknown_owner": null
+                  },
+                  "recipient_jurisdictions": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "processors": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "storage_locations": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "valid_from": "2026-11-12T11:50:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z"
+                },
+                "input_lineage_refs": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "policy_epoch": 3,
+                "evaluated_at": "2026-11-12T12:15:00Z",
+                "valid_until": "2026-11-13T12:00:00Z",
+                "result": "permit",
+                "decision_versions": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "allowed_projection_ref": "scenario-projection",
+                "required_notice_refs": [],
+                "reason_codes": [
+                  "SYNTHETIC_EXACT_ACT_DERIVE"
+                ],
+                "recheck_at_publish": true
+              },
+              "evaluation_evidence_locator": "scenario://semantic-execution-use",
+              "evaluation_evidence_sha256": null,
+              "retention_ref": {
+                "id": "scenario-retention",
+                "version": "1"
+              },
+              "current_policy_epoch_at_gate": 3,
+              "gate_act": "derive"
+            },
+            "activation_ref": {
+              "id": "activation-1",
+              "version": "1",
+              "kind": "ActivationBinding",
+              "schema_version": "1",
+              "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+            },
+            "approved_join_ref": null,
+            "native_preservation_refs": [
+              {
+                "kind": "NativePreservationProfile",
+                "id": "preserve-permit",
+                "version": "1",
+                "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+              }
+            ],
+            "observation_clocks": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "clock": {
+                  "native_value": null,
+                  "lower": "2026-11-12T12:00:00Z",
+                  "upper": "2026-11-12T12:00:00Z",
+                  "precision": "instant",
+                  "timezone": "UTC",
+                  "role": "actual_capture_interval",
+                  "evidence_refs": [
+                    "permit-row-capture"
+                  ],
+                  "unknown_reason": null
+                }
+              }
+            ],
+            "output_grain": "one assertion per native permit occurrence/status field",
+            "inherited_valid_extent": {
+              "kind": "unknown",
+              "domain": "unknown",
+              "start": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "end": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "bounds": "unknown",
+              "uncertainty_basis": "unknown",
+              "meaning": "Source relation effective time undocumented",
+              "evidence_refs": [
+                "synthetic-codebook"
+              ],
+              "limitations": [
+                "Capture is not effective time"
+              ]
+            }
+          }
+        ],
+        "membership_plans": [],
+        "relation_plans": [],
+        "closure_refs": [],
+        "publication_reset_obligations": [],
+        "dependency_manifest_ref": {
+          "kind": "DependencyManifest",
+          "id": "d202-lineage-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "complete": true,
+        "support_attachments": [],
+        "partition_id": "p0"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "partition-body-1",
+      "definition": "PartitionContent",
+      "instance": {
+        "contract_type": "PartitionContent",
+        "artifact": {
+          "kind": "PartitionContent",
+          "id": "partition-1",
+          "version": "1",
+          "digest": "552e2b262433dea6da23db1e19f745a2b5ba01a5b825477bca87aee2e1e2a322"
+        },
+        "storage_form": "inline",
+        "base_snapshot": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 0
+          }
+        ],
+        "assertion_effects": [
+          {
+            "effect_id": "expected-scoped-relation",
+            "operation": "assert",
+            "subject": {
+              "kind": "source_record",
+              "id": "source-record-permit-0007"
+            },
+            "predicate": {
+              "id": "predicate.source_declared_shared_site",
+              "version": "1"
+            },
+            "value": {
+              "kind": "inherited_native",
+              "value": {
+                "kind": "EntityLinkValue",
+                "target": {
+                  "kind": "source_record",
+                  "id": "source-record-licence-L001"
+                },
+                "target_type": "License",
+                "relation_scope": "Publisher-declared shared-site association via related_permit_id; no operator identity/current effective interval"
+              }
+            },
+            "object": null,
+            "polarity": "asserts",
+            "origin": "source_semantic_mapping",
+            "valid_extent": {
+              "shape": "unknown",
+              "lower": null,
+              "upper": null,
+              "lower_state": "unknown",
+              "upper_state": "unknown",
+              "bounds": "unknown",
+              "uncertainty_reason": "source effective relation interval undocumented"
+            },
+            "support": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "batch_ref": {
+                  "kind": "C201.NativeAcceptedBatchV2",
+                  "id": "native-batch-v2-1"
+                },
+                "locator_ref": {
+                  "kind": "evidence_locator",
+                  "id": "native-v2-1-locator-record_id",
+                  "version": "1",
+                  "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+                },
+                "selector": "/fields/record_id",
+                "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+              },
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-licence-v2-1"
+                },
+                "batch_ref": {
+                  "kind": "C201.NativeAcceptedBatchV2",
+                  "id": "native-licence-batch-v2-1"
+                },
+                "locator_ref": {
+                  "kind": "evidence_locator",
+                  "id": "native-licence-v2-1-locator-related_permit_id",
+                  "version": "1",
+                  "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+                },
+                "selector": "/fields/related_permit_id",
+                "representation_digest": "6207a1ef41388cc69b2e992435c41e6991fa8d97db6c5b4896935a905d9d3bcf"
+              }
+            ],
+            "contrary": [],
+            "program_ref": {
+              "id": "program-1",
+              "version": "1",
+              "kind": "SemanticProgram",
+              "schema_version": "1",
+              "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+            },
+            "emission_rule_ref": {
+              "id": "emit-scoped-relation",
+              "version": "1",
+              "kind": "EmissionRule",
+              "schema_version": "1",
+              "digest": "51de40de93b7de034a611858caa917223891e11c4d9a83bdfb42ffd2485dfae1"
+            },
+            "replaces": [],
+            "cause": "initial",
+            "produced_at": "2026-11-12T12:16:00Z",
+            "knowledge_commit": null,
+            "extraction_ref": {
+              "kind": "extraction_run",
+              "id": "permit-extraction",
+              "version": "1",
+              "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+            },
+            "mapping_ref": {
+              "kind": "SemanticMappingProfile",
+              "id": "permit-profile-1",
+              "version": "1",
+              "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+            },
+            "rule_model_ref": null,
+            "anomaly_codes": [
+              "VALID_INTERVAL_UNKNOWN"
+            ],
+            "conflict_group": null,
+            "current_policy_binding": {
+              "f1_schema_contract_version": "1.0.0",
+              "f1_evaluation": {
+                "id": "semantic-execution-use",
+                "request_scope": {
+                  "resource_versions": [
+                    {
+                      "id": "synthetic-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "synthetic-licence-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "permit-codebook-resource",
+                      "version": "1"
+                    },
+                    {
+                      "id": "licence-codebook-resource",
+                      "version": "1"
+                    }
+                  ],
+                  "field_policy_versions": [
+                    {
+                      "id": "scenario-field-policy",
+                      "version": "1"
+                    }
+                  ],
+                  "actors": [
+                    "scenario-semantic-executor"
+                  ],
+                  "act": "derive",
+                  "purpose": "finite synthetic source-semantic journey",
+                  "channels": [
+                    "internal_design"
+                  ],
+                  "recipients": [
+                    "scenario-semantic-staging"
+                  ],
+                  "source_jurisdictions": [
+                    "scenario-jurisdiction"
+                  ],
+                  "actor_nexus": {
+                    "value": "scenario-jurisdiction",
+                    "unknown_owner": null
+                  },
+                  "recipient_jurisdictions": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "processors": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "storage_locations": [
+                    {
+                      "value": "local-synthetic-fixture-only",
+                      "unknown_owner": null
+                    }
+                  ],
+                  "valid_from": "2026-11-12T11:50:00Z",
+                  "valid_until": "2026-11-13T12:00:00Z"
+                },
+                "input_lineage_refs": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "policy_epoch": 3,
+                "evaluated_at": "2026-11-12T12:15:00Z",
+                "valid_until": "2026-11-13T12:00:00Z",
+                "result": "permit",
+                "decision_versions": [
+                  {
+                    "id": "scenario-use-decision",
+                    "version": "1"
+                  }
+                ],
+                "allowed_projection_ref": "scenario-projection",
+                "required_notice_refs": [],
+                "reason_codes": [
+                  "SYNTHETIC_EXACT_ACT_DERIVE"
+                ],
+                "recheck_at_publish": true
+              },
+              "evaluation_evidence_locator": "scenario://semantic-execution-use",
+              "evaluation_evidence_sha256": null,
+              "retention_ref": {
+                "id": "scenario-retention",
+                "version": "1"
+              },
+              "current_policy_epoch_at_gate": 3,
+              "gate_act": "derive"
+            },
+            "activation_ref": {
+              "id": "activation-1",
+              "version": "1",
+              "kind": "ActivationBinding",
+              "schema_version": "1",
+              "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+            },
+            "approved_join_ref": {
+              "id": "approved-join-1",
+              "version": "1",
+              "kind": "ApprovedJoinContract",
+              "schema_version": "1",
+              "digest": "52c542f3e4f9547b26e77cea423b99f0e586d707de9b1ccc67894556d72cdc96"
+            },
+            "native_preservation_refs": [
+              {
+                "kind": "NativePreservationProfile",
+                "id": "preserve-permit",
+                "version": "1",
+                "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+              },
+              {
+                "kind": "NativePreservationProfile",
+                "id": "preserve-licence",
+                "version": "1",
+                "digest": "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+              }
+            ],
+            "observation_clocks": [
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-v2-1"
+                },
+                "clock": {
+                  "native_value": null,
+                  "lower": "2026-11-12T12:00:00Z",
+                  "upper": "2026-11-12T12:00:00Z",
+                  "precision": "instant",
+                  "timezone": "UTC",
+                  "role": "actual_capture_interval",
+                  "evidence_refs": [
+                    "permit-row-capture"
+                  ],
+                  "unknown_reason": null
+                }
+              },
+              {
+                "observation_ref": {
+                  "kind": "C201.NativeObservationV2",
+                  "id": "native-licence-v2-1"
+                },
+                "clock": {
+                  "native_value": null,
+                  "lower": "2026-11-12T12:00:00Z",
+                  "upper": "2026-11-12T12:00:00Z",
+                  "precision": "instant",
+                  "timezone": "UTC",
+                  "role": "actual_capture_interval",
+                  "evidence_refs": [
+                    "licence-row-capture"
+                  ],
+                  "unknown_reason": null
+                }
+              }
+            ],
+            "output_grain": "one source-qualified permit/licence relation per distinct witness",
+            "inherited_valid_extent": {
+              "kind": "unknown",
+              "domain": "unknown",
+              "start": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "end": {
+                "state": "unknown",
+                "clock": null,
+                "unknown": {
+                  "reason": "No effective interval documented",
+                  "owner": "semantic-owner",
+                  "blocks": [
+                    "current-cooccupancy"
+                  ],
+                  "readout": "unknown effective time"
+                }
+              },
+              "bounds": "unknown",
+              "uncertainty_basis": "unknown",
+              "meaning": "Source relation effective time undocumented",
+              "evidence_refs": [
+                "synthetic-codebook"
+              ],
+              "limitations": [
+                "Capture is not effective time"
+              ]
+            }
+          }
+        ],
+        "membership_plans": [],
+        "relation_plans": [],
+        "closure_refs": [],
+        "publication_reset_obligations": [],
+        "dependency_manifest_ref": {
+          "kind": "DependencyManifest",
+          "id": "d202-lineage-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "complete": true,
+        "support_attachments": [],
+        "partition_id": "p1"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "control-only-repair-no-semantic-commit",
+      "definition": "RepairRun",
+      "instance": {
+        "contract_type": "RepairRun",
+        "run_id": "policy-repair",
+        "effect_key": "policy-withdrawal-1",
+        "plan_ref": {
+          "kind": "RepairPlan",
+          "id": "policy-plan",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "root_job_id": "fixture-job",
+        "root_budget_id": "fixture-root",
+        "attempt": 1,
+        "state": "completed",
+        "containment": "installed",
+        "barrier_ref": {
+          "kind": "Barrier",
+          "id": "barrier-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "frontier_ref": null,
+        "processed_effect_count": 12,
+        "remaining_effect_count": 0,
+        "commit": null,
+        "outbox_refs": [],
+        "owner": "fixture-control-owner",
+        "next_action": null,
+        "last_transition_at": "2026-11-12T12:30:00Z",
+        "completion_kind": "control_only",
+        "completion_receipt_ref": {
+          "kind": "ControlReceipt",
+          "id": "receipt-1",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "state_revision": 7,
+        "last_transition_ref": {
+          "kind": "RepairTransition",
+          "id": "transition-7",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "schema_valid": true,
+      "semantic_guard": "Requires actual scoped control receipt and all twelve required controlled-layer dispositions; fixture is only expected shape, not actual cleanup proof."
+    },
+    {
+      "id": "repair-transition-history",
+      "definition": "RepairTransition",
+      "instance": {
+        "contract_type": "RepairTransition",
+        "artifact": {
+          "kind": "RepairTransition",
+          "id": "transition-7",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "run_id": "policy-repair",
+        "revision": 7,
+        "from_state": "propagating",
+        "to_state": "completed",
+        "expected_prior_revision": 6,
+        "plan_ref": {
+          "kind": "RepairPlan",
+          "id": "policy-plan",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "job_id": "fixture-job",
+        "fence": 1,
+        "cancellation_generation": 3,
+        "root_budget_id": "fixture-root",
+        "evidence_refs": [
+          {
+            "kind": "ControlReceipt",
+            "id": "receipt-1",
+            "version": "1",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "actual_at": "2026-11-12T12:30:00Z",
+        "actor_ref": "fixture-control-owner"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "stale-repair-transition",
+      "definition": "RepairTransition",
+      "instance": {
+        "contract_type": "RepairTransition",
+        "artifact": {
+          "kind": "RepairTransition",
+          "id": "transition-7",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "run_id": "policy-repair",
+        "revision": 7,
+        "from_state": "propagating",
+        "to_state": "completed",
+        "expected_prior_revision": 5,
+        "plan_ref": {
+          "kind": "RepairPlan",
+          "id": "policy-plan",
+          "version": "1",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "job_id": "fixture-job",
+        "fence": 1,
+        "cancellation_generation": 3,
+        "root_budget_id": "fixture-root",
+        "evidence_refs": [
+          {
+            "kind": "ControlReceipt",
+            "id": "receipt-1",
+            "version": "1",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "actual_at": "2026-11-12T12:30:00Z",
+        "actor_ref": "fixture-control-owner"
+      },
+      "schema_valid": true,
+      "semantic_valid": false,
+      "expected_guard": "expected_prior_revision != actual current revision6; zero current-state/history writes"
+    }
+  ],
+  "accepted_c202_binding": {
+    "path": "docs/design/engine-phase2/C202-contracts.json",
+    "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+    "selectors": [
+      "/x_review_journey/execution_request",
+      "/x_review_journey/expected_emission",
+      "/x_review_journey/artifacts",
+      "/x_review_journey/scenario_registry"
+    ],
+    "encoding": "New fixture-only artifacts use the same explicit sorted ASCII JSON codec as C202; no production engine-cjson/1 implementation executed. References with zero digests are declared shape-only synthetic registry handles, not integrity/semantic pass claims. Root standards validation checks shape only.",
+    "scenario_registry_additions": {
+      "fixture-empty-head": {
+        "scope_id": "fixture-scope",
+        "sequence": 0
+      },
+      "fixture-job": {
+        "fence": 1,
+        "root_budget_id": "fixture-root",
+        "cancellation_scope_id": "fixture-cancel",
+        "cancellation_generation": 3,
+        "state": "designed_unexecuted"
+      }
+    }
+  },
+  "operator_cases": [
+    {
+      "id": "OP-null",
+      "ir": {
+        "op": "literal",
+        "value": null
+      },
+      "expected_state": "null_literal",
+      "source_explicit_null": false
+    },
+    {
+      "id": "OP-unknown-case",
+      "condition": "unknown",
+      "then": "wrong positive",
+      "else": "wrong negative",
+      "expected_state": "abstained",
+      "branches_executed": []
+    },
+    {
+      "id": "OP-kleene",
+      "inputs": [
+        [
+          "false",
+          "unknown"
+        ],
+        [
+          "true",
+          "unknown"
+        ]
+      ],
+      "operators": [
+        "and",
+        "or"
+      ],
+      "expected": [
+        "false",
+        "true"
+      ]
+    },
+    {
+      "id": "OP-native-nil",
+      "op": "parse_decimal",
+      "input_state": "xml_nil",
+      "expected_state": "native_nonpresent",
+      "native_state": "xml_nil"
+    },
+    {
+      "id": "OP-unit-offset",
+      "value": "0",
+      "factor": [
+        "1",
+        "1"
+      ],
+      "offset": [
+        "27315",
+        "100"
+      ],
+      "source_unit": "degC",
+      "target_unit": "K",
+      "expected_decimal": "273.15",
+      "currency_conversion": false
+    },
+    {
+      "id": "OP-unit-inexact",
+      "value": "1",
+      "factor": [
+        "1",
+        "3"
+      ],
+      "offset": [
+        "0",
+        "1"
+      ],
+      "rounding": "exact_only",
+      "expected_state": "abstained"
+    },
+    {
+      "id": "OP-date-ambiguity",
+      "literal": "03/04/2026",
+      "formats": [
+        "DD/MM/YYYY",
+        "MM/DD/YYYY"
+      ],
+      "expected_state": "abstained"
+    },
+    {
+      "id": "OP-date-local",
+      "literal": "2026-11-01T01:30:00",
+      "timezone_basis": "unknown",
+      "expected_domain": "local_datetime",
+      "vs_UTC": "incomparable"
+    },
+    {
+      "id": "OP-native-key",
+      "components": [
+        "ab",
+        "c"
+      ],
+      "other_components": [
+        "a",
+        "bc"
+      ],
+      "expected_equal": false
+    },
+    {
+      "id": "OP-join-null",
+      "left_key": null,
+      "right_key": null,
+      "null_equals_null": false,
+      "expected_joined_witnesses": 0
+    },
+    {
+      "id": "OP-one-many-violation",
+      "declared": "one_one",
+      "left": [
+        "A"
+      ],
+      "right_matching": [
+        "B",
+        "C"
+      ],
+      "ambiguity": "retain_candidates",
+      "expected_supported_edges": [],
+      "expected_candidates": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "C"
+        ]
+      ]
+    },
+    {
+      "id": "OP-transliteration-unregistered",
+      "requested_flag": "transliterate",
+      "expected": "compile_reject_unsupported_parameter"
+    }
+  ]
+}

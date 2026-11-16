@@ -1,0 +1,253 @@
+{
+  "unit": "O208",
+  "status": "complete_bounded_author_candidate_for_root_integration_and_fresh_review",
+  "at": "2026-11-16T05:12:29Z",
+  "scope": "Documentary design amendment only; no canonical/shared writes, implementation, source/raw/held metadata, external acts, paid calls or installs by author",
+  "deliverables": [
+    {
+      "path": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "sha256": "8a3823ff1980c1e7b728bb02ca9640405266bb0f2cd658cd08b0748e9698702b",
+      "bytes": 20525,
+      "role": "Substantive normative amendment and explicit owner/evidence/research/lifecycle duties",
+      "normative": true
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-contracts.json",
+      "sha256": "7dd2a2e18535c20e2c24c1a1fb78adbedd9bf3ba00d7801b8235bbf7296138c3",
+      "bytes": 25331,
+      "role": "Closed business protocol/readout/observation schemas and exact owner-reference bindings",
+      "normative": true
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+      "sha256": "f0cd1b64e823f99feb3114e672e655a26683262ff6089d0a32306da33010802e",
+      "bytes": 46991,
+      "role": "Exact delta after full O207 effective composition, guard/route/capability and complete-claim conjunction",
+      "normative": true
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-fixtures.json",
+      "sha256": "a888a7189277f6e2aa4fa63bfe64ea3f04a9f889d8f061c7ce4d9fcffed7071c",
+      "bytes": 143176,
+      "role": "Exposed synthetic pending transport, separate business study, positive relation imports and adverse cases",
+      "normative": true
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-check.py",
+      "sha256": "ef76110a64fe54fc59c260df3cf2857549a1255c68ef3380671d5d3c34d04629",
+      "bytes": 21157,
+      "role": "Offline exact composition and bounded synthetic query/ablation/correction/refusal oracle",
+      "normative": true
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-requirements.json",
+      "sha256": "17a15358223927fc907544ecb455f1034a57a19242fdb8213e3f8a05160ff62f",
+      "bytes": 8097,
+      "role": "Three complete additive proposed compound requirements; 0004 unused",
+      "normative": true
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-amendment.json",
+      "sha256": "dc5fc83c513d061e68d01ee2f18ba0df29b5ea667a02038f68a811102da8852e",
+      "bytes": 30139,
+      "role": "Twenty exact unique substantive canonical amendment operations; root assembly input",
+      "normative": false
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-validation.json",
+      "sha256": "5137916a20a17ef19be6706d2bab4358a32bff5f1f643fb66f428e83050f959c",
+      "bytes": 38315,
+      "role": "Actual bounded 315/315 qualified checker result; no actual milestone pass",
+      "normative": false
+    },
+    {
+      "path": "docs/design/engine-phase2/O208-canonical-conservation.json",
+      "sha256": "c4e3980df3a1d00cf6d59805c7e675dd16196d1442366448d95be487a9cf570c",
+      "bytes": 1083,
+      "role": "Actual exact replacement/protected-byte conservation check",
+      "normative": false
+    }
+  ],
+  "composition": {
+    "O208_changes_semantics": "DELTA against effective owners AFTER every exact O207 change; O207 changes are NOT inlined in O208 /changes",
+    "order": [
+      "Exact immutable O203 documentary import resolution",
+      "Apply full exact O207-owner-overlay.json once",
+      "Apply 45 exact O208-owner-overlay.json changes once",
+      "Register single effective E201 and O207 schema at original URIs plus O208 URI; advertise effective digests"
+    ],
+    "preserves": [
+      "Every inherited O207 owner patch and MP/SP guard",
+      "Original223 literal definitions/entire current Appendix A",
+      "Canonical \u00a7\u00a720\u201321 byte-identically",
+      "Full J01, required same-entity proof, human labels, original source/quality/cost/current-authority and full tail"
+    ],
+    "root_owned": [
+      "Exact v0.9 metadata/title/status/counts",
+      "Append Appendix A.5 from three rows, preserve A.1\u2013A.4",
+      "Packet/registry/synthesis map/verification handoff",
+      "Fresh integrated independent delta review and final adoption"
+    ]
+  },
+  "checks_run": [
+    {
+      "command": "python3 /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/docs/design/engine-phase2/O208-check.py --design-dir /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/docs/design/engine-phase2 --owner-dir /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/baseline --packages /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/validator-packages --output /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/docs/design/engine-phase2/O208-validation.json",
+      "exit_code": 0,
+      "result": "315/315 qualified offline checks; actual_complete=false",
+      "report": "docs/design/engine-phase2/O208-validation.json"
+    },
+    {
+      "command": "python3 /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/amend.py",
+      "exit_code": 0,
+      "result": "20 exact unique replacements; three complete requirement rows; protected \u00a7\u00a720\u201321 unchanged in memory"
+    },
+    {
+      "command": "python3 /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/handoff.py",
+      "exit_code": 0,
+      "result": "Every final deliverable hashed; exact old uniqueness and \u00a7\u00a720\u201321/entire original Appendix A byte conservation; no canonical written"
+    }
+  ],
+  "imports": [
+    {
+      "name": "prior_milestone",
+      "path": "docs/design/engine-phase2/O207-fixtures.json",
+      "sha256": "f999cd5a9a9d55469a754975196e49601329f2c4ed12926d87bf487bb2ebd4ed",
+      "selector": ""
+    },
+    {
+      "name": "business_execution",
+      "path": "docs/design/engine-phase2/D203-execution-journey.json",
+      "sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+      "selector": ""
+    },
+    {
+      "name": "business_population",
+      "path": "docs/design/engine-phase2/D203-population-fixtures.json",
+      "sha256": "b87dd3f334d3bfee2d181b52baa5f851605b58ade221ccff07dd2efcc84047da",
+      "selector": "/baseline"
+    },
+    {
+      "name": "business_population_contract",
+      "path": "docs/design/engine-phase2/D203-population-contract.json",
+      "sha256": "92bcb7cd2551e0a0a22bdd0ca87dad98643d659bb4b02be37c282c3a64c91d24",
+      "selector": ""
+    },
+    {
+      "name": "schema_inputs",
+      "path": "docs/design/engine-phase2/O207-schema-inputs.json",
+      "sha256": "ef341fcbf2f5c5629d69a78ecf6950e840c894f59a03e58b8d95a18f18e3cc39",
+      "selector": ""
+    },
+    {
+      "name": "prior_overlay",
+      "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+      "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c",
+      "selector": ""
+    }
+  ],
+  "owner_bindings": {
+    "physical_registry": "Existing D201 schema_catalog/validated_record and CAS dependency registration, no new runtime kind/table/permission",
+    "wire": "Effective O207 MilestoneProtocolV1/MilestoneReadoutV1/MilestoneLockRequest through existing E201 author/evaluation/read/lock/promotion/activation/publication operations; immutable originals remain historical",
+    "proof": "C201 admitted evidence; C202 profile/program/activation/evaluation; D202 relation/correction; D201 accepted assertion/query/effect/receipt; E201/F201 study/labels/API/admin/cost",
+    "new_schemas": "BusinessProtocol/BusinessObservation/BusinessReadout embedded in existing owner records only",
+    "assertion_reference": "D201 kind AssertionVersion resolves AcceptedAssertionEnvelope assertion_id/version/record_digest",
+    "api_evidence": "E201 EvaluationOpportunityManifest for capability\u00d7role\u00d7state (not connector CapabilityProbeDraft), StudyReadout and Operation/audit/results"
+  },
+  "positive_probe_scope": {
+    "aggregate": "Typed pending aggregate, expressly not a successful actual complete claim. Separate business chain is checked; old role evidence is retained as historical unexecuted fixture state, not implicitly relocked to the new complete protocol.",
+    "successful_synthetic_guards": [
+      {
+        "guard": "B-SCOPE/B-TRUTH shape and bindings",
+        "refs": [
+          "O208-fixtures.json /business_study",
+          "O208-fixtures.json /labels",
+          "O208-fixtures.json /protocol/business_protocol"
+        ],
+        "checked": "Closed E201/C202 owner bodies, exact hashes and business role/charter/run/readout joins, opportunity/rubric bindings, retained retrieved/missed supported and contradicted/ambiguous/unavailable cases. Native C202 codec is original D203 fixture codec."
+      },
+      {
+        "guard": "B-QUERY positive semantic contribution",
+        "refs": [
+          "D203-execution-journey.json /accepted_assertions/6",
+          "D203-execution-journey.json /accepted_assertions/7",
+          "D203-execution-journey.json /accepted_assertions/3",
+          "D203-execution-journey.json /accepted_assertions/4",
+          "D203-population-fixtures.json /baseline/components/permission_paths"
+        ],
+        "checked": "D201 accepted association envelopes and E201 actual fixture page/path refs resolve exact assertion/version/record digest; two witnesses deduplicate to LIC-1\u2192C-A. Removing business edges or context edges removes the contribution. This is an exposed semantic composition oracle, not measured independent real query utility or a fresh full A0 study."
+      },
+      {
+        "guard": "B-CORRECTION positive expected correction/history",
+        "refs": [
+          "D203-execution-journey.json /correction/accepted_assertions",
+          "D203-execution-journey.json /correction/expected_business_pairs_before",
+          "D203-execution-journey.json /correction/expected_business_pairs_after",
+          "D203-execution-journey.json /correction/barrier"
+        ],
+        "checked": "Exact imported changed context assertions derive LIC-1\u2192C-B; old-known cut retains C-A; inherited barrier obligations include business paths, negative buckets, cache/evaluation and old coherent cut on interruption. This is not an executed RepairRun/transaction or actual-source support change."
+      },
+      {
+        "guard": "B-ADMIN/B-CURRENT exact design binding and refusals",
+        "refs": [
+          "O208-owner-overlay.json /changes",
+          "O208-owner-overlay.json /complete_claim_predicate",
+          "O208-check.py"
+        ],
+        "checked": "All old route guards/SP-LOCK preserved; business guard wired to same route/capability cells; seven unique duties/current dependency/role/label digests; legacy/missing/stale/model/client-state/association substitutions rejected; success-shaped readout cannot have empty query/correction/admin/cost bundles."
+      }
+    ],
+    "full_success_contract": "Normative sections2\u20134, closed typed owner bundles and /complete_claim_predicate define a satisfiable conjunction over existing owner bodies. The checker does not fabricate a fully successful actual-source/human/runtime/economics graph. Each relevant owner remains responsible for complete semantic evidence validation before a real complete claim.",
+    "left_to_actual_owners": [
+      "Current admitted source meaning and independently staffed human truth",
+      "Independently evaluated same-frame useful query/A0/ablation increment under adopted criteria",
+      "Actual supported changed evidence through D202 RepairPlan/RepairRun and D201 effects/receipts/full recomputation/coherent history/retry",
+      "Mounted HTTP/admin role/state/human/accessibility evidence",
+      "Complete all-attempt actual cost/work and adopted budgets/thresholds",
+      "All three independently locked role chains under current source/truth/dependency authority and inherited J01/identity/reversal gates"
+    ]
+  },
+  "requirements": {
+    "emitted": [
+      "REQ-P2-REFINE-0001",
+      "REQ-P2-REFINE-0002",
+      "REQ-P2-REFINE-0003"
+    ],
+    "unused": [
+      "REQ-P2-REFINE-0004"
+    ],
+    "root_appendix_instruction": "Append A.5 from exact proposal bodies; do not alter prior literal definitions. Business timing applicability is explicit in note\u00a71 and canonical PREC-08."
+  },
+  "remaining_empirical_gates": [
+    "Actual source admission/meaning and independent human truth",
+    "Actual useful baseline/ablation study",
+    "Actual supported correction and coherent deployed recovery",
+    "Real shared API/admin role/state/human/accessibility",
+    "All-attempt costs and adopted thresholds/budgets",
+    "Current authority, separate complete identity/draft/J01 proof and exact adoption"
+  ],
+  "unresolved_design_questions": [],
+  "scratch_only_outputs": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/generate.py",
+      "sha256": "98309bf0a4dd77103fda30f77a42944bc0aa61d3c8481e36f1eec776183f0bfc",
+      "install_path": null,
+      "role": "Mechanical author generation/assembly helper; not a normative runtime artifact"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/amend.py",
+      "sha256": "b3d124e0b60d8a94d9575795cc5f7f221d0e78fd6f838818ff800801da5d9c5d",
+      "install_path": null,
+      "role": "Mechanical author generation/assembly helper; not a normative runtime artifact"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/handoff.py",
+      "sha256": "793b1a7ad45c40d44d52d920f28a224912939e867ba2a6e6cf6977f60b131443",
+      "install_path": null,
+      "role": "Mechanical author generation/assembly helper; not a normative runtime artifact"
+    }
+  ],
+  "self_manifest": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-adoption-amendment-it8dax1s/author/O208-author-handoff.json",
+    "self_digest": "Omitted to avoid self-reference; root may hash this finalized handoff externally."
+  }
+}

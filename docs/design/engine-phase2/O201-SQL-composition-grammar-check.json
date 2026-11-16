@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-11-13T01:26:22Z",
+  "status": "PASS",
+  "purpose": "D201 documented install-after J1 and platform baseline composition for final packet; new combined static grammar check, not repeated substantive review",
+  "ordered_inputs": [
+    {
+      "path": "docs/research/J1_artifacts/P01_schema.sql",
+      "sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f"
+    },
+    {
+      "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+      "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-schema.sql",
+      "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480"
+    }
+  ],
+  "composition_basis": [
+    "D201-schema.sql header install after exact J1/platform baseline",
+    "platform_overlay.sql header J1 first then overlay once"
+  ],
+  "combined_SQL_grammar_statements": 1067,
+  "limits": [
+    "No SQL executed or application/database installed",
+    "Grammar only; function-body language, types, FKs, roles, concurrent authority and migration behavior require actual mounted proof",
+    "Other retained v0.5 application overlays keep their exact conditional roles; this check neither drops them nor makes them engine acceptance authorities"
+  ]
+}

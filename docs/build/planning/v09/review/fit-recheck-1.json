@@ -1,0 +1,75 @@
+{
+  "schema": "enargeia-v09-fit-recheck/1",
+  "verdict": "PASS for the scoped representation and ownership transformations; final inclusive fit and affected consumer integration NOT certified",
+  "scope": [
+    "semantic-fit",
+    "normalization-fit",
+    "final-fit-corrections",
+    "selected-aliases"
+  ],
+  "index_hashes": {
+    "semantic-fit": "0e3dfe1b56814fc45f5aa644e709ef4a5f24a2a7297e2e9984de6952e8bdf985",
+    "normalization-fit": "73e0f0e2648b59cabebed585fa5c6e5e097e17125176d0ba1f6953af263f1fe5",
+    "final-fit-corrections": "4b8b34f34765c0e1c7088cfecef9bda764e13c740db87239b1d7aa87316b1ecb",
+    "selected-aliases": "518298bb3f06c1083a9f400451561d7a7ba92e778526fbcb2cbfe349e43e0b87"
+  },
+  "blocking_findings": [],
+  "grouped_results": [
+    {
+      "group": "Exact representations",
+      "result": "PASS",
+      "evidence": "Independently implemented and executed outer field-table and prefix/key-alias decoders before inner $pack/dictionary/base+override expansion; header arity, duplicate-key and index/cycle guards checked. All11 proposal packets decoded and every selected JSON body compared equal to effective source. Original outer package hashes matched. Four extra selected aliases EVAL02A/DATA05B/RES04C/RES01B reconstruct exact ordered JSON of their named immutable source.",
+      "meaning": "No field, type, array ordering, null, body, schema or source identity omission found. All field headers/rows and prefix tables remain explicit mandatory reading; no machine-only body is accepted."
+    },
+    {
+      "group": "Earlier algorithm ports",
+      "result": "PASS",
+      "evidence": "Read exact transferred complete shared HTTP/accessibility sections and interface contract changes: earlier ADMIN01B/A own them; domain input/output/permission/currentness/mounted UI requirements remain. D2017.2 remains complete at DATA04A, with current principal/scope/policy/snapshot compiler port plus wrong-version/stale/cross-tenant negatives at DATA04B/DATA08.",
+      "meaning": "Caller delegates existing algorithms, not interpretation of its own typed body/oracle; no new writer or cached authority."
+    },
+    {
+      "group": "Complete C202 schema adapter",
+      "result": "PASS",
+      "evidence": "All83 ordered assignments match immutable original SEM02A array and hash8c0287620cd12a351787cea3f2b678efc30a62a4886407f25b140bcc3df8b833. All original interpreted SEM02A selections remain. Independently traversed schema closure from all83 schema targets:98 complete nodes,0 unresolved refs,0 missing producer selections.",
+      "meaning": "DATA00F0 owns the whole static structural adapter; SEM00F stays exact earlier body/integrity owner and SEM02A retains actual operator/semantic authority. No dependency from SEM00F back to DATA00F0 may be introduced."
+    },
+    {
+      "group": "F3/TIME/IDENT complete oracle transfer",
+      "result": "PASS",
+      "evidence": "Exact /acceptance,/actual_worked_examples,/original_duties,/synthetic_worked_examples transfer RES01B\u2192DATA07 confirmed against source. Existing invariants/lifecycle/native and cut-zero local cases retained. Complete TIME0001/IDENT0001 row hashes reproduce the exact originals when only final_accountable_owner is reverted; every other full definition/conservation/conditional-layer field preserved.",
+      "meaning": "Whole15-case later mounted query/correction/replay oracle has a coherent existing integration owner. This does not move interpreter, eligibility, admission, ActivationBinding equality or mounted RES01E authority. Root must install pair and owner-index/return-pass transfer atomically."
+    },
+    {
+      "group": "Whole-input accounting",
+      "result": "PASS for measured proposal input sums; final fit deferred",
+      "evidence": "Measured every required file with max(cl100k_base,o200k_base), including headers/rows/aliases/requirements/ports/prose/SQL. All declared companion totals match except current SEM00F interface changed3410\u21923412 tokens during correct root owner-label rebind. Recomputed all11 proposed complete-run sums from unchanged work/fixed/reread/uncertainty terms; arithmetic matches.",
+      "meaning": "Do not call <=115200 final fit automatically. All remain above89600 target; root current fixed pool30929 and all new source/consumer/trace inputs need final inclusive exception record, independent reviewer budget and rerun. RES04C original proposal had15 tokens to screen; RES01B273. Selected aliases reduce inputs but do not waive reserve/headroom requirements."
+    }
+  ],
+  "actual_complete_companion_tokens": {
+    "DISC03B": 43656,
+    "SEM02A": 41296,
+    "SEM02B": 44573,
+    "SEM03B": 44079,
+    "DATA00F0": 39971,
+    "RES01B": 43232,
+    "DATA07": 42504,
+    "SEM00F": 45094,
+    "RES04C": 42710,
+    "DATA04B": 42722,
+    "DATA08": 43011
+  },
+  "resolved_integration_observation": "Frozen final-fit SEM00F ticket still names SEM02A schema adapter, as disclosed in semantic handback. Current normalized candidate independently inspected now names DATA00F0. Its interface token/hash drift is expected owner-label reconciliation; final measurement must include it. Not an unresolved semantic defect in the integrated owner choice.",
+  "remaining_follow_through": [
+    "Final A3 consumer and DATA02F/data-fit-final proposals are outside this first recheck and follow immediately.",
+    "Final normalized C1 Run/Load and C3 projection/query dependencies still require exact final candidate check.",
+    "Remeasure actual final current files/common state/own and dependency rows; do not reuse provisional proposal totals.",
+    "Retain exact semantic current-transaction ports, entire compound definitions/layers, complete source equality and original actual proof gates."
+  ],
+  "limits": [
+    "Bounded change review and source-equality mechanics, not rereading every unchanged normative body or a new upstream audit.",
+    "No code/runtime/browser/source/human execution; fixture expected outputs stay unexecuted.",
+    "Two exploratory comparisons stopped after successful decode/source checks because mutable candidate had been integrated and an old rootcoordination path no longer existed; no data read outside scratch. Comparisons then used immutable author source and exact conserved-row hashes.",
+    "Only review/fit-recheck-1.md/json written by this recheck."
+  ]
+}

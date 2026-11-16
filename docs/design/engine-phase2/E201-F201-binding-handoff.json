@@ -1,0 +1,186 @@
+{
+  "at": "2026-11-13T02:22:12.809796+00:00",
+  "status": "Bounded E-owned F201-R1 extension frozen; same F reviewer affected closure pending, not acceptance",
+  "baseline": {
+    "file": "E201-F201-binding-baseline/snapshot-manifest.json",
+    "sha256": "d9e464cf513fbee2323cbbab6c79d0a03cd950d9b930c0d2d20da2eabe8db8bd"
+  },
+  "outputs": [
+    {
+      "file": "E201.md",
+      "sha256": "bafdac3c2b81cccc60cb266c53e981439efc97be270e62a42b25200e23d174ad",
+      "bytes": 57806,
+      "changed": true
+    },
+    {
+      "file": "E201-inputs.json",
+      "sha256": "24ac7c1df0dc772dc697200374f1d02f1db052fc7119e8da4bf269ab5aa11e80",
+      "bytes": 27541,
+      "changed": true
+    },
+    {
+      "file": "E201-capabilities.json",
+      "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453",
+      "bytes": 558653,
+      "changed": true
+    },
+    {
+      "file": "E201-openapi.json",
+      "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5",
+      "bytes": 1478221,
+      "changed": true
+    },
+    {
+      "file": "E201-contracts.json",
+      "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0",
+      "bytes": 1267888,
+      "changed": true
+    },
+    {
+      "file": "E201-route-successors.json",
+      "sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "bytes": 263720,
+      "changed": false
+    },
+    {
+      "file": "E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "bytes": 1331342,
+      "changed": false
+    },
+    {
+      "file": "E201-backend-fixture-state.json",
+      "sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "bytes": 963147,
+      "changed": false
+    },
+    {
+      "file": "E201-requirements.json",
+      "sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "bytes": 19314,
+      "changed": false
+    },
+    {
+      "file": "E201-dcore-validation.json",
+      "sha256": "9bac323fafe43be8258311e9bee1da2c038ecdc57fc37343eb4a400d57609459",
+      "bytes": 20176,
+      "changed": false
+    },
+    {
+      "file": "E201-dcore-checks.json",
+      "sha256": "2d1431dc693af4ab79dca0e02c22a70fe6324f84040c23a14112c789c4f2b7ef",
+      "bytes": 15483,
+      "changed": false
+    }
+  ],
+  "companions": [
+    {
+      "file": "E201-study-extension.md",
+      "sha256": "a78eff1f142d5822e891ad3eb043e09574e371f0dabaac8e539db43b210bc8d9",
+      "bytes": 9527
+    },
+    {
+      "file": "E201-study-fixtures.json",
+      "sha256": "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1",
+      "bytes": 425892
+    },
+    {
+      "file": "E201-study-validation.json",
+      "sha256": "dc0a4b52dad44ead02199b671937da2f10d44777e06c1f20bf8375ff0e5963f3",
+      "bytes": 8549
+    },
+    {
+      "file": "E201-study-compatibility-validation.json",
+      "sha256": "a4eef808cb649236467238e32b0d9fb4041589958705d9e903cc9d02f51102c2",
+      "bytes": 20176
+    },
+    {
+      "file": "E201-study-permission-check.json",
+      "sha256": "465e1838ea09914d9e1bfbba90a6bd29b51a3a8af00d2beeffeed15a1df68310",
+      "bytes": 1446
+    }
+  ],
+  "changed_selectors": {
+    "E201-contracts.json": [
+      "/$defs/AuthoredDocument/oneOf/25",
+      "/$defs/AuthoringArtifactInput/oneOf/9",
+      "/$defs/EvaluationCharter/description",
+      "/$defs/EvaluationCharter/properties/study_protocol_ref",
+      "/$defs/EvaluationComparison/properties/study_readout_refs",
+      "/$defs/EvaluationProtocolLockRequest",
+      "/$defs/EvaluationRunRequest/description",
+      "/$defs/EvaluationRunRequest/properties/study_protocol_ref",
+      "/$defs/Input_sem_c07_4/x-command-semantics/study_protocol_guards",
+      "/$defs/Input_sem_c07_6/$ref",
+      "/$defs/Input_sem_c07_6/oneOf",
+      "/$defs/Input_sem_c07_6/x-command-semantics/study_protocol_guards",
+      "/$defs/Input_sem_c09_4/x-command-semantics/study_protocol_guards",
+      "/$defs/Input_sem_c09_5/x-command-semantics/study_protocol_guards",
+      "/$defs/StudyEstimand",
+      "/$defs/StudyExposure",
+      "/$defs/StudyIntervalPlan",
+      "/$defs/StudyMetricResult",
+      "/$defs/StudyMultiplicityPlan",
+      "/$defs/StudyOpportunity",
+      "/$defs/StudyPowerPlan",
+      "/$defs/StudyProtocolRef",
+      "/$defs/StudyProtocolV1",
+      "/$defs/StudyReadout",
+      "/$defs/StudyReadoutRef",
+      "/$defs/StudySamplingDesign",
+      "/$defs/StudyStoppingPlan",
+      "/$defs/Wire_sem_c07_2/properties/study_readout",
+      "/x-study-enforcement",
+      "/x-study-protocol",
+      "/x-authoring-kind-permissions/StudyProtocolV1"
+    ],
+    "E201-openapi.json": [
+      "/paths/~1v1~1engine~1authoring-artifacts/post/x-kind-permissions/StudyProtocolV1",
+      "/paths/~1v1~1engine~1authoring-artifacts/post/x-mandatory-handler-guards",
+      "/paths/~1v1~1engine~1authoring-artifacts/post/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-kind-permissions/StudyProtocolV1",
+      "/paths/~1v1~1engine~1authoring-artifacts~1{id}/get/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1evaluation-plans/post/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1semantic~1activation-bindings/post/x-mandatory-handler-guards",
+      "/paths/~1v1~1engine~1semantic~1evaluation-charters/post/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1semantic~1evaluation-charters~1{id}~1revisions/post/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1semantic~1evaluations/post/x-mandatory-handler-guards",
+      "/paths/~1v1~1engine~1semantic~1evaluations/post/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-mandatory-handler-guards",
+      "/paths/~1v1~1engine~1semantic~1evaluations~1{id}/get/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-mandatory-handler-guards",
+      "/paths/~1v1~1engine~1semantic~1evaluations~1{id}~1lock-readout/post/x-study-protocol-binding",
+      "/paths/~1v1~1engine~1semantic~1promotion-decisions/post/x-mandatory-handler-guards"
+    ]
+  },
+  "other_changed_selectors": {
+    "E201.md": "append section18 only",
+    "E201-inputs.json": "/study_protocol_amendment only",
+    "E201-capabilities.json": "/study_protocol_binding only"
+  },
+  "counts": {
+    "routes_operations": 478,
+    "new_routes": 0,
+    "changed_original_permissions": 0,
+    "schema_static_checks": 37,
+    "prior_concrete_schema_cases": 105
+  },
+  "remaining": [
+    "Root official affected OpenAPI document check if required",
+    "Same F201 reviewer affected R1 closure",
+    "Root canonical install/amendment acceptance only after closure"
+  ],
+  "limits": [
+    "No accepted canonical writes",
+    "No C/D producer body changes",
+    "No runtime/handler/browser/human/empirical inference proof",
+    "No F wire-schema import or schema cycle"
+  ],
+  "narrow_permission_correction": {
+    "preserved_manifest": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/E201-study-permission-baseline/snapshot-manifest.json",
+    "sha256": "d492e0f5b060793ba8ba734e90ae53a8dec69ef125bdc12addc6bcddd8ed04d9",
+    "selector": "/x-authoring-kind-permissions/StudyProtocolV1",
+    "result": "author engine.evaluation.create; read engine.evaluation.read; both in addition to artifact permission",
+    "affected_checks": "4PASS exact kind set/permission equality and sole-entry difference; prior schemas/fixtures unchanged"
+  }
+}

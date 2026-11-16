@@ -1,0 +1,432 @@
+{
+  "schema": "D202-input-evidence/1",
+  "observed_at": "2026-11-12T23:03:27.600863+00:00",
+  "author": "/root/phase2_resolution_design",
+  "read_window_start": "2026-11-12T22:34:00Z",
+  "read_window_start_precision": "approximate; observation timestamp above is actual manifest rehash time",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "bytes": 15364,
+      "selectors": [
+        "current engine/phase2 boundaries; exact-path/shared-state restrictions"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "4e77a4e3f75b93995c3dcb96338cbfb9f5456de317d9e80d21e21390fa2a5f40",
+      "bytes": 13525,
+      "selectors": [
+        "entire document"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "bytes": 20405,
+      "selectors": [
+        "/units D202; downstream E201/F201/O201 contracts"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "bytes": 10312,
+      "selectors": [
+        "entire founder statement"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/planning/ENGINE_ASSESSMENT.md",
+      "sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "bytes": 29940,
+      "selectors": [
+        "product interpretation, architecture, critical judgments, gap map, horizon and evidence limits"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "bytes": 91437,
+      "selectors": [
+        "sections 1-8 relevant kernel/type/predicate/workload/J01/evaluation/pilot-growth tables; acceptance and proof limits"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "bytes": 43711,
+      "selectors": [
+        "all Q01-Q17; C01-C14; proof_contract/J01"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "bytes": 28030,
+      "selectors": [
+        "entire accepted synthesis"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/research/engine-phase2/01_aletheia_probe.md",
+      "sha256": "58bb38b9bb8c7af00cb1b7c41b6d1572fa87e89c38ab9ca85f6e47660abb5846",
+      "bytes": 41767,
+      "selectors": [
+        "F3,F5,F7 only; attributed static findings"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/research/engine-phase2/03_eleutheria_probe.md",
+      "sha256": "bb0ee8d2d298188d31fff2b4598e609f89bb098452eefcf0628eb5145c22600a",
+      "bytes": 43494,
+      "selectors": [
+        "F5,F6,F7 only; attributed static findings"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/planning/resynthesis/input-index.json",
+      "sha256": "a33391a05033e59ab40dfe240d97f60d52e929b85f021928a63adf20f115bead",
+      "bytes": 432588,
+      "selectors": [
+        "F3,F4,F5,F6,I1,J1 entries; exact used selectors and schema locators"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/platform_v0_5/packet-index.json",
+      "sha256": "72ac6b395a77ec262cdbbc580ecd0b368f6470352f13fe5d83b289205a80383f",
+      "bytes": 197126,
+      "selectors": [
+        "schema_resolution F3/F4/F5/F6/J1; precedence; current normative pin navigation only"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+      "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "bytes": 747680,
+      "selectors": [
+        "sections 5,8,10 only; read output partially truncated, relied on complete underlying selected invariants for conserved duties"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "bytes": 255278,
+      "selectors": [
+        "/design_schema/$defs/Clock; exact import only"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "bytes": 140133,
+      "selectors": [
+        "/semantic_invariants",
+        "/query_algorithm",
+        "/temporal_match_rules",
+        "/lifecycle_contracts",
+        "/acceptance",
+        "/design_schema/$defs/SubjectRef",
+        "/design_schema/$defs/TypedValue",
+        "/design_schema/$defs/AssertionVersion"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "bytes": 135313,
+      "selectors": [
+        "/mapping_contracts",
+        "/semantic_invariants",
+        "/acceptance",
+        "/downstream_gates",
+        "/design_schema/$defs/AssertionProposal"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/F5_artifacts/P01_contract.json",
+      "sha256": "bc05985ebf6bee26e5d406f43c6395b8a28b8be6d7b90e21bd34b033415166be",
+      "bytes": 202444,
+      "selectors": [
+        "/semantic_invariants",
+        "/occurrence_identity_owner",
+        "/evaluation_contract"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/F6_artifacts/P01_contract.json",
+      "sha256": "1b4de5a6c103386861f460199be8a91faab92e545f1e00531ffb026294df66a4",
+      "bytes": 131718,
+      "selectors": [
+        "/semantic_invariants",
+        "/propagation_matrix",
+        "/acceptance"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "bytes": 72054,
+      "selectors": [
+        "/dataset_contract",
+        "/decision_stages"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "993c4d2320c1e159b8bff56ff52fcb05cfad5f7af06f0d11da0780702e44a0c5",
+      "bytes": 471518,
+      "selectors": [
+        "/storage_semantics only relied on; unrelated reconciliation/private-head sections encountered but not used as engine design authority"
+      ],
+      "status": "accepted/baseline local design evidence; scope of assurance unchanged"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201.md",
+      "sha256": "d280195d110ed6a9ecc2548f46c0eb221006932c752913818b6d13daeb5afffb",
+      "bytes": 93144,
+      "selectors": [
+        "physical writer/transaction/storage seam coordinated with author"
+      ],
+      "status": "frozen partner candidate consumed within root-authorized prospective D201/D202 coherent review group; not independently accepted by this author"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "sha256": "e0754171a31a9fa1896c7f1a9668aa24f7384cd1feff2df8a5d9dac9411e7eac",
+      "bytes": 66797,
+      "selectors": [
+        "VersionRef,NativeRef,LogicalRef,KnowledgeCut,KnowledgeVector,ExpectedHead,LineageEdge,CanonicalChangeProposal,TypeRef,PredicateRef,Literal,Extent,Geometry"
+      ],
+      "status": "frozen partner candidate consumed within root-authorized prospective D201/D202 coherent review group; not independently accepted by this author"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-schema.sql",
+      "sha256": "b842dff57361db5e2eab233b3018bfdf5aa40279cfa7064d8ebf1db51587a517",
+      "bytes": 52299,
+      "selectors": [
+        "presence/byte count only; no SQL assurance claimed"
+      ],
+      "status": "frozen partner candidate consumed within root-authorized prospective D201/D202 coherent review group; not independently accepted by this author"
+    },
+    {
+      "path": "docs/design/engine-phase2/06_discovery_acquisition.md",
+      "sha256": "c01a07838861f384da2b0ec75aecb5e1e6dc71e310daeb5a5313a1aae7de2bb5",
+      "bytes": 94457,
+      "selectors": [
+        "affected review R2/R3 and exact act-binding correction; C201 native V2 producer semantics"
+      ],
+      "status": "accepted design-level C201/C202; exact root handoff; no runtime/source/human proof"
+    },
+    {
+      "path": "docs/design/engine-phase2/07_semantic_agent_engine.md",
+      "sha256": "18fa647be045bf3e125e688d21d21de820fe1ca5740b3361e66361dbe3e6a71c",
+      "bytes": 110375,
+      "selectors": [
+        "affected review R1 ABI/R2 native bootstrap/narrow coherence correction; original \u00a7\u00a73,4,7,8"
+      ],
+      "status": "accepted design-level C201/C202; exact root handoff; no runtime/source/human proof"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "bytes": 203507,
+      "selectors": [
+        "NativeObservationV2,NativeAcceptedBatchV2,NativeAcceptedBatchRef,NativeAcceptancePolicyBinding,NativePreservationProfile and exact F2 closure"
+      ],
+      "status": "accepted design-level C201/C202; exact root handoff; no runtime/source/human proof"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "bytes": 704653,
+      "selectors": [
+        "IRExpression,SemanticRule,TransformRule,OperatorRegistryVersion,SemanticProgram,ApprovedJoinContract,CompileRecord,EvaluationBinding,ReplayImpact,ActivationBinding,ExecutionRequest,EmissionBatch,AssertionProposalV2,NativeSubjectBinding,ModelCallReceipt,Port_* and Parameter_* closure; x_review_journey"
+      ],
+      "status": "accepted design-level C201/C202; exact root handoff; no runtime/source/human proof"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-fixtures.json",
+      "selectors": [
+        "synthetic journey companion pinned for grouped review; no runtime/source/human truth"
+      ],
+      "sha256": "5f43e56fbc9baf492188a24e36046c0a5d84dcc2b66d57b8487c0075097a38b7",
+      "bytes": 129110,
+      "status": "frozen partner candidate consumed within root-authorized prospective D201/D202 coherent review group; not independently accepted by this author"
+    }
+  ],
+  "primary_web": [
+    {
+      "title": "Splink Fellegi-Sunter",
+      "url": "https://moj-analytical-services.github.io/splink/topic_guides/theory/fellegi_sunter.html",
+      "selected_evidence": "parameters and match weights; no target performance",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "Splink blocking",
+      "url": "https://moj-analytical-services.github.io/splink/demos/tutorials/03_Blocking.html",
+      "selected_evidence": "two-stage candidate/scoring and recall-cost tradeoff",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "Splink clustering",
+      "url": "https://moj-analytical-services.github.io/splink/api_docs/linker_clustering.html",
+      "selected_evidence": "connected components and constrained single-best links",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "Splink training",
+      "url": "https://moj-analytical-services.github.io/splink/api_docs/training.html",
+      "selected_evidence": "random sampling/EM blocking and parameter caveats",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "Splink edge evaluation",
+      "url": "https://moj-analytical-services.github.io/splink/topic_guides/evaluation/edge_overview.html",
+      "selected_evidence": "label/threshold requirements",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "Ditto",
+      "url": "https://arxiv.org/abs/2004.00584",
+      "selected_evidence": "v3 abstract only; candidate method no reproduced numbers",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "LLM entity matching abstract",
+      "url": "https://arxiv.org/abs/2310.11244",
+      "selected_evidence": "v4 metadata and abstract",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "LLM entity matching full text",
+      "url": "https://arxiv.org/html/2310.11244v4",
+      "selected_evidence": "sections2-5 selected transfer/cost/method limitations",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "ComEM landing",
+      "url": "https://aclanthology.org/2025.coling-main.8/",
+      "selected_evidence": "metadata/abstract",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "ComEM paper",
+      "url": "https://aclanthology.org/2025.coling-main.8.pdf",
+      "selected_evidence": "sections3 and limitations; at-most-one and candidate order/cost; no figure-only claims",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "Graph clustering preprint",
+      "url": "https://arxiv.org/abs/2610.00566",
+      "selected_evidence": "v1 abstract only; no algorithm adoption or transferred numerical claims",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "Unicode UAX15",
+      "url": "https://www.unicode.org/reports/tr15/",
+      "selected_evidence": "revision58 displayed; canonical/compatibility and version stability",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "GeoJSON",
+      "url": "https://www.rfc-editor.org/rfc/rfc7946",
+      "selected_evidence": "sections3.1.10,4; coordinates and uncertainty",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    },
+    {
+      "title": "PROV-DM",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "selected_evidence": "model/derivation/attribution/provenance of provenance",
+      "accessed": "2026-11-12",
+      "content_hash": null,
+      "hash_reason": "browser-rendered documentary view; exact remote bytes not downloaded or hashed"
+    }
+  ],
+  "web_scope": {
+    "opened_document_locators": 14,
+    "distinct_primary_works": 12,
+    "limit": 16,
+    "search_result_navigation": "not treated as substantive evidence except followed primary pages"
+  },
+  "not_performed": [
+    "implementation",
+    "application/runtime/database execution",
+    "source dataset acquisition",
+    "held/private source or metadata inspection",
+    "model/provider calls",
+    "external messages/accounts/payments/permissions renewal",
+    "new comparator code probe"
+  ],
+  "validation": {
+    "json_parse": "performed for authored JSON artifacts",
+    "json_schema_standards_engine": {
+      "status": "PASS: 20/20 expected schema outcomes",
+      "engine": "jsonschema4.25.1 Draft202012 offline registry",
+      "report_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-standards-check.json",
+      "report_sha256": "ef66805b7ce0b94211acef2b2fdaa508fd7f2ef1b47260faecebf96f7c1c4228",
+      "report_checked_at": "2026-11-12T23:39:51.827893+00:00",
+      "exact_report_inputs_reverified": true,
+      "limits": "Schema expectations only, not operator, identity, repair, authority, runtime/source/human truth or empirical quality; format annotations not asserted.",
+      "harness_note": "Root corrected an initially missing offline D201 registry entry before candidate judgment; no candidate defect inferred."
+    },
+    "sql": "no D202 DDL; D201 owns physical authority",
+    "semantic_runtime_oracle": "unexecuted",
+    "source_human_truth": "unperformed",
+    "direct_D202_reference_resolution": "performed against exact named C201/C202/D201/D202 companions; no missing direct targets; not standards-engine or semantic runtime proof"
+  },
+  "dependency_acceptance": "C201/C202 accepted at exact installed hashes; D201 substantive files frozen at root final handoff and consumed within the prospectively authorized coherent D201/D202 review group. Fresh grouped review remains pending; D201 must be accepted before D202. Historical provisional wording in the unchanged report is qualified by this pinning record and root acceptance annotations.",
+  "initial_candidate_preserved_manifest": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-initial-provisional-manifest.json",
+  "updated_at": "2026-11-12T23:44:30.771708+00:00",
+  "freeze": {
+    "status": "frozen author candidate for fresh grouped review",
+    "substantive_bodies_unchanged": true,
+    "peer_input_manifest_excluded": "No D201-inputs.json hash is included: root external pair index pins both input manifests, avoiding recursive peer-manifest hash cycles.",
+    "authority": "Root final finite pinning handoff; no acceptance or implementation readiness inferred."
+  }
+}

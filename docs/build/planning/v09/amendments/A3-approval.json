@@ -1,0 +1,12 @@
+{
+  "schema": "enargeia.v09.A3-clarification-approval/1",
+  "recorded_at": "2026-11-16T08:05:01Z",
+  "channel": "user chat asynchronous question reply",
+  "question": "Approve the specific A3 fixture clarification opened in Zed: validate the existing current A:2/B:2 candidate and its matching vector/receipts, preserve the obsolete historical field unchanged, and keep missing historical data unavailable? This permits the narrow authoritative amendment and affected revalidation; it authorizes no implementation or source access.",
+  "answer_verbatim": "Approve this clarification (Recommended)",
+  "proposal": {
+    "path": "docs/build/planning/v09/amendments/PROPOSED-A3-CLARIFICATION.md",
+    "sha256": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907"
+  },
+  "consequence": "Authorizes exact reviewed narrow authoritative fixture-consumption amendment and affected identity/revalidation, preserving old fixture bytes and all original guards. No implementation, source/held access, external act or changed general product decision."
+}

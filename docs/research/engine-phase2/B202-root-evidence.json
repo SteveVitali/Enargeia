@@ -1,0 +1,76 @@
+{
+  "recorded_at": "2026-11-15T20:11:05Z",
+  "author": "/root",
+  "unit": "B202",
+  "local_inputs": [
+    {
+      "path": "docs/planning/engine-phase2/units.json",
+      "sha256": "48fbbb2656d4665e227115a4561bf2f7f3bd152acf4ecdb518e91052ff9447b1",
+      "scope": "B202 contract"
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "4f74bf83632e674d126d68a7ee84fb81123354259efc7d1321e811a72fdcab87",
+      "scope": "phase2 scope/protocol and B202 amendment"
+    },
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "a00bc027d508fb98efd60acae87785196345b98bfc1ab4df140db831eda00ec4",
+      "scope": "latest actual founder clarifications"
+    },
+    {
+      "path": "docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "scope": "prior read \u00a7\u00a71/3/9 retained in conversation; no new whole-file review"
+    },
+    {
+      "path": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "scope": "selected literal generalization/J01 duties via targeted rg, not complete reread"
+    }
+  ],
+  "primary_documentary_sources": [
+    {
+      "id": "R1",
+      "url": "https://docs.overturemaps.org/guides/places/",
+      "sections": "What is a place; core properties; confidence score; coverage/data quality",
+      "observed": "Place is a publisher-defined destination representation. Existence confidence is distinct from operating status; provider calibration and remaining duplicates/completeness limits are explicit.",
+      "implication": "Keep source place representation, establishment/episode and observed attributes separate; test grain and corrections rather than trust a generic POI confidence field.",
+      "limits": "Documentation only; no feature fetched, quality measured, exact-use assessment or market claim.",
+      "accessed_at": "2026-11-15T20:11:05Z",
+      "evidence_class": "primary documentary observation plus explicitly labeled coordinator inference"
+    },
+    {
+      "id": "R2",
+      "url": "https://docs.overturemaps.org/gers/",
+      "sections": "GERS is a system; what carries a GERS ID; matching your data",
+      "observed": "Registry, source bridges and change handling accompany identifiers; an external match requires ongoing maintenance. Registry membership determines the stated ID commitment.",
+      "implication": "External crosswalks can be useful inputs and baselines; their scope/version/lineage must survive. They are not universal canonical identity or an independent truth oracle.",
+      "limits": "No registry lookup, actual match or source authorization; identity-stability promises not independently tested.",
+      "accessed_at": "2026-11-15T20:11:05Z",
+      "evidence_class": "primary documentary observation plus explicitly labeled coordinator inference"
+    },
+    {
+      "id": "R3",
+      "url": "https://www.epa.gov/frs/frs-description",
+      "sections": "FRS Data",
+      "observed": "Program-origin site records are associated through a master site registry using attempted matching; updates can lag and source records retain separate authority.",
+      "implication": "Environmental/program/facility context is a candidate enrichment family and a concrete test of source identity versus derived facility grouping.",
+      "limits": "No site/program record accessed; no complete-coverage, environmental-condition or source-use claim.",
+      "accessed_at": "2026-11-15T20:11:05Z",
+      "evidence_class": "primary documentary observation plus explicitly labeled coordinator inference"
+    },
+    {
+      "id": "R4",
+      "url": "https://www.energy.gov/cmei/buildings/buildingsync",
+      "sections": "Project Overview",
+      "observed": "BuildingSync represents energy-audit snapshots and efficiency measures, with scoped model views.",
+      "implication": "Building performance/equipment is a candidate semantic extension; model inspection/reporting scope and measurements before inventing equipment identity or tenant attribution.",
+      "limits": "Schema existence does not establish available public audit rows, comparability, rights, current building condition, savings or demand.",
+      "accessed_at": "2026-11-15T20:11:05Z",
+      "evidence_class": "primary documentary observation plus explicitly labeled coordinator inference"
+    }
+  ],
+  "source_acts": "3search navigation queries;4exact primary-page opens;2finds within same Places page. No dataset/registry/API result or original capture accessed.",
+  "limits": "Four-page root intake limit met. Browser text scope only; no whole-web/source completeness or source-use renewal. No code/runtime/empirical experiment."
+}

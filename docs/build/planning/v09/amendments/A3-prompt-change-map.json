@@ -1,0 +1,52 @@
+{
+  "schema": "enargeia.A3-prompt-change-map/1",
+  "original": {
+    "path": "docs/build/planning/v09/amendments/archive/O205-decomposition-prompt.md",
+    "sha256": "0d977c5427b7aae362bfb21a660114d69acbac593f08cdabe0c7b5da88488de8",
+    "bytes": 30192
+  },
+  "successor": {
+    "path": "docs/decomposition-prompt.md",
+    "sha256": "a63dabc8da9258e0c80700fa1edbf46825f1477b2fbad9457867c7b97066b32a",
+    "bytes": 32195
+  },
+  "exact_replacements": [
+    {
+      "old": "# Enargeia v0.9 — frozen successor decomposition handoff",
+      "new": "# Enargeia v0.9.1 — A3-amended successor decomposition handoff"
+    },
+    {
+      "old": "This is the O205 documentary handoff for the already authorized fresh decomposition.",
+      "new": "This is the A3-amended successor to the O205 documentary handoff for the already authorized fresh decomposition. The original O205 prompt is preserved byte-for-byte at `docs/build/planning/v09/amendments/archive/O205-decomposition-prompt.md`. The actual A3 approval at `docs/build/planning/v09/amendments/A3-approval.json` authorizes the narrow source clarification and affected revalidation; it is not new implementation authorization."
+    },
+    {
+      "old": "| Adopted specification | `docs/2_canonical_design_spec_v0.9.md`; SHA256 `7d85522561ac27a7793f383528f44e72079e715da39623b16b1157685437487f` |",
+      "new": "| Current specification | `docs/2_canonical_design_spec_v0.9.1.md`; SHA256 `9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9` |"
+    },
+    {
+      "old": "| Adopted packet | `docs/design/engine-phase2/packet-index-v0.9-canonical.json`; SHA256 `d4ac64bb459910469708d51a6c700bdfcad56ed448c5d49ec431932dda1c21fa` |",
+      "new": "| Current additive packet | `docs/design/engine-phase2/packet-index-v0.9.1-canonical.json`; SHA256 `4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8` |"
+    },
+    {
+      "old": "The adopted packet is the current locator/ratification wrapper.",
+      "new": "The current additive packet pins the accepted v0.9 base wrapper and the approved A3 binding, text, review and actual approval. Inherit the complete accepted base graph, then apply only the exact A3 amendment; do not repin unchanged historical source identities. The old v0.9 canonical document and packet remain immutable. The adopted v0.9 packet is the base locator/ratification wrapper."
+    },
+    {
+      "old": "A fresh handoff review checks this transition and packaging, not another full upstream design review.",
+      "new": "A fresh handoff review checks this transition and packaging, not another full upstream design review. The A3 source addendum and affected packet extraction/reference/negative/conservation checks require fresh independent affected recheck before dependent reliance; prior O205 or upstream assurance does not certify these new bytes. This is a narrow source amendment, not a new research unit."
+    },
+    {
+      "old": "decompose-spec spec=docs/2_canonical_design_spec_v0.9.md",
+      "new": "decompose-spec spec=docs/2_canonical_design_spec_v0.9.1.md"
+    },
+    {
+      "old": "5. Preserve the five explicit port changes",
+      "new": "5. Apply `docs/design/engine-phase2/A3-fixture-consumption-binding.json` and the verbatim approved wording at `docs/design/engine-phase2/A3-approved-clarification.md` only to exact synthetic A3. Preserve whole-wrapper identity and all four consumed current fields, complete current closure, historical unavailability, actual validation, A3/A4 identity continuity and all independent current TX-P controls. Rebuild affected DATA00F1/DATA03B/DATA08/PROOF04 and actual consumers with full original duties; no blanket E/DATA06D block. Run complete A0→A1→A1R→A2→A3→A4→A5→A6; retained delivery remains separate. Expected ready/components-complete metadata is not actual proof. No public selector or persisted token is added.\n6. Preserve the five explicit port changes"
+    },
+    {
+      "old": "Reuse this exact proof; validate the successor manifest uses that same pattern and unchanged input identity rather than redundantly rerunning unchanged assurance.",
+      "new": "Reuse this exact O205 proof only for its unchanged v0.9 input and definitions; it does not assert that v0.9.1 is the same file. Verify byte conservation of the embedded v0.9 body and exact 226-ID/definition equality in the successor, with actual parser execution against v0.9.1 under the same pattern as an affected packaging check. The A3 addendum adds no requirement ID or changed compound meaning; do not reopen unchanged research assurance."
+    }
+  ],
+  "rule": "Applying these exact single-occurrence changes to frozen O205 yields current prompt; all other bytes unchanged."
+}

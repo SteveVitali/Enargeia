@@ -1,0 +1,94 @@
+{
+  "verdict": "CLOSED",
+  "scope": "Second affected-only recheck of SE-2a and SE-2b within the original integrated review; unchanged accepted SE-1, SE-2 core, cold scenarios 1/3 and other assurance reused.",
+  "verified_sha256": {
+    "docs/2_canonical_design_spec_v0.5_draft.md": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+    "docs/design/platform_v0_5/discovery.schema.json": "b9a0917653bba3973cccaf210b165c3556c40ed85f01094f840665f43dfb1ef7",
+    "docs/design/platform_v0_5/discovery.sql": "53a25489070aec16589fd10d46f1acdf9de08c8ffbba524780576af04cc52095",
+    "docs/design/platform_v0_5/discovery-protocol.md": "bff6917eb32da5cf625a1e09569f5b3e2ba17b8df573c336942d023acd146f33"
+  },
+  "pins_match": true,
+  "findings": [],
+  "closures": [
+    {
+      "id": "SE-2a",
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "path": "docs/design/platform_v0_5/discovery.schema.json",
+          "line": 397,
+          "selector": "/$defs/Page/properties/query_members; /$defs/Page/required"
+        },
+        {
+          "path": "docs/design/platform_v0_5/discovery.schema.json",
+          "line": 975,
+          "selector": "/$defs/QueryMemberRef"
+        },
+        {
+          "path": "docs/design/platform_v0_5/discovery.sql",
+          "line": 345,
+          "selector": "discovery_v02.assert_page_members"
+        },
+        {
+          "path": "docs/design/platform_v0_5/discovery-protocol.md",
+          "line": 103,
+          "selector": "Query membership versus coherent correction history"
+        },
+        {
+          "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+          "line": 908,
+          "selector": "11.4.1"
+        },
+        {
+          "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+          "line": 1147,
+          "selector": "13.1"
+        }
+      ],
+      "reason": "Mandatory exact per-page membership tuples separate the ordinary query projection from coherent semantic/correction history. Writer equality uses stored body/storage/publication intersection with sealed current_member; page hashing includes tuples. All-page union equals ordinary discovery_member projection, baseline equals complete seal. Client applies only tuples to query generation; complete groups remain intact."
+    },
+    {
+      "id": "SE-2b",
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "path": "docs/design/platform_v0_5/discovery.sql",
+          "line": 132,
+          "selector": "discovery_v02.clock_match"
+        },
+        {
+          "path": "docs/design/platform_v0_5/discovery-protocol.md",
+          "line": 113,
+          "selector": "Strict producer clock parsing"
+        },
+        {
+          "path": "docs/2_canonical_design_spec_v0.5_draft.md",
+          "line": 920,
+          "selector": "11.4.1 strict clock paragraph"
+        }
+      ],
+      "reason": "Anchored shared instant regex restricts hours00..23 and minute/second00..59 with supported precision; null/unknown/basis/year0000 guards precede conversion, both interval endpoints use the pattern and year guard, Gregorian cast exceptions return possible. Query bounds remain prevalidated separately."
+    }
+  ],
+  "cold_scenario_2": {
+    "status": "BOUNDED_PASS",
+    "producer": "Semantic same-claim correction under TX-A, exact projection/publication under TX-P, then trusted discovery writer and durable client.",
+    "inputs_types": "Existing semantic occurrence identity and corrected exact event/case/publication refs; closed discovery0.2 query and predecessor checkpoint; current source/repair authority; sealed current_member; coherent PublicationGroup plus closed QueryMemberRef tuples; exact retained core0.1 record identities.",
+    "transaction_failure": "Freeze/classify/seal current set under existing locks and bounds. Ordinary exit aborts window with coarse query_membership_changed after authority checks. No-exit retains old members and carries changed/new groups plus independent repair. Validate closed page/current release, assert exact membership intersection, then hash/persist page/request effect/token atomically. Client validates/dedups whole history groups, stages only query_members, verifies terminal count/set, then commits baseline replacement or changes updates. Invalid tuple/body/count, partial page or failed authority cannot advance complete checkpoint; retries preserve immutable request and page identity.",
+    "counterexamples_reasoned": [
+      "Current {A} plus correction-only B: empty query_members processes B history while query remains {A}.",
+      "Mixed new member B and correction-only C: only B joins query; full C correction remains owned.",
+      "Fresh baseline A plus B correction: all-page query_members union equals sealed {A}; terminal replacement excludes B.",
+      "Baseline A then zero-group changes: full current set retains A; changes checkpoint cannot export; fresh completed baseline yields A.",
+      "Area A to B ordinary exit: coarse reset before window; fresh baseline removes case only from query.",
+      "Forbidden T24:00:00, second60, year0000, null known value, invalid Gregorian date or invalid interval endpoint: bounded observation predicate returns possible, not normalized definite match."
+    ],
+    "external_prerequisites": "Admitted source and recipient repair authority; current scope/query permissions and retained valid predecessor/root membership; adopted finite candidate/member/page/budget/retention limits; actual installed and qualified PostgreSQL/schema/runtime/browser/client/export environments and required execution gates. No source, buyer or price selected.",
+    "ordinary_design_invention_needed": "None for the corrected membership/history and clock contracts; implementation and verification remain."
+  },
+  "limitations": [
+    "Static semantic/schema/DDL inspection and exact SHA256 checks only.",
+    "No PostgreSQL execution, runtime/concurrency/browser or standards-validation result claimed.",
+    "No repeated full audit or research; other accepted findings and cold scenarios 1/3 remain reused."
+  ]
+}

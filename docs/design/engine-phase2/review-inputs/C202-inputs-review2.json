@@ -1,0 +1,571 @@
+{
+  "schema": "enargeia.phase2.C202.inputs/1",
+  "unit": "C202",
+  "author": "/root/phase2_semantic_design",
+  "candidate_at": "2026-11-12T23:09:22Z",
+  "status": "grouped_R1_R2_corrected_frozen_pending_affected_independent_recheck",
+  "canonical_writer": "/root",
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "read_scope": "Full latest instruction file",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "sha256": "271a7aee9d100e594d32a94ee0bf928253ef77ba13146b50c0fd4066eaf51a10",
+      "read_scope": "Current state, C202 dependencies and founder decisions; navigation not evidence of acceptance",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "d0990cb4be3efe04e7f579b14b46df767675bc5ad7d79064e25bd0f1888c49f6",
+      "read_scope": "Full phase2 intent, authority, research, completion and review contract",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "991239c1788ac257da7b20bd1ea68755c1f41279de19845e18a74db4cd46fdd8",
+      "read_scope": "Exact C202 contract; file hashed as whole, other units not substantively analyzed",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "read_scope": "Full original founder intent",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/FOUNDER_AMENDMENT_2026-11-12.md",
+      "sha256": "edbff7d3ae842b79c52b008481fa4c559592c7a7457ef3186f903f29d9a4eaf2",
+      "read_scope": "Full original amendment",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_ASSESSMENT.md",
+      "sha256": "f05b3d3b1c9da4c6587ab0ea96d1418287873db54905f8f9b3af57f3cb884a5a",
+      "read_scope": "Original interpretation/gap map and initial primary-agent/evaluation source section; data-plane table contextual only",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "read_scope": "Full finding/requirement/evidence format; phase2 procedural overrides apply",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/04_cross_project_synthesis.md",
+      "sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+      "read_scope": "Full accepted comparative synthesis; no underlying comparator code reprobe",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/01_aletheia_probe.md",
+      "sha256": "58bb38b9bb8c7af00cb1b7c41b6d1572fa87e89c38ab9ca85f6e47660abb5846",
+      "read_scope": "Alternatives, ALE-VAL-1..5, open questions and emitted proposal rows",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/02_episteme_probe.md",
+      "sha256": "1372583ffdf6b6fe2959150853c2e24edc5d4198721c9624d48c257cb1d5a814",
+      "read_scope": "Alternatives, five validation duties, open questions and emitted proposal rows",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/03_eleutheria_probe.md",
+      "sha256": "bb0ee8d2d298188d31fff2b4598e609f89bb098452eefcf0628eb5145c22600a",
+      "read_scope": "Alternatives, O-ELE-01..08, open questions and emitted proposal rows",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/inherited-evidence-locators.json",
+      "sha256": "e103bd9d5e6ef276f40b0ae3c2fa12b9bf2725988d943545ed20857d07feba9d",
+      "read_scope": "Navigation and expected exact inherited file hashes",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_typed-identities-and-temporal-model.md",
+      "sha256": "ed9795a867c914709967b0824754d02d9ce87121806249fca98a1d6f1ef3adc8",
+      "read_scope": "Scope/findings, typed identities/time and full requirement tail; not original native evidence payloads",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F4_normalization-and-resolution-contracts.md",
+      "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+      "read_scope": "Sections 2/3/5 and full requirement tail; other material partial initial read",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G3_security-tenancy-accounts-and-access.md",
+      "sha256": "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+      "read_scope": "Section 6 and full requirement tail; headings for navigation",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/G4_production-jobs-and-agent-assistance.md",
+      "sha256": "72f42e2f23d87546caf68f0479a22f7067c990ef29e00384b84030c2b922018d",
+      "read_scope": "Sections 2..7 and full requirement tail; no runtime/code execution",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "read_scope": "Sections 2..5 and full requirement tail; sampling/loss/bounds retained as scoped unadopted proposals",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/I2_counterexamples-and-cross-system-test-matrix.md",
+      "sha256": "caf4dc21579bfe51ac830a354bedc042a0656a19a43970b525dab872daad59ae",
+      "read_scope": "Sections 2/3/5 and requirement tail; original T01..T24 and composition proof rules",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/2_canonical_design_spec_v0.5_draft.md",
+      "sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+      "read_scope": "Section 8; section 16 with targeted 16.3; section 21 with targeted 21.1 and remainder except truncated initial read; inherited contract, not successor approval",
+      "hash_observed_at": "2026-11-12T22:32:32Z",
+      "first_read_at": null,
+      "first_read_note": "Exact instant not instrumented; read during this C202 turn before candidate hash pass."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "read_scope": "Accepted annotation and \u00a7\u00a71\u20134; \u00a75 workload/temporal/J01; \u00a7\u00a76\u201310 scopes; full matching workload manifest separately read",
+      "hash_observed_at": "2026-11-12T22:39:23Z",
+      "first_read_at": null,
+      "first_read_note": "Read this C202 turn before author freeze; instant not separately instrumented."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/B201-workloads.json",
+      "sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3",
+      "read_scope": "Parsed entire manifest; inspected Q01\u2013Q17/C01\u2013C14, temporal contrast details, proof_contract/J01 and gates",
+      "hash_observed_at": "2026-11-12T22:39:23Z",
+      "first_read_at": null,
+      "first_read_note": "Read this C202 turn before author freeze; instant not separately instrumented."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201-C202-review.md",
+      "sha256": "ac686be2c957e8d40dd62e9c84bf419d384b19d72a6d108de864c838c053c8b0",
+      "read_scope": "Full grouped substantive review R1/R2/R3 closure conditions",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201-C202-correction-schema-check.json",
+      "sha256": "0402d531daa779698c364dad2da5749b95159f1fe8191681fefd480310b18904",
+      "read_scope": "Root structural check engine/input identities,178 instance outcomes; not semantic/runtime proof",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F2_artifacts/P01_contract.json",
+      "sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "read_scope": "Exact design_schema.$defs.Unknown; f1_bridge exact-act guard and F1UseScope act enumeration",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F3_artifacts/P01_contract.json",
+      "sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "read_scope": "Exact SubjectRef/TypedValue/TemporalExtent referenced definition closure; no source facts or artifacts read",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/F4_artifacts/P01_contract.json",
+      "sha256": "13a280fcab5fc3750503adcf3969638fe2ebe72d52928b89cb206f312e27bf17",
+      "read_scope": "schema_imports/import_contract and MappingProfile/NormalizationRequest/AssertionProposal/NormalizationResult shapes only",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D201-contracts.json",
+      "sha256": "bc0d25b4d9b17c9203355700a647f9aa66220bced01ade89a571faa6c2a126d2",
+      "read_scope": "Unaccepted co-design primitive shapes LogicalRef/NativeRef/VersionRef/Extent/Literal/Geometry/TypeRef/PredicateRef closure; copied as complete C202-local proposal definitions, no normative future dependency",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/D202-contracts.json",
+      "sha256": "8a3ca6d870bf2ff3fc8c43077734e25d4a917f29c694283370544729e5cb039a",
+      "read_scope": "Unaccepted co-design AssertionEffect/Subject/ValuePayload/EvidenceLocator closure and closed operator parameter schemas; sole output ownership reconciled into C202, not imported future authority",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201.md",
+      "sha256": "79c5439ad22fe4d21a566699d5791aeeecfc46c0e61c38c6cf7bdc412c2c0fbc",
+      "read_scope": "Corrected producer handoff/review correction including exact extract/store/derive separation, via direct author handoff",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C201-contracts.json",
+      "sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "read_scope": "Corrected native preservation V2 successor and packet schema; full exact referenced closure; bootstrap/acceptance/extraction correction examples; NativeAcceptancePolicyBinding",
+      "hash_observed_at": "2026-11-12T23:09:22Z",
+      "evidence_status": "accepted inherited/producer inputs as identified; D201/D202 co-design proposals unaccepted; scoped reading only"
+    }
+  ],
+  "required_dependency": {
+    "B201": {
+      "status": "accepted_exact_bytes_integrated",
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "workloads_path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/B201-workloads.json",
+      "workloads_sha256": "384c5d1483e48e9f58e23ad1cae1fc5d2de36e379fe9f23c0ea7e8e633d95fd3"
+    },
+    "C201": {
+      "status": "corrected_V2_and_exact_act_bridge_integrated",
+      "contracts_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57",
+      "report_sha256": "79c5439ad22fe4d21a566699d5791aeeecfc46c0e61c38c6cf7bdc412c2c0fbc",
+      "imports": "C201 typed packet and native V2 plus exact inherited F2 closure; no future D201/D202 schema refs"
+    }
+  },
+  "primary_sources": [
+    {
+      "id": "SEM-S01",
+      "title": "Magneto: Combining Small and Large Language Models for Schema Matching",
+      "url": "https://arxiv.org/html/2412.08194v2",
+      "version": "v2, 2025-06-17",
+      "inspected_scope": "Abstract; sections 1, 2.1/2.2, methodology context and section 8 limitations",
+      "finding": "F1",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S02",
+      "title": "Schema Matching with Large Language Models: an Experimental Study",
+      "url": "https://arxiv.org/html/2407.11852v1",
+      "version": "v1, 2024-07-16",
+      "inspected_scope": "Abstract, methods/task scopes, results/consistency/verification effort",
+      "finding": "F1",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S03",
+      "title": "DeepJoin: Joinable Table Discovery with Pre-trained Language Models",
+      "url": "https://www.vldb.org/pvldb/vol16/p2458-dong.pdf",
+      "version": "PVLDB 16, paper p2458",
+      "inspected_scope": "Abstract, section 2 definitions/problem and retrieval interpretation",
+      "finding": "F2",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S04",
+      "title": "MaDI-Bench: An End-to-End Data Integration Benchmark",
+      "url": "https://arxiv.org/html/2606.30371v2",
+      "version": "v2, 2026-10-05",
+      "inspected_scope": "Sections 1, 3.1, 3.3.3..3.3.5 and 3.4; no datasets/code fetched",
+      "finding": "F3",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S05",
+      "title": "Semantic Operators and Their Optimization: Enabling LLM-Based Data Processing with Accuracy Guarantees in LOTUS",
+      "url": "https://www.vldb.org/pvldb/vol18/p4171-patel.pdf",
+      "version": "PVLDB 18(11), 2025",
+      "inspected_scope": "Abstract and sections 2/3 reference-relative guarantee, proxies; targeted result context",
+      "finding": "F4",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S06",
+      "title": "Palimpzest: Optimizing AI-Powered Analytics with Declarative Query Processing",
+      "url": "https://www.vldb.org/cidrdb/papers/2025/p12-liu.pdf",
+      "version": "CIDR 2025",
+      "inspected_scope": "Sections 1..3; champion-model quality and operator-independence assumptions",
+      "finding": "F4",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S07",
+      "title": "DocETL: Agentic Query Rewriting and Evaluation for Complex Document Processing",
+      "url": "https://www.vldb.org/pvldb/vol18/p3035-shankar.pdf",
+      "version": "PVLDB 18(9), 2025",
+      "inspected_scope": "Abstract/introduction, rewrite/gleaning and validation-agent sections",
+      "finding": "F4",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S08",
+      "title": "Entity Matching using Large Language Models",
+      "url": "https://www.openproceedings.org/2025/conf/edbt/paper-81.pdf",
+      "version": "EDBT 2025",
+      "inspected_scope": "Abstract/introduction; prompt/generalization/rule explanation findings and cost limitations",
+      "finding": "F5",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S09",
+      "title": "Learning from Natural Language Explanations for Generalizable Entity Matching",
+      "url": "https://arxiv.org/html/2406.09330v1",
+      "version": "v1, 2024-06-13",
+      "inspected_scope": "Abstract/introduction, out-of-domain ablations and factuality evaluation subsection/App.F",
+      "finding": "F5",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S10",
+      "title": "R2RML: RDB to RDF Mapping Language",
+      "url": "https://www.w3.org/TR/r2rml/",
+      "version": "W3C Recommendation",
+      "inspected_scope": "Mapping/logical-table context, section 4.3 data errors and 4.4 default mappings",
+      "finding": "F6",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S11",
+      "title": "SKOS Simple Knowledge Organization System Reference",
+      "url": "https://www.w3.org/TR/skos-reference/",
+      "version": "W3C Recommendation",
+      "inspected_scope": "Section 10 mapping properties; 10.6.3..10.6.8 transitivity versus identity",
+      "finding": "F6",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S12",
+      "title": "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines",
+      "url": "https://arxiv.org/html/2310.03714v1",
+      "version": "v1, 2023-10-05",
+      "inspected_scope": "Modules/signatures, metrics/compiler description and App.E bootstrap selection",
+      "finding": "F6",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S13",
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "version": "2024-12-19 article; current page observed",
+      "inspected_scope": "Workflow/agent distinction and simplest-sufficient workflow advice; current tooling not adopted",
+      "finding": "F7",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S14",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "url": "https://arxiv.org/html/2406.13352v3",
+      "version": "v3",
+      "inspected_scope": "Defense/tool-filter discussion and Table 5 utility/security outcomes",
+      "finding": "F7",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S15",
+      "title": "Defeating Prompt Injections by Design (CaMeL)",
+      "url": "https://arxiv.org/html/2503.18813v2",
+      "version": "v2, 2025-06-24",
+      "inspected_scope": "Threat model/non-goals, component/capability design; limits and side-channel headings",
+      "finding": "F7",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    },
+    {
+      "id": "SEM-S16",
+      "title": "Introducing System One Models & Jev",
+      "url": "https://typesafe.ai/blog/introducing-system-one-models-and-jev",
+      "version": "2026-09-15 vendor technical article",
+      "inspected_scope": "Typed nongenerative decisions, reference-model workflow evaluation and stated nuances; no current API conformance or price adoption",
+      "finding": "F9",
+      "retrieved_on": "2026-11-12",
+      "observation_type": "primary_documentary_only",
+      "local_capture": null,
+      "limitations": "No experiment reproduced, no artifacts/dataset downloaded; applicability is explicitly bounded in note."
+    }
+  ],
+  "ancillary_opened_primary_documents": [
+    {
+      "url": "https://arxiv.org/html/2606.30371v1",
+      "disposition": "Read older version before inspecting initial source section; superseded by v2 for final reliance. Both are the same research work."
+    },
+    {
+      "url": "https://arxiv.org/abs/2609.08236",
+      "disposition": "Abstract/metadata opened while following an unreliable navigation lead to decision-model counterevidence. Actual title concerns safety-judge wrappers; not relied on and no claim about Jev derived from it."
+    }
+  ],
+  "research_bounds": {
+    "primary_opened_documents": 18,
+    "relied_on_primary_documents": 16,
+    "maximum_primary_documents": 18,
+    "source_dataset_acquisition": false,
+    "benchmark_dataset_or_code_download": false,
+    "comparator_reprobe": false,
+    "application_edits": false,
+    "runtime_experiment": false,
+    "paid_model_calls": false,
+    "accounts_installs_messages_publication": false,
+    "held_files_or_metadata": false
+  },
+  "source_identity_checks": {
+    "A204_sha256": "5eadb29f0123993d07a3c134b54f4652cacf3999e42d8d980f67911a239d6e92",
+    "v0_5_sha256": "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e"
+  },
+  "proposed_requirements": [
+    "REQ-P2-SEM-0001",
+    "REQ-P2-SEM-0002",
+    "REQ-P2-SEM-0003",
+    "REQ-P2-SEM-0004",
+    "REQ-P2-SEM-0005",
+    "REQ-P2-SEM-0006",
+    "REQ-P2-SEM-0007",
+    "REQ-P2-SEM-0008",
+    "REQ-P2-SEM-0009"
+  ],
+  "unused_reserved": "REQ-P2-SEM-0010..0100",
+  "outputs": [
+    {
+      "file": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C202.md",
+      "sha256": "8c3799731a4fa842125e5da8a228f6a60b59956f8b474204ad48e539aa950f0d",
+      "bytes": 105579
+    },
+    {
+      "file": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/C202-contracts.json",
+      "sha256": "559fa7c2626a4f1b5c0fddac3eaea88da8f6a0df5fd1fb9dc860c2dc2eb4b7b1",
+      "bytes": 596418
+    }
+  ],
+  "authoring_checks": {
+    "at": "2026-11-12T23:09:22Z",
+    "kind": "static_document_and_JSON_authoring_only_not_application_or_standards_runtime",
+    "checks": {
+      "json_parse": true,
+      "internal_definition_refs_resolve": true,
+      "markdown_fences_balanced": true,
+      "nine_unique_requirement_rows": true,
+      "all_twenty_scenarios_present": true,
+      "source_count_within_bound": true,
+      "six_inherited_primary_hashes_match": true,
+      "accepted_A204_hash_matches": true,
+      "frozen_v0_5_hash_matches": true
+    },
+    "not_run": [
+      "JSON Schema standards validator",
+      "application tests",
+      "runtime or API/UI execution",
+      "model or source evaluation",
+      "human adjudication"
+    ],
+    "json_parse": true,
+    "internal_and_external_schema_refs_resolve": true,
+    "markdown_fences_balanced": true,
+    "unique_proposed_requirements": 9,
+    "semantic_scenarios_present": 20,
+    "B201_and_frozen_C201_hashes_match": true,
+    "schema_instance_pairs": 10,
+    "schema_instance_expected_pass": 5,
+    "schema_instance_expected_reject": 5,
+    "standards_validator_execution": "Root jsonschema4.25.1 offline Draft202012: exact current schema +178 instance expectations PASS; structural only",
+    "semantic_cross_record_test_pairs": 4,
+    "B201_queries_bound": 17,
+    "B201_corrections_bound": 14,
+    "Q11_temporal_modes_bound": 7,
+    "J01_complete_actual_evidence_exit_required": true,
+    "journey_artifact_digests_recomputed_and_checked": 161,
+    "future_D201_D202_external_schema_dependencies": 0,
+    "semantic_guard_execution": "not run;10 explicit mutation expectations and4 earlier cross-record cases; affected substantive review pending"
+  },
+  "limitations": [
+    "Local hashes are observed candidate-pass identities; first-read instants were not instrumented.",
+    "Exact original source payloads and comparator code were not re-opened; inherited notes are accepted design evidence only.",
+    "All technical/workflow examples are design-only, not executed product tests.",
+    "Actual cash/token/human work measurements unavailable; no inferred zero or superiority."
+  ],
+  "review_correction": {
+    "review_sha256": "ac686be2c957e8d40dd62e9c84bf419d384b19d72a6d108de864c838c053c8b0",
+    "findings": [
+      "R1",
+      "joint_R2"
+    ],
+    "first_candidate_preserved": {
+      "C202-review1.md": "28a934198241076c07b8bb46300fa274515eaa973161fc9f0b9f4bd45703e789",
+      "C202-contracts-review1.json": "a569041b2a32d307deff4f24ff21780d934ec4f0e576a1c9c3dbce86fa24f0d7",
+      "C202-inputs-review1.json": "c8d2192d13e9415bff61fa6e91c8731baeb1a0618dda2d7356f6e6f1c47f1e9c"
+    },
+    "external_research_added": 0,
+    "new_requirements_added": 0,
+    "remaining": "Affected independent substantive recheck and separate later actual authority/runtime/empirical proof",
+    "standards_check_sha256": "0402d531daa779698c364dad2da5749b95159f1fe8191681fefd480310b18904"
+  }
+}

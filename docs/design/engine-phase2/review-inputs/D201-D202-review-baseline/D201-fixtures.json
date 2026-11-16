@@ -1,0 +1,3800 @@
+{
+  "schema": "D201-fixture-corpus/1",
+  "status": "normative designed expectations; no runtime, source or production activation proof",
+  "encoding": "C202-compatible fixture Python sorted compact ASCII JSON and SHA256; production engine-cjson/1 golden vectors separate in D201-contracts.json. Registered descriptor bodies are design-only evidence, not actual evaluations.",
+  "imports": [
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "sha256": "b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
+      "selector": "/x_review_journey",
+      "use": "exact native packet/batches/subjects/program/activation/declared synthetic authority and emitted proposals; no rewrite or production grant"
+    },
+    {
+      "path": "D202-contracts.json",
+      "selector": "/$defs/ContentManifest,DependencyManifest",
+      "use": "exact closed owner shapes"
+    }
+  ],
+  "environment": {
+    "production": false,
+    "scope": "fixture-scope",
+    "before": [
+      {
+        "scope_id": "fixture-scope",
+        "sequence": 0
+      }
+    ],
+    "after": [
+      {
+        "scope_id": "fixture-scope",
+        "sequence": 1
+      }
+    ],
+    "actual_commit_time_expected": "2026-11-12T12:17:00Z",
+    "publication_time_expected": "2026-11-12T12:18:00Z",
+    "query_time_expected": "2026-11-12T12:19:00Z",
+    "job": {
+      "id": "fixture-job",
+      "fence": 1,
+      "root": "fixture-root",
+      "cancel_generation": 3,
+      "cancelled": false
+    },
+    "current_policy_epoch": 3,
+    "current_controls": "all simulated; current query and publication exact-use gates must receive separate matching synthetic permits, never reuse derive as display/publish",
+    "scope_heads": [
+      {
+        "scope_id": "fixture-scope",
+        "kind": "scope_manifest",
+        "object_id": "fixture-scope",
+        "version": null,
+        "revision": 0
+      }
+    ]
+  },
+  "registry_additions": [
+    {
+      "ref": {
+        "kind": "AssertionVersion",
+        "id": "fixture-assertion-1",
+        "version": "1",
+        "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+      },
+      "body": {
+        "contract_type": "AcceptedAssertionEnvelope",
+        "assertion_id": "fixture-assertion-1",
+        "version": "1",
+        "proposal": {
+          "effect_id": "expected-status",
+          "operation": "assert",
+          "subject": {
+            "kind": "source_record",
+            "id": "source-record-permit-0007"
+          },
+          "predicate": {
+            "id": "predicate.source_permit_status",
+            "version": "1"
+          },
+          "value": {
+            "kind": "inherited_native",
+            "value": {
+              "kind": "NativeValue",
+              "cell": {
+                "state": "present",
+                "native_type": "string",
+                "native_value": "P",
+                "parse_state": "unparsed",
+                "representation_value": "P",
+                "precision": null,
+                "timezone": null,
+                "reason": "literal only; no canonical meaning asserted",
+                "policy_ref": {
+                  "id": "synthetic-field-policy",
+                  "version": "1"
+                }
+              }
+            }
+          },
+          "object": null,
+          "polarity": "asserts",
+          "origin": "source_semantic_mapping",
+          "valid_extent": {
+            "shape": "unknown",
+            "lower": null,
+            "upper": null,
+            "lower_state": "unknown",
+            "upper_state": "unknown",
+            "bounds": "unknown",
+            "uncertainty_reason": "source effective relation interval undocumented"
+          },
+          "support": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "batch_ref": {
+                "kind": "C201.NativeAcceptedBatchV2",
+                "id": "native-batch-v2-1"
+              },
+              "locator_ref": {
+                "kind": "evidence_locator",
+                "id": "native-v2-1-locator-status",
+                "version": "1",
+                "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+              },
+              "selector": "/fields/status",
+              "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+            }
+          ],
+          "contrary": [],
+          "program_ref": {
+            "id": "program-1",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "emission_rule_ref": {
+            "id": "emit-native-status",
+            "version": "1",
+            "kind": "EmissionRule",
+            "schema_version": "1",
+            "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+          },
+          "replaces": [],
+          "cause": "initial",
+          "produced_at": "2026-11-12T12:16:00Z",
+          "knowledge_commit": null,
+          "extraction_ref": {
+            "kind": "extraction_run",
+            "id": "permit-extraction",
+            "version": "1",
+            "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          },
+          "mapping_ref": {
+            "kind": "SemanticMappingProfile",
+            "id": "permit-profile-1",
+            "version": "1",
+            "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+          },
+          "rule_model_ref": null,
+          "anomaly_codes": [
+            "BROADER_CODE_NOT_NARROWED"
+          ],
+          "conflict_group": null,
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "approved_join_ref": null,
+          "native_preservation_refs": [
+            {
+              "kind": "NativePreservationProfile",
+              "id": "preserve-permit",
+              "version": "1",
+              "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+            }
+          ],
+          "observation_clocks": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "clock": {
+                "native_value": null,
+                "lower": "2026-11-12T12:00:00Z",
+                "upper": "2026-11-12T12:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "role": "actual_capture_interval",
+                "evidence_refs": [
+                  "permit-row-capture"
+                ],
+                "unknown_reason": null
+              }
+            }
+          ],
+          "output_grain": "one assertion per native permit occurrence/status field",
+          "inherited_valid_extent": {
+            "kind": "unknown",
+            "domain": "unknown",
+            "start": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "end": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "bounds": "unknown",
+            "uncertainty_basis": "unknown",
+            "meaning": "Source relation effective time undocumented",
+            "evidence_refs": [
+              "synthetic-codebook"
+            ],
+            "limitations": [
+              "Capture is not effective time"
+            ]
+          }
+        },
+        "knowledge_commit": {
+          "scope_id": "fixture-scope",
+          "sequence": 1
+        },
+        "retention_ref": {
+          "kind": "retention_policy",
+          "id": "scenario-retention",
+          "version": "1",
+          "digest": "02f8a68ff7057b873326cc72743e88b8ccd66629d8570be3b29234d615e20afb"
+        },
+        "semantic_digest": "248e74fa1bd9253e05b4abf01ae903c98ba9caeba04e16dd7f1191ec4100eb17"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "AssertionVersion",
+        "id": "fixture-assertion-2",
+        "version": "1",
+        "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+      },
+      "body": {
+        "contract_type": "AcceptedAssertionEnvelope",
+        "assertion_id": "fixture-assertion-2",
+        "version": "1",
+        "proposal": {
+          "effect_id": "expected-scoped-relation",
+          "operation": "assert",
+          "subject": {
+            "kind": "source_record",
+            "id": "source-record-permit-0007"
+          },
+          "predicate": {
+            "id": "predicate.source_declared_shared_site",
+            "version": "1"
+          },
+          "value": {
+            "kind": "inherited_native",
+            "value": {
+              "kind": "EntityLinkValue",
+              "target": {
+                "kind": "source_record",
+                "id": "source-record-licence-L001"
+              },
+              "target_type": "License",
+              "relation_scope": "Publisher-declared shared-site association via related_permit_id; no operator identity/current effective interval"
+            }
+          },
+          "object": null,
+          "polarity": "asserts",
+          "origin": "source_semantic_mapping",
+          "valid_extent": {
+            "shape": "unknown",
+            "lower": null,
+            "upper": null,
+            "lower_state": "unknown",
+            "upper_state": "unknown",
+            "bounds": "unknown",
+            "uncertainty_reason": "source effective relation interval undocumented"
+          },
+          "support": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "batch_ref": {
+                "kind": "C201.NativeAcceptedBatchV2",
+                "id": "native-batch-v2-1"
+              },
+              "locator_ref": {
+                "kind": "evidence_locator",
+                "id": "native-v2-1-locator-record_id",
+                "version": "1",
+                "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+              },
+              "selector": "/fields/record_id",
+              "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+            },
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-licence-v2-1"
+              },
+              "batch_ref": {
+                "kind": "C201.NativeAcceptedBatchV2",
+                "id": "native-licence-batch-v2-1"
+              },
+              "locator_ref": {
+                "kind": "evidence_locator",
+                "id": "native-licence-v2-1-locator-related_permit_id",
+                "version": "1",
+                "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+              },
+              "selector": "/fields/related_permit_id",
+              "representation_digest": "6207a1ef41388cc69b2e992435c41e6991fa8d97db6c5b4896935a905d9d3bcf"
+            }
+          ],
+          "contrary": [],
+          "program_ref": {
+            "id": "program-1",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "emission_rule_ref": {
+            "id": "emit-scoped-relation",
+            "version": "1",
+            "kind": "EmissionRule",
+            "schema_version": "1",
+            "digest": "51de40de93b7de034a611858caa917223891e11c4d9a83bdfb42ffd2485dfae1"
+          },
+          "replaces": [],
+          "cause": "initial",
+          "produced_at": "2026-11-12T12:16:00Z",
+          "knowledge_commit": null,
+          "extraction_ref": {
+            "kind": "extraction_run",
+            "id": "permit-extraction",
+            "version": "1",
+            "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          },
+          "mapping_ref": {
+            "kind": "SemanticMappingProfile",
+            "id": "permit-profile-1",
+            "version": "1",
+            "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+          },
+          "rule_model_ref": null,
+          "anomaly_codes": [
+            "VALID_INTERVAL_UNKNOWN"
+          ],
+          "conflict_group": null,
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "approved_join_ref": {
+            "id": "approved-join-1",
+            "version": "1",
+            "kind": "ApprovedJoinContract",
+            "schema_version": "1",
+            "digest": "52c542f3e4f9547b26e77cea423b99f0e586d707de9b1ccc67894556d72cdc96"
+          },
+          "native_preservation_refs": [
+            {
+              "kind": "NativePreservationProfile",
+              "id": "preserve-permit",
+              "version": "1",
+              "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+            },
+            {
+              "kind": "NativePreservationProfile",
+              "id": "preserve-licence",
+              "version": "1",
+              "digest": "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+            }
+          ],
+          "observation_clocks": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "clock": {
+                "native_value": null,
+                "lower": "2026-11-12T12:00:00Z",
+                "upper": "2026-11-12T12:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "role": "actual_capture_interval",
+                "evidence_refs": [
+                  "permit-row-capture"
+                ],
+                "unknown_reason": null
+              }
+            },
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-licence-v2-1"
+              },
+              "clock": {
+                "native_value": null,
+                "lower": "2026-11-12T12:00:00Z",
+                "upper": "2026-11-12T12:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "role": "actual_capture_interval",
+                "evidence_refs": [
+                  "licence-row-capture"
+                ],
+                "unknown_reason": null
+              }
+            }
+          ],
+          "output_grain": "one source-qualified permit/licence relation per distinct witness",
+          "inherited_valid_extent": {
+            "kind": "unknown",
+            "domain": "unknown",
+            "start": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "end": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "bounds": "unknown",
+            "uncertainty_basis": "unknown",
+            "meaning": "Source relation effective time undocumented",
+            "evidence_refs": [
+              "synthetic-codebook"
+            ],
+            "limitations": [
+              "Capture is not effective time"
+            ]
+          }
+        },
+        "knowledge_commit": {
+          "scope_id": "fixture-scope",
+          "sequence": 1
+        },
+        "retention_ref": {
+          "kind": "retention_policy",
+          "id": "scenario-retention",
+          "version": "1",
+          "digest": "02f8a68ff7057b873326cc72743e88b8ccd66629d8570be3b29234d615e20afb"
+        },
+        "semantic_digest": "a1782d539105ac8904df4c04e680c1425feb41a1aa373988b546dcc2cd323b11"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ReverseIndex",
+        "id": "fixture-reverse",
+        "version": "1",
+        "digest": "489c424b0e9dd401e8dc2fc5608d7999a437bb6ecb916d337acd504198f0915e"
+      },
+      "body": {
+        "scope": "fixture-scope",
+        "known": 0,
+        "edges": []
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ImpactManifest",
+        "id": "fixture-impact",
+        "version": "1",
+        "digest": "79545a9795749bdb4345ed8cd362e851a5743c9d0152aab7ff1a76dc161e491a"
+      },
+      "body": {
+        "base": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 0
+          }
+        ],
+        "new_assertions": [
+          "fixture-assertion-1",
+          "fixture-assertion-2"
+        ],
+        "closures": [],
+        "complete": true,
+        "existing_dependents": []
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "SemanticValidator",
+        "id": "fixture-validator",
+        "version": "1",
+        "digest": "7d898c463b433b53ae844140f9a0a07c0fd1cbdc2739e1077bb4f39326e01f44"
+      },
+      "body": {
+        "registered_contracts": [
+          "C201",
+          "C202",
+          "D201",
+          "D202"
+        ],
+        "mode": "synthetic_design_only"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "OntologyModule",
+        "id": "fixture-native-domain",
+        "version": "1",
+        "digest": "fa9419db751c3f8fa8e30bb04fb23755330a9f476a4ac388d798c490caf14a7d"
+      },
+      "body": {
+        "types": [
+          {
+            "id": "Permit",
+            "class": "source_record"
+          },
+          {
+            "id": "License",
+            "class": "source_record"
+          }
+        ],
+        "predicates": [
+          {
+            "id": "predicate.source_permit_status",
+            "kind": "native",
+            "domain": "Permit"
+          },
+          {
+            "id": "predicate.source_declared_shared_site",
+            "kind": "source_link",
+            "domain": "Permit",
+            "range": "License",
+            "semantics": "association"
+          }
+        ],
+        "no_real_world_identity": true
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ResolutionView",
+        "id": "fixture-no-equality",
+        "version": "1",
+        "digest": "2a1bbade5e85d58a83bf7907d6be0b7ce38ebb6dcaff23fe4c01f81752b428dc"
+      },
+      "body": {
+        "scope": "fixture-scope",
+        "groups": [],
+        "source_records_are_not_entities": true
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "Coverage",
+        "id": "fixture-coverage",
+        "version": "1",
+        "digest": "9e0d67e23a03b85115ea08cf38d92c43316db6778a7a088bfd8529125b08b7f6"
+      },
+      "body": {
+        "native_batches": [
+          {
+            "contract_owner": "C201.NativeAcceptedBatchV2",
+            "id": "native-batch-v2-1",
+            "evidence_locator": "synthetic://native-ready-outbox-1"
+          },
+          {
+            "contract_owner": "C201.NativeAcceptedBatchV2",
+            "id": "native-licence-batch-v2-1",
+            "evidence_locator": "synthetic://licence-native-ready-outbox"
+          }
+        ],
+        "observations": [
+          "native-v2-1",
+          "native-licence-v2-1"
+        ],
+        "scope": "purposive_positive_sample_only",
+        "population_complete": false,
+        "known": {
+          "scope_id": "fixture-scope",
+          "sequence": 1
+        }
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "QueryCompiler",
+        "id": "engine-query",
+        "version": "1",
+        "digest": "8f0ae5cece6b6d737ed9391f925f2507c47d4cbd33ae8d41895550bdd02f9c17"
+      },
+      "body": "engine-query/1 fixture contract",
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ComponentSnapshot",
+        "id": "fixture-canonical_manifest",
+        "version": "1",
+        "digest": "0775727ac94865bf616835ddcc9df364827f6fd4759d31473efef4db50362923"
+      },
+      "body": {
+        "kind": "canonical_manifest",
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-1",
+            "version": "1",
+            "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+          },
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "source_link_assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "canonical_manifest": {
+          "kind": "ContentManifest",
+          "id": "fixture-content",
+          "version": "1",
+          "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+        },
+        "required": true
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "Schema",
+        "id": "fixture-canonical_manifest-schema",
+        "version": "1",
+        "digest": "c2ef3b392ccba48ec11272549816a9b60e2dba8552ab74195cc5b1f4f8f00384"
+      },
+      "body": {
+        "kind": "canonical_manifest",
+        "version": "1"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ValidationReceipt",
+        "id": "fixture-canonical_manifest-validated",
+        "version": "1",
+        "digest": "4d81b76b5f5418fff8cb918049f025c741811e06710eea59536bbda21fa461c8"
+      },
+      "body": {
+        "component": {
+          "kind": "ComponentSnapshot",
+          "id": "fixture-canonical_manifest",
+          "version": "1",
+          "digest": "0775727ac94865bf616835ddcc9df364827f6fd4759d31473efef4db50362923"
+        },
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "expected_exact_assertions": 2,
+        "scope": "synthetic_expected_not_executed"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ComponentSnapshot",
+        "id": "fixture-pg_serving",
+        "version": "1",
+        "digest": "a8e24b7e02d1800f75feac00d008fafc18c5740d58b8225699c1a3fe3ba98c8e"
+      },
+      "body": {
+        "kind": "pg_serving",
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-1",
+            "version": "1",
+            "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+          },
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "source_link_assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "canonical_manifest": {
+          "kind": "ContentManifest",
+          "id": "fixture-content",
+          "version": "1",
+          "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+        },
+        "required": true
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "Schema",
+        "id": "fixture-pg_serving-schema",
+        "version": "1",
+        "digest": "6500915df838448131e96221c6d2bbc800810a655702f472c7069bd606adfbcd"
+      },
+      "body": {
+        "kind": "pg_serving",
+        "version": "1"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ValidationReceipt",
+        "id": "fixture-pg_serving-validated",
+        "version": "1",
+        "digest": "a30d7825ab230e975c9968ddd811493764a6d595ae21f8b8390afe03c583e5b3"
+      },
+      "body": {
+        "component": {
+          "kind": "ComponentSnapshot",
+          "id": "fixture-pg_serving",
+          "version": "1",
+          "digest": "a8e24b7e02d1800f75feac00d008fafc18c5740d58b8225699c1a3fe3ba98c8e"
+        },
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "expected_exact_assertions": 2,
+        "scope": "synthetic_expected_not_executed"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ComponentSnapshot",
+        "id": "fixture-key_index",
+        "version": "1",
+        "digest": "c54e91bc5794d933a55d558bdc222e3bbaa3882de15bd8e030bf98070068a19b"
+      },
+      "body": {
+        "kind": "key_index",
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-1",
+            "version": "1",
+            "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+          },
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "source_link_assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "canonical_manifest": {
+          "kind": "ContentManifest",
+          "id": "fixture-content",
+          "version": "1",
+          "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+        },
+        "required": true
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "Schema",
+        "id": "fixture-key_index-schema",
+        "version": "1",
+        "digest": "6d9563fc5f4e4a06f9454297d5f285376e1243529bed1b2be5e6470360dedf4b"
+      },
+      "body": {
+        "kind": "key_index",
+        "version": "1"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ValidationReceipt",
+        "id": "fixture-key_index-validated",
+        "version": "1",
+        "digest": "00dadc41c17bf2375942b1f2913444cbc1f82ee708ac1fb56b13180a4b806382"
+      },
+      "body": {
+        "component": {
+          "kind": "ComponentSnapshot",
+          "id": "fixture-key_index",
+          "version": "1",
+          "digest": "c54e91bc5794d933a55d558bdc222e3bbaa3882de15bd8e030bf98070068a19b"
+        },
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "expected_exact_assertions": 2,
+        "scope": "synthetic_expected_not_executed"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ComponentSnapshot",
+        "id": "fixture-lineage_index",
+        "version": "1",
+        "digest": "054f8efb9966bab008db8c23423a305b417e37d24561622b475e9f8502fd4203"
+      },
+      "body": {
+        "kind": "lineage_index",
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-1",
+            "version": "1",
+            "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+          },
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "source_link_assertions": [
+          {
+            "kind": "AssertionVersion",
+            "id": "fixture-assertion-2",
+            "version": "1",
+            "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+          }
+        ],
+        "canonical_manifest": {
+          "kind": "ContentManifest",
+          "id": "fixture-content",
+          "version": "1",
+          "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+        },
+        "required": true
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "Schema",
+        "id": "fixture-lineage_index-schema",
+        "version": "1",
+        "digest": "5ccaf6f05308feee4fc38525689723c9a9b8458277534977762a4b91f8488bca"
+      },
+      "body": {
+        "kind": "lineage_index",
+        "version": "1"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    },
+    {
+      "ref": {
+        "kind": "ValidationReceipt",
+        "id": "fixture-lineage_index-validated",
+        "version": "1",
+        "digest": "c08dddc5d8474c69037363f60de81d6d997aa882ae8d36979b30e70557ed1731"
+      },
+      "body": {
+        "component": {
+          "kind": "ComponentSnapshot",
+          "id": "fixture-lineage_index",
+          "version": "1",
+          "digest": "054f8efb9966bab008db8c23423a305b417e37d24561622b475e9f8502fd4203"
+        },
+        "vector": [
+          {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          }
+        ],
+        "expected_exact_assertions": 2,
+        "scope": "synthetic_expected_not_executed"
+      },
+      "codec": "fixture-python-json-ascii/1",
+      "digest_subject": "body"
+    }
+  ],
+  "content_manifest": {
+    "contract_type": "ContentManifest",
+    "artifact": {
+      "kind": "ContentManifest",
+      "id": "fixture-content",
+      "version": "1",
+      "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+    },
+    "storage_form": "inline",
+    "base_snapshot": [
+      {
+        "scope_id": "fixture-scope",
+        "sequence": 0
+      }
+    ],
+    "assertion_effects": [
+      {
+        "effect_id": "expected-status",
+        "operation": "assert",
+        "subject": {
+          "kind": "source_record",
+          "id": "source-record-permit-0007"
+        },
+        "predicate": {
+          "id": "predicate.source_permit_status",
+          "version": "1"
+        },
+        "value": {
+          "kind": "inherited_native",
+          "value": {
+            "kind": "NativeValue",
+            "cell": {
+              "state": "present",
+              "native_type": "string",
+              "native_value": "P",
+              "parse_state": "unparsed",
+              "representation_value": "P",
+              "precision": null,
+              "timezone": null,
+              "reason": "literal only; no canonical meaning asserted",
+              "policy_ref": {
+                "id": "synthetic-field-policy",
+                "version": "1"
+              }
+            }
+          }
+        },
+        "object": null,
+        "polarity": "asserts",
+        "origin": "source_semantic_mapping",
+        "valid_extent": {
+          "shape": "unknown",
+          "lower": null,
+          "upper": null,
+          "lower_state": "unknown",
+          "upper_state": "unknown",
+          "bounds": "unknown",
+          "uncertainty_reason": "source effective relation interval undocumented"
+        },
+        "support": [
+          {
+            "observation_ref": {
+              "kind": "C201.NativeObservationV2",
+              "id": "native-v2-1"
+            },
+            "batch_ref": {
+              "kind": "C201.NativeAcceptedBatchV2",
+              "id": "native-batch-v2-1"
+            },
+            "locator_ref": {
+              "kind": "evidence_locator",
+              "id": "native-v2-1-locator-status",
+              "version": "1",
+              "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+            },
+            "selector": "/fields/status",
+            "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+          }
+        ],
+        "contrary": [],
+        "program_ref": {
+          "id": "program-1",
+          "version": "1",
+          "kind": "SemanticProgram",
+          "schema_version": "1",
+          "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+        },
+        "emission_rule_ref": {
+          "id": "emit-native-status",
+          "version": "1",
+          "kind": "EmissionRule",
+          "schema_version": "1",
+          "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+        },
+        "replaces": [],
+        "cause": "initial",
+        "produced_at": "2026-11-12T12:16:00Z",
+        "knowledge_commit": null,
+        "extraction_ref": {
+          "kind": "extraction_run",
+          "id": "permit-extraction",
+          "version": "1",
+          "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+        },
+        "mapping_ref": {
+          "kind": "SemanticMappingProfile",
+          "id": "permit-profile-1",
+          "version": "1",
+          "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+        },
+        "rule_model_ref": null,
+        "anomaly_codes": [
+          "BROADER_CODE_NOT_NARROWED"
+        ],
+        "conflict_group": null,
+        "current_policy_binding": {
+          "f1_schema_contract_version": "1.0.0",
+          "f1_evaluation": {
+            "id": "semantic-execution-use",
+            "request_scope": {
+              "resource_versions": [
+                {
+                  "id": "synthetic-resource",
+                  "version": "1"
+                },
+                {
+                  "id": "synthetic-licence-resource",
+                  "version": "1"
+                },
+                {
+                  "id": "permit-codebook-resource",
+                  "version": "1"
+                },
+                {
+                  "id": "licence-codebook-resource",
+                  "version": "1"
+                }
+              ],
+              "field_policy_versions": [
+                {
+                  "id": "scenario-field-policy",
+                  "version": "1"
+                }
+              ],
+              "actors": [
+                "scenario-semantic-executor"
+              ],
+              "act": "derive",
+              "purpose": "finite synthetic source-semantic journey",
+              "channels": [
+                "internal_design"
+              ],
+              "recipients": [
+                "scenario-semantic-staging"
+              ],
+              "source_jurisdictions": [
+                "scenario-jurisdiction"
+              ],
+              "actor_nexus": {
+                "value": "scenario-jurisdiction",
+                "unknown_owner": null
+              },
+              "recipient_jurisdictions": [
+                {
+                  "value": "local-synthetic-fixture-only",
+                  "unknown_owner": null
+                }
+              ],
+              "processors": [
+                {
+                  "value": "local-synthetic-fixture-only",
+                  "unknown_owner": null
+                }
+              ],
+              "storage_locations": [
+                {
+                  "value": "local-synthetic-fixture-only",
+                  "unknown_owner": null
+                }
+              ],
+              "valid_from": "2026-11-12T11:50:00Z",
+              "valid_until": "2026-11-13T12:00:00Z"
+            },
+            "input_lineage_refs": [
+              {
+                "id": "scenario-use-decision",
+                "version": "1"
+              }
+            ],
+            "policy_epoch": 3,
+            "evaluated_at": "2026-11-12T12:15:00Z",
+            "valid_until": "2026-11-13T12:00:00Z",
+            "result": "permit",
+            "decision_versions": [
+              {
+                "id": "scenario-use-decision",
+                "version": "1"
+              }
+            ],
+            "allowed_projection_ref": "scenario-projection",
+            "required_notice_refs": [],
+            "reason_codes": [
+              "SYNTHETIC_EXACT_ACT_DERIVE"
+            ],
+            "recheck_at_publish": true
+          },
+          "evaluation_evidence_locator": "scenario://semantic-execution-use",
+          "evaluation_evidence_sha256": null,
+          "retention_ref": {
+            "id": "scenario-retention",
+            "version": "1"
+          },
+          "current_policy_epoch_at_gate": 3,
+          "gate_act": "derive"
+        },
+        "activation_ref": {
+          "id": "activation-1",
+          "version": "1",
+          "kind": "ActivationBinding",
+          "schema_version": "1",
+          "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+        },
+        "approved_join_ref": null,
+        "native_preservation_refs": [
+          {
+            "kind": "NativePreservationProfile",
+            "id": "preserve-permit",
+            "version": "1",
+            "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+          }
+        ],
+        "observation_clocks": [
+          {
+            "observation_ref": {
+              "kind": "C201.NativeObservationV2",
+              "id": "native-v2-1"
+            },
+            "clock": {
+              "native_value": null,
+              "lower": "2026-11-12T12:00:00Z",
+              "upper": "2026-11-12T12:00:00Z",
+              "precision": "instant",
+              "timezone": "UTC",
+              "role": "actual_capture_interval",
+              "evidence_refs": [
+                "permit-row-capture"
+              ],
+              "unknown_reason": null
+            }
+          }
+        ],
+        "output_grain": "one assertion per native permit occurrence/status field",
+        "inherited_valid_extent": {
+          "kind": "unknown",
+          "domain": "unknown",
+          "start": {
+            "state": "unknown",
+            "clock": null,
+            "unknown": {
+              "reason": "No effective interval documented",
+              "owner": "semantic-owner",
+              "blocks": [
+                "current-cooccupancy"
+              ],
+              "readout": "unknown effective time"
+            }
+          },
+          "end": {
+            "state": "unknown",
+            "clock": null,
+            "unknown": {
+              "reason": "No effective interval documented",
+              "owner": "semantic-owner",
+              "blocks": [
+                "current-cooccupancy"
+              ],
+              "readout": "unknown effective time"
+            }
+          },
+          "bounds": "unknown",
+          "uncertainty_basis": "unknown",
+          "meaning": "Source relation effective time undocumented",
+          "evidence_refs": [
+            "synthetic-codebook"
+          ],
+          "limitations": [
+            "Capture is not effective time"
+          ]
+        }
+      },
+      {
+        "effect_id": "expected-scoped-relation",
+        "operation": "assert",
+        "subject": {
+          "kind": "source_record",
+          "id": "source-record-permit-0007"
+        },
+        "predicate": {
+          "id": "predicate.source_declared_shared_site",
+          "version": "1"
+        },
+        "value": {
+          "kind": "inherited_native",
+          "value": {
+            "kind": "EntityLinkValue",
+            "target": {
+              "kind": "source_record",
+              "id": "source-record-licence-L001"
+            },
+            "target_type": "License",
+            "relation_scope": "Publisher-declared shared-site association via related_permit_id; no operator identity/current effective interval"
+          }
+        },
+        "object": null,
+        "polarity": "asserts",
+        "origin": "source_semantic_mapping",
+        "valid_extent": {
+          "shape": "unknown",
+          "lower": null,
+          "upper": null,
+          "lower_state": "unknown",
+          "upper_state": "unknown",
+          "bounds": "unknown",
+          "uncertainty_reason": "source effective relation interval undocumented"
+        },
+        "support": [
+          {
+            "observation_ref": {
+              "kind": "C201.NativeObservationV2",
+              "id": "native-v2-1"
+            },
+            "batch_ref": {
+              "kind": "C201.NativeAcceptedBatchV2",
+              "id": "native-batch-v2-1"
+            },
+            "locator_ref": {
+              "kind": "evidence_locator",
+              "id": "native-v2-1-locator-record_id",
+              "version": "1",
+              "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+            },
+            "selector": "/fields/record_id",
+            "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+          },
+          {
+            "observation_ref": {
+              "kind": "C201.NativeObservationV2",
+              "id": "native-licence-v2-1"
+            },
+            "batch_ref": {
+              "kind": "C201.NativeAcceptedBatchV2",
+              "id": "native-licence-batch-v2-1"
+            },
+            "locator_ref": {
+              "kind": "evidence_locator",
+              "id": "native-licence-v2-1-locator-related_permit_id",
+              "version": "1",
+              "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+            },
+            "selector": "/fields/related_permit_id",
+            "representation_digest": "6207a1ef41388cc69b2e992435c41e6991fa8d97db6c5b4896935a905d9d3bcf"
+          }
+        ],
+        "contrary": [],
+        "program_ref": {
+          "id": "program-1",
+          "version": "1",
+          "kind": "SemanticProgram",
+          "schema_version": "1",
+          "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+        },
+        "emission_rule_ref": {
+          "id": "emit-scoped-relation",
+          "version": "1",
+          "kind": "EmissionRule",
+          "schema_version": "1",
+          "digest": "51de40de93b7de034a611858caa917223891e11c4d9a83bdfb42ffd2485dfae1"
+        },
+        "replaces": [],
+        "cause": "initial",
+        "produced_at": "2026-11-12T12:16:00Z",
+        "knowledge_commit": null,
+        "extraction_ref": {
+          "kind": "extraction_run",
+          "id": "permit-extraction",
+          "version": "1",
+          "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+        },
+        "mapping_ref": {
+          "kind": "SemanticMappingProfile",
+          "id": "permit-profile-1",
+          "version": "1",
+          "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+        },
+        "rule_model_ref": null,
+        "anomaly_codes": [
+          "VALID_INTERVAL_UNKNOWN"
+        ],
+        "conflict_group": null,
+        "current_policy_binding": {
+          "f1_schema_contract_version": "1.0.0",
+          "f1_evaluation": {
+            "id": "semantic-execution-use",
+            "request_scope": {
+              "resource_versions": [
+                {
+                  "id": "synthetic-resource",
+                  "version": "1"
+                },
+                {
+                  "id": "synthetic-licence-resource",
+                  "version": "1"
+                },
+                {
+                  "id": "permit-codebook-resource",
+                  "version": "1"
+                },
+                {
+                  "id": "licence-codebook-resource",
+                  "version": "1"
+                }
+              ],
+              "field_policy_versions": [
+                {
+                  "id": "scenario-field-policy",
+                  "version": "1"
+                }
+              ],
+              "actors": [
+                "scenario-semantic-executor"
+              ],
+              "act": "derive",
+              "purpose": "finite synthetic source-semantic journey",
+              "channels": [
+                "internal_design"
+              ],
+              "recipients": [
+                "scenario-semantic-staging"
+              ],
+              "source_jurisdictions": [
+                "scenario-jurisdiction"
+              ],
+              "actor_nexus": {
+                "value": "scenario-jurisdiction",
+                "unknown_owner": null
+              },
+              "recipient_jurisdictions": [
+                {
+                  "value": "local-synthetic-fixture-only",
+                  "unknown_owner": null
+                }
+              ],
+              "processors": [
+                {
+                  "value": "local-synthetic-fixture-only",
+                  "unknown_owner": null
+                }
+              ],
+              "storage_locations": [
+                {
+                  "value": "local-synthetic-fixture-only",
+                  "unknown_owner": null
+                }
+              ],
+              "valid_from": "2026-11-12T11:50:00Z",
+              "valid_until": "2026-11-13T12:00:00Z"
+            },
+            "input_lineage_refs": [
+              {
+                "id": "scenario-use-decision",
+                "version": "1"
+              }
+            ],
+            "policy_epoch": 3,
+            "evaluated_at": "2026-11-12T12:15:00Z",
+            "valid_until": "2026-11-13T12:00:00Z",
+            "result": "permit",
+            "decision_versions": [
+              {
+                "id": "scenario-use-decision",
+                "version": "1"
+              }
+            ],
+            "allowed_projection_ref": "scenario-projection",
+            "required_notice_refs": [],
+            "reason_codes": [
+              "SYNTHETIC_EXACT_ACT_DERIVE"
+            ],
+            "recheck_at_publish": true
+          },
+          "evaluation_evidence_locator": "scenario://semantic-execution-use",
+          "evaluation_evidence_sha256": null,
+          "retention_ref": {
+            "id": "scenario-retention",
+            "version": "1"
+          },
+          "current_policy_epoch_at_gate": 3,
+          "gate_act": "derive"
+        },
+        "activation_ref": {
+          "id": "activation-1",
+          "version": "1",
+          "kind": "ActivationBinding",
+          "schema_version": "1",
+          "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+        },
+        "approved_join_ref": {
+          "id": "approved-join-1",
+          "version": "1",
+          "kind": "ApprovedJoinContract",
+          "schema_version": "1",
+          "digest": "52c542f3e4f9547b26e77cea423b99f0e586d707de9b1ccc67894556d72cdc96"
+        },
+        "native_preservation_refs": [
+          {
+            "kind": "NativePreservationProfile",
+            "id": "preserve-permit",
+            "version": "1",
+            "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+          },
+          {
+            "kind": "NativePreservationProfile",
+            "id": "preserve-licence",
+            "version": "1",
+            "digest": "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+          }
+        ],
+        "observation_clocks": [
+          {
+            "observation_ref": {
+              "kind": "C201.NativeObservationV2",
+              "id": "native-v2-1"
+            },
+            "clock": {
+              "native_value": null,
+              "lower": "2026-11-12T12:00:00Z",
+              "upper": "2026-11-12T12:00:00Z",
+              "precision": "instant",
+              "timezone": "UTC",
+              "role": "actual_capture_interval",
+              "evidence_refs": [
+                "permit-row-capture"
+              ],
+              "unknown_reason": null
+            }
+          },
+          {
+            "observation_ref": {
+              "kind": "C201.NativeObservationV2",
+              "id": "native-licence-v2-1"
+            },
+            "clock": {
+              "native_value": null,
+              "lower": "2026-11-12T12:00:00Z",
+              "upper": "2026-11-12T12:00:00Z",
+              "precision": "instant",
+              "timezone": "UTC",
+              "role": "actual_capture_interval",
+              "evidence_refs": [
+                "licence-row-capture"
+              ],
+              "unknown_reason": null
+            }
+          }
+        ],
+        "output_grain": "one source-qualified permit/licence relation per distinct witness",
+        "inherited_valid_extent": {
+          "kind": "unknown",
+          "domain": "unknown",
+          "start": {
+            "state": "unknown",
+            "clock": null,
+            "unknown": {
+              "reason": "No effective interval documented",
+              "owner": "semantic-owner",
+              "blocks": [
+                "current-cooccupancy"
+              ],
+              "readout": "unknown effective time"
+            }
+          },
+          "end": {
+            "state": "unknown",
+            "clock": null,
+            "unknown": {
+              "reason": "No effective interval documented",
+              "owner": "semantic-owner",
+              "blocks": [
+                "current-cooccupancy"
+              ],
+              "readout": "unknown effective time"
+            }
+          },
+          "bounds": "unknown",
+          "uncertainty_basis": "unknown",
+          "meaning": "Source relation effective time undocumented",
+          "evidence_refs": [
+            "synthetic-codebook"
+          ],
+          "limitations": [
+            "Capture is not effective time"
+          ]
+        }
+      }
+    ],
+    "membership_plans": [],
+    "relation_plans": [],
+    "closure_refs": [],
+    "publication_reset_obligations": [],
+    "dependency_manifest_ref": {
+      "kind": "DependencyManifest",
+      "id": "fixture-lineage",
+      "version": "1",
+      "digest": "3ba0ce229c97169eb8c3b05dee5218a6b1892bcf92ea1701c9bccccee91e4f36"
+    },
+    "complete": true,
+    "support_attachments": []
+  },
+  "lineage_manifest": {
+    "contract_type": "DependencyManifest",
+    "artifact": {
+      "kind": "DependencyManifest",
+      "id": "fixture-lineage",
+      "version": "1",
+      "digest": "3ba0ce229c97169eb8c3b05dee5218a6b1892bcf92ea1701c9bccccee91e4f36"
+    },
+    "edges": [
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-1",
+          "version": "1",
+          "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+        },
+        "parent": {
+          "kind": "SemanticProgram",
+          "id": "program-1",
+          "version": "1",
+          "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "inference",
+        "field_selectors": [
+          "/program_ref"
+        ],
+        "dependency_kind": "mapping"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-1",
+          "version": "1",
+          "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+        },
+        "parent": {
+          "kind": "ActivationBinding",
+          "id": "activation-1",
+          "version": "1",
+          "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "control",
+        "field_selectors": [
+          "/activation_ref"
+        ],
+        "dependency_kind": "policy"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-1",
+          "version": "1",
+          "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+        },
+        "parent": {
+          "kind": "C201.NativeObservationV2",
+          "id": "native-v2-1"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/status"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-1",
+          "version": "1",
+          "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+        },
+        "parent": {
+          "kind": "C201.NativeAcceptedBatchV2",
+          "id": "native-batch-v2-1"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/status"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-1",
+          "version": "1",
+          "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+        },
+        "parent": {
+          "kind": "evidence_locator",
+          "id": "native-v2-1-locator-status",
+          "version": "1",
+          "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/status"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "SemanticProgram",
+          "id": "program-1",
+          "version": "1",
+          "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "inference",
+        "field_selectors": [
+          "/program_ref"
+        ],
+        "dependency_kind": "mapping"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "ActivationBinding",
+          "id": "activation-1",
+          "version": "1",
+          "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "control",
+        "field_selectors": [
+          "/activation_ref"
+        ],
+        "dependency_kind": "policy"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "C201.NativeObservationV2",
+          "id": "native-v2-1"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/record_id"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "C201.NativeAcceptedBatchV2",
+          "id": "native-batch-v2-1"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/record_id"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "evidence_locator",
+          "id": "native-v2-1-locator-record_id",
+          "version": "1",
+          "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/record_id"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "C201.NativeObservationV2",
+          "id": "native-licence-v2-1"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/related_permit_id"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "C201.NativeAcceptedBatchV2",
+          "id": "native-licence-batch-v2-1"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/related_permit_id"
+        ],
+        "dependency_kind": "evidence"
+      },
+      {
+        "child": {
+          "kind": "AssertionVersion",
+          "id": "fixture-assertion-2",
+          "version": "1",
+          "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+        },
+        "parent": {
+          "kind": "evidence_locator",
+          "id": "native-licence-v2-1-locator-related_permit_id",
+          "version": "1",
+          "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+        },
+        "parent_scope": "fixture-scope",
+        "role": "value",
+        "field_selectors": [
+          "/fields/related_permit_id"
+        ],
+        "dependency_kind": "evidence"
+      }
+    ],
+    "roots": [
+      {
+        "kind": "AssertionVersion",
+        "id": "fixture-assertion-1",
+        "version": "1",
+        "digest": "3c9229232f80c19058f7bc8866c2aee6c34f8a0c7f880c98879b426b104628fc"
+      },
+      {
+        "kind": "AssertionVersion",
+        "id": "fixture-assertion-2",
+        "version": "1",
+        "digest": "14b55d5ff135ba8d7acdd1b228a25bad31f614725a573ea68fdcf7dbb10f523a"
+      }
+    ],
+    "complete": true,
+    "unknown_influence_reason": null,
+    "reverse_index_generation_ref": {
+      "kind": "ReverseIndex",
+      "id": "fixture-reverse",
+      "version": "1",
+      "digest": "489c424b0e9dd401e8dc2fc5608d7999a437bb6ecb916d337acd504198f0915e"
+    },
+    "covered_snapshot": [
+      {
+        "scope_id": "fixture-scope",
+        "sequence": 0
+      }
+    ]
+  },
+  "schema_examples": [
+    {
+      "id": "complete-proposal-shape",
+      "definition": "CanonicalChangeProposal",
+      "instance": {
+        "contract_type": "CanonicalChangeProposal",
+        "proposal_id": "fixture-proposal",
+        "scope_ids": [
+          "fixture-scope"
+        ],
+        "job_id": "fixture-job",
+        "fence": 1,
+        "cancellation_scope_id": "fixture-cancel",
+        "cancellation_generation": 3,
+        "root_budget_id": "fixture-root",
+        "effect_key": "fixture-content:accept",
+        "fingerprint": "930ce56ea9be05eb8ee9f26ab97ba19392eaa9b7d8bd1894a54a3b830c0baaee",
+        "expected_heads": [
+          {
+            "scope_id": "fixture-scope",
+            "kind": "scope_manifest",
+            "object_id": "fixture-scope",
+            "version": null,
+            "revision": 0
+          }
+        ],
+        "native_batches": [
+          {
+            "contract_owner": "C201.NativeAcceptedBatchV2",
+            "id": "native-batch-v2-1",
+            "evidence_locator": "synthetic://native-ready-outbox-1"
+          },
+          {
+            "contract_owner": "C201.NativeAcceptedBatchV2",
+            "id": "native-licence-batch-v2-1",
+            "evidence_locator": "synthetic://licence-native-ready-outbox"
+          }
+        ],
+        "activation_refs": [
+          {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          }
+        ],
+        "proposed_content_manifest": {
+          "kind": "ContentManifest",
+          "id": "fixture-content",
+          "version": "1",
+          "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+        },
+        "impact_manifest": {
+          "kind": "ImpactManifest",
+          "id": "fixture-impact",
+          "version": "1",
+          "digest": "79545a9795749bdb4345ed8cd362e851a5743c9d0152aab7ff1a76dc161e491a"
+        },
+        "impact_complete": true,
+        "lineage_manifest": {
+          "kind": "DependencyManifest",
+          "id": "fixture-lineage",
+          "version": "1",
+          "digest": "3ba0ce229c97169eb8c3b05dee5218a6b1892bcf92ea1701c9bccccee91e4f36"
+        },
+        "validator_version": {
+          "kind": "SemanticValidator",
+          "id": "fixture-validator",
+          "version": "1",
+          "digest": "7d898c463b433b53ae844140f9a0a07c0fd1cbdc2739e1077bb4f39326e01f44"
+        },
+        "requested_operation": "initial_accept"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "accepted-exact-proposal-1",
+      "definition": "AcceptedAssertionEnvelope",
+      "instance": {
+        "contract_type": "AcceptedAssertionEnvelope",
+        "assertion_id": "fixture-assertion-1",
+        "version": "1",
+        "proposal": {
+          "effect_id": "expected-status",
+          "operation": "assert",
+          "subject": {
+            "kind": "source_record",
+            "id": "source-record-permit-0007"
+          },
+          "predicate": {
+            "id": "predicate.source_permit_status",
+            "version": "1"
+          },
+          "value": {
+            "kind": "inherited_native",
+            "value": {
+              "kind": "NativeValue",
+              "cell": {
+                "state": "present",
+                "native_type": "string",
+                "native_value": "P",
+                "parse_state": "unparsed",
+                "representation_value": "P",
+                "precision": null,
+                "timezone": null,
+                "reason": "literal only; no canonical meaning asserted",
+                "policy_ref": {
+                  "id": "synthetic-field-policy",
+                  "version": "1"
+                }
+              }
+            }
+          },
+          "object": null,
+          "polarity": "asserts",
+          "origin": "source_semantic_mapping",
+          "valid_extent": {
+            "shape": "unknown",
+            "lower": null,
+            "upper": null,
+            "lower_state": "unknown",
+            "upper_state": "unknown",
+            "bounds": "unknown",
+            "uncertainty_reason": "source effective relation interval undocumented"
+          },
+          "support": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "batch_ref": {
+                "kind": "C201.NativeAcceptedBatchV2",
+                "id": "native-batch-v2-1"
+              },
+              "locator_ref": {
+                "kind": "evidence_locator",
+                "id": "native-v2-1-locator-status",
+                "version": "1",
+                "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+              },
+              "selector": "/fields/status",
+              "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+            }
+          ],
+          "contrary": [],
+          "program_ref": {
+            "id": "program-1",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "emission_rule_ref": {
+            "id": "emit-native-status",
+            "version": "1",
+            "kind": "EmissionRule",
+            "schema_version": "1",
+            "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+          },
+          "replaces": [],
+          "cause": "initial",
+          "produced_at": "2026-11-12T12:16:00Z",
+          "knowledge_commit": null,
+          "extraction_ref": {
+            "kind": "extraction_run",
+            "id": "permit-extraction",
+            "version": "1",
+            "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          },
+          "mapping_ref": {
+            "kind": "SemanticMappingProfile",
+            "id": "permit-profile-1",
+            "version": "1",
+            "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+          },
+          "rule_model_ref": null,
+          "anomaly_codes": [
+            "BROADER_CODE_NOT_NARROWED"
+          ],
+          "conflict_group": null,
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "approved_join_ref": null,
+          "native_preservation_refs": [
+            {
+              "kind": "NativePreservationProfile",
+              "id": "preserve-permit",
+              "version": "1",
+              "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+            }
+          ],
+          "observation_clocks": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "clock": {
+                "native_value": null,
+                "lower": "2026-11-12T12:00:00Z",
+                "upper": "2026-11-12T12:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "role": "actual_capture_interval",
+                "evidence_refs": [
+                  "permit-row-capture"
+                ],
+                "unknown_reason": null
+              }
+            }
+          ],
+          "output_grain": "one assertion per native permit occurrence/status field",
+          "inherited_valid_extent": {
+            "kind": "unknown",
+            "domain": "unknown",
+            "start": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "end": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "bounds": "unknown",
+            "uncertainty_basis": "unknown",
+            "meaning": "Source relation effective time undocumented",
+            "evidence_refs": [
+              "synthetic-codebook"
+            ],
+            "limitations": [
+              "Capture is not effective time"
+            ]
+          }
+        },
+        "knowledge_commit": {
+          "scope_id": "fixture-scope",
+          "sequence": 1
+        },
+        "retention_ref": {
+          "kind": "retention_policy",
+          "id": "scenario-retention",
+          "version": "1",
+          "digest": "02f8a68ff7057b873326cc72743e88b8ccd66629d8570be3b29234d615e20afb"
+        },
+        "semantic_digest": "248e74fa1bd9253e05b4abf01ae903c98ba9caeba04e16dd7f1191ec4100eb17"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "accepted-exact-proposal-2",
+      "definition": "AcceptedAssertionEnvelope",
+      "instance": {
+        "contract_type": "AcceptedAssertionEnvelope",
+        "assertion_id": "fixture-assertion-2",
+        "version": "1",
+        "proposal": {
+          "effect_id": "expected-scoped-relation",
+          "operation": "assert",
+          "subject": {
+            "kind": "source_record",
+            "id": "source-record-permit-0007"
+          },
+          "predicate": {
+            "id": "predicate.source_declared_shared_site",
+            "version": "1"
+          },
+          "value": {
+            "kind": "inherited_native",
+            "value": {
+              "kind": "EntityLinkValue",
+              "target": {
+                "kind": "source_record",
+                "id": "source-record-licence-L001"
+              },
+              "target_type": "License",
+              "relation_scope": "Publisher-declared shared-site association via related_permit_id; no operator identity/current effective interval"
+            }
+          },
+          "object": null,
+          "polarity": "asserts",
+          "origin": "source_semantic_mapping",
+          "valid_extent": {
+            "shape": "unknown",
+            "lower": null,
+            "upper": null,
+            "lower_state": "unknown",
+            "upper_state": "unknown",
+            "bounds": "unknown",
+            "uncertainty_reason": "source effective relation interval undocumented"
+          },
+          "support": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "batch_ref": {
+                "kind": "C201.NativeAcceptedBatchV2",
+                "id": "native-batch-v2-1"
+              },
+              "locator_ref": {
+                "kind": "evidence_locator",
+                "id": "native-v2-1-locator-record_id",
+                "version": "1",
+                "digest": "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+              },
+              "selector": "/fields/record_id",
+              "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+            },
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-licence-v2-1"
+              },
+              "batch_ref": {
+                "kind": "C201.NativeAcceptedBatchV2",
+                "id": "native-licence-batch-v2-1"
+              },
+              "locator_ref": {
+                "kind": "evidence_locator",
+                "id": "native-licence-v2-1-locator-related_permit_id",
+                "version": "1",
+                "digest": "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+              },
+              "selector": "/fields/related_permit_id",
+              "representation_digest": "6207a1ef41388cc69b2e992435c41e6991fa8d97db6c5b4896935a905d9d3bcf"
+            }
+          ],
+          "contrary": [],
+          "program_ref": {
+            "id": "program-1",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "emission_rule_ref": {
+            "id": "emit-scoped-relation",
+            "version": "1",
+            "kind": "EmissionRule",
+            "schema_version": "1",
+            "digest": "51de40de93b7de034a611858caa917223891e11c4d9a83bdfb42ffd2485dfae1"
+          },
+          "replaces": [],
+          "cause": "initial",
+          "produced_at": "2026-11-12T12:16:00Z",
+          "knowledge_commit": null,
+          "extraction_ref": {
+            "kind": "extraction_run",
+            "id": "permit-extraction",
+            "version": "1",
+            "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          },
+          "mapping_ref": {
+            "kind": "SemanticMappingProfile",
+            "id": "permit-profile-1",
+            "version": "1",
+            "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+          },
+          "rule_model_ref": null,
+          "anomaly_codes": [
+            "VALID_INTERVAL_UNKNOWN"
+          ],
+          "conflict_group": null,
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "approved_join_ref": {
+            "id": "approved-join-1",
+            "version": "1",
+            "kind": "ApprovedJoinContract",
+            "schema_version": "1",
+            "digest": "52c542f3e4f9547b26e77cea423b99f0e586d707de9b1ccc67894556d72cdc96"
+          },
+          "native_preservation_refs": [
+            {
+              "kind": "NativePreservationProfile",
+              "id": "preserve-permit",
+              "version": "1",
+              "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+            },
+            {
+              "kind": "NativePreservationProfile",
+              "id": "preserve-licence",
+              "version": "1",
+              "digest": "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+            }
+          ],
+          "observation_clocks": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "clock": {
+                "native_value": null,
+                "lower": "2026-11-12T12:00:00Z",
+                "upper": "2026-11-12T12:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "role": "actual_capture_interval",
+                "evidence_refs": [
+                  "permit-row-capture"
+                ],
+                "unknown_reason": null
+              }
+            },
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-licence-v2-1"
+              },
+              "clock": {
+                "native_value": null,
+                "lower": "2026-11-12T12:00:00Z",
+                "upper": "2026-11-12T12:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "role": "actual_capture_interval",
+                "evidence_refs": [
+                  "licence-row-capture"
+                ],
+                "unknown_reason": null
+              }
+            }
+          ],
+          "output_grain": "one source-qualified permit/licence relation per distinct witness",
+          "inherited_valid_extent": {
+            "kind": "unknown",
+            "domain": "unknown",
+            "start": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "end": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "bounds": "unknown",
+            "uncertainty_basis": "unknown",
+            "meaning": "Source relation effective time undocumented",
+            "evidence_refs": [
+              "synthetic-codebook"
+            ],
+            "limitations": [
+              "Capture is not effective time"
+            ]
+          }
+        },
+        "knowledge_commit": {
+          "scope_id": "fixture-scope",
+          "sequence": 1
+        },
+        "retention_ref": {
+          "kind": "retention_policy",
+          "id": "scenario-retention",
+          "version": "1",
+          "digest": "02f8a68ff7057b873326cc72743e88b8ccd66629d8570be3b29234d615e20afb"
+        },
+        "semantic_digest": "a1782d539105ac8904df4c04e680c1425feb41a1aa373988b546dcc2cd323b11"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "coherent-release-shape",
+      "definition": "EngineReleaseManifest",
+      "instance": {
+        "contract_type": "EngineReleaseManifest",
+        "release_id": "fixture-release-1",
+        "generation_id": "fixture-generation-1",
+        "manifest_digest": "de2a6abd0ebea31ba517088551c3f31ba3ec0442568f3163201bc2fd2b7acf77",
+        "storage_mode": "relational_rows",
+        "scope_vector": [
+          {
+            "scope_id": "fixture-scope",
+            "knowledge_sequence": 1,
+            "native_acceptance_refs": [
+              {
+                "contract_owner": "C201.NativeAcceptedBatchV2",
+                "id": "native-batch-v2-1",
+                "evidence_locator": "synthetic://native-ready-outbox-1"
+              },
+              {
+                "contract_owner": "C201.NativeAcceptedBatchV2",
+                "id": "native-licence-batch-v2-1",
+                "evidence_locator": "synthetic://licence-native-ready-outbox"
+              }
+            ],
+            "ontology_refs": [
+              {
+                "kind": "OntologyModule",
+                "id": "fixture-native-domain",
+                "version": "1",
+                "digest": "fa9419db751c3f8fa8e30bb04fb23755330a9f476a4ac388d798c490caf14a7d"
+              }
+            ],
+            "mapping_refs": [
+              {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              },
+              {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              }
+            ],
+            "resolution_ref": {
+              "kind": "ResolutionView",
+              "id": "fixture-no-equality",
+              "version": "1",
+              "digest": "2a1bbade5e85d58a83bf7907d6be0b7ce38ebb6dcaff23fe4c01f81752b428dc"
+            },
+            "coverage_ref": {
+              "kind": "Coverage",
+              "id": "fixture-coverage",
+              "version": "1",
+              "digest": "9e0d67e23a03b85115ea08cf38d92c43316db6778a7a088bfd8529125b08b7f6"
+            },
+            "policy_epoch_at_build": 3
+          }
+        ],
+        "components": [
+          {
+            "component_id": "fixture-canonical_manifest",
+            "kind": "canonical_manifest",
+            "required": true,
+            "snapshot_id": "fixture-canonical_manifest",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-canonical_manifest-schema",
+              "version": "1",
+              "digest": "c2ef3b392ccba48ec11272549816a9b60e2dba8552ab74195cc5b1f4f8f00384"
+            },
+            "digest": "0775727ac94865bf616835ddcc9df364827f6fd4759d31473efef4db50362923",
+            "safe_locator_ref": "fixture-private-locator-canonical_manifest",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-canonical_manifest-validated",
+              "version": "1",
+              "digest": "4d81b76b5f5418fff8cb918049f025c741811e06710eea59536bbda21fa461c8"
+            }
+          },
+          {
+            "component_id": "fixture-pg_serving",
+            "kind": "pg_serving",
+            "required": true,
+            "snapshot_id": "fixture-pg_serving",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-pg_serving-schema",
+              "version": "1",
+              "digest": "6500915df838448131e96221c6d2bbc800810a655702f472c7069bd606adfbcd"
+            },
+            "digest": "a8e24b7e02d1800f75feac00d008fafc18c5740d58b8225699c1a3fe3ba98c8e",
+            "safe_locator_ref": "fixture-private-locator-pg_serving",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-pg_serving-validated",
+              "version": "1",
+              "digest": "a30d7825ab230e975c9968ddd811493764a6d595ae21f8b8390afe03c583e5b3"
+            }
+          },
+          {
+            "component_id": "fixture-key_index",
+            "kind": "key_index",
+            "required": true,
+            "snapshot_id": "fixture-key_index",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-key_index-schema",
+              "version": "1",
+              "digest": "6d9563fc5f4e4a06f9454297d5f285376e1243529bed1b2be5e6470360dedf4b"
+            },
+            "digest": "c54e91bc5794d933a55d558bdc222e3bbaa3882de15bd8e030bf98070068a19b",
+            "safe_locator_ref": "fixture-private-locator-key_index",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-key_index-validated",
+              "version": "1",
+              "digest": "00dadc41c17bf2375942b1f2913444cbc1f82ee708ac1fb56b13180a4b806382"
+            }
+          },
+          {
+            "component_id": "fixture-lineage_index",
+            "kind": "lineage_index",
+            "required": true,
+            "snapshot_id": "fixture-lineage_index",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-lineage_index-schema",
+              "version": "1",
+              "digest": "5ccaf6f05308feee4fc38525689723c9a9b8458277534977762a4b91f8488bca"
+            },
+            "digest": "054f8efb9966bab008db8c23423a305b417e37d24561622b475e9f8502fd4203",
+            "safe_locator_ref": "fixture-private-locator-lineage_index",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-lineage_index-validated",
+              "version": "1",
+              "digest": "c08dddc5d8474c69037363f60de81d6d997aa882ae8d36979b30e70557ed1731"
+            }
+          }
+        ],
+        "compiler_ref": {
+          "kind": "QueryCompiler",
+          "id": "engine-query",
+          "version": "1",
+          "digest": "8f0ae5cece6b6d737ed9391f925f2507c47d4cbd33ae8d41895550bdd02f9c17"
+        },
+        "expected_prior_release": null,
+        "publisher_job_id": "fixture-publisher",
+        "publisher_fence": 1,
+        "effect_key": "fixture-release:publish",
+        "fingerprint": "ef3c5136b35df0a4f0e2f6d4ad0c149b73fa6e6c0afe5fc1060187a06fc2c17b"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "population-source-link-query",
+      "definition": "QueryRequest",
+      "instance": {
+        "contract_type": "QueryRequest",
+        "api_version": "engine-query/1",
+        "purpose": "finite synthetic source-semantic journey",
+        "ast": {
+          "op": "traverse",
+          "input": {
+            "op": "scan",
+            "type": {
+              "id": "Permit",
+              "version": "1"
+            },
+            "profile_refs": [
+              {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              }
+            ],
+            "scope_ids": [
+              "fixture-scope"
+            ],
+            "grain": "native_occurrence"
+          },
+          "predicate": {
+            "id": "predicate.source_declared_shared_site",
+            "version": "1"
+          },
+          "direction": "out",
+          "min_hops": 1,
+          "max_hops": 1,
+          "relation_states": [
+            "supported"
+          ],
+          "output": "paths"
+        },
+        "temporal": {
+          "mode": "as_published",
+          "release_id": "fixture-release-1"
+        },
+        "execution": "synchronous",
+        "budget": {
+          "wall_ms": 1000,
+          "cpu_ms": 1000,
+          "memory_bytes": 10000000,
+          "spill_bytes": 0,
+          "scan_bytes": 1000000,
+          "result_bytes": 100000,
+          "result_rows": 100,
+          "visited_nodes": 100,
+          "visited_edges": 100,
+          "root_budget_id": "fixture-query-root"
+        },
+        "expected_compiler_version": "engine-query/1",
+        "idempotency_key": "fixture-query-1"
+      },
+      "schema_valid": true
+    },
+    {
+      "id": "fake-legacy-batch",
+      "definition": "CanonicalChangeProposal",
+      "instance": {
+        "contract_type": "CanonicalChangeProposal",
+        "proposal_id": "fixture-proposal",
+        "scope_ids": [
+          "fixture-scope"
+        ],
+        "job_id": "fixture-job",
+        "fence": 1,
+        "cancellation_scope_id": "fixture-cancel",
+        "cancellation_generation": 3,
+        "root_budget_id": "fixture-root",
+        "effect_key": "fixture-content:accept",
+        "fingerprint": "930ce56ea9be05eb8ee9f26ab97ba19392eaa9b7d8bd1894a54a3b830c0baaee",
+        "expected_heads": [
+          {
+            "scope_id": "fixture-scope",
+            "kind": "scope_manifest",
+            "object_id": "fixture-scope",
+            "version": null,
+            "revision": 0
+          }
+        ],
+        "native_batches": [
+          {
+            "contract_owner": "F2.AcceptedBatch",
+            "id": "native-batch-v2-1",
+            "evidence_locator": "synthetic://wrong-owner"
+          },
+          {
+            "contract_owner": "C201.NativeAcceptedBatchV2",
+            "id": "native-licence-batch-v2-1",
+            "evidence_locator": "synthetic://licence-native-ready-outbox"
+          }
+        ],
+        "activation_refs": [
+          {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          }
+        ],
+        "proposed_content_manifest": {
+          "kind": "ContentManifest",
+          "id": "fixture-content",
+          "version": "1",
+          "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+        },
+        "impact_manifest": {
+          "kind": "ImpactManifest",
+          "id": "fixture-impact",
+          "version": "1",
+          "digest": "79545a9795749bdb4345ed8cd362e851a5743c9d0152aab7ff1a76dc161e491a"
+        },
+        "impact_complete": true,
+        "lineage_manifest": {
+          "kind": "DependencyManifest",
+          "id": "fixture-lineage",
+          "version": "1",
+          "digest": "3ba0ce229c97169eb8c3b05dee5218a6b1892bcf92ea1701c9bccccee91e4f36"
+        },
+        "validator_version": {
+          "kind": "SemanticValidator",
+          "id": "fixture-validator",
+          "version": "1",
+          "digest": "7d898c463b433b53ae844140f9a0a07c0fd1cbdc2739e1077bb4f39326e01f44"
+        },
+        "requested_operation": "initial_accept"
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "mutated-proposal-commit",
+      "definition": "AcceptedAssertionEnvelope",
+      "instance": {
+        "contract_type": "AcceptedAssertionEnvelope",
+        "assertion_id": "fixture-assertion-1",
+        "version": "1",
+        "proposal": {
+          "effect_id": "expected-status",
+          "operation": "assert",
+          "subject": {
+            "kind": "source_record",
+            "id": "source-record-permit-0007"
+          },
+          "predicate": {
+            "id": "predicate.source_permit_status",
+            "version": "1"
+          },
+          "value": {
+            "kind": "inherited_native",
+            "value": {
+              "kind": "NativeValue",
+              "cell": {
+                "state": "present",
+                "native_type": "string",
+                "native_value": "P",
+                "parse_state": "unparsed",
+                "representation_value": "P",
+                "precision": null,
+                "timezone": null,
+                "reason": "literal only; no canonical meaning asserted",
+                "policy_ref": {
+                  "id": "synthetic-field-policy",
+                  "version": "1"
+                }
+              }
+            }
+          },
+          "object": null,
+          "polarity": "asserts",
+          "origin": "source_semantic_mapping",
+          "valid_extent": {
+            "shape": "unknown",
+            "lower": null,
+            "upper": null,
+            "lower_state": "unknown",
+            "upper_state": "unknown",
+            "bounds": "unknown",
+            "uncertainty_reason": "source effective relation interval undocumented"
+          },
+          "support": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "batch_ref": {
+                "kind": "C201.NativeAcceptedBatchV2",
+                "id": "native-batch-v2-1"
+              },
+              "locator_ref": {
+                "kind": "evidence_locator",
+                "id": "native-v2-1-locator-status",
+                "version": "1",
+                "digest": "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+              },
+              "selector": "/fields/status",
+              "representation_digest": "3a5dfe3afd220a03e1e1c535e9f690bd13c26364f54edfe1e205b8e319398b46"
+            }
+          ],
+          "contrary": [],
+          "program_ref": {
+            "id": "program-1",
+            "version": "1",
+            "kind": "SemanticProgram",
+            "schema_version": "1",
+            "digest": "151b8ceabad2025190c77a810468c016ab4d4bc3cdf36660f18b208000438244"
+          },
+          "emission_rule_ref": {
+            "id": "emit-native-status",
+            "version": "1",
+            "kind": "EmissionRule",
+            "schema_version": "1",
+            "digest": "5a37a62d9e6f877c4c1d4005116af40538be22acbc1fc6c4f8cce7dacc974b29"
+          },
+          "replaces": [],
+          "cause": "initial",
+          "produced_at": "2026-11-12T12:16:00Z",
+          "knowledge_commit": {
+            "scope_id": "fixture-scope",
+            "sequence": 1
+          },
+          "extraction_ref": {
+            "kind": "extraction_run",
+            "id": "permit-extraction",
+            "version": "1",
+            "digest": "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          },
+          "mapping_ref": {
+            "kind": "SemanticMappingProfile",
+            "id": "permit-profile-1",
+            "version": "1",
+            "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+          },
+          "rule_model_ref": null,
+          "anomaly_codes": [
+            "BROADER_CODE_NOT_NARROWED"
+          ],
+          "conflict_group": null,
+          "current_policy_binding": {
+            "f1_schema_contract_version": "1.0.0",
+            "f1_evaluation": {
+              "id": "semantic-execution-use",
+              "request_scope": {
+                "resource_versions": [
+                  {
+                    "id": "synthetic-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "synthetic-licence-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "permit-codebook-resource",
+                    "version": "1"
+                  },
+                  {
+                    "id": "licence-codebook-resource",
+                    "version": "1"
+                  }
+                ],
+                "field_policy_versions": [
+                  {
+                    "id": "scenario-field-policy",
+                    "version": "1"
+                  }
+                ],
+                "actors": [
+                  "scenario-semantic-executor"
+                ],
+                "act": "derive",
+                "purpose": "finite synthetic source-semantic journey",
+                "channels": [
+                  "internal_design"
+                ],
+                "recipients": [
+                  "scenario-semantic-staging"
+                ],
+                "source_jurisdictions": [
+                  "scenario-jurisdiction"
+                ],
+                "actor_nexus": {
+                  "value": "scenario-jurisdiction",
+                  "unknown_owner": null
+                },
+                "recipient_jurisdictions": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "processors": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "storage_locations": [
+                  {
+                    "value": "local-synthetic-fixture-only",
+                    "unknown_owner": null
+                  }
+                ],
+                "valid_from": "2026-11-12T11:50:00Z",
+                "valid_until": "2026-11-13T12:00:00Z"
+              },
+              "input_lineage_refs": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "policy_epoch": 3,
+              "evaluated_at": "2026-11-12T12:15:00Z",
+              "valid_until": "2026-11-13T12:00:00Z",
+              "result": "permit",
+              "decision_versions": [
+                {
+                  "id": "scenario-use-decision",
+                  "version": "1"
+                }
+              ],
+              "allowed_projection_ref": "scenario-projection",
+              "required_notice_refs": [],
+              "reason_codes": [
+                "SYNTHETIC_EXACT_ACT_DERIVE"
+              ],
+              "recheck_at_publish": true
+            },
+            "evaluation_evidence_locator": "scenario://semantic-execution-use",
+            "evaluation_evidence_sha256": null,
+            "retention_ref": {
+              "id": "scenario-retention",
+              "version": "1"
+            },
+            "current_policy_epoch_at_gate": 3,
+            "gate_act": "derive"
+          },
+          "activation_ref": {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          },
+          "approved_join_ref": null,
+          "native_preservation_refs": [
+            {
+              "kind": "NativePreservationProfile",
+              "id": "preserve-permit",
+              "version": "1",
+              "digest": "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+            }
+          ],
+          "observation_clocks": [
+            {
+              "observation_ref": {
+                "kind": "C201.NativeObservationV2",
+                "id": "native-v2-1"
+              },
+              "clock": {
+                "native_value": null,
+                "lower": "2026-11-12T12:00:00Z",
+                "upper": "2026-11-12T12:00:00Z",
+                "precision": "instant",
+                "timezone": "UTC",
+                "role": "actual_capture_interval",
+                "evidence_refs": [
+                  "permit-row-capture"
+                ],
+                "unknown_reason": null
+              }
+            }
+          ],
+          "output_grain": "one assertion per native permit occurrence/status field",
+          "inherited_valid_extent": {
+            "kind": "unknown",
+            "domain": "unknown",
+            "start": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "end": {
+              "state": "unknown",
+              "clock": null,
+              "unknown": {
+                "reason": "No effective interval documented",
+                "owner": "semantic-owner",
+                "blocks": [
+                  "current-cooccupancy"
+                ],
+                "readout": "unknown effective time"
+              }
+            },
+            "bounds": "unknown",
+            "uncertainty_basis": "unknown",
+            "meaning": "Source relation effective time undocumented",
+            "evidence_refs": [
+              "synthetic-codebook"
+            ],
+            "limitations": [
+              "Capture is not effective time"
+            ]
+          }
+        },
+        "knowledge_commit": {
+          "scope_id": "fixture-scope",
+          "sequence": 1
+        },
+        "retention_ref": {
+          "kind": "retention_policy",
+          "id": "scenario-retention",
+          "version": "1",
+          "digest": "02f8a68ff7057b873326cc72743e88b8ccd66629d8570be3b29234d615e20afb"
+        },
+        "semantic_digest": "248e74fa1bd9253e05b4abf01ae903c98ba9caeba04e16dd7f1191ec4100eb17"
+      },
+      "schema_valid": false
+    },
+    {
+      "id": "stale-fence",
+      "definition": "CanonicalChangeProposal",
+      "instance": {
+        "contract_type": "CanonicalChangeProposal",
+        "proposal_id": "fixture-proposal",
+        "scope_ids": [
+          "fixture-scope"
+        ],
+        "job_id": "fixture-job",
+        "fence": 2,
+        "cancellation_scope_id": "fixture-cancel",
+        "cancellation_generation": 3,
+        "root_budget_id": "fixture-root",
+        "effect_key": "fixture-content:accept",
+        "fingerprint": "930ce56ea9be05eb8ee9f26ab97ba19392eaa9b7d8bd1894a54a3b830c0baaee",
+        "expected_heads": [
+          {
+            "scope_id": "fixture-scope",
+            "kind": "scope_manifest",
+            "object_id": "fixture-scope",
+            "version": null,
+            "revision": 0
+          }
+        ],
+        "native_batches": [
+          {
+            "contract_owner": "C201.NativeAcceptedBatchV2",
+            "id": "native-batch-v2-1",
+            "evidence_locator": "synthetic://native-ready-outbox-1"
+          },
+          {
+            "contract_owner": "C201.NativeAcceptedBatchV2",
+            "id": "native-licence-batch-v2-1",
+            "evidence_locator": "synthetic://licence-native-ready-outbox"
+          }
+        ],
+        "activation_refs": [
+          {
+            "id": "activation-1",
+            "version": "1",
+            "kind": "ActivationBinding",
+            "schema_version": "1",
+            "digest": "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          }
+        ],
+        "proposed_content_manifest": {
+          "kind": "ContentManifest",
+          "id": "fixture-content",
+          "version": "1",
+          "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+        },
+        "impact_manifest": {
+          "kind": "ImpactManifest",
+          "id": "fixture-impact",
+          "version": "1",
+          "digest": "79545a9795749bdb4345ed8cd362e851a5743c9d0152aab7ff1a76dc161e491a"
+        },
+        "impact_complete": true,
+        "lineage_manifest": {
+          "kind": "DependencyManifest",
+          "id": "fixture-lineage",
+          "version": "1",
+          "digest": "3ba0ce229c97169eb8c3b05dee5218a6b1892bcf92ea1701c9bccccee91e4f36"
+        },
+        "validator_version": {
+          "kind": "SemanticValidator",
+          "id": "fixture-validator",
+          "version": "1",
+          "digest": "7d898c463b433b53ae844140f9a0a07c0fd1cbdc2739e1077bb4f39326e01f44"
+        },
+        "requested_operation": "initial_accept"
+      },
+      "schema_valid": true,
+      "semantic_valid_in_declared_fixture": false,
+      "expected_guard": "Current job fence remains1; stale/mismatched fence rejects before acceptance, independent of schema."
+    },
+    {
+      "id": "mixed-release-vector",
+      "definition": "EngineReleaseManifest",
+      "instance": {
+        "contract_type": "EngineReleaseManifest",
+        "release_id": "fixture-release-1",
+        "generation_id": "fixture-generation-1",
+        "manifest_digest": "de2a6abd0ebea31ba517088551c3f31ba3ec0442568f3163201bc2fd2b7acf77",
+        "storage_mode": "relational_rows",
+        "scope_vector": [
+          {
+            "scope_id": "fixture-scope",
+            "knowledge_sequence": 2,
+            "native_acceptance_refs": [
+              {
+                "contract_owner": "C201.NativeAcceptedBatchV2",
+                "id": "native-batch-v2-1",
+                "evidence_locator": "synthetic://native-ready-outbox-1"
+              },
+              {
+                "contract_owner": "C201.NativeAcceptedBatchV2",
+                "id": "native-licence-batch-v2-1",
+                "evidence_locator": "synthetic://licence-native-ready-outbox"
+              }
+            ],
+            "ontology_refs": [
+              {
+                "kind": "OntologyModule",
+                "id": "fixture-native-domain",
+                "version": "1",
+                "digest": "fa9419db751c3f8fa8e30bb04fb23755330a9f476a4ac388d798c490caf14a7d"
+              }
+            ],
+            "mapping_refs": [
+              {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              },
+              {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              }
+            ],
+            "resolution_ref": {
+              "kind": "ResolutionView",
+              "id": "fixture-no-equality",
+              "version": "1",
+              "digest": "2a1bbade5e85d58a83bf7907d6be0b7ce38ebb6dcaff23fe4c01f81752b428dc"
+            },
+            "coverage_ref": {
+              "kind": "Coverage",
+              "id": "fixture-coverage",
+              "version": "1",
+              "digest": "9e0d67e23a03b85115ea08cf38d92c43316db6778a7a088bfd8529125b08b7f6"
+            },
+            "policy_epoch_at_build": 3
+          }
+        ],
+        "components": [
+          {
+            "component_id": "fixture-canonical_manifest",
+            "kind": "canonical_manifest",
+            "required": true,
+            "snapshot_id": "fixture-canonical_manifest",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-canonical_manifest-schema",
+              "version": "1",
+              "digest": "c2ef3b392ccba48ec11272549816a9b60e2dba8552ab74195cc5b1f4f8f00384"
+            },
+            "digest": "0775727ac94865bf616835ddcc9df364827f6fd4759d31473efef4db50362923",
+            "safe_locator_ref": "fixture-private-locator-canonical_manifest",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-canonical_manifest-validated",
+              "version": "1",
+              "digest": "4d81b76b5f5418fff8cb918049f025c741811e06710eea59536bbda21fa461c8"
+            }
+          },
+          {
+            "component_id": "fixture-pg_serving",
+            "kind": "pg_serving",
+            "required": true,
+            "snapshot_id": "fixture-pg_serving",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-pg_serving-schema",
+              "version": "1",
+              "digest": "6500915df838448131e96221c6d2bbc800810a655702f472c7069bd606adfbcd"
+            },
+            "digest": "a8e24b7e02d1800f75feac00d008fafc18c5740d58b8225699c1a3fe3ba98c8e",
+            "safe_locator_ref": "fixture-private-locator-pg_serving",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-pg_serving-validated",
+              "version": "1",
+              "digest": "a30d7825ab230e975c9968ddd811493764a6d595ae21f8b8390afe03c583e5b3"
+            }
+          },
+          {
+            "component_id": "fixture-key_index",
+            "kind": "key_index",
+            "required": true,
+            "snapshot_id": "fixture-key_index",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-key_index-schema",
+              "version": "1",
+              "digest": "6d9563fc5f4e4a06f9454297d5f285376e1243529bed1b2be5e6470360dedf4b"
+            },
+            "digest": "c54e91bc5794d933a55d558bdc222e3bbaa3882de15bd8e030bf98070068a19b",
+            "safe_locator_ref": "fixture-private-locator-key_index",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-key_index-validated",
+              "version": "1",
+              "digest": "00dadc41c17bf2375942b1f2913444cbc1f82ee708ac1fb56b13180a4b806382"
+            }
+          },
+          {
+            "component_id": "fixture-lineage_index",
+            "kind": "lineage_index",
+            "required": true,
+            "snapshot_id": "fixture-lineage_index",
+            "schema_ref": {
+              "kind": "Schema",
+              "id": "fixture-lineage_index-schema",
+              "version": "1",
+              "digest": "5ccaf6f05308feee4fc38525689723c9a9b8458277534977762a4b91f8488bca"
+            },
+            "digest": "054f8efb9966bab008db8c23423a305b417e37d24561622b475e9f8502fd4203",
+            "safe_locator_ref": "fixture-private-locator-lineage_index",
+            "validation_receipt": {
+              "kind": "ValidationReceipt",
+              "id": "fixture-lineage_index-validated",
+              "version": "1",
+              "digest": "c08dddc5d8474c69037363f60de81d6d997aa882ae8d36979b30e70557ed1731"
+            }
+          }
+        ],
+        "compiler_ref": {
+          "kind": "QueryCompiler",
+          "id": "engine-query",
+          "version": "1",
+          "digest": "8f0ae5cece6b6d737ed9391f925f2507c47d4cbd33ae8d41895550bdd02f9c17"
+        },
+        "expected_prior_release": null,
+        "publisher_job_id": "fixture-publisher",
+        "publisher_fence": 1,
+        "effect_key": "fixture-release:publish",
+        "fingerprint": "ef3c5136b35df0a4f0e2f6d4ad0c149b73fa6e6c0afe5fc1060187a06fc2c17b"
+      },
+      "schema_valid": true,
+      "semantic_valid_in_declared_fixture": false,
+      "expected_guard": "Components and accepted manifest bind1, release asks2; reject whole release before head CAS."
+    },
+    {
+      "id": "before-acceptance",
+      "definition": "QueryRequest",
+      "instance": {
+        "contract_type": "QueryRequest",
+        "api_version": "engine-query/1",
+        "purpose": "finite synthetic source-semantic journey",
+        "ast": {
+          "op": "traverse",
+          "input": {
+            "op": "scan",
+            "type": {
+              "id": "Permit",
+              "version": "1"
+            },
+            "profile_refs": [
+              {
+                "kind": "SemanticMappingProfile",
+                "id": "permit-profile-1",
+                "version": "1",
+                "digest": "2fe4ec50bc28f90718a07092ad2c1b93d7d480786d2f1001a0d1ef7f6e5bb512"
+              }
+            ],
+            "scope_ids": [
+              "fixture-scope"
+            ],
+            "grain": "native_occurrence"
+          },
+          "predicate": {
+            "id": "predicate.source_declared_shared_site",
+            "version": "1"
+          },
+          "direction": "out",
+          "min_hops": 1,
+          "max_hops": 1,
+          "relation_states": [
+            "supported"
+          ],
+          "output": "paths"
+        },
+        "temporal": {
+          "mode": "known",
+          "knowledge_cut": [
+            {
+              "scope_id": "fixture-scope",
+              "sequence": 0
+            }
+          ]
+        },
+        "execution": "synchronous",
+        "budget": {
+          "wall_ms": 1000,
+          "cpu_ms": 1000,
+          "memory_bytes": 10000000,
+          "spill_bytes": 0,
+          "scan_bytes": 1000000,
+          "result_bytes": 100000,
+          "result_rows": 100,
+          "visited_nodes": 100,
+          "visited_edges": 100,
+          "root_budget_id": "fixture-query-root"
+        },
+        "expected_compiler_version": "engine-query/1",
+        "idempotency_key": "fixture-query-1"
+      },
+      "schema_valid": true,
+      "semantic_valid_in_declared_fixture": true,
+      "expected_guard": "Return empty within declared empty initial scope, not future assertions or future support."
+    }
+  ],
+  "journey_expected": {
+    "native_observation_count": 2,
+    "accepted_assertion_count": 2,
+    "source_record_count": 2,
+    "entity_anchor_count": 0,
+    "supported_relation_count": 1,
+    "equality_merge_count": 0,
+    "one_atomic_commit_sequence": 1,
+    "old_visibility_until_publish": "empty eligible initial frame",
+    "query_rows": [
+      {
+        "from": "source-record-permit-0007",
+        "predicate": "predicate.source_declared_shared_site",
+        "to": "source-record-licence-L001",
+        "assertion_id": "fixture-assertion-2",
+        "relation_scope": "publisher-declared shared-site association only",
+        "valid_membership": "unknown"
+      }
+    ],
+    "query_state": "partial",
+    "reason": "Purposive admitted frame and intentionally broader unmapped source meaning; no population completeness or current validity claim.",
+    "backend": "source_subject scan → source_link_index outbound → exact assertion body/closure known-cut validation",
+    "admin_trace": [
+      "native V2 batch and separate store binding",
+      "interpreted program and versioned activation",
+      "D202 complete content manifest",
+      "TX-A actual commit and immutable proposals",
+      "projection receipt and exact release vector",
+      "population AST/explain/evidence/current query gate"
+    ],
+    "J01_actual_pass": false
+  },
+  "semantic_negative_scenarios": [
+    {
+      "id": "extract-is-not-store",
+      "mutation": "replace native acceptance/store binding with native observation extract binding",
+      "expected": "reject before native acceptance; no batch/outbox commit"
+    },
+    {
+      "id": "native-preservation-is-not-activation",
+      "mutation": "substitute C201 native profile for ActivationBinding",
+      "expected": "reject semantic execution/acceptance"
+    },
+    {
+      "id": "native-payload-loss",
+      "mutation": "replace inherited QuantityValue/code/native missing-state with guessed scalar and unchanged receipt",
+      "expected": "body digest/receipt compatibility rejection; no complete index coverage"
+    },
+    {
+      "id": "future-support",
+      "mutation": "attach O3 at cut2 to assertion acceptedcut1; ask known1",
+      "expected": "body unchanged, O3 excluded; known2 includes O3 only if currently permitted"
+    },
+    {
+      "id": "concurrent-membership",
+      "mutation": "two new viewIDs propose same entity under one policy scope from same member revision",
+      "expected": "exactly one CAS; loser replan, no overlapping current partition"
+    },
+    {
+      "id": "missing-partition",
+      "mutation": "hide one declared PartitionContent or alter its count/range",
+      "expected": "complete union validation rejects; staging never known"
+    },
+    {
+      "id": "cancel-versus-commit",
+      "mutation": "cancel and TX-A race on same scope/job fence",
+      "expected": "serialize; cancel-first no acceptance, commit-first recorded commit remains and later action contains it"
+    },
+    {
+      "id": "revoked-between-pages",
+      "mutation": "permissionepoch3→4 before page2 with retained release/cursor",
+      "expected": "current gate refuses/reset before payload,count or old identifiers; never reusepage1grant"
+    },
+    {
+      "id": "control-only-repair",
+      "mutation": "rights purge completes all controlled P01-P12 with real control receipt/barrier and no semanticchange",
+      "expected": "completed kindcontrol_only, commitnull, nosemanticoutbox, appendexacttransition; notfabricatedassertioncommit"
+    },
+    {
+      "id": "repair-history-cas",
+      "mutation": "append transition expectingrevision0 afterrevision1committed",
+      "expected": "reject; currentstate/history unchanged"
+    }
+  ]
+}

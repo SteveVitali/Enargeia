@@ -1,0 +1,59 @@
+{
+  "recorded_at": "2026-11-15T20:23:32Z",
+  "projection": {
+    "root": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-planning-gpwt3jia",
+    "files": [
+      {
+        "path": "docs/planning/engine-phase2/research-ledger.md",
+        "sha256": "0e2c0c01cf734662382469524ad12733e4665192ea191335adde3afc8a38d2ec"
+      }
+    ]
+  },
+  "command": [
+    "bash",
+    "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-planning-gpwt3jia",
+    "--planning",
+    "docs/planning/engine-phase2/research-ledger.md",
+    "--json",
+    "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/B202-planning-validation.json"
+  ],
+  "planning_exit_code": 0,
+  "planning_report_sha256": "ed956051011aac5b2e9dc7df8df45247404701e69e1ff05a85182c590dc65733",
+  "structure_checks": [
+    {
+      "name": "unique_unit_ids",
+      "pass": true
+    },
+    {
+      "name": "all_dependencies_registered",
+      "pass": true
+    },
+    {
+      "name": "dependency_graph_acyclic",
+      "pass": true
+    },
+    {
+      "name": "all_units_have_ledger_rows",
+      "pass": true
+    },
+    {
+      "name": "completed_unit_dependencies_done",
+      "pass": true
+    },
+    {
+      "name": "B202_accepted_O204_pending",
+      "pass": true
+    },
+    {
+      "name": "ledger_cursor_consistent",
+      "pass": true
+    },
+    {
+      "name": "all_installed_artifact_identities_match",
+      "pass": true
+    }
+  ],
+  "unit_count": 17,
+  "scope": "Fresh isolated ledger-only planning check plus exact named units/execution/dependency/artifact checks; no canonical traversal, held metadata, substantive source rerun or runtime test. Historical phase1 plan.py/execution.py schemas not claimed to validate this phase2 ledger."
+}

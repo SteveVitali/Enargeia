@@ -1,0 +1,39 @@
+{
+  "unit": "B204",
+  "frozen_at": "2026-11-15T21:32:38Z",
+  "coordinator": "/root",
+  "candidate": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-synthesis.md",
+    "sha256": "795261cf0e31a80c8ba7f4df0763d256e946ae3fe5ab573a3bd32920b43e2ad1"
+  },
+  "inputs": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-bridge.md",
+      "sha256": "9f5ce3e0a9e24727fd07a9aa0bace4583d4330bee43038167d924a8dba84a83f",
+      "scope": "full author contribution read"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-bridge-inputs.json",
+      "sha256": "55923c0518afff31c6dc5ab126b750e0e7927b27360a88320f7c5feee908f259",
+      "scope": "input scope/accounting manifest"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B204-nyc-7fogya9s/B204-root-inputs.json",
+      "sha256": "81fa105249507467eebfda201d1309a354b6d473ea6a377616ebc15c29080e40",
+      "scope": "input scope/accounting manifest"
+    }
+  ],
+  "normative_pins": {
+    "docs/2_canonical_design_spec_v0.6_draft.md": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+    "docs/design/engine-phase2/packet-index.json": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+  },
+  "accepted_B203_primary": {
+    "path": "docs/research/engine-phase2/13_first_proof_comparison.md",
+    "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+    "scope": "unchanged prior substantive assurance reused; recommendation geographic priority superseded by founder"
+  },
+  "requirements_emitted": 0,
+  "adoption": false,
+  "source_activation": false,
+  "implementation": false
+}

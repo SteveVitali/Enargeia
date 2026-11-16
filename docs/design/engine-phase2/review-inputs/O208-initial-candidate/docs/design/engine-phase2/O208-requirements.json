@@ -1,0 +1,90 @@
+{
+  "unit": "O208",
+  "reserved_range": "REQ-P2-REFINE-0001..0004",
+  "unused_reserved": [
+    "REQ-P2-REFINE-0004"
+  ],
+  "requirements": [
+    {
+      "id": "REQ-P2-REFINE-0001",
+      "title": "Bounded actual business relationship in the first complete milestone",
+      "origin_unit": "O208",
+      "proposal": "The first complete engine milestone SHALL additionally require one bounded useful independently supported actual business/POI relationship, preserving full D203 extension meaning: a prospectively frozen exact relation/type/temporal/source scope and independent actual positive/negative/ambiguous/unavailable population including retrieval misses; competent same-scope baseline and independently useful query increment with business/context ablations; an actual supported correction of the same dependencies with complete repair/current/old-known history; complete shared API/admin role/state behavior; and all-attempt work/cost under adopted criteria. Bind those duties through the trusted effective O207/O208 protocol/readout and exact existing owners, conjunctively with full J01, useful system drafting, bounded actual same-entity resolution, controlled reversal and all applicable current gates. Association never substitutes for identity. Feasibility failure SHALL remain an explicit unpassed milestone shortfall requiring prospective disposition, never an invented link, silent removal, client pass, stale lock, synthetic-only success or disposition-only completion.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "evidence_acceptance_dependencies": "O208 \u00a7\u00a71\u20134; canonical \u00a7\u00a72.4,17.9,18.5\u201318.6,22; confirmed adoption walkthrough; exact C201/C202/D201/D202/E201/F201/D203/O207 owners and O208 overlay",
+      "owners": [
+        "source owner",
+        "C201",
+        "C202",
+        "D202",
+        "D201",
+        "E201",
+        "F201"
+      ],
+      "acceptance_criteria": [
+        "Exact overlays preserve every inherited owner guard and reject legacy/missing/duplicate/stale/client-pass and association-as-identity bypass",
+        "Actual frozen relation population, independent current human protocol, evaluated full/baseline/ablated query contribution and real supported correction qualify separately",
+        "Actual API/admin and complete costs are owner-linked; infeasible or unproved work remains unpassed"
+      ],
+      "acceptance_layers": [
+        "qualified offline design schema/owner-composition and synthetic oracle",
+        "fresh integrated substantive delta review",
+        "separate actual source/truth/human/runtime/API/admin/correction/accounting/current-authority gates"
+      ]
+    },
+    {
+      "id": "REQ-P2-REFINE-0002",
+      "title": "Continuing bounded research and evaluated engineering iteration",
+      "origin_unit": "O208",
+      "proposal": "For unresolved method, quality, scalability, transfer, economics or reliability decisions in resolution, discovery, source interpretation and other difficult engine stages, the owning engineer SHALL conduct bounded evidence-led research and evaluated iteration using existing work/decision/versioned-policy and study/readout records. Record the concrete failure/question, hypothesis, competent baseline and relevant alternatives, original evidence and contrary findings, scope/limitations, finite effort/stopping rule, owner and experiment/acceptance dependencies; reuse prior work at its actual scope and investigate relevant historical/frontier research and original practical implementations/failure reports. Selected changes SHALL undergo prospectively frozen independent same-task evaluation with full denominators, negative/inconclusive results, uncertainty and costs, followed by an explicit adopt/reject/continue decision and original promotion/currentness gates. Implementation planning and baseline readouts SHALL retain the next bounded experiment or an evidence-backed stop; criterion failures, drift/correction, unsupported new scope or a credible material alternative trigger renewed bounded work. No exhaustive method checklist, unbounded survey, model mandate or vague research TODO substitutes for an architectural contract or observed success.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "evidence_acceptance_dependencies": "O208 \u00a75; canonical \u00a7\u00a712.7,18.7; confirmed adoption walkthrough; exact C201/C202/D201/D202/E201/F201/D203/O207 owners and O208 overlay",
+      "owners": [
+        "C201",
+        "C202",
+        "D202",
+        "F201",
+        "E201"
+      ],
+      "acceptance_criteria": [
+        "Bounded named investigation and exact evidence/experiment/decision records accompany relevant method reliance",
+        "Same-frame independent baseline/alternative studies retain retrieval/missingness/adverse/uncertainty/all-attempt work and negative results",
+        "Plan/readout retains owner and next experiment or explicit evidence-backed stop; changes to acceptance semantics require evaluated contract amendment"
+      ],
+      "acceptance_layers": [
+        "qualified offline design schema/owner-composition and synthetic oracle",
+        "fresh integrated substantive delta review",
+        "separate actual source/truth/human/runtime/API/admin/correction/accounting/current-authority gates"
+      ]
+    },
+    {
+      "id": "REQ-P2-REFINE-0003",
+      "title": "Shared versus specialized method and lifecycle-cost evidence",
+      "origin_unit": "O208",
+      "proposal": "When selecting or materially revising a method for an unresolved cross-source/domain engineering decision, the owner SHALL distinguish reusable evidence/candidate/evaluation/provenance/decision/reversible-maintenance machinery from the empirical choice of shared, domain-conditioned, family-specific or narrowly specialized matching/interpretation policy. Compare plausible alternatives for the declared task using runtime precision/recall/useful coverage, retrieval/group/correction behavior, uncertainty and scale cost together with onboarding/configuration, shared/specialized code and tests, labels/training/calibration, monitoring/drift, dependency/provider upgrades, maintenance/migration and repair labor. Preserve actual/scenario/unknown bases and shared-cost allocation through existing E201/F201 economics and decision/readout records; claimed transfer/reuse and marginal maintained cost require appropriate contrasting onboarding and regression/correction evidence. Neither cheaper inference nor claimed genericity alone proves lower lifecycle cost or better suitability; no universal matcher, bespoke architecture or perfect first-pass performance is prescribed.",
+      "status": "proposed-unratified",
+      "origin_note": "docs/design/engine-phase2/17_adoption_refinement.md",
+      "evidence_acceptance_dependencies": "O208 \u00a76; canonical \u00a7\u00a712.7,18.7,19; confirmed adoption walkthrough; exact C201/C202/D201/D202/E201/F201/D203/O207 owners and O208 overlay",
+      "owners": [
+        "C201",
+        "C202",
+        "D202",
+        "E201",
+        "F201"
+      ],
+      "acceptance_criteria": [
+        "Method decision separates common infrastructure from matching-policy generality and tests plausible relevant alternatives",
+        "Existing cost/decision readouts cover listed lifecycle dimensions with uncertainty, allocations and empirical/scenario separation",
+        "Transfer/reuse/cost claims are scoped to actual contrasting onboarding and regression/correction evidence"
+      ],
+      "acceptance_layers": [
+        "qualified offline design schema/owner-composition and synthetic oracle",
+        "fresh integrated substantive delta review",
+        "separate actual source/truth/human/runtime/API/admin/correction/accounting/current-authority gates"
+      ]
+    }
+  ],
+  "preservation": "Three additive compound duties; original223 literal definitions and \u00a7\u00a720\u201321 remain unchanged. Root appends Appendix A.5."
+}

@@ -1,0 +1,78 @@
+{
+  "read_at": "2026-11-16T08:36:16Z",
+  "scope": "Exact named documentary baseline rows only; no repository enumeration/held metadata/source or network access",
+  "checked": 394,
+  "changes": [
+    {
+      "path": "docs/planning/engine-phase2/research-ledger.md",
+      "old": "ec06292209789b31c6c0e2c66d7961ce1e35378c14254e0a6c3a2050b809b7cd",
+      "current": "d72646e631a67b56aa0222e5d23f6a1e101664ca4515fbd40963b59da0b86a27",
+      "matches_current_input": true,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved."
+    },
+    {
+      "path": "docs/planning/engine-phase2/execution.json",
+      "old": "fcee4e4cef8e07277e059d8e26d18a964fe44dd6ef7b38f80f300504c17ee609",
+      "current": "6a36db61664e57616fc051fdcc022871fe029f408417cb184034b376722421db",
+      "matches_current_input": false,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved.",
+      "affected_reconciliation": "Reviewed exact diff: adopted/O205 current navigation and validation report pointers only; no contract/requirement/fixture change.",
+      "current_input_reconciled": true
+    },
+    {
+      "path": "docs/planning/engine-phase2/META_PLAN.md",
+      "old": "c34f46619f95d9e79a30830eeae703352a53e10f4e2f42a27a6cb6d3a8bec843",
+      "current": "c5417cbcca2d45942c32c905a19e915586c05b8e760addd162427b5e720735d5",
+      "matches_current_input": true,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved."
+    },
+    {
+      "path": "docs/design/engine-phase2/14_founder_adoption.md",
+      "old": "02a7452ebe945f4b7b636c71663bc66ad8d56fea9d5574e99dfd5d7300fa5f21",
+      "current": "0ceb0a2030a4d5bf6b9819544fb8b2a489258c58fe1c1c8f3cfafb4b46a049c8",
+      "matches_current_input": false,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved.",
+      "affected_reconciliation": "Reviewed exact diff: adopted/O205 current navigation and validation report pointers only; no contract/requirement/fixture change.",
+      "current_input_reconciled": true
+    },
+    {
+      "path": "docs/design/engine-phase2/REVIEW_START_HERE.md",
+      "old": "d8dee1a2744cdc1d91f878721e84b581925491831972ed679e815e2e1c7fbafb",
+      "current": "d78af4daf9735f96c9160dc746d15ba54d7285175e2142a09735867320bc395e",
+      "matches_current_input": false,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved.",
+      "affected_reconciliation": "Reviewed exact diff: adopted/O205 current navigation and validation report pointers only; no contract/requirement/fixture change.",
+      "current_input_reconciled": true
+    },
+    {
+      "path": "AGENTS.md",
+      "old": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "current": "46f52d9b7f0413aa4283e9e4316c66cb5b44a7ef477aa598aa6438d861e6bd80",
+      "matches_current_input": true,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved."
+    },
+    {
+      "path": "docs/planning/RESUME.md",
+      "old": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "current": "e6c6664841b36a41444f998309f7c6551d252aec3c562d5bae9ba83c46cf194b",
+      "matches_current_input": true,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved."
+    },
+    {
+      "path": "docs/planning/ACTIVE_WORK.md",
+      "old": "be4d43df89c791704ddd479c624dbda26e134a9bfcd7e5d536e85bea5379ea74",
+      "current": "f88b6ef9c9f878f02a306b5f9ac3fe40dab69f30bf4fc064b71e8a3d4d4a566f",
+      "matches_current_input": true,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved."
+    },
+    {
+      "path": "docs/decomposition-prompt.md",
+      "old": "99554a81a26196bab5971e09af8c9ee7044aae191444630fcb6e28188757137c",
+      "current": "a63dabc8da9258e0c80700fa1edbf46825f1477b2fbad9457867c7b97066b32a",
+      "matches_current_input": true,
+      "disposition": "Status-only adoption/O205 recovery reconciliation, followed by explicit A3 approval/additive current authority; original accepted normative bodies conserved."
+    }
+  ],
+  "original_normative_unchanged": true,
+  "basis": "394 exact baseline files checked;385 unchanged;9 status/procedure/prompt rows differ. Six already matched current safe input; three exact status/navigation/validation-pointer diffs inspected and refreshed. Original normative bodies unchanged; actual O204/O205 and explicitly approved A3 receipts govern additive authority."
+}

@@ -1,0 +1,282 @@
+{
+  "schema": "enargeia.synthetic-fixture-consumption-binding/1",
+  "amendment_id": "A3",
+  "scope": "Only synthetic E201 A-stateful A3 operation arch_c04_4 and exact records/150 wrapper; no general production selection mechanism",
+  "status": "Operator-approved source amendment; authored successor packaging requires independent affected recheck; runtime unexecuted",
+  "approval": {
+    "path": "docs/build/planning/v09/amendments/A3-approval.json",
+    "sha256": "6a90afb6a88b97499d2427ff0f35e3826c84fec75d3a3d0ced776e49e4e549ff",
+    "bytes": 1057
+  },
+  "approved_proposal": {
+    "path": "docs/build/planning/v09/amendments/PROPOSED-A3-CLARIFICATION.md",
+    "sha256": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907",
+    "bytes": 5239
+  },
+  "approved_text": {
+    "path": "docs/design/engine-phase2/A3-approved-clarification.md",
+    "sha256": "16fa622ad59d4c9f04cf022d9e1e75a313592b9bef62a70d3299655b4f1bbeae",
+    "bytes": 3722
+  },
+  "target": {
+    "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+    "selector": "/records/150",
+    "kind": "generation",
+    "id": "fixture-generation",
+    "version": "1",
+    "schema_ref": null,
+    "digest_rule": "whole_body",
+    "body_sha256": "5d66c8be9602078f44a3b1eb8806a12c572293856f160c4cf292399c85c5392c",
+    "operation": "arch_c04_4",
+    "journey_selector": "/stateful_slices/0/steps/4"
+  },
+  "whole_wrapper_verification": "Verify the entire original immutable wrapper body under the original whole_body digest before fixed trusted-adapter mapping. Retain every field and original bytes; no rewritten historical record.",
+  "consumed_fields": {
+    "generation_identity": "/body/generation_id",
+    "current_candidate": "/body/release_candidate",
+    "required_accepted_vector": "/body/knowledge_vector",
+    "complete_required_validation_receipts": "/body/component_receipts"
+  },
+  "binding_authority": "Fixed by fixture owner for this exact operation and record; caller cannot supply selector, downgrade phase, change scope or request historical field as current input.",
+  "historical_field": {
+    "selector": "/body/scope_vector",
+    "classification": "Preserved historical documentary material outside positive A3 current execution-reference closure",
+    "explicit_historical_resolution": "unavailable; blocks that historical operation",
+    "missing_body": {
+      "kind": "ContentManifest",
+      "id": "fixture-content",
+      "version": "1",
+      "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59"
+    },
+    "four_reference_selectors": [
+      "/registry_additions/9/body/canonical_manifest",
+      "/registry_additions/12/body/canonical_manifest",
+      "/registry_additions/15/body/canonical_manifest",
+      "/registry_additions/18/body/canonical_manifest"
+    ],
+    "no_substitution": true
+  },
+  "current_resolution": {
+    "rule": "Resolve exact producer/schema/kind/id/version/digest first against immutable accepted C202 registry, then exact D201 registry_additions(ref/body), correction_registry(artifact/body), native validated_record rows, and D202 scenario registry additions; E201 fixture-state refs resolve only against records whole_body hashes. No kind/id-only substitution of versioned artifacts; registered native unversioned IDs use their exact owner native relation. Missing/conflicting bodies fail fixture preparation; descriptors cannot replace typed positive inputs.",
+    "scoped_exception": "Only preserved historical /body/scope_vector is outside this positive A3 closure. Every reference reachable from all four consumed fields resolves completely to exact registered owner/body/schema/version/digest; missing or conflicting current body fails preparation. Native unversioned IDs retain exact native owner relation. No descriptor or kind/id-only substitute.",
+    "candidate": {
+      "manifest_digest": "1f8fec31f6d891be37453c680a259ab31a4c0255c21cce85da47402714dac411",
+      "generation_id": "fixture-generation-1",
+      "vector": [
+        {
+          "scope_id": "A",
+          "sequence": 2
+        },
+        {
+          "scope_id": "B",
+          "sequence": 2
+        }
+      ],
+      "component_receipts": [
+        {
+          "kind": "ValidationReceipt",
+          "id": "AB2-canonical_manifest-validated",
+          "version": "1",
+          "digest": "c00d8e26b2926fd4ae10c7d889419e48ee53f9bdf99ccbdfa2f4c0f6e8ff532d"
+        },
+        {
+          "kind": "ValidationReceipt",
+          "id": "AB2-key_index-validated",
+          "version": "1",
+          "digest": "a0c767cb7f2d9db84320d1fd7bc4e0d50f68e979a847b75458f92f7c9060c86d"
+        },
+        {
+          "kind": "ValidationReceipt",
+          "id": "AB2-lineage_index-validated",
+          "version": "1",
+          "digest": "8ce5158122485741e0b297c17c0959181f9ae4225bb3a04e8e078ab185aaac9e"
+        },
+        {
+          "kind": "ValidationReceipt",
+          "id": "AB2-pg_serving-validated",
+          "version": "1",
+          "digest": "fe832eb9e197af1af152bfb5d0e16f0b52f0062b26a71e259ad6939844e43095"
+        }
+      ]
+    },
+    "exact_candidate_equalities": [
+      {
+        "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+        "selector": "/records/149/body"
+      },
+      {
+        "path": "docs/design/engine-phase2/E201-journeys.json",
+        "selector": "/stateful_slices/0/steps/5/request/body/input/release_manifest"
+      },
+      {
+        "path": "docs/design/engine-phase2/D201-fixtures.json",
+        "selector": "/schema_examples/13/instance"
+      }
+    ],
+    "causal_proof": {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "selector": "/correction_registry/10"
+    },
+    "receipt_body_selectors": [
+      {
+        "path": "docs/design/engine-phase2/D201-fixtures.json",
+        "selector": "/correction_registry/13"
+      },
+      {
+        "path": "docs/design/engine-phase2/D201-fixtures.json",
+        "selector": "/correction_registry/14"
+      },
+      {
+        "path": "docs/design/engine-phase2/D201-fixtures.json",
+        "selector": "/correction_registry/15"
+      },
+      {
+        "path": "docs/design/engine-phase2/D201-fixtures.json",
+        "selector": "/correction_registry/16"
+      }
+    ],
+    "component_rule": "Full exact registered required component set, built snapshots, schema, digest, semantic vector and ordered actual validation receipts must agree. Follow every transitive current reference through accepted base registries; selected direct locators are not a reduced closure."
+  },
+  "current_invariants": [
+    "Pinned generation_id must agree with selected current release candidate and physical generation.",
+    "Selected manifest must be exact EngineReleaseManifest with registered digest subjects and no producer substitution.",
+    "Selected knowledge vector must equal complete accepted A2/B2, candidate scope-vector projection and exact coherent vector-AB2 proof, including causal/atomic closure.",
+    "Complete registered required component set must agree in snapshot/schema/digest/vector with current receipts and actual built data; expected fixture receipts and required_components_complete:true do not establish execution.",
+    "Current publication permission, participant job/fence/cancellation, original root and expected prior release remain independently checked at TX-P.",
+    "Historical fixture-scope:1 never supplies a current AB2 component or manifest and cannot be rehashed or substituted."
+  ],
+  "oracle_metadata_not_proof": [
+    "state_after_validate:ready",
+    "required_components_complete:true",
+    "designed_expected_unexecuted receipts",
+    "authored successful response",
+    "static schema success",
+    "prior conformance token"
+  ],
+  "A3_A4_continuity": "Actual successful A3 identifies exact current candidate body/identity/digest consumed by A4; A4 separately executes all existing current TX-P controls. No persisted approval token is added.",
+  "negative_obligations": [
+    {
+      "id": "A3-OLD-SCOPE-AS-CURRENT",
+      "expected": "At the trusted adapter/internal validator boundary offer preserved /body/scope_vector as current A:2/B:2 input. Reject schema/vector/component mismatch; no ready transition, success receipt, publish head or outbox. No new public selector API.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-HISTORICAL-UNAVAILABLE",
+      "expected": "Existing resolver request for old historical closure returns unavailable for the exact missing fixture-content/1 body. No current AB substitute or invented body.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-WRAPPER-DIGEST",
+      "expected": "Wrong whole-wrapper digest or altered original wrapper rejects before mapping.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-BINDING-ALTERED",
+      "expected": "Altered, caller-supplied or downgraded consumption binding rejects; fixed exact operation and record only.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-CURRENT-CLOSURE",
+      "expected": "Missing, conflicting or mismatched current consumed field/body/schema/version/digest fails preparation and validation.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-VECTOR-GENERATION",
+      "expected": "Generation ID or full accepted vector/causal proof mismatch rejects.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-COMPONENT-RECEIPT",
+      "expected": "Missing, wrong or invalid required component/receipt rejects even with state_after_validate:ready and required_components_complete:true retained.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-CURRENT-AUTHORITY",
+      "expected": "Current authority change or failed authority gate rejects; prior expected/static success is insufficient.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-A4-CANDIDATE-DRIFT",
+      "expected": "A4 candidate substitution, including a different valid-looking candidate, cannot publish on A3 evidence for another exact candidate.",
+      "execution_status": "owed; not executed by documentary packaging"
+    },
+    {
+      "id": "A3-A4-CONTROL-DRIFT",
+      "expected": "Current controls changed after A3 require A4 original TX-P current policy, root, fence/cancel and expected-prior-head guards; stale A3 success cannot authorize publish.",
+      "execution_status": "owed; not executed by documentary packaging"
+    }
+  ],
+  "composed_obligations": {
+    "ordered_A_steps": [
+      "A0",
+      "A1",
+      "A1R",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ],
+    "execution": "Complete ordered sequence through actual implemented owners, with actual query/effect/oracle checks. Do not skip A3, replace it with authored success or infer it from A4.",
+    "retained_delivery": "Separate complete composed obligation; not an invented A-stateful step."
+  },
+  "no_new_authority": [
+    "public wire field",
+    "persisted approval token",
+    "production selector mechanism",
+    "source permission",
+    "human truth",
+    "relaxed runtime authority",
+    "changed product objective"
+  ],
+  "precedence": [
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "selector": "/$defs/Input_arch_c04_4/x-command-semantics",
+      "scope": "Clarifies resolve-all-refs only at exact synthetic positive A3 adapter; all original actually consumed current invariants remain."
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "selector": "/reference_resolution",
+      "scope": "Exclude only historical /body/scope_vector from positive A3 execution closure; whole-body identity and all current closure remain."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "sha256": "1fed11a3220b9638192e9303ba08b436f1adab0b1d3cb399342e1117b8dfd5e3",
+      "bytes": 962944
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-fixtures.json",
+      "sha256": "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419ae63c1772f57523",
+      "bytes": 542782
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-journeys.json",
+      "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "bytes": 1331342
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+      "bytes": 98721
+    },
+    {
+      "path": "docs/design/engine-phase2/E201-contracts.json",
+      "sha256": "50e9bdaf547ddfd0956d5c63cb823d0979eb2f0b17bfb8c953e0f2d5e28b3fd6",
+      "bytes": 1287137
+    }
+  ],
+  "proposal_review": {
+    "path": "docs/build/planning/v09/amendments/A3-proposal-review.json",
+    "sha256": "302f21ed6087c2629d5629b4eada48dca6db142d6dbbf9406f1def847deaf93b",
+    "bytes": 3863
+  },
+  "review_acceptance_clarifications": [
+    "The declared state_after_validate:ready and required_components_complete:true values are expected fixture/oracle metadata, never a substitute for actual component/receipt/vector validation. Existing no-authored-response clause already requires this. Include a test retaining those metadata values while removing or invalidating a required component/receipt; actual validation must fail.",
+    "Test A3→A4 identity continuity directly: substituting a different valid-looking candidate or changing current controls after A3 must not let A4 publish on a stale A3 pass. This exercises the stated equality and separately current TX-P guards; it adds no wire field or persisted approval mechanism.",
+    "Negative old-field use is a test of the trusted adapter/internal validator boundary, not a new public historical-selection API. Explicit historical-ref resolution can be tested through existing resolver behavior."
+  ],
+  "qualified_assurance": "Reuse unchanged upstream assurance. This source amendment and all affected packaging require fresh independent recheck before dependent reliance; this document is not that review."
+}

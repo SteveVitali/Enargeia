@@ -1,0 +1,70 @@
+{
+  "ticket": "PROOF01B",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 3385,
+    "DEFERRALS": 1835,
+    "worker_context": 698,
+    "current_manifest_global": 3022,
+    "current_ledger": 1458,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "current_own_dependency_requirement_rows": 235,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/PROOF01B/normative.json",
+      "sha256": "ace2dfebd899c8f89e86845715851504de07473a5baac12da8844cb84ea2b7e8",
+      "bytes": 87391,
+      "tokens": 26526
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF01B/prose.md",
+      "sha256": "1419444c12c8ab878df0d5d640ac6357f229c58465e0b79f29a88c8b430c4247",
+      "bytes": 18326,
+      "tokens": 3525
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF01B/requirements.json",
+      "sha256": "f6d0d452d042c701d276b0c253626ec6ced95314b63d247da5d4753fb642432c",
+      "bytes": 10790,
+      "tokens": 2800
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF01B/landing-boundary.md",
+      "sha256": "85dd1535500090cb6f3e804523bcc32f488693e54eae71569c866a785b7fb53d",
+      "bytes": 1924,
+      "tokens": 375
+    },
+    {
+      "path": "docs/build/planning/v09/packets/PROOF01B/requirements-owner.json",
+      "sha256": "fa2e03b92e3a96d5eadc4ed317d044662f2dcb097bcbaf5ae546cb4e97decaee",
+      "bytes": 6298,
+      "tokens": 1420
+    }
+  ],
+  "companion_tokens": 34646,
+  "ticket_initial_and_reread": 3648,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500
+  },
+  "complete_companion_reread_reserve": 3465,
+  "unknown_tokenizer_margin": 5312,
+  "full_run_estimate": 102674,
+  "independent_reviewer_estimate": 82920,
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow. Original instruction/layers and all mandatory inputs counted, not initial-read only."
+}

@@ -1,0 +1,96 @@
+{
+  "unit": "B203",
+  "frozen_at": "2026-11-15T21:00:41Z",
+  "coordinator": "/root",
+  "candidate": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-synthesis.md",
+    "sha256": "6084a9fc95b1a703411becbd5ea6900dde6e107062dec1255021ff1d6da6cdef",
+    "read_scope": "Full root-authored integrated comparison"
+  },
+  "contributions": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-legacy.md",
+      "sha256": "e08cb4e3930dd409eaf9e964074bb7934088c2920fc3176d02d44b8573b259b7",
+      "read_scope": "Full frozen contribution read by coordinator"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-challenger.md",
+      "sha256": "9dbba834353d1f2a31bb7167d4d40d2fb2513d6dbf154e5e0cefa1eedd47fd64",
+      "read_scope": "Full frozen contribution read by coordinator"
+    }
+  ],
+  "evidence_manifests": [
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-legacy-inputs.json",
+      "sha256": "23e8d9c84c92ccd341f58674716437e7ebcfa919a736268418288a271af470af",
+      "read_scope": "Exact attributed source/input read scopes, not whole-archive/current-source assurance"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-challenger-inputs.json",
+      "sha256": "f6a8edc6c9481545dcc0bd78ed769c67dda1dfdbf6c20953222d917bb824f330",
+      "read_scope": "Exact attributed source/input read scopes, not whole-archive/current-source assurance"
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B203-proof-avvi9tan/B203-root-inputs.json",
+      "sha256": "310e2c1b6953424a3486a9a6ca5def174557873f6c044bda198ccd6054b7bf9e",
+      "read_scope": "Exact attributed source/input read scopes, not whole-archive/current-source assurance"
+    }
+  ],
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "sha256": "7b98bfee6b9972bed1d2ad0d0400b98a1573a1720dae34cfd1f55e5cd90dfc8e",
+      "read_scope": "B203/O204 selected contracts"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "222015886833e14a8c24f866908b6e6b39c12490712f045568abdb113571887f",
+      "read_scope": "B203 amendment and prior recovered phase authority"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/PROGRAM_STATUS_2026-11-15.md",
+      "sha256": "e82763daa7321f2435c7d6e636ef1927d7c23df5bb6ced52224683118020a6d4",
+      "read_scope": "Accepted next-step/continuity contract"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e",
+      "read_scope": "Prior full reviewed B202 comparison reused"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C7_nyc_permit_systems.md",
+      "sha256": "9a18bcb3cfd66787a1bd5ea5162297e4a29720087b93d1c0272e8e767158fb03",
+      "read_scope": "Initial4200characters and heading navigation only; decisive later sections supplied by legacy author"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C12b_local_nonfood_licensing.md",
+      "sha256": "281d82a243a30540184e04551161685ca68b0c7fdc3e59c78680bd84daad99b7",
+      "read_scope": "Initial4200characters and heading navigation only; safe primary, no linked artifacts"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C4_chicago_licenses_inspections.md",
+      "sha256": "11e5e60d19c20eebbd50c6ba84ff13c5b7236db13671c77e91f4a75e42099ca6",
+      "read_scope": "Initial4200characters and heading navigation only; decisive sections supplied by legacy author"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C5_chicago_permits.md",
+      "sha256": "8cf9f37577b5781a684b313233414a80bf8fe3fd89dcf290ea2b514a6363fc5e",
+      "read_scope": "Initial4200characters and heading navigation only; decisive sections supplied by legacy author"
+    }
+  ],
+  "incidental_local_navigation": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/C17_toronto_sf_permit_sources.md",
+      "sha256": "06bce69cef4ba995b5028430cf27870ae8c2508628e74d05617940fe51b7f3d0",
+      "read_scope": "Opening4200chars/heading navigation during context choice; not selected for new study or substantive B203 ranking, no linked source artifacts"
+    }
+  ],
+  "requirements_emitted": [],
+  "review": "Pending one original-first substantive integrated review; research acceptance only",
+  "normative_packet": {
+    "spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+    "index_sha256": "ec95eb3c1cfc55d549a9b09a4a26901b830f6cc284440371246d42344d4c7486"
+  },
+  "installation": "B203-synthesis.md -> docs/research/engine-phase2/13_first_proof_comparison.md; companions same basename in that directory",
+  "limits": "No actual new source rows/joins/labels/corrections/demand/performance; incidental web search row snippets excluded; no source activation/ontology adoption or implementation"
+}

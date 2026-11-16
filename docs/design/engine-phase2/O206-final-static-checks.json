@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "canonical_sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+  "packet_sha256": "8422710a56984b42233e6385120855b6392c4ab7702da856eb6a6c5e1932530b",
+  "registry_sha256": "5f8a2d6acd5a9f350688d2b57eb157b51e9d9050860323f9e6c6509a5c33d901",
+  "actual_parser_ids": 221,
+  "original": 112,
+  "phase2_with_amendment": 109,
+  "old_requirement_bodies_byte_equal": true,
+  "old_full_tail_byte_equal": true,
+  "old_registry_rows_equal": 96,
+  "registered_unique_files": 219,
+  "candidate_files": 22,
+  "new_markdown_local_links": 6,
+  "D203_check_count": 1410,
+  "D203_check_sha256": "0dadb1eca9d7e00fbbd75cd782913b387a89be6cb69c7e20d2844847152637f2",
+  "scope": "Exact parser/body/registry/current packet identity/local link checks plus supplied offline design checker; no runtime/source/independent truth or adoption proof",
+  "parser_wrapper_sha256": "325d1a5811ba62e3ff089c3b12530bc4f3a45df9c67014d94f74cc45580a73c2",
+  "extracted_function_sha256": "e79638e8cedbcdcb7fe9cce8164ddcabc3e3c49c508301c102e82fd2bf77bfa3",
+  "checker_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "parser_function_matches_current_checker": true,
+  "report_qualification": "Wrapper digest relabeled; actual parser function independently compared byte-for-byte with current named build-memory checker after initial run. No semantic input changes or repeated D203 execution."
+}

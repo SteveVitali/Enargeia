@@ -1,0 +1,1639 @@
+{
+  "unit": "A203",
+  "inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "sha256": "4e1776321f57b2f9765bf0c0372250e14c34928fb47ecbe111bc7f32b0a00882",
+      "lines": 126,
+      "scope": "full text",
+      "observed_at": "2026-11-12T21:50:29.632978+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "sha256": "82f2d413a45555cadd44946c151a517360e762861037cb5bce01dcfcf6ffee00",
+      "lines": 143,
+      "scope": "full text",
+      "observed_at": "2026-11-12T21:50:29.633331+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "sha256": "40610625d28c0b549db2cb5a5881c1dbc3e279cda6d89a00e094b31ccede8165",
+      "lines": 71,
+      "scope": "full text",
+      "observed_at": "2026-11-12T21:50:29.633514+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "lines": 7,
+      "scope": "full text",
+      "observed_at": "2026-11-12T21:50:29.633698+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "lines": 112,
+      "scope": "full text",
+      "observed_at": "2026-11-12T21:50:29.633737+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/AGENTS.md",
+      "sha256": "378e891f12f12ee7309fef64ca8bdc3706dd0b3c639de5ea5ec00a95d4adb111",
+      "lines": 224,
+      "scope": "full text",
+      "observed_at": "2026-11-12T21:50:29.634165+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/DEFERRALS.md",
+      "sha256": "cbd71aa319e78449b18353b5afd866c3a8c6e85852480ac0192ebf441ef99819",
+      "lines": 1584,
+      "scope": "full text except DEFERRALS: header and selected relevant rows only; initial full output truncated",
+      "observed_at": "2026-11-12T21:50:29.635115+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/AGENTS.md",
+      "sha256": "0f675075d326b9608c3e15a73f87ed40162ea1ddcb726694c1ccfe0580313ec9",
+      "lines": 77,
+      "scope": "full",
+      "observed_at": "2026-11-12T21:50:51.687085+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/AGENTS.md",
+      "sha256": "f4716a721e96ad2ac473b2e58632bccb59ab9a1b55b0316f1cd6797c3d521a24",
+      "lines": 64,
+      "scope": "full",
+      "observed_at": "2026-11-12T21:50:51.687929+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/AGENTS.md",
+      "sha256": "e4aa87e8efa0dad8bfb129ccc742752b5902d94405b732435015f7c813f4faee",
+      "lines": 76,
+      "scope": "full",
+      "observed_at": "2026-11-12T21:50:51.688949+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/exports/AGENTS.md",
+      "sha256": "9e9bac74a333ee6b3aeeb84a5b572cebd723949e5d9c7ee8a3c9f7f78d25f46a",
+      "lines": 60,
+      "scope": "full",
+      "observed_at": "2026-11-12T21:50:51.689462+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/AGENTS.md",
+      "sha256": "1d4e91e470870db4bb4edba444854411fc8b2577765e9c4aaec1bf46d44a292b",
+      "lines": 87,
+      "scope": "full",
+      "observed_at": "2026-11-12T21:50:51.689982+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/web/AGENTS.md",
+      "sha256": "df44f04f4eccd41a073e1074a98ae70ce1c628178aa659a17a2dfb200b7a75cb",
+      "lines": 86,
+      "scope": "full",
+      "observed_at": "2026-11-12T21:50:51.690671+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/README.md",
+      "sha256": "968e6cffe4d375a0718bdb8f5c9bd1c2669c9e1944d41e49296b09e9c39ed647",
+      "lines": 223,
+      "scope": [
+        [
+          181,
+          240
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:04.784388+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/LEDGER.md",
+      "sha256": "acf704549de31c755d214f59f7f10f90bb69b059bea9326ead234c0edb2738d1",
+      "lines": 1708,
+      "scope": [
+        [
+          1,
+          30
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:04.787808+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/src/ontology/generate.py",
+      "sha256": "92d2f366db5fcb4160baa03798dcf7be2a0dfa04f23df81301472dafcd67c617",
+      "lines": 638,
+      "scope": [
+        [
+          1,
+          220
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:04.788509+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/README.md",
+      "sha256": "c136cf875f7b01261ad91052398d42b70865b8f31e71900010236ce370cc7920",
+      "lines": 64,
+      "scope": [
+        [
+          1,
+          180
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:04.789487+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/loader.py",
+      "sha256": "49a0092cf753f9c1f5f1c15a448bca4b8f033b2836674e1ef582c65d0e23efea",
+      "lines": 185,
+      "scope": [
+        [
+          1,
+          240
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:04.790133+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/e2e/test_composed_stack.py",
+      "sha256": "786df66fc029f5ed3100f652dd97bd78185f02179d25e3a0c64db38154a92234",
+      "lines": 1249,
+      "scope": [
+        [
+          1,
+          140
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:04.791003+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/src/ontology/schema/sig.yaml",
+      "sha256": "80c76057b2d3a1e7fb314fb1fb3f650febd967fc7b8f695bf196deb9b96240f1",
+      "lines": 32,
+      "scope": [
+        [
+          1,
+          110
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:22.906201+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/generated/sql/sig.sql",
+      "sha256": "ac22700c99ca93a2bcf6dd3998fcaca467c313f1368e3094b8b4fbc76cb7a53c",
+      "lines": 1514,
+      "scope": [
+        [
+          1,
+          65
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:22.906903+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/sqitch.plan",
+      "sha256": "5bab34a30c273081cb7ef8efa20bdba7133ae2a6997124bcdd711b8670cbfde2",
+      "lines": 86,
+      "scope": [
+        [
+          1,
+          18
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:22.907250+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/pipeline.py",
+      "sha256": "1cd570907dd6375f6204fee829ed3f5b7d575c978fa1cdddcf11dcb17d1a8c7b",
+      "lines": 780,
+      "scope": [
+        [
+          1,
+          65
+        ],
+        [
+          231,
+          253
+        ],
+        [
+          323,
+          365
+        ],
+        [
+          430,
+          610
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:22.907548+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/sinks.py",
+      "sha256": "235c01263b9846c5130ff5389b8cacf8eed337c6f358414df6afa2ac638ca7c5",
+      "lines": 254,
+      "scope": [
+        [
+          199,
+          290
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:22.907813+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/e2e/test_composed_stack.py",
+      "sha256": "786df66fc029f5ed3100f652dd97bd78185f02179d25e3a0c64db38154a92234",
+      "lines": 1249,
+      "scope": [
+        [
+          330,
+          570
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:22.907968+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/deploy/domain_entities.sql",
+      "sha256": "34f68c39dcc2a65955efe60c679d706f6ccccde989bead0f93ade84ddad989a1",
+      "lines": 147,
+      "scope": [
+        [
+          1,
+          70
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:41.584196+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/deploy/entity.sql",
+      "sha256": "a248adef384ab78cc875ec2b474ef1572d6b01e2d318576fb164882fc1c563d0",
+      "lines": 19,
+      "scope": [
+        [
+          1,
+          80
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:41.584351+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/src/db/claim_sink.py",
+      "sha256": "37e344abf403320627d92b3bea2bd7ffec95a9e51b7b95321080374b699f9047",
+      "lines": 2562,
+      "scope": [
+        [
+          1772,
+          1850
+        ],
+        [
+          2060,
+          2150
+        ],
+        [
+          2203,
+          2290
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:41.584798+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/reconcile/src/reconcile/resolve.py",
+      "sha256": "ca501327c74cb1c48bef2e404e1e58d69da0c44f9c3677577888321f7e66b2ed",
+      "lines": 1347,
+      "scope": [
+        [
+          1,
+          125
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:41.585475+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/cli.py",
+      "sha256": "ab05cca87c8d1e9ae2445fb89694ca3a8dcdf4119dad85cbb41de9162aec46c6",
+      "lines": 1663,
+      "scope": [
+        [
+          1,
+          125
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:41.586043+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/okc_documents.py",
+      "sha256": "b47a75b75d74cf5e2314074d108b3001331fca9de68c133188aaaa8430851cde",
+      "lines": 820,
+      "scope": [
+        [
+          1,
+          150
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:41.586755+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/2_canonical_design_spec.md",
+      "sha256": "30e16ccdb7f0fe01bca87aa1a5cbd5f1ce8e011971b5b93805c54c1036e5146a",
+      "lines": 10641,
+      "scope": [
+        [
+          245,
+          259
+        ],
+        [
+          744,
+          814
+        ],
+        [
+          916,
+          950
+        ],
+        [
+          2492,
+          2558
+        ],
+        [
+          3350,
+          3375
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:57.311394+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/generated/sql/sig.sql",
+      "sha256": "ac22700c99ca93a2bcf6dd3998fcaca467c313f1368e3094b8b4fbc76cb7a53c",
+      "lines": 1514,
+      "scope": [
+        [
+          790,
+          805
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:57.312252+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/src/ontology/generate.py",
+      "sha256": "92d2f366db5fcb4160baa03798dcf7be2a0dfa04f23df81301472dafcd67c617",
+      "lines": 638,
+      "scope": [
+        [
+          575,
+          618
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:57.312546+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/okc_documents.py",
+      "sha256": "b47a75b75d74cf5e2314074d108b3001331fca9de68c133188aaaa8430851cde",
+      "lines": 820,
+      "scope": [
+        [
+          486,
+          524
+        ],
+        [
+          640,
+          739
+        ],
+        [
+          770,
+          820
+        ]
+      ],
+      "observed_at": "2026-11-12T21:51:57.312669+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/reconcile/src/reconcile/resolve.py",
+      "sha256": "ca501327c74cb1c48bef2e404e1e58d69da0c44f9c3677577888321f7e66b2ed",
+      "lines": 1347,
+      "scope": [
+        [
+          475,
+          632
+        ],
+        [
+          633,
+          698
+        ],
+        [
+          856,
+          930
+        ],
+        [
+          1045,
+          1124
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:06.719765+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/store_pg.py",
+      "sha256": "2d9694f399f70ed0746d535ba438c9abf0254831f1b9ca429e45d795e22601a4",
+      "lines": 1791,
+      "scope": [
+        [
+          1,
+          100
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:06.720586+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/curation.py",
+      "sha256": "e4412a17da828ef90e1b2bfc7aabb38860f06ed63d9a02b3968ed1be91cd0e96",
+      "lines": 1059,
+      "scope": [
+        [
+          936,
+          1030
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:06.720964+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/cli.py",
+      "sha256": "ab05cca87c8d1e9ae2445fb89694ca3a8dcdf4119dad85cbb41de9162aec46c6",
+      "lines": 1663,
+      "scope": [
+        [
+          1617,
+          1695
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:26.540422+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/camera_sites.py",
+      "sha256": "8b3051ef2a5b7893f499de283641c19bbd164f0e96b831e2b9edd4bd4233269b",
+      "lines": 3344,
+      "scope": [
+        [
+          1,
+          140
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:26.541534+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/evaluator.py",
+      "sha256": "6d38960bdbf2c85e8f640f2da5aaf72bbb6776e3c21ec6243b6f80b394cb6160",
+      "lines": 1729,
+      "scope": [
+        [
+          1,
+          135
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:26.542337+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/inference/src/inference/cli.py",
+      "sha256": "c61ed497b8a4cc4a20c37e3d37eb17e545062170626dbeb43eb6e586943adb63",
+      "lines": 328,
+      "scope": [
+        [
+          1,
+          150
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:26.542825+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/release_serving.py",
+      "sha256": "168bee8bdf4798b3025369bdcdccd05e73e943a0cf486b3de6883e02c840e9cb",
+      "lines": 549,
+      "scope": [
+        [
+          1,
+          110
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:26.543079+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/exports/src/exports/release.py",
+      "sha256": "0487b66ba93fdf32a54188524ecd46e6f5a8a1d2dbe4580d63864e149136b9c4",
+      "lines": 3652,
+      "scope": [
+        [
+          1,
+          105
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:26.543575+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/camera_sites.py",
+      "sha256": "8b3051ef2a5b7893f499de283641c19bbd164f0e96b831e2b9edd4bd4233269b",
+      "lines": 3344,
+      "scope": [
+        [
+          2662,
+          2743
+        ],
+        [
+          3176,
+          3298
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:48.845525+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/evaluator.py",
+      "sha256": "6d38960bdbf2c85e8f640f2da5aaf72bbb6776e3c21ec6243b6f80b394cb6160",
+      "lines": 1729,
+      "scope": [
+        [
+          885,
+          970
+        ],
+        [
+          1600,
+          1645
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:48.845939+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/inference/src/inference/access_paths.py",
+      "sha256": "2fde39cca404353a3d427a22f3c43dc353b37d47b642e5dbb6a46083895126e8",
+      "lines": 592,
+      "scope": [
+        [
+          1,
+          47
+        ],
+        [
+          415,
+          487
+        ],
+        [
+          572,
+          620
+        ]
+      ],
+      "observed_at": "2026-11-12T21:52:48.846249+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/release_serving.py",
+      "sha256": "168bee8bdf4798b3025369bdcdccd05e73e943a0cf486b3de6883e02c840e9cb",
+      "lines": 549,
+      "scope": [
+        [
+          309,
+          384
+        ],
+        [
+          436,
+          483
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:00.510912+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/routes.py",
+      "sha256": "5153bc9bf50b60bee649c790f6879d348088c14107725120ac8227214974e7c4",
+      "lines": 1008,
+      "scope": [
+        [
+          210,
+          252
+        ],
+        [
+          898,
+          961
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:00.511362+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/api/test_api_release_parity_sources.py",
+      "sha256": "b7db0af872ee4cef5a7e53ba5a4d9dfa7d4a6891743f0baf5cf74aa838c80e4c",
+      "lines": 309,
+      "scope": [
+        [
+          1,
+          28
+        ],
+        [
+          82,
+          141
+        ],
+        [
+          173,
+          213
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:00.511594+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/connectors/test_okc_documents.py",
+      "sha256": "a3e7276891fc4bfa65c3ae75deadd499097c06408f4ce12c02a9e2ae4662c096",
+      "lines": 730,
+      "scope": [
+        [
+          481,
+          544
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:00.511898+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/Makefile",
+      "sha256": "52626f0b1a1ad1566fcc5dcd5b8b490e0ce63af9bc4bdd194df46c87befb2507",
+      "lines": 380,
+      "scope": [
+        [
+          1,
+          45
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:00.512450+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/2_canonical_design_spec.md",
+      "sha256": "30e16ccdb7f0fe01bca87aa1a5cbd5f1ce8e011971b5b93805c54c1036e5146a",
+      "lines": 10641,
+      "scope": [
+        [
+          3402,
+          3462
+        ],
+        [
+          4470,
+          4563
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:13.465675+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/parsing/src/parsing/cli.py",
+      "sha256": "6060a4f5b8f688eb46a587743d61633c4583b29045fbcf14a7ec702f3848d959",
+      "lines": 242,
+      "scope": [
+        [
+          1,
+          125
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:13.466691+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/OPERATIONAL_READINESS.md",
+      "sha256": "2495a0f2f611017e739324fb315d755e3d5f45d14db95543520108da70449ed9",
+      "lines": 390,
+      "scope": [
+        [
+          1,
+          105
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:13.467261+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/LICENSE",
+      "sha256": "2630fcd614436dfde07c5d733c7485c0a32c278ac90ec85ddabf36e4024936f5",
+      "lines": 60,
+      "scope": [
+        [
+          1,
+          65
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:13.467711+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/parsing/src/parsing/extraction.py",
+      "sha256": "1ac00b9813fda72b2a7634edd7e4a768e96e92ec3b9b7d5bbe0a865a1802a5c8",
+      "lines": 463,
+      "scope": [
+        [
+          1,
+          79
+        ],
+        [
+          140,
+          159
+        ],
+        [
+          284,
+          377
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:34.558270+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/OPERATIONAL_READINESS.md",
+      "sha256": "2495a0f2f611017e739324fb315d755e3d5f45d14db95543520108da70449ed9",
+      "lines": 390,
+      "scope": [
+        [
+          211,
+          250
+        ],
+        [
+          365,
+          393
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:34.558599+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/src/db/claim_sink.py",
+      "sha256": "37e344abf403320627d92b3bea2bd7ffec95a9e51b7b95321080374b699f9047",
+      "lines": 2562,
+      "scope": [
+        [
+          2060,
+          2149
+        ],
+        [
+          2203,
+          2230
+        ],
+        [
+          2258,
+          2336
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:34.559112+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/e2e/test_composed_stack.py",
+      "sha256": "786df66fc029f5ed3100f652dd97bd78185f02179d25e3a0c64db38154a92234",
+      "lines": 1249,
+      "scope": [
+        [
+          765,
+          818
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:34.559539+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/468_P37.44__mechanical-evaluation-report.md",
+      "sha256": "4fc80f5cd431cd35b88c4080e818e038e0916827d01be566cc7c2285c33dc53c",
+      "lines": 115,
+      "scope": [
+        [
+          1,
+          200
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:59.362172+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/runs/P37.44.md",
+      "sha256": "741d742fe6bf9a5eb4884b906a3d16d8fcd3d4b4e65e4edd3aa61e35577294a8",
+      "lines": 94,
+      "scope": [
+        [
+          1,
+          200
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:59.362572+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/325_P35.46__derivation-collapse-and-possible-duplicates.md",
+      "sha256": "b0dae7ffe99740ea27261739da28bb201dcb1445f0d40b333555fda45c71cc93",
+      "lines": 139,
+      "scope": [
+        [
+          1,
+          100
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:59.363163+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/Makefile",
+      "sha256": "52626f0b1a1ad1566fcc5dcd5b8b490e0ce63af9bc4bdd194df46c87befb2507",
+      "lines": 380,
+      "scope": [
+        [
+          48,
+          65
+        ],
+        [
+          165,
+          185
+        ]
+      ],
+      "observed_at": "2026-11-12T21:53:59.363565+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/exports/src/exports/mech_eval.py",
+      "sha256": "1ef2a85f30463f016bb291c0972576300ca1121e7cd509d7e26504b0b13d9d8f",
+      "lines": 821,
+      "scope": [
+        [
+          1,
+          87
+        ],
+        [
+          138,
+          192
+        ],
+        [
+          630,
+          700
+        ]
+      ],
+      "observed_at": "2026-11-12T21:54:22.955017+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/exports/test_mech_eval.py",
+      "sha256": "37d2dda42a2f33a1683cb744a76428160ab5f3e728951c4e96aa7dd1bf6ab49c",
+      "lines": 288,
+      "scope": [
+        [
+          97,
+          166
+        ],
+        [
+          269,
+          291
+        ]
+      ],
+      "observed_at": "2026-11-12T21:54:22.955425+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/resolution/test_honest_evaluation_posture.py",
+      "sha256": "9365d1fe8ddfe24ecadfeeb497fd872df3ff2c05bcd0007140b7b17119a634b3",
+      "lines": 156,
+      "scope": [
+        [
+          1,
+          155
+        ]
+      ],
+      "observed_at": "2026-11-12T21:54:22.955653+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/resolution/test_camera_sites.py",
+      "sha256": "cf9b1be9b1db1289e7b9f8a071bef946ef4fa76ea1fede6ddc986bccbb26e2a7",
+      "lines": 1492,
+      "scope": [
+        [
+          1268,
+          1330
+        ]
+      ],
+      "observed_at": "2026-11-12T21:54:45.953517+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/db/test_camera_site_materialize.py",
+      "sha256": "7bbacdc7c4e6f861b3d7f616f053c9136782a1e9677efefdf71e8bbf7d06c55a",
+      "lines": 337,
+      "scope": [
+        [
+          280,
+          350
+        ]
+      ],
+      "observed_at": "2026-11-12T21:54:45.953910+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/runs/P37.44.md",
+      "sha256": "741d742fe6bf9a5eb4884b906a3d16d8fcd3d4b4e65e4edd3aa61e35577294a8",
+      "lines": 94,
+      "scope": [
+        [
+          56,
+          95
+        ]
+      ],
+      "observed_at": "2026-11-12T21:54:45.954132+00:00"
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/README.md",
+      "sha256": "968e6cffe4d375a0718bdb8f5c9bd1c2669c9e1944d41e49296b09e9c39ed647",
+      "lines": 223,
+      "scope": [
+        [
+          1,
+          223
+        ]
+      ],
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental range record; bytes re-read at freeze."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/e2e/test_composed_stack.py",
+      "sha256": "786df66fc029f5ed3100f652dd97bd78185f02179d25e3a0c64db38154a92234",
+      "lines": 1249,
+      "scope": [
+        [
+          570,
+          770
+        ]
+      ],
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental range record; bytes re-read at freeze."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/00_MANIFEST.md",
+      "sha256": "c34d28c4d567c73e3fe3f2d695e957ced20911977be3342ae4f85c35aca8d0ba",
+      "lines": 984,
+      "scope": [
+        [
+          9,
+          9
+        ],
+        [
+          583,
+          585
+        ],
+        [
+          741,
+          742
+        ],
+        [
+          891,
+          892
+        ]
+      ],
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental range record; bytes re-read at freeze."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/runs/P35.46.md",
+      "sha256": "146d9c1ae84f8da7191fa107bb222cef0d06e2f4c0f17b54f16d8f94ce8b16b4",
+      "lines": 406,
+      "scope": [
+        [
+          1,
+          35
+        ],
+        [
+          178,
+          193
+        ]
+      ],
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental range record; bytes re-read at freeze."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/reports/REPUBLISH_LIVE_2026-09-27.md",
+      "sha256": "c4b13ad7c1a881af8499c729a76ad268e46794b051b4a462dcc81d94ef96d5f1",
+      "lines": 158,
+      "scope": [
+        [
+          1,
+          120
+        ]
+      ],
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental range record; bytes re-read at freeze."
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-brief.json",
+      "sha256": "d3cf3a6f85fdd3066865537dbd8bbdaf5bf3da740d38ded80754068a3ecef6b1",
+      "lines": 34,
+      "scope": "full text",
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental range record; bytes re-read at freeze."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/curation.py",
+      "sha256": "e4412a17da828ef90e1b2bfc7aabb38860f06ed63d9a02b3968ed1be91cd0e96",
+      "lines": 1059,
+      "scope": [
+        [
+          414,
+          414
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          507,
+          507
+        ],
+        [
+          581,
+          581
+        ],
+        [
+          605,
+          605
+        ],
+        [
+          638,
+          638
+        ],
+        [
+          731,
+          731
+        ],
+        [
+          746,
+          746
+        ]
+      ],
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental range record; bytes re-read at freeze."
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/DEFERRALS.md",
+      "sha256": "cbd71aa319e78449b18353b5afd866c3a8c6e85852480ac0192ebf441ef99819",
+      "lines": 1584,
+      "scope": [
+        [
+          1,
+          33
+        ],
+        [
+          331,
+          331
+        ],
+        [
+          388,
+          389
+        ],
+        [
+          593,
+          594
+        ],
+        [
+          652,
+          652
+        ],
+        [
+          1551,
+          1551
+        ],
+        [
+          1556,
+          1558
+        ],
+        [
+          1570,
+          1574
+        ],
+        [
+          1584,
+          1584
+        ]
+      ],
+      "observed_at": "2026-11-12T22:02:12.572411+00:00",
+      "note": "Supplemental precise range record for previously inspected text; bytes re-read at freeze. Large deferral rows were selectively read, not a whole-register audit."
+    }
+  ],
+  "missing_paths": [
+    "/Users/stevenvitali/Eleutheria/ontology/AGENTS.md",
+    "/Users/stevenvitali/Eleutheria/parsing/AGENTS.md",
+    "/Users/stevenvitali/Eleutheria/resolution/AGENTS.md",
+    "/Users/stevenvitali/Eleutheria/reconcile/AGENTS.md",
+    "/Users/stevenvitali/Eleutheria/inference/AGENTS.md",
+    "/Users/stevenvitali/Eleutheria/reconcile/resolve.py"
+  ],
+  "freeze_utc": "2026-11-12T22:02:12.572411+00:00",
+  "exact_file_rehash": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "freeze_sha256": "4e1776321f57b2f9765bf0c0372250e14c34928fb47ecbe111bc7f32b0a00882",
+      "freeze_lines": 126,
+      "observed_sha256s": [
+        "4e1776321f57b2f9765bf0c0372250e14c34928fb47ecbe111bc7f32b0a00882"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "freeze_sha256": "82f2d413a45555cadd44946c151a517360e762861037cb5bce01dcfcf6ffee00",
+      "freeze_lines": 143,
+      "observed_sha256s": [
+        "82f2d413a45555cadd44946c151a517360e762861037cb5bce01dcfcf6ffee00"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "freeze_sha256": "a1e61162f442976b543afca5f1fa9431af6b90fc2b2cc88c9b509f8a763ce4e8",
+      "freeze_lines": 71,
+      "observed_sha256s": [
+        "40610625d28c0b549db2cb5a5881c1dbc3e279cda6d89a00e094b31ccede8165"
+      ],
+      "changed_since_recorded_reads": true
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "freeze_sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "freeze_lines": 7,
+      "observed_sha256s": [
+        "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "freeze_sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "freeze_lines": 112,
+      "observed_sha256s": [
+        "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/AGENTS.md",
+      "freeze_sha256": "378e891f12f12ee7309fef64ca8bdc3706dd0b3c639de5ea5ec00a95d4adb111",
+      "freeze_lines": 224,
+      "observed_sha256s": [
+        "378e891f12f12ee7309fef64ca8bdc3706dd0b3c639de5ea5ec00a95d4adb111"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/DEFERRALS.md",
+      "freeze_sha256": "cbd71aa319e78449b18353b5afd866c3a8c6e85852480ac0192ebf441ef99819",
+      "freeze_lines": 1584,
+      "observed_sha256s": [
+        "cbd71aa319e78449b18353b5afd866c3a8c6e85852480ac0192ebf441ef99819"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/AGENTS.md",
+      "freeze_sha256": "0f675075d326b9608c3e15a73f87ed40162ea1ddcb726694c1ccfe0580313ec9",
+      "freeze_lines": 77,
+      "observed_sha256s": [
+        "0f675075d326b9608c3e15a73f87ed40162ea1ddcb726694c1ccfe0580313ec9"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/AGENTS.md",
+      "freeze_sha256": "f4716a721e96ad2ac473b2e58632bccb59ab9a1b55b0316f1cd6797c3d521a24",
+      "freeze_lines": 64,
+      "observed_sha256s": [
+        "f4716a721e96ad2ac473b2e58632bccb59ab9a1b55b0316f1cd6797c3d521a24"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/AGENTS.md",
+      "freeze_sha256": "e4aa87e8efa0dad8bfb129ccc742752b5902d94405b732435015f7c813f4faee",
+      "freeze_lines": 76,
+      "observed_sha256s": [
+        "e4aa87e8efa0dad8bfb129ccc742752b5902d94405b732435015f7c813f4faee"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/exports/AGENTS.md",
+      "freeze_sha256": "9e9bac74a333ee6b3aeeb84a5b572cebd723949e5d9c7ee8a3c9f7f78d25f46a",
+      "freeze_lines": 60,
+      "observed_sha256s": [
+        "9e9bac74a333ee6b3aeeb84a5b572cebd723949e5d9c7ee8a3c9f7f78d25f46a"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/AGENTS.md",
+      "freeze_sha256": "1d4e91e470870db4bb4edba444854411fc8b2577765e9c4aaec1bf46d44a292b",
+      "freeze_lines": 87,
+      "observed_sha256s": [
+        "1d4e91e470870db4bb4edba444854411fc8b2577765e9c4aaec1bf46d44a292b"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/web/AGENTS.md",
+      "freeze_sha256": "df44f04f4eccd41a073e1074a98ae70ce1c628178aa659a17a2dfb200b7a75cb",
+      "freeze_lines": 86,
+      "observed_sha256s": [
+        "df44f04f4eccd41a073e1074a98ae70ce1c628178aa659a17a2dfb200b7a75cb"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/README.md",
+      "freeze_sha256": "968e6cffe4d375a0718bdb8f5c9bd1c2669c9e1944d41e49296b09e9c39ed647",
+      "freeze_lines": 223,
+      "observed_sha256s": [
+        "968e6cffe4d375a0718bdb8f5c9bd1c2669c9e1944d41e49296b09e9c39ed647"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/LEDGER.md",
+      "freeze_sha256": "acf704549de31c755d214f59f7f10f90bb69b059bea9326ead234c0edb2738d1",
+      "freeze_lines": 1708,
+      "observed_sha256s": [
+        "acf704549de31c755d214f59f7f10f90bb69b059bea9326ead234c0edb2738d1"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/src/ontology/generate.py",
+      "freeze_sha256": "92d2f366db5fcb4160baa03798dcf7be2a0dfa04f23df81301472dafcd67c617",
+      "freeze_lines": 638,
+      "observed_sha256s": [
+        "92d2f366db5fcb4160baa03798dcf7be2a0dfa04f23df81301472dafcd67c617"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/README.md",
+      "freeze_sha256": "c136cf875f7b01261ad91052398d42b70865b8f31e71900010236ce370cc7920",
+      "freeze_lines": 64,
+      "observed_sha256s": [
+        "c136cf875f7b01261ad91052398d42b70865b8f31e71900010236ce370cc7920"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/loader.py",
+      "freeze_sha256": "49a0092cf753f9c1f5f1c15a448bca4b8f033b2836674e1ef582c65d0e23efea",
+      "freeze_lines": 185,
+      "observed_sha256s": [
+        "49a0092cf753f9c1f5f1c15a448bca4b8f033b2836674e1ef582c65d0e23efea"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/e2e/test_composed_stack.py",
+      "freeze_sha256": "786df66fc029f5ed3100f652dd97bd78185f02179d25e3a0c64db38154a92234",
+      "freeze_lines": 1249,
+      "observed_sha256s": [
+        "786df66fc029f5ed3100f652dd97bd78185f02179d25e3a0c64db38154a92234"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/src/ontology/schema/sig.yaml",
+      "freeze_sha256": "80c76057b2d3a1e7fb314fb1fb3f650febd967fc7b8f695bf196deb9b96240f1",
+      "freeze_lines": 32,
+      "observed_sha256s": [
+        "80c76057b2d3a1e7fb314fb1fb3f650febd967fc7b8f695bf196deb9b96240f1"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/ontology/generated/sql/sig.sql",
+      "freeze_sha256": "ac22700c99ca93a2bcf6dd3998fcaca467c313f1368e3094b8b4fbc76cb7a53c",
+      "freeze_lines": 1514,
+      "observed_sha256s": [
+        "ac22700c99ca93a2bcf6dd3998fcaca467c313f1368e3094b8b4fbc76cb7a53c"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/sqitch.plan",
+      "freeze_sha256": "5bab34a30c273081cb7ef8efa20bdba7133ae2a6997124bcdd711b8670cbfde2",
+      "freeze_lines": 86,
+      "observed_sha256s": [
+        "5bab34a30c273081cb7ef8efa20bdba7133ae2a6997124bcdd711b8670cbfde2"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/pipeline.py",
+      "freeze_sha256": "1cd570907dd6375f6204fee829ed3f5b7d575c978fa1cdddcf11dcb17d1a8c7b",
+      "freeze_lines": 780,
+      "observed_sha256s": [
+        "1cd570907dd6375f6204fee829ed3f5b7d575c978fa1cdddcf11dcb17d1a8c7b"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/sinks.py",
+      "freeze_sha256": "235c01263b9846c5130ff5389b8cacf8eed337c6f358414df6afa2ac638ca7c5",
+      "freeze_lines": 254,
+      "observed_sha256s": [
+        "235c01263b9846c5130ff5389b8cacf8eed337c6f358414df6afa2ac638ca7c5"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/deploy/domain_entities.sql",
+      "freeze_sha256": "34f68c39dcc2a65955efe60c679d706f6ccccde989bead0f93ade84ddad989a1",
+      "freeze_lines": 147,
+      "observed_sha256s": [
+        "34f68c39dcc2a65955efe60c679d706f6ccccde989bead0f93ade84ddad989a1"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/deploy/entity.sql",
+      "freeze_sha256": "a248adef384ab78cc875ec2b474ef1572d6b01e2d318576fb164882fc1c563d0",
+      "freeze_lines": 19,
+      "observed_sha256s": [
+        "a248adef384ab78cc875ec2b474ef1572d6b01e2d318576fb164882fc1c563d0"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/db/src/db/claim_sink.py",
+      "freeze_sha256": "37e344abf403320627d92b3bea2bd7ffec95a9e51b7b95321080374b699f9047",
+      "freeze_lines": 2562,
+      "observed_sha256s": [
+        "37e344abf403320627d92b3bea2bd7ffec95a9e51b7b95321080374b699f9047"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/reconcile/src/reconcile/resolve.py",
+      "freeze_sha256": "ca501327c74cb1c48bef2e404e1e58d69da0c44f9c3677577888321f7e66b2ed",
+      "freeze_lines": 1347,
+      "observed_sha256s": [
+        "ca501327c74cb1c48bef2e404e1e58d69da0c44f9c3677577888321f7e66b2ed"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/cli.py",
+      "freeze_sha256": "ab05cca87c8d1e9ae2445fb89694ca3a8dcdf4119dad85cbb41de9162aec46c6",
+      "freeze_lines": 1663,
+      "observed_sha256s": [
+        "ab05cca87c8d1e9ae2445fb89694ca3a8dcdf4119dad85cbb41de9162aec46c6"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/connectors/src/connectors/okc_documents.py",
+      "freeze_sha256": "b47a75b75d74cf5e2314074d108b3001331fca9de68c133188aaaa8430851cde",
+      "freeze_lines": 820,
+      "observed_sha256s": [
+        "b47a75b75d74cf5e2314074d108b3001331fca9de68c133188aaaa8430851cde"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/2_canonical_design_spec.md",
+      "freeze_sha256": "30e16ccdb7f0fe01bca87aa1a5cbd5f1ce8e011971b5b93805c54c1036e5146a",
+      "freeze_lines": 10641,
+      "observed_sha256s": [
+        "30e16ccdb7f0fe01bca87aa1a5cbd5f1ce8e011971b5b93805c54c1036e5146a"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/store_pg.py",
+      "freeze_sha256": "2d9694f399f70ed0746d535ba438c9abf0254831f1b9ca429e45d795e22601a4",
+      "freeze_lines": 1791,
+      "observed_sha256s": [
+        "2d9694f399f70ed0746d535ba438c9abf0254831f1b9ca429e45d795e22601a4"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/curation.py",
+      "freeze_sha256": "e4412a17da828ef90e1b2bfc7aabb38860f06ed63d9a02b3968ed1be91cd0e96",
+      "freeze_lines": 1059,
+      "observed_sha256s": [
+        "e4412a17da828ef90e1b2bfc7aabb38860f06ed63d9a02b3968ed1be91cd0e96"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/camera_sites.py",
+      "freeze_sha256": "8b3051ef2a5b7893f499de283641c19bbd164f0e96b831e2b9edd4bd4233269b",
+      "freeze_lines": 3344,
+      "observed_sha256s": [
+        "8b3051ef2a5b7893f499de283641c19bbd164f0e96b831e2b9edd4bd4233269b"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/resolution/src/resolution/evaluator.py",
+      "freeze_sha256": "6d38960bdbf2c85e8f640f2da5aaf72bbb6776e3c21ec6243b6f80b394cb6160",
+      "freeze_lines": 1729,
+      "observed_sha256s": [
+        "6d38960bdbf2c85e8f640f2da5aaf72bbb6776e3c21ec6243b6f80b394cb6160"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/inference/src/inference/cli.py",
+      "freeze_sha256": "c61ed497b8a4cc4a20c37e3d37eb17e545062170626dbeb43eb6e586943adb63",
+      "freeze_lines": 328,
+      "observed_sha256s": [
+        "c61ed497b8a4cc4a20c37e3d37eb17e545062170626dbeb43eb6e586943adb63"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/release_serving.py",
+      "freeze_sha256": "168bee8bdf4798b3025369bdcdccd05e73e943a0cf486b3de6883e02c840e9cb",
+      "freeze_lines": 549,
+      "observed_sha256s": [
+        "168bee8bdf4798b3025369bdcdccd05e73e943a0cf486b3de6883e02c840e9cb"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/exports/src/exports/release.py",
+      "freeze_sha256": "0487b66ba93fdf32a54188524ecd46e6f5a8a1d2dbe4580d63864e149136b9c4",
+      "freeze_lines": 3652,
+      "observed_sha256s": [
+        "0487b66ba93fdf32a54188524ecd46e6f5a8a1d2dbe4580d63864e149136b9c4"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/inference/src/inference/access_paths.py",
+      "freeze_sha256": "2fde39cca404353a3d427a22f3c43dc353b37d47b642e5dbb6a46083895126e8",
+      "freeze_lines": 592,
+      "observed_sha256s": [
+        "2fde39cca404353a3d427a22f3c43dc353b37d47b642e5dbb6a46083895126e8"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/api/src/api/routes.py",
+      "freeze_sha256": "5153bc9bf50b60bee649c790f6879d348088c14107725120ac8227214974e7c4",
+      "freeze_lines": 1008,
+      "observed_sha256s": [
+        "5153bc9bf50b60bee649c790f6879d348088c14107725120ac8227214974e7c4"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/api/test_api_release_parity_sources.py",
+      "freeze_sha256": "b7db0af872ee4cef5a7e53ba5a4d9dfa7d4a6891743f0baf5cf74aa838c80e4c",
+      "freeze_lines": 309,
+      "observed_sha256s": [
+        "b7db0af872ee4cef5a7e53ba5a4d9dfa7d4a6891743f0baf5cf74aa838c80e4c"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/connectors/test_okc_documents.py",
+      "freeze_sha256": "a3e7276891fc4bfa65c3ae75deadd499097c06408f4ce12c02a9e2ae4662c096",
+      "freeze_lines": 730,
+      "observed_sha256s": [
+        "a3e7276891fc4bfa65c3ae75deadd499097c06408f4ce12c02a9e2ae4662c096"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/Makefile",
+      "freeze_sha256": "52626f0b1a1ad1566fcc5dcd5b8b490e0ce63af9bc4bdd194df46c87befb2507",
+      "freeze_lines": 380,
+      "observed_sha256s": [
+        "52626f0b1a1ad1566fcc5dcd5b8b490e0ce63af9bc4bdd194df46c87befb2507"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/parsing/src/parsing/cli.py",
+      "freeze_sha256": "6060a4f5b8f688eb46a587743d61633c4583b29045fbcf14a7ec702f3848d959",
+      "freeze_lines": 242,
+      "observed_sha256s": [
+        "6060a4f5b8f688eb46a587743d61633c4583b29045fbcf14a7ec702f3848d959"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/OPERATIONAL_READINESS.md",
+      "freeze_sha256": "2495a0f2f611017e739324fb315d755e3d5f45d14db95543520108da70449ed9",
+      "freeze_lines": 390,
+      "observed_sha256s": [
+        "2495a0f2f611017e739324fb315d755e3d5f45d14db95543520108da70449ed9"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/LICENSE",
+      "freeze_sha256": "2630fcd614436dfde07c5d733c7485c0a32c278ac90ec85ddabf36e4024936f5",
+      "freeze_lines": 60,
+      "observed_sha256s": [
+        "2630fcd614436dfde07c5d733c7485c0a32c278ac90ec85ddabf36e4024936f5"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/parsing/src/parsing/extraction.py",
+      "freeze_sha256": "1ac00b9813fda72b2a7634edd7e4a768e96e92ec3b9b7d5bbe0a865a1802a5c8",
+      "freeze_lines": 463,
+      "observed_sha256s": [
+        "1ac00b9813fda72b2a7634edd7e4a768e96e92ec3b9b7d5bbe0a865a1802a5c8"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/468_P37.44__mechanical-evaluation-report.md",
+      "freeze_sha256": "4fc80f5cd431cd35b88c4080e818e038e0916827d01be566cc7c2285c33dc53c",
+      "freeze_lines": 115,
+      "observed_sha256s": [
+        "4fc80f5cd431cd35b88c4080e818e038e0916827d01be566cc7c2285c33dc53c"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/runs/P37.44.md",
+      "freeze_sha256": "741d742fe6bf9a5eb4884b906a3d16d8fcd3d4b4e65e4edd3aa61e35577294a8",
+      "freeze_lines": 94,
+      "observed_sha256s": [
+        "741d742fe6bf9a5eb4884b906a3d16d8fcd3d4b4e65e4edd3aa61e35577294a8"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/325_P35.46__derivation-collapse-and-possible-duplicates.md",
+      "freeze_sha256": "b0dae7ffe99740ea27261739da28bb201dcb1445f0d40b333555fda45c71cc93",
+      "freeze_lines": 139,
+      "observed_sha256s": [
+        "b0dae7ffe99740ea27261739da28bb201dcb1445f0d40b333555fda45c71cc93"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/exports/src/exports/mech_eval.py",
+      "freeze_sha256": "1ef2a85f30463f016bb291c0972576300ca1121e7cd509d7e26504b0b13d9d8f",
+      "freeze_lines": 821,
+      "observed_sha256s": [
+        "1ef2a85f30463f016bb291c0972576300ca1121e7cd509d7e26504b0b13d9d8f"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/exports/test_mech_eval.py",
+      "freeze_sha256": "37d2dda42a2f33a1683cb744a76428160ab5f3e728951c4e96aa7dd1bf6ab49c",
+      "freeze_lines": 288,
+      "observed_sha256s": [
+        "37d2dda42a2f33a1683cb744a76428160ab5f3e728951c4e96aa7dd1bf6ab49c"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/resolution/test_honest_evaluation_posture.py",
+      "freeze_sha256": "9365d1fe8ddfe24ecadfeeb497fd872df3ff2c05bcd0007140b7b17119a634b3",
+      "freeze_lines": 156,
+      "observed_sha256s": [
+        "9365d1fe8ddfe24ecadfeeb497fd872df3ff2c05bcd0007140b7b17119a634b3"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/resolution/test_camera_sites.py",
+      "freeze_sha256": "cf9b1be9b1db1289e7b9f8a071bef946ef4fa76ea1fede6ddc986bccbb26e2a7",
+      "freeze_lines": 1492,
+      "observed_sha256s": [
+        "cf9b1be9b1db1289e7b9f8a071bef946ef4fa76ea1fede6ddc986bccbb26e2a7"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/tests/db/test_camera_site_materialize.py",
+      "freeze_sha256": "7bbacdc7c4e6f861b3d7f616f053c9136782a1e9677efefdf71e8bbf7d06c55a",
+      "freeze_lines": 337,
+      "observed_sha256s": [
+        "7bbacdc7c4e6f861b3d7f616f053c9136782a1e9677efefdf71e8bbf7d06c55a"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/tickets/00_MANIFEST.md",
+      "freeze_sha256": "c34d28c4d567c73e3fe3f2d695e957ced20911977be3342ae4f85c35aca8d0ba",
+      "freeze_lines": 984,
+      "observed_sha256s": [
+        "c34d28c4d567c73e3fe3f2d695e957ced20911977be3342ae4f85c35aca8d0ba"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/runs/P35.46.md",
+      "freeze_sha256": "146d9c1ae84f8da7191fa107bb222cef0d06e2f4c0f17b54f16d8f94ce8b16b4",
+      "freeze_lines": 406,
+      "observed_sha256s": [
+        "146d9c1ae84f8da7191fa107bb222cef0d06e2f4c0f17b54f16d8f94ce8b16b4"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/Users/stevenvitali/Eleutheria/docs/build/reports/REPUBLISH_LIVE_2026-09-27.md",
+      "freeze_sha256": "c4b13ad7c1a881af8499c729a76ad268e46794b051b4a462dcc81d94ef96d5f1",
+      "freeze_lines": 158,
+      "observed_sha256s": [
+        "c4b13ad7c1a881af8499c729a76ad268e46794b051b4a462dcc81d94ef96d5f1"
+      ],
+      "changed_since_recorded_reads": false
+    },
+    {
+      "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/A203-brief.json",
+      "freeze_sha256": "d3cf3a6f85fdd3066865537dbd8bbdaf5bf3da740d38ded80754068a3ecef6b1",
+      "freeze_lines": 34,
+      "observed_sha256s": [
+        "d3cf3a6f85fdd3066865537dbd8bbdaf5bf3da740d38ded80754068a3ecef6b1"
+      ],
+      "changed_since_recorded_reads": false
+    }
+  ],
+  "head_at_initial_read": "f97600ee95b29e9937a3db30f6c435cfe6a66e76",
+  "scope_limits": [
+    "Read-only exact-path inspection; no git status or traversal.",
+    "Original input entries preserve hashes and timestamps; repeated paths represent separate sampled ranges.",
+    "Hashes cover whole files; semantic review covers only indicated ranges.",
+    "DEFERRALS initial full output truncated; only header and specifically sampled relevant rows substantively reviewed.",
+    "No source payloads, protected corpus or gold fixtures, secrets, live stores, startup, tests, install, network, or target mutations.",
+    "Missing optional nested AGENTS and one mistaken exact module path are recorded; no broader search used.",
+    "Non-atomic active-build snapshot; a matching final hash does not establish clean worktree or deployed equivalence."
+  ],
+  "head_at_freeze": "f97600ee95b29e9937a3db30f6c435cfe6a66e76",
+  "head_freeze_observed_at": "2026-11-12T22:02:32.587125+00:00",
+  "frozen_at": "2026-11-12T22:02:32.587125+00:00",
+  "report_sha256": "17eabdf8ae88a54b9720dcc786bee71b24eb0085e954b38b7c396bdef27adf89"
+}

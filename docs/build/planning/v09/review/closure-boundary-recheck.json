@@ -1,0 +1,1725 @@
+{
+  "scope": "Candidate companion/closure pairs",
+  "rows": [
+    {
+      "key": "DATA00J0",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA00F0",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA00F1",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA02A",
+      "owned": 4,
+      "owned_missing": 0,
+      "typed": 10,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA02B",
+      "owned": 1,
+      "owned_missing": 0,
+      "typed": 83,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA02C",
+      "owned": 6,
+      "owned_missing": 0,
+      "typed": 118,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES01A",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA00J2",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES01B",
+      "owned": 8,
+      "owned_missing": 0,
+      "typed": 64,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA00J1",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES01E",
+      "owned": 8,
+      "owned_missing": 0,
+      "typed": 64,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA02D",
+      "owned": 19,
+      "owned_missing": 0,
+      "typed": 123,
+      "from_notdirect": 95,
+      "to_notdirect_orowned": 35,
+      "unresolved": []
+    },
+    {
+      "key": "RES01C",
+      "owned": 10,
+      "owned_missing": 0,
+      "typed": 47,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES04A",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 2,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES04B",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 7,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA02E",
+      "owned": 9,
+      "owned_missing": 0,
+      "typed": 60,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES01D",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA03A",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA03B",
+      "owned": 14,
+      "owned_missing": 0,
+      "typed": 21,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA06A",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES02A",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES04E",
+      "owned": 7,
+      "owned_missing": 0,
+      "typed": 174,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES04C",
+      "owned": 7,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES02B",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES04D",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "RES03",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA04A",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA04B",
+      "owned": 5,
+      "owned_missing": 0,
+      "typed": 6,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA04C",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA04D",
+      "owned": 3,
+      "owned_missing": 0,
+      "typed": 2,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA05",
+      "owned": 5,
+      "owned_missing": 0,
+      "typed": 25,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA00J3",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA05B",
+      "owned": 11,
+      "owned_missing": 0,
+      "typed": 59,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA06B",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA06D",
+      "owned": 3,
+      "owned_missing": 0,
+      "typed": 59,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA06C",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA07",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA02F",
+      "owned": 0,
+      "owned_missing": 0,
+      "typed": 0,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    },
+    {
+      "key": "DATA08",
+      "owned": 35,
+      "owned_missing": 0,
+      "typed": 141,
+      "from_notdirect": 0,
+      "to_notdirect_orowned": 0,
+      "unresolved": []
+    }
+  ],
+  "exceptions": [
+    {
+      "key": "DATA02D",
+      "missingowned": [],
+      "from": [
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/execution_request/activation_ref",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/execution_request/native_batch_refs/0",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/execution_request/native_batch_refs/1",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-licence-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/0/support/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/0/support/0/batch_ref",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/0/support/0/locator_ref",
+          "identity": [
+            "evidence_locator",
+            "native-v2-1-locator-status",
+            "1",
+            "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/56"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/0/extraction_ref",
+          "identity": [
+            "extraction_run",
+            "permit-extraction",
+            "1",
+            "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/33"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/0/activation_ref",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/0/native_preservation_refs/0",
+          "identity": [
+            "NativePreservationProfile",
+            "preserve-permit",
+            "1",
+            "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/32"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/0/observation_clocks/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/support/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/support/0/batch_ref",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/support/0/locator_ref",
+          "identity": [
+            "evidence_locator",
+            "native-v2-1-locator-record_id",
+            "1",
+            "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/55"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/support/1/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-licence-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/support/1/batch_ref",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-licence-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/support/1/locator_ref",
+          "identity": [
+            "evidence_locator",
+            "native-licence-v2-1-locator-related_permit_id",
+            "1",
+            "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/58"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/extraction_ref",
+          "identity": [
+            "extraction_run",
+            "permit-extraction",
+            "1",
+            "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/33"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/activation_ref",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/native_preservation_refs/0",
+          "identity": [
+            "NativePreservationProfile",
+            "preserve-permit",
+            "1",
+            "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/32"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/native_preservation_refs/1",
+          "identity": [
+            "NativePreservationProfile",
+            "preserve-licence",
+            "1",
+            "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/48"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/observation_clocks/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/assertion_effects/1/observation_clocks/1/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-licence-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/dependency_manifest_ref",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/group/effect_ref",
+          "identity": [
+            "CanonicalChangeEffect",
+            "effect-AB",
+            "1",
+            "ae66e92a2a1bfbc9328cf5b77f1415c0185eb3e7e5afc00ec2b34bd5e5681289"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/group/attempt_ref",
+          "identity": [
+            "ChangeAttempt",
+            "attempt-AB",
+            "1",
+            "ea8d8f731694ed580df7b88d8d6bb242c8d5a0a4a81b9d4cff46eca27a6d89dc"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/native_batches/0",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/native_batches/1",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-licence-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/activation_refs/0",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/impact_manifest",
+          "identity": [
+            "ImpactManifest",
+            "impact-AB",
+            "1",
+            "55bc1082fdc4d85f276b52c4303f81585868970dbe0d9de72b535db965b1b92d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/lineage_manifest",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/validator_version",
+          "identity": [
+            "Validator",
+            "validator-dcore",
+            "1",
+            "21d7cf511fd09b4c740242a2f52b6b46e8650a3d81b81f49aa2a79a6b87799fd"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/9/instance/effect_ref",
+          "identity": [
+            "CanonicalChangeEffect",
+            "effect-AB",
+            "1",
+            "ae66e92a2a1bfbc9328cf5b77f1415c0185eb3e7e5afc00ec2b34bd5e5681289"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/9/instance/attempt_ref",
+          "identity": [
+            "ChangeAttempt",
+            "attempt-AB",
+            "1",
+            "ea8d8f731694ed580df7b88d8d6bb242c8d5a0a4a81b9d4cff46eca27a6d89dc"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/proposal/support/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/proposal/support/0/batch_ref",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/proposal/support/0/locator_ref",
+          "identity": [
+            "evidence_locator",
+            "native-v2-1-locator-status",
+            "1",
+            "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/56"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/proposal/extraction_ref",
+          "identity": [
+            "extraction_run",
+            "permit-extraction",
+            "1",
+            "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/33"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/proposal/activation_ref",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/proposal/native_preservation_refs/0",
+          "identity": [
+            "NativePreservationProfile",
+            "preserve-permit",
+            "1",
+            "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/32"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/proposal/observation_clocks/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10/instance/retention_ref",
+          "identity": [
+            "retention_policy",
+            "scenario-retention",
+            "1",
+            "02f8a68ff7057b873326cc72743e88b8ccd66629d8570be3b29234d615e20afb"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/0"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/support/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/support/0/batch_ref",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/support/0/locator_ref",
+          "identity": [
+            "evidence_locator",
+            "native-v2-1-locator-record_id",
+            "1",
+            "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/55"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/support/1/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-licence-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/support/1/batch_ref",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-licence-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/support/1/locator_ref",
+          "identity": [
+            "evidence_locator",
+            "native-licence-v2-1-locator-related_permit_id",
+            "1",
+            "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/58"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/extraction_ref",
+          "identity": [
+            "extraction_run",
+            "permit-extraction",
+            "1",
+            "28371055e40b0dea4373b7cfb4dec51236c1c8d7c88b6f3c8ccfe6bc201598d6"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/33"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/activation_ref",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/native_preservation_refs/0",
+          "identity": [
+            "NativePreservationProfile",
+            "preserve-permit",
+            "1",
+            "290a0f0cd9fb033c1ce74b8f1d193fd51c407aa572d188bb9a40dc00dff880c9"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/32"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/native_preservation_refs/1",
+          "identity": [
+            "NativePreservationProfile",
+            "preserve-licence",
+            "1",
+            "51033658a48bb71fb5ee6a736c6a007c2953116bfd12675d49d763ec432966d7"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/48"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/observation_clocks/0/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/proposal/observation_clocks/1/observation_ref",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-licence-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11/instance/retention_ref",
+          "identity": [
+            "retention_policy",
+            "scenario-retention",
+            "1",
+            "02f8a68ff7057b873326cc72743e88b8ccd66629d8570be3b29234d615e20afb"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/0"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/artifact",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/0/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/1/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/1/parent",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/2/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/2/parent",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/3/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/3/parent",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/4/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/4/parent",
+          "identity": [
+            "evidence_locator",
+            "native-v2-1-locator-status",
+            "1",
+            "c06eb8123f49084e23ef17245a588cc31ad5aeb978f3d7c7c4e93bbd7ad5de43"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/56"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/5/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/6/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/6/parent",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/7/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/7/parent",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/8/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/8/parent",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/9/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/9/parent",
+          "identity": [
+            "evidence_locator",
+            "native-v2-1-locator-record_id",
+            "1",
+            "308f12ef6aeefc3100805b28501cd27bc43a3f421417ef375432b920a57529d8"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/55"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/10/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/10/parent",
+          "identity": [
+            "C201.NativeObservationV2",
+            "native-licence-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_observation"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/11/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/11/parent",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-licence-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/12/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/12/parent",
+          "identity": [
+            "evidence_locator",
+            "native-licence-v2-1-locator-related_permit_id",
+            "1",
+            "623707e924f9a55bf7a611599dc5dc3e6e068ce1e444abe0dd15fd6665976c5b"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/scenario_registry/58"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/13/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/14/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/roots/0",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/roots/1",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/reverse_index_generation_ref",
+          "identity": [
+            "ReverseIndex",
+            "reverse-AB1",
+            "1",
+            "b68fc5f6b6f86f3c5d34d2cbf23938d283ec8a2afbca16c78b52388cb4946b3d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/7"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/native_batches/0",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/primary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/native_batches/1",
+          "identity": [
+            "C201.NativeAcceptedBatchV2",
+            "native-licence-batch-v2-1",
+            null,
+            null
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/complementary_native_batch"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/activation_refs/0",
+          "identity": [
+            "ActivationBinding",
+            "activation-1",
+            "1",
+            "c14cfdc16e2726a9f530468dcb44569384a500ce0e4576023a0c5b05dc769e86"
+          ],
+          "to": "docs/design/engine-phase2/C202-contracts.json#/x_review_journey/artifacts/64"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/impact_manifest",
+          "identity": [
+            "ImpactManifest",
+            "impact-AB",
+            "1",
+            "55bc1082fdc4d85f276b52c4303f81585868970dbe0d9de72b535db965b1b92d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/lineage_manifest",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/validator_version",
+          "identity": [
+            "Validator",
+            "validator-dcore",
+            "1",
+            "21d7cf511fd09b4c740242a2f52b6b46e8650a3d81b81f49aa2a79a6b87799fd"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/artifact",
+          "identity": [
+            "CanonicalChangeEffect",
+            "effect-AB",
+            "1",
+            "ae66e92a2a1bfbc9328cf5b77f1415c0185eb3e7e5afc00ec2b34bd5e5681289"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5/artifact",
+          "identity": [
+            "ChangeAttempt",
+            "attempt-AB",
+            "1",
+            "ea8d8f731694ed580df7b88d8d6bb242c8d5a0a4a81b9d4cff46eca27a6d89dc"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3/artifact",
+          "identity": [
+            "ImpactManifest",
+            "impact-AB",
+            "1",
+            "55bc1082fdc4d85f276b52c4303f81585868970dbe0d9de72b535db965b1b92d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4/artifact",
+          "identity": [
+            "Validator",
+            "validator-dcore",
+            "1",
+            "21d7cf511fd09b4c740242a2f52b6b46e8650a3d81b81f49aa2a79a6b87799fd"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/7/artifact",
+          "identity": [
+            "ReverseIndex",
+            "reverse-AB1",
+            "1",
+            "b68fc5f6b6f86f3c5d34d2cbf23938d283ec8a2afbca16c78b52388cb4946b3d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/7"
+        }
+      ],
+      "to": [
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/content_manifest/dependency_manifest_ref",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/group/effect_ref",
+          "identity": [
+            "CanonicalChangeEffect",
+            "effect-AB",
+            "1",
+            "ae66e92a2a1bfbc9328cf5b77f1415c0185eb3e7e5afc00ec2b34bd5e5681289"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/two_scope_trace/group/attempt_ref",
+          "identity": [
+            "ChangeAttempt",
+            "attempt-AB",
+            "1",
+            "ea8d8f731694ed580df7b88d8d6bb242c8d5a0a4a81b9d4cff46eca27a6d89dc"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/impact_manifest",
+          "identity": [
+            "ImpactManifest",
+            "impact-AB",
+            "1",
+            "55bc1082fdc4d85f276b52c4303f81585868970dbe0d9de72b535db965b1b92d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/lineage_manifest",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/7/instance/effect/validator_version",
+          "identity": [
+            "Validator",
+            "validator-dcore",
+            "1",
+            "21d7cf511fd09b4c740242a2f52b6b46e8650a3d81b81f49aa2a79a6b87799fd"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/9/instance/effect_ref",
+          "identity": [
+            "CanonicalChangeEffect",
+            "effect-AB",
+            "1",
+            "ae66e92a2a1bfbc9328cf5b77f1415c0185eb3e7e5afc00ec2b34bd5e5681289"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/9/instance/attempt_ref",
+          "identity": [
+            "ChangeAttempt",
+            "attempt-AB",
+            "1",
+            "ea8d8f731694ed580df7b88d8d6bb242c8d5a0a4a81b9d4cff46eca27a6d89dc"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/artifact",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/0/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/1/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/2/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/3/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/4/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/5/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/6/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/7/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/8/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/9/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/10/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/11/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/12/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/13/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/edges/14/child",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/roots/0",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-1",
+            "1",
+            "162a20833087391f70fbd3b26145490e853d5a2bbda5ca61292eec1627dee8f6"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/10"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/roots/1",
+          "identity": [
+            "AssertionVersion",
+            "fixture-assertion-2",
+            "1",
+            "5eb4fe5a0a4b5e91f88825b10142c22731d1e335377486445c7060cdce1682e4"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/schema_examples/11"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8/reverse_index_generation_ref",
+          "identity": [
+            "ReverseIndex",
+            "reverse-AB1",
+            "1",
+            "b68fc5f6b6f86f3c5d34d2cbf23938d283ec8a2afbca16c78b52388cb4946b3d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/7"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/impact_manifest",
+          "identity": [
+            "ImpactManifest",
+            "impact-AB",
+            "1",
+            "55bc1082fdc4d85f276b52c4303f81585868970dbe0d9de72b535db965b1b92d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/lineage_manifest",
+          "identity": [
+            "DependencyManifest",
+            "lineage-AB",
+            "1",
+            "9f8fec92dc37a04aa28d098b6e2b8708bbdfd0a0ab75623982f60c94e3263c0c"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/8"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/validator_version",
+          "identity": [
+            "Validator",
+            "validator-dcore",
+            "1",
+            "21d7cf511fd09b4c740242a2f52b6b46e8650a3d81b81f49aa2a79a6b87799fd"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9/artifact",
+          "identity": [
+            "CanonicalChangeEffect",
+            "effect-AB",
+            "1",
+            "ae66e92a2a1bfbc9328cf5b77f1415c0185eb3e7e5afc00ec2b34bd5e5681289"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/9"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5/artifact",
+          "identity": [
+            "ChangeAttempt",
+            "attempt-AB",
+            "1",
+            "ea8d8f731694ed580df7b88d8d6bb242c8d5a0a4a81b9d4cff46eca27a6d89dc"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/5"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3/artifact",
+          "identity": [
+            "ImpactManifest",
+            "impact-AB",
+            "1",
+            "55bc1082fdc4d85f276b52c4303f81585868970dbe0d9de72b535db965b1b92d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/3"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4/artifact",
+          "identity": [
+            "Validator",
+            "validator-dcore",
+            "1",
+            "21d7cf511fd09b4c740242a2f52b6b46e8650a3d81b81f49aa2a79a6b87799fd"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/4"
+        },
+        {
+          "from": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/7/artifact",
+          "identity": [
+            "ReverseIndex",
+            "reverse-AB1",
+            "1",
+            "b68fc5f6b6f86f3c5d34d2cbf23938d283ec8a2afbca16c78b52388cb4946b3d"
+          ],
+          "to": "docs/design/engine-phase2/D201-fixtures.json#/correction_registry/7"
+        }
+      ],
+      "unresolved": []
+    }
+  ],
+  "DATA02D_exception_resolution": "All95 historical transferred source-field rows and35 target-body rows are wholly present in mandatory DATA02F complete case or exact owned rows; no unique runtime duty remains hidden in DATA02D extraction metadata.",
+  "O207_check": [
+    {
+      "key": "O207F12",
+      "exact_owner_ref_rows": 133,
+      "unresolved": 0
+    },
+    {
+      "key": "O207F3",
+      "exact_owner_ref_rows": 176,
+      "unresolved": 0
+    },
+    {
+      "key": "RES06D",
+      "exact_owner_ref_rows": 135,
+      "unresolved": 0
+    },
+    {
+      "key": "RES06M2",
+      "exact_owner_ref_rows": 138,
+      "unresolved": 0
+    },
+    {
+      "key": "RES06C2",
+      "exact_owner_ref_rows": 138,
+      "unresolved": 0
+    },
+    {
+      "key": "RES06S",
+      "exact_owner_ref_rows": 130,
+      "unresolved": 0
+    },
+    {
+      "key": "RES06E",
+      "exact_owner_ref_rows": 128,
+      "unresolved": 0
+    },
+    {
+      "key": "RES06V",
+      "exact_owner_ref_rows": 149,
+      "unresolved": 0
+    },
+    {
+      "key": "RES05",
+      "exact_owner_ref_rows": 23,
+      "unresolved": 0
+    },
+    {
+      "key": "RES06",
+      "exact_owner_ref_rows": 142,
+      "unresolved": 0
+    }
+  ],
+  "status": "PASS_BOUNDED_CLOSURE_READ_ACCOUNTING",
+  "O207_distinction": "Closure rows are not byte-identical companion rows: exact owner/ref pairs are present in mandatory external_exact_body_edges, full invariant/guard/failure clauses in owned_interface. Remaining body_source locator and identity tuple are extraction provenance/redundant identity, not additional behavior. No new opaque-field or cached-approval boundary.",
+  "proposed_wording": "Read companion.json in full, including every earlier-owner, owned-interface and external-body boundary and all interpreted source values. The coordinator audits closure.json extraction/provenance and every unresolved row before dispatch; it carries no additional worker semantics. Any new unresolved edge or unique boundary must be resolved or included explicitly in the mandatory worker inputs and context profile before dispatch. No current guard, body check or negative test is waived.",
+  "budget_authority_wording": "The final context profile named in Final ownership and dispatch record governs the complete run estimate; provisional source budget.json is historical author metadata. Overflow returns to decomposition before implementation.",
+  "limits": "39 non-O207 plus10 O207 pairs checked (49 with new DATA02F). Pointer containment proves complete selected source field/body inclusion, not runtime success. Prior exact source-value and closure assurance reused; no upstream reaudit."
+}

@@ -1,0 +1,94 @@
+{
+  "transform": "all_text_prefix_apostrophe_v2",
+  "cases": [
+    {
+      "original": "=1",
+      "encoded": "'=1",
+      "decoded": "=1"
+    },
+    {
+      "original": "'=1",
+      "encoded": "''=1",
+      "decoded": "'=1"
+    },
+    {
+      "original": " +1",
+      "encoded": "' +1",
+      "decoded": " +1"
+    },
+    {
+      "original": "\t@x",
+      "encoded": "'\t@x",
+      "decoded": "\t@x"
+    },
+    {
+      "original": "",
+      "encoded": "'",
+      "decoded": ""
+    },
+    {
+      "original": "'",
+      "encoded": "''",
+      "decoded": "'"
+    },
+    {
+      "original": "  ",
+      "encoded": "'  ",
+      "decoded": "  "
+    },
+    {
+      "original": "\r\n",
+      "encoded": "'\r\n",
+      "decoded": "\r\n"
+    },
+    {
+      "original": "ordinary",
+      "encoded": "'ordinary",
+      "decoded": "ordinary"
+    },
+    {
+      "original": "001",
+      "encoded": "'001",
+      "decoded": "001"
+    },
+    {
+      "original": "\u00e9",
+      "encoded": "'\u00e9",
+      "decoded": "\u00e9"
+    }
+  ],
+  "states": [
+    {
+      "state": "explicit_null",
+      "reason": "native null"
+    },
+    {
+      "state": "empty_string",
+      "reason": "native empty"
+    },
+    {
+      "state": "unavailable",
+      "reason": "clock absent"
+    }
+  ],
+  "clocks": [
+    {
+      "state": "known",
+      "value": "2030-01-01",
+      "precision": "date",
+      "timezone": null,
+      "basis": "source_effective"
+    },
+    {
+      "state": "known",
+      "value": "2030-01-01T12:01:02Z",
+      "precision": "instant",
+      "timezone": "UTC",
+      "basis": "observation"
+    },
+    {
+      "state": "unknown",
+      "reason": "not published"
+    }
+  ]
+}

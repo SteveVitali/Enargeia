@@ -1,0 +1,111 @@
+{
+  "checked_at": "2026-11-13T03:00:06Z",
+  "status": "PASS",
+  "input_manifest_sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+  "active_final_input_records": 46,
+  "active_mandatory_dependency_records": 20,
+  "active_inputs_all_match": true,
+  "historical_rule": "Earlier provisional/candidate arrays and earlier same-path digests are historical read evidence only. current_final_inputs and named current acceptances determine active successor identity; original immutable E acceptance resolves prior bytes through amendment previous_installed. No archive bodies read in final convergence.",
+  "O201_frozen_output_reconciliation": [
+    {
+      "original_path": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "02ff999626f9bb31789b8796a6e3cab777a561e989fede4bdd377d1380bee04c",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/2_canonical_design_spec_v0.6_draft.md"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/packet-index.json",
+      "sha256": "6c8ebf56cace8438be7199c4eabb6b6c8539de6a57aeb7adf052905369a4c6f6",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/packet-index.json"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "04854606e4db7231355720ab81688308b4d8b4a76984243e6079f1e6311fae9d",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-synthesis-map.json"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O201-inputs.json",
+      "sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-inputs.json"
+    },
+    {
+      "original_path": "docs/design/engine-phase2/O201-final-handoff.json",
+      "sha256": "fb67d4874d438f82fe56179b41ef637016ebbe4b7a5482ebcb20e4b080d588b3",
+      "snapshot": "docs/design/engine-phase2/review-inputs/O202-integrated-baseline/O201-final-handoff.json"
+    }
+  ],
+  "current_successors": [
+    {
+      "path": "docs/2_canonical_design_spec_v0.6_draft.md",
+      "sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+      "bytes": 345541
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "sha256": "245b1cd5e28964b3a48175bba096b94f32450c9aae8b7d6dc21d9a249af2a157",
+      "bytes": 380312
+    },
+    {
+      "path": "docs/design/engine-phase2/O201-inputs.json",
+      "sha256": "394e5920cf9d45dfa9f0dfe7ed25eec3d208c8bbc9376e00a9cabfb5d19d6f06",
+      "bytes": 46168
+    }
+  ],
+  "E_amendment": [
+    {
+      "previous_installed": "docs/design/engine-phase2/10_admin_api.md",
+      "previous_sha256": "c8921861a51a7f0fafe7254d771d7a988b280a1a80b41a907d116939928a0678",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/10_admin_api.md"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-inputs.json",
+      "previous_sha256": "1a39fe2c7bfb4ef5b0c4b1f6c9c3aa5d32a50dcf5c438106bee8e1602deec4b0",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-inputs.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-capabilities.json",
+      "previous_sha256": "d2470e29312ddebc47a8ea27c804be66ceb3f4a97c289726f8ae6baf81b2db92",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-capabilities.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-openapi.json",
+      "previous_sha256": "993244c317a1a73c202c1c695cfe2d4264e2470a16ef00bea028be4ca6e2574b",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-openapi.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-contracts.json",
+      "previous_sha256": "ffe8992151144c5d7af08ec72793fdb478f990b325673ca23c6c9cf32c5e845e",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-contracts.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-route-successors.json",
+      "previous_sha256": "247a4ce1ac35c05e9b99d850687d6a6b07075a872d4b2431334a4849d265a057",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-route-successors.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-journeys.json",
+      "previous_sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-journeys.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+      "previous_sha256": "863bd74c083ee425ef24abfbf9760d95eb54773a0e19d110e724a247e30739fe",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-backend-fixture-state.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-requirements.json",
+      "previous_sha256": "44f83349f040452d3d18de9cdcf5160a11525a3b892b19bad321b7c4c0986045",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-requirements.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-dcore-validation.json",
+      "previous_sha256": "9bac323fafe43be8258311e9bee1da2c038ecdc57fc37343eb4a400d57609459",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-dcore-validation.json"
+    },
+    {
+      "previous_installed": "docs/design/engine-phase2/E201-dcore-checks.json",
+      "previous_sha256": "2d1431dc693af4ab79dca0e02c22a70fe6324f84040c23a14112c789c4f2b7ef",
+      "snapshot": "docs/design/engine-phase2/review-inputs/E201-accepted-before-F201/E201-dcore-checks.json"
+    }
+  ],
+  "limits": "Earlier candidate/input arrays are preserved historical observations, not assumed current. No former scratch path was followed. Full accepted producer assurance remains scoped."
+}

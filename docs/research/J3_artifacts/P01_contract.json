@@ -1,0 +1,2466 @@
+{
+  "work": "J3-P01",
+  "version": "P01-v2",
+  "status": "frozen R1 repair for affected-only review; actual Q4 pending",
+  "primary": "docs/research/J3_founder-design-and-evaluation-tradeoffs.md",
+  "prepared_at": "2026-11-11T21:31:07.672961+00:00",
+  "freeze_at": "2026-11-11T21:41:30.512844+00:00",
+  "primary_sha256": "46165b1c8575a281dec7229a88e139bd9be6fcbe440976dd0e0b97f7b7427ee2",
+  "original_contract": {
+    "id": "J3",
+    "title": "Founder design and evaluation tradeoffs",
+    "stream": "Cross-system convergence",
+    "wave": 6,
+    "kind": "decision",
+    "owner": "S",
+    "depends_on": [
+      "J1",
+      "J2"
+    ],
+    "required_decisions": [
+      "Q-3"
+    ],
+    "questions": [
+      "Which stack, quality/yield, scope, UX, cost and workload tradeoffs remain consequential?",
+      "What precise recommended decisions and alternatives does the evidence support?",
+      "Do the founder answers create new obligations before synthesis?"
+    ],
+    "deliverables": [
+      "Q-4 decision packet with options and consequences",
+      "Verbatim rulings and updated research/design landings"
+    ],
+    "acceptance": [
+      "Q-4 has explicit founder resolution for material open choices",
+      "New obligations become work units before O1",
+      "Delegated routine design is not needlessly re-approved"
+    ],
+    "output": "docs/research/J3_founder-design-and-evaluation-tradeoffs.md",
+    "strategy_sections": [
+      "7",
+      "17",
+      "18",
+      "21",
+      "23",
+      "26"
+    ],
+    "closes_decision": "Q-4"
+  },
+  "accepted_inputs": {
+    "J1": {
+      "at": "2026-11-11T20:49:32.635200+00:00",
+      "primary": "docs/research/J1_cross-system-contract-convergence.md",
+      "installed_primary_sha256": "10e3ee3ae7a54de9a80183d1a5dc57150bfbeed739a31f2c3eb79a96f2f4a17d",
+      "reviewed_primary_sha256": "a91410b99e90294ee18187ae2ab61dba1bc571461439158be1ea3d7b552a963b",
+      "companion": "docs/research/J1_artifacts/P01_contract.json",
+      "companion_sha256": "9f01811488f9804f55565a5ecb0e913188381caeb5deeb5ac038706829ba437c",
+      "sql_sha256": "6f9c994d170e55bcd78c3664fcb573e78bc128cbc639d7e04e38b7c6f89795ef",
+      "console_openapi_sha256": "de73fb05ffa6a7aa4546c5ac354715ac76c2a85ea0d3a8e75d5a7db44acb88e3",
+      "review": "docs/research/J1_P01_review.md",
+      "scope": "All12seams;38domain+28source meanings/layers; publicG2wireunchanged. No newREQ; actualQ4/implementation/provider/source/human proof unpassed. Consume selectednormativefields, notwholeproofhistory."
+    },
+    "J2": {
+      "at": "2026-11-11T21:20:27.025329+00:00",
+      "primary": "docs/research/J2_expansion-stress-tests-and-growth-sequence.md",
+      "installed_primary_sha256": "6c25544dd69d7fdd5162942a9e5497afd9215e5d69648d1a9130276bf9b7f931",
+      "reviewed_primary_sha256": "4bd8a0ebdfba7607caefc84a2140a1c671356ea549d327a7713dad2840af20e1",
+      "companion": "docs/research/J2_artifacts/P01_contract.json",
+      "companion_sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+      "review": "docs/research/J2_P01_review.md",
+      "review_sha256": "7cf2793389e19df7db15be2a68fe54303387fbb23542d43fa48ba1c042b2e2ab",
+      "scope": "Accepted design stress: actual seven contrasts,74source+38domain,all18edges/five sequences. Internal reuse versus closed Toronto neutral-source wire versus stronger business claims; E01 needs versioned projection/migration/work. ConditionalE01/E02/E04, E03countercase, Cardifffallback distinct. No actualreuse/source/customer proof or adoptedexpansion."
+    },
+    "I4": {
+      "at": "2026-11-11T19:16:23.862826+00:00",
+      "primary": "docs/design/I4_composed-verification-and-launch-readiness.md",
+      "companion": "docs/design/I4_artifacts/P01_contract.json",
+      "sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+      "review": "docs/design/I4_P01_review.md",
+      "current_I2_companion_sha256": "c5b38201de35616fb93039205739d226406cacbad298894a2daed073c388e45a",
+      "original_I2_reviewed_sha256": "51f80beeca1a81704d7e7690a094dff3c8b8a13fe1f5ee3b05565aadbcfa9cd3",
+      "meaning": "Original layer/readiness obligations retained; five I2 trace mappings corrected, no empirical proof."
+    }
+  },
+  "clauses": [
+    {
+      "id": "Q4-1",
+      "title": "Select the small managed relational stack and qualified continuity",
+      "exact_clause": "Select the G5/G7/J1 Python 3.13.18, Django 5.2.19, Gunicorn 27.0.0, Psycopg 3.3.8 and managed PostgreSQL 18 design: one DigitalOcean application VM, one Render database and separate control service, private R2 storage, database jobs, and server-rendered UI. Retain J1’s independent current-control witness. Selective continuity requires the trustworthy still-live original-primary intent frontier and pinned recovery session; loss of either forces safe reset/readmission or offline service. Select external certificate-verified database transport; do not adopt the unverified internal-TLS alternative. These are design selections, subject to exact supported dependency/provider/region verification before use, with no automatic provider substitution or availability promise.",
+      "recommendation": "Adopt",
+      "alternative": "Choose safe reset after every restore: retain live authorization and independent deny-by-default deployment gate, discard old serving identity/history, re-enrol and readmit fresh source/private inputs, and reconcile provider/notice/usage effects before restart. This requires an explicit J1/G5/OPS0001 design revision before O1; do not remove witness code from the existing design ad hoc.",
+      "consequence": "Retaining witness buys only conditional continuity/current-copy detection, not survival of a lost primary intent tail. It adds cross-store CAS, locks, credentials, custodian and outage/reconciliation work. Reset is a credible simpler product with unavoidable re-entry/history loss and support exposure. Actual probabilities and work are unknown; nominal source-$25/month difference is not an expected-value result.",
+      "landings": [
+        "J1 §§2–7, S01–S12, integrated SQL/console successor",
+        "G5 §§2–6; G7 §3 dependency constraints",
+        "OPS0001/0002 and existing SEC/JOB/POL layers"
+      ],
+      "before_use": [
+        "Actual exact provider minor, region/processor/retention and authenticated TLS capability",
+        "Compatible full dependency/artifact/licence lock: MFA1.18.1 requires phone-field<9; inspected9.0.0 is not compatible; exact supported8.x or explicit MFA revision remains before dependent implementation",
+        "Actual mounted isolation, current-control, failure, reset and recovery/human proof; real operator/factor custody"
+      ]
+    },
+    {
+      "id": "Q4-2",
+      "title": "Adopt conservative native-sync quality and bounded review policy",
+      "exact_clause": "For reversible Toronto native-reference synchronization only, adopt I1’s material-error ceiling 0.5%, useful-resolution yield floor 80% of all eligible scheduled opportunities, and zero tolerated known hard-invariant violations. Use 120 active minutes per calendar week for native-quality operating review, reserving 30 for required incident/correction triage, with at most 15 ordinary cases and measured case time controlling lower capacity. Keep safe exceptions visible; do not lower truth standards or discard required work to meet the allowance. Two fully observed consecutive overload/backlog-growth weeks trigger narrow, fund, reprice or stop; an unsafe incident stops immediately. These are proposed policy tolerances to evaluate, not measured achievement, founder-wide caps or automatic-merge thresholds.",
+      "recommendation": "Adopt",
+      "alternative": "Use 1% only with defensible lower buyer loss; 0.1% for higher loss requires substantially more evidence and may lower useful yield; always-review trades automation for work and may lose to direct integration. If actual harm cannot fit reversible sync, narrow or disable automatic reliance.",
+      "consequence": "I1’s proposed loss ratio100:1 and half-fallback error-loss budget produce0.5%; the ratio is judgment, not observed customer loss. At6minutes ordinary capacity15; at18minutes it is5. At150 opportunities with20% needing review,30cases exceed15. Unknown labels and dependence can prevent an achieved-quality verdict regardless of elapsed time.",
+      "landings": [
+        "I1 §§2–7 / proposed_policy; QUALITY0001",
+        "J1 evaluation_convergence and S12",
+        "I3 V05/V06 and G6/H5 work accounting; NORM0001–0003"
+      ],
+      "before_use": [
+        "Freeze actual admitted target/frame/analytic role/labels/readout and buyer loss/deadline before outcomes",
+        "Finite census identification bounds or justified probability-sample/dependence uncertainty; no736-row enrollment quota",
+        "All original engineered/fixture/staging/live/human requirements remain; separate total operations, setup and independent evaluation work"
+      ]
+    },
+    {
+      "id": "Q4-3",
+      "title": "Adopt one precise experimental offer and service policy",
+      "exact_clause": "Use one experimental CAD99 total tax-inclusive subscription per monthly interval at its verified billing anchor, with any required supported tax breakdown; no annual plan, overages or merchant-added processing/FX surcharge. Include 10,000 unique ordinary case-public-ID/version reservations per tenant per billing period across API/console/export, with 60requests/minute, 1MiB response and 10MiB export limits under unchanged G2 semantics. Select Stripe Checkout/Billing and Resend service mail as the provider design. Adopt period-end cancellation, original-invoice duplicate/error correction and a full remaining paid-current-period invoice refund for permanent core withdrawal as defined below. Provide standard documentation and one attended weekday support triage pass, without a guaranteed response time or24×7 service; no custom research or source work. Plan90days notice/support overlap for ordinary breaking API changes, with immediate rights/privacy/security withdrawal and honest unavailable-history/reset exceptions. Eligibility, actual tax/processor terms, current rights and measured safe capacity remain before-sale gates.",
+      "recommendation": "Adopt as one frozen exploratory cohort offer",
+      "alternative": "Keep the same bounded product uncharged until source/use/runtime readiness and price evidence improve; or choose a different explicit standard price/allowance prospectively. A mature direct adapter may justify no independent paid offer. Higher price improves contribution only if buyers obtain supported value; low price plus bespoke help can destroy it. Tax-exclusive pricing and unused-time prorating could preserve more revenue, but need an explicit tax-aware price/invoice and cumulative component-entitlement design amendment before O1; they are not the recommended default.",
+      "consequence": "CAD99 is an exploratory policy price, not validated willingness to pay, a current competitor quote or permanent price. Merchant absorbs applicable tax and actual payment/FX cost; net contribution and those actual costs remain unknown. Full withdrawal refund can surrender the consumed portion too, up to one eligible paid-period invoice, while avoiding a separate prorated service/tax entitlement ledger. Strict allowance can block a large initial baseline; no hidden paid upgrade. Support and compatibility create real ongoing work; sale waits if promised attendance/capacity is unavailable.",
+      "landings": [
+        "H2 W02/W03/W05/W08, J1 S04–S07",
+        "G2 §5 unique usage/consumer reservations, no extra money; §7 compatibility",
+        "G6 cash/work/provider reconciliation, G7 support/release",
+        "J3 Offer/refund capacity/gross-price policy → existing H2 offer/refund terms, authorized billing operator, J1 current invoice/RefundAuthority/provider command; no cumulative time-entitlement record"
+      ],
+      "before_use": [
+        "Actual merchant eligibility and fixed CAD99 gross tax-inclusive account/price/fee/settlement configuration, supported required tax breakdown and whole-invoice refund treatment, exact applicable agreements; unsupported capability holds sale, never silently adds tax.",
+        "Exact source/API/UI/CSV/embedded use, private input, processors, current real preview and recipient rights",
+        "Actual provider verification/reconciliation and mounted current owner/offer/assent/refund paths; no billing readiness inferred from this choice"
+      ]
+    },
+    {
+      "id": "Q4-4",
+      "title": "Select a finite exploratory evaluation, with separate earned verdicts",
+      "exact_clause": "Adopt the I3/I1/H7 exploratory protocol: a source baseline plus42days with day14 feasibility/day42 resource review where admitted cadence and real attendance fit; up to12 independent purchasing roots split between new integrations and mature direct adapters within a six-week recruitment resource window; all attempts, help, failures, unknowns and natural repeat opportunities retained. Use weekly28day or sparse monthly90day task follow-up as the actual task warrants, correction follow-up30days plus7days ascertainment where source cycles support it, and renewal only at actual due date plus its prospectively declared ascertainment. Adopt D-ENG, D-QUALITY, D-EXPERIMENT, D-PUBLIC-CLAIM, D-LAUNCH and D-SCALE as separate decisions. This specification selects bounded experimentation; general availability and scale remain deferred until a later evidence-supported promotion policy is adopted prospectively. No customer-count quota or study-success result is a prerequisite to safely starting its own experiment. Preserve Q2’s flexible total cash/work preference; each later activation must have a concrete affordable same-currency cash ceiling, loss/exposure bound, assigned people and finite work allowance before any live act.",
+      "recommendation": "Adopt exploratory policy; defer GA/scale promotion",
+      "alternative": "Remain internal/descriptive until adequate safe exposure can be afforded; or choose a larger confirmatory study only after actual variance/loss/opportunity evidence justifies its exposure and precision/power. A five-payer/three-renewal screen would be cheaper to explain but cannot establish demand sufficiency.",
+      "consequence": "Actual T0/actors/budgets are null now.42days or12roots can end inconclusive, not a quality/market pass. Cash/work/loss caps must cover all research/build/shared tools/source/operations/acquisition/support/refund and incident commitments; new scope or unaffordable cost needs an actual changed decision, never a new retry identity. No new current research/build cap is created.",
+      "landings": [
+        "I3 §§2–7/V01–V13; I4 §§4–6 six decisions",
+        "H7 T1–T9/FU1 and H6 UX0500/0501",
+        "G6 economic inputs/cash/work/root budgets; J1 S07/S10/S12"
+      ],
+      "before_use": [
+        "Exact activation charter, actual consent/source/processor rights and finite exposure/budget/continuity owner",
+        "Implemented exposed-path safety and owned containment; charging adds payment start readiness, public invitation adds publication/recruitment readiness",
+        "Buyer-supported positive material savings floor m in same currency/month plus independent correctness/deadline gates before an advantage pass; unknown m permits descriptive cash/hours only",
+        "Later GA/scale promotion conditions fixed before interpreting its target cohort, using adequate source/quality/human/pay/renewal/work/tail evidence"
+      ]
+    },
+    {
+      "id": "Q4-5",
+      "title": "Keep growth conditional and the public layer small",
+      "exact_clause": "Adopt J2’s conditional decision order, not a rollout: no-addition/mature-direct control first; E01 one genuinely requested same-job geography, E02 Toronto known-project representative review, then E04 licence-portfolio software, with E03 roster-led SF contractor association able to displace or precede them when actual evidence is stronger. Cardiff remains Q3’s distinct fallback, not an automatic expansion. Every addition needs exact increment, nondegradation, full cash/work/loss and source/buyer evidence; neutral foreign-source delivery itself requires a new versioned projection/API/reference-list/UI/CSV and migration/reset contract. For the initial public candidate, select only customer schemas/docs plus a small offline synthetic demonstration: owned code/schemas Apache-2.0, prose/synthetic data CC BY4.0, per-file scope, one maintainer queue. Keep hosted controls, real data/research/customer records and connectors private, and generalized SDK/factory extraction deferred. Release remains separately authorized after exact rights/build/security/support evidence; no publication follows from Q4.",
+      "recommendation": "Adopt conditional order and narrow release policy",
+      "alternative": "Docs/schema only avoids kit extraction and maintenance unless actual unfamiliar users benefit; focused private operation or no product can beat any expansion. A stronger actual roster/window can reorder E02/E03; a new selected wedge needs a scope decision, not an unexplained map change.",
+      "consequence": "An additional source creates no extra invoice for the same purchasing root. E01 has real new wire/migration work beyond profile setup. Kit planning12–28setup hours and0.5–2triage hours/week is unmeasured; later SDK24–80hours is separate. No expected customer growth or free distribution is assumed.",
+      "landings": [
+        "J2 §§2–7 all18edges/S1–S5; E2 GROWTH0001–0003",
+        "G2 closed Toronto wire unchanged; future versioned projection seam",
+        "G7 §§2–7, J1 S11, I3 V10/V11; MKT0001 nonexclusive disclosure"
+      ],
+      "before_use": [
+        "Exact requested useful portfolio/job, original source/market meaning/layers/rights and positive incremental contribution evidence before promotion",
+        "Actual first/second/third platform and domain work/quality/week/customer proof before factory claim",
+        "Actual public allowlist/build/dependency/licence/security/support and release.publish authority; no blanket licence on this research repository"
+      ]
+    }
+  ],
+  "policy_terms": {
+    "status": "proposed; no actual Q4 answer",
+    "meaning": "Exact primary Offer, review and operational terms section controls the following compact index; no legal/tax sufficiency asserted.",
+    "billing": {
+      "currency": "CAD",
+      "service_amount_minor": null,
+      "interval": "month",
+      "anchor": "actual verified subscription billing anchor, not assumed calendar month start",
+      "tax": "tax-inclusive total; required supported actual breakdown; merchant absorbs applicable tax; service/tax decomposition unknown until supported",
+      "merchant_processing_fx_surcharge": 0,
+      "overage_minor": 0,
+      "annual_plan": false,
+      "provider_design": [
+        "Stripe Checkout/Billing",
+        "Resend service mail"
+      ],
+      "actual_merchant_eligibility": null,
+      "actual_settlement_currency": null,
+      "actual_fee_mix": null,
+      "gross_total_amount_minor": 9900,
+      "price_invoice_invariant": "OfferPriceBinding amount_minor =9900 = verified original paid/amount_due/amount_paid for the exact standard one-quantity period; actual configuration must support this or paid activation holds",
+      "actual_tax_amount_minor": null
+    },
+    "quota": {
+      "ordinary_unique_case_public_id_version_reservations_per_tenant_period": 10000,
+      "requests_per_minute": 60,
+      "response_bytes": 1048576,
+      "export_bytes": 10485760,
+      "authority": "G2 §5 original usage/consumer semantics; current rights, capacity and corrections independent",
+      "baseline_counts": true,
+      "corrections_extra_money": 0
+    },
+    "refund": {
+      "policy_version": "Q4-3-v2-gross-balance",
+      "status": "proposed; actual founder adoption pending",
+      "withdrawal_trigger": "supported permanent contracted-core loss; exact original paid period containing loss time by UTC [start,end), original tenant/subscription/realm/charge/currency/offer identity; renewal stopped",
+      "material_reduction": "new exact assent or same withdrawal remedy; no forced reduced paid scope",
+      "base": "whole remaining original gross paid eligible invoice including supported tax, no time proration or service/tax allocation entitlement",
+      "inputs": {
+        "P": "actual original gross paid minor units",
+        "C": "confirmed gross refunds applied once to current invoice",
+        "F": "supported known current refundable capacity after confirmed provider outcomes, before local reservations; unknown/disputed cannot pass",
+        "R": "sum outstanding reserved refund amounts for same invoice across all decisions; pending/submitted/unknown/reconciliation_hold retain full reservations",
+        "D": "supported correct gross due for excess correction; standard current valid period9900, established wholly duplicate/unauthorized charge0; unknown holds"
+      },
+      "withdrawal_formula": "W=max(0,min(P-C,F)-R)",
+      "excess_formula": "E=max(0,min(max(0,P-C-D),F)-R)",
+      "validation": "nonnegative integer minor units, P>=C, exact original currency/identities/current applied reconciliation; all necessary current owner/policy/root/retention authority. Reject unknown or inconsistent inputs before arithmetic.",
+      "tax": "supported whole-invoice refund treatment required before sale; no tax/legal assertion or invented component allocation; gross-only prior refund is sufficient only if gross balance and authority are known",
+      "no_fee_deduction": true,
+      "cumulative_guard": "P-C and F cap all confirmed/reserved/new invoice refunds jointly, regardless decision/reason. R includes every outstanding command once. New independent decision cannot reset invoice capacity.",
+      "eligibility_owner": "H2 authorized billing operator checks actual H5 original work duty/trigger, exact invoice/offer/period/permanent-loss or error evidence before existing RefundAuthority; WorkItem effect refs retain actual commands. SQL capacity is not business eligibility.",
+      "authority_landing": [
+        "H2 immutable Offer.refund_terms_ref and exact Q4-3-v2 gross policy",
+        "J1 RefundAuthority.remedy_policy_ref/current owner/expiry and one-command-per-decision",
+        "J1 current_refund_invoice / check_refund_capacity; existing provider_command exact FK, stable business key and immutable fingerprint",
+        "G6 actual invoice cash/refund once; I2/I4 actual policy→decision→command→reconciliation tests"
+      ],
+      "lock_and_apply": "Existing deployment/control/job/root/outbox then unit/subscription then sorted invoice then decision/command locks. Check exact current applied generation and capacity; serialize reserve with command creation. Confirmed provider result atomically updates invoice C/F and releases its matched R; unknown retains reserve.",
+      "idempotence": "same command/key/fingerprint for retries, current guards even completed shortcut. Zero residual creates no command; later residual requires independent current decision on same original invoice/work duty, not resetting funds.",
+      "not_claimed": "No new cumulative time-remedy identity, service/tax component ledger or physical persistence added. Existing J1 does not independently prove adopted business reason or tax configuration.",
+      "voluntary_cancellation": "confirmed period-end; no discretionary unused-time refund by default; mandatory applicable rights supersede",
+      "alternative_before_O1": "If tax-exclusive/prorated policy selected, root assigns coherent H2/J1/G6/I2/I4 amendment with tax-aware price/invoice fields, stable entitlement identity, supported component allocations, cumulative confirmed/reserved offsets, caps/unknown holds/physical authority and affected tests before O1."
+    },
+    "support": {
+      "cadence": "one attended triage pass Monday–Friday America/New_York; actual absences disclosed",
+      "guaranteed_response_time": null,
+      "continuous_staffing_24x7": false,
+      "absent_operator": "contain affected safety/required service and hold new enrollment until actual authorized coverage",
+      "scope": "standard setup/technical/rights/security/correction/billing; no bespoke source/contact/project research"
+    },
+    "compatibility": {
+      "planned_notice_overlap_days": 90,
+      "classification": "internal service-policy target subject to actual affordable permitted overlap, not unconditional public guarantee",
+      "urgent_exception": [
+        "rights",
+        "privacy",
+        "security"
+      ],
+      "release_rule": "truthful safe stop/current evidence/reset and actual notice where admitted; old forbidden payload not preserved"
+    },
+    "quality": {
+      "population": "exact released reversible Toronto native bundle; opportunity denominator separate",
+      "material_error_ceiling": 0.005,
+      "useful_yield_floor": 0.8,
+      "known_hard_violation_tolerance": 0,
+      "loss_basis": "proposed100:1 error versus fallback, half-fallback expected error-loss budget; not observed customer loss",
+      "review_minutes_per_calendar_week": 120,
+      "required_triage_reserve_minutes": 30,
+      "max_ordinary_cases": 15,
+      "capacity_formula": "min(15,floor(90/observed_minutes_per_case))",
+      "total_founder_cap": null,
+      "overload": "two fully observed consecutive overallowance or growing aged required backlog weeks; unsafe incident immediate"
+    },
+    "internal_objectives": {
+      "eligible_api_p95_seconds": 2,
+      "complete_collection_to_publication_p95_minutes": 15,
+      "valid_request_monthly_availability": 0.995,
+      "ordinary_pg_data_loss_minutes": 30,
+      "independent_export_fallback_hours": 24,
+      "conditional_restore_hours": 4,
+      "restore_conditions": "trusted witness, full current original-primary intent frontier/pinned session, admitted backups, operator available; missing condition reset/offline and prerequisite waiting separately measured",
+      "contractual_sla": false,
+      "actual_achievement": null
+    },
+    "ux": {
+      "target": "WCAG2.2AA complete selected processes",
+      "compressed_initial_route_bytes_max": 153600,
+      "rendered_reference_items_max": 100,
+      "local_feedback_ms_target": 100,
+      "source": "accepted H6 delegated design; no repeated founder ratification/human pass"
+    },
+    "experiment": {
+      "scope": "exploratory only; no GA/scale promotion selected",
+      "source_days": 42,
+      "source_reviews_days": [
+        14,
+        42
+      ],
+      "source_frequency": "one attended daily observation only if supported cadence/rate/actual attendance; five-day/56day or revised charter as original I3 requires",
+      "recruitment_window_weeks": 6,
+      "target_budget_roots_max": 12,
+      "target_strata": {
+        "new_integration": 6,
+        "mature_direct": 6
+      },
+      "weekly_task_horizon_days": 28,
+      "monthly_task_horizon_days": 90,
+      "correction_followup_days": 30,
+      "correction_ascertainment_days": 7,
+      "renewal": "actual due plus prospectively declared grace/ascertainment; immature retained",
+      "actual_T0": null,
+      "actual_actors": null,
+      "actual_cash_cap": null,
+      "actual_currency": null,
+      "actual_loss_bound": null,
+      "actual_work_allowance": null,
+      "activation_block": "no live act with unset necessary current authority, safe path, actual funded ceiling/exposure/assigned continuity",
+      "claim_rule": "descriptive/exploratory; no12/42/736 or historical5/3 success quota; later promotion conditions prospectively set with supported evidence"
+    },
+    "growth_public": {
+      "sequence": [
+        "no_addition_control",
+        "E01",
+        "E02",
+        "E04"
+      ],
+      "challenger": "E03 can displace/reorder on actual roster/value; scope change requires actual decision",
+      "fallback": "Cardiff distinct Q3 fallback; not automatic",
+      "source_wire": "new explicitly versioned source projection/API/input/UI/CSV and migration/reset required even neutral E01; current Toronto v1 unchanged",
+      "code_schema_license": "Apache-2.0 owned allowlisted expression",
+      "prose_synthetic_license": "CC-BY-4.0 owned allowlisted material",
+      "initial_release": "customer docs/schema plus small offline synthetic example; separate actual release authority",
+      "deferred": "general SDK/factory; real connectors private initially; hosted and source/customer/research data excluded",
+      "alternative": "docs/schema only if kit work/benefit fails; no automatic extraction/publication"
+    }
+  },
+  "reference_snapshots": {
+    "scope": {
+      "path": "docs/research/J3_artifacts/P01_scope.json",
+      "sha256": "b76d61176204ee593dfe17eb5183dbddc75826b4270d472d1794100b4ac179a2",
+      "inspected_scope": "exact current scope, accepted J1/J2 identity, neutral roster"
+    },
+    "J1": {
+      "path": "docs/research/J1_cross-system-contract-convergence.md",
+      "sha256": "10e3ee3ae7a54de9a80183d1a5dc57150bfbeed739a31f2c3eb79a96f2f4a17d",
+      "inspected_scope": "§§1–7; accepted decisions/authority/provider/recovery/evaluation boundaries"
+    },
+    "J1_contract": {
+      "path": "docs/research/J1_artifacts/P01_contract.json",
+      "sha256": "9f01811488f9804f55565a5ecb0e913188381caeb5deeb5ac038706829ba437c",
+      "inspected_scope": "decisions, storage_semantics, provider_verifier_bindings, evaluation_convergence; selected normative keys only; affected R1 original InvoiceSnapshot/RefundAuthority/WorkItem/Offer/OfferPriceBinding and reconciliation/refund binding checked"
+    },
+    "J2": {
+      "path": "docs/research/J2_expansion-stress-tests-and-growth-sequence.md",
+      "sha256": "6c25544dd69d7fdd5162942a9e5497afd9215e5d69648d1a9130276bf9b7f931",
+      "inspected_scope": "§§2–7, accepted corrected wire boundary, conditional sequence/costs/duties"
+    },
+    "J2_contract": {
+      "path": "docs/research/J2_artifacts/P01_contract.json",
+      "sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+      "inspected_scope": "contract_seams, worked_cases, edges, conditional_ranking, all original requirement associations/layers and source snapshots"
+    },
+    "I1": {
+      "path": "docs/design/I1_quality-ground-truth-and-decision-thresholds.md",
+      "sha256": "521d64321126e31ce6b31958483e7169931f5620171dce2a152f6580b0670a2b",
+      "inspected_scope": "§§2–7, QUALITY0001"
+    },
+    "I1_contract": {
+      "path": "docs/design/I1_artifacts/P01_contract.json",
+      "sha256": "798f20db7af6357386184bd02d9d2fd5fe1148e53e7db5470e842969f1f41e38",
+      "inspected_scope": "proposed_policy and original contract locator; retained canonical owner"
+    },
+    "I3": {
+      "path": "docs/design/I3_commercial-and-prospective-validation-gates.md",
+      "sha256": "0f1e1c706c595a7b9d7ac03767df3d621f10731645e0b83f8fd715a80a2cd925",
+      "inspected_scope": "§§1–7, source/buyer/paid protocols, V01–V13 and six decisions"
+    },
+    "I4": {
+      "path": "docs/design/I4_composed-verification-and-launch-readiness.md",
+      "sha256": "2c245e14941cc3994a364a4f88cf8346b8a503cce1e28244386318b6815d8053",
+      "inspected_scope": "§§5–6; capability/readiness/actual-human distinction"
+    },
+    "I4_contract": {
+      "path": "docs/design/I4_artifacts/P01_contract.json",
+      "sha256": "ac7abe7e9041d14749896b5acc1cabf3f272a56e46f8ccafe52eea2766da3b1e",
+      "inspected_scope": "accepted capability/layer/seam authority referenced; not whole proof-history reread"
+    },
+    "G1": {
+      "path": "docs/research/G1_technology-and-deployment-options.md",
+      "sha256": "6d3b6ef1fbc003dca13a6acf0569e26915eb58c4f3d2b6b5cb7f78b54230789b",
+      "inspected_scope": "§§2–3 stack alternatives and benchmark/maintenance limits"
+    },
+    "G2": {
+      "path": "docs/design/G2_persistence-api-and-transaction-contracts.md",
+      "sha256": "3beeef66ef63374d6434522c2c42633dae1dc4278e80b30f7732c85c0fd5340b",
+      "inspected_scope": "§§5/7 billing/quotas/compatibility; J1 successor precedence"
+    },
+    "G5": {
+      "path": "docs/design/G5_infrastructure-reliability-and-recovery.md",
+      "sha256": "1fe86f17b0a68cba82c2db8715740d1de616b2978349856344a303b3e19b70c3",
+      "inspected_scope": "§§1–3/6–7 exact stack/recovery/objectives/cash"
+    },
+    "G5_contract": {
+      "path": "docs/design/G5_artifacts/P01_contract.json",
+      "sha256": "62e4e51662f3c50affeea2ae3e59d83fa7c0690d9d28cd88cbb4518f47e70f87",
+      "inspected_scope": "new_requirements complete OPS0001/0002 original definitions/layers"
+    },
+    "G6": {
+      "path": "docs/design/G6_economics-workload-and-operational-controls.md",
+      "sha256": "75ddf512267205fc5d05ae18757d05675bcf0f37839220c8abf5925ffd6e8c96",
+      "inspected_scope": "§§1–9 full costs/work/paid-month/direct countercase/stewardship"
+    },
+    "G7": {
+      "path": "docs/design/G7_open-source-boundary-release-strategy-and-stewardship.md",
+      "sha256": "cc6d8c9af4090dc8f99dacb702bf739d47cbc915ba95e30379e2195877de0671",
+      "inspected_scope": "§§2–3/6 release scope/licences/dependency/support/costs"
+    },
+    "H2": {
+      "path": "docs/design/H2_discovery-purchase-and-activation.md",
+      "sha256": "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+      "inspected_scope": "W03/W08 exact open offer/remedy/support policy; inherited J1 composition"
+    },
+    "H6": {
+      "path": "docs/design/H6_design-system-accessibility-and-prototypes.md",
+      "sha256": "75a31a28da5752d2ae10796d7bce802d41bc9a2b5211bac3b2a13f4cd75eb283",
+      "inspected_scope": "§§4–5 and full UX0500/0501 definitions"
+    },
+    "H7": {
+      "path": "docs/research/H7_founder-ux-walkthrough-and-user-validation-design.md",
+      "sha256": "18d3aaca2f9ff47922b36d0703a827e752f9cea6cbc0c5ce3e866859ef5f47ba",
+      "inspected_scope": "§§1–2 founder quote/delegation, FU1 owned unknown"
+    },
+    "E2": {
+      "path": "docs/research/E2_growth_generalization_requirements.md",
+      "sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "inspected_scope": "full GROWTH0001–0003 definitions/layers"
+    },
+    "B2": {
+      "path": "docs/research/B2_market_comparison_protocol.md",
+      "sha256": "eaf5d14d6e7725beef586655d7db4bb5e773cde754618248f80bdac4a187fc6f",
+      "inspected_scope": "full MKT0001 original disclosure/layers"
+    },
+    "F4": {
+      "path": "docs/design/F4_normalization-and-resolution-contracts.md",
+      "sha256": "c422642c61885f285a0815f107704502d1ff1bc2c09a805295d2bbb0fcc63f0c",
+      "inspected_scope": "full NORM0001–0003 definitions/layers"
+    },
+    "meta": {
+      "path": "docs/1_meta_plan.md",
+      "sha256": "4c95dc4f458fc12c61244cf77b2555a32a60a0d27f6b8a7c62cabcb13b204d59",
+      "inspected_scope": "§§1–4/6–10"
+    },
+    "strategy": {
+      "path": "docs/0_commercial_event_factory_strategy.md",
+      "sha256": "e32b209961ea718225e7bf92e931a3662ca742e0e249b2c1858d690e396e25d5",
+      "inspected_scope": "§§7/17/18/21/23/26; proposal versus actual rulings"
+    },
+    "decisions": {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "19806e46f651e183d070b0015050df99cba852671c3ddcf0866ed6d83aed0107",
+      "inspected_scope": "Q2/Q3 actual answer, Q4/Q5 pending, H7 delegation"
+    },
+    "A2": {
+      "path": "docs/research/A2_artifacts/obligation_matrix.json",
+      "sha256": "c721256a0d71c30ce27b92099b6003ae4ddb3885c90f7a8a318846e6cf4b2891",
+      "inspected_scope": "exact17 mapped original objects complete meaning/closure"
+    },
+    "packet": {
+      "path": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+      "sha256": "90e65710488885209fc213145cc80527dbbeb5cc9dafbe30020e2d41ebf0a122",
+      "inspected_scope": "all6 complete acceptance duties"
+    },
+    "trace": {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "28ae4ea64465e5f318f0ef09fc523ed737b6e334fce404ebf780f563c84efc6b",
+      "inspected_scope": "exact29 formal trace rows"
+    },
+    "requirements": {
+      "path": "docs/planning/registers/requirement-map.csv",
+      "sha256": "826abe9343385f3271137173a868b0abb6ca9bad57c113eb827d1be67b9e2a19",
+      "inspected_scope": "38 domain + MKT register acceptance/authority; originals remain full meanings"
+    },
+    "observations": {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "7e3a4e1cb54490f8952256d75e19a8598f02ad6ae9b7d672d0bd1af991a0928a",
+      "inspected_scope": "all9 complete original owners/evidence/readouts/blocked claims"
+    },
+    "RC": {
+      "path": "docs/planning/PRE_FIX_CONSOLIDATION.md",
+      "sha256": "cbd8c0654b3405efb9a29eecad1ad45a9c8b45f57acb9702409ae744dca889d3",
+      "inspected_scope": "Explicit remaining consolidation duties RC1–4"
+    },
+    "units": {
+      "path": "docs/planning/units.json",
+      "sha256": "4c46acf27e01bf53f27e790002fcbf0cff29d689517f4f818f711bdae30b330a",
+      "inspected_scope": "exact J3/O1–O6 contracts only"
+    },
+    "active": {
+      "path": "docs/planning/ACTIVE_WORK.md",
+      "sha256": "9c48583e907192ef1fb5f82fc500428fe954df58008e58e8b523c1e1dad3af78",
+      "inspected_scope": "current work, holds, source/purpose/retention gates"
+    },
+    "protocol": {
+      "path": "docs/planning/EXECUTION_PROTOCOL.md",
+      "sha256": "a3cc8f09e2352a51128259411bc2bc8a9149fe5f4a7843f52af9173a0cb8c7d1",
+      "inspected_scope": "current bounded procedure; original criteria and affected-only correction"
+    },
+    "conventions": {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "inspected_scope": "finding/acceptance/single-writer contract"
+    },
+    "J1_sql": {
+      "path": "docs/research/J1_artifacts/P01_schema.sql",
+      "sha256": "6f9c994d170e55bcd78c3664fcb573e78bc128cbc639d7e04e38b7c6f89795ef",
+      "inspected_scope": "affected R1 invoice/refund_authority/provider_command constraints, current_refund_invoice/check_refund_capacity and paid_subscription_evidence exact gross-price equalities"
+    }
+  },
+  "requirement_conservation": {
+    "source": "docs/research/J2_artifacts/P01_contract.json",
+    "sha256": "d8decd8a38f672803234671bb00c86cf5c444af47dcb9fe570d5ef0b47c047b4",
+    "selectors": [
+      "source_market_requirements",
+      "domain_requirements",
+      "source_market_applications",
+      "domain_applications",
+      "source_snapshots",
+      "requirement_conservation_rule"
+    ],
+    "rule": "All original definitions, original native conditional and focused layers, owners, source exceptions and associations inherited unchanged. J3 changes no source meaning/admission and passes no product layer. Following entries preserve exact upstream selectors, not invented definitions. Targets actually relied on above were checked in originals. Other full definitions recovered only at actual changed reliance; no whole-history reread.",
+    "neutral_direct_source_ids": [
+      "REQ-CAWA-0001",
+      "REQ-CAWA-0002",
+      "REQ-CHI-0002",
+      "REQ-CHI-0003",
+      "REQ-CHI-0004",
+      "REQ-CHI-0005",
+      "REQ-CHI-0007",
+      "REQ-CHI-0008",
+      "REQ-CHI-0009",
+      "REQ-CHI-0010",
+      "REQ-CHIPERMIT-0001",
+      "REQ-CHIPERMIT-0003",
+      "REQ-CHIPERMIT-0004",
+      "REQ-CHIPERMIT-0005",
+      "REQ-CHIPERMIT-0006",
+      "REQ-CHIPERMIT-0007",
+      "REQ-CHIPERMIT-0008",
+      "REQ-CHIPERMIT-0009",
+      "REQ-CHIPERMIT-0011",
+      "REQ-CONSMKT-0001",
+      "REQ-CONTRACTORMKT-0001",
+      "REQ-FLFOOD-0001",
+      "REQ-FLFOOD-0002",
+      "REQ-FLFOOD-0003",
+      "REQ-FLFOOD-0004",
+      "REQ-FLIFE-0001",
+      "REQ-FLIFE-0003",
+      "REQ-GOVINTENT-0002",
+      "REQ-INSTMKT-0001",
+      "REQ-INSTPROJECT-0001",
+      "REQ-INSTPROJECT-0002",
+      "REQ-LOCAL-0002",
+      "REQ-LOCAL-0003",
+      "REQ-LOCAL-0004",
+      "REQ-LOCAL-0005",
+      "REQ-LOCAL-0006",
+      "REQ-LOCAL-0007",
+      "REQ-LOCAL-0008",
+      "REQ-LOCAL-0009",
+      "REQ-LOCAL-0010",
+      "REQ-MKT-0001",
+      "REQ-NYCPERMIT-0001",
+      "REQ-NYCPERMIT-0003",
+      "REQ-NYCPERMIT-0006",
+      "REQ-NYCPERMIT-0007",
+      "REQ-NYCPERMIT-0008",
+      "REQ-NYCPERMIT-0010",
+      "REQ-SEAAUS-0003",
+      "REQ-SEAAUS-0005",
+      "REQ-SEAAUS-0006",
+      "REQ-SEAAUS-0008",
+      "REQ-UCC-0001",
+      "REQ-UCC-0002",
+      "REQ-UCC-0003",
+      "REQ-UCC-0004"
+    ],
+    "source_market": [
+      {
+        "id": "REQ-CAWA-0001",
+        "original": "SRC38#REQ-CAWA-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "CAWA",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CAWA-0002",
+        "original": "SRC38#REQ-CAWA-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CAWA",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CAWA-0003",
+        "original": "SRC38#REQ-CAWA-0003 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "CAWA",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CAWA-0004",
+        "original": "SRC38#REQ-CAWA-0004 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "human-completed",
+          "live-executed"
+        ],
+        "application": "CAWA",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0001",
+        "original": "SRC39#REQ-CHI-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0002",
+        "original": "SRC39#REQ-CHI-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0003",
+        "original": "SRC39#REQ-CHI-0003 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0004",
+        "original": "SRC39#REQ-CHI-0004 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0005",
+        "original": "SRC39#REQ-CHI-0005 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0006",
+        "original": "SRC39#REQ-CHI-0006 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0007",
+        "original": "SRC39#REQ-CHI-0007 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0008",
+        "original": "SRC39#REQ-CHI-0008 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0009",
+        "original": "SRC39#REQ-CHI-0009 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHI-0010",
+        "original": "SRC39#REQ-CHI-0010 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "CHI",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0001",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0001]",
+        "registered_focused_layers": [
+          "human-completed",
+          "engineered",
+          "fixture-verified"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0002",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0002]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0003",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0003]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0004",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0004]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0005",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0005]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0006",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0006]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0007",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0007]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0008",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0008]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0009",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0009]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0010",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0010]",
+        "registered_focused_layers": [
+          "human-completed",
+          "live-executed"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CHIPERMIT-0011",
+        "original": "SRC60#/[req_id=REQ-CHIPERMIT-0011]",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "CHIPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CONSMKT-0001",
+        "original": "SRC41#REQ-CONSMKT-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "CONSMKT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-CONTRACTORMKT-0001",
+        "original": "SRC42#REQ-CONTRACTORMKT-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "CONTRACTORMKT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLFOOD-0001",
+        "original": "SRC43#REQ-FLFOOD-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "FLFOOD",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLFOOD-0002",
+        "original": "SRC43#REQ-FLFOOD-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "FLFOOD",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLFOOD-0003",
+        "original": "SRC43#REQ-FLFOOD-0003 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "FLFOOD",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLFOOD-0004",
+        "original": "SRC43#REQ-FLFOOD-0004 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "FLFOOD",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLIFE-0001",
+        "original": "SRC59#/rows[req_id=REQ-FLIFE-0001]",
+        "registered_focused_layers": [
+          "fixture-verified"
+        ],
+        "application": "FLIFE",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLIFE-0002",
+        "original": "SRC59#/rows[req_id=REQ-FLIFE-0002]",
+        "registered_focused_layers": [
+          "engineered"
+        ],
+        "application": "FLIFE",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLIFE-0003",
+        "original": "SRC59#/rows[req_id=REQ-FLIFE-0003]",
+        "registered_focused_layers": [
+          "fixture-verified"
+        ],
+        "application": "FLIFE",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-FLIFE-0004",
+        "original": "SRC59#/rows[req_id=REQ-FLIFE-0004]",
+        "registered_focused_layers": [
+          "engineered"
+        ],
+        "application": "FLIFE",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-GOVINTENT-0001",
+        "original": "SRC45#REQ-GOVINTENT-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "GOVINTENT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-GOVINTENT-0002",
+        "original": "SRC45#REQ-GOVINTENT-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "GOVINTENT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-INSTMKT-0001",
+        "original": "SRC46#REQ-INSTMKT-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "INSTMKT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-INSTPROJECT-0001",
+        "original": "SRC47#REQ-INSTPROJECT-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "live-executed"
+        ],
+        "application": "INSTPROJECT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-INSTPROJECT-0002",
+        "original": "SRC47#REQ-INSTPROJECT-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "live-executed"
+        ],
+        "application": "INSTPROJECT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0001",
+        "original": "SRC48#REQ-LOCAL-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0002",
+        "original": "SRC48#REQ-LOCAL-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0003",
+        "original": "SRC48#REQ-LOCAL-0003 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0004",
+        "original": "SRC48#REQ-LOCAL-0004 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0005",
+        "original": "SRC48#REQ-LOCAL-0005 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0006",
+        "original": "SRC48#REQ-LOCAL-0006 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0007",
+        "original": "SRC48#REQ-LOCAL-0007 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0008",
+        "original": "SRC48#REQ-LOCAL-0008 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0009",
+        "original": "SRC48#REQ-LOCAL-0009 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-LOCAL-0010",
+        "original": "SRC48#REQ-LOCAL-0010 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "LOCAL",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-MKT-0001",
+        "original": "SRC49#REQ-MKT-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "public"
+        ],
+        "application": "MKT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0001",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0001] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "human-completed",
+          "engineered"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0002",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0002] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0003",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0003] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0004",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0004] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0005",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0005] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0006",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0006] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0007",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0007] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0008",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0008] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0009",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0009] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "human-completed",
+          "live-executed"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-NYCPERMIT-0010",
+        "original": "SRC50#Spec requirements emitted / a[id=req-nycpermit-0010] table row and preceding native-layer rule",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "NYCPERMIT",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0001",
+        "original": "SRC51#REQ-SEAAUS-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "human-completed"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0002",
+        "original": "SRC51#REQ-SEAAUS-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0003",
+        "original": "SRC51#REQ-SEAAUS-0003 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0004",
+        "original": "SRC51#REQ-SEAAUS-0004 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0005",
+        "original": "SRC51#REQ-SEAAUS-0005 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0006",
+        "original": "SRC51#REQ-SEAAUS-0006 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0007",
+        "original": "SRC51#REQ-SEAAUS-0007 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0008",
+        "original": "SRC51#REQ-SEAAUS-0008 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-SEAAUS-0009",
+        "original": "SRC51#REQ-SEAAUS-0009 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "human-completed",
+          "live-executed"
+        ],
+        "application": "SEAAUS",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-UCC-0001",
+        "original": "SRC52#REQ-UCC-0001 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "UCC",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-UCC-0002",
+        "original": "SRC52#REQ-UCC-0002 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "human-completed"
+        ],
+        "application": "UCC",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-UCC-0003",
+        "original": "SRC52#REQ-UCC-0003 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "UCC",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      },
+      {
+        "id": "REQ-UCC-0004",
+        "original": "SRC52#REQ-UCC-0004 complete definition, native conditional layers and ownership",
+        "registered_focused_layers": [
+          "engineered",
+          "fixture-verified",
+          "human-completed",
+          "live-executed"
+        ],
+        "application": "UCC",
+        "J3": "Q4-5 conditional nonactivation; original source meaning/layers/rights and strongest alternatives retained"
+      }
+    ],
+    "domain": [
+      {
+        "id": "REQ-POL-0001",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0001",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0002",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0002",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0003",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0003",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0004",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0004",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0005",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0005",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0006",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0006",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "public"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0007",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0007",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0008",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0008",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0009",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0009",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "human-completed"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-POL-0010",
+        "original": "SRC53#Spec requirements emitted / REQ-POL-0010",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "public",
+          "human-completed"
+        ],
+        "application": "POL",
+        "J3": "all clauses retain exact current source/use/retention/public/human controls"
+      },
+      {
+        "id": "REQ-TIME-0001",
+        "original": "SRC54#[req_id=REQ-TIME-0001]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "TIME",
+        "J3": "Q4-2/4 source/knowledge/delivery/deadline/followup clocks remain distinct"
+      },
+      {
+        "id": "REQ-TIME-0002",
+        "original": "SRC54#[req_id=REQ-TIME-0002]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "TIME",
+        "J3": "Q4-2/4 source/knowledge/delivery/deadline/followup clocks remain distinct"
+      },
+      {
+        "id": "REQ-TIME-0003",
+        "original": "SRC54#[req_id=REQ-TIME-0003]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "TIME",
+        "J3": "Q4-2/4 source/knowledge/delivery/deadline/followup clocks remain distinct"
+      },
+      {
+        "id": "REQ-TIME-0004",
+        "original": "SRC54#[req_id=REQ-TIME-0004]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "public",
+          "human-completed"
+        ],
+        "application": "TIME",
+        "J3": "Q4-2/4 source/knowledge/delivery/deadline/followup clocks remain distinct"
+      },
+      {
+        "id": "REQ-GROWTH-0001",
+        "original": "SRC10#Spec requirements emitted / REQ-GROWTH-0001",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "GROWTH",
+        "J3": "Q4-5 conditional order/increment/internal vs wire vs stronger meaning; exact original layers"
+      },
+      {
+        "id": "REQ-GROWTH-0002",
+        "original": "SRC10#Spec requirements emitted / REQ-GROWTH-0002",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "GROWTH",
+        "J3": "Q4-5 conditional order/increment/internal vs wire vs stronger meaning; exact original layers"
+      },
+      {
+        "id": "REQ-GROWTH-0003",
+        "original": "SRC10#Spec requirements emitted / REQ-GROWTH-0003",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "GROWTH",
+        "J3": "Q4-5 conditional order/increment/internal vs wire vs stronger meaning; exact original layers"
+      },
+      {
+        "id": "REQ-ACQ-0001",
+        "original": "SRC33#/new_requirements[req_id=REQ-ACQ-0001]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "ACQ",
+        "J3": "Q4-2/4 admitted native frames/complete comparable observations; no fabricated absence"
+      },
+      {
+        "id": "REQ-ACQ-0002",
+        "original": "SRC33#/new_requirements[req_id=REQ-ACQ-0002]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "ACQ",
+        "J3": "Q4-2/4 admitted native frames/complete comparable observations; no fabricated absence"
+      },
+      {
+        "id": "REQ-ACQ-0003",
+        "original": "SRC33#/new_requirements[req_id=REQ-ACQ-0003]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "ACQ",
+        "J3": "Q4-2/4 admitted native frames/complete comparable observations; no fabricated absence"
+      },
+      {
+        "id": "REQ-IDENT-0001",
+        "original": "SRC34#/new_requirements[req_id=REQ-IDENT-0001]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "IDENT",
+        "J3": "Q4-2/5 exact typed scope/revision; no world-identity automation from loss ceiling"
+      },
+      {
+        "id": "REQ-IDENT-0002",
+        "original": "SRC34#/new_requirements[req_id=REQ-IDENT-0002]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "IDENT",
+        "J3": "Q4-2/5 exact typed scope/revision; no world-identity automation from loss ceiling"
+      },
+      {
+        "id": "REQ-IDENT-0003",
+        "original": "SRC34#/new_requirements[req_id=REQ-IDENT-0003]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "IDENT",
+        "J3": "Q4-2/5 exact typed scope/revision; no world-identity automation from loss ceiling"
+      },
+      {
+        "id": "REQ-NORM-0001",
+        "original": "SRC35#/new_requirements[req_id=REQ-NORM-0001]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "NORM",
+        "J3": "Q4-2 separate mapping/pair/cluster/calibration/abstention and human truth"
+      },
+      {
+        "id": "REQ-NORM-0002",
+        "original": "SRC35#/new_requirements[req_id=REQ-NORM-0002]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "NORM",
+        "J3": "Q4-2 separate mapping/pair/cluster/calibration/abstention and human truth"
+      },
+      {
+        "id": "REQ-NORM-0003",
+        "original": "SRC35#/new_requirements[req_id=REQ-NORM-0003]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "NORM",
+        "J3": "Q4-2 separate mapping/pair/cluster/calibration/abstention and human truth"
+      },
+      {
+        "id": "REQ-EVENT-0001",
+        "original": "SRC36#/new_requirements[req_id=REQ-EVENT-0001]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "EVENT",
+        "J3": "Q4-2/3 native difference/correction/delivery meaning; no physical progress"
+      },
+      {
+        "id": "REQ-EVENT-0002",
+        "original": "SRC36#/new_requirements[req_id=REQ-EVENT-0002]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "EVENT",
+        "J3": "Q4-2/3 native difference/correction/delivery meaning; no physical progress"
+      },
+      {
+        "id": "REQ-EVENT-0003",
+        "original": "SRC36#/new_requirements[req_id=REQ-EVENT-0003]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "EVENT",
+        "J3": "Q4-2/3 native difference/correction/delivery meaning; no physical progress"
+      },
+      {
+        "id": "REQ-SEC-0001",
+        "original": "SRC55#Spec requirements emitted / REQ-SEC-0001",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "SEC",
+        "J3": "Q4-1/3 current actor/owner/tenant/offer/refund/publication authority"
+      },
+      {
+        "id": "REQ-SEC-0002",
+        "original": "SRC55#Spec requirements emitted / REQ-SEC-0002",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "SEC",
+        "J3": "Q4-1/3 current actor/owner/tenant/offer/refund/publication authority"
+      },
+      {
+        "id": "REQ-JOB-0001",
+        "original": "SRC56#Spec requirements emitted / REQ-JOB-0001",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "JOB",
+        "J3": "Q4-1/4 original root budgets/effects/retries; no free continuation"
+      },
+      {
+        "id": "REQ-JOB-0002",
+        "original": "SRC56#Spec requirements emitted / REQ-JOB-0002",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "JOB",
+        "J3": "Q4-1/4 original root budgets/effects/retries; no free continuation"
+      },
+      {
+        "id": "REQ-OPS-0001",
+        "original": "SRC57#/new_requirements[req_id=REQ-OPS-0001]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "OPS",
+        "J3": "Q4-1 retained witness/default reset failure; Q4-4 objectives/actual recovery proof"
+      },
+      {
+        "id": "REQ-OPS-0002",
+        "original": "SRC57#/new_requirements[req_id=REQ-OPS-0002]",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "OPS",
+        "J3": "Q4-1 retained witness/default reset failure; Q4-4 objectives/actual recovery proof"
+      },
+      {
+        "id": "REQ-UX-0500",
+        "original": "SRC58#Spec requirements emitted / REQ-UX-0500",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "human-completed"
+        ],
+        "application": "UX",
+        "J3": "Q4-3/4 retained H6 complete process target; FU1 unchanged"
+      },
+      {
+        "id": "REQ-UX-0501",
+        "original": "SRC58#Spec requirements emitted / REQ-UX-0501",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed"
+        ],
+        "application": "UX",
+        "J3": "Q4-3/4 retained H6 complete process target; FU1 unchanged"
+      },
+      {
+        "id": "REQ-QUALITY-0001",
+        "original": "SRC17#Spec requirements emitted / REQ-QUALITY-0001",
+        "layers": [
+          "engineered",
+          "fixture-verified",
+          "staging-verified",
+          "live-executed",
+          "human-completed"
+        ],
+        "application": "QUALITY",
+        "J3": "Q4-2/4 frozen exact readout and currently valid scoped reliance"
+      }
+    ]
+  },
+  "A2_obligations": [
+    {
+      "id": "OL-A2-0100",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0100]",
+      "object_sha256": "3f2a23b1091a6c11977248ec3dfc0b03e6bda89c4ba342476290f0dcb0989acf",
+      "J3": "Q4-2; relation-specific calibrated thresholds remain distinct"
+    },
+    {
+      "id": "OL-A2-0134",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0134]",
+      "object_sha256": "bb764ea0514af995826d283becf832c638dc8f896ca063bd3c87c1390bd82955",
+      "J3": "Q4-2 exact policy versus achievement"
+    },
+    {
+      "id": "OL-A2-0137",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0137]",
+      "object_sha256": "73a30e18423c9013ddb5173b1c6254a83dd904ce20811e184eb5af307b9d5304",
+      "J3": "Q4-2 no generic automatic world merge"
+    },
+    {
+      "id": "OL-A2-0141",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0141]",
+      "object_sha256": "1dbd303512c5fc49be3b9abf7d3ff88caebac3497eaa5e42ecf225f3af0ac756",
+      "J3": "Q4-2/4 I1 uncertainty not count quotas"
+    },
+    {
+      "id": "OL-A2-0151",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0151]",
+      "object_sha256": "b3218efe97c09d82ddc06dac5c164e5de2a124936e82882c38ff2f2232c4d40d",
+      "J3": "Q4-1 minimal integrated stack/strong alternatives"
+    },
+    {
+      "id": "OL-A2-0194",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0194]",
+      "object_sha256": "d01a7cece43a5c6ec5f3f12fb31b1756ab80f56afcfe06e51a4368dfe924bae2",
+      "J3": "Q4-4 flexible actual cash/work discovery"
+    },
+    {
+      "id": "OL-A2-0195",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0195]",
+      "object_sha256": "68b5249d72ab40d394cfce6fe69e26037d768e3c12167f08bafcd1c196c84c50",
+      "J3": "Q4-4/F2 above-preference option retained"
+    },
+    {
+      "id": "OL-A2-0197",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0197]",
+      "object_sha256": "93a4d558734c9f5ea5d154f708eec56172a4e718b08dd646fd1fdd797ead720c",
+      "J3": "Actual root Q4 question/verbatim ruling; H7 performer delegation retained"
+    },
+    {
+      "id": "OL-A2-0198",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0198]",
+      "object_sha256": "e2cf6c750f5ae7b1cd8c1302631725444bb81988f30c91f00f55e850f1b4a2a6",
+      "J3": "Q4-1–5 timely material choices only"
+    },
+    {
+      "id": "OL-A2-0201",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0201]",
+      "object_sha256": "08ae23ebb2e87233a398662422a64d889b66e4f3ba167545d8cc6e94773cd4f2",
+      "J3": "F2/G6 whole paid-month cash/work"
+    },
+    {
+      "id": "OL-A2-0212",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0212]",
+      "object_sha256": "0e6a2a4f63fe67b0c235dc6f8346f974d2abc8a1d274385d4c5f761e59ea716e",
+      "J3": "No new exclusion; actual Q3 C16 only, O1–O6 mandatory"
+    },
+    {
+      "id": "OL-A2-0240",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0240]",
+      "object_sha256": "2ffbbb49ed65eafb615a3604057ef2103a1d172215f1a5042454c8f71195937c",
+      "J3": "Q4-1 relational/object design; no initial PostGIS/graph need"
+    },
+    {
+      "id": "OL-A2-0265",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0265]",
+      "object_sha256": "bf4ebd7d73ad78a9229b58ddd6fef15c87bb4232cc3de15894c517136e9ebc0f",
+      "J3": "Q4-1 G5 compatible Python revision, Node/SQLite alternative"
+    },
+    {
+      "id": "OL-A2-0305",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0305]",
+      "object_sha256": "d89f8b56c360d5157691a4ebcbf2a3306f838004a9252c8aa9b21c2507426d25",
+      "J3": "Q4-2/4 no current total hour cap; mature ten-hour hypothesis retained"
+    },
+    {
+      "id": "OL-A2-0358",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0358]",
+      "object_sha256": "5765747bd6e0f7cfa201182cbe571e00d7ff6820e24b7b9a60d3b3e73acedaaa",
+      "J3": "Q4-2 only quality slice newly proposed, historical five allocations not adopted"
+    },
+    {
+      "id": "OL-A2-0441",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0441]",
+      "object_sha256": "293b4e7d6e63200c54a996e189130a7b75f62d0abdc43b493f8c6addab96948a",
+      "J3": "Q4-2 overload/required-work and Q4-4 actual envelope stop/revise"
+    },
+    {
+      "id": "OL-A2-0479",
+      "original": "docs/research/A2_artifacts/obligation_matrix.json#[id=OL-A2-0479]",
+      "object_sha256": "8fa6b8e4c3195b475be6fbfb545ddca425b4529c7647789d980e5d254038b2f3",
+      "J3": "F2 complete paid-month model, separate labor; scenario not CAD99 forecast"
+    }
+  ],
+  "formal_trace": [
+    {
+      "id": "OL-SEC-02",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-02",
+      "J3": "Q4-4 experimental/no-paid-claim and no hard current cap"
+    },
+    {
+      "id": "OL-SEC-07",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-07",
+      "J3": "Q4-2/3/4,F2 total cash/work versus price/quality"
+    },
+    {
+      "id": "OL-SEC-15",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-15",
+      "J3": "Q4-2 no generic matching threshold or merge"
+    },
+    {
+      "id": "OL-SEC-17",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-17",
+      "J3": "Q4-2/4 full original evaluation dimensions"
+    },
+    {
+      "id": "OL-SEC-18",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-18",
+      "J3": "Q4-1/3 actual stack/security/operating choices"
+    },
+    {
+      "id": "OL-SEC-21",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-21",
+      "J3": "Q4-4/5 separate experimental/GA/scale and no automatic rollout"
+    },
+    {
+      "id": "OL-SEC-22",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-22",
+      "J3": "Q4-1 exact design; no tickets/build"
+    },
+    {
+      "id": "OL-SEC-23",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-23",
+      "J3": "Q4-1–5 strongest countercases/stop rules"
+    },
+    {
+      "id": "OL-SEC-26",
+      "original": "docs/OUTLINE_TRACE.md#OL-SEC-26",
+      "J3": "exact landings O1–O6 mandatory"
+    },
+    {
+      "id": "OL-USER-01",
+      "original": "docs/OUTLINE_TRACE.md#OL-USER-01",
+      "J3": "J3 actual-ruling acceptance; O1–O6 mandatory"
+    },
+    {
+      "id": "OL-USER-05",
+      "original": "docs/OUTLINE_TRACE.md#OL-USER-05",
+      "J3": "Q4-4/F2 flexible costs/involvement; no invented current cap"
+    },
+    {
+      "id": "OL-USER-06",
+      "original": "docs/OUTLINE_TRACE.md#OL-USER-06",
+      "J3": "actual founder Q4 needed; H7 delegation honored"
+    },
+    {
+      "id": "OL-A2-0100",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0100",
+      "J3": "Q4-2; relation-specific calibrated thresholds remain distinct"
+    },
+    {
+      "id": "OL-A2-0134",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0134",
+      "J3": "Q4-2 exact policy versus achievement"
+    },
+    {
+      "id": "OL-A2-0137",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0137",
+      "J3": "Q4-2 no generic automatic world merge"
+    },
+    {
+      "id": "OL-A2-0141",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0141",
+      "J3": "Q4-2/4 I1 uncertainty not count quotas"
+    },
+    {
+      "id": "OL-A2-0151",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0151",
+      "J3": "Q4-1 minimal integrated stack/strong alternatives"
+    },
+    {
+      "id": "OL-A2-0194",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0194",
+      "J3": "Q4-4 flexible actual cash/work discovery"
+    },
+    {
+      "id": "OL-A2-0195",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0195",
+      "J3": "Q4-4/F2 above-preference option retained"
+    },
+    {
+      "id": "OL-A2-0197",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0197",
+      "J3": "Actual root Q4 question/verbatim ruling; H7 performer delegation retained"
+    },
+    {
+      "id": "OL-A2-0198",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0198",
+      "J3": "Q4-1–5 timely material choices only"
+    },
+    {
+      "id": "OL-A2-0201",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0201",
+      "J3": "F2/G6 whole paid-month cash/work"
+    },
+    {
+      "id": "OL-A2-0212",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0212",
+      "J3": "No new exclusion; actual Q3 C16 only, O1–O6 mandatory"
+    },
+    {
+      "id": "OL-A2-0240",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0240",
+      "J3": "Q4-1 relational/object design; no initial PostGIS/graph need"
+    },
+    {
+      "id": "OL-A2-0265",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0265",
+      "J3": "Q4-1 G5 compatible Python revision, Node/SQLite alternative"
+    },
+    {
+      "id": "OL-A2-0305",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0305",
+      "J3": "Q4-2/4 no current total hour cap; mature ten-hour hypothesis retained"
+    },
+    {
+      "id": "OL-A2-0358",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0358",
+      "J3": "Q4-2 only quality slice newly proposed, historical five allocations not adopted"
+    },
+    {
+      "id": "OL-A2-0441",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0441",
+      "J3": "Q4-2 overload/required-work and Q4-4 actual envelope stop/revise"
+    },
+    {
+      "id": "OL-A2-0479",
+      "original": "docs/OUTLINE_TRACE.md#OL-A2-0479",
+      "J3": "F2 complete paid-month model, separate labor; scenario not CAD99 forecast"
+    }
+  ],
+  "packet_duties": [
+    {
+      "id": "AC-A2-01",
+      "original": "docs/research/A2_artifacts/packet_acceptance_duties.json#[duty_id=AC-A2-01]",
+      "J3": "Q3 fixed; Q4-1/5 initial internal/public/expansion/fallback dispositions"
+    },
+    {
+      "id": "AC-A2-02",
+      "original": "docs/research/A2_artifacts/packet_acceptance_duties.json#[duty_id=AC-A2-02]",
+      "J3": "all clauses evidence/adoption/current-use unknowns explicit"
+    },
+    {
+      "id": "AC-A2-03",
+      "original": "docs/research/A2_artifacts/packet_acceptance_duties.json#[duty_id=AC-A2-03]",
+      "J3": "Q4-5 preserves J2 all18edges/7actualcontrasts/74source and deep alternatives"
+    },
+    {
+      "id": "AC-A2-04",
+      "original": "docs/research/A2_artifacts/packet_acceptance_duties.json#[duty_id=AC-A2-04]",
+      "J3": "F2/Q4-4 G6 complete paid-month/all-work/no double count/currency"
+    },
+    {
+      "id": "AC-A2-05",
+      "original": "docs/research/A2_artifacts/packet_acceptance_duties.json#[duty_id=AC-A2-05]",
+      "J3": "Q4-2/3 bounded standard service with active founder/no current whole-hour cap"
+    },
+    {
+      "id": "AC-A2-06",
+      "original": "docs/research/A2_artifacts/packet_acceptance_duties.json#[duty_id=AC-A2-06]",
+      "J3": "Q4-4 six distinct decisions/full owners/earned evidence"
+    }
+  ],
+  "observations": [
+    {
+      "id": "OBS-A1-01",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A1-01]",
+      "owner": "Coordinator",
+      "earliest_readout": "When ordinary source-chat access works or authentic original transfer/checksum evidence is supplied",
+      "required_evidence": "Original ZIP bytes or trusted transfer record plus hash comparison and dated reconciliation",
+      "blocks": "Claim of exact authenticated original-chat recovery only; independent research and use of inspected local bytes remain unblocked",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A1-02",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A1-02]",
+      "owner": "A4/B3 protocol owners with C4 source worker",
+      "earliest_readout": "When original captures are supplied or an admitted new retrieval is possible",
+      "required_evidence": "Original raw sample rows, request/query/sampling logs and denominators; if unavailable, a new dated permitted capture with explicit non-equivalence to historical observation",
+      "blocks": "Independent verification of original Chicago sample claims; representative quality and population assertions",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A1-03",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A1-03]",
+      "owner": "B1 and applicable C1–C13 workers; F1/F2 consume; C14 added for its exact UK resource/field/use probe at INT01 activation",
+      "earliest_readout": "During each source-specific admitted feasibility probe",
+      "required_evidence": "Current official resource/policy locators, permitted raw capture/hash, schema/profile/sampling and intended-use evidence with unresolved points retained",
+      "blocks": "Source feasibility/admission and exact adapter/schema contracts; no inferred global outage from prior download failures",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A1-04",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A1-04]",
+      "owner": "B3/C workers with I1/I3/G6",
+      "earliest_readout": "After sufficient actual source update cycles and target-specific evaluation; no invented date",
+      "required_evidence": "Timestamped repeated captures, frozen as-delivered records, representative labels, review/repair minutes, denominators and uncertainty",
+      "blocks": "Freshness/lead-time, quality, operating burden and forecast claims; simulations cannot discharge",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A1-05",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A1-05]",
+      "owner": "B2/D/E/I3 with founder for separately authorized field work",
+      "earliest_readout": "After a concrete admitted offer and appropriately authorized customer/field observations",
+      "required_evidence": "Documented buyer needs/timing/contact use, authorized actual conversion/payment/renewal evidence and measured costs; comparisons on matching geography/event/task",
+      "blocks": "Demand, achievable customer totals, paid actionability and realized unit economics; does not block research/specification of explicitly experimental scope",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A1-06",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A1-06]",
+      "owner": "Coordinator",
+      "earliest_readout": "When a deliberate private persistence arrangement is selected and exercised",
+      "required_evidence": "Reviewed local version history and independent backup/restore evidence; remote visibility/access recorded before relying on remote storage",
+      "blocks": "Claim that untracked planning packet and research captures are durably backed up",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A2-01",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A2-01]",
+      "owner": "G5/I4 design owners; later build verification owner assigned at O6",
+      "earliest_readout": "After selected capabilities exist in appropriate staging/live environments and authorized provider/customer paths are available",
+      "required_evidence": "Composed source-to-serving-to-UI/export/digest/webhook and usage/provider reconciliation traces; failure/retry/correction/security/restore/release rehearsals; actual mounted UI/runtime proof; distinguish synthetic provider fixtures from live transactions",
+      "blocks": "Claims of production capability, reliable recurring delivery or launch readiness; does not block honest experimental specification",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A2-02",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A2-02]",
+      "owner": "E2/J2 research-design owners; G6/I3 empirical follow-through; later build owner assigned at O6",
+      "earliest_readout": "After related selected sources/products are implemented and sufficient operations/customer follow-up are observed",
+      "required_evidence": "Separate platform-family and domain work logs; implementation/review/maintenance hours, test and quality evidence, useful cases, incidents, incremental retained contribution and overlap/saturation; researched stress cases alone are design evidence",
+      "blocks": "Claim of demonstrated factory reuse/economic generalization and passing historical G6; research/design option preservation remains permitted now",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    },
+    {
+      "id": "OBS-A3-05",
+      "original": "docs/planning/registers/observation-obligations.csv#[obligation_id=OBS-A3-05]",
+      "owner": "C13 owner with B1/B3",
+      "earliest_readout": "At C13 actual two-regime profile acceptance",
+      "required_evidence": "Sunbiz scope/history/events and Companies House snapshot/native identity; conservative company/agent/office/site relationships; rights/cost/date profiles",
+      "blocks": "Blocks corporate-supply/identity claims in D8 and dependent E/F; does not block unrelated food work",
+      "status": "open; no new J3 observation or empirical satisfaction"
+    }
+  ],
+  "RC_duties": [
+    {
+      "id": "RC1",
+      "J3": "material novel legacy finding review before dependent claim; none promoted from unaccepted archive"
+    },
+    {
+      "id": "RC2",
+      "J3": "exact locator/current-use at reliance; no access/custody renewal"
+    },
+    {
+      "id": "RC3",
+      "J3": "Q4 clause disposition separate from full proposed requirement normative disposition at O1/O2/O5"
+    },
+    {
+      "id": "RC4",
+      "J3": "complete original definitions at detailed reliance; inspected affected OPS/GROWTH/NORM/QUALITY/UX/MKT, inherited unchanged source associations via accepted J2"
+    }
+  ],
+  "ruling_protocol": {
+    "actual_founder_answer": null,
+    "actual_answer_time": null,
+    "adopted_clause_ids": [],
+    "amended_clause_ids": [],
+    "pending_clause_ids": [
+      "Q4-1",
+      "Q4-2",
+      "Q4-3",
+      "Q4-4",
+      "Q4-5"
+    ],
+    "sole_writer": "root",
+    "completion": "Actual explicit material Q4 resolution plus verbatim mapping and all resulting coherent material work independently accepted before O1",
+    "alternate_work": "Reset/stack/provider/material operating/quality/scope alternatives require explicit coherent amendment with affected originals and acceptance before O1; no builder selection Tax-exclusive/prorated remedy alternative requires the exact H2/J1/G6/I2/I4 cumulative component-entitlement and gross/net invoice amendment before O1; recommended tax-inclusive/full-balance policy installs exact terms using existing identities/guards.",
+    "partial": "Keep unanswered material clauses pending; no generic autonomy/praise/time substitution"
+  },
+  "new_requirements": [],
+  "new_general_observations": [],
+  "source_envelope": {
+    "max_source_actions": 0,
+    "max_search_queries": 0,
+    "max_documentary_requests": 0,
+    "native_business_requests": 0,
+    "inference_requests": 0,
+    "paid_or_account_actions": 0,
+    "software_downloads": 0
+  },
+  "resource_use": {
+    "external_source_actions": 0,
+    "native_actions": 0,
+    "inference_requests": 0,
+    "account_payment_outreach_publication_build_actions": 0,
+    "wall_and_allocated_role_record": "existing root J3-P01 record; original60wall/170allocated envelope, no reset; founder wait separate",
+    "actual_tokens": null,
+    "actual_billed_cash": null,
+    "active_compute": null,
+    "founder_attention": null,
+    "author_local_failures": "One harmless source_snapshots dict/list TypeError during local selection; corrected read. No source or mutation effect."
+  },
+  "not_examined": "No new provider/legal/tax/source or package evidence, actual account/runtime/human/payment/renewal/quality experiment, whole source-history/archive reread or repeat267checks. Documentary observations retain original clocks.",
+  "checks": {
+    "neutral55_within_inherited74": true,
+    "domain38_and_source74_preserved": true,
+    "A2_count": 17,
+    "formal_count": 29,
+    "packet_count": 6,
+    "OBS_count": 9,
+    "status": "local structural/count check only; independent substance review remains; no implementation/runtime tests claimed"
+  },
+  "prior_freezes": [
+    {
+      "version": "P01-v1",
+      "freeze_at": "2026-11-11T21:31:07.672961+00:00",
+      "primary_sha256": "f58b04fc41672a05c70b36fcc8ea0fd7ad03e1af4688d8553b03f278b26dc874",
+      "companion_sha256": "d8f61b5d384c676b82c6c7a65f5701f93b9ca07bd4c9eeabda8c8f1c61ec6ce3",
+      "disposition": "Preserved initial proposal identity; one full review found cumulative-proration R1; no founder adoption."
+    }
+  ],
+  "grouped_repair": {
+    "finding": "J3-P01-R1",
+    "review_path": "docs/research/J3_P01_review.md",
+    "reviewed_full_review_sha256": "ac809fed4a73b6dbbc010df764cfd17271eba066137729ca2b7534635d0d2d48",
+    "old_proposal_error": "min(remaining balance,gross prorated entitlement) does not subtract confirmed/reserved payments toward same remedy across decisions; J1 has invoice capacity, not component entitlement ledger",
+    "new_related_evidence": "Actual J1 paid_subscription_evidence requires due/paid/original paid equal exact price.amount_minor; separately added taxes can violate the initial CAD99+tax proposal. No provider/legal fact inferred.",
+    "decision": "Recommend tax-inclusive CAD99 total and full remaining eligible paid-period invoice refund. Simpler generous bounded remedy avoids new cumulative time/component ledger; up-to-one-period consumed-service cash exposure and merchant tax/fees visible. Founder may choose rejected tax-exclusive/prorated alternative only with pre-O1 coherent amendment.",
+    "scope": "Only Q4-3 affected terms, original policy comparison, exact landings and arithmetic changed; other clauses/conservation untouched",
+    "arithmetic_checked_at": "2026-11-11T21:41:30.512844+00:00",
+    "cases": [
+      {
+        "id": "W0",
+        "P": 9900,
+        "C": 0,
+        "F": 9900,
+        "R": 0,
+        "expected": 9900,
+        "actual": 9900
+      },
+      {
+        "id": "Wpartial",
+        "P": 9900,
+        "C": 1980,
+        "F": 7920,
+        "R": 0,
+        "expected": 7920,
+        "actual": 7920
+      },
+      {
+        "id": "Wpending",
+        "P": 9900,
+        "C": 1980,
+        "F": 7920,
+        "R": 1000,
+        "expected": 6920,
+        "actual": 6920
+      },
+      {
+        "id": "Wconcurrent-after-reserve",
+        "P": 9900,
+        "C": 1980,
+        "F": 7920,
+        "R": 7920,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "Wgross-tax-included-no-split",
+        "P": 9900,
+        "C": 1980,
+        "F": 7920,
+        "R": 0,
+        "expected": 7920,
+        "actual": 7920
+      },
+      {
+        "id": "Eexcess-partial-pending",
+        "P": 10900,
+        "C": 400,
+        "F": 10500,
+        "R": 300,
+        "D": 9900,
+        "expected": 300,
+        "actual": 300
+      },
+      {
+        "id": "Eduplicate",
+        "P": 9900,
+        "C": 0,
+        "F": 9900,
+        "R": 0,
+        "D": 0,
+        "expected": 9900,
+        "actual": 9900
+      },
+      {
+        "id": "Eduplicate-pending",
+        "P": 9900,
+        "C": 0,
+        "F": 9900,
+        "R": 9900,
+        "D": 0,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "Eduplicate-confirmed",
+        "P": 9900,
+        "C": 9900,
+        "F": 0,
+        "R": 0,
+        "D": 0,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "unknown_checks": [
+      {
+        "id": "unknown_F",
+        "result": "hold/reject"
+      },
+      {
+        "id": "unknown_C",
+        "result": "hold/reject"
+      },
+      {
+        "id": "inconsistent_C",
+        "result": "hold/reject"
+      }
+    ],
+    "coverage_limit": "Local scalar policy arithmetic and inspected existing design bindings only; no production/provider/runtime execution or complete new SQL tests. Business eligibility remains actual authorized operator decision under existing H2/J1 roles."
+  }
+}

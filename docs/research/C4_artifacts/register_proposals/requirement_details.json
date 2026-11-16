@@ -1,0 +1,72 @@
+[
+  {
+    "req_id": "REQ-CHI-0001",
+    "behavior": "Preserve issuing authority/domain/dataset/view/version and common lineage; derived views are not independent evidence.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0002",
+    "behavior": "Preserve record/permission/account/site/term/application references; collisions remain separate, site numbers scoped.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0003",
+    "behavior": "Interpret native application reason/status/dates by source and era; retain missing/anomalous intervals and unknown physical transitions.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0004",
+    "behavior": "Request supported system fields; preserve distinct clocks and suppress system-only commercial changes.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0005",
+    "behavior": "Preserve inspection ID/purpose/result/date and candidate/multiple/unmatched licence relations; do not collapse by site/date.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0006",
+    "behavior": "Retain issuer/site/locality roles and category-specific coverage; retail-food seed is not all food or all businesses.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0007",
+    "behavior": "Retain partitions/order/IDs/counts/caps/drift and snapshot uncertainty; incomplete absence cannot establish closure.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0008",
+    "behavior": "Enforce actor/field/act/purpose admission, restricted originals/minimal output, retention and changed-use reassessment.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0009",
+    "behavior": "Carry real contrasts through shared typed evidence contracts; retain required later production/reuse/operations evidence.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  },
+  {
+    "req_id": "REQ-CHI-0010",
+    "behavior": "Measure buyer-specific useful unique cases and incremental value against matched free/AI/API/specialist arms with actual clocks/costs/uncertainty.",
+    "status": "proposed; all listed native layers unpassed; research fixture results do not pass product layers",
+    "decision_dependency": "Q-3 scope;Q-4 consequential design;Q-5 ratification",
+    "acceptance_evidence_required": "Selected implementation/fixtures and appropriate staged/live/human evidence under owner contracts; source metadata and C4 research checks alone insufficient."
+  }
+]

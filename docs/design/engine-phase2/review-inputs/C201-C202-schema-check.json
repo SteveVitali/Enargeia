@@ -1,0 +1,132 @@
+{
+  "checked_at": "2026-11-12T22:41:20.737687+00:00",
+  "engine": "jsonschema 4.25.1 Draft202012Validator; offline registry",
+  "inputs": [
+    {
+      "path": "C201-contracts.json",
+      "sha256": "ece321d1b1539aa7dfc43ec4bd1832eff768bdac96f28b4572ac0eb9f7efff62"
+    },
+    {
+      "path": "C202-contracts.json",
+      "sha256": "a569041b2a32d307deff4f24ff21780d934ec4f0e576a1c9c3dbce86fa24f0d7"
+    }
+  ],
+  "metaschema": "PASS both",
+  "results": [
+    {
+      "id": "SEAM-PACKET-POS",
+      "schema_def": "C201Packet",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "SEAM-RECEIPT-POS",
+      "schema_def": "ConsumerReceipt",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "SEAM-VIEW-POS",
+      "schema_def": "SemanticEvidenceView",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "SEAM-PROFILE-POS",
+      "schema_def": "SemanticMappingProfile",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "SEAM-NEED-POS",
+      "schema_def": "EvidenceNeed",
+      "expected_valid": true,
+      "observed_valid": true,
+      "pass": true,
+      "errors": []
+    },
+    {
+      "id": "SEAM-BATCH-NEG",
+      "schema_def": "C201Packet",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "accepted_batch"
+          ],
+          "message": "None is not of type 'object'"
+        }
+      ]
+    },
+    {
+      "id": "SEAM-RECEIPT-NEG",
+      "schema_def": "ConsumerReceipt",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "semantic_activation_claim"
+          ],
+          "message": "False was expected"
+        }
+      ]
+    },
+    {
+      "id": "SEAM-VIEW-NEG",
+      "schema_def": "SemanticEvidenceView",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [],
+          "message": "'parent_packet_ref' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "SEAM-PROFILE-NEG",
+      "schema_def": "SemanticMappingProfile",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "review_state"
+          ],
+          "message": "'self_approved_active' is not one of ['draft', 'proposed', 'needs_evidence', 'rejected', 'reviewed']"
+        }
+      ]
+    },
+    {
+      "id": "SEAM-NEED-NEG",
+      "schema_def": "EvidenceNeed",
+      "expected_valid": false,
+      "observed_valid": false,
+      "pass": true,
+      "errors": [
+        {
+          "path": [
+            "auto_fetch_authority"
+          ],
+          "message": "False was expected"
+        }
+      ]
+    }
+  ],
+  "status": "PASS",
+  "limits": "Schema instances only, no current authority, artifact equality, state transition, runtime or source evidence. Date-time format annotations not asserted."
+}

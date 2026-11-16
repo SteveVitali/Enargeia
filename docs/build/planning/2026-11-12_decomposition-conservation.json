@@ -1,0 +1,552 @@
+{
+  "recorded_at": "2026-11-12T02:44:08Z",
+  "candidate": "/Users/stevenvitali/Enargeia",
+  "scope": "Deterministic conservation/ownership/dependency/template checks; not semantic assurance, source permission or runtime evidence.",
+  "checks": {
+    "literal_requirement_index": {
+      "pass": true,
+      "detail": {
+        "actual": 112,
+        "expected": 112
+      }
+    },
+    "unique_requirement_rows": {
+      "pass": true,
+      "detail": null
+    },
+    "routing_preserves_original_landings": {
+      "pass": true,
+      "detail": null
+    },
+    "original_layers_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "definition_resolutions_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "literal_owners_match_routing": {
+      "pass": true,
+      "detail": null
+    },
+    "selected_single_owner": {
+      "pass": true,
+      "detail": {
+        "selected": 39,
+        "conditional": 73
+      }
+    },
+    "conditional_phase_and_trigger": {
+      "pass": true,
+      "detail": null
+    },
+    "all_outline_objects_preserved": {
+      "pass": true,
+      "detail": 552
+    },
+    "findings_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "decision_landings_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "source_catalog_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "reserved_unused_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "shared_landing_rules_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "original_packet_duties_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "observations_index_historical_preserved": {
+      "pass": true,
+      "detail": null
+    },
+    "current_observation_rows_preserved": {
+      "pass": true,
+      "detail": 9
+    },
+    "rc_routes_complete": {
+      "pass": true,
+      "detail": null
+    },
+    "ac_packet_identity": {
+      "pass": true,
+      "detail": null
+    },
+    "ac_packet_routes_complete": {
+      "pass": true,
+      "detail": 6
+    },
+    "chain_unique_ids_and_files": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T1": {
+      "pass": true,
+      "detail": [
+        "T1"
+      ]
+    },
+    "run_header_T1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T2": {
+      "pass": true,
+      "detail": [
+        "T2"
+      ]
+    },
+    "run_header_T2": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T3": {
+      "pass": true,
+      "detail": [
+        "T3"
+      ]
+    },
+    "run_header_T3": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T4": {
+      "pass": true,
+      "detail": [
+        "T4"
+      ]
+    },
+    "run_header_T4": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T6": {
+      "pass": true,
+      "detail": [
+        "T6"
+      ]
+    },
+    "run_header_T6": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T7": {
+      "pass": true,
+      "detail": [
+        "T7"
+      ]
+    },
+    "run_header_T7": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T8": {
+      "pass": true,
+      "detail": [
+        "T8"
+      ]
+    },
+    "run_header_T8": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T8.1": {
+      "pass": true,
+      "detail": [
+        "T8.1"
+      ]
+    },
+    "run_header_T8.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T9": {
+      "pass": true,
+      "detail": [
+        "T9"
+      ]
+    },
+    "run_header_T9": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T10": {
+      "pass": true,
+      "detail": [
+        "T10"
+      ]
+    },
+    "run_header_T10": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T10.1": {
+      "pass": true,
+      "detail": [
+        "T10.1"
+      ]
+    },
+    "run_header_T10.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T11": {
+      "pass": true,
+      "detail": [
+        "T11"
+      ]
+    },
+    "run_header_T11": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T12": {
+      "pass": true,
+      "detail": [
+        "T12"
+      ]
+    },
+    "run_header_T12": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T5": {
+      "pass": true,
+      "detail": [
+        "T5"
+      ]
+    },
+    "run_header_T5": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T5.1": {
+      "pass": true,
+      "detail": [
+        "T5.1"
+      ]
+    },
+    "run_header_T5.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T13": {
+      "pass": true,
+      "detail": [
+        "T13"
+      ]
+    },
+    "run_header_T13": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T14": {
+      "pass": true,
+      "detail": [
+        "T14"
+      ]
+    },
+    "run_header_T14": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T15": {
+      "pass": true,
+      "detail": [
+        "T15"
+      ]
+    },
+    "run_header_T15": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T16": {
+      "pass": true,
+      "detail": [
+        "T16"
+      ]
+    },
+    "run_header_T16": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T17": {
+      "pass": true,
+      "detail": [
+        "T17"
+      ]
+    },
+    "run_header_T17": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T14.1": {
+      "pass": true,
+      "detail": [
+        "T14.1"
+      ]
+    },
+    "run_header_T14.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T18": {
+      "pass": true,
+      "detail": [
+        "T18"
+      ]
+    },
+    "run_header_T18": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T18.1": {
+      "pass": true,
+      "detail": [
+        "T18.1"
+      ]
+    },
+    "run_header_T18.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T19": {
+      "pass": true,
+      "detail": [
+        "T19"
+      ]
+    },
+    "run_header_T19": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T19.1": {
+      "pass": true,
+      "detail": [
+        "T19.1"
+      ]
+    },
+    "run_header_T19.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T20": {
+      "pass": true,
+      "detail": [
+        "T20"
+      ]
+    },
+    "run_header_T20": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T21": {
+      "pass": true,
+      "detail": [
+        "T21"
+      ]
+    },
+    "run_header_T21": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T21.1": {
+      "pass": true,
+      "detail": [
+        "T21.1"
+      ]
+    },
+    "run_header_T21.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T22": {
+      "pass": true,
+      "detail": [
+        "T22"
+      ]
+    },
+    "run_header_T22": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T23": {
+      "pass": true,
+      "detail": [
+        "T23"
+      ]
+    },
+    "run_header_T23": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T23.1": {
+      "pass": true,
+      "detail": [
+        "T23.1"
+      ]
+    },
+    "run_header_T23.1": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T23.2": {
+      "pass": true,
+      "detail": [
+        "T23.2"
+      ]
+    },
+    "run_header_T23.2": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T24": {
+      "pass": true,
+      "detail": [
+        "T24"
+      ]
+    },
+    "run_header_T24": {
+      "pass": true,
+      "detail": null
+    },
+    "context_selector_T25": {
+      "pass": true,
+      "detail": [
+        "T25"
+      ]
+    },
+    "run_header_T25": {
+      "pass": true,
+      "detail": null
+    },
+    "skeleton_RUNTIME.1": {
+      "pass": true,
+      "detail": null
+    },
+    "skeleton_LIVE.1": {
+      "pass": true,
+      "detail": null
+    },
+    "skeleton_READ.1": {
+      "pass": true,
+      "detail": null
+    },
+    "skeleton_PUB.1": {
+      "pass": true,
+      "detail": null
+    },
+    "skeleton_GROW.1": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_CAP.1": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_CAP.2": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_CAP.3": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_REC.1": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_REC.2": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_REC.3": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_DOC.1": {
+      "pass": true,
+      "detail": null
+    },
+    "run_header_DOC.2": {
+      "pass": true,
+      "detail": null
+    },
+    "backward_dependencies": {
+      "pass": true,
+      "detail": []
+    },
+    "full_tail_order": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_CAP.1": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_CAP.2": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_CAP.3": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_GATE-ACCEPT": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_REC.1": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_REC.2": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_REC.3": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_DOC.1": {
+      "pass": true,
+      "detail": null
+    },
+    "current_state_tail_DOC.2": {
+      "pass": true,
+      "detail": null
+    },
+    "ordinary_context_estimates": {
+      "pass": true,
+      "detail": {
+        "max_total_estimate": 39925,
+        "ordinary_tickets": 34
+      }
+    }
+  },
+  "violations": [],
+  "exit": 0,
+  "chain_rows": 59,
+  "engineering_tickets": 34,
+  "tail_ordinary": 8,
+  "skeletons": [
+    "RUNTIME.1",
+    "LIVE.1",
+    "READ.1",
+    "PUB.1",
+    "GROW.1"
+  ]
+}

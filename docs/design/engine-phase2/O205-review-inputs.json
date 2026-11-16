@@ -1,0 +1,42 @@
+{
+  "reviewed_at": "2026-11-16T05:48:26.974193+00:00",
+  "criteria": "criteria.md",
+  "inputs": [
+    {
+      "path": "o205/docs/decomposition-prompt.md",
+      "sha256": "0d977c5427b7aae362bfb21a660114d69acbac593f08cdabe0c7b5da88488de8"
+    },
+    {
+      "path": "o205/docs/design/engine-phase2/15_handoff.md",
+      "sha256": "1d3d7041b73fd77294d5c3308dc21a04eddf6aaf88fd5a418c31ad041ed5d453"
+    },
+    {
+      "path": "O205-parser-proof.json",
+      "sha256": "b5c106fd093704244b2d5c0856389da1308a901e4effc06d5dc7620b7bffd175"
+    },
+    {
+      "path": "o205-parser.sh",
+      "sha256": "6bb50e2abaec9adaa055dec1082b7cd8d30cbc2c957635d0a15ec67af5f17a7f"
+    },
+    {
+      "path": "baseline/docs/build/LEDGER.md",
+      "sha256": "1fae47e7059eb8239d35d72c223cf23ad1642cf53d410f4264d4c546a31ccd3e"
+    },
+    {
+      "path": "baseline/docs/design/engine-phase2/F201-conservation.json",
+      "sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "path": "baseline/docs/planning/engine-phase2/proposed-requirements-v0.9.json",
+      "sha256": "89e1d89a0b938db774e3a8493c829321aef87a801153cb89325c4ef1bcbca71a"
+    },
+    {
+      "path": "/Users/stevenvitali/agent-skills/skills/synthesize-spec/modes/ratify.md",
+      "sha256": "1d79476d85adf579dd3dc474429f1282702df1840ed9b86c6b5781fa8cd6f2a2"
+    },
+    {
+      "path": "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+      "sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe"
+    }
+  ]
+}

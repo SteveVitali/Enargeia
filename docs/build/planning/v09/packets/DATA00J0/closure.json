@@ -1,0 +1,579 @@
+{
+  "source": "docs/design/engine-phase2/D203-execution-journey.json",
+  "source_sha256": "87369479849f0785183b1ea5919afb1963c09ab97e13304a33ff7eefc5d35eeb",
+  "selections": [
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/ArtifactDescriptor",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/SemanticEvidenceView",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/SemanticMappingProfile",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/SemanticRule",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/JoinabilityProposal",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/SemanticReviewDecision",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/ApprovedJoinContract",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/EmissionRule",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/MappingProposal",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/TaskPolicyVersion",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/DependencyManifest",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/SemanticProgram",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/CompileRecord",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/EvaluationBinding",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/ReplayImpact",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/PromotionDecision",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/ActivationBinding",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/NativeObservationV2",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/NativeAcceptedBatchV2",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/SourceUnderstandingPacket",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/ConsumerReceipt",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/ExecutionRequest",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/EmissionBatch",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/NativeSubjectBinding",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/SourceRecordHandleV2",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/AcceptedAssertionEnvelope",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/ArtifactRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Scope",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/EvidenceRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/SampleDescriptor",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/C201Ref",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/Digest",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/WorkloadBinding",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/MeaningClaim",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/ConditionExpression",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_TemporalExtent",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/IRExpression",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/MappingEdge",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/NativeAcceptedBatchRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_VersionRef",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_NativeCell",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_Clock",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_PolicyBinding",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/Ref",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/Id",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/Time",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/SemanticPacket",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/Envelope",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/UnversionedImport",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/AssertionProposalV2",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_SubjectRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/Id",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/VersionRef",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/NativeAcceptedBatchRef",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/CommitCut",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/Time",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/PolicyBinding",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/C202AssertionProposalV2",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/KnowledgeCut",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/Digest",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/ProducerVersionRef",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/WorkloadBinding",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_TimeEndpoint",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/NativeAcceptedBatchRef",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_F1UseEvaluation",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/EvidenceRef",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/UseEvaluationRef",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/NativeContinuity",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_Subject",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_PredicateRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_ValuePayload",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_EntitySubject",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_Extent",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_EvidenceLocator",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_LogicalRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_Time",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_VersionRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1UseEvaluation",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/VersionRef",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/C201Ref",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/D201-contracts.json",
+      "selector": "/$defs/C202ArtifactRef",
+      "effective_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/WorkloadId",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/CorrectionId",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/HorizonId",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F2_Unknown",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_F1UseScope",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_F1VersionRef",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_TypeRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_PredicateRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_TypedValue",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_Literal",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_Geometry",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_Extent",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D202_Digest",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_LogicalRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_VersionRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1UseScope",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1VersionRef",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/engine-phase2/C201-contracts.json",
+      "selector": "/$defs/F2_F1KnownValue",
+      "effective_sha256": "c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_TypeRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_Id",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_NativeValue",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_TemporalValue",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_CodeValue",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_QuantityValue",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_ScopedIdentifier",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_EntityLinkValue",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_Literal",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_Geometry",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_Point",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_NativeRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/Port_D201_Digest",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema/$defs/F1KnownValue",
+      "effective_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891"
+    },
+    {
+      "path": "docs/design/engine-phase2/C202-contracts.json",
+      "selector": "/$defs/F3_ResourceTargetRef",
+      "effective_sha256": "6ae3e3714cecf3e59df075e59858684b5eb347cadf5c5fe1ffe085a8d1466f8f"
+    }
+  ],
+  "source_selection_deep_equality_verified": true,
+  "schema_closure_unresolved": [],
+  "schema_owner": "DATA00J0"
+}

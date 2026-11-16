@@ -1,0 +1,253 @@
+{
+  "schema": "enargeia.phase2.acceptance/1",
+  "accepted_at": "2026-11-13T02:30:53Z",
+  "units": [
+    "F201"
+  ],
+  "status": "accepted-design-contribution-not-founder-ratification",
+  "E_dependency_amendment": {
+    "path": "docs/planning/engine-phase2/E201-F201-acceptance.json",
+    "sha256": "db2326cbb9e174e8944b8789b8b0e28477d4c4c5f43b2f1b1abd8c5c6890249e"
+  },
+  "review": "One substantive independent review and affected R1/R2/R3 closure; final Epermission and C07 key/grain residuals closed",
+  "records": [
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201.md",
+      "reviewed_sha256": "7dd21a72eda091d4d024e63a4907dd9c172172de3abf42010c6c81e3ef2ec1a1",
+      "installed": "docs/design/engine-phase2/11_evaluation_proof.md",
+      "installed_sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-inputs.json",
+      "reviewed_sha256": "aceee86800332b17d007b5fc39df7d3ab635027c953c63545c2eae7e51aa9365",
+      "installed": "docs/design/engine-phase2/F201-inputs.json",
+      "installed_sha256": "aceee86800332b17d007b5fc39df7d3ab635027c953c63545c2eae7e51aa9365"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-oracles.json",
+      "reviewed_sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451",
+      "installed": "docs/design/engine-phase2/F201-oracles.json",
+      "installed_sha256": "500d56e8d6ecda19db97ec29d7536067a4c4bf471ca15f670363aa5694bf0451"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-economics.json",
+      "reviewed_sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62",
+      "installed": "docs/design/engine-phase2/F201-economics.json",
+      "installed_sha256": "7de6a82e6125e7bf931b615f66a07f9b38f6def907d7a439900a8925147bdc62"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-conservation.json",
+      "reviewed_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "installed": "docs/design/engine-phase2/F201-conservation.json",
+      "installed_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-convergence.md",
+      "reviewed_sha256": "8f7ec0e63a28170389dd786cc93425bb0b571311b899bf7f963244dd42393590",
+      "installed": "docs/design/engine-phase2/F201-convergence.md",
+      "installed_sha256": "8f7ec0e63a28170389dd786cc93425bb0b571311b899bf7f963244dd42393590"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-corrections.md",
+      "reviewed_sha256": "4512e2f99dc853af59156f0e667e486faa51e59b047afa75f1cc1a343ba71106",
+      "installed": "docs/design/engine-phase2/F201-corrections.md",
+      "installed_sha256": "4512e2f99dc853af59156f0e667e486faa51e59b047afa75f1cc1a343ba71106"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R1-check.json",
+      "reviewed_sha256": "083c15600c1578c5c753254b5a2e332563ce949eee81ea0137eb99c354c01140",
+      "installed": "docs/design/engine-phase2/F201-R1-check.json",
+      "installed_sha256": "083c15600c1578c5c753254b5a2e332563ce949eee81ea0137eb99c354c01140"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-R3-check.json",
+      "reviewed_sha256": "12604bc5e23f98a23b977642ec7b899ab8968b33e337e6698839e006d77e9c44",
+      "installed": "docs/design/engine-phase2/F201-R2-R3-check.json",
+      "installed_sha256": "12604bc5e23f98a23b977642ec7b899ab8968b33e337e6698839e006d77e9c44"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-narrow-residual-check.json",
+      "reviewed_sha256": "e25ffdc4261ad720c053e24303a0058a306f045eba9b8856030c1c12d3204159",
+      "installed": "docs/design/engine-phase2/F201-narrow-residual-check.json",
+      "installed_sha256": "e25ffdc4261ad720c053e24303a0058a306f045eba9b8856030c1c12d3204159"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review.json",
+      "reviewed_sha256": "00a22831405eda2fd245b667897015f4b48a56bc2b17352527bec6dc9b0a5bef",
+      "installed": "docs/design/engine-phase2/F201-review.json",
+      "installed_sha256": "00a22831405eda2fd245b667897015f4b48a56bc2b17352527bec6dc9b0a5bef"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-inputs.json",
+      "reviewed_sha256": "08218b10af464c9a76c9625a3092716e657dd068634a76a4b41c913edfff5b7b",
+      "installed": "docs/design/engine-phase2/F201-review-inputs.json",
+      "installed_sha256": "08218b10af464c9a76c9625a3092716e657dd068634a76a4b41c913edfff5b7b"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-recheck.md",
+      "reviewed_sha256": "c81e1db5dee31e3896738fc6cfa243dfeeaab8e8b6b40fffa1f70f2fd08bc733",
+      "installed": "docs/design/engine-phase2/F201-recheck.md",
+      "installed_sha256": "c81e1db5dee31e3896738fc6cfa243dfeeaab8e8b6b40fffa1f70f2fd08bc733"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-recheck.json",
+      "reviewed_sha256": "81b9d4ddd1af815b448a0f22c524c00ac8cfe84a0114791f6f34ae98f07bb1bc",
+      "installed": "docs/design/engine-phase2/F201-recheck.json",
+      "installed_sha256": "81b9d4ddd1af815b448a0f22c524c00ac8cfe84a0114791f6f34ae98f07bb1bc"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-recheck-inputs.json",
+      "reviewed_sha256": "ee0650140f5e9da6391a74cfd99ca1d2974980b8c450e651e39742a20eed87e2",
+      "installed": "docs/design/engine-phase2/F201-recheck-inputs.json",
+      "installed_sha256": "ee0650140f5e9da6391a74cfd99ca1d2974980b8c450e651e39742a20eed87e2"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-final-handoff.json",
+      "reviewed_sha256": "2e1f6ed4637aff310e59a3f7d05b40fa6ff5ce63173ca7cc116ccb75d369a698",
+      "installed": "docs/design/engine-phase2/F201-final-handoff.json",
+      "installed_sha256": "2e1f6ed4637aff310e59a3f7d05b40fa6ff5ce63173ca7cc116ccb75d369a698"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-corrected-handoff.json",
+      "reviewed_sha256": "a383782594cc7cbdeac27c02ba7db0adfff067891776689ef65860c9da1e5f8e",
+      "installed": "docs/design/engine-phase2/F201-corrected-handoff.json",
+      "installed_sha256": "a383782594cc7cbdeac27c02ba7db0adfff067891776689ef65860c9da1e5f8e"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-input-reconciliation.json",
+      "reviewed_sha256": "bb2917b669565c6ad6e8cee8c00baf820fb2b55bc06a7ac7039f1c7c03018783",
+      "installed": "docs/design/engine-phase2/F201-input-reconciliation.json",
+      "installed_sha256": "bb2917b669565c6ad6e8cee8c00baf820fb2b55bc06a7ac7039f1c7c03018783"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review.md",
+      "reviewed_sha256": "32b0e7a2fb2b8f95c86af09a1b09582f277243d71ec9ed74456f973052363da6",
+      "installed": "docs/design/engine-phase2/11_evaluation_review.md",
+      "installed_sha256": "3548fe8cf72fcc6d91b3378b38043f1c2f81f341b0fa21b3582d8ad2a11f9cd3"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-baseline/F201.md",
+      "reviewed_sha256": "3535d018f4de41a5fcf8cad18155bd44a33d25350324222927f7d7a20ddd34e4",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-review-baseline/F201.md",
+      "installed_sha256": "3535d018f4de41a5fcf8cad18155bd44a33d25350324222927f7d7a20ddd34e4"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-baseline/F201-inputs.json",
+      "reviewed_sha256": "ef0d7cfed8957c0ab13397dcd37d579e518ecef935fd4fd5e92821d7ee8fb35f",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-review-baseline/F201-inputs.json",
+      "installed_sha256": "ef0d7cfed8957c0ab13397dcd37d579e518ecef935fd4fd5e92821d7ee8fb35f"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-baseline/F201-oracles.json",
+      "reviewed_sha256": "4e53d79482e32aac92b79f877801d454c9acf9864b6a6bf64d0f6ed7ba72624e",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-review-baseline/F201-oracles.json",
+      "installed_sha256": "4e53d79482e32aac92b79f877801d454c9acf9864b6a6bf64d0f6ed7ba72624e"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-baseline/F201-economics.json",
+      "reviewed_sha256": "7a070d59c003dc3dfd11bb55fbc0b9cc0792e780f618b7202dfabade9c5e11a1",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-review-baseline/F201-economics.json",
+      "installed_sha256": "7a070d59c003dc3dfd11bb55fbc0b9cc0792e780f618b7202dfabade9c5e11a1"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-baseline/F201-conservation.json",
+      "reviewed_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-review-baseline/F201-conservation.json",
+      "installed_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-baseline/F201-convergence.md",
+      "reviewed_sha256": "fd52f7a947427283258b7a639d0967b7a205ad43c6247a82a2e19cac2afcf32a",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-review-baseline/F201-convergence.md",
+      "installed_sha256": "fd52f7a947427283258b7a639d0967b7a205ad43c6247a82a2e19cac2afcf32a"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-review-baseline/snapshot-manifest.json",
+      "reviewed_sha256": "41325914695fb9e82847f679af2441e8b681f41d42e0c775135270e606100dbb",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-review-baseline/snapshot-manifest.json",
+      "installed_sha256": "41325914695fb9e82847f679af2441e8b681f41d42e0c775135270e606100dbb"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201.md",
+      "reviewed_sha256": "7f2552f61aa85ba404374fef36c9b3f8a7be499739bf0db83d85627d231a0287",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201.md",
+      "installed_sha256": "7f2552f61aa85ba404374fef36c9b3f8a7be499739bf0db83d85627d231a0287"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-inputs.json",
+      "reviewed_sha256": "236514ef9c4b1466a6999bbeca72c044c092ae6e160a674ee8a39c7ee3401b50",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-inputs.json",
+      "installed_sha256": "236514ef9c4b1466a6999bbeca72c044c092ae6e160a674ee8a39c7ee3401b50"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-oracles.json",
+      "reviewed_sha256": "16b302dc39ed6a74571e1103ac56fd2855678d831817c76a99a749fc4d8ce196",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-oracles.json",
+      "installed_sha256": "16b302dc39ed6a74571e1103ac56fd2855678d831817c76a99a749fc4d8ce196"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-economics.json",
+      "reviewed_sha256": "5ab0247c42c09de6a465e2413d84c087ed96aae55eef3c3d2559716e4808fd88",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-economics.json",
+      "installed_sha256": "5ab0247c42c09de6a465e2413d84c087ed96aae55eef3c3d2559716e4808fd88"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-conservation.json",
+      "reviewed_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-conservation.json",
+      "installed_sha256": "ce25d3f31def28da7ac9977c4fea4cd5f4ea7d3856d1a0e4078f1dc8a95fe0ec"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-convergence.md",
+      "reviewed_sha256": "d7b76404b0a00d2c28394d5a2b8f2bcef853f512a1b20eea0a74f56619f26db6",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-convergence.md",
+      "installed_sha256": "d7b76404b0a00d2c28394d5a2b8f2bcef853f512a1b20eea0a74f56619f26db6"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-corrections.md",
+      "reviewed_sha256": "01f5f7a15f85e8f2d4537675c75bb466e6cd219d8f3cf5055771977864f35aa1",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-corrections.md",
+      "installed_sha256": "01f5f7a15f85e8f2d4537675c75bb466e6cd219d8f3cf5055771977864f35aa1"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-R1-check.json",
+      "reviewed_sha256": "3d7d2a08c77f4d9c6f435ba03a6b903946b43012e5a3615e36d88f93effde44d",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-R1-check.json",
+      "installed_sha256": "3d7d2a08c77f4d9c6f435ba03a6b903946b43012e5a3615e36d88f93effde44d"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-R2-R3-check.json",
+      "reviewed_sha256": "caae7f375af05c70cb49de592f4486b3d6e124b8a5ad775d67c713520452f53b",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-R2-R3-check.json",
+      "installed_sha256": "caae7f375af05c70cb49de592f4486b3d6e124b8a5ad775d67c713520452f53b"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/F201-corrected-handoff.json",
+      "reviewed_sha256": "275dbec9d519d65709f0783910f864b3255585fdabbd40423549c9e37aa7df33",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/F201-corrected-handoff.json",
+      "installed_sha256": "275dbec9d519d65709f0783910f864b3255585fdabbd40423549c9e37aa7df33"
+    },
+    {
+      "source": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-phase2-probes-9bqyma31/F201-R2-residual-baseline/snapshot-manifest.json",
+      "reviewed_sha256": "825c4c5c7d3f9d3dd3efe16596e2dfb5d4a619146a3dfc30c45c2df5b44a6f27",
+      "installed": "docs/design/engine-phase2/review-inputs/F201-R2-residual-baseline/snapshot-manifest.json",
+      "installed_sha256": "825c4c5c7d3f9d3dd3efe16596e2dfb5d4a619146a3dfc30c45c2df5b44a6f27"
+    }
+  ],
+  "validation": {
+    "F_affected_schema_expectations": 36,
+    "queries": 17,
+    "corrections": 14,
+    "temporal_cases": 14,
+    "temporal_modes": 7,
+    "study_roundtrips": 2,
+    "economic_branches": 6,
+    "conservation": "Exact112 original requirements,552outline,9OBS,4RC,6packet duties/fulltail;92 full accepted producer proposals plus4F proposals. Counts support identity; original substantive conservation review reused unchanged."
+  },
+  "input_reconciliation": "34historical references/7known deltas reconciled;25 current final-handoff producer pins matched before coherent E install. Historical accepted E paths now resolve through E201-F201-acceptance previous_installed snapshots; active successor pins are exact reviewed E handoff/canonical records.",
+  "limits": [
+    "Design acceptance only; no empirical statistical/quality/runtime/browser/human/source/provider proof",
+    "Original source/held/permission and observation/human/current-state/full tail obligations retained",
+    "Final O201/O202/O203 and exact founder O204 adoption remain; no implementation or decomposition follows"
+  ]
+}

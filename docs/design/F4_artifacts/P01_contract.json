@@ -1,0 +1,3872 @@
+{
+  "work": "F4-P01",
+  "contract_version": "F4/1.0.0",
+  "status": "author candidate; independent review pending",
+  "method_frozen_at": "2026-11-11T07:11:35.146967+00:00",
+  "local_reuse_assessment": {
+    "decision": "Same bounded internal normalization/resolution design and diagnostic comparison supported by C17 native_assessments B1-TO-01/B1-SF-01, F1 M01, current C14 F15-F18; no broader purpose or new acquisition.",
+    "actor": "US personally; existing named root/author/reviewer local/model environment only",
+    "fields": "Only admitted native identifiers, source role/status/type/date/scheme/cost and existing minimized ambiguity counts; no names/addresses/contact methods/free text or original bodies.",
+    "retention": "2026-12-10T00:00:00Z or earlier contributing purpose/source/field/host/terms/correction/suppression/complaint trigger; no clock renewal. C14 originals/full frames already deleted; only selected cases/profiles retained.",
+    "limitations": "Local filesystem readers/backups/model copies remain unknown; no fresh legal/source clearance or customer/source activation."
+  },
+  "diagnostic": {
+    "method": "post hoc finite diagnostic; inherited source-case outcomes already known from accepted F3/C17/C14. Method recorded before new arithmetic, not prospective blinded or representative accuracy.",
+    "task": "Retain source-qualified native grain, literal/missingness/time/scheme and justified native associations while abstaining on unsupported physical/operator identity.",
+    "frame": [
+      {
+        "id": "D01",
+        "selectors": [
+          "C17 captures N01.records[140]",
+          "C17 captures N02.records[206]"
+        ],
+        "expected": "2 distinct resource/revision rows, one publisher permit family, conflicting native statuses retained; project identity unknown"
+      },
+      {
+        "id": "D02",
+        "selectors": [
+          "C17 captures N08.records[1348]",
+          "C17 captures N08.records[1349]"
+        ],
+        "expected": "2 revision rows; revision application precedes original issue; no chronology repair"
+      },
+      {
+        "id": "D03",
+        "selectors": [
+          "C17 captures N10.records[0]"
+        ],
+        "expected": "Approved plus future completion and null issue retained, physical completion unknown"
+      },
+      {
+        "id": "D04",
+        "selectors": [
+          "C17 captures N13.records[45..54]"
+        ],
+        "expected": "10 native joined rows, 2 address record IDs, 5 source role IDs, 1 permit family; no10projects/companies or10xvaluation"
+      },
+      {
+        "id": "D05",
+        "selectors": [
+          "C14 cases native.FHRSID=1004461/1003250/124714, observation1/2"
+        ],
+        "expected": "6 rows, 3 publisher subjects; pending old FHRS4, FHIS Improvement Required without scores, Awaiting Inspection with xml_nil date remain separate"
+      },
+      {
+        "id": "D06",
+        "selectors": [
+          "C17 N09/N16 records PERMIT_NUM=03 159481 BLD and REVISION_NUM=01"
+        ],
+        "expected": "2 separately timed observations; same admitted semantic fields; zero supported native change"
+      },
+      {
+        "id": "D07",
+        "selectors": [
+          "C14 cases native.FHRSID=2001938 observation1/2"
+        ],
+        "expected": "2 source observations, existing same-address count244 does not verify any site/operator; no identity merge"
+      }
+    ],
+    "methods": [
+      {
+        "id": "M1",
+        "name": "selected versioned native mapping",
+        "policy": "exact resource/epoch/grain compound keys and source-native relations; typed literals/preserved anomalies; no unsupported real-entity merge"
+      },
+      {
+        "id": "M2",
+        "name": "competent direct adapter",
+        "policy": "same source-qualified compound keys and documented native joins; retains all rows/literals/missing states; emits native exceptions without canonical abstraction; fair baseline can tie"
+      },
+      {
+        "id": "A1",
+        "name": "permit-only key adverse control",
+        "policy": "one row per permit_number, last selected row wins; food native IDs retained"
+      },
+      {
+        "id": "A2",
+        "name": "universal date/status adverse control",
+        "policy": "revision application must follow original issue; completed date means physically complete; null/nil missing score becomes zero"
+      },
+      {
+        "id": "A3",
+        "name": "blind normalized-address merge adverse control",
+        "policy": "244 equal address strings treated as one verified site; unknown raw texts are not reacquired"
+      }
+    ],
+    "denominators": "7 purposively selected task groups; planned25 observation rows (verify against actual selectors). Candidate membership coverage counts only known native members; no real-world positive/negative gold pairs or cluster truth. No representative accuracy or confidence interval.",
+    "metrics": [
+      "native member retention",
+      "native grain counts",
+      "source semantic invariants",
+      "unknown preservation",
+      "candidate fanout counts from already admitted counts"
+    ],
+    "broader_comparison": "Fuzzy/name/address/LLM/learned linkage accuracy unavailable: exact fields and independent target relation labels not admitted/present. I1/F1/source gate retains representative/held-out and difficult pairs/clusters, calibrations and actual runtime/work evidence; no fabricated labels or acquisitions.",
+    "comparison_completed_at": "2026-11-11T07:13:13.331427+00:00",
+    "results": [
+      {
+        "id": "D01",
+        "observation_count": 2,
+        "M1_native_member_count": 2,
+        "M2_native_member_count": 2,
+        "A1_last_row_per_family_member_count": 1,
+        "selectors": [
+          "captures[id=N01].records[140]",
+          "captures[id=N02].records[206]"
+        ],
+        "expected_literals": [
+          "Inspection/01/active",
+          "Closed - Dormant/00/current-cleared"
+        ],
+        "unknown": "Project identity and family-wide single status"
+      },
+      {
+        "id": "D02",
+        "observation_count": 2,
+        "M1_native_member_count": 2,
+        "M2_native_member_count": 2,
+        "A1_last_row_per_family_member_count": 1,
+        "selectors": [
+          "captures[id=N08].records[1348]",
+          "captures[id=N08].records[1349]"
+        ],
+        "revision_application_before_original_issue": true,
+        "unknown": "Reason for chronology; complete revision chain"
+      },
+      {
+        "id": "D03",
+        "observation_count": 1,
+        "M1_native_member_count": 1,
+        "M2_native_member_count": 1,
+        "A1_last_row_per_family_member_count": 1,
+        "selectors": [
+          "captures[id=N10].records[0]"
+        ],
+        "future_completion": true,
+        "issue_is_null": true,
+        "unknown": "Physical completion"
+      },
+      {
+        "id": "D04",
+        "observation_count": 10,
+        "M1_native_member_count": 10,
+        "M2_native_member_count": 10,
+        "A1_last_row_per_family_member_count": 1,
+        "selectors": [
+          "captures[id=N13].records[45]",
+          "captures[id=N13].records[46]",
+          "captures[id=N13].records[47]",
+          "captures[id=N13].records[48]",
+          "captures[id=N13].records[49]",
+          "captures[id=N13].records[50]",
+          "captures[id=N13].records[51]",
+          "captures[id=N13].records[52]",
+          "captures[id=N13].records[53]",
+          "captures[id=N13].records[54]"
+        ],
+        "address_record_ids": 2,
+        "source_role_ids": 5,
+        "permit_families": 1,
+        "naive_sum": "1450000.0",
+        "repeated_literal": "145000.0",
+        "actual_project_amount": null,
+        "unknown": "Real project/company/performer count and whole-project amount; even distinct address rows may repeat one valuation"
+      },
+      {
+        "id": "D05",
+        "observation_count": 6,
+        "native_subjects": 3,
+        "selectors": [
+          "cases[case_id=C14-P13-556-new_rating_pending,observation=1]",
+          "cases[case_id=C14-P13-773-improvement_required,observation=1]",
+          "cases[case_id=C14-P13-773-awaiting_inspection,observation=1]",
+          "cases[case_id=C14-P13-556-new_rating_pending,observation=2]",
+          "cases[case_id=C14-P13-773-improvement_required,observation=2]",
+          "cases[case_id=C14-P13-773-awaiting_inspection,observation=2]"
+        ],
+        "M1": "preserve native SchemeType/RatingValue/RatingKey, nil->xml_nil and absent->source_omitted, no real-entity merge",
+        "M2": "same native preserved outputs without canonical abstraction",
+        "A2": "fails missingness if nil/absent coerced to0; no scalar FHRS/FHIS equivalence justified",
+        "unknown": "All verified site/operator/episode truth unavailable",
+        "address_fanout": null
+      },
+      {
+        "id": "D06",
+        "observation_count": 2,
+        "M1_native_member_count": 1,
+        "M2_native_member_count": 1,
+        "A1_last_row_per_family_member_count": 1,
+        "selectors": [
+          "captures[id=N09].records[3]",
+          "captures[id=N16].records[3]"
+        ],
+        "same_native_fields": true,
+        "supported_semantic_changes": 0,
+        "observation_windows": [
+          [
+            "2026-11-10T21:51:45.827205+00:00",
+            "2026-11-10T21:51:47.205884+00:00"
+          ],
+          [
+            "2026-11-10T21:53:03.023842+00:00",
+            "2026-11-10T21:53:03.110432+00:00"
+          ]
+        ]
+      },
+      {
+        "id": "D07",
+        "observation_count": 2,
+        "native_subjects": 1,
+        "selectors": [
+          "cases[case_id=C14-P13-773-pending_or_missing_date,observation=1]",
+          "cases[case_id=C14-P13-773-pending_or_missing_date,observation=2]"
+        ],
+        "M1": "preserve native SchemeType/RatingValue/RatingKey, nil->xml_nil and absent->source_omitted, no real-entity merge",
+        "M2": "same native preserved outputs without canonical abstraction",
+        "A2": "fails missingness if nil/absent coerced to0; no scalar FHRS/FHIS equivalence justified",
+        "unknown": "All verified site/operator/episode truth unavailable",
+        "address_fanout": 244
+      }
+    ],
+    "arithmetic": {
+      "observation_rows": 25,
+      "groups": 7,
+      "native_members_D01_D04": {
+        "expected": 12,
+        "M1": 12,
+        "M2": 12,
+        "A1": 2
+      },
+      "candidate_fanout_D07": {
+        "inherited_address_equal_rows": 244,
+        "seed_to_other_rows": 243,
+        "hypothetical_all_pairs_if_single_block": 29646,
+        "actual_pairs_evaluated": 0
+      },
+      "pair_precision": null,
+      "pair_recall": null,
+      "cluster_error_rate": null,
+      "case_quality": null,
+      "calibrated_probabilities": null,
+      "quality_denominator_reason": "No independent real-entity/case gold labels; these are semantic safeguards, not correct-match labels."
+    },
+    "interpretation": "M1 and competent M2 tie on all seven expected native invariants by inspected finite derivation. Arithmetic verifies selected member counts and anomalies, not implemented adapters or all semantic behavior. A1 loses10of12 native members in D01/D04. A2 violates explicit source claims in D02/D03/D05; A3 promotes unknown truth in D07. No method proves superior entity accuracy. Versioned F1-F3 seams are selected for correction/audit consistency, not measured matching advantage.",
+    "recipe": "Exact selectors above; count native tuple sets and independent dictionary-key sets; adverse family-key dictionary retains one row; compare admitted same-format historical date strings; compare date-only completion with native observation day; compare complete admitted D06 row dictionaries; inspect FSA state/scheme projections; compute244*243/2 only from preserved count, no hidden row values. No module/dependency/network created."
+  },
+  "primary": "docs/design/F4_normalization-and-resolution-contracts.md",
+  "prepared_at": "2026-11-11T07:28:25.725771+00:00",
+  "authority": {
+    "scope": "docs/design/F4_artifacts/P01_scope.json",
+    "decision": "docs/planning/DECISIONS.md#q-3-initial-market-fallback-and-specification-scope",
+    "selection": "Toronto D8 J2 native-reference service; SF/FSA contrasting design only; no universal ER or external action"
+  },
+  "schema_imports": [
+    {
+      "schema_uri": "urn:enargeia:schema:F1:1.0.0",
+      "path": "docs/design/F1_artifacts/P01_contract.json",
+      "selector": "/type_system/schema",
+      "artifact_sha256": "639ed6fdd805411bd143cc96679033148d8ba2216ff70196817d4b764f988e53",
+      "resolution": "Extract this object as schema registry root under its URI; local fragments resolve inside extracted schema. Offline only; never resolve against containing artifact or network."
+    },
+    {
+      "schema_uri": "urn:enargeia:schema:F2:1.0.0",
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
+      "resolution": "Extract this object as schema registry root under its URI; local fragments resolve inside extracted schema. Offline only; never resolve against containing artifact or network."
+    },
+    {
+      "schema_uri": "urn:enargeia:schema:F3:1.0.0",
+      "path": "docs/design/F3_artifacts/P01_contract.json",
+      "selector": "/design_schema",
+      "artifact_sha256": "b123350613603aaf1448d12b29106034088332c84baab9cbfc9717c5a109f43e",
+      "resolution": "Extract this object as schema registry root under its URI; local fragments resolve inside extracted schema. Offline only; never resolve against containing artifact or network."
+    }
+  ],
+  "import_contract": {
+    "F1": [
+      "UseEvaluation",
+      "UseScope"
+    ],
+    "F2": [
+      "VersionRef",
+      "Unknown",
+      "NativeCell",
+      "NativeObservation",
+      "AcceptedBatch",
+      "CoverageRecord",
+      "PolicyBinding"
+    ],
+    "F3": [
+      "SubjectRef",
+      "TypedValue",
+      "TemporalExtent",
+      "CommitPoint",
+      "AssertionVersion",
+      "ResolutionDecision",
+      "IdentityChangeSet",
+      "PolicyGateFailure",
+      "ScopedIdentifier",
+      "QuerySubject",
+      "TemporalQuery",
+      "QueryResult",
+      "QueryOutcome",
+      "QueryItem",
+      "TenantReference",
+      "PublicBindingVersion",
+      "ResourceTargetRef",
+      "EntityLinkValue"
+    ],
+    "identity": "NativeObservation/AcceptedBatch/CoverageRecord/F1 UseEvaluation IDs are unversioned. F1 request_scope is embedded, allowed_projection_ref nullable. F2 f1_bridge exact guard and deny/needs_review retained. No research selector pretends to be a production instance.",
+    "failure": "Missing current evaluation/epoch returns exact F3 PolicyGateFailure via all operation outcome unions, no invented policy binding. Real deny/needs_review uses restricted OperationFailure with exact actual binding and no payload/counts.",
+    "visibility": "Semantic lifecycle and serving visibility orthogonal; restriction/reauthorization cannot reopen closed known intervals, replace superseded heads or recover erased bodies."
+  },
+  "native_references": [
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "native_profiles[id=TO_CURRENT_ACTIVE_v1]"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "native_profiles[id=TO_CURRENT_CLEARED_v1]"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "native_profiles[id=TO_HISTORY_CSV_v1]"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "native_profiles[id=SF_PERMITS_v1]"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "native_profiles[id=SF_CONTACTS_v1]"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "native_profiles[id=SF_JOINED_v1]"
+    },
+    {
+      "path": "docs/design/F2_artifacts/P01_contract.json",
+      "selector": "native_profiles[id=FSA_XML_RETAINED_v1]"
+    }
+  ],
+  "capability_gates_ref": {
+    "path": "docs/design/F2_artifacts/P01_contract.json",
+    "selector": "capability_gates[id=CAP-TO-SWEEP/CAP-HISTORY/CAP-SF/CAP-XML/CAP-RUNTIME]",
+    "rule": "All remain; no new source/parser/current-use capability claimed."
+  },
+  "design_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:enargeia:schema:F4:1.0.0",
+    "$defs": {
+      "MappingRule": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "MappingRule"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "input_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "input_representation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_predicate_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "output_subject_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "output_value_type": {
+            "type": "string",
+            "enum": [
+              "NativeValue",
+              "TemporalValue",
+              "CodeValue",
+              "QuantityValue",
+              "ScopedIdentifier",
+              "EntityLinkValue"
+            ]
+          },
+          "transform": {
+            "type": "string",
+            "enum": [
+              "identity_literal",
+              "calendar_date",
+              "local_datetime",
+              "decimal_with_declared_grouping",
+              "exact_boolean_literal",
+              "projection_missingness_bridge",
+              "source_code",
+              "native_relation"
+            ]
+          },
+          "mapping_relation": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "broader",
+              "narrower",
+              "approximate",
+              "unmapped"
+            ]
+          },
+          "meaning_state": {
+            "type": "string",
+            "enum": [
+              "documented",
+              "source_label_only",
+              "unresolved"
+            ]
+          },
+          "applicable_source_period": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/TemporalExtent"
+          },
+          "support_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "counterexample_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "unknown_behavior": {
+            "type": "string",
+            "enum": [
+              "preserve_unmapped",
+              "quarantine_dependent_output"
+            ]
+          },
+          "parameters_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "input_fields",
+          "input_representation",
+          "output_predicate_ref",
+          "output_subject_types",
+          "output_value_type",
+          "transform",
+          "mapping_relation",
+          "meaning_state",
+          "applicable_source_period",
+          "support_refs",
+          "counterexample_refs",
+          "unknown_behavior",
+          "parameters_ref"
+        ],
+        "additionalProperties": false
+      },
+      "MappingProfile": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "MappingProfile"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "reviewed",
+              "active",
+              "suspended",
+              "retired"
+            ]
+          },
+          "source_profile_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "resource_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+            },
+            "minItems": 1
+          },
+          "resource_epoch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "representation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/MappingRule"
+            },
+            "minItems": 1
+          },
+          "semantic_signature_contract_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "status",
+          "source_profile_ref",
+          "resource_refs",
+          "resource_epoch",
+          "representation",
+          "rules",
+          "semantic_signature_contract_ref",
+          "supersedes",
+          "review_evidence_refs",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "ExecutionBudget": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "ExecutionBudget"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "adoption_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "max_eligible_records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_block_members": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_candidates_per_seed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_candidates_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_cluster_members": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_affected_versions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_elapsed_seconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "adoption_ref",
+          "expires_at",
+          "max_eligible_records",
+          "max_block_members",
+          "max_candidates_per_seed",
+          "max_candidates_total",
+          "max_cluster_members",
+          "max_affected_versions",
+          "max_elapsed_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewBudget": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "ReviewBudget"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adoption_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reserved_incident_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_seconds_per_case": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_queued_cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "on_exhaustion": {
+            "const": "defer_abstain_or_suspend_affected_output"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "owner",
+          "adoption_ref",
+          "window_start",
+          "window_end",
+          "total_seconds",
+          "reserved_incident_seconds",
+          "max_seconds_per_case",
+          "max_cases",
+          "max_queued_cases",
+          "expires_at",
+          "on_exhaustion"
+        ],
+        "additionalProperties": false
+      },
+      "NormalizationRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "NormalizationRequest"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accepted_batch": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/AcceptedBatch"
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/NativeObservation"
+            },
+            "minItems": 0
+          },
+          "coverage": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/CoverageRecord"
+          },
+          "mapping_profile_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "input_snapshot": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/CommitPoint"
+          },
+          "budget": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/ExecutionBudget"
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "accepted_batch",
+          "observations",
+          "coverage",
+          "mapping_profile_ref",
+          "input_snapshot",
+          "budget",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "AssertionProposal": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "AssertionProposal"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subject": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/SubjectRef"
+          },
+          "predicate_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "value": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/TypedValue"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "native_field",
+              "source_semantic_mapping",
+              "inference",
+              "adjudication"
+            ]
+          },
+          "polarity": {
+            "type": "string",
+            "enum": [
+              "asserts",
+              "denies",
+              "unknown"
+            ]
+          },
+          "source_observation_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "accepted_batch_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "support_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "contrary_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "valid": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/TemporalExtent"
+          },
+          "produced_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "extraction_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "mapping_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "rule_model_ref": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anomaly_codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "subject",
+          "predicate_ref",
+          "value",
+          "origin",
+          "polarity",
+          "source_observation_refs",
+          "accepted_batch_refs",
+          "support_refs",
+          "contrary_refs",
+          "valid",
+          "produced_at",
+          "extraction_ref",
+          "mapping_ref",
+          "rule_model_ref",
+          "anomaly_codes",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "NormalizationResult": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "NormalizationResult"
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "partial",
+              "quarantined"
+            ]
+          },
+          "proposals": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/AssertionProposal"
+            },
+            "minItems": 0
+          },
+          "unmapped_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "anomaly_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "processed_observations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "withheld_observations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "request_id",
+          "status",
+          "proposals",
+          "unmapped_fields",
+          "anomaly_refs",
+          "processed_observations",
+          "withheld_observations",
+          "complete",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "OperationFailure": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "OperationFailure"
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "restricted",
+              "invalid_request",
+              "unavailable",
+              "budget_exhausted",
+              "stale_snapshot"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          },
+          "payload": {
+            "type": "null"
+          },
+          "counts": {
+            "type": "null"
+          },
+          "execution_eligible": {
+            "const": false
+          }
+        },
+        "required": [
+          "kind",
+          "correlation_id",
+          "status",
+          "reason_code",
+          "policy_binding",
+          "payload",
+          "counts",
+          "execution_eligible"
+        ],
+        "additionalProperties": false
+      },
+      "CandidateRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "CandidateRequest"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/SubjectRef"
+            },
+            "minItems": 1
+          },
+          "relation_ref": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairRelationRef"
+          },
+          "entity_type_scope": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "frame_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "snapshot": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/CommitPoint"
+          },
+          "generator_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "budget": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/ExecutionBudget"
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "seeds",
+          "relation_ref",
+          "entity_type_scope",
+          "frame_ref",
+          "coverage_ref",
+          "snapshot",
+          "generator_ref",
+          "budget",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "PairCandidate": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "PairCandidate"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "left": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/SubjectRef"
+          },
+          "right": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/SubjectRef"
+          },
+          "relation_ref": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairRelationRef"
+          },
+          "generated_by_blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+            },
+            "minItems": 1
+          },
+          "support_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "contrary_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "evidence_lineage_groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "feature_manifest_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "left",
+          "right",
+          "relation_ref",
+          "generated_by_blocks",
+          "support_refs",
+          "contrary_refs",
+          "evidence_lineage_groups",
+          "feature_manifest_ref"
+        ],
+        "additionalProperties": false
+      },
+      "BlockAccounting": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "BlockAccounting"
+          },
+          "block_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "eligible_records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "raw_candidate_pairs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unique_candidate_pairs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excluded_pairs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overflow": {
+            "type": "boolean"
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing_prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "kind",
+          "block_ref",
+          "eligible_records",
+          "raw_candidate_pairs",
+          "unique_candidate_pairs",
+          "excluded_pairs",
+          "overflow",
+          "exclusion_reason",
+          "missing_prerequisites"
+        ],
+        "additionalProperties": false
+      },
+      "CandidateSet": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "CandidateSet"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frame_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "snapshot": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/CommitPoint"
+          },
+          "generator_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "relation_ref": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairRelationRef"
+          },
+          "eligible_records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairCandidate"
+            },
+            "minItems": 0
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/BlockAccounting"
+            },
+            "minItems": 0
+          },
+          "candidate_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "overflow": {
+            "type": "boolean"
+          },
+          "missing_prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "exclusion_manifest_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "produced_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "request_id",
+          "frame_ref",
+          "snapshot",
+          "generator_ref",
+          "relation_ref",
+          "eligible_records",
+          "candidates",
+          "blocks",
+          "candidate_count",
+          "complete",
+          "overflow",
+          "missing_prerequisites",
+          "exclusion_manifest_ref",
+          "produced_at",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreEvidence": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "ScoreEvidence"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "none",
+              "rank_only",
+              "calibrated_probability"
+            ]
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calibration_ref": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluation_ref": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "support_population_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "class",
+          "score",
+          "meaning",
+          "probability",
+          "calibration_ref",
+          "evaluation_ref",
+          "support_population_ref"
+        ],
+        "additionalProperties": false
+      },
+      "PairAssessment": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "PairAssessment"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "candidate_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation_ref": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairRelationRef"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "supported_native_link",
+              "candidate_link",
+              "reject",
+              "abstain",
+              "conflict"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "support_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "contrary_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "score": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/ScoreEvidence"
+          },
+          "rule_model_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "feature_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "input_snapshot": {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/CommitPoint"
+          },
+          "produced_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "candidate_ref",
+          "relation_ref",
+          "verdict",
+          "reason_codes",
+          "support_refs",
+          "contrary_refs",
+          "score",
+          "rule_model_ref",
+          "feature_ref",
+          "input_snapshot",
+          "produced_at",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "ConstraintCheck": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "ConstraintCheck"
+          },
+          "constraint_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/SubjectRef"
+            },
+            "minItems": 1
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "support_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "constraint_ref",
+          "scope",
+          "members",
+          "verdict",
+          "support_refs",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ConstraintReport": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "ConstraintReport"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "relation_ref": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairRelationRef"
+          },
+          "proposed_operation": {
+            "type": "string",
+            "enum": [
+              "associate",
+              "merge",
+              "split",
+              "reverse",
+              "unlink",
+              "reject",
+              "abstain"
+            ]
+          },
+          "all_affected_members": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/SubjectRef"
+            },
+            "minItems": 0
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/ConstraintCheck"
+            },
+            "minItems": 1
+          },
+          "expected_heads": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+            },
+            "minItems": 0
+          },
+          "impact_manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "impact_complete": {
+            "type": "boolean"
+          },
+          "budget_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "reject",
+              "review_required",
+              "abstain",
+              "budget_exhausted"
+            ]
+          },
+          "produced_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "relation_ref",
+          "proposed_operation",
+          "all_affected_members",
+          "checks",
+          "expected_heads",
+          "impact_manifest_ref",
+          "impact_complete",
+          "budget_ref",
+          "verdict",
+          "produced_at",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "AdjudicationLabel": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "AdjudicationLabel"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "relation_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/SubjectRef"
+            },
+            "minItems": 1
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "negative",
+              "undecidable",
+              "unavailable"
+            ]
+          },
+          "trust": {
+            "type": "string",
+            "enum": [
+              "trusted_adjudication",
+              "source_native_invariant",
+              "unverified_customer_feedback",
+              "model_suggestion"
+            ]
+          },
+          "rubric_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "labeler": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authority_role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labeled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "contrary_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "disagreement_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+            },
+            "minItems": 0
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sampling_role": {
+            "type": "string",
+            "enum": [
+              "training",
+              "calibration",
+              "representative_evaluation",
+              "challenge",
+              "posthoc_diagnostic",
+              "feedback_only"
+            ]
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "relation_ref",
+          "subjects",
+          "label",
+          "trust",
+          "rubric_ref",
+          "labeler",
+          "authority_role",
+          "labeled_at",
+          "evidence_refs",
+          "contrary_refs",
+          "disagreement_refs",
+          "supersedes",
+          "sampling_role",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "EvaluationSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "EvaluationSpec"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "target_relation_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "target_population_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frame_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estimand": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label_contract_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "label_manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selection_method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "representative_or_challenge": {
+            "type": "string",
+            "enum": [
+              "representative",
+              "challenge",
+              "posthoc_diagnostic"
+            ]
+          },
+          "grouping_and_dependence_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "train_calibration_holdout_manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_geography_time_holdout_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "feature_cutoff_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome_horizon_and_censoring_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+            },
+            "minItems": 1
+          },
+          "metrics_contract_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "threshold_policy_ref": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeze_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "target_relation_ref",
+          "target_population_ref",
+          "frame_ref",
+          "estimand",
+          "label_contract_ref",
+          "label_manifest_ref",
+          "selection_method",
+          "representative_or_challenge",
+          "grouping_and_dependence_ref",
+          "train_calibration_holdout_manifest_ref",
+          "source_geography_time_holdout_ref",
+          "feature_cutoff_ref",
+          "outcome_horizon_and_censoring_ref",
+          "methods",
+          "metrics_contract_ref",
+          "threshold_policy_ref",
+          "freeze_at",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "MetricReadout": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "MetricReadout"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "field_correctness",
+              "mapping_correctness",
+              "blocking_recall",
+              "pair_precision",
+              "pair_recall",
+              "cluster_contamination",
+              "cluster_fragmentation",
+              "case_precision",
+              "case_duplicate_rate",
+              "case_retraction_rate",
+              "abstention_rate",
+              "useful_yield",
+              "review_seconds",
+              "native_member_coverage"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "undefined",
+              "unavailable",
+              "descriptive_only"
+            ]
+          },
+          "uncertainty_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stratum": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "metric",
+          "unit",
+          "numerator",
+          "denominator",
+          "value",
+          "unknown_count",
+          "state",
+          "uncertainty_ref",
+          "stratum",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "EvaluationResult": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "EvaluationResult"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "spec_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "method_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "readouts": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/MetricReadout"
+            },
+            "minItems": 1
+          },
+          "label_manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input_manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "readout_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "descriptive_only",
+              "passes_adopted_threshold",
+              "fails_adopted_threshold",
+              "insufficient_evidence"
+            ]
+          },
+          "threshold_policy_ref": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "spec_ref",
+          "method_ref",
+          "readouts",
+          "label_manifest_ref",
+          "input_manifest_ref",
+          "readout_at",
+          "verdict",
+          "threshold_policy_ref",
+          "limitations",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "CalibrationArtifact": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "CalibrationArtifact"
+          },
+          "ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "target_relation_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "feature_model_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "population_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "training_manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration_manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "independent_evaluation_ref": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reliability_and_error_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uncertainty_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "drift_triggers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "validated",
+              "suspended",
+              "expired"
+            ]
+          },
+          "policy_binding": {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "target_relation_ref",
+          "feature_model_ref",
+          "population_ref",
+          "training_manifest_ref",
+          "calibration_manifest_ref",
+          "independent_evaluation_ref",
+          "method",
+          "reliability_and_error_ref",
+          "uncertainty_ref",
+          "valid_from",
+          "expires_at",
+          "drift_triggers",
+          "status",
+          "policy_binding"
+        ],
+        "additionalProperties": false
+      },
+      "NormalizationOutcome": {
+        "oneOf": [
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/NormalizationResult"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/OperationFailure"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/PolicyGateFailure"
+          }
+        ]
+      },
+      "CandidateOutcome": {
+        "oneOf": [
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/CandidateSet"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/OperationFailure"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/PolicyGateFailure"
+          }
+        ]
+      },
+      "PairOutcome": {
+        "oneOf": [
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairAssessment"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/OperationFailure"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/PolicyGateFailure"
+          }
+        ]
+      },
+      "ConstraintOutcome": {
+        "oneOf": [
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/ConstraintReport"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/OperationFailure"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/PolicyGateFailure"
+          }
+        ]
+      },
+      "PairRelationRef": {
+        "allOf": [
+          {
+            "$ref": "urn:enargeia:schema:F2:1.0.0#/$defs/VersionRef"
+          },
+          {
+            "properties": {
+              "id": {
+                "enum": [
+                  "revision_of",
+                  "native_describes",
+                  "associated_with_project",
+                  "located_at",
+                  "operated_by",
+                  "uses_trade_name",
+                  "uses_brand",
+                  "authorized_by_license",
+                  "term_of",
+                  "held_by",
+                  "visit_of",
+                  "possible_continuity",
+                  "same_identity",
+                  "successor_candidate",
+                  "source_role_for",
+                  "rated_under"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "NativeLookupRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "NativeLookupRequest"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query": {
+            "allOf": [
+              {
+                "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/TemporalQuery"
+              },
+              {
+                "properties": {
+                  "subject": {
+                    "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/ScopedIdentifier"
+                  },
+                  "mode": {
+                    "enum": [
+                      "currently_asserted",
+                      "observed",
+                      "known"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "tenant_reference": {
+            "anyOf": [
+              {
+                "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/TenantReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget": {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/ExecutionBudget"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "query",
+          "tenant_reference",
+          "budget"
+        ],
+        "additionalProperties": false
+      },
+      "NativeLookupOutcome": {
+        "oneOf": [
+          {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/QueryResult"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/PolicyGateFailure"
+          },
+          {
+            "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/OperationFailure"
+          }
+        ]
+      }
+    },
+    "oneOf": [
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/MappingProfile"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/NormalizationRequest"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/CandidateRequest"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/AdjudicationLabel"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/EvaluationSpec"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/EvaluationResult"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/CalibrationArtifact"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/NormalizationResult"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/CandidateSet"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/PairAssessment"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/ConstraintReport"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/OperationFailure"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/PolicyGateFailure"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F4:1.0.0#/$defs/NativeLookupRequest"
+      },
+      {
+        "$ref": "urn:enargeia:schema:F3:1.0.0#/$defs/QueryResult"
+      }
+    ]
+  },
+  "schema_usage": "Logical proposed interfaces, not implementation. Semantic/cross-record guards below are normative alongside structural schema. No fictional production input/output objects are instantiated for research captures.",
+  "predicate_registrations": [
+    {
+      "id": "source.permit_type",
+      "version": "1",
+      "value_type": "CodeValue",
+      "subjects": [
+        "PermitRevision",
+        "PermitAddressRecord"
+      ],
+      "meaning": "Native source label only unless exact documented mapping; source/profile-specific namespace; no broad canonical business-stage inference.",
+      "status": "proposed extension registration; must be installed with F3 catalog before emitting; F3 source.other_admitted_field is not executable authority"
+    },
+    {
+      "id": "source.work",
+      "version": "1",
+      "value_type": "CodeValue",
+      "subjects": [
+        "PermitRevision"
+      ],
+      "meaning": "Native source label only unless exact documented mapping; source/profile-specific namespace; no broad canonical business-stage inference.",
+      "status": "proposed extension registration; must be installed with F3 catalog before emitting; F3 source.other_admitted_field is not executable authority"
+    },
+    {
+      "id": "source.structure_type",
+      "version": "1",
+      "value_type": "CodeValue",
+      "subjects": [
+        "PermitRevision"
+      ],
+      "meaning": "Native source label only unless exact documented mapping; source/profile-specific namespace; no broad canonical business-stage inference.",
+      "status": "proposed extension registration; must be installed with F3 catalog before emitting; F3 source.other_admitted_field is not executable authority"
+    },
+    {
+      "id": "source.current_use",
+      "version": "1",
+      "value_type": "CodeValue",
+      "subjects": [
+        "PermitRevision",
+        "PermitAddressRecord"
+      ],
+      "meaning": "Native source label only unless exact documented mapping; source/profile-specific namespace; no broad canonical business-stage inference.",
+      "status": "proposed extension registration; must be installed with F3 catalog before emitting; F3 source.other_admitted_field is not executable authority"
+    },
+    {
+      "id": "source.proposed_use",
+      "version": "1",
+      "value_type": "CodeValue",
+      "subjects": [
+        "PermitRevision",
+        "PermitAddressRecord"
+      ],
+      "meaning": "Native source label only unless exact documented mapping; source/profile-specific namespace; no broad canonical business-stage inference.",
+      "status": "proposed extension registration; must be installed with F3 catalog before emitting; F3 source.other_admitted_field is not executable authority"
+    },
+    {
+      "id": "source.role",
+      "version": "1",
+      "value_type": "CodeValue",
+      "subjects": [
+        "SourceRoleAssignment"
+      ],
+      "meaning": "Native source label only unless exact documented mapping; source/profile-specific namespace; no broad canonical business-stage inference.",
+      "status": "proposed extension registration; must be installed with F3 catalog before emitting; F3 source.other_admitted_field is not executable authority"
+    }
+  ],
+  "mapping_contracts": [
+    {
+      "id": "MAP-TO-KEY",
+      "native_profiles": [
+        "TO_CURRENT_ACTIVE_v1",
+        "TO_CURRENT_CLEARED_v1",
+        "TO_HISTORY_CSV_v1"
+      ],
+      "fields": [
+        "PERMIT_NUM",
+        "REVISION_NUM"
+      ],
+      "predicates": [
+        "source.identifier",
+        "relation.revision_of",
+        "relation.native_describes",
+        "relation.observed_in_resource"
+      ],
+      "rule": "Identity transform on ordered strings; family shares source permit number only inside verified issuer/program/namespace scope; retain resource-specific native occurrence/epoch. NoProject equality.",
+      "evidence": [
+        "C17 F2/F3",
+        "diagnostic D01/D02"
+      ]
+    },
+    {
+      "id": "MAP-TO-TIME",
+      "fields": [
+        "APPLICATION_DATE",
+        "ISSUED_DATE",
+        "COMPLETED_DATE"
+      ],
+      "predicates": [
+        "source.application_date",
+        "source.issued_date",
+        "source.completed_date"
+      ],
+      "rule": "Current calendar dates versus historical local timestamp grammar; preserve precision/timezone/null, validate calendar; flag anomalies without source repair.",
+      "evidence": [
+        "diagnostic D02/D03",
+        "F2 TO_HISTORY_CSV_v1"
+      ]
+    },
+    {
+      "id": "MAP-TO-CODE",
+      "fields": [
+        "STATUS",
+        "PERMIT_TYPE",
+        "WORK",
+        "STRUCTURE_TYPE",
+        "CURRENT_USE",
+        "PROPOSED_USE"
+      ],
+      "predicates": [
+        "source.status",
+        "source.permit_type",
+        "source.work",
+        "source.structure_type",
+        "source.current_use",
+        "source.proposed_use"
+      ],
+      "rule": "Namespaced local labels; source.status existingF3, remaining proposed registrations above. No universal active/closed ladder; unmapped values retained with anomaly.",
+      "evidence": [
+        "C17 F2/F3",
+        "diagnostic D01/D03"
+      ]
+    },
+    {
+      "id": "MAP-AMOUNT",
+      "fields": [
+        "EST_CONST_COST",
+        "estimated_cost",
+        "revised_cost"
+      ],
+      "predicates": [
+        "source.valuation"
+      ],
+      "rule": "Declared source-field decimal/grouping grammar only; preserve literal/zero/missing/invalid, quantity basis/scope/currency unknown unless evidenced; no duplicated total/revenue.",
+      "evidence": [
+        "F2 minimal_actual_examples N08[0]",
+        "diagnostic D04"
+      ]
+    },
+    {
+      "id": "MAP-SF-REL",
+      "fields": [
+        "record_id",
+        "pts_agent_id",
+        "unique_row_id",
+        "permit_number",
+        "role",
+        "from_date",
+        "to_date",
+        "license1",
+        "license2"
+      ],
+      "predicates": [
+        "source.identifier",
+        "source.role",
+        "source.from_date",
+        "source.to_date",
+        "relation.source_role_for"
+      ],
+      "rule": "Distinct address/role/joined grains; native association only. Literal credentials remain native source fields unless issuer/type evidence permits registered identifier assertion; no credential verification or guessed role validity.",
+      "evidence": [
+        "C17 F2/F4",
+        "diagnostic D04",
+        "F3 A07"
+      ]
+    },
+    {
+      "id": "MAP-FSA",
+      "fields": [
+        "FHRSID",
+        "LocalAuthorityBusinessID",
+        "SchemeType",
+        "RatingValue",
+        "RatingKey",
+        "RatingDate",
+        "NewRatingPending",
+        "Scores.Hygiene",
+        "Scores.Structural",
+        "Scores.ConfidenceInManagement"
+      ],
+      "predicates": [
+        "source.identifier",
+        "source.rating",
+        "source.rating_date",
+        "source.pending_rating",
+        "source.component_score",
+        "relation.rated_under"
+      ],
+      "rule": "Namespace FHRS/FHIS and authority-localID; preserve key language; exact True/False; retained projection absent->source_omitted,nil->xml_nil. Fresh XML QName parser gated CAP-XML.",
+      "evidence": [
+        "C14 F16/F17",
+        "diagnostic D05/D07"
+      ]
+    }
+  ],
+  "semantic_invariants": [
+    "Every request is a policy-evaluated internal envelope; actual current F2 execution_guard must pass before reading/processing candidate payloads. PolicyGateFailure is returned when evaluation is absent, never a manufactured binding. Restricted failures contain no source IDs/count/existence clues; correlation ID is trusted opaque only.",
+    "Normalization observations must belong to actual accepted_batch.observation_refs and matching resource_epoch/profile/projection; coverage_ref must be actual batch coverage. Imported unversioned IDs never receive invented version fields. No input snapshot later than evaluation feature cutoff.",
+    "Only active source-compatible MappingProfile/MappingRule and registered F3 predicate/type signatures may emit proposals. Exact source.other_admitted_field placeholder alone is insufficient. Unknown semantic meaning is not repaired by parser/model confidence.",
+    "AssertionProposal does not have knowledge interval; F3/G2 assigns actual commit and exact AssertionVersion fields atomically on acceptance. inferred_at takes actual produced_at; observation/source clocks are never substituted. rule_model_ref remains nullable for native mapping as F3 allows.",
+    "Mapping source period, asserted valid extent, actual observation and system known interval are distinct. Resource version changing does not itself fork identity. Mapping changes never rewrite old known/publication views.",
+    "Missingness bridge is specific to C14 retained projections: absent->source_omitted,nil->xml_nil; explicit_null/empty_string/not_in_schema/policy_omitted/unavailable stay distinct upstream NativeCell states. Do not infer source absence from policy omission.",
+    "Native identifiers preserve ordered string fields/values; no case/whitespace/numeric/year normalization except separately versioned and collision-evaluated candidate convenience keys. Equal hash is not entity equality; same observation values do not erase observation occurrence.",
+    "Signature includes meaningful field state/type/value/precision and mapping version in declared order; excludes retrieval wrappers. Cross-version difference requires permitted re-evaluation/alignment; mapping-only differences are not source or business events.",
+    "CandidateRequest relation_ref/entity_type_scope must match F3 relationship catalog. Union blocks deduplicate pairs by ordered-or-unordered relation-specific endpoints; symmetric same_identity uses canonical endpoint order, directed relations preserve direction. Every generating block retained.",
+    "CandidateSet.candidate_count equals candidates.length. complete requires all declared blocks/partitions processed with no overflow/missing prerequisite and qualified F2 coverage; empty generated set is not no-entity proof. Unknown excluded-pair count is null, not0.",
+    "All execution budget values finite/nonnegative and adopted/unexpired. Zero disables path. Unset/unadopted budgets cannot execute. max_cluster_members applies whole proposed membership and max_affected_versions entire impact. F3 ImpactBudget remains strictly positive for an actual staged commit; zero F4 budgets stop before constructing it.",
+    "ReviewBudget window_end>window_start, expiry current, reserved_incident_seconds<=total_seconds. Completed+reserved work/case/time must fit actual window; zero per-case or cases disables discretion. Timeout/deferred records do not become accepted labels. Queue cap exhaustion abstains with explicit reason.",
+    "Whole-cluster checks precede merge: compatible entity types, scoped identifier contradictions, simultaneous unit/branch conflicts, source history/reuse, unsupported weak bridges and size/degree growth. Unknown does not mean pass or false; initial automatic real-world merges disabled.",
+    "Non-equivalence relations revision_of/source_role_for/rated_under/associated_with_project/located_at/operated_by/uses_brand/possible_continuity never induce same_identity transitive components. Native membership and real-world equality have different labels.",
+    "ScoreEvidence none requires score/probability/calibration/evaluation/population null; rank_only requires probability/calibration null and declared score meaning; calibrated_probability requires nonnull compatible validated CalibrationArtifact, evaluation and population with probability in[0,1]. Expired/drifted/out-of-population calibration forbids probability/automatic model action.",
+    "No initial score or model is needed; exact native supported link is evidence class, not probability1. Future threshold policy separately adopts merge/association/suggestion/review/abstain behavior and cannot override hard constraints or policy.",
+    "Labels identify support/contrary evidence, type/relation/rubric/labeler/time/trust and correction chain. Unverified tenant feedback and private exclusion never enter shared training/gold without separate admission and independent factual support.",
+    "Evaluation known-positive denominator is defined before blocking; missed positives outside candidate set remain. Pair-conditional recall and end-to-end recall distinguished. Unknown/undecidable/unavailable not forced negative; denominator0 means undefined metric, not perfect score.",
+    "Representative/challenge/training/calibration/posthoc roles cannot be silently relabelled. Group/source/geography/time splits prevent related-entity/revision and future-outcome leakage. Uncertainty accounts for dependence/censoring; current diagnostic has no population confidence interval.",
+    "Pair, cluster, case/event, abstention/useful yield and review burden have separate units/denominators. Shared-source mirrors/features do not add independent evidence. Fixture/protocol/schema arithmetic does not pass real quality/runtime/human observations.",
+    "Resolution proposals map to exact F3 ResolutionDecision and IdentityChangeSet; accepted decisions require complete bounded impact and expected heads/current policy. Versioned reversals preserve original IDs/history and F5 same-event versus distinct successor rules.",
+    "Semantic assertion lifecycle and visibility independent: restricting/restoring superseded/withdrawn evidence never makes it current. Suppressed/erased inputs cannot be reconstructed; allowed independent support produces a new assertion with current lineage.",
+    "Tenant-native references, labels/counts/hashes/matches and review material remain private. Internal logical policy/lineage objects are not automatically public wire fields; G2/G3/H4 apply actual output projection.",
+    "No source extension automatically activates collection/processor/publication/customer rights or satisfies source-specific holds. Parser, framework, geocoder and external benchmark leads require current source/version/licence/target-evaluation evidence at future use.",
+    "NativeLookupRequest precedes pair generation for submitted native references; query.subject is exact ScopedIdentifier even when no committed entity/source handle exists. Optional TenantReference and query tenant/identifier/principal must agree. No shared seed/evidence anchor is created from private input.",
+    "Only actual permitted QueryItem.subjects from native lookup may populate CandidateRequest seeds. Qualified empty returns F3 no_match_in_query without invoking minItems1 CandidateRequest. Partial/overflow remains incomplete and private unavailable with reasons, not a false no-match or invented match.",
+    "Private TenantReference updates preserve identity/submitted value and append actual knowledge state under current policy/expected head; actual public IDs come from PublicBindingVersion, private_resolution_ref remains null without real private decision. Missing evaluation permits no fabricated private update binding.",
+    "PairRelationRef excludes observed_in_resource and uses F3 relationship_catalog IDs; resource membership routes through AssertionProposal/EntityLinkValue/ResourceTargetRef with predicate relation.observed_in_resource. A ResourceTargetRef cannot be cast into SubjectRef or accepted as a pair right endpoint."
+  ],
+  "operation_bridge": {
+    "normalize": "NormalizationRequest -> NormalizationOutcome; valid success/partial may produce AssertionProposal only; quarantined has no publishable dependent proposal.",
+    "generate_candidates": "CandidateRequest -> CandidateOutcome for PairRelationRef only, with existing source/entity SubjectRefs; bounded native frame candidates and no field/source expansion. Resource membership uses assertion mapping directly.",
+    "assess_pair": "PairCandidate + relation policy + current binding -> PairOutcome; no committed identity mutation.",
+    "check_constraints": "PairAssessment(s) + full proposed membership + expected heads + impact -> ConstraintOutcome; eligible only means proposal may enter F3/G2 acceptance.",
+    "adjudicate": "Permitted evidence packet + finite ReviewBudget -> AdjudicationLabel plus proposed exact F3 ResolutionDecision; timeout/insufficient evidence abstains.",
+    "commit": "F3 IdentityChangeSet consumes fully supported accepted proposals, actual commit, positive F3 ImpactBudget, current policy and outbox. F4 returns no alternative commit implementation.",
+    "evaluate": "Frozen EvaluationSpec + permitted label/input manifests -> EvaluationResult; missing real gold gives unavailable/descriptive_only.",
+    "public_projection": "G2/H3/H4 own exact wire names and omit internal schema/binding details; policy failure never leaks subject/count/version.",
+    "lookup_native_reference": "NativeLookupRequest -> NativeLookupOutcome (exact F3 query/result semantics), then actual matched QueryItem.subject values may enter CandidateRequest; optional private TenantReference update follows native_lookup_bridge. No invented seed for unknown/no-match.",
+    "map_resource_membership": "NativeObservation + accepted SourceRecordHandle + actual resource_ref -> AssertionProposal predicate relation.observed_in_resource, value F3 EntityLinkValue targeting F3 ResourceTargetRef. No pair request or identity merge."
+  },
+  "original_duties": {
+    "conservation_rule": "Each selector imports the full original object with every compound leg/owner/evidence/readout/previous contribution. Route is F4 contribution only, not empirical closure or changed definition.",
+    "a2_source": "docs/research/A2_artifacts/obligation_matrix.json",
+    "a2": [
+      {
+        "id": "OL-A2-0004",
+        "selector": "[id=OL-A2-0004]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0005",
+        "selector": "[id=OL-A2-0005]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0006",
+        "selector": "[id=OL-A2-0006]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0007",
+        "selector": "[id=OL-A2-0007]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0008",
+        "selector": "[id=OL-A2-0008]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0009",
+        "selector": "[id=OL-A2-0009]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0011",
+        "selector": "[id=OL-A2-0011]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0012",
+        "selector": "[id=OL-A2-0012]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0013",
+        "selector": "[id=OL-A2-0013]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0014",
+        "selector": "[id=OL-A2-0014]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0021",
+        "selector": "[id=OL-A2-0021]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0026",
+        "selector": "[id=OL-A2-0026]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0045",
+        "selector": "[id=OL-A2-0045]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0046",
+        "selector": "[id=OL-A2-0046]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0049",
+        "selector": "[id=OL-A2-0049]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0050",
+        "selector": "[id=OL-A2-0050]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0051",
+        "selector": "[id=OL-A2-0051]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0052",
+        "selector": "[id=OL-A2-0052]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0053",
+        "selector": "[id=OL-A2-0053]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0054",
+        "selector": "[id=OL-A2-0054]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0055",
+        "selector": "[id=OL-A2-0055]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0056",
+        "selector": "[id=OL-A2-0056]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0057",
+        "selector": "[id=OL-A2-0057]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0058",
+        "selector": "[id=OL-A2-0058]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0059",
+        "selector": "[id=OL-A2-0059]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0060",
+        "selector": "[id=OL-A2-0060]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0061",
+        "selector": "[id=OL-A2-0061]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0063",
+        "selector": "[id=OL-A2-0063]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0064",
+        "selector": "[id=OL-A2-0064]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0065",
+        "selector": "[id=OL-A2-0065]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0066",
+        "selector": "[id=OL-A2-0066]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0068",
+        "selector": "[id=OL-A2-0068]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0069",
+        "selector": "[id=OL-A2-0069]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0070",
+        "selector": "[id=OL-A2-0070]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0071",
+        "selector": "[id=OL-A2-0071]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0074",
+        "selector": "[id=OL-A2-0074]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0075",
+        "selector": "[id=OL-A2-0075]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0076",
+        "selector": "[id=OL-A2-0076]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0080",
+        "selector": "[id=OL-A2-0080]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0081",
+        "selector": "[id=OL-A2-0081]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0084",
+        "selector": "[id=OL-A2-0084]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0085",
+        "selector": "[id=OL-A2-0085]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0086",
+        "selector": "[id=OL-A2-0086]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0087",
+        "selector": "[id=OL-A2-0087]",
+        "route": "budget_scope"
+      },
+      {
+        "id": "OL-A2-0088",
+        "selector": "[id=OL-A2-0088]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0089",
+        "selector": "[id=OL-A2-0089]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0090",
+        "selector": "[id=OL-A2-0090]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0091",
+        "selector": "[id=OL-A2-0091]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0092",
+        "selector": "[id=OL-A2-0092]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0093",
+        "selector": "[id=OL-A2-0093]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0094",
+        "selector": "[id=OL-A2-0094]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0095",
+        "selector": "[id=OL-A2-0095]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0096",
+        "selector": "[id=OL-A2-0096]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0097",
+        "selector": "[id=OL-A2-0097]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0098",
+        "selector": "[id=OL-A2-0098]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0099",
+        "selector": "[id=OL-A2-0099]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0100",
+        "selector": "[id=OL-A2-0100]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0101",
+        "selector": "[id=OL-A2-0101]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0102",
+        "selector": "[id=OL-A2-0102]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0103",
+        "selector": "[id=OL-A2-0103]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0104",
+        "selector": "[id=OL-A2-0104]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0105",
+        "selector": "[id=OL-A2-0105]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0106",
+        "selector": "[id=OL-A2-0106]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0124",
+        "selector": "[id=OL-A2-0124]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0125",
+        "selector": "[id=OL-A2-0125]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0126",
+        "selector": "[id=OL-A2-0126]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0127",
+        "selector": "[id=OL-A2-0127]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0137",
+        "selector": "[id=OL-A2-0137]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0177",
+        "selector": "[id=OL-A2-0177]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0178",
+        "selector": "[id=OL-A2-0178]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0184",
+        "selector": "[id=OL-A2-0184]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0188",
+        "selector": "[id=OL-A2-0188]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0206",
+        "selector": "[id=OL-A2-0206]",
+        "route": "budget_scope"
+      },
+      {
+        "id": "OL-A2-0222",
+        "selector": "[id=OL-A2-0222]",
+        "route": "mapping"
+      },
+      {
+        "id": "OL-A2-0225",
+        "selector": "[id=OL-A2-0225]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0226",
+        "selector": "[id=OL-A2-0226]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0242",
+        "selector": "[id=OL-A2-0242]",
+        "route": "identity"
+      },
+      {
+        "id": "OL-A2-0250",
+        "selector": "[id=OL-A2-0250]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0258",
+        "selector": "[id=OL-A2-0258]",
+        "route": "budget_scope"
+      },
+      {
+        "id": "OL-A2-0298",
+        "selector": "[id=OL-A2-0298]",
+        "route": "budget_scope"
+      },
+      {
+        "id": "OL-A2-0359",
+        "selector": "[id=OL-A2-0359]",
+        "route": "budget_scope"
+      },
+      {
+        "id": "OL-A2-0394",
+        "selector": "[id=OL-A2-0394]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0395",
+        "selector": "[id=OL-A2-0395]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0396",
+        "selector": "[id=OL-A2-0396]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0397",
+        "selector": "[id=OL-A2-0397]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0399",
+        "selector": "[id=OL-A2-0399]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0403",
+        "selector": "[id=OL-A2-0403]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0417",
+        "selector": "[id=OL-A2-0417]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0425",
+        "selector": "[id=OL-A2-0425]",
+        "route": "budget_scope"
+      },
+      {
+        "id": "OL-A2-0455",
+        "selector": "[id=OL-A2-0455]",
+        "route": "source_gates"
+      },
+      {
+        "id": "OL-A2-0473",
+        "selector": "[id=OL-A2-0473]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0474",
+        "selector": "[id=OL-A2-0474]",
+        "route": "candidates_quality"
+      },
+      {
+        "id": "OL-A2-0475",
+        "selector": "[id=OL-A2-0475]",
+        "route": "candidates_quality"
+      }
+    ],
+    "route_groups": {
+      "mapping": {
+        "ids": [
+          "OL-A2-0021",
+          "OL-A2-0045",
+          "OL-A2-0046",
+          "OL-A2-0049",
+          "OL-A2-0050",
+          "OL-A2-0051",
+          "OL-A2-0052",
+          "OL-A2-0053",
+          "OL-A2-0054",
+          "OL-A2-0055",
+          "OL-A2-0059",
+          "OL-A2-0060",
+          "OL-A2-0061",
+          "OL-A2-0065",
+          "OL-A2-0074",
+          "OL-A2-0075",
+          "OL-A2-0076",
+          "OL-A2-0124",
+          "OL-A2-0125",
+          "OL-A2-0177",
+          "OL-A2-0184",
+          "OL-A2-0188",
+          "OL-A2-0222"
+        ],
+        "landing": "primary \u00a7\u00a72/4/5; mapping_contracts; predicate_registrations",
+        "contribution": "Source-specific syntax/meaning/inference and actual adverse mappings, unknown preservation, version/drift and field evaluation.",
+        "remainder": "Original actual-source/semantics/holdout/runtime closure remains; F4 design does not verify deferred source fields or produce production fixtures."
+      },
+      "identity": {
+        "ids": [
+          "OL-A2-0004",
+          "OL-A2-0005",
+          "OL-A2-0006",
+          "OL-A2-0007",
+          "OL-A2-0008",
+          "OL-A2-0009",
+          "OL-A2-0011",
+          "OL-A2-0012",
+          "OL-A2-0013",
+          "OL-A2-0014",
+          "OL-A2-0026",
+          "OL-A2-0056",
+          "OL-A2-0057",
+          "OL-A2-0058",
+          "OL-A2-0063",
+          "OL-A2-0066",
+          "OL-A2-0068",
+          "OL-A2-0069",
+          "OL-A2-0071",
+          "OL-A2-0080",
+          "OL-A2-0081",
+          "OL-A2-0084",
+          "OL-A2-0085",
+          "OL-A2-0095",
+          "OL-A2-0096",
+          "OL-A2-0097",
+          "OL-A2-0098",
+          "OL-A2-0099",
+          "OL-A2-0104",
+          "OL-A2-0105",
+          "OL-A2-0106",
+          "OL-A2-0226",
+          "OL-A2-0242"
+        ],
+        "landing": "primary \u00a7\u00a72/3/6; semantic_invariants; exact F3 imports",
+        "contribution": "Typed native/real-world distinction, constrained whole-membership relations, uncertainty, reversible correction and private labels.",
+        "remainder": "Inherited IDENT/TIME/POL original proof and source/job-specific actual identity evidence remain unpassed; deferred types are constraints, not activated sources."
+      },
+      "candidates_quality": {
+        "ids": [
+          "OL-A2-0086",
+          "OL-A2-0088",
+          "OL-A2-0089",
+          "OL-A2-0090",
+          "OL-A2-0091",
+          "OL-A2-0092",
+          "OL-A2-0093",
+          "OL-A2-0094",
+          "OL-A2-0100",
+          "OL-A2-0101",
+          "OL-A2-0102",
+          "OL-A2-0103",
+          "OL-A2-0126",
+          "OL-A2-0127",
+          "OL-A2-0137",
+          "OL-A2-0178",
+          "OL-A2-0225",
+          "OL-A2-0250",
+          "OL-A2-0417",
+          "OL-A2-0473",
+          "OL-A2-0474",
+          "OL-A2-0475"
+        ],
+        "landing": "primary \u00a7\u00a73/4/5; CandidateSet/PairAssessment/ConstraintReport/EvaluationSpec/CalibrationArtifact",
+        "contribution": "Fair native comparison, bounded candidate union and constraints, separate metrics/labels/calibration with explicit unavailable broader comparison.",
+        "remainder": "I1/F1/G1 obtain admitted target features/gold, representative/challenge holdouts, current component rights/version and empirical threshold evidence before stronger reliance; no acquired data or external accuracy."
+      },
+      "source_gates": {
+        "ids": [
+          "OL-A2-0064",
+          "OL-A2-0070",
+          "OL-A2-0394",
+          "OL-A2-0395",
+          "OL-A2-0396",
+          "OL-A2-0397",
+          "OL-A2-0399",
+          "OL-A2-0403",
+          "OL-A2-0455"
+        ],
+        "landing": "primary \u00a7\u00a74/7; capability_gates_ref; surviving_holds",
+        "contribution": "Precise extension semantics and source-use gates conserved, no new claim about deferred credential/property/food/corporate/contact branches.",
+        "remainder": "Original actual source/quality/rights/cost studies remain with source/F1/I1/G1 owners; Q9/Q11/Q15/Q16/Q17 and exact holds apply before affected positive reliance."
+      },
+      "budget_scope": {
+        "ids": [
+          "OL-A2-0087",
+          "OL-A2-0206",
+          "OL-A2-0258",
+          "OL-A2-0298",
+          "OL-A2-0359",
+          "OL-A2-0425"
+        ],
+        "landing": "primary \u00a7\u00a75/6/7; ExecutionBudget/ReviewBudget; acceptance",
+        "contribution": "Complete subsystem seams, finite required budget/disabled default, review/abstention/yield sensitivity and staged acceptance.",
+        "remainder": "H5/G6/I1/J3/Q4 actual measured limits, target quality, workflow/workload and useful yield; Phase0/O5/O6 and separate build authority remain."
+      }
+    },
+    "formal_trace_source": "docs/OUTLINE_TRACE.md",
+    "formal_trace_ids": [
+      "OL-SEC-02",
+      "OL-SEC-07",
+      "OL-SEC-10",
+      "OL-SEC-11",
+      "OL-SEC-12",
+      "OL-SEC-13",
+      "OL-SEC-14",
+      "OL-SEC-15",
+      "OL-SEC-17",
+      "OL-SEC-19",
+      "OL-SEC-20",
+      "OL-SEC-21",
+      "OL-SEC-22",
+      "OL-SEC-23",
+      "OL-SEC-24",
+      "OL-SEC-25",
+      "OL-APP-D",
+      "OL-HANDOFF-06",
+      "OL-USER-01",
+      "OL-A2-0004",
+      "OL-A2-0005",
+      "OL-A2-0006",
+      "OL-A2-0007",
+      "OL-A2-0008",
+      "OL-A2-0009",
+      "OL-A2-0011",
+      "OL-A2-0012",
+      "OL-A2-0013",
+      "OL-A2-0014",
+      "OL-A2-0021",
+      "OL-A2-0026",
+      "OL-A2-0045",
+      "OL-A2-0046",
+      "OL-A2-0049",
+      "OL-A2-0050",
+      "OL-A2-0051",
+      "OL-A2-0052",
+      "OL-A2-0053",
+      "OL-A2-0054",
+      "OL-A2-0055",
+      "OL-A2-0056",
+      "OL-A2-0057",
+      "OL-A2-0058",
+      "OL-A2-0059",
+      "OL-A2-0060",
+      "OL-A2-0061",
+      "OL-A2-0063",
+      "OL-A2-0064",
+      "OL-A2-0065",
+      "OL-A2-0066",
+      "OL-A2-0068",
+      "OL-A2-0069",
+      "OL-A2-0070",
+      "OL-A2-0071",
+      "OL-A2-0074",
+      "OL-A2-0075",
+      "OL-A2-0076",
+      "OL-A2-0080",
+      "OL-A2-0081",
+      "OL-A2-0084",
+      "OL-A2-0085",
+      "OL-A2-0086",
+      "OL-A2-0087",
+      "OL-A2-0088",
+      "OL-A2-0089",
+      "OL-A2-0090",
+      "OL-A2-0091",
+      "OL-A2-0092",
+      "OL-A2-0093",
+      "OL-A2-0094",
+      "OL-A2-0095",
+      "OL-A2-0096",
+      "OL-A2-0097",
+      "OL-A2-0098",
+      "OL-A2-0099",
+      "OL-A2-0100",
+      "OL-A2-0101",
+      "OL-A2-0102",
+      "OL-A2-0103",
+      "OL-A2-0104",
+      "OL-A2-0105",
+      "OL-A2-0106",
+      "OL-A2-0124",
+      "OL-A2-0125",
+      "OL-A2-0126",
+      "OL-A2-0127",
+      "OL-A2-0137",
+      "OL-A2-0177",
+      "OL-A2-0178",
+      "OL-A2-0184",
+      "OL-A2-0188",
+      "OL-A2-0206",
+      "OL-A2-0222",
+      "OL-A2-0225",
+      "OL-A2-0226",
+      "OL-A2-0242",
+      "OL-A2-0250",
+      "OL-A2-0258",
+      "OL-A2-0298",
+      "OL-A2-0359",
+      "OL-A2-0394",
+      "OL-A2-0395",
+      "OL-A2-0396",
+      "OL-A2-0397",
+      "OL-A2-0399",
+      "OL-A2-0403",
+      "OL-A2-0417",
+      "OL-A2-0425",
+      "OL-A2-0455",
+      "OL-A2-0473",
+      "OL-A2-0474",
+      "OL-A2-0475"
+    ],
+    "formal_trace_rule": "Exact table row by first ID cell; retain all112 original rows/owners/status/accepted prior contributions; none closed globally.",
+    "packet_acceptance_source": "docs/research/A2_artifacts/packet_acceptance_duties.json",
+    "packet_acceptance": [
+      {
+        "id": "AC-A2-01",
+        "selector": "[duty_id=AC-A2-01]",
+        "contribution": "Q3 selected native service distinct from SF/food contrasts and deferred real-entity extension.",
+        "remainder": "Full original duty retains all other owners/evidence/layers and gates."
+      },
+      {
+        "id": "AC-A2-02",
+        "selector": "[duty_id=AC-A2-02]",
+        "contribution": "Every native/quality/budget/framework claim classed actual/proposed/unavailable.",
+        "remainder": "Full original duty retains all other owners/evidence/layers and gates."
+      },
+      {
+        "id": "AC-A2-03",
+        "selector": "[duty_id=AC-A2-03]",
+        "contribution": "Accepted E4 alternatives and E2 growth retained; fair direct native comparator, no D/B2 rerun.",
+        "remainder": "Full original duty retains all other owners/evidence/layers and gates."
+      },
+      {
+        "id": "AC-A2-04",
+        "selector": "[duty_id=AC-A2-04]",
+        "contribution": "G6 full cash/work/time grain and sensitivity, no invented operating cost.",
+        "remainder": "Full original duty retains all other owners/evidence/layers and gates."
+      },
+      {
+        "id": "AC-A2-05",
+        "selector": "[duty_id=AC-A2-05]",
+        "contribution": "Standard native onboarding/exception and finite review; no silent bespoke rescue.",
+        "remainder": "Full original duty retains all other owners/evidence/layers and gates."
+      },
+      {
+        "id": "AC-A2-06",
+        "selector": "[duty_id=AC-A2-06]",
+        "contribution": "Design/fixture/staging/live/human/commercial/reuse verdicts separated.",
+        "remainder": "Full original duty retains all other owners/evidence/layers and gates."
+      }
+    ],
+    "observations_source": "docs/planning/registers/observation-obligations.csv",
+    "observations": [
+      {
+        "id": "OBS-A1-01",
+        "selector": "[obligation_id=OBS-A1-01]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "None to original-chat lineage."
+      },
+      {
+        "id": "OBS-A1-02",
+        "selector": "[obligation_id=OBS-A1-02]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "None to original Chicago reproduction."
+      },
+      {
+        "id": "OBS-A1-03",
+        "selector": "[obligation_id=OBS-A1-03]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "Existing admitted source semantics feed design; no recurring/customer permission."
+      },
+      {
+        "id": "OBS-A1-04",
+        "selector": "[obligation_id=OBS-A1-04]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "Separate metrics/labels/budget contracts and descriptive diagnostics, no representative quality/timing/work proof."
+      },
+      {
+        "id": "OBS-A1-05",
+        "selector": "[obligation_id=OBS-A1-05]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "No buyer demand/payment/renewal/economic claim."
+      },
+      {
+        "id": "OBS-A1-06",
+        "selector": "[obligation_id=OBS-A1-06]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "No independent backup/restore assurance."
+      },
+      {
+        "id": "OBS-A2-01",
+        "selector": "[obligation_id=OBS-A2-01]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "Typed failure/composition scenarios only; actual runtime remains unpassed."
+      },
+      {
+        "id": "OBS-A2-02",
+        "selector": "[obligation_id=OBS-A2-02]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "Two-domain semantic contrasts; no demonstrated operating reuse."
+      },
+      {
+        "id": "OBS-A3-05",
+        "selector": "[obligation_id=OBS-A3-05]",
+        "status": "open; original owner/evidence/readout/blocks unchanged",
+        "contribution": "No new corporate identity or source claim."
+      }
+    ],
+    "rc_source": "docs/planning/PRE_FIX_CONSOLIDATION.md#explicit-remaining-consolidation-duties",
+    "rc": [
+      {
+        "id": "RC-1",
+        "route": "Recover exact material legacy findings at affected reliance; no archive certification."
+      },
+      {
+        "id": "RC-2",
+        "route": "Exact available source locators/current-use fit; no held/deleted originals reconstructed."
+      },
+      {
+        "id": "RC-3",
+        "route": "Three new proposals only; root/O1/O2/O5 normative adoption and destinations remain."
+      },
+      {
+        "id": "RC-4",
+        "route": "Full selected original objects read; compound meanings conserved through exact selectors."
+      }
+    ]
+  },
+  "existing_requirements": [
+    {
+      "id": "REQ-POL-0001",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0002",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0003",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0004",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0005",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0006",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0007",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0008",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0009",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "human-completed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-POL-0010",
+      "source_definition": "docs/research/B1_access_rights_framework.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "public",
+        "human-completed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-TIME-0001",
+      "source_definition": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-TIME-0002",
+      "source_definition": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-TIME-0003",
+      "source_definition": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-TIME-0004",
+      "source_definition": "docs/research/B3_temporal_evaluation_protocol.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "public",
+        "human-completed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-GROWTH-0001",
+      "source_definition": "docs/research/E2_growth_generalization_requirements.md#req-growth-0001",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-GROWTH-0002",
+      "source_definition": "docs/research/E2_growth_generalization_requirements.md#req-growth-0002",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-GROWTH-0003",
+      "source_definition": "docs/research/E2_growth_generalization_requirements.md#req-growth-0003",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed",
+        "human-completed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-ACQ-0001",
+      "source_definition": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#4-fetch-staging-and-acceptance-state-machines",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-ACQ-0002",
+      "source_definition": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#3-typed-records-and-adapter-interface",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-ACQ-0003",
+      "source_definition": "docs/design/F2_source-contracts-and-reproducible-acquisition.md#5-completeness-history-and-comparison-eligibility",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-IDENT-0001",
+      "source_definition": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-IDENT-0002",
+      "source_definition": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    },
+    {
+      "id": "REQ-IDENT-0003",
+      "source_definition": "docs/design/F3_typed-identities-and-temporal-model.md#spec-requirements-emitted",
+      "original_layers": [
+        "engineered",
+        "fixture-verified",
+        "staging-verified",
+        "live-executed"
+      ],
+      "status": "proposed; original layers unpassed, not redefined here"
+    }
+  ],
+  "new_requirements": [
+    {
+      "req_id": "REQ-NORM-0001",
+      "unit_id": "F4",
+      "title": "Evidence-scoped semantic mapping",
+      "text": "Version source/representation/period-specific mapping rules into registered typed predicates, preserving literal/state/precision and exact/broader/narrower/approximate/unmapped meaning; keep syntax, source interpretation and inference distinct, and prevent mapping-only changes or unsupported coercions from becoming source/business events.",
+      "owner": "F4/F5/G2/I2",
+      "outline_ids": "OL-A2-0049;OL-A2-0050;OL-A2-0051;OL-A2-0052;OL-A2-0053;OL-A2-0125;OL-A2-0184",
+      "decision_ids": "Q-3;Q-4;Q-5",
+      "note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+      "spec_anchor": "",
+      "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+      "proof": "Implemented MappingProfile/Rule and predicate registry; actual D01-D06 plus synthetic unknown/drift/codebook/precision tests; composed correction/recompute/visibility tests; actual admitted native/source semantics before live claim.",
+      "all_layers_status": "unpassed",
+      "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+      "support": "Primary \u00a7\u00a71-7; originalF4; admitted C17/C14 diagnostic D01-D07; accepted F1-F3/B3; actualQ3",
+      "nonduplication": "Adds semantic mapping relations and predicate interpretation; ACQ retains parsing/native mechanics, IDENT typed identity and TIME clocks."
+    },
+    {
+      "req_id": "REQ-NORM-0002",
+      "unit_id": "F4",
+      "title": "Bounded relation-specific candidate and constraint decisions",
+      "text": "Record candidate frame/method/completeness and every block/cap exclusion; apply relation/type/time/whole-membership constraints before proposing links, with native-only/abstention fallback and finite adopted execution/review budgets. Uncalibrated or unsupported real-world matching cannot enter automatic merge, and stale/partial impact cannot commit.",
+      "owner": "F4/F3/G2/H5/I1/I2",
+      "outline_ids": "OL-A2-0086;OL-A2-0087;OL-A2-0088;OL-A2-0089;OL-A2-0095;OL-A2-0096;OL-A2-0097;OL-A2-0099;OL-A2-0225",
+      "decision_ids": "Q-3;Q-4;Q-5",
+      "note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+      "spec_anchor": "",
+      "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed",
+      "proof": "Implemented CandidateSet/ConstraintReport/budget enforcement; actual native fanout and synthetic bridge/branch/unit/reuse/missingfield/zero-budget tests; staged stale-head/partial-impact/policy failure and atomic correction; actual runtime/review measurements before operational limit claims.",
+      "all_layers_status": "unpassed",
+      "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+      "support": "Primary \u00a7\u00a71-7; originalF4; admitted C17/C14 diagnostic D01-D07; accepted F1-F3/B3; actualQ3",
+      "nonduplication": "Adds generation/constraint/budget decision policy; IDENT0002 remains actual reversible identity/transaction contract, POL exact-use authority."
+    },
+    {
+      "req_id": "REQ-NORM-0003",
+      "unit_id": "F4",
+      "title": "Separated resolution-quality and review evidence",
+      "text": "Version target labels, provenance/trust, independent sampling/holdouts and evaluation artifacts; measure normalization, blocking, pair, cluster, case quality, abstention/yield and review burden separately. Numerical probability requires compatible target calibration, while unknown/undecidable truth and dependence remain explicit; corrections invalidate affected labels/evaluations without rewriting history.",
+      "owner": "F4/I1/F5/H5/G6",
+      "outline_ids": "OL-A2-0090;OL-A2-0091;OL-A2-0100;OL-A2-0101;OL-A2-0104;OL-A2-0106;OL-A2-0124;OL-A2-0125;OL-A2-0126;OL-A2-0127;OL-A2-0250;OL-A2-0258",
+      "decision_ids": "Q-3;Q-4;Q-5",
+      "note_anchor": "docs/design/F4_normalization-and-resolution-contracts.md#spec-requirements-emitted",
+      "spec_anchor": "",
+      "acceptance_layer": "engineered;fixture-verified;staging-verified;live-executed;human-completed",
+      "proof": "Implemented versioned labels/spec/readouts/calibration compatibility; meaningful zero-positive/outside-block/unknown-label/leakage/correlated-cluster tests; composed staged correction/invalidation; actual independently adjudicated admitted target holdouts, quality/work evidence and human label decisions before achieved-quality/calibration claims.",
+      "all_layers_status": "unpassed",
+      "disposition": "proposed; RC3/O1/O2/O5 adoption remains",
+      "support": "Primary \u00a7\u00a71-7; originalF4; admitted C17/C14 diagnostic D01-D07; accepted F1-F3/B3; actualQ3",
+      "nonduplication": "Adds relation evaluation/score/label semantics; TIME/B3 retain historical timing/leakage originals, GROWTH empirical reuse/economics and POL retention."
+    }
+  ],
+  "reserved_unused": "REQ-NORM-0004..0099",
+  "acceptance": {
+    "design": "Original3questions/2deliverables/3criteria answered in primary\u00a77 and typed/diagnostic companion; independent final review/root acceptance pending.",
+    "all_production_layers": "unpassed",
+    "engineered": "Exact interfaces, registrations, constraints, policy outcomes and finite budgets implemented only in later authorized build.",
+    "fixture_verified": "Execute permitted native diagnostics and separately synthetic hard-constraint/reversal/policy/unknown/overflow challenges; no population inference.",
+    "staging_verified": "Composed source-to-normalization-resolution-F5-G2-console/API/CSV/cursor/restore under concurrent/policy failure.",
+    "live_executed": "Then-admitted actual source/customer/runtime/quality/work evidence; no inference from schemas/arithmetic.",
+    "human_completed": "Actual trusted labels/adjudications/effort when claimed; customer feedback is not automatic gold.",
+    "public": "Not required by these internal technical constraints; G7 separately gates any actual release."
+  },
+  "downstream_gates": [
+    {
+      "id": "NORM-GOLD",
+      "owner": "I1/F4/F1/source",
+      "before": "Real-world matching/accuracy/calibration reliance",
+      "required": "Admitted exact relation features and independent positive/negative/undecidable gold, representative and challenge frames, grouping/source/geography/time holdouts, actual comparator/runtime/version/rights evidence.",
+      "fallback": "Initial native-only and explicit unknowns."
+    },
+    {
+      "id": "NORM-BUDGET",
+      "owner": "H5/G6/G2/I1/J3/Q4",
+      "before": "Operational discretionary review/learned matching activation",
+      "required": "Finite adopted window/case/seconds/queue/incident/machine/impact limits grounded in measured task work and quality/yield consequences.",
+      "fallback": "Unset disables dependent path; bounded native exceptions, suspend affected unsafe outputs."
+    },
+    {
+      "id": "NORM-EXTENSION",
+      "owner": "F1/F4/G1/J2/source",
+      "before": "Additional domain/geocoder/property/reference/model use",
+      "required": "Selected job and source-specific native meanings/rights/fields; current component licence/version and target fit; original Q9/Q11/Q15/Q16/Q17 and C16 future duties where applicable.",
+      "fallback": "Keep deferred/unranked; no implicit acquisition."
+    }
+  ],
+  "surviving_holds": "All docs/planning/ACTIVE_WORK.md exact holds: no enumeration; C11 eleven files AND metadata/D2-P31 ZIP receipt/Q12 no read/stat/reacquire/delete; no ABN/mail/Q20/outreach/network/source/customer/account/agreement/payment/publication/decomposition/tickets/production implementation. Source-specific earlier deadlines/denials/purpose limits unchanged.",
+  "resource_use": {
+    "source_actions": 0,
+    "native_requests": 0,
+    "external_actions": 0,
+    "extra_agents": 0,
+    "production_tests_executed": 0,
+    "work": "One inline standard-library research arithmetic calculation on25 selected observations; no module/dependency installation.",
+    "wall_and_allocated_minutes": "Root execution-state owns preparation-inclusive actual author/reviewer windows; no independent fabricated total.",
+    "compute_tokens_cash_founder_time": "unknown/not measured; not zero"
+  },
+  "register_proposals": {
+    "requirements": [
+      "REQ-NORM-0001",
+      "REQ-NORM-0002",
+      "REQ-NORM-0003"
+    ],
+    "sources": [],
+    "new_observations": [],
+    "founder_questions": [],
+    "observation_updates": "Existing9 remain open; add F4 contribution locator only if useful.",
+    "rule": "Root alone registers/accepts; proposal does not adopt or pass product layers."
+  },
+  "artifact_checks": {
+    "checked_at": "2026-11-11T07:29:47.834901+00:00",
+    "status": "bounded documentary structure/reference/selector checks pass; full JSON Schema validator unavailable",
+    "checks": [
+      "JSON parses",
+      "Exact imported artifact hashes match",
+      "All F1-F4 schema reference occurrences resolve against extracted roots offline",
+      "Required/property sets closed for new object types",
+      "Top-level discriminators distinct",
+      "93 A2 routes and112 unique formal rows exactly match assigned scope and original IDs",
+      "6 AC/9 OBS/7 groups/25 observations/3 proposals confirmed"
+    ],
+    "schema_definitions": 28,
+    "resolved_reference_occurrences": 383,
+    "full_meta_schema_validation": "Not performed: system python ModuleNotFoundError jsonschema; no install or alternative environment discovery attempted.",
+    "production_tests_executed": 0,
+    "limitations": "These are document checks, not generic schema validation or implemented adapter/resolver/runtime tests. All semantic guards need later code/fixtures. Diagnostic arithmetic posthoc, not population accuracy.",
+    "affected_recheck": {
+      "checked_at": "2026-11-11T07:36:10.610533+00:00",
+      "finding": "R1",
+      "checks": [
+        "NativeLookupRequest wraps exact F3 TemporalQuery with ScopedIdentifier subject; no SubjectRef required",
+        "R1-X1 identifier field shape equals imported ScopedIdentifier required set; no fabricated id",
+        "Qualified empty lookup explicitly avoids CandidateRequest minItems1 path",
+        "R1-X3 EntityLinkValue/ResourceTargetRef required fields/constants/target type match exact F3",
+        "All5 pair relation fields reference16-ID allowlist excluding observed_in_resource",
+        "Offline reference closure and unique top-level discriminators rechecked",
+        "Diagnostic frame/results unchanged"
+      ],
+      "full_schema_validator": "unavailable; focused structural contract checks only",
+      "production_tests_executed": 0
+    }
+  },
+  "native_lookup_bridge": {
+    "input": "NativeLookupRequest.query is exact F3 TemporalQuery restricted to ScopedIdentifier subject and known/currently_asserted/observed modes. The submitted identifier requires no existing SubjectRef. A saved private TenantReference is optional; when present query.subject equals its submitted_identifier and query.tenant_id/principal/policy match actual tenant ownership. New unsaved lookup has tenant_reference=null; no shared anchor is minted from customer input.",
+    "lookup": "Run exact issuer/program/namespace/key/optional revision against the admitted resource/epoch frame under current policy and finite ExecutionBudget. Unknown issuer/program/epoch is resolved only by an explicit selected Toronto coverage/profile restriction; incompatible or underspecified scope returns invalid/ambiguous, not inferred global equality. Actual matches produce F3 QueryItems pointing to existing committed SubjectRef IDs and current permitted bindings. Only these actual subjects may seed CandidateRequest. No candidate request is required for zero results.",
+    "outcome": "Reuse F3 QueryOutcome semantics via NativeLookupOutcome: success when the requested bounded family/revision is resolved, including multiple expected revisions; ambiguous for unresolved occurrence/reuse/successor or underspecified reference; no_match_in_query has payload=[] and actual queried frame/coverage reason; partial with native_candidate_limit/incomplete_frame reasons on cap or incomplete coverage, never asserted complete. Restricted/unavailable/history_unavailable have null payload; unknown current evaluation returns exact PolicyGateFailure. Invalid grammar/scope or wholly exhausted budget returns OperationFailure. No count/existence disclosure beyond current permitted projection.",
+    "private_update": "G3/H4/G2 persist the result only in the tenant-private store using actual commit/expected-head and current-policy checks. Preserve TenantReference.id,tenant_id,submitted_identifier,created_at,use_as_shared_evidence=false; close prior private knowledge interval and append new state at actual commit without inventing a version property. Match state: success with supported public binding->matched; unresolved multiplicity->ambiguous; qualified empty->no_match_in_query; evaluated deny->restricted; partial/overflow/unavailable/history_unavailable/invalid/budget failure->unavailable with exact private result reason. PolicyGateFailure may be recorded only where independent current permission allows private failure logging; otherwise leave prior private state unchanged and return unavailable. Never turn no evaluation into a fabricated binding or match.",
+    "public_ids": "matched_public_ids contains only actual allowed PublicBindingVersion.public_id values resolved from returned binding_ref, not internal subject IDs or guessed IDs. A family lookup can return several revisions without being an ambiguous identity claim. Ambiguous successors may be retained as explicitly unselected private candidates only when permitted. If no eligible public binding exists, leave matched_public_ids empty and state unavailable/pending with exact reason, rather than invent a public ID.",
+    "private_resolution": "private_resolution_ref is null unless an actual versioned tenant-local result/decision exists under G2/H4 ownership. It never points to a fabricated shared ResolutionDecision. A private match/no-match/customer exclusion does not become shared source evidence, feature, label or cluster input.",
+    "membership": "observed_in_resource is an AssertionProposal with subject.kind=source_record and predicate_ref.id=relation.observed_in_resource. Its exact F3 EntityLinkValue has target=ResourceTargetRef(kind=source_resource,ref=actualF1resourceVersionRef), target_type=F1.SourceResource and qualified relation_scope. This follows mapping->F3 assertion acceptance directly, not CandidateRequest/PairCandidate. PairRelationRef admits only the16 existing F3 relations whose endpoints fit SubjectRef; relationship-catalog IDs are distinct from predicate IDs prefixed relation."
+  },
+  "focused_contract_examples": [
+    {
+      "id": "R1-X1",
+      "origin": "actual native identifier; proposed lookup fragment, not executed production request",
+      "input_fragment": {
+        "kind": "ScopedIdentifier",
+        "issuer": "City of Toronto",
+        "program": "Toronto Building",
+        "namespace": "Toronto permit number",
+        "identifier_type": "permit_family",
+        "native_fields": [
+          "PERMIT_NUM"
+        ],
+        "native_values": [
+          "00 128454 CMB"
+        ],
+        "resource_epoch": null,
+        "occurrence": null,
+        "unknowns": []
+      },
+      "assumptions": "The selected source/profile scope supplies admitted Toronto issuer/program namespace; actual D01 rows have been prospectively imported to real handles; no product import/IDs claimed now.",
+      "expected": "query.subject can carry this ScopedIdentifier with no SubjectRef; bounded D01 native lookup returns two revision subjects once actual import exists. No private label or reference enters shared evidence; resource/epoch unknown resolved only through supported selected frame."
+    },
+    {
+      "id": "R1-X2",
+      "origin": "synthetic contract scenario, unexecuted",
+      "input": "ScopedIdentifier with a syntactically valid exact key and no preexisting SubjectRef; assume an admitted complete declared query frame contains no matching key.",
+      "expected": "F3 QueryResult.status=no_match_in_query,payload=[] with actual frame reason; CandidateRequest not created; private TenantReference state no_match_in_query, matched_public_ids=[] and private_resolution_ref=null unless actual private result stored. Never fabricate an entity.",
+      "other_states": "Cap/incomplete frame->partial, private unavailable+reason; actual multiple unresolved occurrences->ambiguous; real deny->restricted; absent evaluation->PolicyGateFailure and no fabricated private update."
+    },
+    {
+      "id": "R1-X3",
+      "origin": "synthetic typed value fragment, not actual resource assertion",
+      "value_fragment": {
+        "kind": "EntityLinkValue",
+        "target": {
+          "kind": "source_resource",
+          "ref": {
+            "id": "synthetic-resource",
+            "version": "1"
+          }
+        },
+        "target_type": "F1.SourceResource",
+        "relation_scope": "Synthetic observation membership only; valid interval unknown"
+      },
+      "expected": "Value is accepted by exact F3 EntityLinkValue/ResourceTargetRef shape. AssertionProposal uses source_record subject and predicate relation.observed_in_resource. PairRelationRef rejects observed_in_resource, so no mismatched pair endpoint is created."
+    }
+  ],
+  "review_corrections": [
+    {
+      "id": "R1",
+      "original_primary_sha256": "6974a5a31b95f867698a766c8a6fe73b040834b80c3066e1ba272d7d8ec7f173",
+      "original_companion_sha256": "311a86360740d480f1ee9cd29d4b1f79a2ae19a8c98dde8df062d3ac145147c0",
+      "status": "corrected; independent affected recheck pending",
+      "recorded_at": "2026-11-11T07:35:24.514803+00:00",
+      "change": "Added minimal native lookup envelope over exact existing F3 query/tenant types, bounded native outcomes/private state update; restricted pair relations and routed resource membership through exact ResourceTargetRef assertion. Diagnostic method/results unchanged."
+    }
+  ]
+}

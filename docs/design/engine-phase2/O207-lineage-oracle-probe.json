@@ -1,0 +1,88 @@
+{
+  "scope": "Offline map-only semantic probe, no fixture hash generation and no runtime/standards-engine/whole-checker claim",
+  "positive_body_bindings": 397,
+  "positive_repaired_edge_count": 398,
+  "positive_errors": [],
+  "negative_mutations": [
+    {
+      "child": "O207-identity-activation",
+      "selector": "/program_ref",
+      "mutation": "legal_but_wrong",
+      "rejected": true,
+      "errors": [
+        "lineage_semantic_classification_or_coverage"
+      ]
+    },
+    {
+      "child": "O207-identity-activation",
+      "selector": "/program_ref",
+      "mutation": "forbidden",
+      "rejected": true,
+      "errors": [
+        "lineage_forbidden_kind_role",
+        "lineage_semantic_classification_or_coverage"
+      ]
+    },
+    {
+      "child": "O207-identity-activation",
+      "selector": "/authority_ref",
+      "mutation": "legal_but_wrong",
+      "rejected": true,
+      "errors": [
+        "lineage_semantic_classification_or_coverage"
+      ]
+    },
+    {
+      "child": "O207-identity-activation",
+      "selector": "/evaluation_refs/0",
+      "mutation": "legal_but_wrong",
+      "rejected": true,
+      "errors": [
+        "lineage_semantic_classification_or_coverage"
+      ]
+    },
+    {
+      "child": "O207-identity-feature-program",
+      "selector": "/compiler_ref",
+      "mutation": "legal_but_wrong",
+      "rejected": true,
+      "errors": [
+        "lineage_semantic_classification_or_coverage"
+      ]
+    },
+    {
+      "child": "O207-identity-activation",
+      "selector": "/scope/population_ref",
+      "mutation": "legal_but_wrong",
+      "rejected": true,
+      "errors": [
+        "lineage_semantic_classification_or_coverage"
+      ]
+    },
+    {
+      "child": "O207-identity-program-dependencies",
+      "selector": "/entries/61/ref",
+      "mutation": "drop_one_required_projection_role",
+      "rejected": true
+    },
+    {
+      "child": "O207-identity-activation-evaluation",
+      "selector": "/oracle_ref",
+      "mutation": "legal_but_wrong",
+      "rejected": true,
+      "errors": [
+        "lineage_semantic_classification_or_coverage"
+      ]
+    },
+    {
+      "child": "assessment-pos",
+      "selector": "/feature_vector_ref",
+      "mutation": "legal_but_wrong",
+      "rejected": true,
+      "errors": [
+        "lineage_semantic_classification_or_coverage"
+      ]
+    }
+  ],
+  "old_graph_semantics_rejected": true
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "actual_parser_ids": 221,
+  "original": 112,
+  "phase2_with_amendment": 109,
+  "old_requirement_bodies_byte_equal": true,
+  "old_full_tail_byte_equal": true,
+  "old_registry_rows_equal": 96,
+  "D203_check_count": 271,
+  "D203_check_sha256": "88e5efb4897282bcb0412c126b19869b6770e03cb5924d3eaf317260481b074e",
+  "checker_sha256": "8721711a2e16c3ef5897901e25b72874084b645c3df0298068ba4a7766acbdfe",
+  "extracted_function_sha256": "e79638e8cedbcdcb7fe9cce8164ddcabc3e3c49c508301c102e82fd2bf77bfa3",
+  "canonical_sha256": "791c02b53dcc447540c61a65f08177757977cc1f2f2146477f447f123dc9ea06",
+  "registry_sha256": "5f8a2d6acd5a9f350688d2b57eb157b51e9d9050860323f9e6c6509a5c33d901",
+  "scope": "Exact parser/retained body checks and supplied limited schema/oracle checker; no semantic acceptance or actual source/runtime proof"
+}

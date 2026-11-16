@@ -1,0 +1,34 @@
+{
+  "checked_at": "2026-11-13T03:00:06Z",
+  "status": "PASS",
+  "spec_sha256": "f1939132e2f48cd215f0de7d12a51028cba1c7111bb2ffba8dd536a7c03fa024",
+  "scope": "Mechanical registered local Markdown links and unescaped table-column consistency only",
+  "local_links": [
+    {
+      "target": "design/engine-phase2/packet-index.json",
+      "resolved": "docs/design/engine-phase2/packet-index.json",
+      "registered": true,
+      "exists": true
+    },
+    {
+      "target": "design/engine-phase2/O201-synthesis-map.json",
+      "resolved": "docs/design/engine-phase2/O201-synthesis-map.json",
+      "registered": true,
+      "exists": true
+    },
+    {
+      "target": "design/engine-phase2/O203-documentary-relocations.json",
+      "resolved": "docs/design/engine-phase2/O203-documentary-relocations.json",
+      "registered": true,
+      "exists": true
+    },
+    {
+      "target": "design/engine-phase2/O201-inputs.json",
+      "resolved": "docs/design/engine-phase2/O201-inputs.json",
+      "registered": true,
+      "exists": true
+    }
+  ],
+  "table_issues": [],
+  "limits": "No full rendering or semantic proof; unregistered targets never accessed."
+}

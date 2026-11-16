@@ -1,0 +1,162 @@
+{
+  "unit": "B202",
+  "author": "/root/b202_ontology_value",
+  "model_effort_as_dispatched": "GPT-6 Astra High",
+  "created_at_utc": "2026-11-15T20:14:12Z",
+  "timestamps_method": "date -u; precise individual web-return clocks were not instrumented, so retrieval window is bounded instead of fabricated. Lower bound is current B202 amendment/dispatch time; upper bound is manifest generation.",
+  "read_window_utc": {
+    "not_before": "2026-11-15T20:06:17Z",
+    "not_after": "2026-11-15T20:14:12Z"
+  },
+  "canonical_writer": "root only",
+  "output_scope": [
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-ontology-value.md",
+    "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-ontology-value-inputs.json"
+  ],
+  "local_inputs": [
+    {
+      "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+      "whole_named_file_sha256": "17dea279e48c419113b53b58ca4add28965e3585e0a227e4e4e163bf6185e429",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Full exact file, first successful repository read.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/RESUME.md",
+      "whole_named_file_sha256": "7f2903b9694a7b39e3a8786ad74fc2c84dfac351fdc35f8e6edb41d61c77e2f8",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Full exact file as AGENTS recovery link; current phase/restrictions relied on; no historical work resumed.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/research-ledger.md",
+      "whole_named_file_sha256": "5f61f9b380744451a767c0b829bf6b0414accda5b4510cb92373dc42ee08f185",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Lines1\u201350 only, current state and B202 ownership.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/execution.json",
+      "whole_named_file_sha256": "2b75c515857d21f2457e6e4f2b102b991140608d6d3aaf5c8217da478bb592a1",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Final2500 characters only, partial recovery/context; not substantive source evidence or full execution audit.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/units.json",
+      "whole_named_file_sha256": "48fbbb2656d4665e227115a4561bf2f7f3bd152acf4ecdb518e91052ff9447b1",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Parsed selected B202 object only; rest of objects traversed to locate exact ID, not substantively reviewed.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/engine-phase2/META_PLAN.md",
+      "whole_named_file_sha256": "4f74bf83632e674d126d68a7ee84fb81123354259efc7d1321e811a72fdcab87",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Latest 2026-11-15T20:06:17Z B202 amendment fully read. An initial final22000-character display was truncated; older incidental tail not relied on.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/planning/ENGINE_VISION_2026-11-12.md",
+      "whole_named_file_sha256": "fdddc674110dd085390ba2a9cd2e5b4b30eba09986d05fc8739aee9ea8a117d2",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Full exact founder intent document.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/CONVENTIONS.md",
+      "whole_named_file_sha256": "34e764def37e62cd97bd673c7b82156349ec851bac00ad026825f86412b77214",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Full exact file.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/05_ontology_workload_charter.md",
+      "whole_named_file_sha256": "0ee2f76fda614ba1835ddfbf6959856f365c04b97d7f54ef55e0a2d8aaab0055",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Sections1,3,5,9; lines15\u201325,84\u2013161,187\u2013271,347\u2013362. Truncated displays recovered using exact smaller line spans; heading locators also inspected.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/design/engine-phase2/11_evaluation_proof.md",
+      "whole_named_file_sha256": "23c17aa9a58518289d4ef1db0bd01b0f419ed092cc1b530bcbecfc40017fd22c",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Parent-supplied exact path; lines49\u201383 and124\u2013130 only. Source association versus equality, generalization/economics/stage contract.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/E1_entry_market_portfolio.md",
+      "whole_named_file_sha256": "9ecbc0b902ee6cb165ff698898b27e62ca22292d1edac3907cf3fbd71ed61fc6",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Section1 lines15\u201330; selected section2 comparison cells, especially D2/D3/D4/D5/D6/D7/D8, displayed through line54; preamble/current-scope context displayed lines2\u201314. No linked source artifacts opened.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/E3_selection_challenge.md",
+      "whole_named_file_sha256": "44074c4e44808129e422e0a444f7e8daa7d94efc3962cbd589c15a06716f7cbc",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Sections1 and3; lines13\u201331 and65\u2013100; preamble and section2 lines2\u201355 additionally displayed for historical-scope/alternative context. No linked source artifacts opened.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    },
+    {
+      "path": "/Users/stevenvitali/Enargeia/docs/research/E2_growth_generalization_requirements.md",
+      "whole_named_file_sha256": "e41501688e34a0e129d78b4f480323ef1a8c98eb8cdc6cd325f6c3c4f7a0b0cc",
+      "hash_captured_at_utc": "2026-11-15T20:14:12Z",
+      "substantive_read_scope": "Sections4 and5 lines74\u2013114 only; heading locators inspected. No original payloads or diagnostic artifacts reopened.",
+      "hash_scope_note": "Hash covers this named planning/design/research document, not a claim of whole-file substantive review where excerpted."
+    }
+  ],
+  "primary_web_pages": [
+    {
+      "url": "https://www.w3.org/TR/vocab-org/",
+      "title": "The Organization Ontology",
+      "read_scope": "Returned abstract/introduction, \u00a7\u00a71/2.1 (web lines0\u2013127); find result \u00a75.4.1 Site lines571\u2013577. No normative implementation or entire recommendation review claimed.",
+      "observation": "Documented organization/unit/classification/site distinctions; virtual site permitted.",
+      "limitations": "Design vocabulary only; no current implementation, source suitability, rights or ER performance evidence.",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted response only; original bytes not downloaded or hashed."
+    },
+    {
+      "url": "https://www.w3.org/TR/vocab-ssn/",
+      "title": "Semantic Sensor Network Ontology",
+      "read_scope": "Returned abstract/introduction/index (web lines0\u2013205), targeted property/phenomenon-time definitions lines355\u2013373 and result definitions lines842\u2013899; incidental surrounding definitions returned. No full3581-line document review.",
+      "observation": "Feature/property/observation/result distinction and phenomenon time versus result time.",
+      "limitations": "Design vocabulary only; not measurement-dataset access/quality or sensor-stack selection.",
+      "source_bytes_sha256": null,
+      "hash_limit": "Web-tool extracted response only; original bytes not downloaded or hashed."
+    }
+  ],
+  "parent_shared_findings_not_independently_cited": [
+    {
+      "urls": [
+        "https://docs.overturemaps.org/gers/",
+        "https://www.epa.gov/frs/frs-description"
+      ],
+      "status": "Parent sent bounded documentary descriptions; author did not independently browse or rely on these as primary evidence. Root may integrate its own captures."
+    }
+  ],
+  "restrictions_observed": {
+    "repository_enumeration": false,
+    "held_file_metadata": false,
+    "source_rows_or_payloads": false,
+    "data_downloads": false,
+    "renewed_source_permissions": false,
+    "accounts_outreach_spend_publication": false,
+    "runtime_install_implementation": false,
+    "subagents_spawned": false,
+    "canonical_writes": false
+  },
+  "launcher_recovery": {
+    "attempts": 2,
+    "error": "exec_command process creation failed with inherited cwd; no command ran.",
+    "recovery": "Explicit workdir /, shell /bin/sh and login false succeeded for exact AGENTS.md read. No repository enumeration or path search used."
+  },
+  "evidence_reuse_limits": "E1/E2/E3 are accepted historical summaries at original scopes, not fresh source observations or Toronto/product-first authority. Known diagnostics/codebooks are exposed development/challenge evidence, never untouched tests. No full original112/552/OBS/RC archive audit claimed.",
+  "requirements_emitted": [],
+  "acceptance_status": "Bounded author contribution complete, integrated independent review and root acceptance pending. No ontology/portfolio/source/market adoption.",
+  "contribution": {
+    "path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-ontology-value.md",
+    "sha256": "6a67075a271c4ade1158baf803b641f48aabfcc5479948ad65ca7bc2b4341c1c",
+    "word_count_whitespace": 3203
+  }
+}

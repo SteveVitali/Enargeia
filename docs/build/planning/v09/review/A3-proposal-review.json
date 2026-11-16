@@ -1,0 +1,33 @@
+{
+  "schema": "enargeia-v09-A3-proposal-review/1",
+  "verdict": "PASS",
+  "meaning": "PASS for this exact unadopted proposal to be presented for explicit approval; not adoption, dispatch, runtime proof or resolution under existing source authority.",
+  "reviewed_proposal": {
+    "path": "analysis/proposed-A3-clarification.md",
+    "sha256": "b10063822d0dd00f58735e5e7518b01233a2dac74423b12c936f6cf97a712907"
+  },
+  "review_scope": "Bounded C4 repair wording, exact current/legacy field boundary and A3/A4/query composed obligations only. No full audit restarted.",
+  "findings": [],
+  "correction_completed": "Proposal now names exact full A0\u2192A1\u2192A1R\u2192A2\u2192A3\u2192A4\u2192A5\u2192A6 sequence and treats retained delivery as a separate composed obligation.",
+  "reasons": [
+    "It adds exactly the missing trusted owner binding for one synthetic record/operation, with no caller-selected field or generalized production selector.",
+    "Whole-wrapper body/hash remains unchanged and checked before mapping. The old field is preserved rather than replaced or rehashed. The generic resolve-all-reference rule is narrowed only at this stated positive A3 boundary.",
+    "Every actually consumed current reference still requires complete exact owner/schema/version/digest closure; absent or conflicting current bodies fail. Explicit historical interpretation retains unavailable status for the absent original body, with no AB substitution.",
+    "The four selected fields are mutually coherent: current candidate equals A4 release_manifest, record149 body and D201 example13; wrapper generation/vector/ordered receipt binding remains required.",
+    "Existing D201 current authority/causal/component checks and A4 TX-P policy/root/fence/cancellation/prior-head checks remain separate. Actual A3 execution cannot be replaced by the designed response, static schema pass or prior token.",
+    "Required negatives cover old-field misuse, wrong wrapper/binding/current fields/receipts/authority and forbidden state/outbox/head effects. Whole ordered A and subsequent query evidence remains owed.",
+    "Explicit approval and authoritative amendment with successor identity/provenance precede affected packet changes; prior approval and accepted upstream assurance are not overstated."
+  ],
+  "implementation_acceptance_clarifications": [
+    "The declared state_after_validate:ready and required_components_complete:true values are expected fixture/oracle metadata, never a substitute for actual component/receipt/vector validation. Existing no-authored-response clause already requires this. Include a test retaining those metadata values while removing or invalidating a required component/receipt; actual validation must fail.",
+    "Test A3\u2192A4 identity continuity directly: substituting a different valid-looking candidate or changing current controls after A3 must not let A4 publish on a stale A3 pass. This exercises the stated equality and separately current TX-P guards; it adds no wire field or persisted approval mechanism.",
+    "Negative old-field use is a test of the trusted adapter/internal validator boundary, not a new public historical-selection API. Explicit historical-ref resolution can be tested through existing resolver behavior."
+  ],
+  "mechanical_evidence": "review/A3-proposal-mechanical.json",
+  "assurance_limits": [
+    "Exact source comparison and documentary semantic review only; no handler/browser/runtime execution.",
+    "Reuse root159-file absent-body locator assurance at its stated scope; this bounded turn did not repeat its global search.",
+    "C4 remains BLOCKED_SOURCE_BINDING until explicit approval and the authoritative amendment and affected recheck. PASS does not silently amend a source or a ticket.",
+    "C1/C2/C3 final materialized candidates were not rechecked in this bounded turn."
+  ]
+}

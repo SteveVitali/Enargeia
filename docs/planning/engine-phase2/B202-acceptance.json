@@ -1,0 +1,123 @@
+{
+  "unit": "B202",
+  "accepted_at": "2026-11-15T20:23:05Z",
+  "accepted_by": "/root",
+  "status": "accepted-exploratory-research",
+  "primary": {
+    "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-synthesis.md",
+    "path": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+    "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e"
+  },
+  "installed_artifacts": [
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-synthesis.md",
+      "path": "docs/research/engine-phase2/12_data_ontology_opportunities.md",
+      "sha256": "22e5ed72ef75aceaf18915191cb8144f1271dcfcaafa9c7eaa321646b1b5f41e"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-synthesis-inputs.json",
+      "path": "docs/research/engine-phase2/B202-synthesis-inputs.json",
+      "sha256": "e1d4d21947cc1c8ef9940ec43927e2227d3aaf1e761b942e06d9a941cb1f5963"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-opportunities.md",
+      "path": "docs/research/engine-phase2/B202-opportunities.md",
+      "sha256": "dcd57e64156b12816c6a2230d6a8e17921e5ffc65dad4d1d57ed0eda5e0df2b5"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-opportunities-inputs.json",
+      "path": "docs/research/engine-phase2/B202-opportunities-inputs.json",
+      "sha256": "34a8aec9267eb79e6a504d79054ce4616bc7e9f8eee4a8322c4ec789cdd53318"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-ontology-value.md",
+      "path": "docs/research/engine-phase2/B202-ontology-value.md",
+      "sha256": "6a67075a271c4ade1158baf803b641f48aabfcc5479948ad65ca7bc2b4341c1c"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-ontology-value-inputs.json",
+      "path": "docs/research/engine-phase2/B202-ontology-value-inputs.json",
+      "sha256": "9628859866d90be85af250b19326ef8e8f9a9f2cb80911045f6baf59fc5b4eeb"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-root-evidence.json",
+      "path": "docs/research/engine-phase2/B202-root-evidence.json",
+      "sha256": "9365261bdcb87a785170125fa4e24aa3b159ab783be18fd4fb117c9c814349c2"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-review.md",
+      "path": "docs/research/engine-phase2/B202-review.md",
+      "sha256": "9978462ef432934e928a5b20a111a17d0b034a28c5b045d64b5a5fc57f3f6e7f"
+    },
+    {
+      "source_path": "/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T/Enargeia-B202-discovery-iskip5ws/B202-review-inputs.json",
+      "path": "docs/research/engine-phase2/B202-review-inputs.json",
+      "sha256": "d2332e146d0f9f98caa363573ef756b78a685c63705e2763a55f042f3d958843"
+    }
+  ],
+  "independent_review": {
+    "agent": "/root/b202_independent_review",
+    "model": "gpt-6-astra",
+    "effort": "high",
+    "verdict": "PASS for bounded B202 research acceptance; no material findings or required corrections; no adoption/source activation/empirical readiness.",
+    "review_sha256": "9978462ef432934e928a5b20a111a17d0b034a28c5b045d64b5a5fc57f3f6e7f",
+    "findings": [],
+    "recheck": "not needed; no material findings"
+  },
+  "author_model_effort": "Two fresh GPT-6 Astra High bounded authors; no Extra High/Ultra escalation",
+  "coverage": "Ten candidate families; three conditional focused portfolios plus genuine alternatives; grain/identity/time/relationship/extension distinctions; evidence limits; finite next discriminators",
+  "limits": "No ontology/source/geography/market adoption; no data/joins/economics/runtime/generalization proof; original restrictions/J01/H1-H8/112/552/OBS/RC/C16/full current-evidence tail preserved",
+  "unchanged_packet_check": "B202-frozen-packet-check.json",
+  "mutable_planning_amendments": {
+    "docs/planning/engine-phase2/units.json": {
+      "previous_sha256": "48fbbb2656d4665e227115a4561bf2f7f3bd152acf4ecdb518e91052ff9447b1",
+      "current_sha256": "0635a84ff9c2162c1575e04c7920ae14d3a8463d5b93ee6ec28ec72c87b35e1a"
+    },
+    "docs/planning/engine-phase2/research-ledger.md": {
+      "previous_sha256": "5f61f9b380744451a767c0b829bf6b0414accda5b4510cb92373dc42ee08f185",
+      "current_sha256": "0e2c0c01cf734662382469524ad12733e4665192ea191335adde3afc8a38d2ec"
+    },
+    "docs/planning/engine-phase2/META_PLAN.md": {
+      "previous_sha256": "4f74bf83632e674d126d68a7ee84fb81123354259efc7d1321e811a72fdcab87",
+      "current_sha256": "ef008d92f771405c15e2fad2c42b02ebcf91d9096c0d9c3e2f21a054df3db0a3"
+    },
+    "docs/design/engine-phase2/14_founder_adoption.md": {
+      "previous_sha256": "7200d7e88b018ce584141257334f3ca03b4afe74d086adb835a917f063de9e0f",
+      "current_sha256": "528e6e05cab3e389613261adaca5cdcd1fe2f26a4a06933fc54a17594b7dfd75"
+    },
+    "docs/design/engine-phase2/REVIEW_START_HERE.md": {
+      "previous_sha256": "9e2fb967518bf7f17a1313bad81ea0b3016750aca81d53310fac612a79e4ce56",
+      "current_sha256": "afac6a9d64f24b96b3c54e74948f43b909a412ff33514cd08388818bdfa4f7ce"
+    },
+    "docs/planning/REVIEW_INDEX.md": {
+      "previous_sha256": "9bc2b2e5d9c2df43b4caf65de4287384375086ec966cfae84fe06a7a9db30247",
+      "current_sha256": "2c313b439e610e27a7f9b210c033f459ff42940b3d31c7e8a8c2415d64139061"
+    }
+  },
+  "historical_assurance": "Earlier O203 index pins then-current planning bytes; these explicit supplemental planning changes do not mutate accepted normative packet or invalidate unchanged design assurance.",
+  "source_envelope_usage": {
+    "author_opportunities_unique_pages": 10,
+    "author_ontology_unique_pages": 2,
+    "coordinator_unique_pages": 4,
+    "reviewer_unique_pages": 6,
+    "data_payloads": 0
+  },
+  "cost_accounting": {
+    "clock_start": "2026-11-15T20:06:17Z",
+    "accepted_at": "2026-11-15T20:23:05Z",
+    "allocation_method": "Conservative role windows start at common preflight rather than invent exact active times; includes review wait/recovery; actual tokens/money/active compute unknown",
+    "role_window_ends": {
+      "opportunities": "2026-11-15T20:14:38Z",
+      "ontology": "2026-11-15T20:14:12Z",
+      "review": "2026-11-15T20:21:15Z",
+      "coordinator": "2026-11-15T20:23:05Z"
+    }
+  },
+  "planning_validation": {
+    "status": "PASS: zero violations/warnings; eight named structure/identity checks pass",
+    "report": "B202-planning-validation.json",
+    "inputs": "B202-validation-inputs.json",
+    "inputs_sha256": "3e402898a69f4c0cd4083a729d6ed211a5f8f40791edd928efb7761ebf34520f",
+    "scope": "Isolated ledger and selected named contract/state checks; not source/empirical/runtime proof"
+  }
+}
