@@ -10,3 +10,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-002](ADR-002-fund01-1-base-artifact-interface.md) | FUND01.1 denied base artifact and its consumer interface | FUND01.1 | Accepted |
 | [ADR-003](ADR-003-fund01-2-integrated-installation.md) | FUND01.2 integrated J1 installation: manifest, atomic installer and verification | FUND01.2 | Accepted |
 | [ADR-004](ADR-004-ci-push-trigger-main-only.md) | CI push trigger limited to main (amends ADR-001's trigger clause) | FUND01.2 | Accepted |
+| [ADR-005](ADR-005-fund02-1-additive-storage-schema-installation.md) | FUND02.1 additive platform + engine storage schema: exact installer, J1 delta and one deferred body | FUND02.1 | Accepted |
+| [ADR-006](ADR-006-fund02-1-review-hardening-amends-adr-005.md) | FUND02.1 review hardening (amends ADR-005's verification and two of its statements) | FUND02.1 | Accepted |

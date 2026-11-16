@@ -14,7 +14,9 @@ Tests never share state through committed data: ``pg_cluster.database()`` and
 end, and per-test connections roll back. Role connections are checked to be non-superuser.
 
 ``j1_db`` is a session database holding the complete integrated J1 installation (FUND01.2
-``install``), for any later ticket that builds on the J1 schema.
+``install``), for any later ticket that builds on the J1 schema. ``storage_db`` additionally holds
+PostGIS (created by the superuser, a prerequisite) and the FUND02.1 platform + engine storage
+schema; ``build_storage_database`` builds a fresh one for tests that need their own.
 
 A killed run can leave a container behind; remove it with
 ``docker rm -f $(docker ps -q --filter label=enargeia-test=1)``.
@@ -211,3 +213,63 @@ def j1_db(pg_cluster: PgCluster) -> J1Db:
     with pg_cluster.connect(name, role=migrator) as conn:
         evidence = install(conn)
     return J1Db(name=name, migrator=migrator, probe=probe, evidence=evidence)
+
+
+@dataclass(frozen=True)
+class StorageDb:
+    """A committed J1 + PostGIS + FUND02.1 storage-schema installation in a throwaway database.
+
+    Same roles as ``J1Db``: ``migrator`` owns every installed object (NOSUPERUSER NOBYPASSRLS),
+    ``probe`` has no privileges. PostGIS is created by the superuser (it is not a trusted
+    extension), after J1 and before FUND02.1, as the deployment prerequisite (ADR-005).
+    """
+
+    name: str
+    migrator: str
+    probe: str
+    j1_evidence: Any  # engine.foundation.fund01_2.InstallationEvidence
+    evidence: Any  # engine.foundation.fund02_1.StorageEvidence
+
+
+def create_postgis(cluster: PgCluster, dbname: str) -> None:
+    """The administrator prerequisite: ``CREATE EXTENSION postgis`` (schema ``public``)."""
+    with psycopg.connect(cluster.dsn(dbname), autocommit=True) as admin:
+        admin.execute("CREATE EXTENSION postgis SCHEMA public")
+
+
+def build_storage_database(
+    cluster: PgCluster, prefix: str = "storage", *, storage: bool = True
+) -> StorageDb:
+    """J1 installed and PostGIS created; the FUND02.1 storage schema too unless ``storage``
+    is false (then ``evidence`` is ``None`` and the database is ready for an installer test)."""
+    from engine.foundation.fund01_2 import install as install_j1
+    from engine.foundation.fund02_1 import install as install_storage
+
+    migrator = cluster.role(f"{prefix}_migrator")
+    probe = cluster.role(f"{prefix}_probe")
+    name = cluster.database(prefix, owner=migrator)
+    with cluster.connect(name, role=migrator) as conn:
+        j1_evidence = install_j1(conn)
+    create_postgis(cluster, name)
+    evidence = None
+    if storage:
+        with cluster.connect(name, role=migrator) as conn:
+            evidence = install_storage(conn)
+    return StorageDb(
+        name=name, migrator=migrator, probe=probe, j1_evidence=j1_evidence, evidence=evidence
+    )
+
+
+@pytest.fixture(scope="session")
+def storage_db(pg_cluster: PgCluster) -> StorageDb:
+    return build_storage_database(pg_cluster, "storage_installed")
+
+
+@pytest.fixture(scope="session")
+def storage_factory(pg_cluster: PgCluster) -> Any:
+    """``factory(prefix, storage=True) -> StorageDb``: a fresh database of its own."""
+
+    def factory(prefix: str = "storage", *, storage: bool = True) -> StorageDb:
+        return build_storage_database(pg_cluster, prefix, storage=storage)
+
+    return factory
