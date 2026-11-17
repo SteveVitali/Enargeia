@@ -50,9 +50,9 @@ def test_registry_denominator_is_fixed() -> None:
     assert len(registry.route_aliases) == 17
     assert len(registry.pruned_operations) == 9
     assert len(registry.owners) == 478
-    assert "fixed_denominator_rule" in registry.fixed_denominator_rule or (
-        registry.fixed_denominator_rule
-    )
+    assert registry.producer_denominator == 79
+    assert len(registry.inherited_duties) == 28
+    assert registry.fixed_denominator_rule.startswith("Freeze accepted producer")
     modules = registry.shell_modules()
     assert len(modules) == 6
     for _module, route in modules:
@@ -61,11 +61,13 @@ def test_registry_denominator_is_fixed() -> None:
 
 def test_owner_index_covers_every_operation() -> None:
     registry = load_registry()
-    for op_id in registry.operations:
-        assert registry.owners[op_id], op_id
-        assert registry.owners[op_id] != "ADMIN01A-1" or True  # owner named, not ours
     doc = json.loads((REPO_ROOT / OWNERS_PATH).read_bytes())
     assert len(doc) == 478
+    for op_id in registry.operations:
+        owner = registry.owners[op_id]
+        assert owner == doc[op_id], op_id
+        # The shell registers other tickets' work; it never names itself the owner.
+        assert owner != "ADMIN01A-1", op_id
 
 
 def test_registry_refuses_missing_owner() -> None:
@@ -83,6 +85,17 @@ def test_registry_refuses_unpinned_capability_bytes(tmp_path: Path) -> None:
     owners = tmp_path / OWNERS_PATH
     owners.parent.mkdir(parents=True)
     owners.write_bytes((REPO_ROOT / OWNERS_PATH).read_bytes())
+    with pytest.raises(RegistryError):
+        CapabilityRegistry.load(root=tmp_path)
+
+
+def test_registry_refuses_unpinned_owner_bytes(tmp_path: Path) -> None:
+    caps = tmp_path / CAPABILITIES_PATH
+    caps.parent.mkdir(parents=True)
+    caps.write_bytes((REPO_ROOT / CAPABILITIES_PATH).read_bytes())
+    owners = tmp_path / OWNERS_PATH
+    owners.parent.mkdir(parents=True)
+    owners.write_bytes((REPO_ROOT / OWNERS_PATH).read_bytes() + b" ")
     with pytest.raises(RegistryError):
         CapabilityRegistry.load(root=tmp_path)
 
@@ -138,8 +151,10 @@ def test_only_injected_providers_make_available() -> None:
 
 def test_pruned_operations_are_unsupported_not_dropped() -> None:
     registry = load_registry()
-    for op_id in registry.pruned_operations:
-        assert registry.availability(op_id).state == "unsupported"
+    for op_id, reason in registry.pruned_operations.items():
+        availability = registry.availability(op_id)
+        assert availability.state == "unsupported"
+        assert reason in (availability.reason_code or "")
         assert registry.resolve("GET", f"/v1/engine/{op_id}") is None
 
 
@@ -151,3 +166,21 @@ def test_capability_view_preserves_every_declared_member() -> None:
     for entry in view["capabilities"]:
         declared = registry.require_capability(entry["capability_id"])
         assert [o["operation_id"] for o in entry["operations"]] == list(declared.operation_ids)
+
+
+def test_normative_packet_has_no_stray_packet_object_siblings() -> None:
+    """The decode hardening is provable: no $packet_object node carries keys beyond
+    {$packet_object, set} today (the loader still refuses them if they appear)."""
+    document = load_normative_packet().raw
+
+    def walk(node: object) -> int:
+        if isinstance(node, dict):
+            if "$packet_object" in node:
+                assert set(node) <= {"$packet_object", "set"}
+                return 1 + sum(walk(v) for v in node.values())
+            return sum(walk(v) for v in node.values())
+        if isinstance(node, list):
+            return sum(walk(v) for v in node)
+        return 0
+
+    assert walk(document) > 0  # packet_object nodes exist and were checked

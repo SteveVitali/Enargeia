@@ -38,7 +38,7 @@ def build_settings(
     registry: CapabilityRegistry,
     route_table: RouteTable,
     asset_root: str,
-    urlconf: str = "engine.admin.admin01a.urlconf_test",
+    urlconf: str,
     debug: bool = False,
 ) -> dict[str, Any]:
     """The complete settings mapping for the mounted shell process."""
@@ -80,7 +80,14 @@ def build_settings(
 
 
 def check_settings(settings: Any) -> None:
-    """Refuse to mount unless every FUND03 browser-security setting holds."""
+    """Refuse to mount unless every FUND03 browser-security setting holds.
+
+    Accepts either a configured Django settings object or the mapping
+    ``build_settings`` returns."""
+    if isinstance(settings, dict):
+        import types
+
+        settings = types.SimpleNamespace(**settings)
     problems = settings_problems(settings)
     if problems:
         raise ProjectError("; ".join(problems))

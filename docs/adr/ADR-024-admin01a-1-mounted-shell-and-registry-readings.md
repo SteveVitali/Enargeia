@@ -71,6 +71,21 @@ needed a recorded decision; none changes canonical bytes.
   no second identity authority or codec, no writer grants (D-AMEND01-2 stays with its
   first-writer owner), no React/Node work (115b).
 
+## Recorded notes (2026-11-17, independent review)
+
+- Middleware transport refusals (404/405/415/400/403) emit FUND03's minimal
+  `{"code": …}` bodies, not `urn:enargeia:engine:error` Problems — an unregistered
+  or transport-rejected surface cannot carry a typed operation problem. Typed
+  `Problem` bodies begin at the dispatched view.
+- §2's phrase "the 14-code enum" is stale contract wording: the adopted
+  `E201-contracts.json` `Problem.code` enum has 15 members
+  (`E201-contracts.json:138-155`); the implementation's `PROBLEM_CODES` matches the
+  schema exactly. The wording, not the code, was stale.
+- The mounted authorization-negative legs now exercise `sem_c07_6`
+  (exact_permission_denied, independent_actor_required) and `sem_c10_5`
+  (original_operation_current_permission_denied) over real HTTP through the URLconf
+  + middleware, per the packet's own operation ids.
+
 ## Revisit trigger
 
 - An adopted E201 revision pins a different code→status mapping, a different

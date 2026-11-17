@@ -371,8 +371,11 @@ def _manifest_at(root: Path) -> dict[str, Any]:
     manifest_path = root / "manifest.json"
     if not manifest_path.is_file():
         return {"assets": {}}
-    manifest: dict[str, Any] = json.loads(manifest_path.read_bytes())
-    return manifest
+    try:
+        manifest: dict[str, Any] = json.loads(manifest_path.read_bytes())
+    except (OSError, json.JSONDecodeError):
+        return {"assets": {}}
+    return manifest if isinstance(manifest, dict) else {"assets": {}}
 
 
 def asset_paths(asset_root: str | Path) -> tuple[str, ...]:
@@ -392,7 +395,10 @@ def asset(request: Any, **_kwargs: Any) -> Any:
     if entry is None:
         return problem_response(problem("absent", f"asset {name} is not declared"))
     root = root.resolve()
-    target = (root / entry["path"]).resolve()
+    try:
+        target = (root / entry["path"]).resolve()
+    except (OSError, TypeError, KeyError):
+        return problem_response(problem("absent", f"asset {name} is not declared"))
     if root not in target.parents and target != root:
         return problem_response(problem("absent", f"asset {name} is not declared"))
     if not target.is_file():

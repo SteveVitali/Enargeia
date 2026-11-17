@@ -1,5 +1,6 @@
 """The mounted registry: owner-named 503s, alias dispatch, provider-injected positive
-paths and the packet's authorization negative oracles (AC1/AC2 engineered legs)."""
+paths and the packet's authorization negatives — all exercised over real HTTP through
+the URLconf + BrowserSecurityMiddleware (AC1/AC2 engineered legs)."""
 
 from __future__ import annotations
 
@@ -12,33 +13,26 @@ from engine.admin.admin01a import (
     CapabilityRegistry,
     OperationProvider,
     RegistryError,
-    load_registry,
 )
 from engine.admin.admin01a.capabilities import CAPABILITIES_PATH, REPO_ROOT
 from engine.admin.admin01a.problems import problem
 
-from .conftest import json_get, json_post, signup_and_login
+from .conftest import fill_route, json_get, json_post, remount, signup_and_login
 
 
-def _route_for(mounted: Any, op_id: str) -> tuple[str, str]:
-    registry = mounted.registry  # type: ignore[attr-defined]
-    op = registry.operations[op_id]
-    return op.method, op.route
+def _hit(client: Any, method: str, route: str, token: str) -> Any:
+    path = fill_route(route)
+    return json_get(client, path, token) if method == "GET" else json_post(client, path, token)
 
 
 def test_unlanded_operations_answer_owner_named_503(mounted: Any) -> None:
-    client = mounted.client  # type: ignore[attr-defined]
+    client = mounted.client
     token = signup_and_login(mounted)
-    registry = mounted.registry  # type: ignore[attr-defined]
+    registry = mounted.registry
     checked = 0
     for op_id in ("e201_ops_1", "e201_result_read", "ont_reg_1", "arch_c01_1"):
-        if op_id not in registry.operations:
-            continue
-        method, route = _route_for(mounted, op_id)
-        route = route.split("{")[0] + ("x" if "{" in route else "")
-        response = (
-            json_get(client, route, token) if method == "GET" else json_post(client, route, token)
-        )
+        op = registry.operations[op_id]
+        response = _hit(client, op.method, op.route, token)
         assert response.status_code == 503, (op_id, response.status_code)
         body = response.json()
         assert body["type"] == "urn:enargeia:engine:error"
@@ -51,34 +45,31 @@ def test_unlanded_operations_answer_owner_named_503(mounted: Any) -> None:
 
 
 def test_mutation_routes_also_fail_closed(mounted: Any) -> None:
-    client = mounted.client  # type: ignore[attr-defined]
+    client = mounted.client
     token = signup_and_login(mounted)
-    registry = mounted.registry  # type: ignore[attr-defined]
+    registry = mounted.registry
     posts = [o for o in registry.operations.values() if o.method == "POST"]
     assert posts
     op = posts[0]
-    route = op.route.split("{")[0] + ("x" if "{" in op.route else "")
-    response = json_post(client, route, token, {})
+    response = json_post(client, fill_route(op.route), token, {})
     assert response.status_code == 503
     assert response.json()["code"] == "dependency_unavailable"
 
 
 def test_alias_route_dispatches_to_canonical_operation(mounted: Any) -> None:
-    client = mounted.client  # type: ignore[attr-defined]
+    client = mounted.client
     token = signup_and_login(mounted)
-    registry = mounted.registry  # type: ignore[attr-defined]
+    registry = mounted.registry
     alias = registry.route_aliases[0]
-    method = alias.method or registry.operations[alias.operation_id].method
-    route = alias.route.split("{")[0] + ("x" if "{" in alias.route else "")
-    response = (
-        json_get(client, route, token) if method == "GET" else json_post(client, route, token)
-    )
+    canonical = registry.operations[alias.operation_id]
+    method = alias.method or canonical.method
+    response = _hit(client, method, alias.route, token)
     assert response.status_code == 503
     assert response.json()["operation_id"] == alias.operation_id
 
 
 def test_capability_discovery_is_complete_and_honest(mounted: Any) -> None:
-    client = mounted.client  # type: ignore[attr-defined]
+    client = mounted.client
     token = signup_and_login(mounted)
     response = json_get(client, "/v1/workbench/capabilities", token)
     assert response.status_code == 200
@@ -92,9 +83,8 @@ def test_capability_discovery_is_complete_and_honest(mounted: Any) -> None:
             if op["state"] != "available":
                 assert op["reason_code"]
     one = json_get(client, "/v1/workbench/capabilities/ARCH-C01", token)
-    assert one.status_code in (200, 404)  # entry id may differ; 404 is also typed
-    if one.status_code == 200:
-        assert one.json()["capability_id"] == "ARCH-C01"
+    assert one.status_code == 200
+    assert one.json()["capability_id"] == "ARCH-C01"
     absent = json_get(client, "/v1/workbench/capabilities/NOT-A-THING", token)
     assert absent.status_code == 404
     assert absent.json()["code"] == "absent"
@@ -127,35 +117,66 @@ class _Guarded(OperationProvider):
         )
 
 
-@pytest.fixture
-def provided(mounted: Any) -> Any:
-    """The mounted shell over a registry with two injected supported providers."""
-    registry = mounted.registry  # type: ignore[attr-defined]
-    _ = registry
-    return mounted
+class _Garbage(OperationProvider):
+    """A provider whose outcome cannot be typed → outcome_unknown."""
+
+    def dispatch(self, binding: Any, context: Any, request: Any) -> Any:
+        return 42
 
 
-def test_injected_provider_serves_positive_path(mounted: Any) -> None:
-    # Rebuild the registry with providers injected — the only way to "available".
-    registry = load_registry(providers={"e201_result_read": _Echo(), "e201_delivery_read": _Echo()})
-    assert registry.availability("e201_result_read").state == "available"
-    assert registry.availability("e201_delivery_read").state == "available"
+def test_mounted_positive_provider_legs(mounted: Any) -> None:
+    """The packet's capability-discovery positive rows (e201_result_read /
+    e201_delivery_read state `available`) through real mounted routes."""
+    token = signup_and_login(mounted)
+    providers = {"e201_result_read": _Echo(), "e201_delivery_read": _Echo()}
+    with remount(mounted, providers) as env:
+        for op_id in ("e201_result_read", "e201_delivery_read"):
+            op = env.registry.operations[op_id]
+            response = _hit(env.client, op.method, op.route, token)
+            assert response.status_code == 200, (op_id, response.status_code)
+            body = response.json()
+            assert body["operation_id"] == op_id
+            assert body["principal_id"].startswith("prn_")
+        discovery = json_get(env.client, "/v1/workbench/capabilities", token).json()
+        states = {
+            o["operation_id"]: o["state"]
+            for e in discovery["capabilities"]
+            for o in e["operations"]
+        }
+        assert states["e201_result_read"] == "available"
+        assert states["e201_delivery_read"] == "available"
+        assert states["e201_ops_1"] == "blocked"
 
 
-def test_authorization_negative_oracles() -> None:
-    """The three packet authorization negatives surface as typed 403 Problems."""
-    for guard in (
-        "exact_permission_denied",
-        "independent_actor_required",
-        "original_operation_current_permission_denied",
-    ):
-        provider = _Guarded(guard)
-        registry = load_registry(providers={"e201_result_read": provider})
-        binding = registry.resolve("GET", registry.operations["e201_result_read"].route)
-        assert binding is not None and binding.provider is provider
-        outcome = provider.dispatch(binding, None, None)
-        assert outcome.status == 403 and outcome.code == "forbidden"
-        assert guard in outcome.detail
+def test_mounted_authorization_negative_oracles(mounted: Any) -> None:
+    """The packet's three authorization negatives through the mounted routes:
+    `sem_c07_6` → exact_permission_denied and independent_actor_required;
+    `sem_c10_5` → original_operation_current_permission_denied — each a typed 403."""
+    token = signup_and_login(mounted)
+    cases = (
+        ("sem_c07_6", "exact_permission_denied"),
+        ("sem_c07_6", "independent_actor_required"),
+        ("sem_c10_5", "original_operation_current_permission_denied"),
+    )
+    for op_id, guard in cases:
+        with remount(mounted, {op_id: _Guarded(guard)}) as env:
+            op = env.registry.operations[op_id]
+            response = _hit(env.client, op.method, op.route, token)
+            assert response.status_code == 403, (op_id, guard, response.status_code)
+            body = response.json()
+            assert body["type"] == "urn:enargeia:engine:error"
+            assert body["code"] == "forbidden"
+            assert body["operation_id"] == op_id
+            assert guard in body["detail"]
+
+
+def test_mounted_untypable_provider_outcome(mounted: Any) -> None:
+    token = signup_and_login(mounted)
+    with remount(mounted, {"e201_result_read": _Garbage()}) as env:
+        op = env.registry.operations["e201_result_read"]
+        response = _hit(env.client, op.method, op.route, token)
+        assert response.status_code == 500
+        assert response.json()["code"] == "outcome_unknown"
 
 
 def test_removing_the_owner_mapping_fails_decisively() -> None:

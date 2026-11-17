@@ -44,6 +44,8 @@ def _decode(node: Any, dictionary: dict[str, Any], used: set[str]) -> Any:
             except KeyError:
                 raise PacketError(f"$packet_value {key!r} absent from dictionary") from None
         if "$packet_object" in node:
+            if set(node) - {"$packet_object", "set"}:
+                raise PacketError(f"$packet_object node has stray keys {sorted(node)}")
             key = node["$packet_object"]
             used.add(key)
             try:

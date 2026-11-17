@@ -124,6 +124,7 @@ class CapabilityRegistry:
     fixed_denominator_rule: str
     additional_ids: tuple[str, ...]
     producer_denominator: int
+    inherited_duties: tuple[Any, ...]
     operation_aliases: dict[str, str]
     providers: dict[str, OperationProvider] = field(default_factory=dict)
     _by_route: dict[tuple[str, str], tuple[str, str | None]] = field(default_factory=dict)
@@ -245,10 +246,14 @@ class CapabilityRegistry:
             fixed_denominator_rule=document.get("fixed_denominator_rule", ""),
             additional_ids=tuple(document.get("additional_capability_ids", ())),
             producer_denominator=int(document.get("producer_denominator", 0)),
+            inherited_duties=tuple(document.get("inherited_manual_duties", ())),
             operation_aliases=dict(document.get("operation_aliases", {})),
             providers=dict(providers),
             _producer_of=producer_of,
         )
+        leaked = set(registry.pruned_operations) & set(operations)
+        if leaked:
+            raise RegistryError(f"pruned operations also declared as operations: {sorted(leaked)}")
         registry._index_routes()
         return registry
 
@@ -318,7 +323,7 @@ class CapabilityRegistry:
             return ActionAvailability(
                 operation_id=op_id,
                 state="unsupported",
-                reason_code="pruned: operation intentionally not part of the engine API",
+                reason_code=f"pruned: {self.pruned_operations[op_id]}",
                 prerequisite_refs=(),
                 owner_role=owner_role,
                 precondition_operation_id=None,
@@ -359,6 +364,7 @@ class CapabilityRegistry:
                 "canonical_routes": len({(o.method, o.route) for o in self.operations.values()}),
                 "route_aliases": len(self.route_aliases),
                 "pruned_operations": len(self.pruned_operations),
+                "inherited_manual_duties": len(self.inherited_duties),
                 "operation_aliases": len(self.operation_aliases),
                 "fixed_denominator_rule": self.fixed_denominator_rule,
             },

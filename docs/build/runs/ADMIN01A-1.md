@@ -65,3 +65,12 @@ ADR-024: 5 vs 7 preauthentication flags; Problem default status/retryable table;
 ## Boundaries held
 
 No merge, no Node/React/toolchain work (115b), no producer handlers, no ORM domain mutation path, no model-admin route, no privileged SSR, no writer grants, no second identity authority/codec, no outbound mail (fixture `MailSink` only), no staging/browser/human/runtime claims, no secrets in ledgers.
+
+
+## Independent review — 2026-11-17 findings → fixes (append-only)
+
+- **F1 (AC2 mounted legs):** `test_mounted_authorization_negative_oracles` now drives the packet's own operation ids (`sem_c07_6` ×2 guards, `sem_c10_5`) through the real URLconf + BrowserSecurityMiddleware; `test_mounted_positive_provider_legs` mounts `e201_result_read`/`e201_delivery_read` injected providers and asserts 200 bodies + `available` discovery; `test_mounted_untypable_provider_outcome` covers the `outcome_unknown` branch; the dead `provided` fixture is removed; `remount(mounted, providers)` in conftest builds the provider registry through `build_route_table`/`build_urlpatterns`.
+- **F2 (overstatements):** `inherited_manual_duties` (28 rows) is now retained registry data (`CapabilityRegistry.inherited_duties`, surfaced in the denominator view); `check_settings` accepts the `build_settings` mapping and is tested both ways (`test_project.py`) — weakened settings raise `ProjectError`.
+- **Minors:** `urlconf` default removed; `$packet_object` sibling-key refusal (verified mechanically: zero stray-sibling nodes exist today — `test_normative_packet_has_no_stray_packet_object_siblings`); malformed manifest entries answer typed `absent`; `pruned ∩ operations == ∅` construction invariant + recorded prune reasons surfaced in `reason_code`; vacuous assertions replaced (`owners[op] == doc[op]`, owner ≠ ADMIN01A-1, ARCH-C01 → 200); route filling substitutes every `{x}` segment (`fill_route`); added mid-request revocation (suspend → next request 401), recovery-complete session revocation, `cycle_key` cookie-rotation, and `operation-owners.json` byte-mutation refusal tests.
+- **Record note:** ADR-024 now records that middleware transport refusals carry FUND03's minimal `{"code":…}` bodies (unregistered surface cannot be typed) and that the contract's "14-code" wording was stale vs the adopted 15-member enum (implementation matched the schema, not the wording).
+- New test count: 36 → 45.

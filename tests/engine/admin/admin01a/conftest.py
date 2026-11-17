@@ -21,6 +21,7 @@ from django.test import Client, override_settings
 
 from engine.admin.admin01a import (
     MailSink,
+    OperationProvider,
     build_route_table,
     build_settings,
     build_urlpatterns,
@@ -171,3 +172,50 @@ def signup_and_login(
     )
     assert response.status_code == 302
     return csrf_token(client)
+
+
+def fill_route(route: str) -> str:
+    """A concrete path for a templated route: every `{x}` segment becomes `x`."""
+    import re
+
+    return re.sub(r"\{[A-Za-z0-9_]+\}", "x", route)
+
+
+def remount(mounted: Any, providers: dict[str, OperationProvider]) -> Any:
+    """A context manager: the same mounted shell over a registry with injected
+    providers — the only way a mounted route can answer a positive response."""
+    import contextlib
+
+    @contextlib.contextmanager
+    def _ctx() -> Any:
+        registry = load_registry(providers=providers)
+        table = build_route_table(registry, asset_paths=asset_paths(ASSET_ROOT))
+        overrides = build_settings(
+            secret_key=secrets.token_urlsafe(50),
+            allowed_hosts=["app.example.test"],
+            trusted_origin=ORIGIN,
+            authority=mounted.authority,
+            mail_sink=mounted.sink,
+            registry=registry,
+            route_table=table,
+            asset_root=ASSET_ROOT,
+            urlconf=URLCONF,
+        )
+        module = types.ModuleType(URLCONF)
+        module.urlpatterns = build_urlpatterns(  # type: ignore[attr-defined]
+            types.SimpleNamespace(
+                ENARGEIA_REGISTRY=registry,
+                ENARGEIA_ASSET_ROOT=ASSET_ROOT,
+                ENARGEIA_ROUTE_TABLE=table,
+            )
+        )
+        sys.modules[URLCONF] = module
+        with override_settings(**overrides):
+            yield types.SimpleNamespace(
+                client=mounted.client,
+                authority=mounted.authority,
+                sink=mounted.sink,
+                registry=registry,
+            )
+
+    return _ctx()

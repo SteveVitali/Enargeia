@@ -4,6 +4,7 @@ negatives and session binding through the real middleware (AC2/AC3 engineered le
 from __future__ import annotations
 
 import secrets
+from datetime import UTC, datetime
 
 from .conftest import ORIGIN, csrf_token, json_get, signup_and_login
 
@@ -164,3 +165,68 @@ def test_recovery_flow_roundtrips_through_the_sink(mounted: object) -> None:
     )
     assert response.status_code == 302
     assert _login(mounted, mailbox, new_password).status_code == 302
+
+
+def test_login_rotates_the_session_key(mounted: object) -> None:
+    """cycle_key is mounted: the session cookie value changes across login."""
+    client = mounted.client  # type: ignore[attr-defined]
+    before = client.cookies.get("__Host-enargeia_session")
+    csrf_token(client)
+    before_value = before.value if before is not None else None
+    mailbox = f"mbx_{secrets.token_hex(4)}@example.test"
+    password = "synthetic-" + secrets.token_urlsafe(12)
+    signup_and_login(mounted, mailbox=mailbox, password=password)
+    after = client.cookies["__Host-enargeia_session"].value
+    assert after != before_value
+
+
+def test_mid_request_revocation_fails_the_next_request(mounted: object) -> None:
+    """A revoked/suspended session's next mounted request is a typed 401, not a stale
+    reuse: authenticate_session is consulted on every request."""
+    client, authority = mounted.client, mounted.authority  # type: ignore[attr-defined]
+    mailbox = f"mbx_{secrets.token_hex(4)}@example.test"
+    password = "synthetic-" + secrets.token_urlsafe(12)
+    token = signup_and_login(mounted, mailbox=mailbox, password=password)
+    boot = json_get(client, "/v1/workbench/bootstrap", token)
+    principal_id = boot.json()["principal_id"]
+    authority.suspend_principal(principal_id, datetime.now(UTC))
+    response = json_get(client, "/v1/workbench/bootstrap", token)
+    assert response.status_code == 401
+    assert response.json()["code"] == "unauthenticated"
+
+
+def test_recovery_complete_revokes_the_live_session(mounted: object) -> None:
+    """The mounted recovery-complete path revokes other sessions: the logged-in
+    client's next request fails closed even though its cookie is still well-formed."""
+    client, sink = mounted.client, mounted.sink  # type: ignore[attr-defined]
+    mailbox = f"mbx_{secrets.token_hex(4)}@example.test"
+    password = "synthetic-" + secrets.token_urlsafe(12)
+    token = signup_and_login(mounted, mailbox=mailbox, password=password)
+    assert json_get(client, "/v1/workbench/bootstrap", token).status_code == 200
+    rtoken = csrf_token(client, "/recover")
+    page = client.post(
+        "/workbench/recovery-request",
+        secure=True,
+        data={"mailbox": mailbox, "csrfmiddlewaretoken": rtoken},
+        HTTP_ORIGIN=ORIGIN,
+        HTTP_REFERER=ORIGIN + "/recover",
+    )
+    assert page.status_code == 200
+    delivery = sink.latest(mailbox)
+    assert delivery is not None
+    token = csrf_token(client)
+    response = client.post(
+        "/workbench/recovery-complete",
+        secure=True,
+        data={
+            "code": delivery.code,
+            "new_password": "synthetic-" + secrets.token_urlsafe(12),
+            "request_key": f"rc2-{mailbox}",
+            "csrfmiddlewaretoken": token,
+        },
+        HTTP_ORIGIN=ORIGIN,
+        HTTP_REFERER=ORIGIN + "/recover",
+    )
+    assert response.status_code == 302
+    after = json_get(client, "/v1/workbench/bootstrap", csrf_token(client))
+    assert after.status_code == 401

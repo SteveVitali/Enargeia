@@ -76,3 +76,43 @@ def test_undeclared_and_traversal_assets_refuse(with_assets: Client) -> None:
         "/workbench/assets/%2e%2e%2fmanifest.json",
     ):
         assert with_assets.get(path, secure=True).status_code in (403, 404), path
+
+
+def test_malformed_manifest_entry_is_a_typed_refusal(mounted: Any, tmp_path: Path) -> None:
+    """A corrupt manifest never 500s: the asset view answers a typed absent Problem."""
+    root = tmp_path / "assets"
+    root.mkdir()
+    (root / "manifest.json").write_text(
+        json.dumps({"assets": {"app.js": {}}}),
+        encoding="utf-8",  # entry lacks "path"
+    )
+    registry = mounted.registry  # type: ignore[attr-defined]
+    paths = asset_paths(root)
+    assert paths == ("/workbench/assets/app.js",)
+    table = build_route_table(registry, asset_paths=paths)
+    overrides = build_settings(
+        secret_key="x" * 50,
+        allowed_hosts=["app.example.test"],
+        trusted_origin=ORIGIN,
+        authority=mounted.authority,  # type: ignore[attr-defined]
+        mail_sink=mounted.sink,  # type: ignore[attr-defined]
+        registry=registry,
+        route_table=table,
+        asset_root=str(root),
+        urlconf=URLCONF,
+    )
+    module = types.ModuleType(URLCONF)
+    module.urlpatterns = build_urlpatterns(  # type: ignore[attr-defined]
+        types.SimpleNamespace(
+            ENARGEIA_REGISTRY=registry,
+            ENARGEIA_ASSET_ROOT=str(root),
+            ENARGEIA_ROUTE_TABLE=table,
+        )
+    )
+    sys.modules[URLCONF] = module
+    with override_settings(**overrides):
+        client = Client(HTTP_HOST="app.example.test")
+        response = client.get("/workbench/assets/app.js", secure=True)
+        assert response.status_code == 404
+        assert response.json()["type"] == "urn:enargeia:engine:error"
+        assert response.json()["code"] == "absent"
