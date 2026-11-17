@@ -107,7 +107,7 @@ class LoadedDocument:
 
 
 def read_document(document: SchemaDocument, root: Path = REPO_ROOT) -> bytes:
-    """The committed bytes of ``document``; a missing file or any other hash is refused."""
+    """The committed bytes of ``document`` (``load_document`` checks their hash)."""
     try:
         data = (root / document.path).read_bytes()
     except OSError as exc:

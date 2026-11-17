@@ -188,7 +188,8 @@ def test_4_a_changed_document_head_is_refused_and_the_registry_is_unchanged(
         with pytest.raises(SchemaRegistrationError) as caught:
             registry.extend("LATER", selections, sources=sources)
         assert caught.value.code == code
-    assert registry.entries() == before and registry.registrars == ("DATA00J0",)
+    assert all(a is b for a, b in zip(registry.entries(), before, strict=True))
+    assert registry.registrars == ("DATA00J0",)
 
 
 # 5 — wrong join grain or clock disagrees with the exact oracle

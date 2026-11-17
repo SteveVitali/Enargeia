@@ -30,7 +30,8 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
-from typing import Final
+from types import MappingProxyType
+from typing import Final, NoReturn
 
 from engine.foundation.fund02.cjson import Json
 
@@ -97,10 +98,12 @@ class SchemaEntry:
         """``(pointer-in-body, $ref)`` for every reference in the body, in document order."""
         return tuple(refs(self._body))
 
-    def problems_against(self, value: object) -> list[str]:
+    def problems_against(self, value: object, *, key_order: bool = True) -> list[str]:
         """Typed differences (value, type, key order, array order, null) between the exact
-        body and a plain ``json``-decoded ``value``; empty means equal."""
-        return value_problems(self._body, value)
+        body and a plain ``json``-decoded ``value``; empty means equal. ``key_order=False``
+        compares objects by JSON object equality (for a consumer whose own packet encoding
+        reorders members); everything else stays exact."""
+        return value_problems(self._body, value, key_order=key_order)
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,34 +118,69 @@ class ResolvedRef:
         return copy.deepcopy(node)
 
 
+_NO_BODY: Final = object()
+
+
 @dataclass(frozen=True, slots=True)
 class Selection:
     """One selection a producer registers: a document, a file selector and, optionally, the
-    exact body the producer's own contract expects there (plain ``json`` values)."""
+    exact body the producer's own contract expects there (plain ``json`` values; ``None`` is a
+    JSON null, not "no expectation"). ``key_order=False`` compares that body by JSON object
+    equality."""
 
     document: SchemaDocument
     selector: str
-    expected: object = field(default=None, compare=False)
-    has_expected: bool = False
+    expected: object = field(default=_NO_BODY, compare=False, kw_only=True)
+    key_order: bool = field(default=True, kw_only=True)
+
+    @property
+    def has_expected(self) -> bool:
+        return self.expected is not _NO_BODY
 
     @classmethod
-    def expecting(cls, document: SchemaDocument, selector: str, body: object) -> Selection:
-        return cls(document, selector, body, True)
+    def expecting(
+        cls, document: SchemaDocument, selector: str, body: object, *, key_order: bool = True
+    ) -> Selection:
+        return cls(document, selector, expected=body, key_order=key_order)
+
+
+_BUILD: Final = object()  # only register()/extend() construct registries
 
 
 class SchemaRegistry:
-    """Immutable ordered registry of schema entries with read-only lookups."""
+    """Immutable ordered registry of schema entries with read-only lookups.
+
+    Built only by ``register``/``extend`` (which run every check); attributes cannot be set
+    after construction and the internal maps are read-only views."""
 
     __slots__ = ("_by_file", "_by_uri", "_documents", "_entries", "_registrars")
+    _documents: tuple[SchemaDocument, ...]
+    _entries: tuple[SchemaEntry, ...]
+    _by_file: Mapping[tuple[str, str], SchemaEntry]
+    _by_uri: Mapping[str, SchemaEntry]
+    _registrars: tuple[str, ...]
 
     def __init__(
-        self, documents: tuple[SchemaDocument, ...], entries: tuple[SchemaEntry, ...]
+        self,
+        documents: tuple[SchemaDocument, ...],
+        entries: tuple[SchemaEntry, ...],
+        *,
+        _build: object = None,
     ) -> None:
-        self._documents = documents
-        self._entries = entries
-        self._by_file = {(e.path, e.selector): e for e in entries}
-        self._by_uri = {e.uri: e for e in entries}
-        self._registrars = tuple(dict.fromkeys(e.registrar for e in entries))
+        if _build is not _BUILD:
+            raise TypeError("a SchemaRegistry is built only by register() or extend()")
+        init = object.__setattr__
+        init(self, "_documents", tuple(documents))
+        init(self, "_entries", tuple(entries))
+        init(self, "_by_file", MappingProxyType({(e.path, e.selector): e for e in entries}))
+        init(self, "_by_uri", MappingProxyType({e.uri: e for e in entries}))
+        init(self, "_registrars", tuple(dict.fromkeys(e.registrar for e in entries)))
+
+    def __setattr__(self, name: str, value: object) -> NoReturn:
+        raise AttributeError(f"SchemaRegistry is immutable (cannot set {name})")
+
+    def __delattr__(self, name: str) -> NoReturn:
+        raise AttributeError(f"SchemaRegistry is immutable (cannot delete {name})")
 
     def __len__(self) -> int:
         return len(self._entries)
@@ -333,20 +371,22 @@ class SchemaRegistry:
                 continue
             entry = SchemaEntry(document, selector, registrar, copy.deepcopy(body))
             problems.extend(f"{entry.uri} typed value: {p}" for p in value_problems(body, plain))
-            if entry.uri in self._by_uri:
+            if entry.uri in self._by_uri:  # defensive: implied by path/identity uniqueness
                 problems.append(f"{entry.uri}: URI already registered")
                 continue
             problems.extend(f"{entry.uri} {p}" for p in shape_problems(body))
             if selection.has_expected:
                 problems.extend(
                     f"{entry.uri} expected body: {p}"
-                    for p in entry.problems_against(selection.expected)
+                    for p in entry.problems_against(
+                        selection.expected, key_order=selection.key_order
+                    )
                 )
             new.append(entry)
         if problems:
             raise SchemaRegistrationError("selection", problems)
 
-        result = SchemaRegistry(tuple(documents), (*self._entries, *new))
+        result = SchemaRegistry(tuple(documents), (*self._entries, *new), _build=_BUILD)
         unresolved = result.closure_problems()
         if unresolved:
             raise SchemaRegistrationError("closure", unresolved)
@@ -365,8 +405,9 @@ def selection_problems(
     entries = registry.entries(registrar)
     have = [(e.path, e.selector) for e in entries]
     want = [(str(x["path"]), str(x["selector"])) for x in expected]
-    problems = [f"missing {p}{s}" for p, s in want if (p, s) not in set(have)]
-    problems += [f"unexpected {p}{s}" for p, s in have if (p, s) not in set(want)]
+    have_set, want_set = set(have), set(want)
+    problems = [f"missing {p}{s}" for p, s in want if (p, s) not in have_set]
+    problems += [f"unexpected {p}{s}" for p, s in have if (p, s) not in want_set]
     if len(set(want)) != len(want):
         problems.append("expected inventory repeats a selection")
     if not problems and have != want:
@@ -382,7 +423,7 @@ def selection_problems(
     return problems
 
 
-EMPTY: Final = SchemaRegistry((), ())
+EMPTY: Final = SchemaRegistry((), (), _build=_BUILD)
 
 
 def register(

@@ -47,10 +47,14 @@ def resolve_pointer(document: Any, pointer: str) -> Any:
     return node
 
 
-def value_problems(exact: Json, plain: object, at: str = "") -> list[str]:
+def value_problems(
+    exact: Json, plain: object, at: str = "", *, key_order: bool = True
+) -> list[str]:
     """Every difference between ``exact`` and ``plain``: value, JSON type, object key order,
     array order and length, null. A plain number must be an exact ``int`` (never a float or a
-    bool); an empty list means the two are the same JSON value written the same way."""
+    bool); an empty list means the two are the same JSON value written the same way. With
+    ``key_order=False`` object members are compared as a set (JSON object equality); array
+    order, types, numbers and nulls stay exact."""
     problems: list[str] = []
     stack: list[tuple[Json, object, str]] = [(exact, plain, at)]
     while stack:
@@ -68,7 +72,7 @@ def value_problems(exact: Json, plain: object, at: str = "") -> list[str]:
                 continue
             stack.extend((x, y, f"{here}/{i}") for i, (x, y) in enumerate(zip(a, b, strict=True)))
         else:
-            if not isinstance(b, dict) or list(a) != list(b):
+            if not isinstance(b, dict) or (list(a) != list(b) if key_order else set(a) != set(b)):
                 problems.append(f"{where}: object keys or key order differ")
                 continue
             stack.extend((a[k], b[k], f"{here}/{escape(k)}") for k in a)

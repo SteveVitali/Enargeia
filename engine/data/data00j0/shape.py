@@ -38,14 +38,15 @@ _COUNT: Final = frozenset(
 )  # fmt: skip
 _NUMBER: Final = frozenset({"maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum"})
 _STRING: Final = frozenset(
-    {"$schema", "$ref", "$comment", "format", "title", "description", "contentEncoding",
+    {"$ref", "$comment", "format", "title", "description", "contentEncoding",
      "contentMediaType"}
 )  # fmt: skip
 _BOOLEAN: Final = frozenset({"uniqueItems", "deprecated", "readOnly", "writeOnly"})
 _ANY: Final = frozenset({"const", "default"})
-# Base-changing, dynamic and meta-schema-only keywords: refused inside a selected body.
+# Base-changing, dynamic and resource-root-only keywords: refused inside a selected body (every
+# registered body is a subschema of its document; 2020-12 forbids $schema below a resource root).
 _BASE_CHANGING: Final = frozenset(
-    {"$id", "$anchor", "$dynamicRef", "$dynamicAnchor", "$vocabulary"}
+    {"$id", "$anchor", "$dynamicRef", "$dynamicAnchor", "$vocabulary", "$schema"}
 )
 KEYWORDS: Final = (
     _SCHEMA
@@ -126,6 +127,7 @@ def shape_problems(body: Json, at: str = "") -> list[str]:
             elif key == "type":
                 problems.extend(_type_problems(here, value))
             elif key == "enum":
+                # 2020-12 says enum SHOULD be non-empty; an empty enum is refused here.
                 if not isinstance(value, list) or not value:
                     problems.append(f"{here}: enum is a non-empty array")
             elif key == "required":
