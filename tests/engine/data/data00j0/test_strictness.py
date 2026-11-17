@@ -172,3 +172,21 @@ def test_the_registry_cannot_be_built_or_changed_outside_register_and_extend(
     with pytest.raises(TypeError):
         registry._by_uri["x"] = fake  # type: ignore[index]
     assert len(j0_registry()) == 114
+
+
+def test_order_insensitive_mode_still_refuses_extra_or_missing_members() -> None:
+    exact = cjson.parse(b'{"a": 1, "b": [1, 2]}')
+    assert value_problems(exact, {"b": [1, 2], "a": 1}, key_order=False) == []
+    assert value_problems(exact, {"b": [1, 2], "a": 1})  # strict by default
+    for other in (
+        {"a": 1, "b": [1, 2], "c": 3},
+        {"a": 1},
+        {"a": 1, "b": [2, 1]},
+        {"a": 2, "b": [1, 2]},
+    ):
+        assert value_problems(exact, other, key_order=False), other
+
+
+def test_copying_an_immutable_registry_returns_it(registry: SchemaRegistry) -> None:
+    assert copy.copy(registry) is registry and copy.deepcopy(registry) is registry
+    assert copy.deepcopy({"r": registry})["r"] is registry

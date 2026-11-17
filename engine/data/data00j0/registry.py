@@ -182,6 +182,12 @@ class SchemaRegistry:
     def __delattr__(self, name: str) -> NoReturn:
         raise AttributeError(f"SchemaRegistry is immutable (cannot delete {name})")
 
+    def __copy__(self) -> SchemaRegistry:
+        return self  # immutable: a copy is the same registry
+
+    def __deepcopy__(self, memo: dict[int, object]) -> SchemaRegistry:
+        return self
+
     def __len__(self) -> int:
         return len(self._entries)
 
