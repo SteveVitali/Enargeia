@@ -168,3 +168,4 @@ Measured context, Opus 5.5 workers (estimates reported by the workers; harness t
 Every Opus worker exceeded the 89.6k target, and FUND01.2, FUND03 and FUND04 likely exceeded 256k. The
 FUND02.1 pilot plan above (measure, stop at the boundary on approach or compaction) applies to SEM00F.
 
+Note 2026-11-17T00:04:29Z: D-FUND01.1-2 has now been flipped to DONE by the coordinator; that resume step is complete.
