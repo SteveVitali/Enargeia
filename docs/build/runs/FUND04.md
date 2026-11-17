@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-16T22:49:39Z
-- **Closed:** (pending)
-- **ci:** (pending)
+- **Closed:** 2026-11-16T23:48:18Z
+- **ci:** pass #8@598c859 (check 43981796828) · stack: #8 is the only open stack PR; ancestors #7 #6 #5 #4 #3 are MERGED with check pass (read 2026-11-16T23:47:23Z via ci-boundary.sh --pr 8 --stack; the --ledger form found no PR before the closeout records existed)
 
 ## Deferrals read
 
