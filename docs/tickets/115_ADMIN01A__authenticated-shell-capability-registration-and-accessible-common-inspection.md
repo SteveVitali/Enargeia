@@ -98,3 +98,35 @@ REQ-P2-ADMIN-0021
 > - **Components:** ADMIN01A owns the common component library (history, evidence and state components). ADMIN01B composes it.
 > - **Fit:** the profile's 92,318 supersedes the 82,825 above. Current mandatory records and code reads put the actual run at roughly 130–140k, above the 128k half-window. Accepted under operator decision B14 on Opus 5.5 1M; re-measure at dispatch.
 
+> Amended 2026-11-17: [root integration corrections (2026-11-17T17:52:29Z, claude-code/claude-opus-5-5/coordinator), from a fresh read-only review of the earlier root note; LEDGER B22; manifest Plan extensions 2026-11-17] Governs over the earlier root note where they differ.
+> - **Owners of unavailable capabilities:**
+>   - ADMIN01B: durable command receipts, operation status and lookup, command dispatch.
+>   - FUND06/OPS02: jobs and budgets.
+>   - FUND05: ontology registry.
+>   - OPS03: retention and lineage.
+> - **Before OPS01 and FUND06/OPS02 land:** every mounted mutation returns a typed 503/blocked Problem.
+>   - Positive current-authority paths (AC3) run only against providers injected in tests. They are recorded as MET-ENGINEERED, with a new D-row: owner OPS01/FUND06/OPS02, then PROOF04.
+>   - Never emit a placeholder `budget_root_id`.
+> - **Identity mount:**
+>   - Logout is `IdentityAuthority.logout` plus `session.flush()`.
+>   - Mount `BrowserSecurityMiddleware` with its `RouteTable` and `DJANGO_SECURITY_SETTINGS`. `settings_problems` must be empty (ADR-008).
+>   - Run single-process only, because the identity store is in-process.
+>   - Send no outbound mail: signup and recovery `Delivery` go to a fixture sink.
+>   - Seed principals only through `IdentityAuthority` flows.
+> - **Fetch client:** ADMIN01A builds the read-only same-origin fetch core: CSRF header, `credentials: 'same-origin'`, `redirect: 'error'`, strict JSON. ADMIN01B extends it into the command/Problem adapter. There is one client.
+> - **Frontend toolchain:**
+>   - Node is used for build and test only; there is no Node server.
+>   - Pin Node in a version file. CI uses `actions/setup-node` pinned by commit SHA, like every action in ci.yml.
+>   - `make setup` runs `npm ci --ignore-scripts` against a committed lockfile.
+>   - `make lint` runs `tsc --noEmit` and ESLint.
+>   - `make test` runs unit tests and a pinned headless-browser keyboard/axe/reflow suite. If that suite cannot run in CI, record a D-row.
+>   - Production assets contain no inline script and no eval, so they meet the strict CSP nonce policy. Django serves them same-origin under `/workbench`.
+>   - Record in the ADR whether built assets are committed or built in CI.
+>   - Pin TanStack Query to a v5 release, and record licenses (G5/G7).
+>   - Update AGENTS.md "Engineering commands".
+> - **HUMAN-H105 row fields:**
+>   - owner: engineering-user/accessibility observer (H105) with the build coordinator;
+>   - trigger: HUMAN-H105 readout, then GATE-G103/PROOF04;
+>   - withholds: actual keyboard, assistive-technology and journey claims.
+> - **Fit:** the coordinator accepts the over-ceiling estimate under the manifest Extension rule for an Opus 5.5 1M run (B14). On a 256k harness, preflight first and split at the seam ADMIN01A shell/identity | common component library if it does not fit.
+
