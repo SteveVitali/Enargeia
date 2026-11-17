@@ -83,3 +83,8 @@ Reconfirm exact current test/schema/fixture provider paths in the authorized iso
 >
 > **5. Sizing.** docs/build/planning/v09/review/final-fit-verdict.json gives ≈107.2k, before the added DATA00J0 interface read. Accepted for the B14 Opus 5.5 assignment; re-measured at dispatch preflight.
 
+> Amended 2026-11-17: [root correction (2026-11-17T06:57:47Z, claude-code/claude-opus-5-5/coordinator), after DATA00J0 landed; LEDGER OPEN FINDINGS F-022/F-023] Where note 2 above says "the same FUND02-backed registry", read: DATA00J0's in-process, immutable registry `engine.data.data00j0` (ADR-017). FUND02 has no registry storage.
+> - DATA00F0 extends it with `extend(registrar, [Selection…])`, one all-or-nothing call that returns the composed 180-entry registry, and must not create a second registry. Use `Selection.expecting(doc, sel, body, key_order=False)` when comparing against this companion's bodies: four of them (C202 EmissionRule and IRExpression, D202 ValueResult and Diagnostic) have reordered members with equal values (F-023).
+> - Read the DATA00J0 consumer note in AGENTS.md and ADR-017/018 for the API: `j0_registry`, `lookup_uri`, `lookup_file`, `require`, `resolve_ref`, `closure_problems`, `selection_problems`.
+> - A durable runtime registry stays SEM02A's. Nothing else in the notes above changes.
+

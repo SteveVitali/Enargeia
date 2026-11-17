@@ -216,3 +216,11 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   only (FUND02 refs), `schema_assignments()` for DATA00F0, `value(pointer)` / `selection(selector)` deep copies.
   `journey.journey_problems` runs the full original recipe plus typed checks. Static integrity only: never runtime,
   source, human or production evidence (D-SEM00F-1). Never edit the fixture or its digests to make a test pass.
+- The D203 schema registry (DATA00J0, ADR-017): `engine.data.data00j0.j0_registry()` is the single in-process schema
+  registry (library; no database object). It holds DATA00J0's 114 exact C201/C202/D201/F2 selections under their original
+  URI (`$id`; F2 `urn:enargeia:schema:F2:1.0.0` root `/design_schema`), version and file SHA-256, read from the pinned
+  committed bytes through FUND02. Look up with `lookup_uri(uri[, fragment])` / `lookup_file(path, selector)` / `require(...,
+  version=, digest=)`; resolve `$ref` offline with `resolve_ref`. DATA00F0 adds its 66 with `j0_registry().extend("DATA00F0",
+  [Selection(...)])` (a new registry; J0 entries unchanged; re-registration, changed documents and open `$ref` closure are
+  refused) and never registers the 110 shared selections again. Static schema conformance only: no instance validation,
+  runtime eligibility or authorization. Production code must not import `engine.semantics.sem00f`.

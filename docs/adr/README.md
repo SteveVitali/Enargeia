@@ -22,3 +22,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-014](ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md) | AMEND01 — AM-01 page-token guard delta, AM-02 shared-writer path and engine tenant RLS | AMEND01 (row 110a) | Accepted |
 | [ADR-015](ADR-015-amend01-review-corrections-amends-adr-014.md) | AMEND01 independent-review corrections (amends ADR-014) | AMEND01 (row 110a) | Accepted |
 | [ADR-016](ADR-016-sem00f-populated-c202-fixture-library-and-static-integrity.md) | SEM00F populated C202 fixture library and static integrity validator | SEM00F | Accepted |
+| [ADR-017](ADR-017-data00j0-sole-d203-schema-registrar-and-extendable-registry.md) | DATA00J0 sole D203 schema registrar and the extendable in-process schema registry | DATA00J0 | Accepted |
+| [ADR-018](ADR-018-data00j0-review-corrections-amends-adr-017.md) | DATA00J0 review corrections (amends ADR-017) | DATA00J0 | Accepted |

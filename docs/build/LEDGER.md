@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      DATA00J0
-lastCompleted:   SEM00F
+nextTicket:      DATA00F0
+lastCompleted:   DATA00J0
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia-v09-build
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem00f
+chainTip:        stevenvitali/enargeia-v09-data00j0
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-17T05:45:25Z
+updatedAt:       2026-11-17T06:57:47Z
 ```
 
 ## OPEN FINDINGS
@@ -72,6 +72,9 @@ updatedAt:       2026-11-17T05:45:25Z
 - 2026-11-17T04:42:30Z · F-019 · from AMEND01 · The FUND03 `verify_isolation` does not detect a cluster-wide or owner default `app.*` setting (e.g. `app.tenant_id`); only AMEND01's `verify_amended_installation` reports it. Owner: OPS04 (runtime qualification), or a FUND03 follow-up if a later ticket touches the verifier. · OPEN
 - 2026-11-17T04:42:30Z · F-020 · from AMEND01 · Cross-scope delivery linkage (D-AMEND01-3); operator approved AM-04 (B21): restrictive tenant-equality policy on `engine_delivery`/parts, implemented by the first ticket that writes `engine_p2.engine_delivery`, at the latest REC.2. · OPEN
 - 2026-11-17T05:45:25Z · F-021 · from SEM00F · `docs/build/planning/v09/effective-index.json` lists C202's `effective_file_sha256` `6ae3e371…` (`changed:false`), which is a Python re-serialization of the file, not the committed bytes (`b6b6855f…`); SEM00F pins the committed bytes (ADR-016). Planning-record erratum; owner REC.2. · OPEN
+- 2026-11-17T06:57:47Z · F-022 · from DATA00J0 (coordinator error) · The 2026-11-17 root clarification said the shared registry is "stored through FUND02's registry storage"; FUND02 has none. DATA00J0 built an in-process, immutable, extendable registry on the FUND02 codec (`engine.data.data00j0`, ADR-017, MET-DIFFERENTLY). Coordinator accepts this; the DATA00F0 contract is corrected by a dated note. A durable runtime registry remains SEM02A's. F2 URI/version readings (ADR-017) match the J1 catalog rows and FUND04 and are accepted as working readings. · RESOLVED
+- 2026-11-17T06:57:47Z · F-023 · from DATA00J0 · The DATA00F0 companion's encoding reorders object members in four bodies (C202 EmissionRule, IRExpression; D202 ValueResult, Diagnostic); values are equal. DATA00F0 compares with `key_order=False` (contract note); the planning-record fix is REC.2's. · OPEN
+- 2026-11-17T06:57:47Z · F-021 · extension · DATA00J0 found `closure.json` also repeats the C202 re-serialization hash `6ae3e371…`. Same owner (REC.2). · OPEN
 
 ## GATE DECISIONS
 
@@ -143,3 +146,4 @@ updatedAt:       2026-11-17T05:45:25Z
 - 2026-11-17 — SEC01 inserted — row 124a (before DISC03A), contract docs/tickets/124a_SEC01__fetch-egress-guard-archive-bounds-and-parser-sandbox.md, same extend round and review; operator B13. Estimate ≈114.2k (byte-proxy); preflight before dispatch, split at the egress vs sandbox/archive seam if it does not fit the dispatching harness. · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-17 — AMEND01 done — branch stevenvitali/enargeia-v09-amend01 · PR #11 · base stevenvitali/enargeia-v09-fund04@90cd71af · AM-01: overlay stmt 59 packaged with exactly the declared parenthesized-CASE substitution on the unchanged source (SOURCE_AMENDMENTS; file cdffa6b4…, stmt d3bdeba1…, sequence 53833553…), DEFERRED_BODY_CHECKS empty, STORAGE_DEFINITION_SHA256 re-pinned 929cfb4a… (all equal the contract table); page-token accept/reject tests. AM-02: engine/foundation/amend01 applies 131 policies + 18 RLS ALTERs (writer-only tenantless path for validated_writer on 5 J1 + 29 platform + 2 engine parents; forced tenant RLS on 2 engine parents + 7 children), no grant/role/type/function; verifier composes verify_isolation, AM02_POLICY_DIGEST 5c9b6931…. **Verify:** make lint clean; make test 886 passed (PG 18.6); independent security review (Claude Opus 5.5, high) 0 blocker/0 major/3 minor/3 nit, recheck 1 new minor, all fixed or deferred, final check closed; validator tree + history 90cd71af..HEAD 0 violations · **Deferrals:** opened D-AMEND01-1 (P, H101), D-AMEND01-2 (H, ADMIN01A grants), D-AMEND01-3 (D, engine_delivery cross-scope linkage → operator); closed D-FUND02.1-2, D-FUND03-4 · **Deviations:** 131 not 124 policies (+7 restrictive writer DELETE on children) and a scope condition in the child parent-join policy (ADR-014); default-context check (ADR-015) · chainTip → stevenvitali/enargeia-v09-amend01 · next → SEM00F · ci: pass #11@cfb5b36 (check 44004045370) · stack: #11 only open (#10 merged, pass #10@90cd71a) · layer: fixture-verified (runtime withheld, D-AMEND01-1) · harness: claude-code/claude-opus-5-5/subagent
 - 2026-11-17 — SEM00F done — branch stevenvitali/enargeia-v09-sem00f · PR #12 · base stevenvitali/enargeia-v09-amend01@8d9ccb20 · Test-only library engine/semantics/sem00f: loads the adopted C202 /x_review_journey from SHA-256-pinned bytes (strict FUND02 parse + stdlib view, typed value agreement, realm synthetic-fixture only), runs the full original recipe over FUND02's fixture codec/typed refs with every problem collected plus typed/conservation checks (unique ids, ref forms, inline bindings, expected state, synthetic claims, remap clock), exact handles for 129 identities (complete-identity, form-restricted lookup; 66 schema-source assignments for DATA00F0; C201 profile reconstruction); fixture bytes/digests untouched (696/129/66/63 = source deep_walk). **Verify:** make lint clean; make test 1017 passed (PG 18.6); verbatim-recipe differential oracle incl. the 7 source mutation readouts; independent review (Claude Opus 5.5, high) 4 major/8 minor/2 nit fixed, recheck closed (residuals in ADR-016/D-SEM00F-2); validator tree + history 8d9ccb20..HEAD 0 violations · **Deferrals:** opened D-SEM00F-1 (P, H102/H103 → PROOF04), D-SEM00F-2 (H, DATA00F0/SEM04E/SEM05); closed none · **Deviations:** proposed workbench/meaning and tests/engine/sem00f anchors unused (ADR-016) · chainTip → stevenvitali/enargeia-v09-sem00f · next → DATA00J0 · ci: pass #12@f231a5b (check 44024740029) · stack: #11 merged (pass #11@3030675) · layer: fixture-verified (static integrity only; D-SEM00F-1) · harness: claude-code/claude-opus-5-5/subagent
+- 2026-11-17 — DATA00J0 done — branch stevenvitali/enargeia-v09-data00j0 · PR #13 · base stevenvitali/enargeia-v09-sem00f@648cf9d8 · Library engine/data/data00j0: sole registrar of the 114 D203 schema selections (C202 68, C201 27, D201 13, F2 6), each registered once under its original URI ($id; F2 urn:enargeia:schema:F2:1.0.0 at /design_schema), version and committed-file SHA-256, from pinned bytes via the FUND02 codec; complete 2020-12 shape check; offline $ref closure; immutable registry with lookup_uri/lookup_file/require and atomic extend() for DATA00F0 (66 more → closed 180-entry union, tested). **Verify:** make lint clean; make test 1167 passed (PG 18.6); companion failure tests 1-6 at the registry layer + decisive-check removal; independent review (Claude Opus 5.5, high) 1 major/4 minor/6 nit, recheck 1 minor/1 nit, all fixed; validator tree + history 648cf9d8..HEAD 0 violations · **Deferrals:** opened D-DATA00J0-1 (H, journey legs of failure tests 4-6 → DATA00J1/J2/J3, PROOF04), D-DATA00J0-2 (V, standards-engine meta-schema validation); closed none · **Deviations:** FUND02 has no registry storage → in-process registry on the FUND02 codec, no DB object (ADR-017, MET-DIFFERENTLY); review corrections ADR-018 · chainTip → stevenvitali/enargeia-v09-data00j0 · next → DATA00F0 · ci: pass #13@1fd22dd (check 44032888112) · stack: #13 only open (#12 merged by operator 2026-11-17T06:16:25Z) · layer: fixture-verified (static schema registration only; D-DATA00J0-1/2) · harness: claude-code/claude-opus-5-5/subagent
