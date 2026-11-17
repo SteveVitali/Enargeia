@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextTicket:      ADMIN01A
 lastCompleted:   DATA00F1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         devin-cli/swe-2-high/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-17T19:34:00Z
+updatedAt:       2026-11-17T19:50:00Z
 ```
 
 ## OPEN FINDINGS
@@ -159,3 +159,4 @@ updatedAt:       2026-11-17T19:34:00Z
 - 2026-11-17 — DATA00F1 pause — the DATA00F1 worker was interrupted by the API usage limit (F-026; partial work on the unverified branch stevenvitali/enargeia-v09-data00f1-opus-wip). The operator asked to wrap up and assess the Devin switch. ADMIN01A/B corrections and ADMIN02 note applied from a fresh review (not re-reviewed: subagent quota exhausted). Handoff refreshed: DEVIN_HANDOFF.md section 2026-11-17T17:52:29Z. PRs #3–#14 merged by the operator; main at 53b2a31. · ci: none for this records PR yet · chainTip → stevenvitali/enargeia-v09-data00f0 (merged; fork from main) · next → DATA00F1 · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-17 — DATA00F1 harness-switch — claude-code/claude-opus-5-5/coordinator → devin-cli/swe-2-high/coordinator · reason: operator resumed the build under Devin at the ticket boundary; exactly one ticket (DATA00F1, row 114), then stop · operator words (verbatim, transmitted): "Pilot Devin on DATA00F1 only, the the validator and a CI read before dispatch. Commits carry your own h, never the Claude one." · base origin/main@1583006 (PRs #3–#15 merged; DATA00F0 landed); unverified partial branch stevenvitali/enargeia-v09-data00f1-opus-wip ignored per F-026/handoff · chainTip → stevenvitali/enargeia-v09-data00f0 (merged) · next → DATA00F1 · harness: devin-cli/swe-2-high/coordinator
 - 2026-11-17 — DATA00F1 done — branch stevenvitali/enargeia-v09-data00f1 · PR #16 · base origin/main@1583006 · engine/data/data00f1 (first Devin-harness ticket): 30-record selected corpus over 3 pinned fixture docs in exact packet order; complete E201 wrappers + whole_body digests recomputed via FUND02's sole fixture codec; registry_additions ref digests + correction artifact digests verified under logical-artifact/1 (review fix, ADR-023); 16 bound bodies via f0_validator, 14 unbound kinds none invented (ADR-022); resolver over the E201 reference_resolution order (236 resolved / 38 problems); a3_binding preserves record150 whole wrapper + digest, exactly the four consumed fields, scope_vector historical-excluded, fixture-content/1 never fabricated. **Verify:** make lint clean; make test 1373 passed (PG18); independent review (devin-cli Explore) CHANGES REQUIRED 3 major/4 minor/5 nit, fixed 462f04b, recheck APPROVE; coordinator re-ran gates; validator tree + history 1583006..HEAD 0 violations · **Deferrals:** opened D-DATA00F1-1 (canonical AAE defect → operator/REC.2), D-DATA00F1-2 (packet stale source hashes); closed none (D-DATA00J0-2 stays OPEN, same-date rule) · **Deviations:** worker context compacted once mid-run (recorded, ~232k/262k peak); Scope prose duplicates DATA00F0's · chainTip → stevenvitali/enargeia-v09-data00f1 · next → ADMIN01A · ci: pass #16@462f04b (check 44158550659) · layer: fixture-verified (static only; D-DATA00F1-1/2 stand) · harness: devin-cli/swe-2-high/subagent
+- 2026-11-17 — ADMIN01A resume — operator approved continuing the chain under the Devin harness ("go ahead and do the next ticket in the chain as well"); exactly one ticket, then stop · branch stevenvitali/enargeia-v09-admin01a forked the stack tip stevenvitali/enargeia-v09-data00f1@114227c (PR #16 open; stacked rule). NOTE: a separate external commit bdfc392 "pre-register evaluation plan E1 (Devin vs Opus, matched tickets)" appeared on branch stevenvitali/enargeia-v09-eval-e1 from origin/main in this worktree mid-turn; left untouched, not a chain base · chainTip → stevenvitali/enargeia-v09-data00f1 · next → ADMIN01A · harness: devin-cli/swe-2-high/coordinator
