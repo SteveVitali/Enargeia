@@ -21,3 +21,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-013](ADR-013-operator-rulings-2026-11-17.md) | Operator rulings on installer rollback, the derived catalog row, FUND04 readings and amendments AM-01..03 | FUND04 boundary (coordinator) | Accepted |
 | [ADR-014](ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md) | AMEND01 — AM-01 page-token guard delta, AM-02 shared-writer path and engine tenant RLS | AMEND01 (row 110a) | Accepted |
 | [ADR-015](ADR-015-amend01-review-corrections-amends-adr-014.md) | AMEND01 independent-review corrections (amends ADR-014) | AMEND01 (row 110a) | Accepted |
+| [ADR-016](ADR-016-sem00f-populated-c202-fixture-library-and-static-integrity.md) | SEM00F populated C202 fixture library and static integrity validator | SEM00F | Accepted |
