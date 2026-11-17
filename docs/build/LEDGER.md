@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      DATA00F1
-lastCompleted:   DATA00F0
+projectStatus:   PAUSED             # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+nextTicket:      ADMIN01A
+lastCompleted:   DATA00F1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia-v09-build
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data00f0
+chainTip:        stevenvitali/enargeia-v09-data00f1
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         devin-cli/swe-2-high/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-17T18:32:00Z
+updatedAt:       2026-11-17T19:34:00Z
 ```
 
 ## OPEN FINDINGS
@@ -158,3 +158,4 @@ updatedAt:       2026-11-17T18:32:00Z
 - 2026-11-17 — DATA00F0 repair — close: replacement-review findings 1–5 (repair worker, low-effort in-ticket review replaced) · branch stevenvitali/enargeia-v09-data00f0 · PR #14 · base main · Coordinator replacement review of 07dea78 (Claude Code subagent, Claude Opus 5.5, high requested, self-reported low): 2 minor, 3 nit. Fixed in af8815f: AdapterReport.passed requires exactly the pinned C202_ASSIGNMENTS, with a coverage problem for each pinned case not evaluated and each unpinned assignment; ValidationIssue.entry_uri/keyword_location (absolute, through $ref), schema_path documented; composition_problems terms tested via a directly built registry; contentSchema walked; json_instance() public converter (InstanceError). **Verify:** make lint clean; make test 1299 passed (PG 18.6); 16 mutants all killed; the new adapter tests fail on the unfixed adapter · **Deferrals:** none opened or closed · **Deviations:** none to canonical bytes; ADR-021 amends ADR-019/020 · chainTip → stevenvitali/enargeia-v09-data00f0 · next → DATA00F1 · ci: pass #14@af8815f (check 44050120562) · harness: claude-code/claude-opus-5-5/subagent
 - 2026-11-17 — DATA00F1 pause — the DATA00F1 worker was interrupted by the API usage limit (F-026; partial work on the unverified branch stevenvitali/enargeia-v09-data00f1-opus-wip). The operator asked to wrap up and assess the Devin switch. ADMIN01A/B corrections and ADMIN02 note applied from a fresh review (not re-reviewed: subagent quota exhausted). Handoff refreshed: DEVIN_HANDOFF.md section 2026-11-17T17:52:29Z. PRs #3–#14 merged by the operator; main at 53b2a31. · ci: none for this records PR yet · chainTip → stevenvitali/enargeia-v09-data00f0 (merged; fork from main) · next → DATA00F1 · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-17 — DATA00F1 harness-switch — claude-code/claude-opus-5-5/coordinator → devin-cli/swe-2-high/coordinator · reason: operator resumed the build under Devin at the ticket boundary; exactly one ticket (DATA00F1, row 114), then stop · operator words (verbatim, transmitted): "Pilot Devin on DATA00F1 only, the the validator and a CI read before dispatch. Commits carry your own h, never the Claude one." · base origin/main@1583006 (PRs #3–#15 merged; DATA00F0 landed); unverified partial branch stevenvitali/enargeia-v09-data00f1-opus-wip ignored per F-026/handoff · chainTip → stevenvitali/enargeia-v09-data00f0 (merged) · next → DATA00F1 · harness: devin-cli/swe-2-high/coordinator
+- 2026-11-17 — DATA00F1 done — branch stevenvitali/enargeia-v09-data00f1 · PR #16 · base origin/main@1583006 · Library engine/data/data00f1 (first ticket under the Devin harness): sole 30-record selected-corpus factory over three SHA-256-pinned fixture documents (E201 state, D201/D202 fixtures) in exact companion order; complete E201 wrappers preserved (realm/digest_rule/whole_body recomputed via FUND02's sole fixture codec); registry_additions ref digests verified; correction artifact digests verified under FUND02 logical-artifact/1 (review fix, ADR-023); 16 bound bodies validated through DATA00F0's sole f0_validator (readings ADR-022, 14 unbound kinds none invented); resolver over the E201 reference_resolution order (C202 accepted registry injected → registry_additions → correction_registry → native validated_record rows → D202 scenario additions → E201 whole_body hashes; 236 resolved / 38 problems); a3_binding preserves record150's whole wrapper + whole-body digest, maps exactly the four approved consumed fields, scope_vector preserved-but-excluded, fixture-content/1 never fabricated, no eligibility/authorization claim. **Verify:** make lint clean; make test 1373 passed (PG18, Docker); coordinator re-ran ticket scope 74 + validators; independent fresh-context review (devin-cli Explore subagent) CHANGES REQUIRED 3 major/4 minor/5 nit, all fixed 462f04b, recheck APPROVE; validator tree + history 1583006..HEAD 0 violations · **Deferrals:** opened D-DATA00F1-1 (D, registry_additions/0+1 canonical AcceptedAssertionEnvelope defect → operator/REC.2), D-DATA00F1-2 (D, packet stale source hashes → coordinator); closed none (D-DATA00J0-2 stays OPEN — same-date rule F-005) · **Deviations:** worker context compacted once mid-run (recorded; peak ~232k/262k post-fix resume); correction-digest reading amended by ADR-023; ticket Scope prose duplicates DATA00F0's · chainTip → stevenvitali/enargeia-v09-data00f1 · next → ADMIN01A · ci: pass #16@462f04b (check 44158550659) · stack: #16 only open (all ancestors merged) · layer: fixture-verified (static only; D-DATA00F1-1/2, D-SEM00F-1/2, D-DATA00J0-1/2 stand) · harness: devin-cli/swe-2-high/subagent

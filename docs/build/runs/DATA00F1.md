@@ -56,7 +56,7 @@ See ADR-022: entry-kind dispatch by selector; `fixture-python-json-ascii/1` dige
 ## Verify
 
 - `make lint`: clean (ruff check + format check + mypy strict, 69 source files).
-- `make test`: **1365 passed** in ~171s on PostgreSQL 18 (Docker/PostGIS), nothing skipped — 1299 prior + 66→67 new DATA00F1 tests.
+- `make test`: **1365 passed** in ~171s on PostgreSQL 18 (Docker/PostGIS) at the pre-review head `075d77e` — 1299 prior + 66→67 new DATA00F1 tests; **1373 passed** at `462f04b` after the review fixes (74 DATA00F1 tests), re-verified by the coordinator.
 - `check-build-memory.sh .` and `--range 1583006..HEAD`: run at closeout (recorded below).
 - Context: peak ~186k/262k observed during the run (see context-profiles/DATA00F1.json).
 
@@ -87,7 +87,7 @@ The independent review of PR #16 @ `075d77e` returned CHANGES REQUIRED (2 major,
 | nits | `_schema_name`/`_declared_digest` guards; `_entry_kind` restricted to the four known collections (`unknown` + `selector` problem); `resolve_pointer` failures collected as `Problem`s with a placeholder record; schema bindings pinned by full URI | all applied |
 
 After the fixes: `uv run pytest tests/engine/data/data00f1 -q` → 74 passed;
-ruff/format/mypy clean; full `make test` re-run below; `check-build-memory.sh` →
-0 violations. The corpus still surfaces exactly the two pinned `schema-validation`
+ruff/format/mypy clean; full `make test` at `462f04b` → **1373 passed**;
+`check-build-memory.sh` → 0 violations. The corpus still surfaces exactly the two pinned `schema-validation`
 problems (D-DATA00F1-1); pinned resolver expectations (236 resolved / 38 problems)
 are unchanged.
