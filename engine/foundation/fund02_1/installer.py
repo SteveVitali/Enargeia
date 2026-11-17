@@ -12,8 +12,8 @@
    extension; or any object outside J1 that no extension owns (a prior, partial or marker
    installation of this schema included);
 3. execute the overlay, then D201, every statement in original order (``check_function_bodies``
-   is off only for the declared ``DEFERRED_BODY_CHECKS`` statement), then the declared D201
-   handle registration row;
+   would be off only for a declared ``DEFERRED_BODY_CHECKS`` statement; none since AM-01, so every
+   body is checked), then the declared D201 handle registration row;
 4. verify the result (``verify_installation``: J1 unchanged except the declared delta, declared
    objects, final function bodies, compiled bodies, pinned definition digest, no runtime grants,
    one owner, PostGIS);

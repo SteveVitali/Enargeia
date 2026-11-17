@@ -118,13 +118,51 @@ def test_evidence_binds_the_exact_artifacts_and_prerequisites(storage_db: Any) -
     verify_installation_evidence(json.loads(evidence.to_json()))
 
 
+# The FUND02.1 (pre-AM-01) record of the overlay and its storage digest, as landed in PR #5.
+PRE_AM01_OVERLAY = {
+    "name": "platform_overlay",
+    "artifact_path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+    "source_path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+    "sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+    "byte_length": 84755,
+    "line_count": 1123,
+    "statement_count": 313,
+    "sequence_sha256": "97a70b250c526c98038683f1c302d132988bb8b21f8ef3f9488fbbc9de54cb16",
+    "schema": "platform_contract",
+}
+PRE_AM01_DEFERRAL = {
+    "artifact": "platform_overlay",
+    "ordinal": 59,
+    "start_line": 535,
+    "statement_sha256": "8d14ea9536778ec1071b39b5093971f09204ae6e0e39fcb0b46382eeb9b90229",
+    "function": "platform_contract.check_page_tokens()",
+    "reason": "unparenthesized CASE",
+}
+
+
+def test_pre_am01_evidence_is_refused(storage_db: Any) -> None:
+    """ADR-014: evidence of the FUND02.1 installation (before AM-01) is not current evidence."""
+    record = json.loads(storage_db.evidence.to_json())
+    pre = {
+        **record,
+        "artifacts": [PRE_AM01_OVERLAY, record["artifacts"][1]],
+        "deferred_body_checks": [PRE_AM01_DEFERRAL],
+        "definition_sha256": "56d6d7bcba67778d40a9c1b74dd0e0a3a3f479ce736e1f8587e5669bd8d8c260",
+    }
+    with pytest.raises(ValueError, match="artifacts do not match"):
+        verify_installation_evidence(pre)
+    for key in ("deferred_body_checks", "definition_sha256"):  # each alone is refused too
+        with pytest.raises(ValueError, match=key):
+            verify_installation_evidence({**record, key: pre[key]})
+
+
 @pytest.mark.parametrize(
     ("change", "match"),
     [
         ({"committed": False}, "rolled-back rehearsal"),
         ({"definition_sha256": "0" * 64}, "definition_sha256"),
         ({"j1_definition_sha256": "0" * 64}, "j1_definition_sha256"),
-        ({"deferred_body_checks": []}, "deferred_body_checks"),
+        ({"deferred_body_checks": [{"artifact": "platform_overlay"}]}, "deferred_body_checks"),
         ({"artifacts": []}, "artifacts do not match"),
         ({"server_version_num": 170005}, "is not PostgreSQL 18"),
         ({"postgis_version": "3.5.2"}, "is not the supported minor"),
@@ -548,14 +586,26 @@ def test_verification_detects_drift(
         require_complete_installation(admin_conn)
 
 
-def test_a_deferred_body_that_was_fixed_is_reported(admin_conn: Conn) -> None:
-    """If the canonical correction lands, the deferral record must be updated too."""
-    admin_conn.execute(
-        "CREATE OR REPLACE FUNCTION platform_contract.check_page_tokens() RETURNS trigger"
-        " LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$"
+def test_a_non_compiling_overlay_body_is_named(admin_conn: Conn) -> None:
+    """No deferral is declared, so every body must compile. Reinstalling the pre-AM-01 page
+    token guard (an un-upgraded installation, ADR-014) is reported as incomplete."""
+    statement = load_successor()[0].statements[58]
+    original = statement.text.replace(
+        "<> (CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END)",
+        "<> CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END",
+    ).replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION", 1)
+    assert original != statement.text
+    admin_conn.execute("SET LOCAL check_function_bodies = off")
+    admin_conn.execute(original.encode())
+    report = verify_installation(admin_conn)
+    assert not report.complete
+    assert any(
+        p.startswith("function platform_contract.check_page_tokens() does not compile")
+        for p in report.problems
+    ), report.problems
+    assert "function platform_contract.check_page_tokens is not its final declared definition" in (
+        report.problems
     )
-    problems = verify_installation(admin_conn).problems
-    assert any("now compiles; update DEFERRED_BODY_CHECKS" in p for p in problems), problems
 
 
 def test_a_role_that_cannot_read_the_schemas_gets_no_verdict(

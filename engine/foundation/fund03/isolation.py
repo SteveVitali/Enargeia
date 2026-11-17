@@ -23,10 +23,11 @@ Steps and roles:
 After ``apply_isolation``, FUND01.2's and FUND02.1's verifiers report the changed ACL by
 design; consumers of an isolated database call ``require_isolated_installation``.
 
-The writer-only shared/null-tenant path (F-003, F-007) is NOT created: it needs new policy
-objects in canonical schemas (a canonical change), so shared/tenantless rows stay unwritable
-by every non-BYPASSRLS role (fail closed). Fixture verification here is not deployment
-qualification (OPS04, HUMAN-H101).
+The writer-only shared/null-tenant path and the ``engine_p2`` tenant RLS (F-003, F-007) are not
+created here: operator amendment AM-02 adds them as declared policies in
+``engine.foundation.amend01`` (ADR-014), whose ``require_amended_installation`` composes this
+verifier; on an amended database ``verify_isolation`` reports those policies by design. Fixture
+verification here is not deployment qualification (OPS04, HUMAN-H101).
 """
 
 from __future__ import annotations

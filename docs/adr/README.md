@@ -19,3 +19,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-011](ADR-011-fund04-review-recheck-corrections-amends-adr-010.md) | FUND04 review-recheck corrections (amends ADR-010) | FUND04 | Accepted |
 | [ADR-012](ADR-012-fund04-delegated-suspension-and-adr-011-wording.md) | FUND04 delegated suspension and ADR-011 consequence wording (amends ADR-011) | FUND04 | Accepted |
 | [ADR-013](ADR-013-operator-rulings-2026-11-17.md) | Operator rulings on installer rollback, the derived catalog row, FUND04 readings and amendments AM-01..03 | FUND04 boundary (coordinator) | Accepted |
+| [ADR-014](ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md) | AMEND01 — AM-01 page-token guard delta, AM-02 shared-writer path and engine tenant RLS | AMEND01 (row 110a) | Accepted |
+| [ADR-015](ADR-015-amend01-review-corrections-amends-adr-014.md) | AMEND01 independent-review corrections (amends ADR-014) | AMEND01 (row 110a) | Accepted |

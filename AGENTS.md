@@ -183,7 +183,9 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   `g2_contract.schema_catalog` row, so on a storage database
   FUND01.2's verifier fails by design: call `fund02_1.require_complete_installation(conn)` (it also
   proves J1). Tests use the shared `storage_db` fixture or `storage_factory`. Both SQL files are
-  byte-pinned; `platform_contract.check_page_tokens` is a known canonical defect (D-FUND02.1-2).
+  byte-pinned; the overlay carries exactly the declared AM-01 source amendment
+  (`fund02_1.artifacts.SOURCE_AMENDMENTS`, ADR-014), so `check_page_tokens` compiles and
+  `DEFERRED_BODY_CHECKS` is empty. Never edit the design source or the frozen packet copy.
 - The codecs (FUND02, ADR-007): `engine.foundation.fund02` is the sole owner of engine-cjson/1
   (`parse` takes original bytes; numbers are exact `JsonNumber`, never float), the 14 registered
   digest profiles (`profiles.owner_digest` / `digest`, profile-bound `SubjectDigest`), the typed
@@ -201,3 +203,10 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   call `isolation.require_isolated_installation(conn, binding)`. Tenant-serving SQL runs inside
   `isolation.tenant_transaction(conn, decision, now)` with a fresh allowed ReleaseCheck decision. Operation owners grant EXECUTE on their fixed
   functions to the serving-gateway role; never grant table DML to runtime roles.
+- Amendments (AMEND01, ADR-014): `engine.foundation.amend01.apply_amendment(conn, binding)` adds the AM-02
+  policies (writer-only tenantless path for the `validated_writer` role; forced tenant RLS on the 9
+  tenant-carrying `engine_p2` tables) on the isolated installation; it grants nothing. On an amended
+  database call `amend01.require_amended_installation(conn, binding)` (it composes FUND03's verifier, which
+  then reports the AM-02 policies by design). Tests use the shared `amended_db` / `amended_factory`
+  fixtures. Writer grants are ADMIN01A's (D-AMEND01-2); new tables/types/policies in the four schemas
+  must extend this verifier (F-013).

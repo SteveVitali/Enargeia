@@ -360,15 +360,162 @@ def test_inherited_evidence_immutability_guards_new_platform_records(admin_conn:
     )
 
 
-def test_the_deferred_page_token_guard_fails_closed(admin_conn: Conn) -> None:
-    """The one uncompilable canonical body (ADR-005): every page_result insert is refused."""
-    with pytest.raises(errors.SyntaxError) as raised:
-        admin_conn.execute(
-            "INSERT INTO platform_contract.page_result VALUES"
-            " ('t', 's', %s, %s, %s, 0, 0, 'effect')",
-            (D64, D64, D64),
+# --- AM-01 (ADR-014): the page-token guard compiles and checks every page_result insert ------
+
+DA, DB, DC, DD = ("a" * 64, "b" * 64, "c" * 64, "d" * 64)  # token digests
+PAGE_INSERT = (
+    "INSERT INTO platform_contract.page_result VALUES ('t1', %s, %s, %s, %s, 0, 0, 'eff-1')"
+)
+
+
+def _tenant(conn: Conn, tenant: str) -> None:
+    conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant,))
+    conn.execute("INSERT INTO g2_contract.tenant VALUES (%s, 0, 0, 'active')", (tenant,))
+
+
+def _sessions(conn: Conn, tenant: str, sessions: tuple[str, ...]) -> None:
+    conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant,))
+    conn.execute(
+        "INSERT INTO platform_contract.query_version VALUES (%s, %s, 'qv', 's', '1', '{}', 'vr-r')",
+        (tenant, D64),
+    )
+    for session in sessions:
+        conn.execute(
+            "INSERT INTO platform_contract.discovery_session (tenant_id, session_id, snapshot_id,"
+            " snapshot_version, query_fingerprint, query_version, schema_id, schema_version,"
+            " auth_generation, projection_generation, policy_generation, manifest_sha256,"
+            " selected_count, created_at, expires_at, status, window_kind, complete_group_count)"
+            " VALUES (%s, %s, %s, '1', %s, 'qv', 's', '1', 0, 0, 0, %s, 0, now(),"
+            " now() + interval '1 hour', 'active', 'baseline', 0)",
+            (tenant, session, f"snap-{session}", D64, D64),
         )
-    assert "check_page_tokens" in (raised.value.diag.context or "")
+
+
+def _authority(conn: Conn, digest: str, tenant: str, session: str) -> None:
+    conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant,))
+    conn.execute(
+        "INSERT INTO platform_contract.cursor_authority VALUES (%s, %s, %s, 'p-1', 'discover',"
+        " 0, 0, %s, 0, now() + interval '1 hour')",
+        (digest, tenant, session, D64),
+    )
+
+
+@pytest.fixture
+def page_world(admin_conn: Conn, storage_db: Any) -> Conn:
+    """FK-valid rows for page_result, then the connection acts as the NOSUPERUSER owner.
+
+    The superuser seeds only the tenantless ``schema_revision`` and ``policy_vector`` rows that
+    FORCE RLS hides from the owner; every tenant row and every page insert is made as the owner
+    under ``app.tenant_id``.
+    Authorities: DA, DB (t1/sess-1), DC (t1/sess-2), DD (t2/sess-1). Rolled back by the fixture.
+    """
+    conn = admin_conn
+    conn.execute(
+        "INSERT INTO platform_contract.schema_revision VALUES ('s','1',%s,%s,'root','',%s)",
+        (D64, D64, D64),
+    )
+    conn.execute("INSERT INTO platform_contract.policy_vector VALUES (0, %s)", (D64,))
+    conn.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(storage_db.migrator)))
+    row = conn.execute("SELECT current_setting('is_superuser')").fetchone()
+    assert row == ("off",)
+    _tenant(conn, "t2")
+    _tenant(conn, "t1")
+    conn.execute(
+        "INSERT INTO g2_contract.control_scope (scope_id, policy_epoch, control_basis_ref,"
+        " review_at) VALUES ('s1', 0, 'basis', now())"
+    )
+    conn.execute(
+        "INSERT INTO g2_contract.commit_point (scope_id, sequence, commit_id, committed_at,"
+        " clock_basis, visibility_evidence, acknowledgement_state, effect_key) VALUES ('s1', 1,"
+        " 'c-1', now(), 'measured_acceptance_point_inside_successful_transaction', 'unresolved',"
+        " 'unknown', 'e-1')"
+    )
+    for storage_id, record_type in (
+        ("vr-u", "F1.UseEvaluation"),
+        ("vr-r", "F6.RetentionDisposition"),
+    ):
+        conn.execute(
+            "INSERT INTO g2_contract.validated_record (storage_id, record_type, object_id,"
+            " version_key, storage_revision, tenant_id, scope_id, knowledge_sequence, body,"
+            " body_sha256, validator_contract_sha256, validated_at, retention_disposition_ref)"
+            " VALUES (%s, %s, %s, '', 0, 't1', 's1', 1, '{}', %s, %s, now(), 'retention')",
+            (storage_id, record_type, storage_id, D64, D64),
+        )
+    body = '{"principal_id": "p-1", "security_generation": 0, "state": "suspended"}'
+    conn.execute(
+        "INSERT INTO j1_contract.document (document_id, record_type, schema_uri, body, body_sha256,"
+        " tenant_id, policy_binding_id, retention_disposition_id, created_at) SELECT 'doc-p1',"
+        " record_type, schema_uri, %s::jsonb, %s, 't1', 'vr-u', 'vr-r', now()"
+        " FROM j1_contract.schema_catalog WHERE record_type = 'G3.Principal'",
+        (body, D64),
+    )
+    conn.execute("INSERT INTO j1_contract.principal VALUES ('p-1', 'doc-p1', 0, 'suspended', NULL)")
+    _sessions(conn, "t1", ("sess-1", "sess-2"))
+    conn.execute(
+        "INSERT INTO g2_contract.request_effect VALUES ('t1', 'page', 'idem-1', %s, 'eff-1',"
+        " 'completed', now() + interval '1 hour')",
+        (D64,),
+    )
+    _authority(conn, DA, "t1", "sess-1")
+    _authority(conn, DB, "t1", "sess-1")
+    _authority(conn, DC, "t1", "sess-2")
+    _sessions(conn, "t2", ("sess-1",))
+    _authority(conn, DD, "t2", "sess-1")
+    conn.execute("SELECT set_config('app.tenant_id', 't1', true)")
+    return conn
+
+
+@pytest.mark.parametrize(
+    ("input_digest", "output_digest"),
+    [(DA, DA), (DA, DB)],
+    ids=["equal digests, one authority", "distinct digests, both authorities"],
+)
+def test_matching_page_tokens_are_accepted(
+    page_world: Conn, input_digest: str, output_digest: str
+) -> None:
+    page_world.execute(PAGE_INSERT.encode(), ("sess-1", input_digest, output_digest, D64))
+    row = page_world.execute(
+        "SELECT count(*) FROM platform_contract.page_result WHERE input_token_digest = %s",
+        (input_digest,),
+    ).fetchone()
+    assert row == (1,)
+
+
+@pytest.mark.parametrize(
+    ("input_digest", "output_digest"),
+    [
+        (DA, "e" * 64),  # only one of two distinct digests has an authority row
+        (DA, DC),  # the output digest belongs to another session of the same tenant
+        (DA, DD),  # the output digest belongs to another tenant
+        ("e" * 64, "e" * 64),  # no authority row at all
+    ],
+    ids=["one of two present", "other session", "other tenant", "no authority"],
+)
+def test_mismatching_page_tokens_are_rejected(
+    page_world: Conn, input_digest: str, output_digest: str
+) -> None:
+    with (
+        pytest.raises(errors.RaiseException, match="page token tenant/session mismatch"),
+        page_world.transaction(),
+    ):
+        page_world.execute(PAGE_INSERT.encode(), ("sess-1", input_digest, output_digest, D64))
+
+
+def test_the_guard_itself_rejects_another_tenants_token(page_world: Conn) -> None:
+    """Isolates the trigger's own tenant predicate: as the superuser, RLS no longer hides DD
+    (t2's authority), so only ``tenant_id=NEW.tenant_id`` in the guard can reject it."""
+    page_world.execute("RESET ROLE")
+    row = page_world.execute(
+        "SELECT current_setting('is_superuser'),"
+        " (SELECT count(*) FROM platform_contract.cursor_authority WHERE token_digest = %s)",
+        (DD,),
+    ).fetchone()
+    assert row == ("on", 1)  # the other tenant's authority row is visible here
+    with (
+        pytest.raises(errors.RaiseException, match="page token tenant/session mismatch"),
+        page_world.transaction(),
+    ):
+        page_world.execute(PAGE_INSERT.encode(), ("sess-1", DA, DD, D64))
 
 
 def test_installation_writes_no_admission_control_or_runtime_record(admin_conn: Conn) -> None:

@@ -1,21 +1,26 @@
 """The two exact successor SQL artifacts FUND02.1 installs after the integrated J1 schema.
 
-Both are byte-exact packaged copies of accepted design sources, executed whole and in order:
+Both are packaged copies of accepted design sources, executed whole and in order:
 
 1. ``sql/platform_overlay.sql`` = ``docs/design/platform_v0_4/storage/platform_overlay.sql``
-   (lines 1-1123, schema ``platform_contract``);
+   (lines 1-1123, schema ``platform_contract``) with exactly the declared ``SOURCE_AMENDMENTS``
+   applied: AM-01 (operator decision B7, ADR-014) parenthesizes the ``CASE`` inside statement 59's
+   ``IF`` condition so ``platform_contract.check_page_tokens()`` compiles. The design source and
+   the frozen FUND02.1 packet copy stay byte-identical (``source_sha256``);
 2. ``sql/d201_schema.sql`` = ``docs/design/engine-phase2/D201-schema.sql`` (lines 1-924, schema
-   ``engine_p2``; PostGIS is a prerequisite).
+   ``engine_p2``; PostGIS is a prerequisite), byte-equal to its source.
 
 ``load_successor()`` verifies each file's SHA-256, byte length, line structure, statement count
 and a pinned digest over the ordered statement list, so a changed, truncated or reordered
-artifact is refused before any SQL runs. Nothing here edits a byte of either artifact.
+artifact is refused before any SQL runs. ``apply_source_amendments`` re-derives the packaged
+bytes from the source (each amendment's old bytes must occur exactly once).
 
 Two installer-side facts are declared here rather than inferred at run time:
 
-* ``DEFERRED_BODY_CHECKS``: the one overlay function whose PL/pgSQL body PostgreSQL 18 cannot
-  compile (finding in ADR-005). It is created byte-exact with ``check_function_bodies`` off, so
-  its trigger fails closed; every other function body is compiled and must succeed.
+* ``DEFERRED_BODY_CHECKS``: functions created without body validation because PostgreSQL 18
+  cannot compile them. Empty since AM-01 (it held ``check_page_tokens``, ADR-005); the type and
+  mechanism stay so any future deferral is a declared record, and every other body is compiled
+  and must succeed.
 * ``D201_HANDLE_REGISTRATION``: the ``g2_contract.schema_catalog`` row the D201 SQL says the
   installer registers ("D201.SourceRecordHandleV2, owner D201, identity_shape=id,
   tenant_private=false, exact D201 schema URI/digest"). The digest is the accepted SHA-256 of
@@ -42,7 +47,8 @@ class SqlArtifactIdentity:
 
     name: str
     artifact_path: str
-    source_path: str  # the accepted design source the packaged bytes equal
+    source_path: str  # the accepted design source (plus any declared SOURCE_AMENDMENTS)
+    source_sha256: str  # that source file's SHA-256, unchanged by any amendment
     sha256: str
     byte_length: int
     line_count: int
@@ -57,11 +63,12 @@ PLATFORM_OVERLAY = SqlArtifactIdentity(
     name="platform_overlay",
     artifact_path=f"{_PKG}/sql/platform_overlay.sql",
     source_path="docs/design/platform_v0_4/storage/platform_overlay.sql",
-    sha256="6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
-    byte_length=84755,
+    source_sha256="6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+    sha256="cdffa6b49eba5449556cfcf79296c62f49f297f656a781de68a2fa12ff1fad19",  # AM-01 applied
+    byte_length=84757,
     line_count=1123,
     statement_count=313,
-    sequence_sha256="97a70b250c526c98038683f1c302d132988bb8b21f8ef3f9488fbbc9de54cb16",
+    sequence_sha256="53833553325027cbae43444bb4b9c9b60c986d7d1afbe292d019bd879a90571a",
     schema="platform_contract",
 )
 
@@ -69,6 +76,7 @@ D201_SCHEMA = SqlArtifactIdentity(
     name="d201_schema",
     artifact_path=f"{_PKG}/sql/d201_schema.sql",
     source_path="docs/design/engine-phase2/D201-schema.sql",
+    source_sha256="ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
     sha256="ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
     byte_length=64866,
     line_count=924,
@@ -94,21 +102,60 @@ class DeferredBodyCheck:
     reason: str
 
 
-DEFERRED_BODY_CHECKS: tuple[DeferredBodyCheck, ...] = (
-    DeferredBodyCheck(
-        artifact="platform_overlay",
-        ordinal=59,
-        start_line=535,
-        statement_sha256="8d14ea9536778ec1071b39b5093971f09204ae6e0e39fcb0b46382eeb9b90229",
-        function="platform_contract.check_page_tokens()",
-        reason=(
-            "PL/pgSQL reads an IF condition up to the first THEN, so the unparenthesized "
-            "'<> CASE WHEN ... THEN 1 ELSE 2 END THEN' cannot compile; the page_tokens trigger "
-            "therefore rejects every page_result insert (fail closed) until a canonical "
-            "correction lands (ADR-005, D-FUND02.1-2)"
-        ),
-    ),
+# Empty since AM-01 (ADR-014): check_page_tokens compiles. A future entry is a declared record.
+DEFERRED_BODY_CHECKS: tuple[DeferredBodyCheck, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class SourceAmendment:
+    """One operator-approved byte substitution applied on top of an unchanged design source."""
+
+    id: str
+    artifact: str
+    ordinal: int  # statement ordinal in the packaged artifact
+    line: int  # line of the substitution
+    old: bytes  # must occur exactly once in the source
+    new: bytes
+    source_sha256: str  # the design source the substitution applies to
+    old_statement_sha256: str
+    new_statement_sha256: str
+    record: str  # the amendment record (operator decision)
+
+
+AM_01 = SourceAmendment(
+    id="AM-01",
+    artifact="platform_overlay",
+    ordinal=59,
+    line=537,
+    old=b"<> CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END",
+    new=b"<> (CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END)",
+    source_sha256="6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+    old_statement_sha256="8d14ea9536778ec1071b39b5093971f09204ae6e0e39fcb0b46382eeb9b90229",
+    new_statement_sha256="d3bdeba14fbc5d73f6528f819399ffc664b8f1e7a632754b33476a8f76d702fe",
+    record="docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md",
 )
+SOURCE_AMENDMENTS: tuple[SourceAmendment, ...] = (AM_01,)
+
+
+def apply_source_amendments(source: bytes, artifact: str) -> bytes:
+    """The packaged bytes of ``artifact`` from its unchanged design ``source`` bytes.
+
+    Each declared amendment requires the exact source digest and replaces its old bytes, which
+    must occur exactly once; anything else raises ``SuccessorIntegrityError``.
+    """
+    data = source
+    for amendment in SOURCE_AMENDMENTS:
+        if amendment.artifact != artifact:
+            continue
+        if hashlib.sha256(source).hexdigest() != amendment.source_sha256:
+            raise SuccessorIntegrityError(
+                f"{amendment.id}: {artifact} source is not the pinned one"
+            )
+        if data.count(amendment.old) != 1:
+            raise SuccessorIntegrityError(f"{amendment.id}: old bytes do not occur exactly once")
+        data = data.replace(amendment.old, amendment.new, 1)
+    return data
+
 
 # PostGIS is a prerequisite the installer verifies, never creates (it needs a superuser).
 POSTGIS_EXTENSION = "postgis"
@@ -170,6 +217,7 @@ class SuccessorArtifact:
             "name": i.name,
             "artifact_path": i.artifact_path,
             "source_path": i.source_path,
+            "source_sha256": i.source_sha256,
             "sha256": i.sha256,
             "byte_length": i.byte_length,
             "line_count": i.line_count,
