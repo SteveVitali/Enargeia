@@ -202,3 +202,12 @@ def test_record150_and_old_fixture_content_are_not_registered(registry: SchemaRe
     assert not any("E201" in p for p in paths)
     for entry in registry:
         assert "fixture-content" not in json.dumps(entry.body(), default=str)
+
+
+def test_each_pinned_row_digest_is_the_original_case_row() -> None:
+    """Recomputed independently (stdlib json, sorted keys, ASCII; the declared fixture codec)."""
+    source = json.loads(file_bytes(C202.path))
+    for assignment in C202_ASSIGNMENTS:
+        row = resolve_pointer(source, assignment.case_selector)
+        text = json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        assert hashlib.sha256(text.encode("ascii")).hexdigest() == assignment.row_sha256

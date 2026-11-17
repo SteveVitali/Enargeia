@@ -13,7 +13,11 @@ e.g. D201 -> ``urn:enargeia:schema:F2:1.0.0#/$defs/PolicyBinding``) and an inter
 base ``file:///<repository path>`` (for relative references, e.g. C202 ->
 ``C201-contracts.json#/$defs/Digest``), so references resolve exactly as
 ``SchemaRegistry.resolve_ref`` does (ADR-017 §4); ``ref_agreement_problems`` proves it per
-reference. Nothing is fetched or read: the resource registry has no retrieval function.
+reference from each entry's internal base. (A projection entered by its URN resolves relative
+file references against a URN, which has no hierarchy; today only D201 -> F2 enters by URN and
+F2 bodies hold only local references, so every reference agrees. The URN-registered projection
+is a synthesized document of registered ``$defs`` only.) Nothing is fetched or read: the
+resource registry has no retrieval function, and projections are never handed out.
 
 Semantics fixed here (ADR-019):
 
@@ -142,7 +146,7 @@ class ValidationIssue:
     ``anyOf``/``oneOf`` failure, the errors of each alternative."""
 
     instance_path: str  # RFC 6901 pointer into the instance ('' = the instance itself)
-    schema_path: str  # keyword path relative to the target schema
+    schema_path: str  # keyword path from the validation root (starts with /$ref)
     keyword: str
     message: str
     alternatives: tuple[ValidationIssue, ...] = ()
@@ -229,14 +233,14 @@ class SchemaValidator:
         self,
         instance: object,
         uri: str,
-        selector: str | None = None,
+        fragment: str | None = None,
         *,
         version: str,
         digest: str,
     ) -> ValidationResult:
         """Validate against the entry named by its original URI (``doc#/$defs/X``, or document
         URI plus fragment), refusing an entry whose version or digest is not the pinned one."""
-        entry = self._registry.require(uri, selector, version=version, digest=digest)
+        entry = self._registry.require(uri, fragment, version=version, digest=digest)
         return self.validate_entry(instance, entry)
 
     def validate_entry(self, instance: object, entry: SchemaEntry) -> ValidationResult:
@@ -278,7 +282,7 @@ class SchemaValidator:
             for at, ref in entry.refs():
                 try:
                     expected = self._registry.resolve_ref(entry, ref)
-                    target = self.projected(expected.entry)
+                    target = self._projected(expected.entry)
                     node = resolve_pointer(target, expected.pointer)
                 except (SchemaLookupError, LookupError) as exc:
                     problems.append(f"{entry.uri} {at}: registry: {exc}")
@@ -292,8 +296,8 @@ class SchemaValidator:
                     problems.append(f"{entry.uri} {at}: {ref!r} resolves to another node")
         return problems
 
-    def projected(self, entry: SchemaEntry) -> Any:
-        """The projection node the engine validates against for ``entry`` (shared, read only)."""
+    def _projected(self, entry: SchemaEntry) -> Any:
+        """The live projection node the engine validates against (never handed out)."""
         name = entry.selector.rpartition("/")[2].replace("~1", "/").replace("~0", "~")
         return self._projections[entry.document]["$defs"][name]
 

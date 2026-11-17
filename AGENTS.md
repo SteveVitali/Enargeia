@@ -224,7 +224,7 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   [Selection(...)])` (a new registry; J0 entries unchanged; re-registration, changed documents and open `$ref` closure are
   refused) and never registers the 110 shared selections again. Static schema conformance only: no instance validation,
   runtime eligibility or authorization. Production code must not import `engine.semantics.sem00f`.
-- The composed schemas and validator (DATA00F0, ADR-019): `engine.data.data00f0` is the interface for DATA00F1/SEM02A
+- The composed schemas and validator (DATA00F0, ADR-019/020): `engine.data.data00f0` is the interface for DATA00F1/SEM02A
   (do not depend on `engine.data.data00j0` directly). `f0_registry()` is DATA00J0's registry extended once with DATA00F0's
   66 own selections (D202 `urn:enargeia:engine-phase2:D202:contracts:1`, D201, C202, C201): 180 entries, closed `$ref`
   union, original URI/version/digest; never extend it again under `DATA00F0` and never re-register a shared selection.
@@ -232,5 +232,6 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   via pinned `jsonschema`/`referencing`, offline in-memory projections of registered bodies only, ECMA-262 `pattern`
   (`regress`), `format` annotation-only, plain-JSON instances only (a FUND02 `JsonNumber` is refused). Do not add a
   second validator or call `jsonschema` directly. `run_c202_adapter(sem00f.load_fixture(realm="synthetic-fixture"))` runs
-  the 83 C202 cases (call it from tests; the package never imports SEM00F). Structural only: no runtime eligibility,
+  the 83 C202 cases, each also checked against its pinned original row digest (call it from tests; the package never
+  imports SEM00F). Structural only: no runtime eligibility,
   mutation-guard enforcement, source truth or authorization.

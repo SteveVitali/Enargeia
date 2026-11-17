@@ -8,6 +8,7 @@ dependencies = [
     "django==5.2.19",
     "jsonschema==4.26.0",
     "psycopg==3.3.8",
+    "referencing==0.37.0",
     "regress==2026.9.1",
 ]
 

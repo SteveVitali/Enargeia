@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import collections
 import copy
+import json
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from types import MappingProxyType
@@ -154,6 +155,7 @@ def test_an_unassigned_fixture_case_is_reported(fixture: sem00f.PopulatedFixture
 
     report = run_c202_adapter(FakeFixture(fixture, mutate=extra))
     assert [p.case for p in report.problems] == ["/x_review_correction_instances/7"]
+    assert not report.passed
 
 
 def test_incomplete_assignment_coverage_is_reported(fixture: sem00f.PopulatedFixture) -> None:
@@ -187,13 +189,16 @@ def test_a_changed_expectation_in_the_fixture_is_reported(fixture: sem00f.Popula
             value[5]["expected_valid"] = True  # SEAM-BATCH-NEG claimed valid
 
     report = run_c202_adapter(FakeFixture(fixture, mutate=flip))
-    assert [(p.code, p.case) for p in report.problems] == [("body", "/schema_instance_checks/5")]
+    assert {(p.code, p.case) for p in report.problems} == {("body", "/schema_instance_checks/5")}
+    assert len(report.problems) == 2  # differs from the exact parse and from the pinned digest
 
 
 def _changed_assignment(index: int, **metadata: Any) -> tuple[FixtureSchemaAssignment, ...]:
     pinned = C202_ASSIGNMENTS[index]
     changed = FixtureSchemaAssignment(
-        pinned.case_selector, MappingProxyType({**pinned.metadata(), **metadata})
+        pinned.case_selector,
+        pinned.row_sha256,
+        MappingProxyType({**pinned.metadata(), **metadata}),
     )
     return (*C202_ASSIGNMENTS[:index], changed, *C202_ASSIGNMENTS[index + 1 :])
 
@@ -274,3 +279,65 @@ def test_the_qualification_withholds_runtime_claims(report: AdapterReport) -> No
     for withheld in ("runtime eligibility", "mutation-guard", "source use", "human truth"):
         assert withheld in report.qualification
     assert data00f0.adapter.SYNTHETIC_REALM == sem00f.REALM
+
+
+def test_a_consistently_forged_fixture_body_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    """Rewriting both SEM00F views of one body (the declared source unchanged) still fails:
+    each case row is compared with its pinned original digest."""
+    from engine.foundation.fund02 import cjson
+
+    forged = copy.deepcopy(fixture.parsed.fixture_view)
+    forged["schema_instance_checks"][0]["instance"]["changed"] = "forged"
+    parsed = replace(
+        fixture.parsed, exact=cjson.parse(json.dumps(forged).encode()), fixture_view=forged
+    )
+    report = run_c202_adapter(replace(fixture, parsed=parsed))
+    assert not report.passed
+    assert [(p.code, p.case) for p in report.problems if p.code == "body"] == [
+        ("body", "/schema_instance_checks/0")
+    ]
+
+
+def test_whole_fixture_problems_fail_the_report(fixture: sem00f.PopulatedFixture) -> None:
+    def extra(selector: str, value: Any) -> None:
+        if selector == "/schema_instance_checks":
+            value.append(copy.deepcopy(value[0]))
+
+    report = run_c202_adapter(FakeFixture(fixture, mutate=extra))
+    assert report.fixture_problems and all(o.passed for o in report.outcomes)
+    assert not report.passed
+    with pytest.raises(AssertionError):
+        report.require_passed()
+
+
+def test_a_group_that_is_not_a_list_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    class NotList(FakeFixture):
+        def selection(self, selector: str) -> Any:
+            value = self.base.selection(selector)
+            return {"0": value} if selector == "/schema_instance_checks" else value
+
+    report = run_c202_adapter(NotList(fixture))
+    assert any(p.code == "coverage" and "not a list" in p.detail for p in report.fixture_problems)
+    assert {p.case for p in report.problems if p.code == "coverage"} >= {
+        f"/schema_instance_checks/{i}" for i in range(10)
+    }
+
+
+def test_a_row_without_an_instance_or_absent_from_the_parse_is_reported(
+    fixture: sem00f.PopulatedFixture, validator: SchemaValidator
+) -> None:
+    assignment = next(a for a in C202_ASSIGNMENTS if a.case_id == "SEAM-PACKET-POS")
+    row = fixture.selection("/schema_instance_checks")[0]
+    del row["instance"]
+    outcome = evaluate_case(assignment, row, fixture.parsed.exact, validator)
+    assert [p.code for p in outcome.problems] == ["coverage"] and outcome.result is None
+    full = fixture.selection("/schema_instance_checks")[0]
+    outcome = evaluate_case(assignment, full, {"schema_instance_checks": []}, validator)
+    assert [p.code for p in outcome.problems] == ["body"] and outcome.result is None
+
+
+def test_reordered_assignments_are_reported(fixture: sem00f.PopulatedFixture) -> None:
+    swapped = list(C202_ASSIGNMENTS)
+    swapped[-1], swapped[-2] = swapped[-2], swapped[-1]
+    report = run_c202_adapter(fixture, assignments=swapped)
+    assert [p.detail for p in report.problems] == ["assignments are not in original order"]

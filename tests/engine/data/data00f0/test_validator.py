@@ -3,6 +3,7 @@ projection-only resolution, identity pinning and instance typing."""
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -195,3 +196,22 @@ def test_a_nested_selection_cannot_be_projected() -> None:
     with pytest.raises(SchemaValidatorError) as caught:
         SchemaValidator(registry)
     assert "cannot project" in str(caught.value)
+
+
+def test_the_identity_comparison_is_decisive(
+    validator: SchemaValidator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A registry target that is an equal copy, not the engine's node, is a disagreement."""
+    real = SchemaValidator._projected
+    monkeypatch.setattr(SchemaValidator, "_projected", lambda self, e: copy.deepcopy(real(self, e)))
+    assert validator.ref_agreement_problems()
+
+
+def test_projections_are_not_handed_out(validator: SchemaValidator) -> None:
+    assert not hasattr(validator, "projected")
+
+
+def test_a_fractional_schema_number_is_refused_not_truncated() -> None:
+    with pytest.raises(SchemaValidatorError):
+        validator_module.plain({"multipleOf": JsonNumber.from_token("0.5")})
+    assert validator_module.plain({"minimum": JsonNumber.from_token("1e2")}) == {"minimum": 100}

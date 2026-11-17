@@ -7,13 +7,16 @@ no second loader. The adapter transports each body unchanged into the registered
 and compares the structural outcome with the case's own ``expected_valid``.
 
 ``run_c202_adapter`` refuses a fixture outside the synthetic realm, one claiming runtime
-authority, or one whose source is not the pinned C202 bytes the registry holds. It reports, per
+authority, or one whose declared source (path and SHA-256) is not the C202 document the registry
+holds; byte integrity of the source is SEM00F's loader's, and every case row is additionally
+checked against its own pinned original digest here. It reports, per
 case and in total:
 
 * ``coverage``: a pinned case with no fixture row, or a fixture row with no assignment;
 * ``record``: a journey artifact whose SEM00F record (pointer, artifact id, schema source) differs
   from the assignment, or SEM00F schema assignments that are not exactly the 66 pinned ones;
-* ``body``: a body or case row that is not, value for value, the node of SEM00F's exact parse;
+* ``body``: a case row (body included) whose digest under the declared C202 fixture codec is not
+  the pinned original, or that is not, value for value, the node of SEM00F's exact parse;
 * ``metadata``: case metadata (id, schema_def, expected_valid, evidence_class, reason) that
   differs from the pinned original, i.e. a changed expectation;
 * ``schema``: a schema target missing from the registry or not at the pinned version/digest;
@@ -33,6 +36,7 @@ from typing import Any, Final, Protocol
 from engine.data.data00j0 import C202, SchemaLookupError
 from engine.data.data00j0.pointer import PointerError, resolve_pointer, value_problems
 from engine.foundation.fund02.cjson import Json
+from engine.foundation.fund02.producers import BindingError, fixture_python_json_ascii_sha256
 
 from .assignments import C202_ASSIGNMENTS, GROUPS, FixtureSchemaAssignment
 from .validator import SchemaValidator, ValidationResult, f0_validator
@@ -206,6 +210,9 @@ def run_c202_adapter(
     pinned = {a.case_selector for a in assignments}
     if len(pinned) != len(assignments):
         fixture_problems.append(Problem("coverage", "", "an assignment is repeated"))
+    canonical = [a.case_selector for a in C202_ASSIGNMENTS if a.case_selector in pinned]
+    if [a.case_selector for a in assignments if a.case_selector in set(canonical)] != canonical:
+        fixture_problems.append(Problem("coverage", "", "assignments are not in original order"))
     fixture_problems += [
         Problem("coverage", case, "fixture case has no schema assignment")
         for case in rows
@@ -262,6 +269,12 @@ def evaluate_case(
         problem("body", [f"not in the exact parse: {exc}"])
         return CaseOutcome(assignment, None, tuple(problems))
     problem("body", (f"row {p}" for p in value_problems(exact_row, row)))
+    try:
+        digest = fixture_python_json_ascii_sha256(row)
+    except BindingError as exc:
+        digest = f"unencodable ({exc})"
+    if digest != assignment.row_sha256:
+        problem("body", [f"row digest {digest} is not the pinned original {assignment.row_sha256}"])
 
     exact_metadata = (
         {k: v for k, v in exact_row.items() if k != "instance"}
