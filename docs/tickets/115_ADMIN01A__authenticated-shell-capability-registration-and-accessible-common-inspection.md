@@ -84,3 +84,17 @@ REQ-P2-ADMIN-0021
 - Final full-run context record: docs/build/planning/v09/context-profiles/ADMIN01A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
 
 > Amended 2026-11-17: [run-time insert AMEND01, row 110a; manifest Plan extensions 2026-11-17; operator decision B9] as the first chain ticket writing shared/tenantless rows (durable principal documents, D-FUND03-2), call `require_amended_installation`. Add the writer's minimum grants for the shared rows it writes, with an amendment-aware isolation verifier, and re-run AMEND01's writer matrix with real grants (closes D-AMEND01-2; OPS02 and OPS03 extend it).
+
+> Amended 2026-11-17: [root integration (2026-11-17T08:30:41Z, claude-code/claude-opus-5-5/coordinator); manifest row 115; operator decision B22; DEFERRALS; context-profiles/ADMIN01A.json] Governs where it differs from the text above, including the preceding AMEND01 note.
+> - **Final dependencies:** FUND01.2, FUND02.1, FUND02, FUND03, FUND04, AMEND01. Every database consumer calls `amend01.require_amended_installation`. The header line is kept as history.
+> - **Not available yet:** current control stays fail-closed (`UNAVAILABLE_UNTIL_OPS01`); positive composed proof belongs to OPS01. Capabilities whose owners haven't landed are registered as unavailable, each naming its owner: FUND05 (ontology registry), FUND06/OPS02 (durable receipts, jobs, budgets), OPS03 (retention/lineage). The receipt and job drawer shows a typed "unavailable" reason.
+> - **Identity (B22):** bind the Django session to FUND03's in-process `IdentityAuthority`. That means `cycle_key`/`rotate_token` on login, re-authentication and logout, plus `resolve()` route-to-view binding checks. Then grow D-FUND03-2 to PARTIAL with evidence. ADMIN01A persists no principal documents and writes no shared rows, so it adds no writer grants; D-AMEND01-2 moves to the first writer of each amended table. The AMEND01 note's "first chain ticket writing shared rows" no longer applies here.
+> - **Inherited duties:**
+>   - annotate D-FUND03-1 (mounted shell and browser probes), which stays OPEN for the H101 runtime verifier;
+>   - append a kind-P HUMAN-H105 row for mounted journeys and accessibility evidence;
+>   - under D-FUND03-3, mount no compromise/MFA recovery and no privileged operator or deployer control;
+>   - D-FUND02-1 stays OPEN (FUND05 owns the mounted ONT-REG leg).
+> - **Frontend toolchain:** this is the first Node/TypeScript/React toolchain in the repo. Choose exact, at-least-two-week-old pinned versions in an ADR, following the Django 5.2.19 precedent (ADR-008). Lock it, run it in `make lint`/`make test` and in CI, and keep it offline-testable.
+> - **Components:** ADMIN01A owns the common component library (history, evidence and state components). ADMIN01B composes it.
+> - **Fit:** the profile's 92,318 supersedes the 82,825 above. Current mandatory records and code reads put the actual run at roughly 130–140k, above the 128k half-window. Accepted under operator decision B14 on Opus 5.5 1M; re-measure at dispatch.
+

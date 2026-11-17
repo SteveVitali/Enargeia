@@ -79,3 +79,14 @@ Read landing-boundary.md in full. Its exact earlier/later acceptance ownership a
 - Sole operation handlers: e201_ops_1, e201_ops_2, e201_authoring_create, e201_authoring_read, e201_precondition_read. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/ADMIN01B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [root integration (2026-11-17T08:30:41Z, claude-code/claude-opus-5-5/coordinator); manifest row 116; operator decision B22; DEFERRALS; LEDGER F-015/F-018; context-profiles/ADMIN01B.json] Governs where it differs from the text above.
+> - **Final dependencies:** ADMIN01A, FUND01.2, FUND02, FUND03, FUND04, AMEND01. The header line is kept as history.
+> - **Not available yet:** current control stays fail-closed until OPS01. Job, budget and progress fields stay unavailable, with a typed reason, until FUND06/OPS02 land. This ticket writes no job, lease or budget.
+> - **Components:** it composes ADMIN01A's common components and owns the command preview, receipt, lookup and conflict/diff panels.
+> - **Actor and tenant (F-015 / D-FUND04-4):** take actor and tenant only from the minted FUND03 `SecurityContext`, never from request fields. The row stays OPEN for OPS01/CAP.2.
+> - **Request fingerprint (D-FUND02-2):** if the TypeScript client computes `request_fingerprint`, either add that runtime's conformance against the FUND02 vectors (which discharges the cross-runtime leg) or record in an ADR why it does not.
+> - **Grants (D-AMEND01-2, per B22):** for every amended or `engine_p2` table this ticket writes, add only its minimum runtime grants (no TRUNCATE; a child table needs SELECT on its parent, ADR-015). Extend `amend01.require_amended_installation` and re-run AMEND01's writer matrix with the real grants.
+> - **F-018:** before granting any access to `job`, `outbox`, `evaluation_unit`, `origin_reference`, `effect_witness_binding` or `reconciliation_unit`, stop and report. They have no RLS, and the coordinator must raise this with the operator.
+> - **Fit:** the profile's 96,924 supersedes the 91,144 above. The actual run is likely above 128k. Accepted under B14 on Opus 5.5 1M; re-measure at dispatch.
+

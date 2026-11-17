@@ -6,7 +6,10 @@ requires-python = "==3.13.*"
 # psycopg 3.3.8 is the canonical spec's candidate pin (v0.9.1, J1 section 7); see ADR-001.
 dependencies = [
     "django==5.2.19",
+    "jsonschema==4.26.0",
     "psycopg==3.3.8",
+    "referencing==0.37.0",
+    "regress==2026.9.1",
 ]
 
 [dependency-groups]
@@ -46,4 +49,9 @@ files = ["engine"]
 # Django 5.2 ships no type hints; it is used only behind typed wrappers (ADR-008).
 [[tool.mypy.overrides]]
 module = ["django", "django.*"]
+ignore_missing_imports = true
+
+# jsonschema 4.26 ships no type hints; it is used only behind typed wrappers (ADR-019).
+[[tool.mypy.overrides]]
+module = ["jsonschema", "jsonschema.*"]
 ignore_missing_imports = true

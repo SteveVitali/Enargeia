@@ -24,3 +24,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-016](ADR-016-sem00f-populated-c202-fixture-library-and-static-integrity.md) | SEM00F populated C202 fixture library and static integrity validator | SEM00F | Accepted |
 | [ADR-017](ADR-017-data00j0-sole-d203-schema-registrar-and-extendable-registry.md) | DATA00J0 sole D203 schema registrar and the extendable in-process schema registry | DATA00J0 | Accepted |
 | [ADR-018](ADR-018-data00j0-review-corrections-amends-adr-017.md) | DATA00J0 review corrections (amends ADR-017) | DATA00J0 | Accepted |
+| [ADR-019](ADR-019-data00f0-composed-registry-standards-validator-and-c202-adapter.md) | DATA00F0 composed schema registry, standards-engine validator and the C202 fixture-schema adapter | DATA00F0 | Accepted |
+| [ADR-020](ADR-020-data00f0-review-corrections-amends-adr-019.md) | DATA00F0 review corrections (amends ADR-019) | DATA00F0 | Accepted |
+| [ADR-021](ADR-021-data00f0-replacement-review-corrections-amends-adr-019-020.md) | DATA00F0 replacement-review corrections (amends ADR-019/020) | DATA00F0 | Accepted |
