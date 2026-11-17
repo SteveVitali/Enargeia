@@ -122,3 +122,49 @@ authorization's sizing clause):
 The operator chose to run a few more tickets on the Claude Code / Opus 5.5 drive first (LEDGER GATE DECISIONS
 B5). The procedure above still applies at the actual switch; that boundary refreshes the state table
 (ledger keys, open PRs, CI line) in a new dated section here rather than editing the one above.
+
+## 2026-11-17T00:03:55Z — state at the switch (after FUND04)
+
+The Opus 5.5 drive ran FUND02.1, FUND02, FUND03 and FUND04 under decision B5 and paused at its proposed
+seam. This section replaces the state table above for the switch; the procedure above is unchanged except
+as noted here.
+
+| item | value |
+|---|---|
+| ledger | `projectStatus: PAUSED`, `pauseRequested: true`, `nextTicket: SEM00F` (row 111), `lastCompleted: FUND04`, `chainTip: stevenvitali/enargeia-v09-fund04` |
+| merged by operator | PRs #3–#8 into `main` (`main` at e47caca). See OPEN FINDINGS F-017. |
+| pending PR | the FUND04 closeout + coordinator records, `stevenvitali/enargeia-v09-fund04` → `main` (operator merges) |
+| local checks at the seam | `make lint` clean; `make test` 782 passed (PostgreSQL 18.6); validator and history 0 violations |
+| landed ADRs | ADR-001 … ADR-012 |
+
+Changes to the resume steps:
+
+- **Base for the next ticket.** If the closeout PR is merged, fork SEM00F from `origin/main` and open its PR
+  against `main`; record that base in the run ledger and the PHASE LOG `done` entry, and set `chainTip` to the
+  new ticket branch at closeout as usual. If it is not yet merged, fork from
+  `stevenvitali/enargeia-v09-fund04` and target that branch, so the PRs stack.
+- **Consumer entrypoints.** Storage-database consumers call `fund02_1.require_complete_installation`;
+  isolated installations call `isolation.require_isolated_installation` (AGENTS.md).
+- **Every schema-adding ticket** must revoke PUBLIC USAGE on its own new types and extend `verify_isolation`
+  (F-013).
+- **CI read before closeout records exist:** use `ci-boundary.sh --pr <n> --stack` (F-016).
+- **Regenerate the ADR index** after adding an ADR, before pushing (FUND03's first CI run failed on it).
+- **Flip D-FUND01.1-2 to DONE** at the first boundary dated after 2026-11-16 (F-005).
+- **Before SEM00F and the DATA00 tickets:** the coordinator flagged that rows 113 (DATA00F0) and 114
+  (DATA00F1) have word-for-word identical scope text and leftover planning notes in their headers; review
+  both contracts before dispatching them.
+- **Before DISC03A:** confirm the owner of the G3 §6 fetch validator / archive / parser-sandbox threat cases
+  (F-012).
+
+Measured context, Opus 5.5 workers (estimates reported by the workers; harness totals include the reviewer):
+
+| ticket | worker peak (est.) | reviewer (est.) | harness total |
+|---|---|---|---|
+| FUND02.1 | ≈200k | ≈120–150k | 426,045 |
+| FUND02 | ≈190k | ≈181–200k | 382,971 |
+| FUND03 | ≈290k | ≈150k peak | 502,142 |
+| FUND04 | ≈230–260k | ≈211k (round 1) | 476,778 |
+
+Every Opus worker exceeded the 89.6k target, and FUND01.2, FUND03 and FUND04 likely exceeded 256k. The
+FUND02.1 pilot plan above (measure, stop at the boundary on approach or compaction) applies to SEM00F.
+
