@@ -29,3 +29,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-021](ADR-021-data00f0-replacement-review-corrections-amends-adr-019-020.md) | DATA00F0 replacement-review corrections (amends ADR-019/020) | DATA00F0 | Accepted |
 | [ADR-022](ADR-022-data00f1-fixture-factory-binding-readings-and-canonical-defects.md) | DATA00F1 fixture factory — binding readings and recorded canonical defects | DATA00F1 | Accepted |
 | [ADR-023](ADR-023-data00f1-review-corrections-amends-adr-022.md) | DATA00F1 review corrections (amends ADR-022) | DATA00F1 | Accepted |
+| [ADR-024](ADR-024-admin01a-1-mounted-shell-and-registry-readings.md) | ADMIN01A-1 mounted shell and registry readings | ADMIN01A-1 (ticket 115a, the server-side half of the ADMIN01A split) | Accepted |
