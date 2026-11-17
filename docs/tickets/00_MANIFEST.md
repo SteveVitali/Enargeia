@@ -505,6 +505,16 @@ Readable lossless factoring and complete earlier fixture/schema producers preser
   - (c) Finding 12 (LEDGER nextTicket) belongs to the coordinator.
 - The plan stays revisable at run time.
 
+2026-11-17 — Fresh-context review of the DATA00J0/DATA00F0 root clarification. Reviewer: Claude Code subagent, Claude Opus 5.5, effort high, read-only. It decoded both companions independently. Verdict PASS-WITH-FIXES, with 0 blockers, 2 majors, 4 minors and 2 nits; all were applied before commit:
+- D201/D202 URI bindings corrected.
+- One shared FUND02-backed registry, with the union `$ref` closure and F0 as the composed interface.
+- Companion authority quoted verbatim.
+- `roots.scope`/owning-sections coverage added, and adapter targets distinguished from owned selections.
+- The D-SEM00F-2 leg made explicit.
+- Amendment format and fit path fixed.
+- This record added.
+The review confirmed all counts (114/176/110 = 68+24+12+6; 66 = D202 37 + D201 23 + C202 5 + C201 1; 83 = 66+10+7), the A3 basis for the A/E approval (a root, not an operator, ruling), and that DATA00J1/J2/J3 are unaffected.
+
 ## Plan extensions
 
 None executed. Future entries append date, insert/split/merge rationale, prior/new ownership/dependencies/compound/layer/gate impact and full-run fit. No implementation permission follows.
@@ -527,3 +537,12 @@ None executed. Future entries append date, insert/split/merge rationale, prior/n
 - **Consumers:** DISC03A builds EgressPlan from qualified plans; DISC03B fetches only through SEC01 and owns retry and budget accounting; DISC04 parses, renders and inspects archives only through SEC01. Their pre-insert contracts are bound by this line, with no second guard (D-SEC01-2). OPS04 qualifies the same code at runtime (seam; D-SEC01-1, kind P, HUMAN-H101). The mounted half of G3-SEC-01 is D-SEC01-3.
 - **Layer and gate impact:** offline, fixture-verified only. No real DNS, socket or source act. No gate is answered.
 - **Full-run fit:** plan-method byte-proxy estimate 114,163 at insert time (44.6% of 256k), just below the screen. Profile: context-profiles/SEC01.json. Empirically about 2–3× in landed Opus runs, which is at risk on a 256k Devin run, so preflight before dispatch. The pre-identified split is SEC01A (egress, G3-SEC-01..07) | SEC01B (formats, sandbox and archives, G3-SEC-08/09), made by a reviewed scoped extend before overflow, never by compaction.
+
+**2026-11-17 — Root clarification: DATA00J0/DATA00F0 shared schema registration (coordinator, 2026-11-17T05:54:43Z).**
+- Authority: the DATA00F0 clause "Root must approve exact A/E reachable-field boundary before dispatch", plus the operator-approved A3 binding (amendments/A3-approval.json). No new operator decision.
+- Rationale: DATA00J0 (112) and DATA00F0 (113) both claimed registration of 110 identical schema selections (C202 68, C201 24, D201 12, F2 P01 6), and no record decided the split. DATA00F0's Goal and Acceptance 1–3 were copied from DATA00F1.
+- Ownership: DATA00J0 stays the sole registrar of its 114 selections and exposes a read-only, extendable FUND02-backed interface. DATA00F0 consumes it, registers only its other 66 in the same registry, and exposes the composed registry and validator. No requirement ID changes.
+- Dependencies: new edge DATA00F0 → DATA00J0, an earlier row, so there is no back edge. DATA00F1 and SEM02A continue to depend on DATA00F0 only.
+- Layer and gate impact: none. The A/E reachable-field boundary is approved as the A3 binding.
+- Full-run fit: DATA00J0 ≈86.6k plus a small interface duty. DATA00F0 ≈107.2k plus the J0 interface read. Both accepted under B14 (Opus 5.5); re-measured at preflight.
+

@@ -53,3 +53,13 @@ Reconfirm exact current test/schema/fixture provider paths in the authorized iso
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA00J0.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [root clarification (2026-11-17T05:54:43Z, claude-code/claude-opus-5-5/coordinator); manifest Plan extensions 2026-11-17; fresh-context review recorded under manifest Decomposition decisions 2026-11-17] Shared schema registration.
+> - DATA00J0 is the sole registrar of its 114 selections (companion `producer_interface`, `schema_owner: DATA00J0`).
+> - 110 of them are identical by (file, selector), with deep-equal decoded bodies, to selections in DATA00F0's companion: C202-contracts 68, C201-contracts 24, D201-contracts 12, F2 `P01_contract.json` `/design_schema` 6.
+> - DATA00J0 registers each once, under its unchanged original URI, version and digest.
+> - **Interface owed:** a read-only lookup by (URI, selector) and by (file, selector), returning the exact body, version and digest. It is stored through FUND02's registry storage, and a later producer (DATA00F0) can extend it without changing or re-registering J0 entries. Its module path and lookup API are recorded in the run's ADR.
+> - DATA00F0 consumes this interface and does not register those schemas again.
+> - No other duty, selection, Load item or acceptance criterion changes.
+> - The planning-time line "Planning contract; implementation requires separate authorization" is satisfied by the build authorization (LEDGER GATE DECISIONS B1).
+

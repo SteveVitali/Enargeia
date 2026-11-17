@@ -51,3 +51,35 @@ Reconfirm exact current test/schema/fixture provider paths in the authorized iso
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA00F0.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [root clarification (2026-11-17T05:54:43Z, claude-code/claude-opus-5-5/coordinator); manifest Plan extensions 2026-11-17; fresh-context review recorded under manifest Decomposition decisions 2026-11-17] Root approval and clarifications. Nothing above is deleted. These notes govern where they differ.
+>
+> **1. Root approval: A/E reachable-field boundary.** This satisfies the clause "Root must approve exact A/E reachable-field boundary before dispatch" and companion.json `old_generation_scope_boundary`. The boundary is the operator-approved A3 binding (docs/build/planning/v09/amendments/A3-approval.json, recorded 2026-11-16T08:05:01Z); no new choice is made.
+> - For synthetic E201 A-stateful operation `arch_c04_4` only, the consumed current fields of `E201-backend-fixture-state.json#/records/150` are `/body/generation_id`, `/body/release_candidate`, `/body/knowledge_vector` and `/body/component_receipts`.
+> - `/body/scope_vector` (fixture-scope:1) is preserved historical material outside the positive A3 closure. Its missing `fixture-content/1` body stays unavailable, with no A2/B2 substitute (docs/design/engine-phase2/A3-fixture-consumption-binding.json).
+> - E (E8 `e201_maintenance_plan_create`) uses its own explicit current A:2/B:2 + E-A starting state and cites record150 only by whole-body digest. There is no blanket A/E stop (amendments/A3-affected-packaging.md line 10; DATA06D ticket).
+> - For DATA00F0, record150 (`schema_ref: null`) is not a selection. DATA00F0 registers no schema for it, validates neither `/body/scope_vector` nor `/body/release_candidate` as current input, and does not claim that D201-fixtures `/registry_additions/9, 12, 15, 18` `canonical_manifest` references resolve.
+> - Wrapper preservation belongs to DATA00F1, the fixed adapter and its negatives to DATA03B, and E's closure to DATA06D. No new field, selector, source or runtime authority is added.
+>
+> **2. Shared registration with DATA00J0, and a new dependency.** Effective dependencies: FUND02, SEM00F, DATA00J0. The header line above is kept as history.
+> - For the 110 selections shared with DATA00J0 (C202 68, C201 24, D201 12, F2 P01 6), DATA00F0 consumes DATA00J0's registered interface, asserts deep equality of each body against its own companion, and does not register them again.
+> - DATA00F0 registers only its other 66 selections (D202 37, D201 23, C202 5, C201 1). Each goes under its source file's unchanged original `$id` URI, version and digest. `c202_schema_uri_bindings` and `c202_local_schema_bases` govern only the C202 adapter's `$ref` resolution.
+> - DATA00F0 adds its 66 to the same FUND02-backed registry that DATA00J0 populated. It does not create a second registry. `$ref` closure and the companion's "No partial registration under original full schema URI" check run over the union of 180 entries (68 of the 66 bodies' `$ref`s point into J0-registered documents).
+> - DATA00F0 exposes the composed registry and validator as its interface, so DATA00F1 and SEM02A consume DATA00F0 and need no direct DATA00J0 dependency.
+> - Authority, per the companion: "FUND02 remains sole registry storage authority", and SEM02A is the "sole actual operator registry/semantic owner".
+>
+> **3. Scope correction for copied text.** The Goal paragraph and Acceptance bullets 1–3 were copied from DATA00F1 ("the30 full records", "selected30-record corpus", "validate actual schema shape against DATA00F0"). DATA00F0 owns no fixture records.
+> - For DATA00F0 these read as: produce and validate the exact schema registrations and schema closure (the 66 owned plus the 110 consumed) that DATA00F1 and later consumers validate records against.
+> - The same reading governs the companion's `roots.scope` and owning-sections.md, which carry the same copied text.
+> - DATA00F0's real deliverable is its "C202 static schema producer contribution". That is the complete C202 fixture-schema adapter over `engine.semantics.sem00f` handles, with no second loader (DEFERRALS D-SEM00F-2).
+> - The adapter has 83 cases: 66 artifacts + 10 `/schema_instance_checks` + 7 `/x_review_correction_instances`, per the companion's assignments list and `C202-contracts.json`. The assignments list overrides the companion prose's "6 schema_instance_checks, 7 correction_instances and 10 review_correction_instances". If the worker finds the sources disagree with 66 + 10 + 7, it stops and reports.
+> - The 66 adapter artifacts are not the 66 owned selections. 20 of the adapter's 25 schema targets are consumed from DATA00J0.
+> - Closing the DATA00F0 leg of D-SEM00F-2 (schema validity of the 66 artifacts and the 10 + 7 structural negatives) is part of this run. The SEM04E and SEM05 legs stay OPEN.
+>
+> **4. Header notes.** The planning-time lines "Documentary candidate; root final sequence and independent review required. No implementation done." are satisfied by:
+> - the manifest sequence;
+> - the build authorization (LEDGER B1);
+> - the fresh-context review recorded under manifest Decomposition decisions, 2026-11-17.
+>
+> **5. Sizing.** docs/build/planning/v09/review/final-fit-verdict.json gives ≈107.2k, before the added DATA00J0 interface read. Accepted for the B14 Opus 5.5 assignment; re-measured at dispatch preflight.
+
