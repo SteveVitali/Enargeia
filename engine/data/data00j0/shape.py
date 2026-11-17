@@ -1,0 +1,195 @@
+"""Complete JSON Schema 2020-12 shape check of a registered body, and its ``$ref`` inventory.
+
+``shape_problems`` walks every subschema position of a body and reports any keyword outside the
+2020-12 vocabularies (core, applicator, unevaluated, validation, format-annotation, content,
+meta-data) and any keyword value of the wrong form. A keyword nobody can interpret would be
+silently ignored by a later validator, so it is a problem here, never skipped. Keywords that
+change the base URI or add dynamic resolution (``$id``, ``$anchor``, ``$dynamicRef``,
+``$dynamicAnchor``) inside a selected body are refused too: the registry resolves ``$ref``
+only against the original document identity. It is a static check of the body; it validates no
+instance and grants nothing.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator
+from decimal import Decimal
+from typing import Final
+
+from engine.foundation.fund02.cjson import Json, JsonNumber
+
+from .pointer import escape
+
+TYPE_NAMES: Final = frozenset({"null", "boolean", "object", "array", "number", "string", "integer"})
+_SCHEMA: Final = frozenset(
+    {
+        "not", "if", "then", "else", "items", "contains", "additionalProperties",
+        "propertyNames", "unevaluatedItems", "unevaluatedProperties", "contentSchema",
+    }
+)  # fmt: skip
+_SCHEMA_MAP: Final = frozenset({"$defs", "properties", "patternProperties", "dependentSchemas"})
+_SCHEMA_LIST: Final = frozenset({"allOf", "anyOf", "oneOf", "prefixItems"})
+_COUNT: Final = frozenset(
+    {
+        "maxLength", "minLength", "maxItems", "minItems", "maxContains", "minContains",
+        "maxProperties", "minProperties",
+    }
+)  # fmt: skip
+_NUMBER: Final = frozenset({"maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum"})
+_STRING: Final = frozenset(
+    {"$schema", "$ref", "$comment", "format", "title", "description", "contentEncoding",
+     "contentMediaType"}
+)  # fmt: skip
+_BOOLEAN: Final = frozenset({"uniqueItems", "deprecated", "readOnly", "writeOnly"})
+_ANY: Final = frozenset({"const", "default"})
+# Base-changing, dynamic and meta-schema-only keywords: refused inside a selected body.
+_BASE_CHANGING: Final = frozenset(
+    {"$id", "$anchor", "$dynamicRef", "$dynamicAnchor", "$vocabulary"}
+)
+KEYWORDS: Final = (
+    _SCHEMA
+    | _SCHEMA_MAP
+    | _SCHEMA_LIST
+    | _COUNT
+    | _NUMBER
+    | _STRING
+    | _BOOLEAN
+    | _ANY
+    | {"type", "enum", "required", "dependentRequired", "multipleOf", "pattern", "examples"}
+)
+
+
+def _integer(value: Json) -> int | None:
+    if isinstance(value, JsonNumber):
+        exact = value.as_decimal()
+        if exact == exact.to_integral_value():
+            return int(exact)
+    return None
+
+
+def _unique_strings(value: Json) -> bool:
+    return (
+        isinstance(value, list)
+        and all(isinstance(item, str) for item in value)
+        and len(set(value)) == len(value)
+    )
+
+
+def shape_problems(body: Json, at: str = "") -> list[str]:
+    """Every shape problem of ``body`` as a schema (paths are RFC 6901 pointers in the body)."""
+    problems: list[str] = []
+    stack: list[tuple[Json, str]] = [(body, at)]
+    while stack:
+        schema, path = stack.pop()
+        if isinstance(schema, bool):
+            continue
+        if not isinstance(schema, dict):
+            problems.append(f"{path or '/'}: a schema is an object or a boolean")
+            continue
+        for key, value in schema.items():
+            here = f"{path}/{escape(key)}"
+            if key in _BASE_CHANGING:
+                problems.append(f"{here}: base-changing or meta-schema keyword {key} in a body")
+            elif key not in KEYWORDS:
+                problems.append(f"{here}: unknown keyword {key!r}")
+            elif key in _SCHEMA:
+                stack.append((value, here))
+            elif key in _SCHEMA_MAP:
+                if not isinstance(value, dict):
+                    problems.append(f"{here}: {key} is an object of schemas")
+                else:
+                    stack.extend((v, f"{here}/{escape(k)}") for k, v in value.items())
+                    if key == "patternProperties":
+                        problems.extend(_pattern_problems(here, list(value)))
+            elif key in _SCHEMA_LIST:
+                if not isinstance(value, list) or not value:
+                    problems.append(f"{here}: {key} is a non-empty array of schemas")
+                else:
+                    stack.extend((v, f"{here}/{i}") for i, v in enumerate(value))
+            elif key in _COUNT:
+                count = _integer(value)
+                if count is None or count < 0:
+                    problems.append(f"{here}: {key} is a non-negative integer")
+            elif key in _NUMBER:
+                if not isinstance(value, JsonNumber):
+                    problems.append(f"{here}: {key} is a number")
+            elif key == "multipleOf":
+                if not isinstance(value, JsonNumber) or value.as_decimal() <= Decimal(0):
+                    problems.append(f"{here}: multipleOf is a positive number")
+            elif key in _STRING:
+                if not isinstance(value, str):
+                    problems.append(f"{here}: {key} is a string")
+            elif key in _BOOLEAN:
+                if not isinstance(value, bool):
+                    problems.append(f"{here}: {key} is a boolean")
+            elif key == "type":
+                problems.extend(_type_problems(here, value))
+            elif key == "enum":
+                if not isinstance(value, list) or not value:
+                    problems.append(f"{here}: enum is a non-empty array")
+            elif key == "required":
+                if not _unique_strings(value):
+                    problems.append(f"{here}: required is an array of unique strings")
+            elif key == "dependentRequired":
+                if not isinstance(value, dict) or not all(
+                    _unique_strings(v) for v in value.values()
+                ):
+                    problems.append(f"{here}: dependentRequired maps to unique string arrays")
+            elif key == "pattern":
+                if not isinstance(value, str):
+                    problems.append(f"{here}: pattern is a string")
+                else:
+                    problems.extend(_pattern_problems(here, [value]))
+            elif key == "examples" and not isinstance(value, list):
+                problems.append(f"{here}: examples is an array")
+            # _ANY keywords (const, default) take any JSON value.
+    return problems
+
+
+def _type_problems(here: str, value: Json) -> list[str]:
+    names = [value] if isinstance(value, str) else value
+    if (
+        not isinstance(names, list)
+        or not names
+        or not all(isinstance(n, str) and n in TYPE_NAMES for n in names)
+        or len(set(names)) != len(names)
+    ):
+        return [f"{here}: type is a type name or a non-empty array of unique type names"]
+    return []
+
+
+def _pattern_problems(here: str, patterns: list[str]) -> list[str]:
+    problems = []
+    for pattern in patterns:
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            problems.append(f"{here}: pattern {pattern!r} does not compile ({exc})")
+    return problems
+
+
+def refs(body: Json) -> Iterator[tuple[str, str]]:
+    """Every ``$ref`` value in ``body`` as ``(pointer-in-body, ref)``, in document order.
+
+    Only keyword positions are walked, so a property *named* ``$ref`` (a key of ``properties``)
+    or a ``$ref`` string inside ``const``/``enum``/``default``/``examples`` data is not a ref.
+    """
+    yield from _refs(body, "")
+
+
+def _refs(schema: Json, path: str) -> Iterator[tuple[str, str]]:
+    if not isinstance(schema, dict):
+        return
+    for key, value in schema.items():
+        here = f"{path}/{escape(key)}"
+        if key == "$ref" and isinstance(value, str):
+            yield here, value
+        elif key in _SCHEMA:
+            yield from _refs(value, here)
+        elif key in _SCHEMA_MAP and isinstance(value, dict):
+            for name, sub in value.items():
+                yield from _refs(sub, f"{here}/{escape(name)}")
+        elif key in _SCHEMA_LIST and isinstance(value, list):
+            for index, sub in enumerate(value):
+                yield from _refs(sub, f"{here}/{index}")
