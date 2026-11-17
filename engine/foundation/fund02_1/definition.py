@@ -30,7 +30,8 @@ from .artifacts import NEW_SCHEMAS
 OVERLAY_SEARCH_PATH = "pg_catalog, pg_temp"
 D201_SEARCH_PATH = "pg_catalog, public, pg_temp"
 
-STORAGE_DEFINITION_SHA256 = "56d6d7bcba67778d40a9c1b74dd0e0a3a3f479ce736e1f8587e5669bd8d8c260"
+# Re-pinned for AM-01 (ADR-014; was 56d6d7bc...c260 before the page-token guard compiled).
+STORAGE_DEFINITION_SHA256 = "929cfb4a33b5394116d852ec84da30caf2de1ea20efd9e5acf1ca45fbde2fec5"
 
 
 _OWNERS = "'F1'::text, 'F2'::text, 'F3'::text, 'F4'::text, 'F5'::text, 'F6'::text"

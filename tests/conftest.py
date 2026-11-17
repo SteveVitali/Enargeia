@@ -17,6 +17,8 @@ end, and per-test connections roll back. Role connections are checked to be non-
 ``install``), for any later ticket that builds on the J1 schema. ``storage_db`` additionally holds
 PostGIS (created by the superuser, a prerequisite) and the FUND02.1 platform + engine storage
 schema; ``build_storage_database`` builds a fresh one for tests that need their own.
+``amended_db`` adds the FUND03 runtime roles, ``apply_isolation`` and the AMEND01 AM-02 policies
+(``build_amended_database``; ``amend=False`` stops at the isolated pre-amendment state).
 
 A killed run can leave a container behind; remove it with
 ``docker rm -f $(docker ps -q --filter label=enargeia-test=1)``.
@@ -271,5 +273,67 @@ def storage_factory(pg_cluster: PgCluster) -> Any:
 
     def factory(prefix: str = "storage", *, storage: bool = True) -> StorageDb:
         return build_storage_database(pg_cluster, prefix, storage=storage)
+
+    return factory
+
+
+@dataclass(frozen=True)
+class AmendedDb:
+    """``StorageDb`` + the FUND03 runtime roles (``binding``) + ``apply_isolation`` +
+    AMEND01 ``apply_amendment`` (AM-02 policies), all committed; no runtime role holds any grant.
+
+    Consumers verify it with ``engine.foundation.amend01.require_amended_installation``.
+    """
+
+    name: str
+    migrator: str
+    probe: str
+    binding: Any  # engine.foundation.fund03.isolation.RoleBinding
+
+
+def create_runtime_roles(cluster: PgCluster, dbname: str, prefix: str) -> Any:
+    """The administrator step (``administrator_statements``) for a fresh, unique binding."""
+    from engine.foundation.fund03.isolation import (
+        RUNTIME_FUNCTIONS,
+        RoleBinding,
+        administrator_statements,
+    )
+
+    tag = secrets.token_hex(3)
+    binding = RoleBinding({f: f"{prefix}{tag}_{f}" for f in RUNTIME_FUNCTIONS})
+    with psycopg.connect(cluster.dsn(dbname), autocommit=True) as admin:
+        for stmt in administrator_statements(binding, dbname):
+            admin.execute(stmt)
+    cluster._roles.extend(binding.names.values())  # dropped at session end
+    return binding
+
+
+def build_amended_database(
+    cluster: PgCluster, prefix: str = "amended", *, amend: bool = True
+) -> AmendedDb:
+    """Storage + roles + ``apply_isolation`` (+ ``apply_amendment`` unless ``amend`` is false)."""
+    from engine.foundation.amend01 import apply_amendment
+    from engine.foundation.fund03.isolation import apply_isolation
+
+    db = build_storage_database(cluster, prefix)
+    binding = create_runtime_roles(cluster, db.name, prefix)
+    with cluster.connect(db.name, role=db.migrator) as conn:
+        apply_isolation(conn, binding)
+        if amend:
+            apply_amendment(conn, binding)
+    return AmendedDb(name=db.name, migrator=db.migrator, probe=db.probe, binding=binding)
+
+
+@pytest.fixture(scope="session")
+def amended_db(pg_cluster: PgCluster) -> AmendedDb:
+    return build_amended_database(pg_cluster, "amended")
+
+
+@pytest.fixture(scope="session")
+def amended_factory(pg_cluster: PgCluster) -> Any:
+    """``factory(prefix, amend=True) -> AmendedDb``: a fresh database of its own."""
+
+    def factory(prefix: str = "amended", *, amend: bool = True) -> AmendedDb:
+        return build_amended_database(pg_cluster, prefix, amend=amend)
 
     return factory

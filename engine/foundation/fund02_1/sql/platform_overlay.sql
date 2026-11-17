@@ -534,7 +534,7 @@ END $$;
 CREATE TRIGGER export_identity BEFORE INSERT OR UPDATE ON platform_contract.export_manifest FOR EACH ROW EXECUTE FUNCTION platform_contract.check_export();
 CREATE FUNCTION platform_contract.check_page_tokens() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
- IF (SELECT count(*) FROM platform_contract.cursor_authority WHERE token_digest IN (NEW.input_token_digest,NEW.output_token_digest) AND tenant_id=NEW.tenant_id AND session_id=NEW.session_id) <> CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END
+ IF (SELECT count(*) FROM platform_contract.cursor_authority WHERE token_digest IN (NEW.input_token_digest,NEW.output_token_digest) AND tenant_id=NEW.tenant_id AND session_id=NEW.session_id) <> (CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END)
  THEN RAISE EXCEPTION 'page token tenant/session mismatch'; END IF;
  RETURN NEW;
 END $$;
