@@ -68,3 +68,78 @@ No gap rows — no implementation reached.
 ## Evidence report
 
 Stopped at the preflight boundary per the context contract; see `## Stop record`. No AC advanced; all ACs remain owed to the (split) successor run. No deferrals opened or closed. No deviations or canonical defects found. No CI read (nothing pushed).
+
+## Split contracts authored (2026-11-17 — devin-cli/swe-2-high planning worker, append-only)
+
+Operator ruling (verbatim, 2026-11-17 Devin session): "Okay we can split at the seam." Split authored at the root's pre-identified seam (2026-11-17T17:52:29Z root note on row 115): **ADMIN01A shell/identity | common component library**. New contracts:
+
+- `docs/tickets/115a_ADMIN01A-1__authenticated-django-shell-identity-and-closed-capability-registry.md` — Django bootstrap shell, FUND03 `IdentityAuthority` session/route binding (B22), `BrowserSecurityMiddleware`/`RouteTable`/settings, `MailSink`, static-asset serving, packet loader, closed capability registry (84 entries / 478 ops / 478 routes; `fixed_denominator_rule`; `pruned_operations` 9; unavailable entries retained naming owners), `problems.py` (`urn:enargeia:engine:error`, 14 closed codes, 400–599), `Operation`/`Progress`/`Ref`/`ActionAvailability` types, authz-negative oracles.
+- `docs/tickets/115b_ADMIN01A-2__node-react-toolchain-and-accessible-common-component-library.md` — first Node/TS/React toolchain (pinned, offline, build/test only; ADR per ADR-008 precedent), the one same-origin fetch client + bounded polling, TanStack Query v5 constrained, common typed component library, §7 accessibility contract, six module screens over the registry; appends the kind-P HUMAN-H105 row.
+
+Row 115 carries manifest gate-cell `superseded-by-split` and is retained as the normative source; the ADMIN01A packet is unchanged and normative for both halves.
+
+PHASE-LOG-ready entries (kind `split`; coordinator appends at its boundary):
+
+```
+- <date -u +%F> — ADMIN01A split — row 115 superseded-by-split at the root's pre-identified seam into 115a ADMIN01A-1 (`docs/tickets/115a_ADMIN01A-1__authenticated-django-shell-identity-and-closed-capability-registry.md`) and 115b ADMIN01A-2 (`docs/tickets/115b_ADMIN01A-2__node-react-toolchain-and-accessible-common-component-library.md`), authored via scoped decompose-spec mode=extend; operator ruling "Okay we can split at the seam." (2026-11-17); evidence: ~190k/262k read-only preflight peak above. Estimates ≈123.9k/125.9k byte-proxy (at the 128k boundary; expected ≈170–240k actual on the parent's ~2× calibration) — dispatch each only under a recorded over-ceiling acceptance or ≥1M harness after preflight; fresh-context contract review pending. · chainTip → stevenvitali/enargeia-v09-data00f1 · next → ADMIN01A-1 (115a) once contracts reviewed · harness: devin-cli/swe-2-high/subagent
+```
+
+### Seam assignment of every ADMIN01A obligation (completeness audit)
+
+**Deliverables (row-115 contract `## In scope`):**
+
+| Parent deliverable | Half |
+|---|---|
+| Same-origin Django bootstrap shell (HTML, nav fallback, CSRF meta, session status) | 115a |
+| Authentication via FUND03 machinery (`IdentityAuthority` binding, key rotation, `resolve()`, `MailSink`, B22) | 115a |
+| Capability registration: six modules + not-yet-supported entries retained; closed 478-route surface with typed `dependency_unavailable`/503 Problems | 115a |
+| `Problem` taxonomy, `Ref` union, `ActionAvailability`, `Operation`/`Progress` types | 115a (emitted) → consumed by 115b |
+| authz-negative oracles (3 `authorization_negative_cases`) | 115a |
+| Packet loader (pinned normative.json decode) | 115a |
+| Same-origin React tree | 115b |
+| Common typed display/blocked/current-state/history/evidence components | 115b |
+| Accessibility behavior (keyboard, disabled states, reflow, ARIA grid, focus) | 115b (+115a shell-page semantics as contribution to REQ-UX-0500) |
+| Same-origin fetch client (read-only core; ADMIN01B extends to command adapter) | 115b |
+| Node/TS/React toolchain (pins, lockfile, make/CI wiring, headless suite) | 115b |
+| Static-asset same-origin serving under `/workbench` | 115a mount; 115b produces the assets |
+
+**Acceptance criteria:**
+
+| Parent AC | 115a | 115b |
+|---|---|---|
+| ADMIN01A-AC1 (typed interface, sole-writer, invariants, honest disabled states) | ADMIN01A-1-AC1 (registry/types/shell leg; sole-writer recorded as none) | ADMIN01A-2-AC1 (component/UI leg) |
+| ADMIN01A-AC2 (positive/adverse oracles through entrypoints) | ADMIN01A-1-AC2 (mounted authz/registry/CSRF oracles) | ADMIN01A-2-AC2 (Problem rendering, polling, a11y oracles) |
+| ADMIN01A-AC3 (mounted API/browser parity — staging-verified, gated) | ADMIN01A-1-AC3 (mounted API legs, injected providers, `met-engineered`) | ADMIN01A-2-AC3 (mounted browser/keyboard legs, gated) |
+| AC4 (human/assistive/admitted-source legs stay owed) | kept verbatim | kept verbatim |
+| Universal phase-gate AC | kept verbatim | kept verbatim |
+
+**Requirement IDs (11):**
+
+- Sole 115a: REQ-P2-EPI-0001, REQ-P2-ADMIN-0002, REQ-P2-ONT-0008.
+- Sole 115b: REQ-UX-0500 (115a contributes shell/auth-page leg).
+- Shared-stamp (both halves stamp their named leg; not MET until both land at original layers): REQ-UX-0501, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0004, REQ-P2-ADMIN-0020, REQ-P2-ADMIN-0021.
+
+**Root-note duties (both appended notes on row 115):**
+
+| Duty | Half |
+|---|---|
+| Final dependency set | both (115a verbatim; 115b + ADMIN01A-1) |
+| `UNAVAILABLE_UNTIL_OPS01` / typed 503 blocked mutations / no placeholder `budget_root_id` | 115a |
+| Owner naming for unavailable capabilities (ADMIN01B, FUND06/OPS02, FUND05, OPS03) | 115a (registry); 115b (renders the same names) |
+| Injected-provider current-authority legs + OPS01/FUND06/OPS02→PROOF04 D-row | 115a |
+| Identity mount (logout `IdentityAuthority.logout` + `session.flush()`; `BrowserSecurityMiddleware`/`RouteTable`/`DJANGO_SECURITY_SETTINGS`; `settings_problems` empty; single-process; `Delivery` → fixture sink; principals via `IdentityAuthority`) | 115a |
+| Fetch client (one client; ADMIN01B extends) | 115b |
+| Frontend toolchain bullets (`.node-version`, `npm ci --ignore-scripts`, `tsc --noEmit`+ESLint, headless suite/D-row, `setup-node` SHA pin, no inline script/eval, committed-vs-CI assets ADR, TanStack v5 pin, licenses G5/G7, AGENTS.md update) | 115b |
+| Components ("ADMIN01A owns the common component library; ADMIN01B composes it") | 115b |
+| D-FUND03-1 annotation (mounted shell + browser probes; OPEN for H101) | 115a mounted-shell leg; 115b browser-probe legs |
+| D-FUND03-2 → PARTIAL (session/route binding, B22) | 115a |
+| D-FUND03-3 (no compromise/MFA recovery, no privileged operator/deployer control) | 115a |
+| D-FUND02-1 stays OPEN (FUND05 owns mounted ONT-REG) | 115a registry note; 115b renders unavailable |
+| kind-P HUMAN-H105 row (owner/trigger/withholds per root note) | appended by 115b |
+| D-AMEND01-2 (no grant — no shared-row writes, B22) | both: neither half writes shared rows |
+| `require_amended_installation` for database consumers | 115a only if a DB consumer appears (`DATABASES={}` baseline — none expected) |
+| Writer's review covers dated root notes/corrections (DEVIN_HANDOFF open duty) | both halves |
+
+**Explicitly shared, not dropped:** the packet files (all four read in full by both halves; per-half normative-root subsets cited for implementation); the ADMIN01A row-115 contract as normative source; the universal phase-gate AC; honesty invariants (not-yet-supported entries, `dependency_unavailable`, no placeholder `budget_root_id`).
+
+Nothing landed: no code, no deferral opened/closed, no gate answered. Fresh-context contract review precedes dispatch (manifest `## Decomposition decisions`).

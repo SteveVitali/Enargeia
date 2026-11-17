@@ -47,7 +47,9 @@ Every full marker preserves owner, trigger, evidence, withheld claim and return-
 | 112 | `112_DATA00J0__complete-d203-fixture-schema-registrar.md` | data | ticket | Complete D203 fixture schema registrar | — |
 | 113 | `113_DATA00F0__complete-schemas-for-shared-immutable-data-fixtures.md` | data | ticket | Complete schemas for shared immutable data fixtures | — |
 | 114 | `114_DATA00F1__exact-shared-immutable-data-fixture-factory.md` | data | ticket | Exact shared immutable data fixture factory | — |
-| 115 | `115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md` | admin | ticket | Authenticated shell, capability registration and accessible common inspection | — |
+| 115 | `115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md` | admin | ticket | Authenticated shell, capability registration and accessible common inspection — split 2026-11-17 into 115a/115b (run-time split; contract retained as the normative source, not dispatched) | superseded-by-split |
+| 115a | `115a_ADMIN01A-1__authenticated-django-shell-identity-and-closed-capability-registry.md` | admin | ticket | Authenticated Django shell, identity binding and closed capability registry (ADMIN01A split half 1; run-time split) | — |
+| 115b | `115b_ADMIN01A-2__node-react-toolchain-and-accessible-common-component-library.md` | admin | ticket | Node/React toolchain and accessible common component library (ADMIN01A split half 2; run-time split) | — |
 | 116 | `116_ADMIN01B__shared-http-command-admission-recovery-and-closed-kind-dispatcher.md` | admin | ticket | Shared HTTP command, admission, recovery and closed-kind dispatcher | — |
 | 117 | `117_FUND06__durable-execution-and-root-budget-kernel.md` | foundation | ticket | Durable execution and root-budget kernel | — |
 | 118 | `118_OPS01__whole-current-control-independent-witness-and-same-session-recovery.md` | foundation | ticket | Whole current-control, independent witness and same-session recovery | — |
@@ -333,17 +335,17 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-JOB-0002 → OPS04
 - REQ-OPS-0001 → OPS01
 - REQ-OPS-0002 → OPS04
-- REQ-UX-0500 → ADMIN01A
-- REQ-UX-0501 → ADMIN01A
+- REQ-UX-0500 → ADMIN01A-2 (115b; 115a contributes the shell/auth-page leg)
+- REQ-UX-0501 → ADMIN01A-1 + ADMIN01A-2 (shared-stamp)
 - REQ-QUALITY-0001 → EVAL01A
 - REQ-P2-ALE-0001 → SEM01C
 - REQ-P2-ALE-0002 → SEM04B
 - REQ-P2-ALE-0003 → EVAL03
-- REQ-P2-EPI-0001 → ADMIN01A
+- REQ-P2-EPI-0001 → ADMIN01A-1 (115a)
 - REQ-P2-EPI-0002 → RES01C
 - REQ-P2-EPI-0003 → DATA03B
 - REQ-P2-EPI-0004 → SEM04B
-- REQ-P2-EPI-0005 → ADMIN01A
+- REQ-P2-EPI-0005 → ADMIN01A-1 + ADMIN01A-2 (shared-stamp)
 - REQ-P2-EPI-0006 → EVAL02B
 - REQ-P2-ELE-0001 → DISC03C
 - REQ-P2-ELE-0002 → SEM02B
@@ -351,7 +353,7 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-ELE-0004 → DATA05
 - REQ-P2-ELE-0005 → RES04B
 - REQ-P2-ELE-0006 → EVAL02A
-- REQ-P2-ELE-0007 → ADMIN01A
+- REQ-P2-ELE-0007 → ADMIN01A-1 + ADMIN01A-2 (shared-stamp)
 - REQ-P2-ELE-0008 → DATA03B
 - REQ-P2-ONT-0001 → FUND05
 - REQ-P2-ONT-0002 → FUND05
@@ -360,7 +362,7 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-ONT-0005 → DATA05
 - REQ-P2-ONT-0006 → RES04C
 - REQ-P2-ONT-0007 → EVAL02A
-- REQ-P2-ONT-0008 → ADMIN01A
+- REQ-P2-ONT-0008 → ADMIN01A-1 (115a)
 - REQ-P2-ONT-0009 → EVAL03
 - REQ-P2-ONT-0010 → PROOF01A
 - REQ-P2-ONT-0011 → SEM04B
@@ -407,10 +409,10 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-RES-0014 → EVAL02A
 - REQ-P2-RES-0015 → RES04C
 - REQ-P2-RES-0016 → PROOF03B
-- REQ-P2-ADMIN-0001 → ADMIN01A
-- REQ-P2-ADMIN-0002 → ADMIN01A
+- REQ-P2-ADMIN-0001 → ADMIN01A-1 + ADMIN01A-2 (shared-stamp)
+- REQ-P2-ADMIN-0002 → ADMIN01A-1 (115a)
 - REQ-P2-ADMIN-0003 → ADMIN01B
-- REQ-P2-ADMIN-0004 → ADMIN01A
+- REQ-P2-ADMIN-0004 → ADMIN01A-1 + ADMIN01A-2 (shared-stamp)
 - REQ-P2-ADMIN-0005 → ADMIN01B
 - REQ-P2-ADMIN-0006 → SEM04A
 - REQ-P2-ADMIN-0007 → DISC02
@@ -426,8 +428,8 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-ADMIN-0017 → ADMIN01B
 - REQ-P2-ADMIN-0018 → DATA06B
 - REQ-P2-ADMIN-0019 → ADMIN02
-- REQ-P2-ADMIN-0020 → ADMIN01A
-- REQ-P2-ADMIN-0021 → ADMIN01A
+- REQ-P2-ADMIN-0020 → ADMIN01A-1 + ADMIN01A-2 (shared-stamp)
+- REQ-P2-ADMIN-0021 → ADMIN01A-1 + ADMIN01A-2 (shared-stamp)
 - REQ-P2-EVAL-0001 → PROOF04
 - REQ-P2-EVAL-0002 → EVAL02B
 - REQ-P2-EVAL-0003 → EVAL03
@@ -454,6 +456,8 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 Run-time inserts AMEND01 (110a) and SEC01 (124a), added 2026-11-17, own no requirement ID, so no row above is added or re-bound. They contribute to IDs owned elsewhere, and their contracts cite these as contributions, not stamps. AMEND01 contributes to REQ-SEC-0002 (owner FUND03). SEC01 contributes to REQ-SEC-0002 (owner FUND03) and REQ-POL-0008 (owner DISC03B).
 
 SEC01 owns threat cases G3-SEC-01..09 at the engineered and fixture layers (B13). Threat-case IDs are not requirement IDs.
+
+Run-time split ADMIN01A (row 115) → ADMIN01A-1 (115a) and ADMIN01A-2 (115b), added 2026-11-17 under the operator ruling "Okay we can split at the seam." Sole-owner accounting stays with the ADMIN01A pair: no other ticket may claim these ids, and none is re-bound. Three ids are stamped by ADMIN01A-1 alone (REQ-P2-EPI-0001, REQ-P2-ADMIN-0002, REQ-P2-ONT-0008) and one by ADMIN01A-2 alone (REQ-UX-0500). The other seven are **shared-stamp**: each half's PR stamps the same id with its named leg (per its contract), and the id is not MET until both halves land and the id's original layers are reached. The row-115 contract and the ADMIN01A packet remain the normative source for both halves.
 
 
 ## Spec amendments applied
@@ -515,6 +519,8 @@ Readable lossless factoring and complete earlier fixture/schema producers preser
 - This record added.
 The review confirmed all counts (114/176/110 = 68+24+12+6; 66 = D202 37 + D201 23 + C202 5 + C201 1; 83 = 66+10+7), the A3 basis for the A/E approval (a root, not an operator, ruling), and that DATA00J1/J2/J3 are unaffected.
 
+2026-11-17 — **Run-time split ADMIN01A (row 115) → ADMIN01A-1 (115a) | ADMIN01A-2 (115b)**, decompose-spec mode=extend, scoped. Authored by a Devin planning worker (devin-cli/swe-2-high) reusing the stopped worker's verified packet extraction (`docs/build/runs/ADMIN01A.md`); the seam is the root's pre-identified "ADMIN01A shell/identity | common component library" (2026-11-17T17:52:29Z root note), authorized by the operator ruling "Okay we can split at the seam." (2026-11-17, Devin session). Row 115 keeps its contract and packet as the normative source, gate-cell `superseded-by-split`, and is never dispatched. 115b depends on 115a. A fresh-context review of both contracts is required before dispatch; record it here when complete.
+
 ## Plan extensions
 
 None executed. Future entries append date, insert/split/merge rationale, prior/new ownership/dependencies/compound/layer/gate impact and full-run fit. No implementation permission follows.
@@ -550,4 +556,13 @@ None executed. Future entries append date, insert/split/merge rationale, prior/n
 - Writer grants move to the first ticket that writes each amended or isolated-schema table: ADMIN01B, OPS02, OPS03 or ADMIN02, or any earlier first writer such as OPS01 or FUND05. ADMIN01A adds no grant.
 - The durable identity store goes to ADMIN02, which gains the dependencies OPS03 and FUND04. No requirement ID is re-bound.
 - ADMIN01A and ADMIN01B carry dated root notes covering their final dependencies, blocked-until-OPS01/FUND06/OPS02 behaviour, the frontend toolchain and fit.
+
+2026-11-17 — **Split ADMIN01A (row 115) → ADMIN01A-1 (row 115a, after row 114) | ADMIN01A-2 (row 115b, after 115a, before ADMIN01B).**
+- **Authority:** operator ruling 2026-11-17 (Devin session, verbatim): "Okay we can split at the seam." The seam was pre-identified in the 2026-11-17T17:52:29Z root note on row 115 ("On a 256k harness, preflight first and split at the seam ADMIN01A shell/identity | common component library if it does not fit") and recommended with measured evidence by the stopped Devin worker (`docs/build/runs/ADMIN01A.md` Stop record: ~190k/262k consumed by mandatory reads alone).
+- **Rationale:** row 115's measured read-only peak (~190k) plus unspent implementation/test/review budget cannot complete a fresh noncompacted 256k run; the Extension rule requires a reviewed bounded split before overflow, never compaction. The cut lands on the weakest coupling: server mount vs frontend library.
+- **Ownership:** the ADMIN01A pair stays sole owner of all 11 requirement ids; none re-bound. 115a sole-stamps REQ-P2-EPI-0001, REQ-P2-ADMIN-0002, REQ-P2-ONT-0008; 115b sole-stamps REQ-UX-0500; the other seven are shared-stamp with named legs per contract (see the `## Requirement-ID → ticket index` 2026-11-17 paragraph). Row 115's file and the ADMIN01A packet remain the normative source and are not dispatched.
+- **Dependencies:** 115a keeps ADMIN01A's final dependency set (FUND01.2, FUND02.1, FUND02, FUND03, FUND04, AMEND01); 115b adds ADMIN01A-1. ADMIN01B and later tickets fork from 115b's branch as the chain tip; ADMIN01B's dependency on "ADMIN01A" now resolves to the landed pair.
+- **Deferral routing:** 115a owns the D-FUND03-1 mounted-shell annotation leg, D-FUND03-2 → PARTIAL (session/route binding, B22), the D-FUND03-3 constraint, keeping D-FUND02-1 OPEN, and the OPS01/FUND06/OPS02→PROOF04 `met-engineered` row; 115b appends the kind-P HUMAN-H105 row (mounted journeys and accessibility evidence) and annotates its D-FUND03-1 browser-probe legs.
+- **Layer and gate impact:** none — engineered and fixture-verified layers only in both halves; mounted/browser parity, actual assistive/keyboard-human, runtime and readiness legs keep their named gates (HUMAN-H101, HUMAN-H105→GATE-G103/PROOF04). No gate is answered.
+- **Full-run fit:** plan-method byte-proxy estimates ≈123,900 (115a) and ≈125,900 (115b), both above the 115,200 screen and at the strict 128,000 boundary; the parent's measured ~190k read-only peak (≈2× under-count) means each half is expected ≈170–240k actual. Dispatch each only under an explicit recorded over-ceiling acceptance (B14-style) or on a ≥1M-context harness, with preflight first; profiles `context-profiles/ADMIN01A-1.json` and `ADMIN01A-2.json`. A fresh-context review of both contracts precedes dispatch (recorded under `## Decomposition decisions`).
 

@@ -1,0 +1,73 @@
+{
+  "ticket": "ADMIN01A-1",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "split_of": "ADMIN01A",
+  "split_note": "Row 115 split 2026-11-17 at the root's pre-identified seam (shell/identity | common component library) under the operator ruling 'Okay we can split at the seam.' Parent profile docs/build/planning/v09/context-profiles/ADMIN01A.json carries the measured 190k read-only preflight peak on devin-cli/swe-2-high; the parent's 92318 estimate under-counted ~2x. This half keeps the FUND03/Django/identity reads that dominated the parent's peak and drops the toolchain/component survey the parent had not yet done.",
+  "actual": null,
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 3385,
+    "DEFERRALS": 1835,
+    "worker_context": 698,
+    "current_manifest_global": 3022,
+    "current_ledger": 1458,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "current_own_dependency_requirement_rows": 325,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/ADMIN01A/normative.json",
+      "sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359",
+      "bytes": 12016,
+      "tokens": 3316
+    },
+    {
+      "path": "docs/build/planning/v09/packets/ADMIN01A/prose.md",
+      "sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a",
+      "bytes": 26544,
+      "tokens": 5095
+    },
+    {
+      "path": "docs/build/planning/v09/packets/ADMIN01A/requirements.json",
+      "sha256": "741b80b7e280f5f358273eb821072355e414544733ef313c1659d623cd118d77",
+      "bytes": 40178,
+      "tokens": 10490
+    },
+    {
+      "path": "docs/build/planning/v09/packets/ADMIN01A/requirements-owner.json",
+      "sha256": "0c217c7b3a71b871a29950dae1c7b72a11bcde32bdfbc34adb1bfbe691fc9ff6",
+      "bytes": 28176,
+      "tokens": 7097
+    },
+    {
+      "path": "docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+      "note": "parent contract incl. appended root notes; normative source read in full",
+      "tokens": 2000
+    }
+  ],
+  "companion_tokens": 27998,
+  "ticket_initial_and_reread": 5600,
+  "work_reserves": {
+    "relevant_code_reads": 8000,
+    "implementation_and_reasoning": 5000,
+    "tool_output_debugging": 3000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500
+  },
+  "complete_companion_reread_reserve": 2600,
+  "unknown_tokenizer_margin": 5000,
+  "full_run_estimate": 123891,
+  "expected_actual_range": "170000-230000",
+  "calibration": "parent ADMIN01A measured ~190k tokens of mandatory reads alone at preflight (devin-cli/swe-2-high, 2026-11-17), ~2x its byte-proxy estimate",
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Above the 115200 screen, at the strict 128000 half-boundary; expected actual above it. Dispatch only under an explicit recorded over-ceiling acceptance (B14-style) or on a >=1M-context harness, with preflight first. Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; escalate rather than compact."
+}
