@@ -169,3 +169,47 @@ Every Opus worker exceeded the 89.6k target, and FUND01.2, FUND03 and FUND04 lik
 FUND02.1 pilot plan above (measure, stop at the boundary on approach or compaction) applies to SEM00F.
 
 Note 2026-11-17T00:04:29Z: D-FUND01.1-2 has now been flipped to DONE by the coordinator; that resume step is complete.
+
+## 2026-11-17T17:53:06Z — state at the switch (after DATA00F0)
+
+This section supersedes the earlier "state at the switch" sections. The original procedure at the top still applies, except where this section changes it.
+
+| item | value |
+|---|---|
+| ledger | `projectStatus: PAUSED`, `pauseRequested: true`, `nextTicket: DATA00F1` (row 114), `lastCompleted: DATA00F0`, `chainTip: stevenvitali/enargeia-v09-data00f0` (merged) |
+| `main` | `53b2a31` (PRs #3–#14 merged by the operator). The wrap-up records PR that adds this section is merged last. |
+| landed, in order | FUND01.1 #3 · FUND01.2 #4 · FUND02.1 #5 · FUND02 #6 · FUND03 #7 · FUND04 #8 · records #9/#10 · AMEND01 (110a) #11 · SEM00F #12 · DATA00J0 #13 · DATA00F0 + replacement-review repair #14 |
+| decisions | ADR-001 … ADR-021; operator rulings LEDGER GATE DECISIONS B1–B22; amendments AM-01…AM-04 (docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md) |
+| tests at the switch | `make lint` clean; `make test` 1299 passed (PostgreSQL 18.6) |
+| unverified partial work | branch `stevenvitali/enargeia-v09-data00f1-opus-wip` (62d9959), the interrupted DATA00F1 worker (F-026). **Not a chain base and not evidence.** Re-run DATA00F1 from `main` in a fresh context. You may ignore that branch entirely. |
+
+### Resume changes
+
+- **Base.** The operator merges each PR soon after it is green. Fork each ticket from `origin/main` if the previous ticket's PR is merged. Otherwise fork from the previous ticket's branch and target it, so the PRs stack.
+- **Harness switch.** Record it per the procedure above. Old harness: `claude-code/claude-opus-5-5/coordinator`.
+- **Independent review in Devin.** Every ticket needs a review in a separate fresh context that gets the contract, sources and diff, never the author's conclusions. In Devin, run it as a separate Devin session (or a child session, if your harness provides one). Record its actual identity and model. Never let the author context review itself.
+- **Effort is unverified (F-025).** Record the actual model, effort and harness as your harness reports them, and don't claim more.
+- **Pre-dispatch duties still open:**
+  - **SEC01 (124a):** preflight its size, and split at the egress vs sandbox/archive seam if it does not fit.
+  - **ADMIN01A/B:** dated root notes and corrections are in their contracts. The corrections were not re-reviewed, because the subagent quota was exhausted. The ADMIN01A worker's independent review must cover them.
+  - **F-018:** stop and ask the operator before any runtime grant on `job`, `outbox`, `evaluation_unit`, `origin_reference`, `effect_witness_binding` or `reconciliation_unit`.
+  - **AM-04:** the first ticket that writes `engine_p2.engine_delivery` implements it (D-AMEND01-3).
+  - **D-DATA00J0-2:** verified, opened 2026-11-17. Flip it to DONE at the first boundary dated after that.
+- **Registry and validator.** Use `engine.data.data00f0` (`f0_registry`, `f0_validator`, `json_instance`). Never create a second registry, codec, digest or loader (AGENTS.md consumer notes).
+- **Context: stop rather than compact.** Every Opus worker exceeded its plan estimate. Measure each Devin ticket, and if a run approaches the window or the harness compacts, stop at the boundary and report.
+
+### Measured context (Opus 5.5; worker peak and reviewer are self-estimates; harness total includes the reviewer)
+
+| ticket | plan | worker peak | reviewer | harness total |
+|---|---|---|---|---|
+| FUND01.1 | ≈93k | ≈180k | ≈157k | 374,544 |
+| FUND01.2 | 89.6k | ≈300k | ≈185k | 463,348 |
+| FUND02.1 | 89.6k | ≈200k | ≈150k | 426,045 |
+| FUND02 | 89.6k | ≈190k | ≈200k | 382,971 |
+| FUND03 | 89.6k | ≈290k | ≈150k | 502,142 |
+| FUND04 | 89.6k | ≈230–260k | ≈211k | 476,778 |
+| AMEND01 | ≈119k | ≈230k | ≈246k | 441,576 |
+| SEM00F | 89.6k | ≈215k | ≈204k | 382,900 |
+| DATA00J0 | 86.6k | ≈175k | ≈150k | 352,492 |
+| DATA00F0 | 107.2k | ≈200k | ≈130k | 378,974 |
+

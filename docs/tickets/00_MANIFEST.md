@@ -546,3 +546,8 @@ None executed. Future entries append date, insert/split/merge rationale, prior/n
 - Layer and gate impact: none. The A/E reachable-field boundary is approved as the A3 binding.
 - Full-run fit: DATA00J0 ≈86.6k plus a small interface duty. DATA00F0 ≈107.2k plus the J0 interface read. Both accepted under B14 (Opus 5.5); re-measured at preflight.
 
+**2026-11-17 — Re-route D-AMEND01-2 and the D-FUND03-2 durable leg (operator B22; coordinator, 2026-11-17T17:52:29Z).**
+- Writer grants move to the first ticket that writes each amended or isolated-schema table: ADMIN01B, OPS02, OPS03 or ADMIN02, or any earlier first writer such as OPS01 or FUND05. ADMIN01A adds no grant.
+- The durable identity store goes to ADMIN02, which gains the dependencies OPS03 and FUND04. No requirement ID is re-bound.
+- ADMIN01A and ADMIN01B carry dated root notes covering their final dependencies, blocked-until-OPS01/FUND06/OPS02 behaviour, the frontend toolchain and fit.
+

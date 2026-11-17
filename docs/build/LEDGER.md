@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   PAUSED             # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextTicket:      DATA00F1
 lastCompleted:   DATA00F0
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
-pauseRequested:  false
+pauseRequested:  true 
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-17T08:30:41Z
+updatedAt:       2026-11-17T17:52:29Z
 ```
 
 ## OPEN FINDINGS
@@ -78,6 +78,8 @@ updatedAt:       2026-11-17T08:30:41Z
 - 2026-11-17T08:30:41Z · F-014 · resolution · Superseded: operator B10 accepted FUND04's readings as provisional; D-FUND04-5 DONE, reassessment owed as D-FUND04-6. · RESOLVED
 - 2026-11-17T08:30:41Z · F-024 · from DATA00F0 · Planning-count errata: the root note's "68 of the 66 bodies' `$ref`s point into J0-registered documents" has no counting rule (observed: 127 references to J0 entries, 22 distinct targets; the test asserts the invariant), and the DATA00F0 companion prose "6/7/10" contradicts the assignments list (66+10+7, as ruled). Owner: REC.2 (with F-021/F-023). · OPEN
 - 2026-11-17T08:30:41Z · F-025 · coordinator · DATA00F0's in-ticket reviewer reported its session ran at low effort although high was requested; earlier tickets' reviewers' actual effort was self-reported, not harness-verified. Coordinator dispatched a high-effort replacement review of PR #14 before DATA00F1; later worker briefs require the reviewer to be spawned with an explicit high effort setting and to report the effort it actually ran at. · OPEN
+- 2026-11-17T17:52:29Z · F-025 · extension · The coordinator's own replacement reviewers, spawned with an explicit high effort setting, also self-reported low effort (DATA00F0 re-review; ADMIN01A/B notes review). Treat every subagent's effort in this session as unverified; the operator should check the harness's subagent effort configuration. · OPEN
+- 2026-11-17T17:52:29Z · F-026 · coordinator · The DATA00F1 worker stopped at an API weekly usage limit (HTTP 429) before review, full tests and closeout. Its uncommitted state is preserved, unverified, on branch `stevenvitali/enargeia-v09-data00f1-opus-wip` (62d9959). That is reference only and not a chain base. DATA00F1 must re-run in a fresh context from `main`. · OPEN
 
 ## GATE DECISIONS
 
@@ -154,3 +156,4 @@ updatedAt:       2026-11-17T08:30:41Z
 - 2026-11-17 — DATA00F0 done — branch stevenvitali/enargeia-v09-data00f0 · PR #14 · base stevenvitali/enargeia-v09-data00j0@8b98b3cf · Library engine/data/data00f0: f0_registry() = j0_registry().extend("DATA00F0", 66 own: D202 37, D201 23, C202 5, C201 1) under original $id URI/version/committed-bytes SHA-256 → 180 entries, closed $ref union, 110 shared consumed not re-registered (cross-registrar ordered oracle; key_order=False only for the 4 F-023 bodies); f0_validator(): JSON Schema 2020-12 standards engine (pinned jsonschema 4.26.0/referencing 0.37.0, ECMA-262 pattern via regress), offline projections of registered bodies only; run_c202_adapter: all 83 C202 cases (66 artifacts + 7 correction + 10 schema checks) from SEM00F handles, 76 valid + 7 invalid as expected, pinned per-case row digests. **Verify:** make lint clean; make test 1278 passed (PG 18.6); author mutation runs all non-equivalent mutants killed; independent review (Claude Opus 5.5, effort low as configured though high requested) 1 major/5 minor/3 nit fixed, recheck PASS + 1 nit fixed; validator tree + history 8b98b3cf..HEAD 0 violations · **Deferrals:** opened none; closed none (D-SEM00F-2 DATA00F0 leg discharged, row OPEN for SEM04E/SEM05; D-DATA00J0-2 verified, flip owed to the first later-dated boundary, F-005) · **Deviations:** new pinned deps; format annotation-only, patternProperties refused (ADR-019/020); planning "68 refs" count not pinned · chainTip → stevenvitali/enargeia-v09-data00f0 · next → DATA00F1 · ci: pass #14@a1dd019 (check 44044452099) · stack: #13 merged by operator 2026-11-17T07:19:48Z; #14 base changed to main by the repo owner 08:14:05Z · layer: fixture-verified (static structural only; D-SEM00F-1/2, D-DATA00J0-1) · harness: claude-code/claude-opus-5-5/subagent
 - 2026-11-17 — ADMIN01A correction — operator B22 recorded (D-FUND03-2 DEFERRED-AGAIN keep-with-plan; D-AMEND01-2 trigger moved); root integration notes appended to ADMIN01A (115) and ADMIN01B (116) after the coordinator's read-only preflight (final dependencies, inherited duties, fit above 128k accepted under B14). · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-17 — DATA00F0 repair — close: replacement-review findings 1–5 (repair worker, low-effort in-ticket review replaced) · branch stevenvitali/enargeia-v09-data00f0 · PR #14 · base main · Coordinator replacement review of 07dea78 (Claude Code subagent, Claude Opus 5.5, high requested, self-reported low): 2 minor, 3 nit. Fixed in af8815f: AdapterReport.passed requires exactly the pinned C202_ASSIGNMENTS, with a coverage problem for each pinned case not evaluated and each unpinned assignment; ValidationIssue.entry_uri/keyword_location (absolute, through $ref), schema_path documented; composition_problems terms tested via a directly built registry; contentSchema walked; json_instance() public converter (InstanceError). **Verify:** make lint clean; make test 1299 passed (PG 18.6); 16 mutants all killed; the new adapter tests fail on the unfixed adapter · **Deferrals:** none opened or closed · **Deviations:** none to canonical bytes; ADR-021 amends ADR-019/020 · chainTip → stevenvitali/enargeia-v09-data00f0 · next → DATA00F1 · ci: pass #14@af8815f (check 44050120562) · harness: claude-code/claude-opus-5-5/subagent
+- 2026-11-17 — DATA00F1 pause — the DATA00F1 worker was interrupted by the API usage limit (F-026; partial work on the unverified branch stevenvitali/enargeia-v09-data00f1-opus-wip). The operator asked to wrap up and assess the Devin switch. ADMIN01A/B corrections and ADMIN02 note applied from a fresh review (not re-reviewed: subagent quota exhausted). Handoff refreshed: DEVIN_HANDOFF.md section 2026-11-17T17:52:29Z. PRs #3–#14 merged by the operator; main at 53b2a31. · ci: none for this records PR yet · chainTip → stevenvitali/enargeia-v09-data00f0 (merged; fork from main) · next → DATA00F1 · harness: claude-code/claude-opus-5-5/coordinator

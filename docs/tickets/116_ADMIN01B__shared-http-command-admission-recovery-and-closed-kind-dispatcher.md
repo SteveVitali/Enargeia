@@ -90,3 +90,19 @@ Read landing-boundary.md in full. Its exact earlier/later acceptance ownership a
 > - **F-018:** before granting any access to `job`, `outbox`, `evaluation_unit`, `origin_reference`, `effect_witness_binding` or `reconciliation_unit`, stop and report. They have no RLS, and the coordinator must raise this with the operator.
 > - **Fit:** the profile's 96,924 supersedes the 91,144 above. The actual run is likely above 128k. Accepted under B14 on Opus 5.5 1M; re-measure at dispatch.
 
+> Amended 2026-11-17: [root integration corrections (2026-11-17T17:52:29Z, claude-code/claude-opus-5-5/coordinator), from a fresh read-only review of the earlier root note; LEDGER B22; manifest Plan extensions 2026-11-17] Governs over the earlier root note where they differ.
+> - **Dependencies (final):** ADMIN01A, FUND01.2, FUND02.1, FUND02, FUND03, FUND04, AMEND01, SEM00F, DATA00J0, DATA00F0, DATA00F1.
+>   - Fixture preparation reuses `f0_registry()`/`f0_validator()` and the ADR-019/021 pinned jsonschema.
+>   - There is no second registry or validator.
+> - **Before OPS01 and FUND06/OPS02 land:**
+>   - Every mounted mutation returns a typed 503/blocked Problem.
+>   - The packet schemas require a non-null `budget_root_id`, and `authoritative_absent` needs owner-effect reconciliation. Positive admission, Operation, and found/authoritative_absent paths therefore run only against current-control, budget-root and effect providers injected in tests.
+>   - Never emit a placeholder `budget_root_id`.
+>   - AC3 and the "real shared handler + storage/current-control + original job/effect root" integration bullet are MET-ENGINEERED. Record them with a new D-row: owner OPS01/FUND06/OPS02, then PROOF04.
+> - **Grants:**
+>   - Covered: every table in an isolated schema that this ticket's runtime role reads or writes, for example `g2_contract.request_effect`. This replaces "amended or `engine_p2` table this ticket writes".
+>   - Add the minimum grants only. No TRUNCATE. A child table also needs SELECT on its parent (ADR-015).
+>   - Extend `amend01.require_amended_installation`.
+> - **Fetch client:** this ticket extends ADMIN01A's read-only fetch core into the command/Problem adapter. There is one client.
+> - **Fit:** the coordinator accepts the over-ceiling estimate under the manifest Extension rule for an Opus 5.5 1M run (B14). On a 256k harness, preflight first and split it if it does not fit.
+

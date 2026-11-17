@@ -74,3 +74,8 @@ REQ-P2-ADMIN-0019
 - Sole operation handlers: e201_bulk_1, e201_bulk_2, e201_bulk_3, e201_access_1, e201_access_4, e201_access_2, e201_access_3, e201_access_5, e201_access_6, e201_filters_create, e201_filters_read. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/ADMIN02.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [root note (2026-11-17T17:52:29Z, claude-code/claude-opus-5-5/coordinator); operator decision B22; DEFERRALS D-FUND03-2, D-AMEND01-2]
+> - This ticket now owns the durable identity-store leg of D-FUND03-2: principals, memberships, credentials, challenges and mailbox evidence in J1 tables, behind the same FUND03 `IdentityAuthority` API, with no second identity authority. It also owns the minimum grants on the principal tables it writes, which is its leg of D-AMEND01-2.
+> - Added dependencies: OPS03 (typed policy and retention records for `j1_contract.document`) and FUND04.
+
