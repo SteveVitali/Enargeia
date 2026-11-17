@@ -4,7 +4,7 @@ The adopted populated fixture is ``docs/design/engine-phase2/C202-contracts.json
 bytes, SHA-256 pinned here). It is read, never copied, edited or normalized. Two views of the
 same bytes are kept:
 
-* the engine-cjson/1 view (``fund02.cjson.parse``: strict, rejects duplicate keys, lone
+* the exact FUND02 codec view (``fund02.cjson.parse``: strict, rejects duplicate keys, lone
   surrogates, BOM and non-JSON numbers; numbers are exact ``JsonNumber``);
 * the stdlib-``json`` view, the one the declared C202 fixture codec
   (``fund02.FIXTURE_PYTHON_JSON_ASCII``, fixture-only) hashes.
@@ -118,7 +118,7 @@ class ParsedSource:
 
 
 def parse_source(source: FixtureSource, data: bytes) -> ParsedSource:
-    """Strict engine-cjson/1 parse plus the stdlib view; the two must agree value-for-value."""
+    """Strict FUND02 codec parse plus the stdlib view; the two must agree value-for-value."""
     check_bytes(source, data)
     try:
         exact = cjson.parse(data)

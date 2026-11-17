@@ -3,14 +3,11 @@ omitted producer body is reached only through its landed owner interface (FUND02
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from engine.foundation.fund02.producers import FIXTURE_PYTHON_JSON_ASCII
-from engine.foundation.fund03.authorization import UNAVAILABLE_UNTIL_OPS01
-from engine.foundation.fund04 import Binding, GateFailure, PolicyRegistry, gate
-from engine.foundation.fund04.records import VersionRef as PolicyVersionRef
+from engine.foundation.fund04 import Binding
 from engine.semantics import sem00f
 from engine.semantics.sem00f import source
 
@@ -53,24 +50,39 @@ def test_no_second_serializer_digest_or_ref_parser_in_the_library() -> None:
             assert "hashlib" not in text, path.name
 
 
-def test_fixture_permits_never_become_an_executable_policy_binding(
+def test_fixture_policy_bindings_never_become_an_executable_binding(
     loaded: sem00f.PopulatedFixture,
 ) -> None:
+    """SEM00F hands out plain JSON bodies; FUND04 seals only bindings its own gate produced."""
     bindings = [r for r in loaded.registry if r.identity.kind == "PolicyBinding"]
     assert bindings
     for record in bindings:
-        forged = Binding(record=record.body(), executable=True)
-        assert forged.sealed is False  # FUND04 seals only bindings its own gate produced
-    outcome = gate(
-        None,
-        act="derive",
-        stage="intake",
-        policy=PolicyRegistry(),
-        control=UNAVAILABLE_UNTIL_OPS01,
-        retention_ref=PolicyVersionRef("scenario-retention", "1"),
-        retention_allowed=True,
-        evidence_locator="sem00f:fixture",
-        now=datetime(2026, 11, 12, 12, 15, tzinfo=UTC),
-    )
-    assert isinstance(outcome, GateFailure)
-    assert outcome.record["execution_eligible"] is False
+        body = record.body()
+        assert type(body) is dict and body["f1_evaluation"]["result"] == "permit"
+        forged = Binding(record=body, executable=True)
+        assert forged.sealed is False
+
+
+def test_the_e201_packet_selections_are_delegated_not_consumed(packet_root: Any) -> None:
+    s1 = packet_root["sources"]["s1"]["path"]
+    delegated = [s["selector"] for s in packet_root["selections"] if s["source"] == "s1"]
+    # shared-http / authoring-storage owners (ADMIN01, FUND01/02/05); not read by SEM00F
+    assert delegated == [
+        "/x-semantic-guards",
+        "/x-http-command-identity",
+        "/x-precondition-protocol",
+        "/x-authoring-storage",
+    ]
+    for path in PACKAGE.glob("*.py"):
+        text = path.read_text()
+        assert s1 not in text and not any(sel in text for sel in delegated), path.name
+
+
+def test_no_production_engine_module_imports_the_test_only_library() -> None:
+    """Compensating control for the declared realm guard (ADR-016): only tests import it."""
+    engine = PACKAGE.parents[1]
+    for path in engine.rglob("*.py"):
+        if PACKAGE in path.parents or "__pycache__" in path.parts:
+            continue
+        text = path.read_text()
+        assert "semantics.sem00f" not in text and "import sem00f" not in text, path

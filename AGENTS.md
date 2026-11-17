@@ -210,3 +210,9 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   then reports the AM-02 policies by design). Tests use the shared `amended_db` / `amended_factory`
   fixtures. Writer grants are ADMIN01A's (D-AMEND01-2); new tables/types/policies in the four schemas
   must extend this verifier (F-013).
+- The C202 populated fixture (SEM00F, ADR-016): `engine.semantics.sem00f.load_fixture(realm="synthetic-fixture")`
+  is the only loader of the adopted `C202-contracts.json /x_review_journey` (SHA-256-pinned bytes; any other realm
+  is refused). It returns validated immutable handles: `fixture.registry.resolve(ref)` by complete typed identity
+  only (FUND02 refs), `schema_assignments()` for DATA00F0, `value(pointer)` / `selection(selector)` deep copies.
+  `journey.journey_problems` runs the full original recipe plus typed checks. Static integrity only: never runtime,
+  source, human or production evidence (D-SEM00F-1). Never edit the fixture or its digests to make a test pass.

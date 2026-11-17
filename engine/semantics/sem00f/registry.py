@@ -25,6 +25,7 @@ from engine.foundation.fund02.refs import (
     parse_producer_version_ref,
 )
 
+from .journey import SKIPPED_KEYS, validate_journey
 from .source import C202_SOURCE, JOURNEY_SELECTOR
 
 # Owners of the 66 artifact bodies by schema definition (SEM00F interface-contracts.json
@@ -57,6 +58,24 @@ C201_PRESERVATION_KIND: Final = "NativePreservationProfile"
 C201_PRESERVATION_SCHEMA: Final = (
     "docs/design/engine-phase2/C201-contracts.json#/$defs/NativePreservationProfile"
 )
+
+
+_C202: Final = "C202.ArtifactRef"
+_C201: Final = "C201.Ref"
+_PORT: Final = "Port_D201_VersionRef"
+
+
+def _refs(value: Any) -> Iterator[dict[str, Any]]:
+    """Every versioned reference occurrence (the recipe's {id, kind, version, digest})."""
+    if isinstance(value, list):
+        for item in value:
+            yield from _refs(item)
+    elif isinstance(value, dict):
+        if {"id", "kind", "version", "digest"} <= set(value) and "body" not in value:
+            yield value
+        for key, item in value.items():
+            if key not in SKIPPED_KEYS:
+                yield from _refs(item)
 
 
 class FixtureResolutionError(LookupError):
@@ -100,10 +119,14 @@ class FixtureRegistry:
 
     records: tuple[FixtureRecord, ...]
     _index: Mapping[tuple[str, str, str], FixtureRecord] = field(repr=False)
+    # Reference forms the journey itself uses for each identity ("C202.ArtifactRef",
+    # "Port_D201_VersionRef", "C201.Ref:<subject>"); a lookup may only use one of them.
+    _forms: Mapping[tuple[str, str, str], frozenset[str]] = field(repr=False)
 
     @classmethod
     def build(cls, journey: Any) -> FixtureRegistry:
-        """Index a journey that already passed ``validate_journey`` (ids are unique)."""
+        """Validate ``journey`` (``validate_journey``), then index its bodies."""
+        validate_journey(journey)
         base = f"{JOURNEY_SELECTOR}"
         records: list[FixtureRecord] = []
         for i, row in enumerate(journey["artifacts"]):
@@ -138,7 +161,15 @@ class FixtureRegistry:
         index = {(r.identity.kind, r.identity.id, r.identity.version): r for r in records}
         if len(index) != len(records) or len({r.identity.id for r in records}) != len(records):
             raise FixtureResolutionError("ambiguous-id", "fixture identities are not unique")
-        return cls(tuple(records), MappingProxyType(index))
+        forms: dict[tuple[str, str, str], set[str]] = {key: {_C202} for key in index}
+        for value in _refs(journey):
+            key = (value["kind"], value["id"], value["version"])
+            if isinstance(value["digest"], dict):
+                forms[key].add(f"{_C201}:{value['digest']['subject']}")
+            elif "schema_version" not in value:
+                forms[key].add(_PORT)
+        frozen = {key: frozenset(found) for key, found in forms.items()}
+        return cls(tuple(records), MappingProxyType(index), MappingProxyType(frozen))
 
     def __iter__(self) -> Iterator[FixtureRecord]:
         return iter(self.records)
@@ -159,6 +190,14 @@ class FixtureRegistry:
         own = record.identity.schema_version
         if isinstance(ref, C202ArtifactRef) and ref.schema_version != own:
             raise FixtureResolutionError("schema-version", f"{ref.kind}/{ref.id}")
+        if isinstance(ref, C201Ref):
+            form = f"{_C201}:{ref.digest.subject}"
+        else:
+            form = _C202 if isinstance(ref, C202ArtifactRef) else _PORT
+        if form not in self._forms[(ref.kind, ref.id, ref.version)]:
+            raise FixtureResolutionError(
+                "ref-form", f"{ref.kind}/{ref.id} is never named as {form} in the fixture"
+            )
         return record
 
     def resolve_json(self, value: Any) -> FixtureRecord:
@@ -182,8 +221,9 @@ class FixtureRegistry:
     def c201_native_preservation_profile(self, ref: C201Ref) -> dict[str, Any]:
         """Reconstruct the exact C201 object ``{ref, **body}`` (registry_encoding rule).
 
-        The wrapper ref is the caller's exact C201 Ref, which must resolve to the registered
-        NativePreservationProfile; the body keeps every field and omits only that self-ref.
+        The wrapper ref must be a C201 Ref the journey itself uses for that registered
+        NativePreservationProfile (same digest subject), so no subject is invented; the body
+        keeps every field and omits only that self-ref.
         """
         if ref.kind != C201_PRESERVATION_KIND:
             raise FixtureResolutionError("kind", f"{ref.kind} is not {C201_PRESERVATION_KIND}")

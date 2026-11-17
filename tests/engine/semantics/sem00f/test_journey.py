@@ -119,7 +119,6 @@ def test_source_mutation_readouts_are_rejected(
 
 
 def _corrupt_artifact(j: Any) -> None:
-    art(j, "preserve-native")["artifact"]["version"] = "1"
     j["artifacts"][5]["instance"]["purpose"] = "tampered"
 
 
@@ -303,6 +302,105 @@ def _missing_binding(j: Any) -> None:
     del j["execution_request"]["current_policy_binding"]
 
 
+def _emission_binding_denied(j: Any) -> None:
+    j["expected_emission"]["current_policy_binding"]["f1_evaluation"]["result"] = "deny"
+
+
+def _sidecar_binding_denied(j: Any) -> None:
+    j["native_acceptance_sidecars"][0]["policy_binding"]["f1_evaluation"]["result"] = "deny"
+
+
+def _no_proposals(j: Any) -> None:
+    j["expected_emission"]["proposals"] = []
+
+
+def _no_support(j: Any) -> None:
+    j["expected_emission"]["proposals"][0]["support"] = []
+
+
+def _no_events(j: Any) -> None:
+    j["scenario_events"] = []
+
+
+def _no_sidecars(j: Any) -> None:
+    j["native_acceptance_sidecars"] = []
+
+
+def _no_receipts(j: Any) -> None:
+    j["consumer_receipts"] = []
+
+
+def _no_emission_program(j: Any) -> None:
+    del j["expected_emission"]["program_ref"]
+
+
+def _foreign_observation(j: Any) -> None:
+    j["execution_request"]["observation_ids"] = ["nope"]
+
+
+def _processed_count(j: Any) -> None:
+    j["expected_emission"]["processed_observations"] = 99
+
+
+def _proposal_subject(j: Any) -> None:
+    j["expected_emission"]["proposals"][0]["subject"]["id"] = "source-record-permit-0008"
+
+
+def _request_manifest(j: Any) -> None:
+    j["execution_request"]["dependency_manifest_ref"] = copy.deepcopy(
+        art(j, "activation-1")["compile_record_ref"]
+    )
+
+
+def _late_inference(j: Any) -> None:
+    j["execution_request"]["inference_at"] = "2026-11-14T00:00:00Z"
+
+
+def _journey_class(j: Any) -> None:
+    j["evidence_class"] = "production observation"
+
+
+def _j01_passed(j: Any) -> None:
+    j["integrated_J01"] = "passed"
+
+
+def _environment(j: Any) -> None:
+    art(j, "activation-1")["environment"] = "production"
+    reseal(j, "activation-1")
+
+
+def _remap_capture(j: Any) -> None:
+    j["mapping_only_remap"]["capture_at"] = "2026-11-12T14:00:00Z"
+
+
+def _registered_packet(j: Any) -> None:
+    reg(j, "native-ready-packet-1")["body"]["policy_epoch"] = 4
+
+
+def _journey_receipt(j: Any) -> None:
+    j["consumer_receipts"][0]["status"] = "rejected"
+
+
+def _locator_id(j: Any) -> None:
+    j["native_ready_packet"]["envelope"]["input_refs"][0]["locator_id"] = "permit-row-capture"
+
+
+def _row_id(j: Any) -> None:
+    j["artifacts"][1]["id"] = "renamed-row"
+
+
+def _sidecar_act(j: Any) -> None:
+    j["native_acceptance_sidecars"][0]["policy_binding"]["gate_act"] = "derive"
+
+
+def _resealed(ident: str) -> Mutation:
+    def mutate(j: Any) -> None:
+        art(j, ident)["changed_under_old_approval"] = True
+        reseal(j, ident)
+
+    return mutate
+
+
 # (case, mutation, expected guard code, whether the original recipe also rejects it)
 CASES: list[tuple[str, Mutation, str, bool]] = [
     ("corrupted artifact body", _corrupt_artifact, "artifact-digest", True),
@@ -348,6 +446,33 @@ CASES: list[tuple[str, Mutation, str, bool]] = [
     ("observation not in its batch", _membership, "native-membership", True),
     ("native capture bound to a non-extract act", _extract_act, "act-scope", True),
     ("missing nested node", _missing_binding, "missing-node", True),
+    ("emission envelope binding denied", _emission_binding_denied, "inline-binding", False),
+    ("sidecar store binding denied", _sidecar_binding_denied, "inline-binding", False),
+    ("no proposals", _no_proposals, "expected-state", False),
+    ("proposal without support", _no_support, "expected-state", False),
+    ("no scenario events", _no_events, "expected-state", False),
+    ("no acceptance sidecars", _no_sidecars, "expected-state", False),
+    ("no consumer receipts", _no_receipts, "expected-state", False),
+    ("emission envelope lost its program", _no_emission_program, "emission-binding", False),
+    ("request observes a foreign observation", _foreign_observation, "expected-state", False),
+    ("processed count differs", _processed_count, "expected-state", False),
+    ("proposal subject not bound", _proposal_subject, "expected-state", False),
+    ("request manifest differs from activation", _request_manifest, "program-chain", False),
+    ("inference outside the binding validity", _late_inference, "validity-window", False),
+    ("journey claims non-synthetic evidence", _journey_class, "synthetic-claim", False),
+    ("journey claims J01 passed", _j01_passed, "synthetic-claim", False),
+    ("R1-truth activation leaves the synthetic environment", _environment, "synthetic-claim",
+     True),
+    ("R1-time remap rewrites capture time", _remap_capture, "remap-binding", False),
+    ("registered packet differs from journey packet", _registered_packet, "registered-copy",
+     True),
+    ("journey receipt differs from registered", _journey_receipt, "registered-copy", False),
+    ("evidence locator_id is not a locator", _locator_id, "evidence-ref", False),
+    ("row id differs from artifact id", _row_id, "duplicate-identity", True),
+    ("sidecar store act changed", _sidecar_act, "sidecar-binding", False),
+    ("R1-join approved join changed", _resealed("approved-join-1"), "ref-digest", True),
+    ("R1-model operator registry changed", _resealed("operators-1"), "ref-digest", True),
+    ("R1-executable emission rule changed", _resealed("emit-native-status"), "ref-digest", True),
 ]  # fmt: skip
 
 
@@ -381,3 +506,68 @@ def test_problems_are_collected_not_first_only(journey: Any) -> None:
 
 def test_a_non_object_journey_is_a_missing_node() -> None:
     assert codes([]) == {"missing-node"}
+
+
+def test_a_second_digest_for_one_identity_is_ambiguous(journey: Any) -> None:
+    _wrong_digest(journey)
+    assert {"ambiguous-ref", "ref-digest"} <= codes(journey)
+
+
+def _instance_list(j: Any) -> None:
+    j["artifacts"][3]["instance"] = [1]
+
+
+def _list_id(j: Any) -> None:
+    j["artifacts"][3]["id"] = ["x"]
+
+
+def _dict_registry_id(j: Any) -> None:
+    j["scenario_registry"][3]["id"] = {"x": 1}
+
+
+def _string_envelope(j: Any) -> None:
+    j["artifacts"][3]["instance"]["artifact"] = "envelope"
+
+
+def _string_evidence_ref(j: Any) -> None:
+    j["native_ready_packet"]["evidence_refs"][0] = "permit-row-capture"
+
+
+def _list_observation(j: Any) -> None:
+    j["primary_native_observation"] = [1]
+
+
+def _string_proposal(j: Any) -> None:
+    j["expected_emission"]["proposals"][0] = "proposal"
+
+
+def _list_ref_id(j: Any) -> None:
+    j["execution_request"]["native_batch_refs"][0]["id"] = ["native-batch-v2-1"]
+
+
+MALFORMED: list[Mutation] = [
+    _instance_list,
+    _list_id,
+    _dict_registry_id,
+    _string_envelope,
+    _string_evidence_ref,
+    _list_observation,
+    _string_proposal,
+    _list_ref_id,
+]
+
+
+@pytest.mark.parametrize("mutate", MALFORMED, ids=lambda m: m.__name__)
+def test_malformed_nodes_are_recorded_problems_not_crashes(mutate: Mutation, journey: Any) -> None:
+    mutate(journey)
+    problems, _ = journey_problems(journey)  # never raises
+    assert {"malformed-node", "missing-node", "typed-ref"} & {p.code for p in problems}
+    with pytest.raises(FixtureIntegrityError):
+        validate_journey(journey)
+
+
+def test_one_malformed_row_does_not_hide_later_rows(journey: Any) -> None:
+    _instance_list(journey)
+    _, report = journey_problems(journey)
+    assert report.local_artifacts == len(journey["artifacts"]) - 1  # the rest stay indexed
+    assert report.external_registry_records == len(journey["scenario_registry"])

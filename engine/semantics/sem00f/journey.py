@@ -57,7 +57,7 @@ from engine.foundation.fund02.refs import (
     RefError,
 )
 
-from .source import PointerError, escape, resolve_pointer
+from .source import escape
 
 # Constants of the original recipe (C202 /x_journey_consistency_recipe/function_source).
 SKIPPED_KEYS: Final = ("consistency_check", "consistency_recipe")
@@ -156,11 +156,15 @@ class _Walk:
         self.problems.append(Problem(code, path, detail))
 
     @contextmanager
-    def section(self, name: str) -> Iterator[None]:
+    def section(self, name: str, path: str = "") -> Iterator[None]:
+        """One check unit: a missing node or a node of the wrong JSON type is recorded as a
+        problem and the walk continues with the next unit (never an uncaught exception)."""
         try:
             yield
         except _Missing as exc:
             self.fail("missing-node", exc.path, f"needed by the {name} check")
+        except (TypeError, AttributeError, KeyError, IndexError, ValueError) as exc:
+            self.fail("malformed-node", path, f"{name} check: {type(exc).__name__}: {exc}")
 
     def at(self, value: Any, *keys: str | int, path: str = "") -> Any:
         node = value
@@ -182,8 +186,8 @@ class _Walk:
             raise _Missing(f"{path} -> scenario_registry[{ident!r}]")
         return self.external[ident]
 
-    def art(self, ident: str) -> Any:
-        if ident not in self.arts:
+    def art(self, ident: object) -> Any:
+        if not isinstance(ident, str) or ident not in self.arts:
             raise _Missing(f"/artifacts[{ident!r}]")
         return self.arts[ident]
 
@@ -238,53 +242,72 @@ def _identities(w: _Walk) -> None:
     artifacts = w.j("artifacts")
     registry = w.j("scenario_registry")
     for i, row in enumerate(artifacts):
-        ident = w.at(row, "id", path=f"/artifacts/{i}")
-        instance = w.at(row, "instance", path=f"/artifacts/{i}")
-        w.check(
-            ident not in w.arts, "duplicate-identity", f"/artifacts/{i}", f"artifact id {ident!r}"
-        )
-        w.arts.setdefault(ident, instance)
-        own = w.at(instance, "artifact", "id", path=f"/artifacts/{i}/instance")
-        w.check(own == ident, "duplicate-identity", f"/artifacts/{i}", f"artifact.id {own!r}")
-        w.check(
-            row.get("evidence_class") == ARTIFACT_EVIDENCE_CLASS and row.get("expected_valid"),
-            "evidence-class",
-            f"/artifacts/{i}",
-            f"{row.get('evidence_class')!r} / expected_valid {row.get('expected_valid')!r}",
-        )
-        if row.get("schema_def") == "ArtifactDescriptor":
-            w.check(
-                instance.get("runtime_authority") is False,
-                "runtime-authority",
-                f"/artifacts/{i}/instance/runtime_authority",
-                "a fixture descriptor never carries runtime authority",
-            )
+        with w.section("identity", f"/artifacts/{i}"):
+            _artifact_identity(w, i, row)
     for i, record in enumerate(registry):
-        ident = w.at(record, "id", path=f"/scenario_registry/{i}")
+        with w.section("identity", f"/scenario_registry/{i}"):
+            _registry_identity(w, i, record)
+
+
+def _artifact_identity(w: _Walk, i: int, row: Any) -> None:
+    ident = w.at(row, "id", path=f"/artifacts/{i}")
+    instance = w.at(row, "instance", path=f"/artifacts/{i}")
+    if not isinstance(ident, str) or not isinstance(instance, dict):
+        w.fail("malformed-node", f"/artifacts/{i}", "an artifact needs a string id and an object")
+        return
+    w.check(ident not in w.arts, "duplicate-identity", f"/artifacts/{i}", f"artifact id {ident!r}")
+    w.arts.setdefault(ident, instance)
+    own = w.at(instance, "artifact", "id", path=f"/artifacts/{i}/instance")
+    w.check(own == ident, "duplicate-identity", f"/artifacts/{i}", f"artifact.id {own!r}")
+    w.check(
+        row.get("evidence_class") == ARTIFACT_EVIDENCE_CLASS and row.get("expected_valid"),
+        "evidence-class",
+        f"/artifacts/{i}",
+        f"{row.get('evidence_class')!r} / expected_valid {row.get('expected_valid')!r}",
+    )
+    if row.get("schema_def") == "ArtifactDescriptor":
         w.check(
-            ident not in w.external and ident not in w.arts,
-            "duplicate-identity",
-            f"/scenario_registry/{i}",
-            f"registry id {ident!r} already names another fixture body",
+            instance.get("runtime_authority") is False,
+            "runtime-authority",
+            f"/artifacts/{i}/instance/runtime_authority",
+            "a fixture descriptor never carries runtime authority",
         )
-        w.external.setdefault(ident, record)
+
+
+def _registry_identity(w: _Walk, i: int, record: Any) -> None:
+    ident = w.at(record, "id", path=f"/scenario_registry/{i}")
+    if not isinstance(ident, str):
+        w.fail("malformed-node", f"/scenario_registry/{i}", "a registry id must be a string")
+        return
+    w.check(
+        ident not in w.external and ident not in w.arts,
+        "duplicate-identity",
+        f"/scenario_registry/{i}",
+        f"registry id {ident!r} already names another fixture body",
+    )
+    w.external.setdefault(ident, record)
 
 
 def _artifact_digests(w: _Walk) -> None:
     for i, row in enumerate(w.j("artifacts")):
-        path = f"/artifacts/{i}/instance"
-        body = copy.deepcopy(w.at(row, "instance", path=f"/artifacts/{i}"))
-        envelope = w.at(body, "artifact", path=path)
-        try:
-            ref = C202ArtifactRef.from_json(envelope)
-        except RefError as exc:
-            w.fail("typed-ref", f"{path}/artifact", str(exc))
-            continue
-        del envelope["digest"]
-        try:
-            verify_fixture_identity(ref, body)
-        except BindingError as exc:
-            w.fail("artifact-digest", path, str(exc))
+        with w.section("artifact-digest", f"/artifacts/{i}"):
+            _artifact_digest(w, i, row)
+
+
+def _artifact_digest(w: _Walk, i: int, row: Any) -> None:
+    path = f"/artifacts/{i}/instance"
+    body = copy.deepcopy(w.at(row, "instance", path=f"/artifacts/{i}"))
+    envelope = w.at(body, "artifact", path=path)
+    try:
+        ref = C202ArtifactRef.from_json(envelope)
+    except RefError as exc:
+        w.fail("typed-ref", f"{path}/artifact", str(exc))
+        return
+    del envelope["digest"]
+    try:
+        verify_fixture_identity(ref, body)
+    except BindingError as exc:
+        w.fail("artifact-digest", path, str(exc))
 
 
 def _registry_digests(w: _Walk) -> None:
@@ -322,9 +345,10 @@ def _visit(w: _Walk, v: Any, path: str) -> None:
         for i, z in enumerate(v):
             _visit(w, z, f"{path}/{i}")
     elif isinstance(v, dict):
-        if set(v) >= _REF_KEYS:
-            _versioned(w, v, path)
-        _unversioned(w, v, path)
+        with w.section("reference", path):
+            if set(v) >= _REF_KEYS:
+                _versioned(w, v, path)
+            _unversioned(w, v, path)
         for k, z in v.items():
             if k not in SKIPPED_KEYS:
                 _visit(w, z, f"{path}/{escape(k)}")
@@ -375,6 +399,11 @@ def _versioned(w: _Walk, v: dict[str, Any], path: str) -> None:
 
 def _unversioned(w: _Walk, v: dict[str, Any], path: str) -> None:
     keys = set(v)
+    if not isinstance(v.get("id"), str):
+        if keys in ({"kind", "id"}, {"contract_owner", "id", "evidence_locator"},
+                    {"kind", "id", "locator_id"}):  # fmt: skip
+            w.fail("malformed-node", path, "a reference id must be a string")
+        return
     if keys == {"kind", "id"} and v["kind"] in C202_PORT_NATIVE_KINDS:
         w.natives += 1
         try:
@@ -405,7 +434,7 @@ def _unversioned(w: _Walk, v: dict[str, Any], path: str) -> None:
         w.check(v["id"] in w.external, "evidence-ref", path, f"{v['id']!r} is not registered")
         locator = v["locator_id"]
         if locator is not None:
-            record = w.external.get(locator)
+            record = w.external.get(locator) if isinstance(locator, str) else None
             w.check(
                 record is not None and record.get("kind") == "evidence_locator",
                 "evidence-ref",
@@ -416,36 +445,45 @@ def _unversioned(w: _Walk, v: dict[str, Any], path: str) -> None:
 
 def _packets(w: _Walk) -> None:
     for profile, view_id, key in PACKET_TRIPLES:
-        packet = w.j(key)
-        view = w.art(view_id)
-        fingerprint = w.at(packet, "fingerprint", path=f"/{key}")
-        w.check(
-            fingerprint == view.get("parent_packet_fingerprint"),
-            "packet-fingerprint",
-            f"/{key}/fingerprint",
-            f"{view_id} parent_packet_fingerprint differs",
-        )
-        body = {k: z for k, z in packet.items() if k != "fingerprint"}
-        hexdigest = w.at(fingerprint, "hex", path=f"/{key}/fingerprint")
-        w.check(
-            fixture_python_json_ascii_sha256(body) == hexdigest,
-            "packet-fingerprint",
-            f"/{key}",
-            "fingerprint does not hash the packet minus its own fingerprint",
-        )
-        receipt_id = w.at(view, "consumer_receipt_ref", "id", path=f"/artifacts[{view_id}]")
-        receipt = w.at(w.ext(receipt_id, view_id), "body", path=f"/scenario_registry[{receipt_id}]")
-        w.check(
-            receipt.get("packet_id") == w.at(packet, "envelope", "id", path=f"/{key}")
-            and receipt.get("packet_fingerprint") == fingerprint,
-            "receipt-binding",
-            f"/scenario_registry[{receipt_id}]",
-            f"receipt does not bind /{key}",
-        )
-        admitted = {r.get("id") for r in w.at(packet, "evidence_refs", path=f"/{key}")}
-        for c, claim in enumerate(w.at(w.art(profile), "claims", path=f"/artifacts[{profile}]")):
-            for s, support in enumerate(w.at(claim, "support", path=f"/{profile}/claims/{c}")):
-                _claim_support(w, profile, view, admitted, support, f"/{profile}/claims/{c}/{s}")
+        with w.section("packets", f"/{key}"):
+            _packet(w, profile, view_id, key)
+
+
+def _packet(w: _Walk, profile: str, view_id: str, key: str) -> None:
+    packet = w.j(key)
+    view = w.art(view_id)
+    fingerprint = w.at(packet, "fingerprint", path=f"/{key}")
+    w.check(
+        fingerprint == view.get("parent_packet_fingerprint"),
+        "packet-fingerprint",
+        f"/{key}/fingerprint",
+        f"{view_id} parent_packet_fingerprint differs",
+    )
+    body = {k: z for k, z in packet.items() if k != "fingerprint"}
+    hexdigest = w.at(fingerprint, "hex", path=f"/{key}/fingerprint")
+    w.check(
+        fixture_python_json_ascii_sha256(body) == hexdigest,
+        "packet-fingerprint",
+        f"/{key}",
+        "fingerprint does not hash the packet minus its own fingerprint",
+    )
+    receipt_id = w.at(view, "consumer_receipt_ref", "id", path=f"/artifacts[{view_id}]")
+    receipt = w.at(w.ext(receipt_id, view_id), "body", path=f"/scenario_registry[{receipt_id}]")
+    w.check(
+        receipt.get("packet_id") == w.at(packet, "envelope", "id", path=f"/{key}")
+        and receipt.get("packet_fingerprint") == fingerprint,
+        "receipt-binding",
+        f"/scenario_registry[{receipt_id}]",
+        f"receipt does not bind /{key}",
+    )
+    admitted = {r.get("id") for r in w.at(packet, "evidence_refs", path=f"/{key}")}
+    claims = w.at(w.art(profile), "claims", path=f"/artifacts[{profile}]")
+    w.check(bool(claims), "expected-state", f"/{profile}/claims", "profile has no claims")
+    for c, claim in enumerate(claims):
+        supports = w.at(claim, "support", path=f"/{profile}/claims/{c}")
+        w.check(bool(supports), "expected-state", f"/{profile}/claims/{c}", "no support")
+        for s, support in enumerate(supports):
+            _claim_support(w, profile, view, admitted, support, f"/{profile}/claims/{c}/{s}")
 
 
 def _claim_support(
@@ -481,31 +519,40 @@ def _claim_support(
 
 
 def _locate(body: Any, locator: Any) -> Any:
-    if not isinstance(locator, str):
+    """RFC 6901 through object members only: a codebook definition is never an array item
+    (the recipe walks dict keys; ADR-016 records the stricter pointer grammar)."""
+    if not isinstance(locator, str) or not locator.startswith("/"):
         raise _Missing("locator")
-    try:
-        return resolve_pointer(body, locator)
-    except PointerError as exc:
-        raise _Missing(str(exc)) from exc
+    node = body
+    for raw in locator[1:].split("/"):
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if not isinstance(node, dict) or token not in node:
+            raise _Missing(f"locator {locator!r}")
+        node = node[token]
+    return node
 
 
 def _policy_bindings(w: _Walk) -> None:
     for ident, record in w.external.items():
-        if record.get("kind") != "PolicyBinding":
-            continue
-        path = f"/scenario_registry[{ident}]/body"
-        po = w.at(record, "body", path=path)
-        ev = w.at(po, "f1_evaluation", path=path)
-        _binding_scope(w, po, ev, path)
-        w.check(
-            po.get("current_policy_epoch_at_gate") == ev.get("policy_epoch") == FIXTURE_POLICY_EPOCH
-            and ev.get("result") == "permit",
-            "policy-epoch",
-            path,
-            "binding epoch/result is not the fixture epoch 3 permit",
-        )
-        start = w.at(ev, "request_scope", "valid_from", path=f"{path}/f1_evaluation")
-        _ordered(w, path, "validity-window", start, ev.get("evaluated_at"), ev.get("valid_until"))
+        if isinstance(record, dict) and record.get("kind") == "PolicyBinding":
+            with w.section("policy-bindings", f"/scenario_registry[{ident}]"):
+                _policy_binding(w, ident, record)
+
+
+def _policy_binding(w: _Walk, ident: str, record: Any) -> None:
+    path = f"/scenario_registry[{ident}]/body"
+    po = w.at(record, "body", path=path)
+    ev = w.at(po, "f1_evaluation", path=path)
+    _binding_scope(w, po, ev, path)
+    w.check(
+        po.get("current_policy_epoch_at_gate") == ev.get("policy_epoch") == FIXTURE_POLICY_EPOCH
+        and ev.get("result") == "permit",
+        "policy-epoch",
+        path,
+        "binding epoch/result is not the fixture epoch 3 permit",
+    )
+    start = w.at(ev, "request_scope", "valid_from", path=f"{path}/f1_evaluation")
+    _ordered(w, path, "validity-window", start, ev.get("evaluated_at"), ev.get("valid_until"))
 
 
 def _binding_scope(w: _Walk, po: Any, ev: Any, path: str) -> None:
@@ -524,31 +571,38 @@ def _ordered(w: _Walk, path: str, code: str, *instants: Any) -> None:
 
 def _natives(w: _Walk) -> None:
     for obs_key, batch_key, packet_key in NATIVE_TRIPLES:
-        obs, batch, packet = w.j(obs_key), w.j(batch_key), w.j(packet_key)
-        w.check(
-            obs.get("id") in batch.get("observation_refs", ())
-            and batch.get("id") == w.at(packet, "accepted_batch", "id", path=f"/{packet_key}"),
-            "native-membership",
-            f"/{batch_key}",
-            f"{obs.get('id')!r} / {batch.get('id')!r} membership",
-        )
-        _ordered(
-            w,
-            f"/{obs_key}",
-            "clock-order",
-            w.at(obs, "observation_clock", "lower", path=f"/{obs_key}"),
-            obs.get("interpretation_created_at"),
-            batch.get("accepted_at"),
-            w.at(packet, "envelope", "recorded_at", path=f"/{packet_key}"),
-            SEMANTIC_RECEIPT_BOUND,
-        )
-        gate = w.at(obs, "policy_binding", "gate_act", path=f"/{obs_key}")
-        w.check(gate == "extract", "act-scope", f"/{obs_key}/policy_binding", f"{gate!r}")
+        with w.section("natives", f"/{obs_key}"):
+            _native(w, obs_key, batch_key, packet_key)
+
+
+def _native(w: _Walk, obs_key: str, batch_key: str, packet_key: str) -> None:
+    obs, batch, packet = w.j(obs_key), w.j(batch_key), w.j(packet_key)
+    w.check(
+        obs.get("id") in batch.get("observation_refs", ())
+        and batch.get("id") == w.at(packet, "accepted_batch", "id", path=f"/{packet_key}"),
+        "native-membership",
+        f"/{batch_key}",
+        f"{obs.get('id')!r} / {batch.get('id')!r} membership",
+    )
+    _ordered(
+        w,
+        f"/{obs_key}",
+        "clock-order",
+        w.at(obs, "observation_clock", "lower", path=f"/{obs_key}"),
+        obs.get("interpretation_created_at"),
+        batch.get("accepted_at"),
+        w.at(packet, "envelope", "recorded_at", path=f"/{packet_key}"),
+        SEMANTIC_RECEIPT_BOUND,
+    )
+    gate = w.at(obs, "policy_binding", "gate_act", path=f"/{obs_key}")
+    w.check(gate == "extract", "act-scope", f"/{obs_key}/policy_binding", f"{gate!r}")
 
 
 def _events(w: _Walk) -> None:
     events = w.j("scenario_events")
-    _ordered(w, "/scenario_events", "event-order", *(w.at(e, "at") for e in events))
+    w.check(bool(events), "expected-state", "/scenario_events", "no scenario events")
+    instants = (w.at(e, "at", path=f"/scenario_events/{i}") for i, e in enumerate(events))
+    _ordered(w, "/scenario_events", "event-order", *instants)
 
 
 def _program_chain(w: _Walk) -> None:
@@ -568,6 +622,12 @@ def _program_chain(w: _Walk) -> None:
         "request names a different activation",
     )
     w.check(
+        req.get("dependency_manifest_ref") == activation.get("dependency_manifest_ref"),
+        "program-chain",
+        "/execution_request/dependency_manifest_ref",
+        "request names a different dependency manifest than the activation",
+    )
+    w.check(
         req.get("current_control_generation") == activation.get("control_generation"),
         "control-generation",
         "/execution_request/current_control_generation",
@@ -584,30 +644,94 @@ def _program_chain(w: _Walk) -> None:
         "/execution_request/current_policy_binding",
         "execution needs a current derive permit at the activation epoch",
     )
-    _emission(w, program, activation, po)
+    _ordered(w, "/execution_request/inference_at", "validity-window",
+             ev.get("evaluated_at"), req.get("inference_at"), ev.get("valid_until"))  # fmt: skip
+    _request_inputs(w, req)
+    _emission(w, program, activation, req, po)
     _authority_outside_manifest(w, req, ev)
 
 
-def _emission(w: _Walk, program: Any, activation: Any, po: Any) -> None:
+def _request_inputs(w: _Walk, req: Any) -> None:
+    """The request's observations are exactly its batches' observations, in batch order."""
+    observed: list[Any] = []
+    for i, ref in enumerate(w.at(req, "native_batch_refs", path="/execution_request")):
+        batch = w.ext(w.at(ref, "id", path=f"/execution_request/native_batch_refs/{i}"), "")
+        observed += w.at(batch, "body", "observation_refs", path=f"/scenario_registry[{ref['id']}]")
+    w.check(
+        bool(observed) and req.get("observation_ids") == observed,
+        "expected-state",
+        "/execution_request/observation_ids",
+        f"{req.get('observation_ids')!r} are not the batches' observations {observed!r}",
+    )
+
+
+def _emission(w: _Walk, program: Any, activation: Any, req: Any, po: Any) -> None:
     effective = activation.get("effective_at")
-    for i, out in enumerate(w.j("expected_emission", "proposals")):
-        path = f"/expected_emission/proposals/{i}"
+    emission = w.j("expected_emission")
+    for name in ("request_id", "program_ref", "activation_ref", "current_policy_binding"):
         w.check(
-            out.get("program_ref") == program
-            and out.get("activation_ref") == activation.get("artifact"),
-            "program-chain",
-            path,
-            "emission names a different program or activation",
-        )
-        w.check(
-            out.get("current_policy_binding") == po and out.get("knowledge_commit", 0) is None,
+            name in emission and emission[name] == req.get(name),
             "emission-binding",
-            path,
-            "emission must carry the request's current binding and no knowledge commit",
+            f"/expected_emission/{name}",
+            "the emission envelope does not bind the execution request",
         )
-        _ordered(w, path, "clock-order", effective, out.get("produced_at"))
-        for s, support in enumerate(w.at(out, "support", path=path)):
-            _support_locator(w, support, f"{path}/support/{s}")
+    proposals = w.at(emission, "proposals", path="/expected_emission")
+    w.check(bool(proposals), "expected-state", "/expected_emission/proposals", "no proposals")
+    counted = w.at(emission, "processed_observations", path="/expected_emission")
+    withheld = w.at(emission, "withheld_observations", path="/expected_emission")
+    w.check(
+        type(counted) is int
+        and type(withheld) is int
+        and counted + withheld == len(req.get("observation_ids") or ()),
+        "expected-state",
+        "/expected_emission/processed_observations",
+        "processed + withheld observations differ from the request's observations",
+    )
+    subjects = [b.get("source_subject") for b in req.get("native_subject_bindings") or ()]
+    evaluation = po.get("f1_evaluation") or {}
+    for i, out in enumerate(proposals):
+        with w.section("emission", f"/expected_emission/proposals/{i}"):
+            _proposal(w, i, out, program, activation, po, effective, subjects, evaluation)
+
+
+def _proposal(
+    w: _Walk,
+    i: int,
+    out: Any,
+    program: Any,
+    activation: Any,
+    po: Any,
+    effective: Any,
+    subjects: list[Any],
+    evaluation: Any,
+) -> None:
+    path = f"/expected_emission/proposals/{i}"
+    w.check(
+        out.get("subject") in subjects,
+        "expected-state",
+        f"{path}/subject",
+        "proposal subject is not a bound native subject of the request",
+    )
+    _ordered(w, f"{path}/produced_at", "validity-window", evaluation.get("evaluated_at"),
+             out.get("produced_at"), evaluation.get("valid_until"))  # fmt: skip
+    w.check(
+        out.get("program_ref") == program
+        and out.get("activation_ref") == activation.get("artifact"),
+        "program-chain",
+        path,
+        "emission names a different program or activation",
+    )
+    w.check(
+        out.get("current_policy_binding") == po and out.get("knowledge_commit", 0) is None,
+        "emission-binding",
+        path,
+        "emission must carry the request's current binding and no knowledge commit",
+    )
+    _ordered(w, path, "clock-order", effective, out.get("produced_at"))
+    supports = w.at(out, "support", path=path)
+    w.check(bool(supports), "expected-state", f"{path}/support", "proposal has no support")
+    for s, support in enumerate(supports):
+        _support_locator(w, support, f"{path}/support/{s}")
 
 
 def _support_locator(w: _Walk, s: Any, path: str) -> None:
@@ -630,7 +754,9 @@ def _support_locator(w: _Walk, s: Any, path: str) -> None:
 
 
 def _authority_outside_manifest(w: _Walk, req: Any, ev: Any) -> None:
-    current = {ev.get("id")}
+    if not isinstance(ev.get("id"), str) or not ev["id"]:
+        raise _Missing("/execution_request/current_policy_binding/f1_evaluation/id")
+    current = {ev["id"]}
     current |= {
         ident
         for ident, record in w.external.items()
@@ -684,7 +810,14 @@ def _registered_copies(w: _Walk) -> None:
             f"journey copy differs from registered body {value.get('id')!r}",
         )
     receipts = [r["body"] for r in w.external.values() if r.get("kind") == "ConsumerReceipt"]
-    for i, receipt in enumerate(w.j("consumer_receipts")):
+    journey_receipts = w.j("consumer_receipts")
+    w.check(
+        bool(receipts) and len(journey_receipts) == len(receipts),
+        "expected-state",
+        "/consumer_receipts",
+        "the journey does not carry every registered consumer receipt",
+    )
+    for i, receipt in enumerate(journey_receipts):
         w.check(
             receipts.count(receipt) == 1,
             "registered-copy",
@@ -694,29 +827,126 @@ def _registered_copies(w: _Walk) -> None:
 
 
 def _sidecars(w: _Walk) -> None:
-    for i, sidecar in enumerate(w.j("native_acceptance_sidecars")):
-        path = f"/native_acceptance_sidecars/{i}"
-        batch_id = w.at(sidecar, "batch_id", path=path)
-        batch = w.ext(batch_id, path)
-        decision_id = w.at(sidecar, "acceptance_decision_ref", path=path)
-        decision = w.ext(decision_id, path)
-        po = w.at(sidecar, "policy_binding", path=path)
-        ev = w.at(po, "f1_evaluation", path=f"{path}/policy_binding")
-        _binding_scope(w, po, ev, f"{path}/policy_binding")
-        w.check(
-            batch.get("kind") == "C201.NativeAcceptedBatchV2"
-            and w.at(batch, "body", "acceptance_decision_ref", path=path) == decision_id
-            and decision.get("kind") == "native_acceptance_decision"
-            and w.at(decision, "body", "batch", path=path) == batch_id
-            and decision["body"].get("store_evaluation") == ev.get("id")
-            and po.get("gate_act") == "store",
-            "sidecar-binding",
-            path,
-            "sidecar does not bind its batch, store decision and store evaluation",
-        )
+    sidecars = w.j("native_acceptance_sidecars")
+    batches = [w.j(batch_key).get("id") for _, batch_key, _ in NATIVE_TRIPLES]
+    w.check(
+        [c.get("batch_id") if isinstance(c, dict) else None for c in sidecars] == batches,
+        "expected-state",
+        "/native_acceptance_sidecars",
+        "every accepted batch needs exactly one acceptance sidecar",
+    )
+    for i, sidecar in enumerate(sidecars):
+        with w.section("sidecars", f"/native_acceptance_sidecars/{i}"):
+            _sidecar(w, i, sidecar)
+
+
+def _sidecar(w: _Walk, i: int, sidecar: Any) -> None:
+    path = f"/native_acceptance_sidecars/{i}"
+    batch_id = w.at(sidecar, "batch_id", path=path)
+    batch = w.ext(batch_id, path)
+    decision_id = w.at(sidecar, "acceptance_decision_ref", path=path)
+    decision = w.ext(decision_id, path)
+    po = w.at(sidecar, "policy_binding", path=path)
+    ev = w.at(po, "f1_evaluation", path=f"{path}/policy_binding")
+    _binding_scope(w, po, ev, f"{path}/policy_binding")
+    w.check(
+        batch.get("kind") == "C201.NativeAcceptedBatchV2"
+        and w.at(batch, "body", "acceptance_decision_ref", path=path) == decision_id
+        and decision.get("kind") == "native_acceptance_decision"
+        and w.at(decision, "body", "batch", path=path) == batch_id
+        and decision["body"].get("store_evaluation") == ev.get("id")
+        and po.get("gate_act") == "store",
+        "sidecar-binding",
+        path,
+        "sidecar does not bind its batch, store decision and store evaluation",
+    )
+
+
+INLINE_BINDINGS: Final = (
+    "/execution_request/current_policy_binding",
+    "/expected_emission/current_policy_binding",
+    "/primary_native_observation/policy_binding",
+    "/complementary_native_observation/policy_binding",
+)
+
+
+def _inline_bindings(w: _Walk) -> None:
+    """Every inline policy binding is exactly one registered PolicyBinding body (same F1
+    evaluation id), so the registry's act/epoch/permit/validity checks cover it too."""
+    registered = [
+        r.get("body")
+        for r in w.external.values()
+        if isinstance(r, dict) and r.get("kind") == "PolicyBinding"
+    ]
+    pointers = list(INLINE_BINDINGS)
+    pointers += [f"/expected_emission/proposals/{i}/current_policy_binding"
+                 for i in range(len(w.j("expected_emission", "proposals")))]  # fmt: skip
+    pointers += [f"/native_acceptance_sidecars/{i}/policy_binding"
+                 for i in range(len(w.j("native_acceptance_sidecars")))]  # fmt: skip
+    for pointer in pointers:
+        with w.section("inline-bindings", pointer):
+            keys = [int(t) if t.isdigit() else t for t in pointer[1:].split("/")]
+            inline = w.j(*keys)
+            ident = w.at(inline, "f1_evaluation", "id", path=pointer)
+            same = [b for b in registered if (b or {}).get("f1_evaluation", {}).get("id") == ident]
+            w.check(
+                len(same) == 1 and same[0] == inline,
+                "inline-binding",
+                pointer,
+                f"inline binding {ident!r} is not exactly one registered PolicyBinding body",
+            )
+
+
+JOURNEY_EVIDENCE_CLASS: Final = (
+    "populated synthetic contract fixture; expected unexecuted; no source/human/runtime pass"
+)
+ACTIVATION_ENVIRONMENT: Final = "synthetic_contract_fixture"
+
+
+def _synthetic_claims(w: _Walk) -> None:
+    """The journey says of itself that it is synthetic, unexecuted and J01-unpassed."""
+    w.check(
+        w.j("evidence_class") == JOURNEY_EVIDENCE_CLASS,
+        "synthetic-claim",
+        "/evidence_class",
+        "the journey no longer declares itself a synthetic unexecuted fixture",
+    )
+    j01 = w.j("integrated_J01")
+    w.check(
+        isinstance(j01, str) and j01.startswith("unpassed"),
+        "synthetic-claim",
+        "/integrated_J01",
+        "a fixture never records J01 as passed",
+    )
+    w.check(
+        w.art("activation-1").get("environment") == ACTIVATION_ENVIRONMENT,
+        "synthetic-claim",
+        "/artifacts[activation-1]/environment",
+        "the activation environment is not the synthetic contract fixture",
+    )
+
+
+def _remap(w: _Walk) -> None:
+    """A mapping-only remap keeps the original capture clock (R1-time)."""
+    remap = w.j("mapping_only_remap")
+    obs = w.j("primary_native_observation")
+    w.check(
+        remap.get("observation") == obs.get("id")
+        and remap.get("batch") == w.j("primary_native_batch").get("id")
+        and remap.get("capture_at") == w.at(obs, "observation_clock", "lower", path="/obs")
+        and remap.get("source_event") is False,
+        "remap-binding",
+        "/mapping_only_remap",
+        "a mapping-only remap must keep the original observation, batch and capture time",
+    )
+    _ordered(w, "/mapping_only_remap", "clock-order", remap.get("capture_at"),
+             remap.get("new_inference_at"))  # fmt: skip
 
 
 _CHECKS: Final[tuple[Callable[[_Walk], None], ...]] = (
+    _inline_bindings,
+    _synthetic_claims,
+    _remap,
     _packets,
     _policy_bindings,
     _natives,
