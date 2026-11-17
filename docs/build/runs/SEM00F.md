@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-17T04:51:24Z
-- **Closed:** CLOSED_AT
-- **ci:** CI_LINE
+- **Closed:** 2026-11-17T05:36:35Z
+- **ci:** pass #12@f231a5b (check 44024740029) · stack: #11 MERGED by the operator at 3030675 with pass #11@3030675 (check 44004600562); #12 is the only open stack PR (read 2026-11-17T05:36:00Z/05:36:16Z via ci-boundary.sh --ledger docs/build/LEDGER.md --pr 12 --stack and --pr 11 --no-wait). Hosted CI ran on the pushed code head f231a5b; the closeout commit is re-read with --ticket SEM00F --stack. Local results are locally-green only.
 
 ## Deferrals read
 
@@ -106,8 +106,18 @@ AC1, AC2, AC-AUTH and the universal phase-gate AC, as in the contract.
 
 ## Evidence log
 
-EVIDENCE_LOG
+- 2026-11-17T05:02Z make test at 9c82908: 977 passed, 1 failed (FUND02 ownership guard on a sem00f docstring; fixed).
+- make test at 7ba8b7b: 1017 passed in 326 s (harness postgis/postgis:18-3.6, PostgreSQL 18.6); `make lint` clean (ruff, format, mypy strict 48 files). Leftover container from a stopped run removed; none left.
+- Positive: `validate_journey` → 696 versioned ref occurrences, 129 identities, 66 artifacts, 63 registry records, equal to the verbatim recipe and to the source's `consistency_check.deep_walk`; forms 551 C202 ArtifactRef / 72 C201 Ref / 10 port VersionRef / 63 registry envelopes; 21 native and 50 evidence refs resolve to their exact kinds.
+- Hosted CI: pass #12@f231a5b (check 44024740029).
+- Validators: check-build-memory.sh tree 0 violations; --range 8d9ccb2..HEAD (closeout head) recorded in the PHASE LOG entry.
+- Planning note: the effective index lists C202 effective_file_sha256 6ae3e371…, which is `json.dumps(indent=2, ensure_ascii=False)+LF` of the same value, not the committed bytes; the library pins the committed bytes (original_sha256 b6b6855f…).
 
 ## Evidence report
 
-EVIDENCE_REPORT
+- **PR:** https://github.com/SteveVitali/Enargeia/pull/12 (base `stevenvitali/enargeia-v09-amend01`; its PR #11 was already merged into main by the operator at 3030675; the base head 8d9ccb2 carries coordinator records after that merge). Code head f231a5b.
+- **ACs:** AC1 and AC2 met at the fixture-verified layer; AC-AUTH met at the engineered layer; deliverable 4 MET-ENGINEERED(D-SEM00F-1, D-SEM00F-2). No layer above fixture is claimed; HUMAN-H101..H105 stay PENDING.
+- **Verification:** make lint clean; make test 1017 passed (PG 18.6); independent review 2 rounds (findings above); hosted CI pass #12@f231a5b; build-memory tree 0 violations.
+- **Deviations/decisions:** ADR-016 (location/realm, recipe over FUND02 with collected problems, added checks, form-restricted lookup, dict-only locators); proposed `workbench/meaning/` and `tests/engine/sem00f/` anchors not used.
+- **Deferrals:** opened D-SEM00F-1 (P), D-SEM00F-2 (H); closed none.
+- **Context (estimates, not tokenizer-measured):** this worker's peak ≈215k tokens (Opus 5.5; above the 89.6k plan target, inside the 2–3× calibration of landed runs); reviewer ≈168k first pass, ≈204k cumulative after the recheck (self-reported subagent usage).

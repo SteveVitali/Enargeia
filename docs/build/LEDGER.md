@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      SEM00F
-lastCompleted:   AMEND01
+nextTicket:      DATA00J0
+lastCompleted:   SEM00F
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia-v09-build
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-amend01
+chainTip:        stevenvitali/enargeia-v09-sem00f
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-17T04:42:30Z
+updatedAt:       2026-11-17T05:36:35Z
 ```
 
 ## OPEN FINDINGS
@@ -141,3 +141,4 @@ updatedAt:       2026-11-17T04:42:30Z
 - 2026-11-17 — AMEND01 inserted — row 110a (before SEM00F), contract docs/tickets/110a_AMEND01__page-token-guard-shared-writer-path-and-engine-tenant-rls.md, authored via scoped decompose-spec mode=extend with fresh-context review (a7e1f8f); operator B7/B9, readings O1–O4 ruled B15–B18 (O3/O4 contrary to default, dated contract amendment). Estimate ≈119.4k (over the 115.2k screen, under 128k); accepted for the B14 Opus 5.5 assignment, no split. · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-17 — SEC01 inserted — row 124a (before DISC03A), contract docs/tickets/124a_SEC01__fetch-egress-guard-archive-bounds-and-parser-sandbox.md, same extend round and review; operator B13. Estimate ≈114.2k (byte-proxy); preflight before dispatch, split at the egress vs sandbox/archive seam if it does not fit the dispatching harness. · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-11-17 — AMEND01 done — branch stevenvitali/enargeia-v09-amend01 · PR #11 · base stevenvitali/enargeia-v09-fund04@90cd71af · AM-01: overlay stmt 59 packaged with exactly the declared parenthesized-CASE substitution on the unchanged source (SOURCE_AMENDMENTS; file cdffa6b4…, stmt d3bdeba1…, sequence 53833553…), DEFERRED_BODY_CHECKS empty, STORAGE_DEFINITION_SHA256 re-pinned 929cfb4a… (all equal the contract table); page-token accept/reject tests. AM-02: engine/foundation/amend01 applies 131 policies + 18 RLS ALTERs (writer-only tenantless path for validated_writer on 5 J1 + 29 platform + 2 engine parents; forced tenant RLS on 2 engine parents + 7 children), no grant/role/type/function; verifier composes verify_isolation, AM02_POLICY_DIGEST 5c9b6931…. **Verify:** make lint clean; make test 886 passed (PG 18.6); independent security review (Claude Opus 5.5, high) 0 blocker/0 major/3 minor/3 nit, recheck 1 new minor, all fixed or deferred, final check closed; validator tree + history 90cd71af..HEAD 0 violations · **Deferrals:** opened D-AMEND01-1 (P, H101), D-AMEND01-2 (H, ADMIN01A grants), D-AMEND01-3 (D, engine_delivery cross-scope linkage → operator); closed D-FUND02.1-2, D-FUND03-4 · **Deviations:** 131 not 124 policies (+7 restrictive writer DELETE on children) and a scope condition in the child parent-join policy (ADR-014); default-context check (ADR-015) · chainTip → stevenvitali/enargeia-v09-amend01 · next → SEM00F · ci: pass #11@cfb5b36 (check 44004045370) · stack: #11 only open (#10 merged, pass #10@90cd71a) · layer: fixture-verified (runtime withheld, D-AMEND01-1) · harness: claude-code/claude-opus-5-5/subagent
+- 2026-11-17 — SEM00F done — branch stevenvitali/enargeia-v09-sem00f · PR #12 · base stevenvitali/enargeia-v09-amend01@8d9ccb20 · Test-only library engine/semantics/sem00f: loads the adopted C202 /x_review_journey from SHA-256-pinned bytes (strict FUND02 parse + stdlib view, typed value agreement, realm synthetic-fixture only), runs the full original recipe over FUND02's fixture codec/typed refs with every problem collected plus typed/conservation checks (unique ids, ref forms, inline bindings, expected state, synthetic claims, remap clock), exact handles for 129 identities (complete-identity, form-restricted lookup; 66 schema-source assignments for DATA00F0; C201 profile reconstruction); fixture bytes/digests untouched (696/129/66/63 = source deep_walk). **Verify:** make lint clean; make test 1017 passed (PG 18.6); verbatim-recipe differential oracle incl. the 7 source mutation readouts; independent review (Claude Opus 5.5, high) 4 major/8 minor/2 nit fixed, recheck closed (residuals in ADR-016/D-SEM00F-2); validator tree + history 8d9ccb20..HEAD 0 violations · **Deferrals:** opened D-SEM00F-1 (P, H102/H103 → PROOF04), D-SEM00F-2 (H, DATA00F0/SEM04E/SEM05); closed none · **Deviations:** proposed workbench/meaning and tests/engine/sem00f anchors unused (ADR-016) · chainTip → stevenvitali/enargeia-v09-sem00f · next → DATA00J0 · ci: pass #12@f231a5b (check 44024740029) · stack: #11 merged (pass #11@3030675) · layer: fixture-verified (static integrity only; D-SEM00F-1) · harness: claude-code/claude-opus-5-5/subagent
