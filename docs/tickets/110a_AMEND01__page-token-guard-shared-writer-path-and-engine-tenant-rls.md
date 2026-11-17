@@ -222,3 +222,12 @@ Pre-dispatch operator items. The coordinator raises these with context and alter
   - Exact line ranges in Load bound the companions. The worker may read adjacent code within the 4,000 code-read reserve.
 - One ticket, as B7/B9/B13 recorded it. AM-02's precondition and verifier compose with AM-01's re-pinned installation. The reviewer recommended splitting AM-01 | AM-02 now; that is recorded as a coordinator/operator choice (manifest Phase-4 record), not made silently.
 - **Empirical calibration:** landed Opus 5.5 runs FUND02.1–FUND03 peaked at about 190k–290k against plan estimates of about 98k–106k. Expect roughly 2–3× the plan figure. B14 assigns this row to Claude Code / Opus 5.5 (1M). On a 256k noncompacting harness, split at the seam first.
+
+> Amended 2026-11-17: operator rulings on O1–O4 (LEDGER GATE DECISIONS B15–B18, 2026-11-17T01:26:36Z).
+> - O1 (B15): confirmed. Policies target `validated_writer`.
+> - O2 (B16): confirmed. Tenantless-only SELECT for the writer on the 34 tables; "no broader read access" means no read beyond what the write path requires.
+> - O3 (B17): **contrary to the default.** The 7 `engine_p2` child tables that carry tenant data through `query_id`/`delivery_id` are in scope. Each gets ENABLE and FORCE ROW LEVEL SECURITY and a parent-join policy, for example `USING (EXISTS (SELECT 1 FROM engine_p2.query_session s WHERE s.query_id = <child>.query_id))` (respectively `engine_p2.engine_delivery` via `delivery_id`), so the parent's RLS carries through (+7 policies, +14 ALTERs). The worker enumerates the 7 tables from the D201 SQL and records them in its ADR.
+> - O4 (B18): **contrary to the default.** `validated_writer` gets the same tenantless select/insert/update path plus the scope-preserving restrictive update policy on `engine_p2.query_session` and `engine_p2.engine_delivery` (+8 policies). Through the O3 parent joins, the writer reaches child rows of tenantless parents only. Reads of tenantless engine rows by other roles stay closed until a later ticket adds their path.
+> - Consequently, AC and test expectations extend to the new objects: cross-tenant child reads and writes rejected, writer tenantless-only on parents and children, owner and non-writer denied. `verify_amended_installation` covers them. The size estimate grows modestly. That is accepted for the B14 Opus assignment.
+> - The six J1 tables with `tenant_id` and no RLS stay out of scope (finding F-018).
+
