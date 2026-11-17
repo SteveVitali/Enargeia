@@ -1,9 +1,0 @@
-unit	ticket	implementer	stratum	base	head
-E1-01	FUND04	claude-code/claude-opus-5-5	primitive	27a8b29	64cbdf4
-E1-02	DATA00F0	claude-code/claude-opus-5-5	fixture-oracle	8b98b3c	17a70a8
-E1-03	FUND04	devin-cli/swe-2-high	primitive	27a8b29	83144c1
-E1-04	FUND02	claude-code/claude-opus-5-5	primitive	ce24b40	322da5d
-E1-05	FUND02	devin-cli/swe-2-high	primitive	ce24b40	f1aedf6
-E1-06	DATA00F1	devin-cli/swe-2-high	fixture-oracle	1583006	114227c
-E1-07	DATA00J0	claude-code/claude-opus-5-5	fixture-oracle	648cf9d	a2d4ae3
-E1-08	DATA00J0	devin-cli/swe-2-high	fixture-oracle	648cf9d	8a01b93
