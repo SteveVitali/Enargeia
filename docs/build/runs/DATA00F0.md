@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-17T07:08:16Z (first clock read; the mandatory reads began a few minutes earlier)
-- **Closed:** CLOSED_PLACEHOLDER
-- **ci:** CI_PLACEHOLDER
+- **Closed:** 2026-11-17T08:15:09Z
+- **ci:** pass #14@a1dd019 (check 44044452099) · read at 2026-11-17T08:14:29Z via `ci-boundary.sh --ledger docs/build/LEDGER.md --pr 14 --stack`; hosted CI on the pushed code head a1dd019. Stack: #13 MERGED by the operator at 2026-11-17T07:19:48Z (its head 8b98b3c, this branch's base; pass #13@8b98b3c); #14's base was changed to `main` at 2026-11-17T08:14:05Z by the repo-owner account (not by this worker). The closeout commit is re-read with `--ticket DATA00F0 --stack`. Local results are locally-green only.
 
 ## Deferrals read
 
@@ -118,11 +118,12 @@ Gaps found after first implementation and closed: the planning "68 refs" count h
   - The N2 fallback mutant: killed.
   - Every run restored the source; `git status` stayed clean.
 - Independent counts (author): 176 = 110 + 66; 180 entries; 83 = 66 + 7 + 10; 25 adapter schema targets (20 J0, 5 F0); 10 patterns; 0 meta-schema problems; 0 `$ref` disagreements over all references; the 4 F-023 bodies.
-- Validators: see the closeout entry.
+- Validators on a1dd019: `check-build-memory.sh .` 0 violations; `--range 8b98b3cf..HEAD` 0 violations (3 record dates, 398 changed protected lines judged). Re-run on the closeout below.
+- CI: pass #14@a1dd019 (check 44044452099), read 2026-11-17T08:14:29Z.
 
 ## Evidence report
 
-1. **PR:** see the PR line in BUILD_INDEX / LEDGER (stacked on #13).
+1. **PR:** https://github.com/SteveVitali/Enargeia/pull/14 (opened against `stevenvitali/enargeia-v09-data00j0`, stacked on #13; base since changed to `main` by the repo owner after #13 merged). Heads: code a1dd019; closeout commit follows.
 2. **AC table:** the gap table above. Every AC is met at the fixture-verified static layer. The SEM04E/SEM05 legs of D-SEM00F-2 and every runtime, source and human leg stay owed (D-SEM00F-1, D-DATA00J0-1).
 3. **Gap-analysis summary:**
    - The planning "68" count had no counting rule, so the test asserts an invariant instead.
