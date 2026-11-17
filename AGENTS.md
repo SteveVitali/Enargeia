@@ -238,3 +238,21 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   pinned `C202_ASSIGNMENTS` (call it from tests; the package never
   imports SEM00F). Structural only: no runtime eligibility,
   mutation-guard enforcement, source truth or authorization.
+- The fixture factory (DATA00F1, ADR-022): `engine.data.data00f1.load_corpus(realm="synthetic-fixture")` is the only producer
+  of the 30 selected D203 fixture records (E201 fixture state, D201/D202 fixtures; SHA-256-pinned committed bytes, refused
+  otherwise). `corpus.record(path, selector)` returns an immutable `FixtureRecord`: `value()` is a deep copy of the whole
+  original node (an E201 wrapper entire), `subject()` the schema subject, `identity` the registry's own verified identity
+  (E201 `whole_body` fixture codec, a registry addition's declared codec, D201 `logical-artifact/1`; pinned, so a different
+  record is a substitution), `schema_result` the DATA00F0 structural result where the source declares a registered schema
+  (`selection.no_schema` says why not: `no-source-schema`, or `unregistered-source-schema` for the two EffectAllocationManifest
+  records, D-DATA00F1-2). `corpus.node(document, selector)` copies any pinned node; `corpus.resolver(sem00f_fixture.registry)`
+  resolves the closed reference forms exactly (C202, then D201 additions, corrections, E201 records by whole-body hash;
+  missing/conflict/unsupported refused, transitive `closure`). Only `load_corpus` yields `corpus.pinned`. For the A3
+  record150 call `prepare_generation(corpus, sem00f.load_fixture(realm="synthetic-fixture"), operation="arch_c04_4")` (no
+  selector; any other operation or binding refused): it keeps the entire wrapper, checks the pinned whole-body digest, gives
+  `consumed()` = the four fixed current fields and their fully resolved `closure`; `policy_version_refs` lists the
+  unversioned F1/retention `{id, version}` refs under `publish_attempt`, which stay FUND04/OPS03/A4's to resolve. `historical_resolution(...,
+  selector="/body/scope_vector")` always raises `HistoricalUnavailable` (missing `fixture-content/1`; never substituted).
+  Never edit, normalize or re-serialize a fixture body or digest. Static only: a prepared input is not A3 success; DATA03B,
+  A4 and DATA08/PROOF04 own validation, TX-P and the composed run (D-DATA00F1-1). Production code passes the SEM00F fixture
+  in, never imports it.
