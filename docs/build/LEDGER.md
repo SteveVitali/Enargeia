@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-17T06:44:55Z
+updatedAt:       2026-11-17T06:57:47Z
 ```
 
 ## OPEN FINDINGS
@@ -72,6 +72,9 @@ updatedAt:       2026-11-17T06:44:55Z
 - 2026-11-17T04:42:30Z · F-019 · from AMEND01 · The FUND03 `verify_isolation` does not detect a cluster-wide or owner default `app.*` setting (e.g. `app.tenant_id`); only AMEND01's `verify_amended_installation` reports it. Owner: OPS04 (runtime qualification), or a FUND03 follow-up if a later ticket touches the verifier. · OPEN
 - 2026-11-17T04:42:30Z · F-020 · from AMEND01 · Cross-scope delivery linkage (D-AMEND01-3); operator approved AM-04 (B21): restrictive tenant-equality policy on `engine_delivery`/parts, implemented by the first ticket that writes `engine_p2.engine_delivery`, at the latest REC.2. · OPEN
 - 2026-11-17T05:45:25Z · F-021 · from SEM00F · `docs/build/planning/v09/effective-index.json` lists C202's `effective_file_sha256` `6ae3e371…` (`changed:false`), which is a Python re-serialization of the file, not the committed bytes (`b6b6855f…`); SEM00F pins the committed bytes (ADR-016). Planning-record erratum; owner REC.2. · OPEN
+- 2026-11-17T06:57:47Z · F-022 · from DATA00J0 (coordinator error) · The 2026-11-17 root clarification said the shared registry is "stored through FUND02's registry storage"; FUND02 has none. DATA00J0 built an in-process, immutable, extendable registry on the FUND02 codec (`engine.data.data00j0`, ADR-017, MET-DIFFERENTLY). Coordinator accepts this; the DATA00F0 contract is corrected by a dated note. A durable runtime registry remains SEM02A's. F2 URI/version readings (ADR-017) match the J1 catalog rows and FUND04 and are accepted as working readings. · RESOLVED
+- 2026-11-17T06:57:47Z · F-023 · from DATA00J0 · The DATA00F0 companion's encoding reorders object members in four bodies (C202 EmissionRule, IRExpression; D202 ValueResult, Diagnostic); values are equal. DATA00F0 compares with `key_order=False` (contract note); the planning-record fix is REC.2's. · OPEN
+- 2026-11-17T06:57:47Z · F-021 · extension · DATA00J0 found `closure.json` also repeats the C202 re-serialization hash `6ae3e371…`. Same owner (REC.2). · OPEN
 
 ## GATE DECISIONS
 
