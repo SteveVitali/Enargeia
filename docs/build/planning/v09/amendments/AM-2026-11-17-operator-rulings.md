@@ -49,3 +49,15 @@ recorded delta.
   sandbox) at the engineered/fixture layer; OPS04 qualifies at runtime (F-012).
 - B13/B7/B9: insert AMEND01 (row 110a, before SEM00F) for AM-01 and AM-02.
 - B6/B14: the Opus drive continues through OPS03 (row 121), then the Devin switch.
+
+## 2026-11-17T04:42:30Z — later rulings (B15–B21)
+
+- B15–B18 (AM-02 items O1–O4): policies target `validated_writer`; the writer reads tenantless rows only, as
+  much as its write path needs; the 7 `engine_p2` child tables get parent-join RLS; the writer's tenantless
+  path extends to `engine_p2.query_session` and `engine_p2.engine_delivery`.
+- B19/B20: AMEND01's 7 restrictive child DELETE policies and the child policies' parent-tenant condition
+  are accepted (ADR-014/015).
+- **AM-04 (B21):** a restrictive policy on `engine_p2.engine_delivery` and its parts requiring the
+  delivery's tenant to equal the referenced result's tenant, enforced in the database. It is applied by the
+  first ticket that writes `engine_p2.engine_delivery`, at the latest REC.2 (D-AMEND01-3).
+
