@@ -82,3 +82,5 @@ REQ-P2-ADMIN-0021
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/ADMIN01A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [run-time insert AMEND01, row 110a; manifest Plan extensions 2026-11-17; operator decision B9] as the first chain ticket writing shared/tenantless rows (durable principal documents, D-FUND03-2), call `require_amended_installation`. Add the writer's minimum grants for the shared rows it writes, with an amendment-aware isolation verifier, and re-run AMEND01's writer matrix with real grants (closes D-AMEND01-2; OPS02 and OPS03 extend it).

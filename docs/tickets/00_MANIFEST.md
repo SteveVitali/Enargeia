@@ -42,6 +42,7 @@ Every full marker preserves owner, trigger, evidence, withheld claim and return-
 | 108 | `108_FUND02__exact-canonical-codecs-typed-references-and-accepted-digest-subjects.md` | foundation | ticket | Exact canonical codecs, typed references and accepted digest subjects | — |
 | 109 | `109_FUND03__scoped-identity-browser-security-and-privilege-isolation.md` | foundation | ticket | Scoped identity, browser security and privilege isolation | — |
 | 110 | `110_FUND04__exact-intended-use-authority-and-policy-evaluation.md` | foundation | ticket | Exact intended-use authority and policy evaluation | — |
+| 110a | `110a_AMEND01__page-token-guard-shared-writer-path-and-engine-tenant-rls.md` | foundation | ticket | Page-token guard fix (AM-01), shared-writer path and engine tenant RLS (AM-02); run-time insert | — |
 | 111 | `111_SEM00F__exact-populated-semantic-fixture-library-and-validator.md` | discovery | ticket | Exact populated semantic fixture library and validator | — |
 | 112 | `112_DATA00J0__complete-d203-fixture-schema-registrar.md` | data | ticket | Complete D203 fixture schema registrar | — |
 | 113 | `113_DATA00F0__complete-schemas-for-shared-immutable-data-fixtures.md` | data | ticket | Complete schemas for shared immutable data fixtures | — |
@@ -56,6 +57,7 @@ Every full marker preserves owner, trigger, evidence, withheld claim and return-
 | 122 | `122_DISC01A__catalog-identity-and-frozen-source-groups.md` | discovery | ticket | Catalog identity and frozen source groups | — |
 | 123 | `123_DISC01B__candidate-triage-and-exact-per-use-admission.md` | discovery | ticket | Candidate triage and exact per-use admission | — |
 | 124 | `124_DISC02__finite-discovery-campaigns-and-metadata-freshness.md` | discovery | ticket | Finite discovery campaigns and metadata freshness | — |
+| 124a | `124a_SEC01__fetch-egress-guard-archive-bounds-and-parser-sandbox.md` | foundation | ticket | Fetch egress guard, archive bounds and parser sandbox (G3-SEC-01..09); run-time insert | — |
 | 125 | `125_DISC03A__versioned-native-contracts-and-connector-qualification.md` | discovery | ticket | Versioned native contracts and connector qualification | — |
 | 126 | `126_DISC03B__refresh-scheduling-acquisition-runs-and-exact-checkpoints.md` | discovery | ticket | Refresh scheduling, acquisition runs and exact checkpoints | — |
 | 127 | `127_DISC04__document-extraction-and-evidence-locator-resolution.md` | discovery | ticket | Document extraction and evidence locator resolution | — |
@@ -449,6 +451,10 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-REFINE-0002 → EVAL02B
 - REQ-P2-REFINE-0003 → EVAL03
 
+Run-time inserts AMEND01 (110a) and SEC01 (124a), added 2026-11-17, own no requirement ID, so no row above is added or re-bound. They contribute to IDs owned elsewhere, and their contracts cite these as contributions, not stamps. AMEND01 contributes to REQ-SEC-0002 (owner FUND03). SEC01 contributes to REQ-SEC-0002 (owner FUND03) and REQ-POL-0008 (owner DISC03B).
+
+SEC01 owns threat cases G3-SEC-01..09 at the engineered and fixture layers (B13). Threat-case IDs are not requirement IDs.
+
 
 ## Spec amendments applied
 
@@ -460,6 +466,8 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 
 2026-11-17 — AM-03 (operator B12, erratum): in `D201-contracts.json` `/x-digest-profiles`, each prefix's written backslash-n means one line feed (U+000A), as the prose and all 14 vectors use; the file bytes and every pin are unchanged. Same record; ADR-007, ADR-013.
 
+2026-11-17 — AM-02 clarification, proposed by the AMEND01 contract (110a) and **pending operator confirmation, item O2; not an approval**. Read with the AM-02 line above, which says "insert/update only, no read widening". PostgreSQL applies SELECT policies to `UPDATE … WHERE`/`RETURNING`, and the J1 SECURITY INVOKER guard triggers read referenced tenantless rows, so the writer would also need SELECT on tenantless rows only. The writer would never see a tenant-private row through AM-02, and no other role gains anything. Until O2 is confirmed, AMEND01 is not dispatched.
+
 ## Decomposition decisions
 
 REC.1, REC.2 and REC.3 all read current state: REC.1 determines actual capability and owed work; REC.2 reconciles actual landed behavior and contradictions; REC.3 verifies current PR/CI/default-head and merge state. live_verification=false does not waive these reads.
@@ -468,7 +476,50 @@ No target ticket count. Fewest coherent independently landable cuts consistent w
 
 Readable lossless factoring and complete earlier fixture/schema producers preserve every value and whole later case oracle. Global proof reruns at one current tree, never a prior pass token. Tail stages use the complete bounded collective tail-dispatch-contract.json with full assignment/coverage/current-evidence and separate parent/child budgets; unknown fixes require scoped expansion before overflow. Runtime code anchors are proposed until safely inspected during authorized SETUP.
 
+2026-11-17 — **Phase-4 review record: run-time inserts AMEND01 (110a) and SEC01 (124a)**, decompose-spec mode=extend, scoped.
+- **Author and reviewer:** authored by a planning worker (Claude Code, Claude Opus 5.5 `claude-opus-5-5`). Reviewed by one separate fresh-context subagent (Claude Code, Claude Opus 5.5 `claude-opus-5-5`, effort high), given the contracts, the operator decisions, the SQL, spec and code, but not the author's reasoning. It worked read-only in this worktree, with its own throwaway PG18/PostGIS probe container.
+- **Round 1: PASS-WITH-FIXES, 0 blockers, 7 major, 6 minor, 1 nit.** It independently confirmed:
+  - the AM-01 byte and digest delta, including `STORAGE_DEFINITION_SHA256` 929cfb4a…;
+  - the 5/29/2 table sets and the 109-policy count;
+  - that the verifier composition can be implemented;
+  - the profile arithmetic, and that no REQ id is re-bound.
+- **Round 1 fixes:**
+  - writer-with-context expectations corrected to PostgreSQL 18's OR-ed permissive semantics;
+  - the restrictive update policy made scope-preserving (`IS NOT DISTINCT FROM` the context) rather than tenantless-only;
+  - the readings of B9 (writer role, tenantless SELECT, 'tenant-carrying', tenantless engine rows) surfaced as pre-dispatch operator items O1–O4, with a pending, not approved, clarification line under Spec amendments applied;
+  - IPv4-compatible, 6to4-relay, documentation, AMT and ORCHID ranges added to SEC01's deny list;
+  - consumer seams bound by dated notes in 115, 125, 126, 127, 141 and 225;
+  - single owners for D-AMEND01-2 (ADMIN01A) and D-SEC01-3 (CAP.2);
+  - honest sandbox enforcement: the audit hook is a fixture control, the bootstrap sets rlimits, and the total scratch bound is checked after exit;
+  - G3 §6 limits that SEC01 does not own assigned to DISC03B and DISC04;
+  - the test-grant mechanism and verifier locking specified;
+  - work reserves increased.
+- **Round 2 recheck: PASS-WITH-FIXES, no blocker.** Findings 1, 2, 7, 9, 10, 11, 13 and 14 closed. Findings 3–6 partly closed, pending operator and coordinator acts. N1–N5 (zero-row USING filtering stated precisely, manifest owner and dependency agreement, stale wording, AMT ranges, an IPv6-only flag) were fixed after the recheck.
+- **Consciously recorded tradeoffs:**
+  - (a) Neither insert is split, because B7/B9/B13 record one AMEND01 and one SEC01. AMEND01's plan-method estimate is above the 115,200 screen, so the coordinator must accept it on the B14 Opus 1M assignment, or split it AM-01 | AM-02, before dispatch. SEC01 is below the screen but at risk on Devin 256k given landed-run calibration of 2–3×, so preflight it and split SEC01A | SEC01B if needed. The reviewer recommended splitting both now.
+  - (b) Tokens are a byte proxy, because tiktoken was unavailable offline.
+  - (c) Finding 12 (LEDGER nextTicket) belongs to the coordinator.
+- The plan stays revisable at run time.
+
 ## Plan extensions
 
 None executed. Future entries append date, insert/split/merge rationale, prior/new ownership/dependencies/compound/layer/gate impact and full-run fit. No implementation permission follows.
 
+2026-11-17 — **Insert AMEND01 (row 110a, after FUND04, before SEM00F).**
+- **Authority:** operator decisions B7 and B9 (LEDGER GATE DECISIONS, verbatim); B13 records the plan change and B14 schedules it first in the Opus drive. Amendment record: docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md.
+- **Rationale:** it implements AM-01 (the parenthesized CASE in overlay statement 59, with the recorded byte and digest delta and an empty DEFERRED_BODY_CHECKS) and AM-02 (writer-only tenantless policies for the bound validated_writer role on 5 J1 and 29 platform_contract tables, plus forced J1-model tenant RLS on engine_p2.query_session and engine_p2.engine_delivery: 109 policies and 4 RLS statements, no grant, role, type or BYPASSRLS). The exact object list and verifier are in its contract.
+- **Ownership:** no requirement ID is owned or re-bound; it contributes to REQ-SEC-0002 (owner FUND03).
+- **Dependencies:** FUND04, FUND03, FUND02.1, FUND01.2. SEM00F and later tickets fork from it as the chain tip. Later consumers of an amended database call its require_amended_installation, and ADMIN01A, the first shared-row writer (OPS02 and OPS03 extend it), owns the writer grants (D-AMEND01-2; dated note in its contract).
+- **Closes on landing:** D-FUND02.1-2 and D-FUND03-4 (findings F-003, F-006, F-007).
+- **Layer and gate impact:** fixture-verified only. Runtime evidence stays owed to HUMAN-H101 (D-AMEND01-1). No gate is answered.
+- **Full-run fit:** plan-method byte-proxy estimate 119,362 at insert time (46.6% of 256k): above the 115,200 screen, below the strict 128,000 boundary. Before dispatch the coordinator must explicitly accept this exception or split the ticket. Profile: context-profiles/AMEND01.json. tiktoken was unavailable offline, so this is a byte proxy (see the contract). Empirically about 2–3× in landed Opus runs, so it runs on Opus 5.5 1M per B14. The split seam is AM-01 | AM-02.
+- **Records not edited:** context-decisions.json and CONTEXT.md (frozen seed records); this line and the profile are the insert's record.
+
+2026-11-17 — **Insert SEC01 (row 124a, after DISC02, before DISC03A).**
+- **Authority:** operator decision B13 (LEDGER GATE DECISIONS, verbatim); closes the F-012 ownership gap.
+- **Rationale:** it implements G3 §6 once, as a library: fetch egress guard (plan-only requests, double-parser URL refusal, whole-answer-set resolver checks, peer pinning, no proxy, redirects and subrequests revalidated, streaming budgets, denial classification); archive bounds (disabled by default); and the parser/renderer sandbox and format admission (no network or secrets, rlimits, audit-hook refusals, XML DTD and entity refusal, active content unsupported).
+- **Ownership:** threat cases G3-SEC-01..09 at the engineered and fixture layers. No requirement ID is owned or re-bound; it contributes to REQ-SEC-0002 (owner FUND03) and REQ-POL-0008 (owner DISC03B). SEC01 updates the owner strings for those cases in FUND03's threat-coverage map.
+- **Dependencies:** FUND02, FUND03, DISC02 (chain position; it audits landed DISC01A/DISC01B/DISC02 code).
+- **Consumers:** DISC03A builds EgressPlan from qualified plans; DISC03B fetches only through SEC01 and owns retry and budget accounting; DISC04 parses, renders and inspects archives only through SEC01. Their pre-insert contracts are bound by this line, with no second guard (D-SEC01-2). OPS04 qualifies the same code at runtime (seam; D-SEC01-1, kind P, HUMAN-H101). The mounted half of G3-SEC-01 is D-SEC01-3.
+- **Layer and gate impact:** offline, fixture-verified only. No real DNS, socket or source act. No gate is answered.
+- **Full-run fit:** plan-method byte-proxy estimate 114,163 at insert time (44.6% of 256k), just below the screen. Profile: context-profiles/SEC01.json. Empirically about 2–3× in landed Opus runs, which is at risk on a 256k Devin run, so preflight before dispatch. The pre-identified split is SEC01A (egress, G3-SEC-01..07) | SEC01B (formats, sandbox and archives, G3-SEC-08/09), made by a reviewed scoped extend before overflow, never by compaction.

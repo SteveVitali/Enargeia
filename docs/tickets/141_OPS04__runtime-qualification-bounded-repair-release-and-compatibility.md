@@ -78,3 +78,5 @@ arch_c17_1, arch_c17_2, arch_c17_3, arch_c17_4, arch_c18_1, arch_c18_2, arch_c18
 - Sole operation handlers: arch_c17_1, arch_c17_2, arch_c17_3, arch_c17_4, arch_c18_1, arch_c18_2, arch_c18_3, arch_c18_4, arch_c18_5, arch_c18_6. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/OPS04.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [run-time inserts AMEND01 row 110a and SEC01 row 124a; manifest Plan extensions 2026-11-17] runtime qualification covers SEC01's egress and sandbox functions in the H101-approved runtime: namespace egress and identity, approved resolver, real TLS/SNI, proxy behaviour, OS sandbox limits and captured attempts (D-SEC01-1). It also covers AMEND01's amended installation under actual roles (D-AMEND01-1).
