@@ -11,7 +11,6 @@ DATA00J0's test decoder), so the library is checked against the planning contrac
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -87,6 +86,3 @@ def report(fixture: sem00f.PopulatedFixture) -> data00f0.AdapterReport:
 
 def file_bytes(path: str) -> bytes:
     return (ROOT / path).read_bytes()
-
-
-Mutator = Callable[[Any], None]

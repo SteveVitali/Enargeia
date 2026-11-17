@@ -341,3 +341,16 @@ def test_reordered_assignments_are_reported(fixture: sem00f.PopulatedFixture) ->
     swapped[-1], swapped[-2] = swapped[-2], swapped[-1]
     report = run_c202_adapter(fixture, assignments=swapped)
     assert [p.detail for p in report.problems] == ["assignments are not in original order"]
+
+
+def test_an_unencodable_body_is_reported_not_raised(
+    fixture: sem00f.PopulatedFixture, validator: SchemaValidator
+) -> None:
+    assignment = next(a for a in C202_ASSIGNMENTS if a.case_id == "SEAM-PACKET-POS")
+    row = fixture.selection("/schema_instance_checks")[0]
+    row["instance"]["nan"] = float("nan")
+    outcome = evaluate_case(assignment, row, fixture.parsed.exact, validator)
+    assert outcome.result is None and not outcome.passed
+    details = [p.detail for p in outcome.problems if p.code == "body"]
+    assert any("unencodable" in d for d in details)
+    assert any("not a plain JSON instance" in d for d in details)

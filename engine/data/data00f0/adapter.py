@@ -39,7 +39,7 @@ from engine.foundation.fund02.cjson import Json
 from engine.foundation.fund02.producers import BindingError, fixture_python_json_ascii_sha256
 
 from .assignments import C202_ASSIGNMENTS, GROUPS, FixtureSchemaAssignment
-from .validator import SchemaValidator, ValidationResult, f0_validator
+from .validator import InstanceError, SchemaValidator, ValidationResult, f0_validator
 
 SYNTHETIC_REALM: Final = "synthetic-fixture"
 QUALIFICATION: Final = (
@@ -304,7 +304,11 @@ def evaluate_case(
     except SchemaLookupError as exc:
         problem("schema", [str(exc)])
         return CaseOutcome(assignment, None, tuple(problems))
-    result = validator.validate_entry(body, entry)
+    try:
+        result = validator.validate_entry(body, entry)
+    except InstanceError as exc:
+        problem("body", [f"not a plain JSON instance: {exc}"])
+        return CaseOutcome(assignment, None, tuple(problems))
     if result.valid is not assignment.expected_valid:
         problem(
             "outcome",
