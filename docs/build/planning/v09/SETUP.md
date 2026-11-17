@@ -67,3 +67,11 @@ Installed at `/Users/stevenvitali/agent-skills` (`https://github.com/SteveVitali
 
 FUND01.1 and FUND01.2 landed as PRs #3 and #4 (unmerged). The build is paused for the move to Devin; the
 handoff record is [DEVIN_HANDOFF.md](DEVIN_HANDOFF.md).
+
+## 2026-11-17T22:41:57Z — read boundary lifted (operator decision)
+
+The operator lifted the scan and isolated-read-boundary rules above. The build may run in the original
+`/Users/stevenvitali/Enargeia` checkout as well as in fresh clones. Ordinary engineering reads, validators
+and history checks run directly. What still holds: never read, use, copy, commit or delete the contents of
+the held C11 and D2-P31 files, which are gitignored, and no source acquisition or held-data use in the build.
+

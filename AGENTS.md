@@ -5,11 +5,12 @@
 
 Canonical repository: `/Users/stevenvitali/Enargeia`.
 
-Before any repository discovery, use exact named paths. Do not run repository-wide
-`rg --files`, `find`, `ls`, `tree`, broad globbing or `git status`, even with output filters:
-held-file metadata restrictions apply during bootstrap too. Read the exact recovery files
-below. If an assigned path is missing, report that path to the coordinator instead of
-searching the repository. The coordinator supplies exact skill/input paths in dispatch.
+Repository discovery (2026-11-17T22:41:57Z, operator decision): the scan and read-boundary rules are lifted.
+Ordinary engineering reads (`git status`, `rg`, `ls`, `find`, tests, validators, history checks, CI)
+are allowed in this checkout, including the original `/Users/stevenvitali/Enargeia`. The held-data rule
+itself stays: never read, use, copy, commit or delete the contents of the held C11 and D2-P31 files
+(gitignored under `docs/research/C11_artifacts/**/private/` and `docs/research/D2_artifacts/private/`).
+Never add them to git. Start recovery from the files below.
 
 For a fresh session or interruption recovery, read
 [docs/planning/RESUME.md](docs/planning/RESUME.md), then follow its current-state recovery sequence.
@@ -67,7 +68,7 @@ build ticket, read these first:
 Rules that hold across the build: contracts and history are **append-only** (amend by adding a
 dated note or a new ADR, never by rewriting a landed file); PRs **stack** (each ticket forks
 from the previous ticket's branch); a **gate is a pause, not a block**; **secrets never** enter
-any ledger (record `provided: yes/no`); every date comes from `date -u`. Before validators or scanners, establish an isolated/allowlisted read boundary that excludes held files and metadata. The standard checker traverses repository metadata; never invoke it directly here while that boundary is unresolved. Record exact projected inputs and their hashes; do not weaken checks or claim unrun passes. Future history checks require the same boundary resolution.
+any ledger (record `provided: yes/no`); every date comes from `date -u`. Validators, scanners and history checks may run directly in this repository; the isolated read-boundary requirement was lifted by the operator (see the top of this file). Do not weaken checks or claim unrun passes.
 
 ## 2026-11-12T03:52:15Z — active scope/design correction
 
@@ -140,10 +141,9 @@ no-implementation instructions above for the build phase only. Build workers rec
 this file → `docs/build/planning/v09/SETUP.md` → `docs/build/planning/v09/worker-context.md` → full
 `docs/tickets/DEFERRALS.md` → the ledger head → their ticket.
 
-The build runs in a fresh clone of published `origin/main` (no held files or held metadata). Inside such
-a clone, ordinary engineering reads (`git status`, `rg`, `ls`, tests, validators, CI) are allowed; the
-no-enumeration rule at the top of this file stays absolute for the original `/Users/stevenvitali/Enargeia`
-checkout, which build work never touches. The build grants code and isolated testing only: no source
+The build may run in any checkout of `origin/main`, including the original `/Users/stevenvitali/Enargeia`
+(operator decision; the scan rules are lifted, see the top of this file). Ordinary engineering reads are
+allowed everywhere. Held-file contents stay off-limits and must never be committed. The build grants code and isolated testing only: no source
 acquisition, held data, permission renewal, paid services or model calls, deployment, publication,
 production mutation, messaging beyond the GitHub PR workflow, or merging (mergePolicy OPERATOR). Human
 appointments, truth labels, budgets, observations and gate answers are never inferred.
