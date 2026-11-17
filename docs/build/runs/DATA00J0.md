@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-17T06:01:16Z
-- **Closed:** (set at closeout)
-- **ci:** (set at closeout)
+- **Closed:** 2026-11-17T06:44:55Z
+- **ci:** pass #13@1fd22dd (check 44032888112) · stack: #13 is the only open stack PR. #12 was MERGED by the operator at 2026-11-17T06:16:25Z (head 648cf9d, the base of this branch). Read at 2026-11-17T06:44:07Z via `ci-boundary.sh --ledger docs/build/LEDGER.md --pr 13 --stack`. Hosted CI ran on the pushed code head 1fd22dd; the closeout commit is re-read with `--ticket DATA00J0 --stack`. Local results are locally-green only.
 
 ## Deferrals read
 
@@ -104,8 +104,45 @@ Re-read the whole ticket (incl. the amendment) and companion `producer_interface
 
 ## Evidence log
 
-(filled after verification)
+- Baseline (648cf9d): `make lint` clean. `make test` showed 1016 passed and 1 failed. The failure was SEM00F's no-production-import guard, tripped by this run's in-progress files; this run fixed it with `pointer.py`.
+- `uv run pytest -q tests/engine/data`: 150 passed, including 1 PG test, on ab954e7. Earlier runs: 134 on b39a5cf, 148 on 3ab3eaf (the reviewer's count).
+- `make lint` on ab954e7: ruff, format and mypy strict all clean (55 source files).
+- `make test`: 1151 passed on b39a5cf, 1165 passed on 3ab3eaf, and 1167 passed in 367.97s on ab954e7 (PostgreSQL 18.6, postgis/postgis:18-3.6). Afterwards no `enargeia-test` container was left; the one remaining postgis container is labelled testcontainers, so it belongs to another project and was left alone.
+- Mutation evidence:
+  - The reviewer killed 54 of 58 mutants. Of the other 4, 3 are equivalent or unreachable, and the fourth (the key-set check) was fixed afterwards.
+  - The author re-ran the key-set mutant itself: test_strictness.py then failed 1 test. The source was restored and `git diff` was clean.
+- DATA00F0 seam: `extend("DATA00F0", 66 selections, key_order=False)` produced 180 entries with `closure_problems() == []` (test_strictness.py).
+- Installed catalog agreement: every g2/j1 `schema_catalog` row whose document is a J0 document carries that document's SHA-256. This includes `D201.SourceRecordHandleV2` and the F2 rows (test_catalog_pg.py).
+- Validators on 1fd22dd: `check-build-memory.sh .` 0 violations; `--range 648cf9d8..HEAD` 0 violations (5 record dates, 363 changed protected lines judged).
 
 ## Evidence report
 
-(filled at closeout)
+- **PR:** https://github.com/SteveVitali/Enargeia/pull/13. Its base is `stevenvitali/enargeia-v09-sem00f`. That branch's PR #12 was merged into main by the operator during this run; the PR was not retargeted. Code head 1fd22dd.
+- **ACs:**
+  - AC1, AC2 and the root-note interface: met at the fixture-verified layer.
+  - AC3: met-engineered (D-DATA00J0-1) at the static layer.
+  - AC4: met.
+  - Nothing above fixture is claimed. HUMAN-H101..H105 stay PENDING.
+- **Interface for DATA00F0:** `engine.data.data00j0`.
+  - `j0_registry()`.
+  - Lookups: `lookup_uri`, `lookup_file`, `require`.
+  - `$ref` handling: `resolve_ref`, `closure_problems`.
+  - Extension: `extend(registrar, [Selection | Selection.expecting(..., key_order=)])`.
+  - Inventory oracle: `selection_problems`.
+  - Full API in ADR-017 §5 and ADR-018.
+- **Verification:**
+  - `make lint` clean; `make test` 1167 passed (PG 18.6).
+  - Independent review in 2 rounds; all findings fixed.
+  - Hosted CI pass #13@1fd22dd.
+  - Build-memory tree and history checks: 0 violations.
+- **Deviations/decisions:**
+  - ADR-017: FUND02 has no registry storage, so this is an in-process registry on the FUND02 codec (MET-DIFFERENTLY). It also records the F2 URI/root binding and the version readings, offline `$ref` resolution, and `pointer.py` (SEM00F is test-only).
+  - ADR-018: review corrections.
+- **Deferrals:** opened D-DATA00J0-1 (H) and D-DATA00J0-2 (V); closed none.
+- **Findings for the coordinator:**
+  1. FUND02 has no registry storage, but the root note names it. Resolved by ADR-017. Owner: coordinator to acknowledge; the durable registry is SEM02A's.
+  2. The DATA00F0 companion's delete/set encoding reorders members in 4 bodies (C202 EmissionRule, IRExpression; D202 ValueResult, Diagnostic). The values are deep-equal. Owner: DATA00F0 (uses `key_order=False`); the planning-record note goes to REC.2.
+  3. closure.json repeats F-021's C202 re-serialization hash. Owner: REC.2.
+- **Context (estimates, not tokenizer-measured):**
+  - This worker's peak was about 175k tokens (Opus 5.5). That is above the 86.6k plan estimate and within the 2–3× calibration of landed runs.
+  - The reviewer reported about 120k tokens for round 1 and about 150k cumulative; the subagent usage line shows about 201k.
