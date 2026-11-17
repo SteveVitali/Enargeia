@@ -206,7 +206,15 @@ def _changed_assignment(index: int, **metadata: Any) -> tuple[FixtureSchemaAssig
 def test_a_changed_pinned_expectation_is_reported(fixture: sem00f.PopulatedFixture) -> None:
     index = next(i for i, a in enumerate(C202_ASSIGNMENTS) if a.case_id == "SEAM-BATCH-NEG")
     report = run_c202_adapter(fixture, assignments=_changed_assignment(index, expected_valid=True))
-    assert _codes(report) == {"metadata": 1, "outcome": 1}
+    # The case itself reports the changed expectation; the whole fixture (ADR-021) reports that
+    # the pinned case was replaced by an assignment that is not a pinned original.
+    assert collections.Counter(p.code for o in report.outcomes for p in o.problems) == {
+        "metadata": 1,
+        "outcome": 1,
+    }
+    case = C202_ASSIGNMENTS[index].case_selector
+    assert [(p.code, p.case) for p in report.fixture_problems] == [("coverage", case)] * 2
+    assert not report.passed
 
 
 def test_schema_substitution_is_reported(fixture: sem00f.PopulatedFixture) -> None:
@@ -354,3 +362,74 @@ def test_an_unencodable_body_is_reported_not_raised(
     details = [p.detail for p in outcome.problems if p.code == "body"]
     assert any("unencodable" in d for d in details)
     assert any("not a plain JSON instance" in d for d in details)
+
+
+def _forged_fixture(
+    fixture: sem00f.PopulatedFixture, index: int
+) -> tuple[sem00f.PopulatedFixture, dict[str, Any]]:
+    """Both SEM00F views of ``/schema_instance_checks/<index>`` rewritten consistently (the
+    declared source unchanged); returns the fixture and the forged row."""
+    from engine.foundation.fund02 import cjson
+
+    forged = copy.deepcopy(fixture.parsed.fixture_view)
+    row = forged["schema_instance_checks"][index]
+    row["instance"]["forged_member"] = "forged"  # SEAM-BATCH-NEG stays structurally invalid
+    parsed = replace(
+        fixture.parsed, exact=cjson.parse(json.dumps(forged).encode()), fixture_view=forged
+    )
+    return replace(fixture, parsed=parsed), row
+
+
+def test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass(
+    fixture: sem00f.PopulatedFixture,
+) -> None:
+    """Replacement review finding 1: a forger who also supplies an assignment with the forged
+    row's digest must not pass; only the pinned ``C202_ASSIGNMENTS`` can vouch for a row."""
+    from engine.foundation.fund02.producers import fixture_python_json_ascii_sha256
+
+    forged, row = _forged_fixture(fixture, 5)
+    index = next(
+        i for i, a in enumerate(C202_ASSIGNMENTS) if a.case_selector == "/schema_instance_checks/5"
+    )
+    pinned = C202_ASSIGNMENTS[index]
+    assert pinned.case_id == "SEAM-BATCH-NEG"
+    recomputed = FixtureSchemaAssignment(
+        pinned.case_selector,
+        fixture_python_json_ascii_sha256(row),
+        MappingProxyType(pinned.metadata()),
+    )
+    assert recomputed.row_sha256 != pinned.row_sha256
+    assignments = (*C202_ASSIGNMENTS[:index], recomputed, *C202_ASSIGNMENTS[index + 1 :])
+    report = run_c202_adapter(forged, assignments=assignments)
+    assert all(o.passed for o in report.outcomes)  # every per-case check is satisfied ...
+    assert not report.passed  # ... but the evaluated table is not the pinned one
+    assert [(p.code, p.case, p.detail) for p in report.problems] == [
+        ("coverage", "/schema_instance_checks/5", "pinned case is not evaluated"),
+        ("coverage", "/schema_instance_checks/5", "assignment is not a pinned original"),
+    ]
+    with pytest.raises(AssertionError):
+        report.require_passed()
+
+
+def test_a_dropped_row_and_assignment_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    """Replacement review finding 2: dropping one row and its assignment together must fail
+    with a ``coverage`` problem naming the pinned case, never ``passed=False`` silently."""
+
+    def drop(selector: str, value: Any) -> None:
+        if selector == "/schema_instance_checks":
+            value.pop()
+
+    report = run_c202_adapter(FakeFixture(fixture, mutate=drop), assignments=C202_ASSIGNMENTS[:-1])
+    assert len(report.outcomes) == 82 and all(o.passed for o in report.outcomes)
+    assert not report.passed
+    assert [(p.code, p.case, p.detail) for p in report.problems] == [
+        ("coverage", "/schema_instance_checks/9", "pinned case is not evaluated")
+    ]
+
+
+def test_a_report_built_from_other_assignments_does_not_pass(report: AdapterReport) -> None:
+    """``passed`` itself requires the pinned table, even for a report built directly."""
+    shifted = AdapterReport((*report.outcomes[1:], report.outcomes[0]), ())
+    assert shifted.problems == () and all(o.passed for o in shifted.outcomes)
+    assert not shifted.passed
+    assert AdapterReport(report.outcomes, ()).passed

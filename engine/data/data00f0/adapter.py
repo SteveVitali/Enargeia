@@ -12,7 +12,9 @@ holds; byte integrity of the source is SEM00F's loader's, and every case row is 
 checked against its own pinned original digest here. It reports, per
 case and in total:
 
-* ``coverage``: a pinned case with no fixture row, or a fixture row with no assignment;
+* ``coverage``: a pinned case with no fixture row, a fixture row with no assignment, a pinned
+  ``C202_ASSIGNMENTS`` case that was not evaluated, or an evaluated assignment that is not a
+  pinned original (a pass requires exactly the pinned 83, in order: ADR-021);
 * ``record``: a journey artifact whose SEM00F record (pointer, artifact id, schema source) differs
   from the assignment, or SEM00F schema assignments that are not exactly the 66 pinned ones;
 * ``body``: a case row (body included) whose digest under the declared C202 fixture codec is not
@@ -150,9 +152,11 @@ class AdapterReport:
 
     @property
     def passed(self) -> bool:
+        """No problem, and exactly the pinned ``C202_ASSIGNMENTS`` (every member, digest and
+        metadata equal, in order) were evaluated, each to its expected outcome."""
         return (
             not self.problems
-            and len(self.outcomes) == len(C202_ASSIGNMENTS)
+            and tuple(o.assignment for o in self.outcomes) == C202_ASSIGNMENTS
             and all(o.passed for o in self.outcomes)
         )
 
@@ -217,6 +221,21 @@ def run_c202_adapter(
         Problem("coverage", case, "fixture case has no schema assignment")
         for case in rows
         if case not in pinned
+    ]
+    # Coverage is against the pinned originals, not the caller's table: a pinned case left out
+    # (or replaced) is not evaluated, and an assignment that is not a pinned original (another
+    # case, digest or metadata) cannot vouch for its row. (Equality, not hashing: the metadata
+    # is a read-only mapping.)
+    supplied = list(assignments)
+    fixture_problems += [
+        Problem("coverage", a.case_selector, "pinned case is not evaluated")
+        for a in C202_ASSIGNMENTS
+        if a not in supplied
+    ]
+    fixture_problems += [
+        Problem("coverage", a.case_selector, "assignment is not a pinned original")
+        for a in assignments
+        if a not in C202_ASSIGNMENTS
     ]
 
     artifacts = [r for r in fixture.registry.records if r.origin == "artifact"]

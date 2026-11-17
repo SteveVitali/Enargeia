@@ -25,6 +25,11 @@ Semantics fixed here (ADR-019):
   before a trailing line feed. A body that would need Python regular expressions elsewhere
   (``patternProperties``) is refused at construction.
 * ``format`` is an annotation (the 2020-12 default; no format assertion).
+* Each ``ValidationIssue`` names the registered entry holding the failing keyword and the
+  keyword's absolute location in the original document (``keyword_location``), found by object
+  identity in the projections; the engine's own ``schema_path`` omits ``$ref`` steps (ADR-021).
+* Instances are plain JSON values; ``json_instance`` converts an exact FUND02 value (refusing a
+  number it cannot convert exactly) and raises ``InstanceError``.
 
 A pass is structural only: never runtime eligibility, source truth, human truth or current
 authorization (the semantic constraints C202 says JSON Schema does not prove stay their owners').
@@ -33,9 +38,11 @@ authorization (the semantic constraints C202 says JSON Schema does not prove sta
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
+from decimal import Decimal
 from functools import cache
+from types import MappingProxyType
 from typing import Any, Final
 
 import jsonschema
@@ -47,7 +54,7 @@ from referencing.jsonschema import DRAFT202012
 
 from engine.data.data00j0 import SchemaDocument, SchemaEntry, SchemaLookupError, SchemaRegistry
 from engine.data.data00j0.pointer import escape, resolve_pointer
-from engine.foundation.fund02.cjson import Json, JsonNumber
+from engine.foundation.fund02.cjson import MAX_NUMERIC_TOKEN, Json, JsonNumber
 
 from .registry import QUALIFICATION, f0_registry
 
@@ -108,6 +115,37 @@ def plain(value: Json) -> Any:
     return value
 
 
+def json_instance(value: Json) -> Any:
+    """The plain JSON instance of an exact FUND02 value (as the FUND02 parser returns it), for
+    ``validate``: a ``JsonNumber`` becomes an ``int`` when integral, else a ``float`` only when
+    that float is exactly the same number (so ``0.5`` converts and ``0.1`` is refused: a rounded
+    number could pass ``type``, ``minimum`` or ``multipleOf`` checks the exact value fails).
+
+    Raises ``InstanceError`` (never ``SchemaValidatorError``) for an inexact or out-of-range
+    number, a non-string member name or any other non-JSON value. Values are copied."""
+    if isinstance(value, JsonNumber):
+        if value.exponent >= MAX_NUMERIC_TOKEN:
+            raise InstanceError(f"{value.canonical()} is too large to convert exactly")
+        number = value.as_decimal()
+        if number == number.to_integral_value():
+            return int(number)
+        converted = float(number)
+        if not math.isfinite(converted) or Decimal(converted) != number:
+            raise InstanceError(f"{value.canonical()} has no exactly equal JSON float")
+        return converted
+    if isinstance(value, dict):
+        names = [key for key in value if type(key) is not str]
+        if names:
+            raise InstanceError(f"member name {names[0]!r} is not a string")
+        return {key: json_instance(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [json_instance(item) for item in value]
+    problems = instance_problems(value)
+    if problems:
+        raise InstanceError("; ".join(problems[:8]))
+    return value
+
+
 def instance_problems(instance: object, at: str = "") -> list[str]:
     """Why ``instance`` is not a plain JSON value (empty: it is one)."""
     problems: list[str] = []
@@ -146,19 +184,44 @@ class ValidationIssue:
     ``anyOf``/``oneOf`` failure, the errors of each alternative."""
 
     instance_path: str  # RFC 6901 pointer into the instance ('' = the instance itself)
-    schema_path: str  # keyword path from the validation root (starts with /$ref)
+    # The engine's evaluation path from the validation root, as jsonschema reports it: it OMITS
+    # every ``$ref`` step, so across nested references it is ambiguous (the keywords of a
+    # referring schema and of its target interleave). Use ``keyword_location`` to locate.
+    schema_path: str
     keyword: str
     message: str
+    # The registered entry whose body holds the failing keyword (its original URI, e.g.
+    # ``urn:enargeia:phase2:c201:candidate:1#/$defs/Digest``), and the keyword's absolute
+    # location in the original document (``<entry_uri><pointer within the body>/<keyword>``,
+    # the 2020-12 "absoluteKeywordLocation"). From ``validate`` both are ``None`` only for an
+    # error of a boolean ``false`` subschema (no registered body holds one where the engine
+    # descends: ADR-021).
+    entry_uri: str | None = None
+    keyword_location: str | None = None
     alternatives: tuple[ValidationIssue, ...] = ()
 
     @classmethod
-    def from_error(cls, error: ValidationError) -> ValidationIssue:
+    def from_error(
+        cls,
+        error: ValidationError,
+        locate: Callable[[object], tuple[str, str] | None] | None = None,
+    ) -> ValidationIssue:
+        """``locate(schema)`` maps the schema object holding the failing keyword to its
+        ``(entry_uri, pointer within the entry body)``; without it no location is given."""
+        found = locate(error.schema) if locate is not None else None
+        keyword = None if error.validator is None else str(error.validator)
         return cls(
             instance_path=_pointer(error.absolute_path),
             schema_path=_pointer(error.absolute_schema_path),
             keyword=str(error.validator),
             message=error.message,
-            alternatives=tuple(cls.from_error(e) for e in error.context or ()),
+            entry_uri=None if found is None else found[0],
+            keyword_location=(
+                None
+                if found is None or keyword is None
+                else f"{found[0]}{found[1]}/{escape(keyword)}"
+            ),
+            alternatives=tuple(cls.from_error(e, locate) for e in error.context or ()),
         )
 
     def walk(self) -> Iterator[ValidationIssue]:
@@ -190,8 +253,9 @@ class ValidationResult:
 class SchemaValidator:
     """Validates plain JSON instances against entries of one ``SchemaRegistry``."""
 
-    __slots__ = ("_engines", "_projections", "_registry", "_resources")
+    __slots__ = ("_engines", "_locations", "_projections", "_registry", "_resources")
     _engines: dict[str, Any]
+    _locations: Mapping[int, tuple[str, str]]
     _projections: Mapping[SchemaDocument, dict[str, Any]]
     _registry: SchemaRegistry
     _resources: Registry[Any]
@@ -199,6 +263,7 @@ class SchemaValidator:
     def __init__(self, registry: SchemaRegistry) -> None:
         problems: list[str] = []
         projections: dict[SchemaDocument, dict[str, Any]] = {}
+        locations: dict[int, tuple[str, str]] = {}
         for entry in registry:
             root_defs = f"{entry.document.root}/$defs/"
             name = entry.selector[len(root_defs) :]
@@ -206,7 +271,9 @@ class SchemaValidator:
                 problems.append(f"{entry.uri}: not a top-level $defs entry; cannot project")
                 continue
             projection = projections.setdefault(entry.document, {"$schema": DIALECT, "$defs": {}})
-            projection["$defs"][name.replace("~1", "/").replace("~0", "~")] = plain(entry.body())
+            body = plain(entry.body())
+            projection["$defs"][name.replace("~1", "/").replace("~0", "~")] = body
+            locations.update((id(node), (entry.uri, at)) for at, node in _objects("", body))
         for document, contents in projections.items():
             problems.extend(_unsupported_keyword_problems(document, contents["$defs"]))
             problems.extend(_ecma_problems(document, contents["$defs"]))
@@ -219,6 +286,7 @@ class SchemaValidator:
         init = object.__setattr__
         init(self, "_registry", registry)
         init(self, "_projections", projections)
+        init(self, "_locations", MappingProxyType(locations))
         init(self, "_resources", Registry().with_resources(resources))
         init(self, "_engines", {})
 
@@ -259,7 +327,9 @@ class SchemaValidator:
             schema = {"$ref": f"{internal_uri(entry.document)}#{entry.fragment}"}
             engine = _Engine(schema, registry=self._resources)
             self._engines[entry.uri] = engine
-        issues = tuple(ValidationIssue.from_error(e) for e in engine.iter_errors(instance))
+        issues = tuple(
+            ValidationIssue.from_error(e, self._location) for e in engine.iter_errors(instance)
+        )
         return ValidationResult(entry.uri, entry.version, entry.digest, issues)
 
     def meta_schema_problems(self) -> list[str]:
@@ -296,10 +366,28 @@ class SchemaValidator:
                     problems.append(f"{entry.uri} {at}: {ref!r} resolves to another node")
         return problems
 
+    def _location(self, schema: object) -> tuple[str, str] | None:
+        """``(entry URI, pointer in its body)`` of a projected schema object, by identity (the
+        projections are fresh objects that live as long as this validator, so ids are stable).
+        A boolean subschema is a shared singleton and has no location."""
+        return self._locations.get(id(schema)) if isinstance(schema, dict) else None
+
     def _projected(self, entry: SchemaEntry) -> Any:
         """The live projection node the engine validates against (never handed out)."""
         name = entry.selector.rpartition("/")[2].replace("~1", "/").replace("~0", "~")
         return self._projections[entry.document]["$defs"][name]
+
+
+def _objects(at: str, node: Any) -> Iterator[tuple[str, dict[str, Any]]]:
+    """Every JSON object in a plain value with its pointer (schema or not: an index by
+    identity only ever meets the schema objects)."""
+    if isinstance(node, dict):
+        yield at, node
+        for key, value in node.items():
+            yield from _objects(f"{at}/{escape(key)}", value)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from _objects(f"{at}/{i}", value)
 
 
 def _walk_schemas(defs: Mapping[str, Any]) -> Iterator[tuple[str, Mapping[str, Any]]]:
@@ -332,6 +420,7 @@ def _subschemas(at: str, node: Any) -> Iterator[tuple[str, Mapping[str, Any]]]:
             "not",
             "unevaluatedItems",
             "unevaluatedProperties",
+            "contentSchema",  # an annotation in 2020-12, but its patterns are still checked
         }:
             yield from _subschemas(here, value)
 

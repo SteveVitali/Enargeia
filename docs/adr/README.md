@@ -26,3 +26,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-018](ADR-018-data00j0-review-corrections-amends-adr-017.md) | DATA00J0 review corrections (amends ADR-017) | DATA00J0 | Accepted |
 | [ADR-019](ADR-019-data00f0-composed-registry-standards-validator-and-c202-adapter.md) | DATA00F0 composed schema registry, standards-engine validator and the C202 fixture-schema adapter | DATA00F0 | Accepted |
 | [ADR-020](ADR-020-data00f0-review-corrections-amends-adr-019.md) | DATA00F0 review corrections (amends ADR-019) | DATA00F0 | Accepted |
+| [ADR-021](ADR-021-data00f0-replacement-review-corrections-amends-adr-019-020.md) | DATA00F0 replacement-review corrections (amends ADR-019/020) | DATA00F0 | Accepted |

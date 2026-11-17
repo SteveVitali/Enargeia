@@ -227,3 +227,43 @@ def test_composition_requires_the_very_j0_entries() -> None:
         REGISTRAR, _own()
     )
     assert any("unchanged J0" in p for p in composition_problems(rebuilt))
+
+
+# --- replacement-review finding 3 (ADR-021): defence in depth ----------------------------------
+# ``extend`` refuses a foreign document identity and an open closure before any registry exists,
+# so ``composition_problems``' documents and closure terms are reachable only for a registry that
+# did not come from ``extend``. These tests build one directly (DATA00J0's private constructor
+# token) so that removing either term fails a test.
+
+
+def _direct(documents: tuple[Any, ...], entries: tuple[Any, ...]) -> SchemaRegistry:
+    from engine.data.data00j0.registry import _BUILD
+
+    return SchemaRegistry(documents, entries, _build=_BUILD)
+
+
+def test_composition_problems_detect_documents_other_than_the_five(
+    registry: SchemaRegistry,
+) -> None:
+    assert composition_problems(_direct(registry.documents, registry.entries())) == []
+    extra = replace(D202, path="tests/synthetic/extra.json", uri="urn:test:extra:1", version="1")
+    widened = _direct((*registry.documents, extra), registry.entries())
+    assert composition_problems(widened) == [
+        "registered documents are not exactly the five pinned documents"
+    ]
+    narrowed = _direct(tuple(d for d in registry.documents if d != D202), registry.entries())
+    assert "registered documents are not exactly the five pinned documents" in (
+        composition_problems(narrowed)
+    )
+
+
+def test_composition_problems_detect_an_open_closure(registry: SchemaRegistry) -> None:
+    entries = list(registry.entries())
+    index = next(i for i, e in enumerate(entries) if e.registrar == REGISTRAR)
+    body = entries[index].body()
+    assert isinstance(body, dict)
+    dangling = replace(entries[index], _body={**body, "$ref": "#/$defs/NoSuchDefinition"})
+    entries[index] = dangling
+    problems = composition_problems(_direct(registry.documents, tuple(entries)))
+    assert len(problems) == 1 and problems[0].startswith(f"{dangling.uri} ")
+    assert "NoSuchDefinition" in problems[0]

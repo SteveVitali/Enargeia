@@ -6,7 +6,9 @@
   consumed, never registered again (ADR-017/018, ADR-019).
 * ``f0_validator()``: the composed registered-schema validator (JSON Schema 2020-12 standards
   engine, offline, ECMA-262 ``pattern``) over that registry. ``validate(instance, uri, *,
-  version=, digest=)`` returns a structural ``ValidationResult``.
+  version=, digest=)`` returns a structural ``ValidationResult`` whose issues carry the failing
+  keyword's registered entry and absolute location; ``json_instance(value)`` converts an exact
+  FUND02 value (FUND02 parser output) to the plain JSON instance it takes.
 * ``run_c202_adapter(fixture)``: the 83 original C202 cases (66 journey artifacts, 7
   ``/x_review_correction_instances``, 10 ``/schema_instance_checks``) from SEM00F's loaded
   fixture through the validator, against their own expected outcomes.
@@ -46,6 +48,7 @@ from .validator import (
     ValidationIssue,
     ValidationResult,
     f0_validator,
+    json_instance,
 )
 
 __all__ = [
@@ -77,6 +80,7 @@ __all__ = [
     "f0_registry",
     "f0_validator",
     "inventory_problems",
+    "json_instance",
     "registry",
     "require_fixture",
     "run_c202_adapter",
