@@ -5,6 +5,14 @@
   "conservative_exception_ceiling": 115200,
   "strict_half_boundary": 128000,
   "outer_only": 153600,
+  "actual": {
+    "harness": "devin-cli/swe-2-high",
+    "agent_skills": "e981ec57d487a2c41d416672483b5a4df15b1233",
+    "context_window": 262000,
+    "measured_peak_tokens": 190000,
+    "measured_at_utc": "2026-11-17T20:08:00Z",
+    "note": "Stopped at the preflight boundary per the ticket context contract: mandatory reads alone consumed ~190k/262k (72%); no implementation/test/review budget remained. Run ledger docs/build/runs/ADMIN01A.md records the stop; coordinator split at the pre-identified shell/identity | common-component-library seam is recommended. The 92318 estimate under-counted actual consumption ~2x, consistent with landed-run calibration."
+  },
   "fixed_pool": {
     "implement_spec": 9430,
     "self_review": 3117,
