@@ -65,7 +65,7 @@ Implements `docs/tickets/110a_AMEND01__page-token-guard-shared-writer-path-and-e
 
 ## Verification
 - `make lint`: clean (ruff, ruff format, mypy strict).
-- `make test`: see the run ledger's evidence report for the final counts. These are disposable `postgis/postgis:18-3.6` (PostgreSQL 18.6) results.
+- `make test`: 886 passed at f9e9eda in the harness's own disposable `postgis/postgis:18-3.6` container (PostgreSQL 18.6). Local results only; hosted CI is recorded separately.
 - Independent fresh-context security review (Claude Code subagent, Claude Opus 5.5, effort high): 0 blocker, 0 major, 3 minor, 3 nit. All six were fixed or dispositioned and then rechecked (`docs/build/runs/AMEND01.md`).
 - Hosted CI is read at closeout and recorded in the run ledger and LEDGER.
 

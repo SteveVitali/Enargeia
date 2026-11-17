@@ -7,8 +7,8 @@
 - **Harness:** claude-code/claude-opus-5-5/subagent
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-17T01:28:28Z
-- **Closed:** (set at closeout)
-- **ci:** (set at closeout)
+- **Closed:** 2026-11-17T02:38:54Z
+- **ci:** pass #11@cfb5b36 (check 44004045370) · stack: #11 is the only open stack PR; base #10 is MERGED (operator) with pass #10@90cd71a (check 43995733715) (read 2026-11-17T02:38:15Z via ci-boundary.sh --ledger docs/build/LEDGER.md --pr 11 --stack and --pr 10 --no-wait). Hosted CI ran on the pushed code head cfb5b36; the closeout commit's head is re-read by the coordinator. Local results are locally-green only.
 
 ## Deferrals read
 
@@ -136,4 +136,25 @@ Requirements above.
 
 ## Evidence report
 
-(filled at closeout)
+- **PR:** https://github.com/SteveVitali/Enargeia/pull/11 (base `stevenvitali/enargeia-v09-fund04`; that
+  branch's PR #10 was already merged into main by the operator when this PR opened). Code head cfb5b36.
+- **ACs:** AC1–AC7 and AC-DISABLED met at the fixture-verified layer (gap table); AC-LAYERS
+  met-engineered(D-AMEND01-1): no container result is runtime evidence (HUMAN-H101 PENDING).
+- **AM-01 delta (actual = contract):** file 6ab3d5b1…→cdffa6b4…ad19; 84755→84757 bytes, 1123 lines, 313
+  statements; stmt 59 8d14ea95…→d3bdeba1…02fe; sequence 97a70b25…→53833553…571a; storage definition
+  56d6d7bc…→929cfb4a…2fec5 (fresh install, equals the planning probe).
+- **AM-02 objects:** 131 policies (5×4 J1 + 29×3 platform + 2×(1 tenant + 4 writer) engine parents + 7×(1
+  parent-join + 1 restrictive writer DELETE) children) and 18 ALTER TABLE (9 tables × ENABLE/FORCE).
+  Contract 109/4 + B17 7/14 + B18 8 = 124/18; the extra 7 restrictive DELETE policies are ADR-014's recorded
+  deviation. `AM02_POLICY_DIGEST` 5c9b6931…a9aa.
+- **Gap analysis found and closed:** the FOR ALL child policy let the writer delete children of tenantless
+  parents (found by the first behaviour run → restrictive DELETE policies); the literal parent-join example
+  would allow writer child moves across scopes (→ scope condition); review/recheck findings above.
+- **Verification:** make lint clean; make test 886 passed at f9e9eda (harness container, PG 18.6; earlier
+  872 at 4f9ffe4); validator tree and history 0 violations; hosted CI pass on #11@cfb5b36.
+- **Deviations/deferrals:** ADR-014 (child scope condition; +7 child DELETE restrictions), ADR-015
+  (default-context check, lock wording, TRUNCATE grant constraint); D-AMEND01-1/2/3 opened;
+  D-FUND02.1-2, D-FUND03-4 closed.
+- **Context (estimates, not measured by a tokenizer):** this worker's peak ≈230k tokens (Opus 5.5 1M
+  window; above the 119k plan figure, inside the 2–3× calibration); reviewer ≈223k first pass, ≈246k
+  cumulative after two rechecks (self-reported subagent usage).
