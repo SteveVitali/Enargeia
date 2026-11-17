@@ -1,0 +1,276 @@
+"""The 83-case C202 fixture-schema adapter over SEM00F handles (D-SEM00F-2, DATA00F0 leg).
+
+Positive: every original case reaches its own expected structural outcome. Adverse: each refusal
+and problem code fires on its own (wrong realm/authority/source, missing or extra case, changed
+body or record, changed expectation, schema substitution, missing schema, outcome mismatch).
+"""
+
+from __future__ import annotations
+
+import collections
+import copy
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from types import MappingProxyType
+from typing import Any
+
+import pytest
+
+from engine.data import data00f0
+from engine.data.data00f0 import (
+    C202_ASSIGNMENTS,
+    AdapterRefusal,
+    AdapterReport,
+    FixtureSchemaAssignment,
+    SchemaValidator,
+    evaluate_case,
+    run_c202_adapter,
+)
+from engine.data.data00j0 import C202, j0_registry
+from engine.semantics import sem00f
+
+ARTIFACTS = "/x_review_journey/artifacts"
+
+# The documented defect of each original negative (from its own reason text) and the instance
+# location the standards engine must name for it.
+NEGATIVE_LOCATIONS = {
+    "SEAM-BATCH-NEG": "/accepted_batch",  # NativeBatchReady cannot have null accepted_batch
+    "SEAM-RECEIPT-NEG": "/semantic_activation_claim",  # intake receipt cannot grant activation
+    "SEAM-VIEW-NEG": "",  # cannot lose the exact upstream packet (required parent_packet_ref)
+    "SEAM-PROFILE-NEG": "/review_state",  # unsupported author-controlled activation state
+    "SEAM-NEED-NEG": "/auto_fetch_authority",  # evidence gap cannot authorize acquisition
+    "R1-no-invented-commit": "/knowledge_commit",
+    "R1-no-self-activation": "/environment",
+}
+
+
+@dataclass
+class FakeRegistry:
+    records: tuple[Any, ...]
+    assignments: tuple[Any, ...]
+
+    def schema_assignments(self) -> tuple[Any, ...]:
+        return self.assignments
+
+
+@dataclass
+class FakeFixture:
+    """SEM00F's fixture with selected handles replaced (for adverse cases only)."""
+
+    base: sem00f.PopulatedFixture
+    realm: str = sem00f.REALM
+    runtime_authority: bool = False
+    parsed: Any = None
+    registry: Any = None
+    mutate: Callable[[str, Any], None] | None = None
+
+    def __post_init__(self) -> None:
+        self.parsed = self.parsed or self.base.parsed
+        self.registry = self.registry or self.base.registry
+
+    def selection(self, selector: str) -> Any:
+        value = self.base.selection(selector)
+        if self.mutate is not None:
+            self.mutate(selector, value)
+        return value
+
+
+def _codes(report: AdapterReport) -> collections.Counter[str]:
+    return collections.Counter(p.code for p in report.problems)
+
+
+def test_all_83_cases_reach_their_expected_outcome(report: AdapterReport) -> None:
+    assert report.problems == ()
+    assert report.passed and len(report.outcomes) == 83
+    groups = collections.Counter(o.assignment.group for o in report.outcomes)
+    assert groups == {
+        ARTIFACTS: 66,
+        "/x_review_correction_instances": 7,
+        "/schema_instance_checks": 10,
+    }
+    invalid = {o.assignment.case_id for o in report.outcomes if o.valid is False}
+    assert invalid == set(NEGATIVE_LOCATIONS)
+    for outcome in report.outcomes:
+        assert outcome.passed and outcome.result is not None
+        assert outcome.valid is outcome.expected_valid
+        assert outcome.result.version == C202.version and outcome.result.digest == C202.sha256
+        assert outcome.result.schema_uri == f"{C202.uri}#{outcome.assignment.schema_selector}"
+
+
+@pytest.mark.parametrize(("case_id", "location"), sorted(NEGATIVE_LOCATIONS.items()))
+def test_each_negative_fails_at_its_documented_defect(
+    report: AdapterReport, case_id: str, location: str
+) -> None:
+    result = report.outcome(case_id).result
+    assert result is not None and not result.valid
+    assert location in result.instance_paths()
+
+
+def test_every_sem00f_artifact_assignment_is_validated(
+    report: AdapterReport, fixture: sem00f.PopulatedFixture
+) -> None:
+    validated = {
+        (o.assignment.case_id, o.assignment.schema_target)
+        for o in report.outcomes
+        if o.assignment.group == ARTIFACTS
+    }
+    declared = {(a.artifact_id, a.schema_source) for a in fixture.registry.schema_assignments()}
+    assert validated == declared and len(declared) == 66
+
+
+def test_a_non_synthetic_realm_or_runtime_authority_is_refused(
+    fixture: sem00f.PopulatedFixture,
+) -> None:
+    for fake in (
+        FakeFixture(fixture, realm="production"),
+        FakeFixture(fixture, realm=""),
+        FakeFixture(fixture, runtime_authority=True),
+    ):
+        with pytest.raises(AdapterRefusal):
+            run_c202_adapter(fake)
+
+
+def test_a_fixture_from_other_bytes_is_refused(fixture: sem00f.PopulatedFixture) -> None:
+    source = replace(fixture.parsed.source, sha256="0" * 64)
+    with pytest.raises(AdapterRefusal):
+        run_c202_adapter(FakeFixture(fixture, parsed=replace(fixture.parsed, source=source)))
+
+
+def test_a_missing_case_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    def drop(selector: str, value: Any) -> None:
+        if selector == "/schema_instance_checks":
+            value.pop()
+
+    report = run_c202_adapter(FakeFixture(fixture, mutate=drop))
+    assert not report.passed
+    missing = [p for p in report.problems if p.code == "coverage"]
+    assert [p.case for p in missing] == ["/schema_instance_checks/9"]
+
+
+def test_an_unassigned_fixture_case_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    def extra(selector: str, value: Any) -> None:
+        if selector == "/x_review_correction_instances":
+            value.append(copy.deepcopy(value[0]))
+
+    report = run_c202_adapter(FakeFixture(fixture, mutate=extra))
+    assert [p.case for p in report.problems] == ["/x_review_correction_instances/7"]
+
+
+def test_incomplete_assignment_coverage_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    report = run_c202_adapter(fixture, assignments=C202_ASSIGNMENTS[:-1])
+    assert not report.passed
+    assert any(
+        p.code == "coverage" and p.case == "/schema_instance_checks/9" for p in report.problems
+    )
+    report = run_c202_adapter(fixture, assignments=C202_ASSIGNMENTS[1:])
+    assert {"coverage", "record"} <= set(_codes(report))
+    repeated = (*C202_ASSIGNMENTS, C202_ASSIGNMENTS[0])
+    assert any(
+        "repeated" in p.detail for p in run_c202_adapter(fixture, assignments=repeated).problems
+    )
+
+
+def test_a_changed_body_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    def change(selector: str, value: Any) -> None:
+        if selector == "/schema_instance_checks":
+            value[0]["instance"]["unexpected_member"] = True  # structurally invalid too
+
+    report = run_c202_adapter(FakeFixture(fixture, mutate=change))
+    codes = _codes(report)
+    assert codes["body"] >= 1 and codes["outcome"] == 1
+    assert {p.case for p in report.problems} == {"/schema_instance_checks/0"}
+
+
+def test_a_changed_expectation_in_the_fixture_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    def flip(selector: str, value: Any) -> None:
+        if selector == "/schema_instance_checks":
+            value[5]["expected_valid"] = True  # SEAM-BATCH-NEG claimed valid
+
+    report = run_c202_adapter(FakeFixture(fixture, mutate=flip))
+    assert [(p.code, p.case) for p in report.problems] == [("body", "/schema_instance_checks/5")]
+
+
+def _changed_assignment(index: int, **metadata: Any) -> tuple[FixtureSchemaAssignment, ...]:
+    pinned = C202_ASSIGNMENTS[index]
+    changed = FixtureSchemaAssignment(
+        pinned.case_selector, MappingProxyType({**pinned.metadata(), **metadata})
+    )
+    return (*C202_ASSIGNMENTS[:index], changed, *C202_ASSIGNMENTS[index + 1 :])
+
+
+def test_a_changed_pinned_expectation_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    index = next(i for i, a in enumerate(C202_ASSIGNMENTS) if a.case_id == "SEAM-BATCH-NEG")
+    report = run_c202_adapter(fixture, assignments=_changed_assignment(index, expected_valid=True))
+    assert _codes(report) == {"metadata": 1, "outcome": 1}
+
+
+def test_schema_substitution_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    index = next(i for i, a in enumerate(C202_ASSIGNMENTS) if a.case_id == "SEAM-PACKET-POS")
+    report = run_c202_adapter(
+        fixture, assignments=_changed_assignment(index, schema_def="ConsumerReceipt")
+    )
+    codes = _codes(report)
+    assert codes["metadata"] == 1 and codes["outcome"] == 1
+    artifact = _changed_assignment(0, schema_def="ArtifactDescriptor")  # SemanticEvidenceView
+    assert {"metadata", "record"} <= set(_codes(run_c202_adapter(fixture, assignments=artifact)))
+
+
+def test_a_schema_missing_from_the_registry_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    """Over J0's registry alone the five DATA00F0 C202 targets are absent: never substituted."""
+    report = run_c202_adapter(fixture, SchemaValidator(j0_registry()))
+    missing = {p.case for p in report.problems if p.code == "schema"}
+    own = {
+        "/$defs/BudgetProfile",
+        "/$defs/OperatorRegistryVersion",
+        "/$defs/C201Packet",
+        "/$defs/EvidenceNeed",
+        "/$defs/ConsumerReceipt",
+    }
+    assert missing == {a.case_selector for a in C202_ASSIGNMENTS if a.schema_selector in own}
+    assert set(_codes(report)) == {"schema"}
+
+
+def test_a_changed_record_is_reported(fixture: sem00f.PopulatedFixture) -> None:
+    records = list(fixture.registry.records)
+    first = records[0]
+    assert first.schema is not None
+    moved = replace(first, schema=replace(first.schema, schema_source=f"{C202.path}#/$defs/X"))
+    fake = FakeFixture(
+        fixture,
+        registry=FakeRegistry((moved, *records[1:]), tuple(fixture.registry.schema_assignments())),
+    )
+    assert [(p.code, p.case) for p in run_c202_adapter(fake).problems] == [
+        ("record", f"{ARTIFACTS}/0")
+    ]
+    body = first.body()
+    body["changed"] = True
+    changed = replace(first, _body=body)
+    fake = FakeFixture(
+        fixture,
+        registry=FakeRegistry(
+            (changed, *records[1:]), tuple(fixture.registry.schema_assignments())
+        ),
+    )
+    assert [p.code for p in run_c202_adapter(fake).problems] == ["body"]
+    fake = FakeFixture(
+        fixture,
+        registry=FakeRegistry(tuple(records[1:]), tuple(fixture.registry.schema_assignments())[1:]),
+    )
+    assert collections.Counter(p.code for p in run_c202_adapter(fake).problems) == {"record": 2}
+
+
+def test_an_outcome_mismatch_is_reported_for_a_structurally_wrong_body(
+    fixture: sem00f.PopulatedFixture, validator: SchemaValidator
+) -> None:
+    assignment = C202_ASSIGNMENTS[0]
+    row = fixture.selection("/x_review_journey")["artifacts"][0]
+    del row["instance"]["artifact"]
+    outcome = evaluate_case(assignment, row, fixture.parsed.exact, validator)
+    assert outcome.valid is False and not outcome.passed
+    assert {p.code for p in outcome.problems} == {"body", "outcome"}
+
+
+def test_the_qualification_withholds_runtime_claims(report: AdapterReport) -> None:
+    for withheld in ("runtime eligibility", "mutation-guard", "source use", "human truth"):
+        assert withheld in report.qualification
+    assert data00f0.adapter.SYNTHETIC_REALM == sem00f.REALM
