@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         devin-cli/swe-2-high/coordinator   # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-17T21:45:00Z
+updatedAt:       2026-11-17T21:31:12Z
 ```
 
 ## OPEN FINDINGS
