@@ -240,6 +240,10 @@ def test_the_writer_never_moves_a_row_out_of_its_scope(connect: Any) -> None:
                 changed(scoped, f"UPDATE {table} SET {key} = {key} WHERE {key} = %s", target) == 0
             )
         assert changed(bare, update, None, k.format(1)) == 0  # t1 row invisible without context
+        row = scoped.execute(
+            f"SELECT tenant_id FROM {table} WHERE {key} = %s".encode(), (k.format(0),)
+        ).fetchone()
+        assert row == (None,), table  # the tenantless row is still tenantless
     move = "UPDATE engine_p2.query_scope SET query_id = %s WHERE query_id = %s"
     refused(bare, move, "q1", "q0")
     refused(scoped, move, "q0", "q1")
@@ -270,6 +274,36 @@ def test_the_owner_and_other_roles_update_no_tenantless_row(connect: Any, who: s
     move = "UPDATE engine_p2.query_session SET tenant_id = 't2' WHERE query_id = 'q1'"
     refused(conn, move)
     refused(conn, "UPDATE engine_p2.query_scope SET query_id = 'q2' WHERE query_id = 'q1'")
+
+
+@pytest.mark.parametrize("who", NON_WRITERS)
+def test_the_owner_and_other_roles_cannot_write_another_tenants_engine_rows(
+    connect: Any, who: str
+) -> None:
+    conn = connect(who, "t1")
+    for insert in (
+        lambda c: query_session(c, "qx", "t2"),
+        lambda c: engine_delivery(c, "dx", "r2", "q2", "t2"),
+        lambda c: c.execute("INSERT INTO engine_p2.query_scope VALUES ('q2', 's2', 0, 0)"),
+        lambda c: receipt(c, "rcx", "d2"),
+        lambda c: c.execute(
+            "INSERT INTO engine_p2.engine_result_part VALUES ('r2', 1, 'obj', %s, 0, 0, 'm')",
+            (D64,),
+        ),
+    ):
+        with pytest.raises(RLS), conn.transaction():
+            insert(conn)
+    for statement in (  # another tenant's engine rows are filtered, never touched
+        "UPDATE engine_p2.query_scope SET policy_epoch_at_creation = 1 WHERE query_id = 'q2'",
+        "UPDATE engine_p2.engine_delivery_receipt SET bytes_observed = 1 WHERE delivery_id = 'd2'",
+        "DELETE FROM engine_p2.query_session WHERE query_id = 'q2'",
+        "DELETE FROM engine_p2.engine_result_part WHERE result_id = 'r2'",
+    ):
+        assert changed(conn, statement) == 0, statement
+    with conn.transaction(force_rollback=True):  # own-tenant engine rows are writable
+        query_session(conn, "qx", "t1")
+        conn.execute("INSERT INTO engine_p2.query_scope VALUES ('q1', 's2', 0, 0)")
+        receipt(conn, "rcx", "d1")
 
 
 # --- deletes ----------------------------------------------------------------------------

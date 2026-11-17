@@ -24,10 +24,13 @@ composes FUND03's verifier instead of forking it:
 (e) no bound runtime role and not the schema owner is SUPERUSER or BYPASSRLS;
 (f) the AM-02 rows match the pinned ``AM02_POLICY_DIGEST`` (writer name normalized).
 
-Its savepoint takes ``MIGRATION_LOCK_KEY`` and the DROP POLICY / ALTER TABLE statements take
-ACCESS EXCLUSIVE locks on every amended table until the enclosing transaction ends: it is a
-migration-owner tool, never a runtime health check. Nothing here grants a privilege or creates a
-role, type, function or trigger; the writer's table grants are ADMIN01A's (D-AMEND01-2).
+It takes ``MIGRATION_LOCK_KEY`` (held until the enclosing transaction ends) and its savepoint's
+DROP POLICY / ALTER TABLE statements take ACCESS EXCLUSIVE locks on every amended table until that
+savepoint is rolled back: it is a migration-owner tool, never a runtime health check. It also
+refuses a default ``app.*`` setting for every role or for the owner (a default tenant context
+would silently move "no context" into a tenant scope; ADR-015). Nothing here grants a privilege
+or creates a role, type, function or trigger; the writer's table grants are ADMIN01A's
+(D-AMEND01-2).
 """
 
 from __future__ import annotations
@@ -303,7 +306,22 @@ def _attribute_problems(conn: Conn, binding: RoleBinding) -> list[str]:
         " OR oid = (SELECT nspowner FROM pg_namespace WHERE nspname = 'j1_contract')",
         ([binding.role(f) for f in RUNTIME_FUNCTIONS],),
     ).fetchall()
-    return [f"role {name} is SUPERUSER or BYPASSRLS" for name, sup, bypass in rows if sup or bypass]
+    problems = [
+        f"role {name} is SUPERUSER or BYPASSRLS" for name, sup, bypass in rows if sup or bypass
+    ]
+    # FUND03 checks the bound roles' own settings and the per-database default for every role;
+    # a cluster-wide default (ALTER ROLE ALL SET) or an owner default is checked here.
+    settings = conn.execute(
+        "SELECT CASE WHEN s.setrole = 0 THEN 'every role' ELSE s.setrole::regrole::text END,"
+        " CASE WHEN s.setdatabase = 0 THEN 'cluster-wide' ELSE 'this database' END, c"
+        " FROM pg_db_role_setting s CROSS JOIN LATERAL unnest(s.setconfig) c"
+        " WHERE c LIKE 'app.%%' AND s.setdatabase IN (0, (SELECT oid FROM pg_database"
+        "   WHERE datname = current_database()))"
+        " AND s.setrole IN (0, (SELECT nspowner FROM pg_namespace WHERE nspname = 'j1_contract'))"
+        " ORDER BY 1, 2, 3"
+    ).fetchall()
+    problems += [f"default {c} for {who} ({where})" for who, where, c in settings]
+    return problems
 
 
 def _public_type_problems(conn: Conn) -> list[str]:

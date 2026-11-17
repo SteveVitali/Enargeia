@@ -501,6 +501,23 @@ def test_mismatching_page_tokens_are_rejected(
         page_world.execute(PAGE_INSERT.encode(), ("sess-1", input_digest, output_digest, D64))
 
 
+def test_the_guard_itself_rejects_another_tenants_token(page_world: Conn) -> None:
+    """Isolates the trigger's own tenant predicate: as the superuser, RLS no longer hides DD
+    (t2's authority), so only ``tenant_id=NEW.tenant_id`` in the guard can reject it."""
+    page_world.execute("RESET ROLE")
+    row = page_world.execute(
+        "SELECT current_setting('is_superuser'),"
+        " (SELECT count(*) FROM platform_contract.cursor_authority WHERE token_digest = %s)",
+        (DD,),
+    ).fetchone()
+    assert row == ("on", 1)  # the other tenant's authority row is visible here
+    with (
+        pytest.raises(errors.RaiseException, match="page token tenant/session mismatch"),
+        page_world.transaction(),
+    ):
+        page_world.execute(PAGE_INSERT.encode(), ("sess-1", DA, DD, D64))
+
+
 def test_installation_writes_no_admission_control_or_runtime_record(admin_conn: Conn) -> None:
     """AC2: the install result is schema only. Apart from the declared catalog row it writes no
     row anywhere: no control scope, commit, admission/use evaluation, job, outbox or release."""

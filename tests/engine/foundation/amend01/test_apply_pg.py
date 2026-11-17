@@ -320,5 +320,27 @@ def test_the_verifier_reports_a_bypassrls_writer(pg_cluster: Any, amended_db: An
         admin.rollback()
 
 
+@pytest.mark.parametrize(
+    ("setting", "match"),
+    [
+        ("ALTER ROLE ALL SET app.tenant_id = 't1'", "for every role (cluster-wide)"),
+        ("ALTER ROLE {owner} IN DATABASE {db} SET app.tenant_id = 't1'", "(this database)"),
+        ("ALTER ROLE {owner} SET app.tenant_id = 't1'", "(cluster-wide)"),
+    ],
+    ids=["every role, cluster-wide", "owner, this database", "owner, cluster-wide"],
+)
+def test_the_verifier_reports_a_default_tenant_context(
+    pg_cluster: Any, amended_db: Any, setting: str, match: str
+) -> None:
+    """A default app.tenant_id would turn "no context" into a tenant scope (review finding)."""
+    owner, db = sql.Identifier(amended_db.migrator), sql.Identifier(amended_db.name)
+    with pg_cluster.connect(amended_db.name) as admin:  # superuser sets the default, rolled back
+        admin.execute(sql.SQL(setting).format(owner=owner, db=db))
+        admin.execute(sql.SQL("SET LOCAL ROLE {}").format(owner))
+        report = verify_amended_installation(admin, amended_db.binding)
+        assert any(p.startswith("default app.tenant_id=t1") and match in p for p in report.problems)
+        admin.rollback()
+
+
 def test_amend01_exports_no_runtime_entrypoint() -> None:
     assert not hasattr(amend01, "main")

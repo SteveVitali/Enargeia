@@ -606,3 +606,11 @@ def test_a_non_compiling_overlay_body_is_named(admin_conn: Conn) -> None:
     assert "function platform_contract.check_page_tokens is not its final declared definition" in (
         report.problems
     )
+
+
+def test_a_role_that_cannot_read_the_schemas_gets_no_verdict(
+    pg_cluster: Any, storage_db: Any
+) -> None:
+    with pg_cluster.connect(storage_db.name, role=storage_db.probe) as conn:
+        report = verify_installation(conn)
+    assert not report.complete and "verify as the migration owner" in report.problems[0]
