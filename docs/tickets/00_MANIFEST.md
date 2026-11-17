@@ -468,6 +468,10 @@ SEC01 owns threat cases G3-SEC-01..09 at the engineered and fixture layers (B13)
 
 2026-11-17 — AM-02 clarification, proposed by the AMEND01 contract (110a) and **pending operator confirmation, item O2; not an approval**. Read with the AM-02 line above, which says "insert/update only, no read widening". PostgreSQL applies SELECT policies to `UPDATE … WHERE`/`RETURNING`, and the J1 SECURITY INVOKER guard triggers read referenced tenantless rows, so the writer would also need SELECT on tenantless rows only. The writer would never see a tenant-private row through AM-02, and no other role gains anything. Until O2 is confirmed, AMEND01 is not dispatched.
 
+2026-11-17 — AM-02 O2 clarification confirmed by operator B16 (the earlier line's 'pending operator confirmation, item O2' is superseded); O3/O4 ruled B17/B18; AMEND01 deviations accepted B19/B20 (ADR-014/015).
+
+2026-11-17 — AM-04 (operator B21): restrictive policy on `engine_p2.engine_delivery` and its parts requiring the delivery's tenant to equal the referenced result's tenant; implemented by the first ticket that writes `engine_p2.engine_delivery`, at the latest REC.2 (D-AMEND01-3). Record: docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md.
+
 ## Decomposition decisions
 
 REC.1, REC.2 and REC.3 all read current state: REC.1 determines actual capability and owed work; REC.2 reconciles actual landed behavior and contradictions; REC.3 verifies current PR/CI/default-head and merge state. live_verification=false does not waive these reads.
