@@ -1,0 +1,255 @@
+{
+  "ticket": "REPAIR01A",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "measurement": "byte proxy (prose bytes/4.0; code/SQL/JSON bytes/3.6), the AMEND01/SEC01 insert method, because tiktoken was unavailable offline at planning time; NOT the plan's max(cl100k_base,o200k_base). Re-measure at preflight.",
+  "measured_at_base": "main c1918b3",
+  "fixed_pool": {
+    "implement_spec": 9678,
+    "self_review": 3411,
+    "general_checklist": 451,
+    "AGENTS": 6409,
+    "DEFERRALS": 12110,
+    "worker_context": 1060,
+    "current_manifest_global": 8927,
+    "current_ledger_head_open_findings_relevant_gates_and_last3_phase_log": 4889,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "fixed_pool_total": 54407,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/packets/FUND04/prose.md",
+      "bytes": 6317,
+      "tokens_proxy": 1579,
+      "kind": "prose",
+      "lines": [
+        84,
+        110
+      ],
+      "note": "F1 sec 4 entitlement sentence and sec 5 lifecycle/exceptions"
+    },
+    {
+      "path": "docs/build/planning/v09/packets/FUND04/prose.md",
+      "bytes": 3716,
+      "tokens_proxy": 929,
+      "kind": "prose",
+      "lines": [
+        185,
+        200
+      ],
+      "note": "F6 sec 2 evaluation order"
+    },
+    {
+      "path": "docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md",
+      "bytes": 5499,
+      "tokens_proxy": 1375,
+      "kind": "prose",
+      "lines": [
+        22,
+        90
+      ],
+      "note": "Decision and Consequences"
+    },
+    {
+      "path": "docs/adr/ADR-010-fund04-review-hardening-amends-adr-009.md",
+      "bytes": 3426,
+      "tokens_proxy": 856,
+      "kind": "prose",
+      "lines": [
+        15,
+        60
+      ],
+      "note": "Decision and Consequences"
+    },
+    {
+      "path": "docs/adr/ADR-011-fund04-review-recheck-corrections-amends-adr-010.md",
+      "bytes": 2089,
+      "tokens_proxy": 522,
+      "kind": "prose",
+      "lines": [
+        18,
+        47
+      ],
+      "note": "Decision and Consequences"
+    },
+    {
+      "path": "docs/adr/ADR-012-fund04-delegated-suspension-and-adr-011-wording.md",
+      "bytes": 956,
+      "tokens_proxy": 239,
+      "kind": "prose",
+      "lines": [
+        18,
+        43
+      ],
+      "note": "Decision and Consequences"
+    },
+    {
+      "path": "engine/foundation/fund04/registry.py",
+      "bytes": 26968,
+      "tokens_proxy": 7491,
+      "kind": "code",
+      "sha256": "a60cb6da5cc44f2e7e86951ab8251253850343e7e04fa45570e94529efab1782"
+    },
+    {
+      "path": "engine/foundation/fund04/evaluate.py",
+      "bytes": 977,
+      "tokens_proxy": 271,
+      "kind": "code",
+      "lines": [
+        96,
+        128
+      ]
+    },
+    {
+      "path": "engine/foundation/fund04/evaluate.py",
+      "bytes": 5142,
+      "tokens_proxy": 1428,
+      "kind": "code",
+      "lines": [
+        249,
+        380
+      ]
+    },
+    {
+      "path": "engine/foundation/fund04/evaluate.py",
+      "bytes": 3219,
+      "tokens_proxy": 894,
+      "kind": "code",
+      "lines": [
+        452,
+        536
+      ]
+    },
+    {
+      "path": "engine/foundation/fund04/evaluate.py",
+      "bytes": 2199,
+      "tokens_proxy": 611,
+      "kind": "code",
+      "lines": [
+        590,
+        645
+      ]
+    },
+    {
+      "path": "engine/foundation/fund04/entitlement.py",
+      "bytes": 3149,
+      "tokens_proxy": 875,
+      "kind": "code",
+      "sha256": "81cde30d9bfb32e6aef2985881cbe52a1d57f8831cd9e4655bd7c2ce76dc2444"
+    },
+    {
+      "path": "engine/foundation/fund04/rules.py",
+      "bytes": 3148,
+      "tokens_proxy": 874,
+      "kind": "code",
+      "lines": [
+        55,
+        137
+      ]
+    },
+    {
+      "path": "engine/foundation/fund04/catalog.py",
+      "bytes": 2684,
+      "tokens_proxy": 746,
+      "kind": "code",
+      "lines": [
+        189,
+        250
+      ]
+    },
+    {
+      "path": "engine/foundation/fund04/records.py",
+      "bytes": 618,
+      "tokens_proxy": 172,
+      "kind": "code",
+      "lines": [
+        84,
+        100
+      ],
+      "note": "KnownValue"
+    },
+    {
+      "path": "engine/foundation/fund04/records.py",
+      "bytes": 3544,
+      "tokens_proxy": 984,
+      "kind": "code",
+      "lines": [
+        172,
+        260
+      ]
+    },
+    {
+      "path": "engine/foundation/fund04/records.py",
+      "bytes": 2173,
+      "tokens_proxy": 604,
+      "kind": "code",
+      "lines": [
+        298,
+        373
+      ]
+    },
+    {
+      "path": "tests/engine/foundation/fund04/conftest.py",
+      "bytes": 14423,
+      "tokens_proxy": 4006,
+      "kind": "code",
+      "sha256": "81cc23bd5bb7cc5e4985664f68c65043c175136a7bb9a373a7e3c8277bd58457"
+    },
+    {
+      "path": "tests/engine/foundation/fund04/test_registry.py",
+      "bytes": 851,
+      "tokens_proxy": 236,
+      "kind": "code",
+      "lines": [
+        1,
+        40
+      ],
+      "note": "style header only"
+    },
+    {
+      "path": "tests/engine/foundation/fund04/test_evaluate.py",
+      "bytes": 882,
+      "tokens_proxy": 245,
+      "kind": "code",
+      "lines": [
+        1,
+        40
+      ],
+      "note": "style header only"
+    },
+    {
+      "path": "docs/build/runs/FUND04.md",
+      "bytes": 2788,
+      "tokens_proxy": 697,
+      "kind": "prose",
+      "lines": [
+        1,
+        40
+      ],
+      "note": "header and AC table only, for the dated note"
+    }
+  ],
+  "companion_tokens": 25634,
+  "ticket_initial_and_reread": 12092,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500,
+    "new_regression_and_decisive_check_tests_and_mutation_record_about_30_checks": 6000
+  },
+  "complete_companion_reread_reserve": 2563,
+  "unknown_tokenizer_margin": 2051,
+  "full_run_estimate": 127247,
+  "share_of_256k": 49.7,
+  "empirical_calibration": "Landed Opus 5.5 runs FUND02.1-FUND03 peaked at about 190k-290k against plan estimates of about 98k-106k (runs/*.md Context). Expect roughly 2-3x this estimate in practice; B14 assigns Claude Code / Opus 5.5 (1M).",
+  "status": "run-time insert profile",
+  "qualifier": "Run-time insert profile (decompose-spec mode=extend). Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow."
+}

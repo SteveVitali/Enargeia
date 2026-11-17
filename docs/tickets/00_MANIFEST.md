@@ -50,6 +50,9 @@ Every full marker preserves owner, trigger, evidence, withheld claim and return-
 | 115 | `115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md` | admin | ticket | Authenticated shell, capability registration and accessible common inspection | — |
 | 116 | `116_ADMIN01B__shared-http-command-admission-recovery-and-closed-kind-dispatcher.md` | admin | ticket | Shared HTTP command, admission, recovery and closed-kind dispatcher | — |
 | 117 | `117_FUND06__durable-execution-and-root-budget-kernel.md` | foundation | ticket | Durable execution and root-budget kernel | — |
+| 117a | `117a_REPAIR01A__fund04-hold-entitlement-delegation-repairs-and-decisive-check-tests.md` | foundation | ticket | FUND04 E1 repairs: hold scope, entitlement revocation, agent delegation and decisive-check tests; run-time insert | — |
+| 117b | `117b_REPAIR01B__fund02-c202-fixture-identity-codec-bounds-and-d203-registry-repairs.md` | foundation | ticket | FUND02 C202 fixture identity and codec bounds, and DATA00J0 registry repairs (E1); run-time insert | — |
+| 117c | `117c_REPAIR01C__data00f0-validator-and-adapter-boundary-repairs.md` | data | ticket | DATA00F0 validator and adapter boundary repairs (E1); run-time insert | — |
 | 118 | `118_OPS01__whole-current-control-independent-witness-and-same-session-recovery.md` | foundation | ticket | Whole current-control, independent witness and same-session recovery | — |
 | 119 | `119_FUND05__operational-ontology-and-type-registry.md` | foundation | ticket | Operational ontology and type registry | — |
 | 120 | `120_OPS02__durable-jobs-original-root-budgets-capacity-and-effect-fences.md` | foundation | ticket | Durable jobs, original-root budgets, capacity and effect fences | — |
@@ -455,6 +458,8 @@ Run-time inserts AMEND01 (110a) and SEC01 (124a), added 2026-11-17, own no requi
 
 SEC01 owns threat cases G3-SEC-01..09 at the engineered and fixture layers (B13). Threat-case IDs are not requirement IDs.
 
+Run-time inserts REPAIR01A (117a), REPAIR01B (117b) and REPAIR01C (117c), added 2026-11-17, own no requirement ID, so no row above is added or re-bound. REPAIR01A contributes to REQ-POL-0001, REQ-POL-0003, REQ-POL-0004 and REQ-POL-0009 (owner FUND04), at the engineered and fixture layers. REPAIR01B and REPAIR01C contribute to none, because FUND02, DATA00J0 and DATA00F0 own none.
+
 
 ## Spec amendments applied
 
@@ -515,6 +520,8 @@ Readable lossless factoring and complete earlier fixture/schema producers preser
 - This record added.
 The review confirmed all counts (114/176/110 = 68+24+12+6; 66 = D202 37 + D201 23 + C202 5 + C201 1; 83 = 66+10+7), the A3 basis for the A/E approval (a root, not an operator, ruling), and that DATA00J1/J2/J3 are unaffected.
 
+2026-11-17 — Phase-4 review of the inserts REPAIR01A/B/C (117a–117c): **NOT YET RUN.** The planning worker was stopped by an API spend limit before its fresh-context review. The coordinator committed the contracts at 2026-11-17T23:45:42Z on the operator's instruction to insert directly into main. Before 117a is dispatched, a fresh-context reviewer (Claude Opus 5.5) must review all three contracts against docs/tickets/DEFERRALS.md, the landed FUND04/FUND02/DATA00J0/DATA00F0 code and the E1 findings (branch stevenvitali/enargeia-v09-eval-e1, commit 090d283). Its findings are fixed and recorded here.
+
 ## Plan extensions
 
 None executed. Future entries append date, insert/split/merge rationale, prior/new ownership/dependencies/compound/layer/gate impact and full-run fit. No implementation permission follows.
@@ -551,3 +558,51 @@ None executed. Future entries append date, insert/split/merge rationale, prior/n
 - The durable identity store goes to ADMIN02, which gains the dependencies OPS03 and FUND04. No requirement ID is re-bound.
 - ADMIN01A and ADMIN01B carry dated root notes covering their final dependencies, blocked-until-OPS01/FUND06/OPS02 behaviour, the frontend toolchain and fit.
 
+**2026-11-17 — Inserts REPAIR01A, REPAIR01B and REPAIR01C (rows 117a–117c, after FUND06, before OPS01; planning worker, 2026-11-17T22:56:34Z).**
+- **Authority:** the operator, verbatim: "okay, we can go with the repairs" and "draft and insert the repair ticket directly into main branch". The coordinator relayed these words and records the gate decision in LEDGER GATE DECISIONS. Operator B23 discarded all SWE-2/Devin work; DATA00F1 is re-run fresh on Opus, so nothing from Devin's DATA00F1 or ADMIN01A is in scope.
+- **Evidence:** the E1 evaluation. Its records were reverted from main by B23 and are kept on branch `stevenvitali/enargeia-v09-eval-e1`, commit `090d283`: `docs/build/reports/audits/2026-11-17_E1.md` and `2026-11-17_E1.findings.jsonl`. They confirmed (verifier-reproduced) major findings in Opus-built code on main:
+  - FUND04: E1-01-001 (hold bypass by re-versioning), E1-01-002/E1-01-r2-001 (unrevocable entitlement, revived on re-admission), E1-01-r2-009 (collector widens admission through a delegation) and E1-01-r2-002 (the evaluator's entitlement checks are untested);
+  - FUND02: E1-04-001 (`verify_fixture_identity` uses the wrong C202 subject).
+
+  The inserts also take the cheap minors and nits these tickets own, in FUND04, FUND02, DATA00J0 and DATA00F0. Each contract restates its findings, so no worker needs the E1 branch. Placement: before OPS01, the first ticket that mounts the FUND04 evaluator operationally. The operator prefers few inserts, placed a few tickets ahead.
+- **Split:** one insert was proposed. By the plan method, FUND04 alone is about 125k, and the FUND02-plus-data remainder was about 129k at the first measurement, above the strict 128,000 boundary. The inserts are therefore cut at the weakest seams: FUND04 | FUND02 + DATA00J0 | DATA00F0. Each is a separate package with its own ADR chain. The one shared decision, the `j0_registry()` lock that `f0_registry()` relies on, is owned by the earlier insert, 117b.
+- **Ownership:** no requirement ID is owned or re-bound. REPAIR01A contributes to REQ-POL-0001/0003/0004/0009 (owner FUND04).
+- **Dependencies:** all point to earlier rows, so there is no back edge.
+
+  | insert | depends on |
+  |---|---|
+  | 117a | FUND04, FUND03, FUND02, FUND01.2 |
+  | 117b | FUND02, FUND02.1, SEM00F, DATA00J0, DATA00F0 |
+  | 117c | DATA00F0, DATA00J0, SEM00F, FUND04, FUND02, REPAIR01B |
+
+  OPS01 and later rows fork from 117c as the chain tip. Each insert re-checks the landed consumers of what it repairs, including rows 114–117 if they landed first.
+- **Deferrals opened at planning**, each bound by a dated note in its owner's contract:
+  - D-REPAIR01A-1: the gate's release-context recheck, E1-01-005 second half. Owner OPS01 (118).
+  - D-REPAIR01A-2: holds across re-identification under a new resource id. Owner DISC01A (122).
+  - D-REPAIR01B-1: the durable schema-registry owner gap, E1-07-006. Owner the coordinator with the operator, at the latest REC.1.
+  - D-REPAIR01B-2: the companion member-order note, E1-07-007. Owner REC.2 (229).
+
+  Accepted rather than repaired: the J0/SEM00F pointer-helper duplication (E1-07-005), kept for J0's independence from SEM00F, which ADR-017 requires. REPAIR01B adds a differential test instead. Every other confirmed minor and nit of the four units is in scope. DATA00F0 findings already closed by the post-audit commit `af8815f` are re-confirmed in REPAIR01C's step 0.
+- **Layer and gate impact:** fixture-verified only, and no gate is answered. REPAIR01A changes seven FUND04 readings:
+  1. hold scope;
+  2. revocation finality and non-revoked revival;
+  3. no decision-recording delegation to a collector;
+  4. no self-review;
+  5. the dimension bound on entitlements;
+  6. exception resolution;
+  7. the exact transition clock.
+
+  These stay provisional under B10 and join D-FUND04-6. They are not canonical, and no canonical byte changes. REPAIR01A's operator items O1–O4 have defaults; O4, whether `discovery_agent` is also barred, is a narrowing only the operator should choose.
+- **Full-run fit:** plan-method byte-proxy estimates at insert time, made by the AMEND01/SEC01 method with the fixed pool re-measured at about 54,400. Profiles: `context-profiles/REPAIR01A.json`, `REPAIR01B.json` and `REPAIR01C.json`.
+
+  | insert | estimate | share of 256k | status |
+  |---|---|---|---|
+  | 117a | 127,247 | 49.7% | exception band: above the 115,200 screen, below 128,000 |
+  | 117b | 117,859 | 46.0% | just above the 115,200 screen, below 128,000 |
+  | 117c | 107,261 | 41.9% | below the screen |
+
+  117a sits less than 1,000 tokens under the strict boundary, and 117b sits above the screen. Both need the coordinator's explicit acceptance on the B14 Opus 5.5 (1M) assignment, as B22 did for ADMIN01A, or a split. 117b's seam is FUND02 (deliverables 1–5) | DATA00J0 (6–12). For 117a: it splits, by a reviewed scoped extend, into REPAIR01A1 (deliverables 1–4) | REPAIR01A2 (deliverables 5–11). Landed Opus runs peak at about 2–3× plan figures.
+- **Options for the coordinator and operator:**
+  - (a) **Ordering.** DATA00F1 (114) is next and runs before 117b and 117c. Either keep this order, in which case DATA00F1 must not add its own C202-identity workaround and 117b/117c re-check it, or re-place 117b and 117c ahead of DATA00F1 as suffix rows 113a/113b by a further plan-extension line. The reviewer recommends deciding this before DATA00F1 is dispatched.
+  - (b) **Fewer inserts.** Merging 117b and 117c gives about 140k, above the strict boundary. That is acceptable only as an explicit exception like B22's ADMIN01A acceptance.
+- **Records not edited:** LEDGER (the coordinator's), landed tickets, landed ADRs and code. Dated notes were appended to the unexecuted contracts 118, 122 and 229.

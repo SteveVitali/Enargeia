@@ -1,0 +1,176 @@
+{
+  "ticket": "REPAIR01C",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "measurement": "byte proxy (prose bytes/4.0; code/SQL/JSON bytes/3.6), the AMEND01/SEC01 insert method, because tiktoken was unavailable offline at planning time; NOT the plan's max(cl100k_base,o200k_base). Re-measure at preflight.",
+  "measured_at_base": "main c1918b3",
+  "fixed_pool": {
+    "implement_spec": 9678,
+    "self_review": 3411,
+    "general_checklist": 451,
+    "AGENTS": 6409,
+    "DEFERRALS": 12110,
+    "worker_context": 1060,
+    "current_manifest_global": 8927,
+    "current_ledger_head_open_findings_relevant_gates_and_last3_phase_log": 4889,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "fixed_pool_total": 54407,
+  "required_inputs": [
+    {
+      "path": "docs/adr/ADR-019-data00f0-composed-registry-standards-validator-and-c202-adapter.md",
+      "bytes": 5934,
+      "tokens_proxy": 1484,
+      "kind": "prose",
+      "lines": [
+        23,
+        95
+      ],
+      "note": "Decision and Consequences"
+    },
+    {
+      "path": "docs/adr/ADR-021-data00f0-replacement-review-corrections-amends-adr-019-020.md",
+      "bytes": 3874,
+      "tokens_proxy": 968,
+      "kind": "prose",
+      "lines": [
+        35,
+        92
+      ],
+      "note": "Decision and Consequences"
+    },
+    {
+      "path": "docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md",
+      "bytes": 1067,
+      "tokens_proxy": 267,
+      "kind": "prose",
+      "lines": [
+        25,
+        36
+      ],
+      "note": "Decision section 1 only"
+    },
+    {
+      "path": "engine/data/data00f0/validator.py",
+      "bytes": 7003,
+      "tokens_proxy": 1945,
+      "kind": "code",
+      "lines": [
+        100,
+        260
+      ]
+    },
+    {
+      "path": "engine/data/data00f0/validator.py",
+      "bytes": 5765,
+      "tokens_proxy": 1601,
+      "kind": "code",
+      "lines": [
+        330,
+        463
+      ]
+    },
+    {
+      "path": "engine/data/data00f0/adapter.py",
+      "bytes": 9470,
+      "tokens_proxy": 2631,
+      "kind": "code",
+      "lines": [
+        110,
+        340
+      ]
+    },
+    {
+      "path": "engine/data/data00f0/registry.py",
+      "bytes": 5652,
+      "tokens_proxy": 1570,
+      "kind": "code",
+      "sha256": "83cc442630c967984a1436c222fb04d5f12f2afa0157626c13e2f95b4b541ed1"
+    },
+    {
+      "path": "engine/foundation/fund04/schemas.py",
+      "bytes": 2626,
+      "tokens_proxy": 729,
+      "kind": "code",
+      "lines": [
+        160,
+        220
+      ],
+      "note": "validate entry and format handling"
+    },
+    {
+      "path": "tests/engine/data/data00f0/conftest.py",
+      "bytes": 3105,
+      "tokens_proxy": 862,
+      "kind": "code",
+      "sha256": "080f6441dfee22c7fba048afd28aedd486b099fa7d512cfe3aabb10be6a4dda5"
+    },
+    {
+      "path": "tests/engine/data/data00f0/test_validator.py",
+      "bytes": 1546,
+      "tokens_proxy": 429,
+      "kind": "code",
+      "lines": [
+        1,
+        60
+      ],
+      "note": "style header only"
+    },
+    {
+      "path": "tests/engine/data/data00f0/test_adapter.py",
+      "bytes": 1997,
+      "tokens_proxy": 555,
+      "kind": "code",
+      "lines": [
+        1,
+        60
+      ],
+      "note": "style header and SEAM-VIEW-NEG expectation"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1604,
+      "tokens_proxy": 401,
+      "kind": "prose",
+      "lines": [
+        226,
+        240
+      ],
+      "note": "already in the fixed pool; counted again for the edit"
+    },
+    {
+      "path": "docs/build/runs/DATA00F0.md",
+      "bytes": 3824,
+      "tokens_proxy": 956,
+      "kind": "prose",
+      "lines": [
+        1,
+        30
+      ],
+      "note": "header, for the dated note"
+    }
+  ],
+  "companion_tokens": 14398,
+  "ticket_initial_and_reread": 7364,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500,
+    "new_tests_and_mutation_pass": 4000
+  },
+  "complete_companion_reread_reserve": 1440,
+  "unknown_tokenizer_margin": 1152,
+  "full_run_estimate": 107261,
+  "share_of_256k": 41.9,
+  "empirical_calibration": "Landed Opus 5.5 runs FUND02.1-FUND03 peaked at about 190k-290k against plan estimates of about 98k-106k (runs/*.md Context). Expect roughly 2-3x this estimate in practice; B14 assigns Claude Code / Opus 5.5 (1M).",
+  "status": "run-time insert profile",
+  "qualifier": "Run-time insert profile (decompose-spec mode=extend). Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow."
+}
