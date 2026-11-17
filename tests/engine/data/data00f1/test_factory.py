@@ -30,14 +30,18 @@ def _tampered_documents(mutate) -> tuple[dict, dict]:
     return parsed, plain
 
 
-# (selector, entry kind, bound schema fragment basename or None). Bound entries the
-# body validates against; ``None`` = unbound (no registered def names the kind).
+_D201 = "urn:enargeia:phase2:D201:contracts:1"
+_D202 = "urn:enargeia:engine-phase2:D202:contracts:1"
+
+# (selector, entry kind, bound schema URI or None). Bound entries the body
+# validates against — the full URI is pinned so a same-named def in the other
+# document can never satisfy the expectation; ``None`` = unbound.
 EXPECTED: tuple[tuple[str, str, str | None], ...] = (
-    ("/records/207", "record", "CommitGroupReceipt"),
+    ("/records/207", "record", f"{_D201}#/$defs/CommitGroupReceipt"),
     ("/correction_registry/2", "correction", None),
-    ("/records/148", "record", "ContentManifest"),
-    ("/correction_registry/6", "correction", "CommitGroupReceipt"),
-    ("/correction_registry/10", "correction", "KnowledgeVectorValidation"),
+    ("/records/148", "record", f"{_D202}#/$defs/ContentManifest"),
+    ("/correction_registry/6", "correction", f"{_D201}#/$defs/CommitGroupReceipt"),
+    ("/correction_registry/10", "correction", f"{_D201}#/$defs/KnowledgeVectorValidation"),
     ("/correction_registry/11", "correction", None),
     ("/correction_registry/12", "correction", None),
     ("/registry_additions/10", "registry-addition", None),
@@ -48,21 +52,21 @@ EXPECTED: tuple[tuple[str, str, str | None], ...] = (
     ("/correction_registry/16", "correction", None),
     ("/registry_additions/13", "registry-addition", None),
     ("/correction_registry/14", "correction", None),
-    ("/schema_examples/25/instance", "schema-example", "CommitGroupReceipt"),
+    ("/schema_examples/25/instance", "schema-example", f"{_D201}#/$defs/CommitGroupReceipt"),
     ("/correction_registry/18", "correction", None),
-    ("/records/146", "record", "NormalizeResult"),
-    ("/correction_registry/8", "correction", "DependencyManifest"),
-    ("/records/206", "record", "CommitGroupReceipt"),
+    ("/records/146", "record", f"{_D202}#/$defs/NormalizeResult"),
+    ("/correction_registry/8", "correction", f"{_D202}#/$defs/DependencyManifest"),
+    ("/records/206", "record", f"{_D201}#/$defs/CommitGroupReceipt"),
     ("/records/150", "record", None),
     ("/registry_additions/6", "registry-addition", None),
-    ("/records/149", "record", "EngineReleaseManifest"),
-    ("/records/208", "record", "EngineResultManifest"),
-    ("/registry_additions/1", "registry-addition", "AcceptedAssertionEnvelope"),
-    ("/records/153", "record", "AcceptedAssertionEnvelope"),
-    ("/records/216", "record", "EngineDeliveryReceipt"),
-    ("/records/174", "record", "RepairPlan"),
-    ("/records/178", "record", "RepairRun"),
-    ("/records/177", "record", "RepairTransition"),
+    ("/records/149", "record", f"{_D201}#/$defs/EngineReleaseManifest"),
+    ("/records/208", "record", f"{_D201}#/$defs/EngineResultManifest"),
+    ("/registry_additions/1", "registry-addition", f"{_D201}#/$defs/AcceptedAssertionEnvelope"),
+    ("/records/153", "record", f"{_D201}#/$defs/AcceptedAssertionEnvelope"),
+    ("/records/216", "record", f"{_D201}#/$defs/EngineDeliveryReceipt"),
+    ("/records/174", "record", f"{_D202}#/$defs/RepairPlan"),
+    ("/records/178", "record", f"{_D202}#/$defs/RepairRun"),
+    ("/records/177", "record", f"{_D202}#/$defs/RepairTransition"),
 )
 
 
@@ -73,22 +77,20 @@ def test_the_corpus_is_the_30_selections_in_order(corpus) -> None:
 
 
 def test_entry_kinds_and_schema_bindings(corpus) -> None:
-    for record, (_, kind, fragment) in zip(corpus, EXPECTED, strict=False):
+    for record, (_, kind, uri) in zip(corpus, EXPECTED, strict=False):
         assert record.kind == kind
-        if fragment is None:
+        if uri is None:
             assert record.schema is None, record.selector
         else:
             assert record.schema is not None, record.selector
-            assert record.schema.fragment == f"/$defs/{fragment}"
+            assert record.schema.uri == uri, record.selector
 
 
-def test_every_declared_verifiable_digest_is_recomputed(corpus) -> None:
-    """Records, registry additions and schema examples: declared == recomputed."""
+def test_every_declared_digest_is_recomputed(corpus) -> None:
+    """Every declared digest verifies: records/registry-additions/schema-examples
+    under ``fixture-python-json-ascii/1``, correction artifact identities under
+    FUND02's ``logical-artifact/1`` profile."""
     for record in corpus:
-        if record.kind == "correction":
-            # artifact.digest is an identity claim, not derivable from the entry
-            assert record.computed_body_digest is None
-            continue
         assert record.computed_body_digest == record.body_digest, record.selector
 
 

@@ -94,8 +94,12 @@ class A3Binding:
         }
 
 
-def a3_binding(corpus: FixtureCorpus, resolver: FixtureResolver | None = None) -> A3Binding:
-    """Verify the record-150 wrapper, then map exactly the four consumed fields."""
+def a3_binding(corpus: FixtureCorpus, resolver: FixtureResolver) -> A3Binding:
+    """Verify the record-150 wrapper, then map exactly the four consumed fields.
+
+    ``resolver`` is mandatory: missing/conflicting current bodies fail preparation,
+    so the consumed-field closure is always checked — it is never optional.
+    """
     problems: list[Problem] = []
     record = corpus.generation()
     entry = record.entry()
@@ -125,10 +129,9 @@ def a3_binding(corpus: FixtureCorpus, resolver: FixtureResolver | None = None) -
         else:
             values[name] = body[name]
 
-    if resolver is not None:
-        for value in values.values():
-            report = resolver.check(value)
-            problems.extend(report.problems)
+    for value in values.values():
+        report = resolver.check(value)
+        problems.extend(report.problems)
 
     return A3Binding(
         record=record,

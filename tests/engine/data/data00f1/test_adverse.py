@@ -7,10 +7,12 @@ import json
 import pytest
 
 from engine.data.data00f1 import (
+    D201F,
     E201,
     F1_DOCUMENTS,
     FixtureError,
     FixtureFactory,
+    FixtureResolver,
     RefError,
     a3_binding,
 )
@@ -174,3 +176,107 @@ def test_ambiguous_identity_is_a_failure_not_a_choice(factory, resolver) -> None
             }
         )
     assert raised.value.code == "ref-digest"
+
+
+def test_a_changed_correction_body_is_rejected(factory) -> None:
+    """Every correction artifact.digest verifies under FUND02 logical-artifact/1:
+    mutating any other field of the entry changes the subject and fails."""
+    parsed, plain = _tampered(
+        factory,
+        lambda docs: docs[D201F]["correction_registry"][6].update(tampered=True),
+    )
+    corpus = FixtureFactory(factory.registry, factory.validator, parsed, plain).corpus()
+    record = corpus.record("/correction_registry/6")
+    assert any(p.code == "body-digest" for p in record.problems)
+
+
+def test_a_changed_correction_declared_digest_is_rejected(factory) -> None:
+    parsed, plain = _tampered(
+        factory,
+        lambda docs: docs[D201F]["correction_registry"][6]["artifact"].update(digest="0" * 64),
+    )
+    corpus = FixtureFactory(factory.registry, factory.validator, parsed, plain).corpus()
+    record = corpus.record("/correction_registry/6")
+    assert any(p.code == "body-digest" for p in record.problems)
+
+
+def test_a_conflicting_second_layer_claim_refuses(factory) -> None:
+    """Every layer is consulted: an identity that matches a correction while a
+    record claims the same (kind, id, version) under a different digest is a
+    conflict, never a first-hit win."""
+    parsed, _ = _tampered(
+        factory,
+        lambda docs: docs[E201]["records"].append(
+            {
+                "kind": "CommitGroupReceipt",
+                "id": "G2-receipt",
+                "version": "1",
+                "schema_ref": None,
+                "body": {"forged": True},
+                "body_sha256": "0" * 64,
+            }
+        ),
+    )
+    resolver = FixtureResolver(parsed)
+    with pytest.raises(RefError) as raised:
+        resolver.resolve(
+            {
+                "kind": "CommitGroupReceipt",
+                "id": "G2-receipt",
+                "version": "1",
+                "digest": "fca54188cc75f1f929f2562d481c31c2f3c43839841e063f4cf6aa66fe98fe6b",
+            }
+        )
+    assert raised.value.code == "ref-conflict"
+
+
+def test_two_layers_claiming_one_identity_with_different_bodies_is_ambiguous(
+    factory,
+) -> None:
+    """Same (kind, id, version) and digest in two layers but different bodies:
+    ambiguous, never silently resolved at the earlier layer."""
+    parsed, _ = _tampered(
+        factory,
+        lambda docs: docs[D201F]["correction_registry"].append(
+            {
+                "artifact": dict(docs[D201F]["registry_additions"][6]["ref"]),
+                "different": "body",
+            }
+        ),
+    )
+    resolver = FixtureResolver(parsed)
+    ref = dict(parsed[D201F]["registry_additions"][6]["ref"])
+    with pytest.raises(RefError) as raised:
+        resolver.resolve(ref)
+    assert raised.value.code == "ref-ambiguous"
+
+
+def test_a_scenario_addition_cannot_be_borrowed_by_another_kind(resolver) -> None:
+    """fixture-job is claimed as kind 'job' (E201 record 139): a {kind, id} ref
+    naming another kind refuses instead of resolving the job body."""
+    with pytest.raises(RefError) as raised:
+        resolver.resolve({"kind": "CommitGroupReceipt", "id": "fixture-job"})
+    assert raised.value.code == "ref-conflict"
+    assert resolver.resolve({"kind": "job", "id": "fixture-job"}).source == ("scenario-addition")
+
+
+def test_the_missing_historical_body_is_never_fabricated(resolver) -> None:
+    """fixture-content/1 is genuinely absent: the ref is unresolved, never
+    substituted or invented."""
+    with pytest.raises(RefError) as raised:
+        resolver.resolve(
+            {
+                "kind": "ContentManifest",
+                "id": "fixture-content",
+                "version": "1",
+                "digest": "765b0b2f597ac24e1fb235994cecab9d1502a90287011d3a3c7a296da3d07a59",
+            }
+        )
+    assert raised.value.code == "unresolved"
+
+
+def test_a3_closure_check_is_mandatory(corpus) -> None:
+    """Missing/conflicting current bodies fail preparation: the consumed-field
+    resolution is never optional, so a3_binding requires the resolver."""
+    with pytest.raises(TypeError):
+        a3_binding(corpus)  # type: ignore[call-arg]

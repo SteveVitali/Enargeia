@@ -28,3 +28,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-020](ADR-020-data00f0-review-corrections-amends-adr-019.md) | DATA00F0 review corrections (amends ADR-019) | DATA00F0 | Accepted |
 | [ADR-021](ADR-021-data00f0-replacement-review-corrections-amends-adr-019-020.md) | DATA00F0 replacement-review corrections (amends ADR-019/020) | DATA00F0 | Accepted |
 | [ADR-022](ADR-022-data00f1-fixture-factory-binding-readings-and-canonical-defects.md) | DATA00F1 fixture factory — binding readings and recorded canonical defects | DATA00F1 | Accepted |
+| [ADR-023](ADR-023-data00f1-review-corrections-amends-adr-022.md) | DATA00F1 review corrections (amends ADR-022) | DATA00F1 | Accepted |

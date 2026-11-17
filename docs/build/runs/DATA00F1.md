@@ -68,3 +68,26 @@ See ADR-022: entry-kind dispatch by selector; `fixture-python-json-ascii/1` dige
 - `docs/build/runs/DATA00F1.md`, `docs/build/planning/v09/context-profiles/DATA00F1.json`
 - `docs/build/BUILD_INDEX.md` (row 114), `docs/tickets/DEFERRALS.md` (D-DATA00F1-1, D-DATA00F1-2), `AGENTS.md` (consumer note)
 - Coordinator-owned (untouched): `docs/build/pr/DATA00F1.md`, LEDGER close entry, CI-boundary artifact.
+
+## Independent-review findings → fixes (2026-11-17, second pass)
+
+The independent review of PR #16 @ `075d77e` returned CHANGES REQUIRED (2 major,
+5 minor, nits). All findings verified mechanically before fixing; see ADR-023
+(ADR-022 §2 carries a dated amendment note, append-only).
+
+| # | finding | fix |
+|---|---|---|
+| 1 major | correction `artifact.digest` is derivable under FUND02 `logical-artifact/1` — ADR-022 §2 checked the wrong subjects (verified: all 25 corrections satisfy `verify_logical_artifact`) | `_correction_digest` verifies every correction through `verify_logical_artifact`/`VersionRef`; mutation of body or digest → `body-digest`. New tests pin both mutations |
+| 2 major | `_fixture_sha256` reimplemented `fixture_python_json_ascii_sha256` (second digest, weaker — no `allow_nan=False`) | removed; `engine.foundation.fund02.producers` is the only digest source |
+| 3 major | AGENTS.md note documented a nonexistent API | note rewritten against `__init__.py` exports (`FixtureFactory.load` keyword-only, `corpus.record`, `body_digest`/`computed_body_digest`, `factory.resolver(accepted=…)`, mandatory `a3_binding(corpus, resolver)`) |
+| 4 minor | resolver dropped cross-layer conflicts (first-hit win) | `_versioned` collects all layer hits: matched+beside-mismatch → `ref-conflict`; equal digest + differing bodies → `ref-ambiguous`; identical claims resolve at the earliest layer. Docstring corrected; new refusal tests added |
+| 5 minor | `a3_binding` made the closure check optional | `resolver` is now a required parameter; consumed-field resolution always runs |
+| 6 minor | scenario resolution keyed on id only | a `{kind, id}` ref must agree with every kind the id is claimed under in the versioned layers (`ref-conflict` otherwise) |
+| 7 minor | missing historical `fixture-content/1` body not pinned as a negative | `test_the_missing_historical_body_is_never_fabricated` asserts `unresolved` |
+| nits | `_schema_name`/`_declared_digest` guards; `_entry_kind` restricted to the four known collections (`unknown` + `selector` problem); `resolve_pointer` failures collected as `Problem`s with a placeholder record; schema bindings pinned by full URI | all applied |
+
+After the fixes: `uv run pytest tests/engine/data/data00f1 -q` → 74 passed;
+ruff/format/mypy clean; full `make test` re-run below; `check-build-memory.sh` →
+0 violations. The corpus still surfaces exactly the two pinned `schema-validation`
+problems (D-DATA00F1-1); pinned resolver expectations (236 resolved / 38 problems)
+are unchanged.

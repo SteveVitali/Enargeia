@@ -31,6 +31,11 @@ recorded, neither silently repaired.
    not equal the `fixture-python-json-ascii/1` hash of the entry or of the entry minus
    `artifact` (checked all 25); it is recorded as the declared digest and is not
    recomputed.
+   - *Corrected 2026-11-17 (ADR-023):* wrong subject checked. `artifact.digest` **is**
+     derivable — under FUND02's `logical-artifact/1` profile (subject: the entry minus
+     only `/artifact/digest`), and all 25 `correction_registry` entries verify via the
+     sole-owner `verify_logical_artifact`. The factory now verifies every correction
+     digest through it; a mutated body or digest fails as `body-digest`.
 3. **The declared digest scheme is `fixture-python-json-ascii/1`**, i.e.
    `sha256(json.dumps(body, sort_keys=True, separators=(",", ":")))` over the
    stdlib-parsed value (`1` stays `1`, unlike FUND02's canonical `1e0`). The factory

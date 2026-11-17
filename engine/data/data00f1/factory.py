@@ -1,10 +1,11 @@
 """The DATA00F1 fixture factory: exact 30-record materialization over pinned bytes.
 
 The factory reads each selection's entry verbatim from the SHA-256-pinned fixture
-documents through the sole FUND02 codec, recomputes every declared digest under the
-fixtures' own declared digest scheme — ``fixture-python-json-ascii/1``:
-``sha256(json.dumps(body, sort_keys=True, separators=(",", ":")))`` over a plain-JSON
-view — and binds each body to its schema in DATA00F0's composed registry.
+documents through the sole FUND02 codec, recomputes every declared digest through
+the sole digest owner (FUND02 producers) — ``fixture-python-json-ascii/1`` for
+records, registry additions and schema examples; ``logical-artifact/1`` for
+correction ``artifact`` identities — and binds each body to its schema in
+DATA00F0's composed registry.
 
 Entry shapes (the companion's dispatch):
 
@@ -17,8 +18,9 @@ Entry shapes (the companion's dispatch):
   declared body digest (``digest_subject == "body"``) and is verified.
 * ``correction`` (``/correction_registry/N``, D201F): the correction body itself,
   carrying its ``artifact`` self-identity; ``artifact.digest`` is the artifact's
-  declared identity digest — declared, not derivable from the entry, so it is recorded
-  but not recomputed; the body is bound by ``artifact.kind``.
+  declared identity digest under FUND02's ``logical-artifact/1`` profile and is
+  verified with the sole-owner ``verify_logical_artifact`` (the subject is the entry
+  minus ``/artifact/digest``); the body is bound by ``artifact.kind``.
 * ``schema-example`` (``/schema_examples/N/instance``, D202F): the instance is the
   body; it is bound by its ``artifact.kind`` and its digest is computed fresh.
 
@@ -46,15 +48,21 @@ from typing import Any, Final, Literal, cast
 from engine.data.data00f0 import f0_registry, f0_validator
 from engine.data.data00f0.validator import InstanceError, SchemaValidator, ValidationResult
 from engine.data.data00j0 import SchemaEntry, SchemaLookupError, SchemaRegistry
-from engine.data.data00j0.pointer import resolve_pointer
+from engine.data.data00j0.pointer import PointerError, resolve_pointer
 from engine.foundation.fund02 import cjson
+from engine.foundation.fund02.producers import (
+    BindingError,
+    fixture_python_json_ascii_sha256,
+    verify_logical_artifact,
+)
+from engine.foundation.fund02.refs import VersionRef
 
 from .problems import FixtureError, Problem
 from .resolver import FixtureResolver
 from .selections import A3_SELECTOR, F1_SELECTIONS, Selection
 from .sources import E201, F1_DOCUMENTS, REPO_ROOT, FixtureDocument
 
-EntryKind = Literal["record", "registry-addition", "correction", "schema-example"]
+EntryKind = Literal["record", "registry-addition", "correction", "schema-example", "unknown"]
 
 _RECORD_KEYS: Final = {"kind", "id", "version", "schema_ref", "body", "body_sha256"}
 # The fixtures' declared codec/digest scheme (D201F ``digest_vectors``,
@@ -67,23 +75,22 @@ def _plain(value: Any) -> Any:
     return json.loads(cjson.encode(value))
 
 
-def _fixture_sha256(value: Any) -> str:
-    """SHA-256 under the fixtures' declared ``fixture-python-json-ascii/1`` scheme
-    (``json.dumps`` sorted/compact over the stdlib-parsed value — ``1`` stays ``1``)."""
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
-    ).hexdigest()
-
-
 def _entry_kind(selector: str) -> EntryKind:
-    """The entry kind named by the selection's selector (the companion's dispatch)."""
+    """The entry kind named by the selection's selector (the companion's dispatch).
+
+    A selector that names none of the four known collections is ``unknown``: the
+    record is still produced (problems collected, never dropped) but carries no
+    shape/digest/schema claim.
+    """
     if selector.startswith("/records/"):
         return "record"
     if selector.startswith("/registry_additions/"):
         return "registry-addition"
     if selector.startswith("/correction_registry/"):
         return "correction"
-    return "schema-example"
+    if selector.startswith("/schema_examples/"):
+        return "schema-example"
+    return "unknown"
 
 
 def _shape_ok(kind: EntryKind, entry: Any) -> bool:
@@ -99,8 +106,8 @@ def _shape_ok(kind: EntryKind, entry: Any) -> bool:
     return True
 
 
-def _entry_body(kind: EntryKind, entry: Mapping[str, Any]) -> Any:
-    if kind in {"record", "registry-addition"}:
+def _entry_body(kind: EntryKind, entry: Any) -> Any:
+    if kind in {"record", "registry-addition"} and isinstance(entry, Mapping):
         return entry["body"]
     return entry  # corrections and schema examples: the selected value is the body
 
@@ -115,27 +122,33 @@ def _entry_identity(kind: EntryKind, entry: Mapping[str, Any]) -> Mapping[str, A
         }
     if kind == "registry-addition":
         return cast("Mapping[str, Any]", entry["ref"])
-    return cast("Mapping[str, Any]", entry["artifact"])
+    if kind == "correction":
+        return cast("Mapping[str, Any]", entry["artifact"])
+    return {}
 
 
 def _declared_digest(kind: EntryKind, entry: Mapping[str, Any]) -> str | None:
     if kind == "record":
         return str(entry["body_sha256"])
     if kind == "registry-addition":
-        return str(entry["ref"]["digest"])
+        digest = entry["ref"].get("digest")
+        return str(digest) if digest is not None else None
     if kind == "correction":
-        return str(entry["artifact"]["digest"])
+        digest = entry["artifact"].get("digest")
+        return str(digest) if digest is not None else None
     return None
 
 
 def _schema_name(kind: EntryKind, entry: Mapping[str, Any]) -> str | None:
     """The artifact/def name the dispatch binds the entry's body to."""
     if kind == "registry-addition":
-        name = entry["body"].get("contract_type")
+        body = entry.get("body")
+        name = body.get("contract_type") if isinstance(body, Mapping) else None
     elif kind == "record":
         return None  # bound by the wrapper schema_ref, not a def name
     else:
-        name = entry["artifact"]["kind"] if isinstance(entry.get("artifact"), dict) else None
+        artifact = entry.get("artifact")
+        name = artifact.get("kind") if isinstance(artifact, dict) else None
     return name if isinstance(name, str) else None
 
 
@@ -325,8 +338,38 @@ class FixtureFactory:
 
     def _record(self, selection: Selection) -> tuple[FixtureRecord, tuple[Problem, ...]]:
         problems: list[Problem] = []
-        entry = resolve_pointer(self._documents[selection.document], selection.selector)
         kind = _entry_kind(selection.selector)
+        if kind == "unknown":
+            problems.append(
+                Problem(
+                    "selector",
+                    f"{selection.selector} names no known entry collection",
+                    selection.selector,
+                )
+            )
+        try:
+            entry = resolve_pointer(self._documents[selection.document], selection.selector)
+            plain_entry = (
+                resolve_pointer(self._plain_documents[selection.document], selection.selector)
+                if self._plain_documents
+                else _plain(entry)
+            )
+        except PointerError as exc:
+            # Collected like every other failure: the record is still produced
+            # (a placeholder carrying the problem), never dropped mid-materialization.
+            problems.append(Problem("selector", str(exc), selection.selector))
+            return (
+                FixtureRecord(
+                    selection=selection,
+                    kind=kind,
+                    schema=None,
+                    body_digest=None,
+                    computed_body_digest=None,
+                    problems=tuple(problems),
+                    _entry=None,
+                ),
+                tuple(problems),
+            )
         if not _shape_ok(kind, entry):
             problems.append(
                 Problem(
@@ -335,25 +378,23 @@ class FixtureFactory:
                     selection.selector,
                 )
             )
-        plain_entry = (
-            resolve_pointer(self._plain_documents[selection.document], selection.selector)
-            if self._plain_documents
-            else _plain(entry)
-        )
         plain_body = _entry_body(kind, plain_entry) if isinstance(plain_entry, Mapping) else None
-        computed = _fixture_sha256(plain_body)
 
         declared = _declared_digest(kind, entry) if _shape_ok(kind, entry) else None
-        # Correction artifact digests are identity claims, not derivable hashes.
-        verifiable = kind != "correction"
-        if declared is not None and verifiable and declared != computed:
-            problems.append(
-                Problem(
-                    "body-digest",
-                    f"declared {declared} != computed {computed}",
-                    selection.selector,
+        if kind == "correction":
+            # artifact.digest is declared under logical-artifact/1, not the fixture
+            # codec: verify through the sole owner, never a parallel implementation.
+            computed = self._correction_digest(entry, selection, problems)
+        else:
+            computed = self._fixture_digest(plain_body, selection, problems)
+            if declared is not None and computed is not None and declared != computed:
+                problems.append(
+                    Problem(
+                        "body-digest",
+                        f"declared {declared} != computed {computed}",
+                        selection.selector,
+                    )
                 )
-            )
         if kind == "registry-addition":
             if entry.get("codec") != FIXTURE_CODEC:
                 problems.append(
@@ -378,11 +419,49 @@ class FixtureFactory:
             kind=kind,
             schema=schema,
             body_digest=declared if declared is not None else computed,
-            computed_body_digest=computed if verifiable else None,
+            computed_body_digest=computed,
             problems=tuple(problems),
             _entry=entry,
         )
         return record, tuple(problems)
+
+    def _fixture_digest(
+        self, body: Any, selection: Selection, problems: list[Problem]
+    ) -> str | None:
+        """``fixture-python-json-ascii/1`` via the sole owner (FUND02 producers)."""
+        try:
+            return fixture_python_json_ascii_sha256(body)
+        except BindingError as exc:
+            problems.append(Problem("digest", str(exc), selection.selector))
+            return None
+
+    def _correction_digest(
+        self, entry: Any, selection: Selection, problems: list[Problem]
+    ) -> str | None:
+        """Verify ``artifact.digest`` under FUND02's ``logical-artifact/1`` profile:
+        the declared digest must equal the profile digest of the whole entry minus
+        only ``/artifact/digest``. A mutated body or digest fails as ``body-digest``.
+        """
+        artifact = entry.get("artifact") if isinstance(entry, Mapping) else None
+        if not isinstance(artifact, Mapping):
+            return None  # the entry-shape problem was already recorded
+        try:
+            ref = VersionRef(
+                kind=str(artifact["kind"]),
+                id=str(artifact["id"]),
+                version=str(artifact["version"]),
+                digest=str(artifact["digest"]),
+            )
+            return verify_logical_artifact(ref, entry).hex
+        except (KeyError, TypeError, BindingError) as exc:
+            problems.append(
+                Problem(
+                    "body-digest",
+                    f"artifact.digest does not verify under logical-artifact/1: {exc}",
+                    selection.selector,
+                )
+            )
+            return None
 
     def _bind(
         self,

@@ -11,13 +11,20 @@ d. ``D201-fixtures.json`` ``/native_trace/validated_record_rows`` — registered
    unversioned ids resolve only through their exact owner native relation: a
    ``{kind, id}`` ref matches a row when the row's ``body.id`` equals ``id`` and
    ``kind`` is the row's ``record_type`` or the subject kind ``source_record``;
-e. ``D202-fixtures.json`` ``/accepted_c202_binding/scenario_registry_additions`` by id;
+e. ``D202-fixtures.json`` ``/accepted_c202_binding/scenario_registry_additions`` —
+   the registry name is the id *and* the ref's ``kind`` must agree with every kind
+   the id is already claimed under in the versioned layers (a ``{kind, id}`` ref
+   cannot borrow an id owned by another kind; an id claimed nowhere else resolves
+   under its own claim only);
 f. E201 ``/records`` by whole-body hash: ``(kind, id, version)`` plus ``body_sha256``.
 
-Every lookup is by complete identity: a ref naming an existing ``(kind, id, version)``
-with a different digest refuses (a conflict, not a miss); an identity claimed by two
-different sources refuses as ambiguous; a miss everywhere is unresolved. Resolution
-always returns the target body as a fresh deep copy.
+Every lookup is by complete identity and every layer is consulted before answering:
+a ref naming an existing ``(kind, id, version)`` with a different digest in any
+layer refuses as a conflict (``ref-digest`` when no layer matches, ``ref-conflict``
+when a matching layer and a mismatching layer both claim the identity); the same
+identity claimed with matching digests but different bodies refuses ``ref-ambiguous``;
+identical claims resolve at the earliest layer. A miss everywhere is unresolved.
+Resolution always returns the target body as a fresh deep copy.
 """
 
 from __future__ import annotations
@@ -142,6 +149,12 @@ class FixtureResolver:
                 "body": body,
                 "target": f"{D202F.path}/accepted_c202_binding/scenario_registry_additions/{name}",
             }
+        # Every kind an id is claimed under in the versioned layers: a scenario ref
+        # may not borrow an id owned by another kind (complete identity, not id-only).
+        self._claimed: dict[str, set[str]] = {}
+        for index in (self._ra, self._cr, self._records):
+            for kind, ident, _version in index:
+                self._claimed.setdefault(ident, set()).add(kind)
 
     # -- direct resolution ---------------------------------------------------
 
@@ -177,25 +190,41 @@ class FixtureResolver:
                     _body=record.body(),
                     path=path,
                 )
-        conflicts: list[str] = []
         indexes: tuple[tuple[RefSource, dict[tuple[str, str, str], dict[str, Any]]], ...] = (
             ("registry-addition", self._ra),
             ("correction", self._cr),
             ("record", self._records),
         )
-        for source, index in indexes:
-            target = index.get(key)
-            if target is None:
-                continue
-            if target["digest"] != value["digest"]:
-                conflicts.append(
-                    f"{source} {target['target']}: digest {value['digest']} != {target['digest']}"
-                )
-                continue
+        # Every layer is consulted before answering: a matching identity beside a
+        # mismatching claim is a conflict, and equal-digest claims with different
+        # bodies are ambiguous — never a first-hit win.
+        hits = [(source, index[key]) for source, index in indexes if key in index]
+        matched = [(source, t) for source, t in hits if t["digest"] == value["digest"]]
+        if matched:
             if "schema_version" in value:
                 raise RefError(
                     "ref-form",
-                    f"{key}: schema_version names a C202 artifact, not {source}",
+                    f"{key}: schema_version names a C202 artifact, not {matched[0][0]}",
+                )
+            conflicting = [
+                f"{source} {t['target']}: digest {value['digest']} != {t['digest']}"
+                for source, t in hits
+                if t["digest"] != value["digest"]
+            ]
+            if conflicting:
+                raise RefError("ref-conflict", "; ".join(conflicting))
+            source, target = matched[0]
+            ambiguous = [
+                f"{other_source} {other['target']}"
+                for other_source, other in matched[1:]
+                if other["body"] != target["body"]
+            ]
+            if ambiguous:
+                raise RefError(
+                    "ref-ambiguous",
+                    f"{key}: {source} {target['target']} and "
+                    + "; ".join(ambiguous)
+                    + " claim different bodies",
                 )
             return ResolvedRef(
                 source=source,
@@ -204,7 +233,11 @@ class FixtureResolver:
                 _body=target["body"],
                 path=path,
             )
-        if conflicts:
+        if hits:
+            conflicts = [
+                f"{source} {t['target']}: digest {value['digest']} != {t['digest']}"
+                for source, t in hits
+            ]
             raise RefError("ref-digest", "; ".join(conflicts))
         raise RefError("unresolved", f"{key} names no fixture or accepted body")
 
@@ -235,6 +268,12 @@ class FixtureResolver:
             )
         scenario = self._scenario.get(ident)
         if scenario is not None:
+            claimed = self._claimed.get(ident)
+            if claimed is not None and kind not in claimed:
+                raise RefError(
+                    "ref-conflict",
+                    f"{ident} is claimed under {sorted(claimed)}, not kind {kind!r}",
+                )
             return ResolvedRef(
                 source="scenario-addition",
                 target=scenario["target"],
