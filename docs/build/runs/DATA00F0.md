@@ -143,3 +143,80 @@ Gaps found after first implementation and closed: the planning "68 refs" count h
 - Author peak: about 200k tokens. That covers the mandatory reads, the decoded packet summaries, the J0/SEM00F code, the implementation, the tests, two review handbacks and the closeout.
 - Reviewer: self-reported about 130k peak; the harness counted ≈208k subagent tokens.
 - Both exceed the ≈107k plan estimate. As with earlier Opus runs, that estimate does not fit a 256k Devin worker without a split.
+
+## Repair — 2026-11-17 replacement-review findings 1–5
+
+- **Why:** the in-ticket independent review ran at low effort, although high was requested.
+  The coordinator replaced it with its own review of PR #14 at 07dea78. That review was a
+  Claude Code subagent on Claude Opus 5.5; effort high was requested, and the subagent
+  self-reported low. It found 2 minor issues and 3 nits.
+- **Worker:** a fresh repair subagent (Claude Code, Claude Opus 5.5), working on the same
+  branch and PR. Started 2026-11-17T08:40Z (approx.); repair code commit af8815f.
+- **Decision record:** ADR-021, which amends ADR-019/020. Those two ADRs are unchanged.
+- **Findings, fixes and tests:**
+  1. (minor) `AdapterReport.passed` counted 83 outcomes but did not check that they were the
+     pinned `C202_ASSIGNMENTS`.
+     - Failures: a forged `/schema_instance_checks/5` (both SEM00F views rewritten) plus an
+       assignment carrying the recomputed `row_sha256` gave `passed=True`. A dropped row plus
+       its assignment gave `passed=False` with no problems.
+     - **Fix:** `passed` requires `tuple(o.assignment …) == C202_ASSIGNMENTS`. The adapter emits a
+       `coverage` problem for each pinned case not evaluated and for each unpinned assignment.
+     - **Tests:** `test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass`,
+       `test_a_dropped_row_and_assignment_is_reported` and
+       `test_a_report_built_from_other_assignments_does_not_pass`. All three fail against the
+       unfixed adapter.
+     - `test_a_changed_pinned_expectation_is_reported` now also asserts the two new `coverage`
+       problems; its per-case `metadata`/`outcome` counts are unchanged.
+  2. (minor) The `schema_path` docstring claimed the path starts with `/$ref`; jsonschema omits
+     `$ref` steps.
+     - **Fix:** `ValidationIssue.entry_uri` and `keyword_location` give the absolute keyword
+       location in the registered entry. They are found by projection object identity, and
+       nested alternatives are located the same way. The `schema_path` docstring is corrected.
+     - Limitation: an error from a boolean `false` subschema has no location. No registered
+       body holds one where the engine descends; all 174 boolean subschemas are
+       `additionalProperties: false`.
+     - **Tests:** `test_an_issue_locates_its_keyword_in_the_registered_entry_across_refs` covers
+       SEAM-BATCH-NEG: its `schema_path` does not resolve in its own body, and its location is
+       `C201#/$defs/NativeAcceptedBatchRef/type`. The same test checks every issue of every
+       negative against the original bytes.
+       `test_issue_locations_cover_alternatives_and_a_false_subschema_is_unlocated` covers
+       nested alternatives and the documented limitation.
+  3. (nit) The documents and closure terms of `composition_problems` survived mutation.
+     - **Tests:** `test_composition_problems_detect_documents_other_than_the_five` and
+       `test_composition_problems_detect_an_open_closure`. Each builds a registry directly
+       through DATA00J0's private constructor token, bypassing `extend`.
+  4. (nit) The subschema walker skipped `contentSchema`.
+     - **Fix:** `contentSchema` is now walked.
+     - **Tests:** `test_a_pattern_under_content_schema_is_checked` (a `patternProperties` and a
+       non-ECMA `pattern` are each refused) and
+       `test_pattern_inventory_includes_content_schema_patterns`.
+  5. (nit) There was no public FUND02-to-instance converter.
+     - **Fix:** `json_instance(value)`, exported from `engine.data.data00f0` and noted in
+       AGENTS.md. Integral numbers become `int`; other numbers become `float` only when that is
+       exact; out-of-range numbers are refused. Every refusal raises `InstanceError`.
+     - **Tests:** `test_json_instance_converts_exact_fund02_values` and
+       `test_json_instance_refuses_with_instance_error`, which has 9 cases including `0.1`,
+       `2.00000000000000000001`, `1e4096` and `1e-400`.
+- **Mutation (self-review):** 16 mutants on the new checks, all killed:
+  - finding 1: 4 mutants (`passed` with only the length check, `passed` without the table term,
+    and each new `coverage` emission removed);
+  - finding 2: 4 mutants (no locator, alternatives left unlocated, keyword dropped from the
+    location, only top-level objects indexed);
+  - finding 3: 2 mutants (each `composition_problems` term removed);
+  - finding 4: 1 mutant (`contentSchema` not walked);
+  - finding 5: 5 mutants (inexact float, no exponent guard, no member-name check, wrong error
+    type, integral number converted to float).
+
+  The source was restored after each mutant.
+- **Verify:**
+  - `make lint` is clean (ruff, format, and mypy strict on 62 source files).
+  - `make test`: 1299 passed in 352s on PostgreSQL 18.6, nothing skipped. That is 1278 plus 21
+    new DATA00F0 tests; `tests/engine/data/data00f0` went from 111 to 132.
+  - Caveat on that run: it started before a comment-only docstring edit, and a ~5 s stash
+    during the run counted the baseline. CI ran the whole suite on af8815f.
+  - Containers: no `enargeia-test` container remained. The containers still present belong to
+    other projects and were not touched.
+  - No canonical bytes, fixture digests or expected values were changed.
+- **ci:** pass #14@af8815f (check 44050120562), read via `ci-boundary.sh --ledger
+  docs/build/LEDGER.md --pr 14 --stack`. This build-memory commit is read again after it is
+  pushed.
