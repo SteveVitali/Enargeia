@@ -63,3 +63,5 @@ Final measured companion, ticket-reread and full-run allowances are in analysis/
 - Sole operation handlers: c201_ui12_1, c201_ui12_2, c201_ui12_3, c201_ui12_4, c201_ui12_5, c201_ui12_6, c201_ui12_7. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DISC04.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [run-time insert SEC01, row 124a; manifest Plan extensions 2026-11-17; operator decision B13] run every parse, render and archive inspection only through SEC01 `admit_format`, `bounded_json`/`hardened_xml`, `run_sandboxed` and `inspect_archive`, and every renderer subrequest through `authorize_subrequest`. No second sandbox or format gate (D-SEC01-2 leg).

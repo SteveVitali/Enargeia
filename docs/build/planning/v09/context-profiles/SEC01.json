@@ -1,0 +1,164 @@
+{
+  "ticket": "SEC01",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "measurement": "byte proxy (prose bytes/4.0; code/SQL/JSON bytes/3.6) because tiktoken was unavailable offline at planning time; NOT the plan's max(cl100k_base,o200k_base). Re-measure at preflight.",
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 5444,
+    "DEFERRALS": 7465,
+    "worker_context": 988,
+    "current_manifest_global": 6643,
+    "current_ledger_head_and_last3_phase_log": 6372,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "fixed_pool_total": 47382,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md",
+      "bytes": 3252,
+      "tokens_proxy": 813,
+      "kind": "prose",
+      "sha256": "bb4d7ab13df9ec7bcf1de4307701049970a980a5f3ab83994759fca289dff0ee"
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.9.1.md",
+      "bytes": 454,
+      "tokens_proxy": 114,
+      "kind": "prose",
+      "lines": [
+        265,
+        265
+      ]
+    },
+    {
+      "path": "docs/2_canonical_design_spec_v0.9.1.md",
+      "bytes": 956,
+      "tokens_proxy": 239,
+      "kind": "prose",
+      "lines": [
+        404,
+        404
+      ]
+    },
+    {
+      "path": "docs/build/planning/v09/packets/FUND03/prose.md",
+      "bytes": 295,
+      "tokens_proxy": 74,
+      "kind": "prose",
+      "lines": [
+        17,
+        17
+      ]
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DISC03B/owner-sections.md \u00a77 / \u00a77.2 paragraphs",
+      "bytes": 3000,
+      "tokens_proxy": 750,
+      "kind": "prose",
+      "note": "selected paragraphs, estimated"
+    },
+    {
+      "path": "docs/build/planning/v09/packets/FUND03/prose.md",
+      "bytes": 5250,
+      "tokens_proxy": 1312,
+      "kind": "prose",
+      "lines": [
+        100,
+        112
+      ]
+    },
+    {
+      "path": "docs/design/G3_artifacts/P01_contract.json /threat_cases[G3-SEC-01..09] + /proposed_limits + /role_qualifiers/all",
+      "bytes": 7251,
+      "tokens_proxy": 2014,
+      "kind": "code"
+    },
+    {
+      "path": "docs/build/planning/v09/packets/DISC04/owner-sections.md (parser/renderer paragraph) + DISC03A boundary-table rows",
+      "bytes": 2400,
+      "tokens_proxy": 600,
+      "kind": "prose",
+      "note": "selected paragraphs, estimated"
+    },
+    {
+      "path": "engine/foundation/fund03/catalog.py",
+      "bytes": 1768,
+      "tokens_proxy": 491,
+      "kind": "code",
+      "lines": [
+        262,
+        310
+      ],
+      "note": "Limits"
+    },
+    {
+      "path": "engine/foundation/fund03/services.py",
+      "bytes": 2694,
+      "tokens_proxy": 748,
+      "kind": "code",
+      "lines": [
+        1,
+        55
+      ],
+      "note": "Capability"
+    },
+    {
+      "path": "engine/foundation/fund02/cjson.py",
+      "bytes": 9738,
+      "tokens_proxy": 2705,
+      "kind": "code",
+      "sha256": "5d3e9040d801f120ccd9ae26012fba48c96fea8247e6e49fa1a03b0b48e71359"
+    },
+    {
+      "path": "tests/engine/foundation/fund03/test_threat_coverage.py",
+      "bytes": 5383,
+      "tokens_proxy": 1495,
+      "kind": "code",
+      "sha256": "5789d201ef5a8615f69c359375d20fbd87af2e299b9d547dacd4a26d2148bbbf"
+    },
+    {
+      "path": "tests/engine/foundation/fund03/conftest.py",
+      "bytes": 2207,
+      "tokens_proxy": 613,
+      "kind": "code",
+      "lines": [
+        1,
+        60
+      ],
+      "note": "packet_contracts"
+    },
+    {
+      "path": "docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md",
+      "bytes": 9893,
+      "tokens_proxy": 2473,
+      "kind": "prose",
+      "sha256": "e19731e9d7051bd0e465b5b2a1dac6cd3fcb9fa30f4800f93ecb34ec7680a03e"
+    }
+  ],
+  "companion_tokens": 14441,
+  "ticket_initial_and_reread": 13292,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500,
+    "new_code_volume_writing": 12000
+  },
+  "complete_companion_reread_reserve": 1444,
+  "unknown_tokenizer_margin": 1155,
+  "full_run_estimate": 114214,
+  "independent_reviewer_estimate": 91371,
+  "empirical_calibration": "Landed Opus 5.5 runs FUND02.1/FUND02/FUND03 reported worker peaks about 190k-290k against plan estimates about 98k-106k (runs/*.md Context). Expect roughly 1.9-2.9x this estimate in practice.",
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Run-time insert profile (decompose-spec mode=extend, 2026-11-17). Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow."
+}

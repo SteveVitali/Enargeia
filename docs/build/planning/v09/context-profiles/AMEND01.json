@@ -1,0 +1,368 @@
+{
+  "ticket": "AMEND01",
+  "baseline": 256000,
+  "target": 89600,
+  "conservative_exception_ceiling": 115200,
+  "strict_half_boundary": 128000,
+  "outer_only": 153600,
+  "measurement": "byte proxy (prose bytes/4.0; code/SQL/JSON bytes/3.6) because tiktoken was unavailable offline at planning time; NOT the plan's max(cl100k_base,o200k_base). Re-measure at preflight.",
+  "fixed_pool": {
+    "implement_spec": 9430,
+    "self_review": 3117,
+    "general_checklist": 451,
+    "AGENTS": 5444,
+    "DEFERRALS": 7465,
+    "worker_context": 988,
+    "current_manifest_global": 6643,
+    "current_ledger_head_and_last3_phase_log": 6372,
+    "current_source_authority": 4472,
+    "hidden_harness_new_subproject_guides_and_living_state_growth_reserve": 3000
+  },
+  "fixed_pool_total": 47382,
+  "required_inputs": [
+    {
+      "path": "docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md",
+      "bytes": 3252,
+      "tokens_proxy": 813,
+      "kind": "prose",
+      "sha256": "bb4d7ab13df9ec7bcf1de4307701049970a980a5f3ab83994759fca289dff0ee"
+    },
+    {
+      "path": "docs/adr/ADR-013-operator-rulings-2026-11-17.md",
+      "bytes": 2057,
+      "tokens_proxy": 514,
+      "kind": "prose",
+      "sha256": "99c34b5cb2458944caa1505bbc130de8f984a4ab339f40ac71011fc25752faa1"
+    },
+    {
+      "path": "docs/adr/ADR-005 + ADR-008 Decision/Consequences sections",
+      "bytes": 9000,
+      "tokens_proxy": 2250,
+      "kind": "prose",
+      "note": "selected sections, estimated"
+    },
+    {
+      "path": "docs/build/planning/v09/packets/FUND03/prose.md",
+      "bytes": 291,
+      "tokens_proxy": 73,
+      "kind": "prose",
+      "lines": [
+        39,
+        39
+      ]
+    },
+    {
+      "path": "docs/build/planning/v09/packets/FUND03/prose.md",
+      "bytes": 1293,
+      "tokens_proxy": 323,
+      "kind": "prose",
+      "lines": [
+        46,
+        46
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+      "bytes": 1572,
+      "tokens_proxy": 437,
+      "kind": "code",
+      "lines": [
+        404,
+        430
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+      "bytes": 599,
+      "tokens_proxy": 166,
+      "kind": "code",
+      "lines": [
+        535,
+        541
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+      "bytes": 340,
+      "tokens_proxy": 94,
+      "kind": "code",
+      "lines": [
+        699,
+        701
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+      "bytes": 498,
+      "tokens_proxy": 138,
+      "kind": "code",
+      "lines": [
+        728,
+        735
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+      "bytes": 494,
+      "tokens_proxy": 137,
+      "kind": "code",
+      "lines": [
+        51,
+        57
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+      "bytes": 335,
+      "tokens_proxy": 93,
+      "kind": "code",
+      "lines": [
+        169,
+        173
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+      "bytes": 237,
+      "tokens_proxy": 66,
+      "kind": "code",
+      "lines": [
+        248,
+        251
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+      "bytes": 624,
+      "tokens_proxy": 173,
+      "kind": "code",
+      "lines": [
+        449,
+        454
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+      "bytes": 1207,
+      "tokens_proxy": 335,
+      "kind": "code",
+      "lines": [
+        488,
+        500
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+      "bytes": 405,
+      "tokens_proxy": 112,
+      "kind": "code",
+      "lines": [
+        553,
+        560
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+      "bytes": 227,
+      "tokens_proxy": 63,
+      "kind": "code",
+      "lines": [
+        870,
+        874
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
+      "bytes": 1770,
+      "tokens_proxy": 492,
+      "kind": "code",
+      "lines": [
+        215,
+        232
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/sql/d201_schema.sql",
+      "bytes": 1262,
+      "tokens_proxy": 351,
+      "kind": "code",
+      "lines": [
+        772,
+        788
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/sql/d201_schema.sql",
+      "bytes": 915,
+      "tokens_proxy": 254,
+      "kind": "code",
+      "lines": [
+        838,
+        853
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/sql/d201_schema.sql",
+      "bytes": 878,
+      "tokens_proxy": 244,
+      "kind": "code",
+      "lines": [
+        913,
+        924
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/artifacts.py",
+      "bytes": 9898,
+      "tokens_proxy": 2749,
+      "kind": "code",
+      "sha256": "0044eb99260b16f06947924fec1878cb52b2da52b7858a5c64c1c1d47f840a9f"
+    },
+    {
+      "path": "engine/foundation/fund02_1/definition.py",
+      "bytes": 5070,
+      "tokens_proxy": 1408,
+      "kind": "code",
+      "sha256": "84a25cdd5d714f4ed0c1c05e81ad94b473697ce73e7fd6a83f7b6b1d7efac476"
+    },
+    {
+      "path": "engine/foundation/fund02_1/installer.py",
+      "bytes": 3846,
+      "tokens_proxy": 1068,
+      "kind": "code",
+      "lines": [
+        184,
+        257
+      ]
+    },
+    {
+      "path": "engine/foundation/fund02_1/installer.py",
+      "bytes": 7124,
+      "tokens_proxy": 1979,
+      "kind": "code",
+      "lines": [
+        496,
+        643
+      ]
+    },
+    {
+      "path": "engine/foundation/fund03/isolation.py",
+      "bytes": 8970,
+      "tokens_proxy": 2492,
+      "kind": "code",
+      "lines": [
+        1,
+        190
+      ]
+    },
+    {
+      "path": "engine/foundation/fund03/isolation.py",
+      "bytes": 6746,
+      "tokens_proxy": 1874,
+      "kind": "code",
+      "lines": [
+        198,
+        334
+      ]
+    },
+    {
+      "path": "engine/foundation/fund01_2/definition.py",
+      "bytes": 5961,
+      "tokens_proxy": 1656,
+      "kind": "code",
+      "lines": [
+        170,
+        270
+      ]
+    },
+    {
+      "path": "tests/engine/foundation/fund02_1/test_artifacts.py",
+      "bytes": 2191,
+      "tokens_proxy": 609,
+      "kind": "code",
+      "lines": [
+        1,
+        60
+      ]
+    },
+    {
+      "path": "tests/engine/foundation/fund02_1/test_schema_pg.py",
+      "bytes": 1371,
+      "tokens_proxy": 381,
+      "kind": "code",
+      "lines": [
+        1,
+        40
+      ]
+    },
+    {
+      "path": "tests/engine/foundation/fund02_1/test_schema_pg.py",
+      "bytes": 481,
+      "tokens_proxy": 134,
+      "kind": "code",
+      "lines": [
+        362,
+        372
+      ]
+    },
+    {
+      "path": "tests/engine/foundation/fund02_1/test_install_pg.py",
+      "bytes": 4727,
+      "tokens_proxy": 1313,
+      "kind": "code",
+      "lines": [
+        1,
+        120
+      ]
+    },
+    {
+      "path": "tests/engine/foundation/fund02_1/test_install_pg.py",
+      "bytes": 494,
+      "tokens_proxy": 137,
+      "kind": "code",
+      "lines": [
+        550,
+        558
+      ]
+    },
+    {
+      "path": "tests/engine/foundation/fund03/test_isolation_pg.py",
+      "bytes": 3643,
+      "tokens_proxy": 1012,
+      "kind": "code",
+      "lines": [
+        1,
+        106
+      ]
+    },
+    {
+      "path": "tests/conftest.py",
+      "bytes": 2929,
+      "tokens_proxy": 814,
+      "kind": "code",
+      "lines": [
+        185,
+        263
+      ]
+    }
+  ],
+  "companion_tokens": 24754,
+  "ticket_initial_and_reread": 14284,
+  "work_reserves": {
+    "relevant_code_reads": 4000,
+    "implementation_and_reasoning": 6000,
+    "tool_output_debugging": 2000,
+    "tests_downstream": 4000,
+    "self_review_and_handbacks": 3000,
+    "gap_repairs": 3000,
+    "PR_CI_memory_closeout": 2500,
+    "policy_matrix_tests": 4000
+  },
+  "complete_companion_reread_reserve": 2475,
+  "unknown_tokenizer_margin": 1980,
+  "full_run_estimate": 119375,
+  "independent_reviewer_estimate": 95500,
+  "empirical_calibration": "Landed Opus 5.5 runs FUND02.1/FUND02/FUND03 reported worker peaks about 190k-290k against plan estimates about 98k-106k (runs/*.md Context). Expect roughly 1.9-2.9x this estimate in practice.",
+  "status": "exception-needs-rationale-and-review",
+  "qualifier": "Run-time insert profile (decompose-spec mode=extend, 2026-11-17). Actual future code/harness/tokenizer/tool output/repair/CI unknown. No noncompaction or price guarantee; actual preflight required, reviewed scoped extension before overflow."
+}

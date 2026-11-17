@@ -62,3 +62,5 @@ Final measured companion, ticket-reread and full-run allowances are in analysis/
 - Sole operation handlers: c201_ui03_1, c201_ui03_10, c201_ui03_11, c201_ui03_12, c201_ui03_13, c201_ui03_14, c201_ui03_15, c201_ui03_16, c201_ui03_17, c201_ui03_2, c201_ui03_3, c201_ui03_4, c201_ui03_5, c201_ui03_6, c201_ui03_7, c201_ui03_8, c201_ui03_9. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DISC03A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+> Amended 2026-11-17: [run-time insert SEC01, row 124a; manifest Plan extensions 2026-11-17; operator decision B13] build every `EgressPlan` only from the qualified connector/stream plan, using SEC01's type. No customer, HTML, document or model URL becomes a request capability, and no second URL/egress guard is written here (D-SEC01-2 leg).
