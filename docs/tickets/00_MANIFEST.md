@@ -454,6 +454,12 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 
 2026-11-16 — Explicit founder-approved A3 fixture clarification, recorded in docs/build/planning/v09/amendments/A3-approval.json. v0.9.1 prepends the exact approved current-candidate consumption binding; original v0.9 body and fixture bytes remain unchanged. Full selectors, current guards and unavailable historical data: docs/design/engine-phase2/A3-approved-clarification.md and A3-fixture-consumption-binding.json. This changes no requirement ID and grants no source/runtime authority.
 
+2026-11-17 — AM-01 (operator B7): platform overlay statement 59 `platform_contract.check_page_tokens()` — parenthesize the `CASE … END` inside the `IF` condition; no other byte or semantic change. Record: docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md; implemented by AMEND01 (110a); ADR-013.
+
+2026-11-17 — AM-02 (operator B9, approved in principle): additive migration giving a dedicated non-login writer role RLS policies for tenantless rows (insert/update only, no read widening) and forced tenant RLS on every tenant-carrying `engine_p2` table, with an isolation-check extension. Exact objects specified and reviewed in the AMEND01 contract. Same record; ADR-013.
+
+2026-11-17 — AM-03 (operator B12, erratum): in `D201-contracts.json` `/x-digest-profiles`, each prefix's written backslash-n means one line feed (U+000A), as the prose and all 14 vectors use; the file bytes and every pin are unchanged. Same record; ADR-007, ADR-013.
+
 ## Decomposition decisions
 
 REC.1, REC.2 and REC.3 all read current state: REC.1 determines actual capability and owed work; REC.2 reconciles actual landed behavior and contradictions; REC.3 verifies current PR/CI/default-head and merge state. live_verification=false does not waive these reads.
