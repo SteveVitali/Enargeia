@@ -655,7 +655,8 @@ def _request_inputs(w: _Walk, req: Any) -> None:
     """The request's observations are exactly its batches' observations, in batch order."""
     observed: list[Any] = []
     for i, ref in enumerate(w.at(req, "native_batch_refs", path="/execution_request")):
-        batch = w.ext(w.at(ref, "id", path=f"/execution_request/native_batch_refs/{i}"), "")
+        batch_path = f"/execution_request/native_batch_refs/{i}"
+        batch = w.ext(w.at(ref, "id", path=batch_path), batch_path)
         observed += w.at(batch, "body", "observation_refs", path=f"/scenario_registry[{ref['id']}]")
     w.check(
         bool(observed) and req.get("observation_ids") == observed,
@@ -900,6 +901,7 @@ def _inline_bindings(w: _Walk) -> None:
 JOURNEY_EVIDENCE_CLASS: Final = (
     "populated synthetic contract fixture; expected unexecuted; no source/human/runtime pass"
 )
+J01_STATUS: Final = "unpassed; actual source/review/association evidence remains required"
 ACTIVATION_ENVIRONMENT: Final = "synthetic_contract_fixture"
 
 
@@ -913,7 +915,7 @@ def _synthetic_claims(w: _Walk) -> None:
     )
     j01 = w.j("integrated_J01")
     w.check(
-        isinstance(j01, str) and j01.startswith("unpassed"),
+        j01 == J01_STATUS,
         "synthetic-claim",
         "/integrated_J01",
         "a fixture never records J01 as passed",
@@ -933,7 +935,8 @@ def _remap(w: _Walk) -> None:
     w.check(
         remap.get("observation") == obs.get("id")
         and remap.get("batch") == w.j("primary_native_batch").get("id")
-        and remap.get("capture_at") == w.at(obs, "observation_clock", "lower", path="/obs")
+        and remap.get("capture_at")
+        == w.at(obs, "observation_clock", "lower", path="/primary_native_observation")
         and remap.get("source_event") is False,
         "remap-binding",
         "/mapping_only_remap",
