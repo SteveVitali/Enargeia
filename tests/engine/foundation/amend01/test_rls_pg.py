@@ -67,7 +67,7 @@ def count(conn: Conn, table: str) -> int:
 
 
 def changed(conn: Conn, statement: str, *params: object) -> int:
-    with conn.transaction():
+    with conn.transaction(force_rollback=True):  # never commits to the shared world
         return conn.execute(statement.encode(), params or None).rowcount
 
 

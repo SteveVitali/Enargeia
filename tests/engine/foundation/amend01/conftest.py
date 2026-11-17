@@ -191,8 +191,9 @@ def connect(world: World) -> Iterator[Any]:
 
     def factory(who: str, tenant: str | None = None) -> Conn:
         conn = world.connect(who)
-        if tenant is not None:
-            conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant,))
+        # Always open the test's transaction here, so every inner ``conn.transaction()`` is a
+        # savepoint and the fixture's rollback discards everything (no context = '').
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant or "",))
         opened.append(conn)
         return conn
 
