@@ -98,3 +98,24 @@ A second independent audit of `c7d52700` returned **PASS-WITH-FIXES**: 0 blocker
 - `check-build-memory.sh .`: no violations.
 
 Deferrals: opened none; closed none; D-FUND02-2 noted.
+
+## Recheck and corrections (2026-11-18T03:08:54Z)
+
+A recheck review of `cba7c3f1` returned **PASS-WITH-FIXES**. All 7 second-audit findings are closed, with 1 minor and 4 nits remaining. Reviewer model and effort are unverified. ADR-025 records the corrections and amends ADR-024. The repair worker was devin-cli/claude-opus-5-5/subagent; its model and effort are unverified.
+
+- **N-1 (minor) Huge exponent:** `JsonNumber` refuses `|exponent| >= 10**4094` with `reject_numeric_token_limit` at construction, by integer comparison, and `canonical()` repeats the check. `encode`, `canonical()` and `as_decimal()` raise `CodecError`, never the int-to-text `ValueError`. Exponents from `parse`, `from_int` and `from_decimal` are unaffected.
+- **N-2 (nit):** the output check refuses `e-0`.
+- **N-3 (nit):** the unreachable `RecursionError` handler is removed. The claim is now only that no `RecursionError` escapes for bodies within the 128 bound called from ordinary depth (corrects ADR-024 §7).
+- **N-4 (nit):** hashing allowlist entries are selected by `_DigestScan.hashlib_imported`, not by text.
+- **N-5 (nit):** two more guard limits are recorded: a `JSONEncoder` subclass with `sort_keys=True`, and a hand-sorted dumps in a module with no hash import.
+- The `cjson.py` docstring names `reject_duplicate_key`, `reject_unsupported_type`, `reject_decimal_range` and `reject_numeric_token_limit`.
+
+**Verification:**
+- Fail-before on `cba7c3f1`: 7 of 16 new tests fail. The 9 that pass are preservation tests and already-refused cases.
+- Mutation checks: 6 of 6 killed.
+- `make test-offline`: **1155 passed, 334 deselected**, which is +16 tests.
+- PG: hosted CI only (local Docker unavailable).
+- `make lint` is clean on a clean worktree copy of the code commit.
+- `check-build-memory.sh .`: no violations.
+
+Deferrals: opened none; closed none.

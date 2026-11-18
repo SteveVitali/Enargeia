@@ -244,3 +244,45 @@ Both worktrees were removed.
 - `fund02_1/installer.py` is a fourth new allowlist entry, beyond the three the audit named.
 - Under the widened guard, a FUND04 `validate` of a JsonNumber outside the Decimal range now raises `CodecError` (a `ValueError`) instead of `InvalidOperation`. Point REPAIR01A at ADR-024 §2.
 - Record this repair in LEDGER.
+
+## Recheck and corrections (2026-11-18T03:08:54Z)
+
+- **Reviewer:** a recheck review of open PR #20 at `cba7c3f1`. Verdict **PASS-WITH-FIXES**: all 7 second-audit findings closed; 1 minor and 4 nits remain. Reviewer model and effort unverified.
+- **Repair worker:** devin-cli/claude-opus-5-5/subagent, a fresh-context repair worker (model and effort self-reported and unverified). Commits sit on top of `cba7c3f1`; no rebase, amend or force-push.
+- **Deferrals read:** none newly relevant. **Opened:** none. **Closed:** none.
+- **ADR:** ADR-025 (amends ADR-024); `docs/adr/README.md` regenerated with `adr-index.sh`.
+
+| # | sev | finding (condensed) | disposition | tests (`tests/engine/foundation/fund02/test_recheck.py`) |
+|---|---|---|---|---|
+| N-1 | minor | `encode(JsonNumber(False,"1",10**5000))`, `canonical()` and `as_decimal()` raised the interpreter's `ValueError` (4300-digit int-to-text limit), contradicting ADR-024 §1 | FIXED in `cjson.py`. `JsonNumber.__post_init__` refuses `\|exponent\| >= 10**(MAX_NUMERIC_TOKEN-2)` with `reject_numeric_token_limit`, by integer comparison and never a text conversion. `canonical()` repeats the check for a value mutated after construction. Exponents from `parse` (at most `10**4094-1`), `from_int` and `from_decimal` are unaffected, and a parsed value with a canonical token over 4096 characters is still refused only by `encode`. ADR-025 §1 | `test_a_huge_exponent_is_a_codec_error_through_every_token_path[plus,minus]`, `test_a_huge_exponent_set_after_construction_is_a_codec_error[plus,minus]`, `test_the_exponent_bound_is_where_the_shortest_token_stops_fitting`; preservation: `test_parsed_extreme_exponents_are_unaffected` (3), `test_parse_still_refuses_only_at_encode_for_a_long_canonical_token`, `test_from_int_and_from_decimal_exponents_are_unaffected` |
+| N-2 | nit | The output check `e-?(?:0\|[1-9][0-9]*)` accepted `e-0` | FIXED: `e(?:0\|-?[1-9][0-9]*)`. ADR-025 §2 | `test_a_mutated_non_canonical_exponent_text_is_refused` (4: `-0`, `-00`, `00`, `+1`), `test_canonical_exponents_are_still_emitted` |
+| N-3 | nit | The fixture codec's `except RecursionError` was unreachable at the 128 bound; its mutant survived | FIXED in `producers.py`: handler removed; the docstring and ADR-025 §3 now claim only that no `RecursionError` escapes for bodies within the 128 bound called from ordinary depth (corrects ADR-024 §7) | existing `test_second_audit.py` depth tests pass unchanged |
+| N-4 | nit | `_HASHING_ENTRIES` selected modules by the text `"import hashlib"` | FIXED in `test_review_corrections.py`: `_imports_a_hash_module` uses `_DigestScan(tree).hashlib_imported`. Same five entries today. ADR-025 §4 | `test_hashing_entries_are_selected_by_the_guards_ast_reading` |
+| N-5 | nit | Record two more guard limits | RECORDED in ADR-025 §5: a `JSONEncoder` subclass called with `sort_keys=True`, and a hand-sorted `json.dumps(dict(sorted(x.items())))` in a module importing no hash module. Both confirmed unflagged by `codec_violations` | — (record) |
+| doc | — | Name the new reject codes in the `cjson.py` docstring | FIXED: `reject_duplicate_key`, `reject_unsupported_type`, `reject_decimal_range` and `reject_numeric_token_limit` (construction bound) | — |
+
+**Fail-before.** `test_recheck.py` was copied into a detached worktree of `cba7c3f1` (`/tmp/r1b-recheck-base`, `PYTHONPATH=<copy>`): **7 failed, 9 passed**.
+- The four huge-exponent tests failed with the bare `ValueError: Exceeds the limit (4300 digits) for integer string conversion`.
+- The bound test failed: `DID NOT RAISE CodecError`.
+- `test_a_mutated_non_canonical_exponent_text_is_refused[-0]` failed: `1e-0` was emitted.
+- The N-4 test failed: `_imports_a_hash_module` does not exist there. The old text predicate, checked separately on the same inputs, missed `from hashlib import sha256`, `import hmac` and `from _hashlib import …`, and matched `# import hashlib` and a string literal.
+- The 9 that pass are preservation tests by design, plus the `-00`, `00` and `+1` cases, which the old pattern already refused.
+
+**Mutation checks** (detached worktree of `0287605d`, `PYTHONPATH=<copy>`): **6 mutants, 6 killed**. The mutants: the construction bound removed, the `canonical()` bound removed, both removed, the output pattern reverted, the bound made inclusive (`<=`), and the N-4 predicate reverted to text. Both worktrees were removed.
+
+**Verification.**
+- `make test-offline` in this checkout: **1155 passed, 334 deselected**. That is +16 offline over `cba7c3f1` (1139 + 334 = 1473 total there; 1489 total now).
+- PG: hosted CI only (local Docker unavailable).
+- `make lint` in a clean detached worktree of `0287605d`: ruff check passed, ruff format reported 137 files formatted, mypy found no issues in 62 files.
+- `check-build-memory.sh .`: no violations. The `--range 61484df..HEAD` result is in the PR #20 body.
+
+**Changed files.**
+- Code: `engine/foundation/fund02/cjson.py` and `producers.py`.
+- Tests: new `tests/engine/foundation/fund02/test_recheck.py`; `test_review_corrections.py` (selection only, no assertion weakened).
+- Records: ADR-025, `docs/adr/README.md`, this section and `docs/build/pr/REPAIR01B.md`.
+- Not changed: ADR-022/023/024, data00j0/FUND04/DATA00F0/SEM00F code, canonical text, fixtures, packets, registered bodies, pinned digests, LEDGER, BUILD_INDEX, DEFERRALS and the ticket contract.
+
+**For the coordinator.**
+- The PostgreSQL layer for `0287605d` and later is hosted CI only.
+- Constructing a `JsonNumber` with `|exponent| >= 10**4094` now raises `CodecError`. No producer in the codebase makes one.
+- Record this repair in LEDGER.
