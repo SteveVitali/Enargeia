@@ -1,0 +1,15 @@
+{
+  "control_dir": "/tmp/enargeia-admin01a1-review2-20261118T213341Z",
+  "workspace": "/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree",
+  "reviewed_head": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 complete independent review/recheck 2",
+  "phase": "prepared; B44 readiness restored; not dispatched",
+  "at_preparation": "2026-11-18T21:33:41Z",
+  "actual_window_attestation_pending": true,
+  "readiness_observed_at": "2026-11-18T21:55:37Z",
+  "disk_available_bytes": 7647641600,
+  "docker_server_version": "29.1.3"
+}

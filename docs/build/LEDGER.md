@@ -18,10 +18,10 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B43 autonomous drive resumed
+projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      ADMIN01A2          # not admitted until ADMIN01A1 independent review/audit closes
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: three major findings; fresh repair and complete review/audit pending
+blockedOn:       REVIEW ADMIN01A1: repairs delivered; complete fresh review and primitive audit pending
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T20:21:49Z
+updatedAt:       2026-11-18T21:55:37Z
 ```
 
 ## OPEN FINDINGS
@@ -100,6 +100,8 @@ updatedAt:       2026-11-18T20:21:49Z
 
 - 2026-11-18T20:15:04Z · F-031 · B35 verification · ADMIN01A1 adds --volumes to the default session teardown. Author and fresh independent reviewer both exercised a real default pytest session, captured its own anonymous mount and confirmed the container and volume absent; removal of --volumes in an import-verified isolated copy killed the exact command regression. Independent evidence: reports/reviews/ADMIN01A1-r1/probes/teardown.log and teardown-mutant.log. B34 cleanup remains operator-reported under B40; no coordinator/user-resource cleanup was repeated. The B35 code/regression obligation is resolved at engineered/fixture level; unrelated ADMIN01A1 authorization findings still block the next ticket. · RESOLVED · harness: codex-desktop/model-not-exposed/coordinator
 
+- 2026-11-18T21:51:33Z · F-032 · from ADMIN01A1 full verification · Existing DATA00F0 test_a_shared_container_value_is_refused_quickly mixed buffered stdout.readline with timed communicate; controlled scheduling reproduced losing both exact refusal lines despite child exit0. First final run1849 passed/1 failed; later retry interrupted after255 passes, neither counted green. Root directed capture-only correction at2026-11-18T21:01:13Z; ADR-037 preserves the child program, exact assertions and five-second post-readiness bound. Deterministic fail-before/removal proof and final1851/20/3 pass are recorded in runs/ADMIN01A1.md; code88c3ea0, close3f15f864, PR24 CI pass. Owner: coordinator complete independent recheck, then record resolution. Product validator defect not established; no source/fixture/digest change. · OPEN pending independent recheck · harness: codex-desktop/model-not-exposed/coordinator
+
 ## GATE DECISIONS
 
 <!-- Append rows at the END, newest last. date = `date -u +%FT%TZ` at receipt; answer = the operator's
@@ -157,6 +159,8 @@ updatedAt:       2026-11-18T20:21:49Z
 
 | 2026-11-18T18:10:07Z | BUILD / ADMIN01A | context-budget / standing-split-authority / autonomous-drive | B43 | "From this Codex session, I'm okay with ticket splits with 1M context limits, ideally more like 500-750k given context rot on 1M context window models, let's say 700k conservatively, unless you disagree. And then going forward I don't need your approval for such splits. Please continue fully autonomously driving the orchestrate-build drive" (Codex chat) | Recorder's reading: standing authorization for reviewed, scoped splits throughout this build without repeat approval;700,000 full-run tokens is a ceiling, not a target, and actual verified context capacity still binds. Supersedes the old256k numeric admission restriction for appropriately configured fresh roles; preserve full implementation/review/mutation/closeout rigor and all source/human/external/merge gates. Continue autonomously; select the reviewed cohesive two-ticket generic variant. Coordinator uses the normal post-merge PR base main for the next ticket, with chain lineage unchanged and no existing PR retarget. Fresh Codex worker processes may use supported per-process context settings; no global config changes or assumed1M capacity. expires: v0.9.1 completion; voided-by: explicit operator revocation. Actual resource change voids that run's fit until rechecked, not the standing split authorization. | pre-authorization |
 
+| 2026-11-18T21:53:20Z | ADMIN01A1 | B41 disk readiness / automatic recheck | B44 | "I’ll free space; recheck automatically (Recommended)" (Codex ask-user reply; first clock read on receipt) | Recorder's reading: operator will restore space; coordinator rechecks automatically and resumes the already authorized complete review/audit once available bytes exceed B41's5,000,000,000 minimum. No lower threshold, cleanup of user resources or review waiver. Current readiness still fails. | confirmation |
+
 ## RETURN PASS
 
 | ticket | gates | what the operator must do | re-run line |
@@ -172,6 +176,14 @@ updatedAt:       2026-11-18T20:21:49Z
 | ADMIN01A | Reviewed split resource and next PR base; pre-dispatch only | Select a verified fresh author/reviewer resource and reviewed partition, and confirm the next PR base after #20–22 merged; see planning/v09/admin01a-split/resource-decision.md. Resume authorization B39/B41 remains valid. | Recover the decision packet, record exact answers and verify actual role fit before integrating/dispatching the selected suffix contracts |
 
 2026-11-18T18:10:07Z — The reviewed resource/PR-base row above is resolved by B43 for autonomous execution after actual runtime verification. Selected two-ticket generic partition;700k full-run ceiling. Local Codex catalog advertises GPT-6.2 Astra max872k with95% effective context; per-process override validation passed, runtime token-window attestation is still checked before product work. Next PR base main follows operator-merged#20–22 under the renewed autonomous direction. No pending operator split permission.
+
+2026-11-18T21:51:33Z — B41 disk readiness recurred after the repair worker completed: available 2,841,587,712 bytes is below5,000,000,000. Independent close verification passes on PR24@3f15f864; no reviewer worktree or environment has been created. Operator asked through the ask-user tool to restore space; no answer inferred. B43 autonomous authorization persists. This is a coordinator pre-dispatch readiness pause, not a request to repeat implementation; returnPass key remains(none), pauseRequested false, existing REVIEW hold remains. · harness: codex-desktop/model-not-exposed/coordinator
+
+| ticket | gates | what the operator must do | re-run line |
+|---|---|---|---|
+| ADMIN01A1 | B41 disk readiness before complete independent review | Restore at least5,000,000,000 available bytes; coordinator rechecks disk and Docker. No user resources are to be deleted. | Reconcile current PR24 head/CI, verify actual reviewer runtime, then launch prepared complete review2; afterward separate blind primitive audit. Do not repeat author work or split planning. |
+
+2026-11-18T21:55:37Z — The preceding B41 readiness row is resolved under B44: available7,647,641,600 bytes exceeds5GB and Docker29.1.3 responds. PR24 remains OPEN at3f15f864 with verified passing CI; origin/main688c065d is unchanged. Automatic drive resumes at the prepared complete independent review, with the existing REVIEW hold and separate blind audit duty intact. No further operator split or basic-command permission is requested. · harness: codex-desktop/model-not-exposed/coordinator
 
 ## PHASE LOG — Round 1
 
@@ -281,3 +293,13 @@ updatedAt:       2026-11-18T20:21:49Z
 - 2026-11-18T20:21:49Z — ADMIN01A1 repair — review: fresh repair round1 runtime attested before mutation: codex-cli/gpt-6.2-astra/headless, high configured, effective828400, actual server effort independently unverified. Startup matches approved original workspace/branch atbef24c09; full admission576295 under B43. Release authorized for R1–R4/G1 within the existing ticket, complete implement-spec and synthetic defensive regressions, followed by fresh complete recheck and separate blind audit. Operator merge routing is in the dated brief: create a follow-up PR to main at repair close, leave merged#23 unchanged. Main merge688c065d also has hosted push CI success (check44388580260); its tree equals reviewed6de2be77. No new product bytes before this worker, no merger action by coordinator, no next-ticket admission. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18T21:39:55Z — ADMIN01A1 repair — review: follow-up PR #24 to main on stevenvitali/enargeia-v09-admin01a-r2, code 88c3ea0bcfa1f4062acd10dbb4f9d15758b1cf50. Reset membership precedes commit, response/chunk release repeats deciding operation checks, the client binds catalog stage/version and clears stale epoch/display, 200% text enlargement and exact stage-specific study guard bodies verified. Root-directed 2026-11-18T21:01:13Z subprocess capture correction preserves DATA00F0's exact refusal assertions and five-second post-readiness bound. **Verify:** 1851 Python with PG18, 20 Node and 3 Chromium, clean detached lint, actual B35 teardown, 30 targeted mutants and 199 source substitutions, tree 0 violations/11 preserved parent warnings, full history clean. ci: pass #24@88c3ea0 (check 44402618654). ADR-037. Existing debt statuses retained. Review block and nextTicket hold continue for the complete fresh recheck and separate blind primitive audit. Layer: fixture-verified; composed positive engineered only. · harness: codex-cli/gpt-6.2-astra/headless
+
+- 2026-11-18T21:51:33Z — ADMIN01A1 external-state: coordinator confirmed local/remote/PR24/CI head3f15f864f819beaf3bb2ab1550e9f5165a8ac377, PR24 OPEN to main, ci: pass #24@3f15f86 (check44403872102). origin/main remains688c065d4f357ee6a3b509706ede8cbd6387818d; no additional operator merges or off-chain open PRs. Literal ancestry false only for the known operator merge node; main tree equals6de2be77. All13 final code/test blobs match frozen manifest d296297b93dd31fe66dc883c50b791d52b150c03c636b4402e630e563c2ca360; original editable import correct, tracked tree clean. Tree0/11 known warnings; history97cb4401..3f15f864:0/0. Evidence reports/reviews/ADMIN01A1-r1/repair-close-verification.json. No coordinator merge, product edit or next-ticket dispatch. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T21:51:33Z — ADMIN01A1 repair — review: fresh repair round1 returned successfully, codex-cli/gpt-6.2-astra/headless high configured, effective828400, actual observed peak532694, no compaction; server effort unverified. R1–R4/G1 plus root-directed F-032 capture correction delivered in88c3ea0, ADR-037, follow-up PR24; final local/hosted1851 Python with PG,20 Node,3 Chromium, clean lint and worker30 targeted/199 source mutation proofs recorded. Original BUILD_INDEX115a/#23 row retained; dated21:39:55 follow-up annotation belongs to the same worker harness. This is a repair close, not independent approval. Complete fresh review2 prepared at634977 tokens under B43, then a separate blind primitive audit; author rationale withheld until independent findings. Brief/admission/runtime preparation in planning/v09/dispatch/ADMIN01A1-review2*. No review2 process launched: B41 disk floor now fails (2,841,587,712 bytes). F-032 remains OPEN for independent recheck; REVIEW hold prevents ADMIN01A2. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T21:51:33Z — ADMIN01A1 pause — B41 disk readiness gate before complete independent review. Repair and final-head CI verified; new environment/probes stopped before dispatch. Asked operator to restore disk above5GB, not for basic-command permission. projectStatus PAUSED, pauseRequested false, B43 remains active and no new gate answer is fabricated. Pending readiness and exact resume route recorded under RETURN PASS; prepared review2 control /tmp/enargeia-admin01a1-review2-20261118T213341Z. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T21:53:20Z — ADMIN01A1 pause — B44 records operator "I’ll free space; recheck automatically (Recommended)" verbatim. Automatic readiness rechecks are requested; B43 drive authorization persists. Available2,754,580KiB remains below B41's5GB minimum, so the prepared complete reviewer is not dispatched. Resume from this review checkpoint after actual readiness, without repeating implementation or asking basic-command permission. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T21:55:37Z — ADMIN01A1 pause — B44 automatic readiness recheck passed: available7,647,641,600 bytes above B41 minimum and Docker29.1.3 responds. projectStatus IN_PROGRESS, pauseRequested false; prepared review2 admission634977, actual fresh runtime attestation remains required. PR24 OPEN at3f15f864 and main688c065d unchanged. Continue complete independent review then separate blind audit; no implementation replay, merge or next-ticket admission. · harness: codex-desktop/model-not-exposed/coordinator
