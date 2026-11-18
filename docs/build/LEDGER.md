@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T22:33:52Z
+updatedAt:       2026-11-18T23:37:20Z
 ```
 
 ## OPEN FINDINGS
@@ -317,3 +317,5 @@ updatedAt:       2026-11-18T22:33:52Z
 - 2026-11-18T22:38:13Z — ADMIN01A1 repair — review: fresh repair2 runtime attested before implementation release: codex-cli/gpt-6.2-astra/headless, high configured, effective828400, thread01a1f0ce-ad7f-7c02-a23a-ce9d2f30067a; actual server effort unverified. Startup on approved r2 at9f6da18c, admission695387 below700000. Disk38799454208 bytes above5GB; Docker29.1.3 responds. Root releases only after these coordinator records validate and push. All R2-01–09 assigned, full implement-spec and no compaction; fresh recheck plus blind whole-diff primitive audit still owed before ADMIN01A2. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18T22:42:17Z — ADMIN01A1 repair — review: repair2 stopped during recovery, no product changes/tests/PR, at96217 tokens over concern about issuing an ineligible fixture credential or releasing fixture metadata in R2-01/02 fail-before probes. Root adopts its proposed safe alternative: reached first-effect sentinel raises before mutation/disclosure; baseline and removed-guard regression must fail there, fixed code denies earlier, valid positive controls pass. Full fail-before/mutation obligation remains, no bypass output required. Same fresh ticket role resumes within unchanged700k total ceiling; all nine items and full verification/closeout remain. No operator permission or scope change needed. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T23:37:20Z — ADMIN01A1 repair — review: all nine round-two findings repaired on stevenvitali/enargeia-v09-admin01a-r2, follow-up PR #25 to main, code 04fca6ffeb9063e0d106669478f5ff8bacbea591, ADR-038. **Verify:** 1940 Python including 334 PG, 25 Node, 3 pinned Chromium, clean detached lint, real default B35 teardown, 72 reached targeted control runs and full three-stage source comparison. Tree 0 violations/11 expected parent warnings, c1b73fba and 97cb4401 history ranges 0/0. ci: pass #25@04fca6f (check 44421328497). The existing 115a/#23 landing and #24 annotation stand. Existing deferral owners and statuses retained. REVIEW hold remains for the fresh recheck and separate blind 97cb..final audit. Layer: fixture-verified, injected composed positives engineered only. · harness: codex-cli/gpt-6.2-astra/headless
