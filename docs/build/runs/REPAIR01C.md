@@ -330,3 +330,66 @@ All new findings are applied in `0ee646c8` (ADR-029, which amends ADR-028; ADR-0
 
 **Records:** ADR-029 (new) and the regenerated index; the `AGENTS.md` DATA00F0 paragraph (adapter clause only).
 **Residual, stated not fixed:** the adapter trusts its `validator` argument (default `f0_validator()`).
+
+## Final recheck and corrections (2026-11-18)
+
+**Verdict:** the final recheck of `36356646` returned **PASS-WITH-FIXES**: 0 blocker, 0 major, 1 low, 1 minor, 4 nits, plus one optional hardening and one records correction. The reviewer's model and effort are unverified.
+
+All findings are applied in `acad488a` (ADR-030, which amends ADR-029; ADR-026..029 are untouched).
+- `docs/build/LEDGER.md`, `BUILD_INDEX.md`, `DEFERRALS.md` and the contract are not edited.
+- Repair worker: devin-cli/claude-opus-5-5/subagent. It reports itself as a Claude Opus model; the effort is not observable, so both are unverified.
+- Dates are from `date -u` (2026-11-18T07:36:17Z).
+
+| # | sev | finding | disposition | tests (`test_repair01c_final_recheck.py`) | fail-before on `36356646` |
+|---|---|---|---|---|---|
+| 1 | recommended | `validator or f0_validator()` trusted the caller's validator: a `SchemaValidator` subclass substituting the 66 bodies made `passed` True with 0 problems. | Fixed:<br>• `if validator is None` default.<br>• `_evaluate` records `validator is f0_validator()` as `CaseOutcome.f0_validated` (default `False`).<br>• `CaseOutcome.passed` requires it, so `AdapterReport.passed` does too.<br>• New `AdapterReport.f0_validated`: there are outcomes and every one is set.<br>• Problems unchanged: `test_adapter.py::test_a_schema_missing_from_the_registry_is_reported` (problems only) is unchanged.<br>• The flag is per outcome, so `AdapterReport(report.outcomes, ())` still passes (`test_a_report_built_from_other_assignments_does_not_pass`, unchanged). | `test_a_caller_supplied_validator_never_passes[subclass, fresh-non-default, falsy-subclass]`, `test_the_default_validator_is_recorded` | All fail:<br>• the three caller validators: `report.passed` was `True` (the falsy one was replaced by `f0_validator()`);<br>• the record: `AttributeError` (no `f0_validated`). |
+| 2 | low | `CaseOutcome.assignment` held the caller's object. A plain assignment whose mapping was pinned when read whole but showed another `schema_def` field by field passed, and displayed a schema that was not evaluated. `outcome()` looked up through caller values. | Fixed:<br>• `done()` stores the resolved assignment (pinned original or private copy). It stores the caller's object only when `_resolved` cannot resolve it, and then a `coverage` problem is always present.<br>• `outcome(case_id)` maps a pinned id to its pinned selector and matches exact `FixtureSchemaAssignment`s by the base-slot selector (exact `str`). An unpinned id raises `KeyError`. | `test_an_outcome_names_the_assignment_that_was_evaluated`, `test_an_unresolvable_assignment_is_named_only_with_a_problem` | Both fail:<br>• outcome held the caller's object (`is PINNED` false);<br>• `outcome()` found the unresolvable object (`DID NOT RAISE KeyError`). |
+| 3 | minor (M24) | No test killed removing the private metadata copy in `_resolved`. | Tests added for both forms of the mutant: a read-varying mapping at the `evaluate_case` level, and a nested value changed after the case. | `test_a_read_varying_mapping_is_evaluated_as_first_read`, `test_the_resolved_copy_shares_no_nested_value` | Both fail, on the finding-2 assertion: the outcome held the caller's object (its later reads, its shared nested list). |
+| 4 | nit (M5) | No test showed that the key-order sensitivity of `_metadata_key` decides. | Test added: reordered metadata is a private copy, never the pin. | `test_reordered_metadata_does_not_resolve_to_the_pin` | Passes (decisiveness; proven by M5). |
+| 5 | nit (M15) | No test of `passed` on a short, hand-built report. | Test added. It did not raise before: the length check short-circuits before `zip(strict=True)`. No fix needed. | `test_a_short_report_does_not_pass_and_does_not_raise[cut0..2]`, `test_a_long_report_does_not_pass_and_does_not_raise` | Pass (decisiveness; proven by M15). |
+| 6 | nit (M19/M20/M26) | No test killed the re-read of a record's pointer, `fixture.registry` or a record's body. | Read-count and effect tests added (counting record wrappers; a body and a registry that change on a second read). | `test_each_record_handle_is_read_once`, `test_a_body_shown_differently_on_a_second_read_is_not_read_again`, `test_the_registry_is_read_once` | Pass (decisiveness; proven by M19/M20/M26). |
+| 7 | optional | Window between `instance_problems(row)` and `copy.deepcopy(row)`. | Applied: the private copy is checked again. A refused copy is `body: row is not a plain JSON value: ...` and nothing else is read. | `test_a_row_changed_between_the_check_and_the_copy_is_reported` (the copy is simulated to hold a set) | Fails: the unchecked copy reached the later checks (`body … not a plain JSON instance`). |
+| 8 | records | ADR-029's "A report holding a foreign object fails `passed`" was imprecise. The `check-build-memory` results were deferred to the PR body. | Corrected in ADR-030 Decision 6. The results are stated below. | — | — |
+
+**Fail-before:** the new file was run on a detached `36356646` worktree with `PYTHONPATH=<copy>`: **9 failed, 8 passed**. The 8 passes are the decisiveness tests for M5, M15 (four cases), M19/M26, M26's effect and M20.
+
+**Mutation record:** run on a detached copy of the fixed code with `PYTHONPATH=<copy>`, the whole data00f0 suite, `-x`. The killing test is the first failure; M5 and M26 were also run against the new file alone.
+
+| id | mutant | outcome | killing test |
+|---|---|---|---|
+| V-or | `validator or f0_validator()` restored | killed | `test_a_caller_supplied_validator_never_passes[falsy-subclass]` |
+| V-always | `f0_validated = True` | killed | `…[subclass]` |
+| V-passed | `CaseOutcome.passed` without `f0_validated` | killed | `…[subclass]` |
+| E-empty | `AdapterReport.f0_validated` without `bool(outcomes)` | killed | `test_a_short_report_does_not_pass_and_does_not_raise[cut2]` |
+| O-named | outcome names the caller's object | killed | `test_an_outcome_names_the_assignment_that_was_evaluated` |
+| O-lookup | `outcome()` through `assignment.case_id` | killed | `test_an_unresolvable_assignment_is_named_only_with_a_problem` |
+| M5 | `_metadata_key` sorted (order-insensitive) | killed | `test_a_read_varying_mapping_is_evaluated_as_first_read` (also `test_reordered_metadata_does_not_resolve_to_the_pin`) |
+| M15 | length check removed from `passed` | killed | `test_a_short_report_does_not_pass_and_does_not_raise[cut0]` (`ValueError` from `zip`) |
+| M19 | record map re-reads `record.pointer` | killed | `test_each_record_handle_is_read_once` |
+| M20 | `fixture.registry` re-read for `schema_assignments()` | killed | `test_the_registry_is_read_once` |
+| M24a | `MappingProxyType(metadata)` (no deep copy) | killed | `test_the_resolved_copy_shares_no_nested_value` |
+| M24b | the copy holds the caller's mapping | killed | `test_a_read_varying_mapping_is_evaluated_as_first_read` |
+| M26 | comparison re-calls `record.body()` | killed | `test_each_record_handle_is_read_once` (also `test_a_body_shown_differently_on_a_second_read_is_not_read_again`) |
+| R7 | re-check of the row copy removed | killed | `test_a_row_changed_between_the_check_and_the_copy_is_reported` |
+
+**Totals:** 14 mutants, 14 killed, 0 survivors.
+- Some mutants are equivalent for `passed` alone, and each is killed by a test of the property it removes (ADR-030 Consequences):
+  - M5: the metadata check compares member order too.
+  - M24a: every pinned metadata value is an exact scalar, so a nested value fails the metadata check anyway.
+  - M19/M20/M26 with honest handles; with varying handles, M20 and M26 also change `passed`.
+
+**Existing tests:** one assertion changed, with its intent kept (ADR-030 Consequences). In `test_adapter.py::test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass`, the "every other case passes" filter `o.assignment is not recomputed` is now `o.assignment.case_selector != pinned.case_selector`, because an outcome now names the resolved private copy.
+- No fixture, expected value, pinned digest, `C202_ASSIGNMENTS`, row digest or `C202_MEMBER_ORDER` changed.
+- `jsonschema` is still called only in `validator.py`; there is one validator.
+- No consumer outside DATA00F0's tests exists or changed. The committed cases still give 83/83 with the default validator.
+
+**Verification** (on `acad488a`):
+- **data00f0 suite:** 241 tests (was 224; +17).
+- **`make test`:** **1598 passed** in 201.50 s. PostgreSQL ran via Docker, nothing was skipped.
+- **`make lint`:** clean in a clean detached worktree with its own `UV_PROJECT_ENVIRONMENT` (ruff; format 142 files; mypy 63 files).
+  - Afterwards `uv run --frozen python -c "import engine;print(engine.__file__)"`, run in the checkout, printed `/Users/stevenvitali/Enargeia/engine/__init__.py`.
+- **`check-build-memory.sh`:** `.` and `--range 57d9f777..HEAD`, run on the records commit: 0 violations each.
+- **CI:** `ci-boundary.sh --pr 21 --stack` is run after the push. Its result is appended to the PR body.
+
+**Records:** ADR-030 (new) and the regenerated index; the `AGENTS.md` DATA00F0 paragraph (adapter clause only).
+**Residual:** none from this recheck. The adapter's ADR-029 residual (it trusted its `validator` argument) is closed by finding 1.
