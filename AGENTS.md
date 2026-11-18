@@ -251,8 +251,9 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   mutation-guard enforcement, source truth or authorization.
 - The data fixture factory (DATA00F1, ADR-031): `engine.data.data00f1.build_corpus(sem00f.load_fixture(realm="synthetic-fixture"))`
   materializes the 30 companion records (`CORPUS`, companion order) from the SHA-256-pinned committed E201/D201/D202 bytes and
-  returns an immutable `FixtureCorpus` (`record("<file>#<selector>").body()` deep copies; `passed` needs no problem and exactly
-  `f0_validator()`). Per record it checks the exact node (per-record fixture-codec pin, both parsed views equal), its own identity
+  returns an immutable `FixtureCorpus` (`record("<file>#<selector>").body()` deep copies; `passed` is derived, ADR-033: only the
+  exact object `build_corpus` sealed from the pinned sources with exactly `f0_validator()`, no problem, records exactly `CORPUS` in order,
+  each re-hashing to its node pin; a copy, constructed or rewritten corpus never passes; `corpus=` is read once). Per record it checks the exact node (per-record fixture-codec pin, both parsed views equal), its own identity
   only through FUND02 (E201 wrapper whole-body digest; D201 registry additions `verify_fixture_identity`; D201 artifacts
   `verify_logical_artifact`), its declared schema only through `f0_validator` (15 records; the rest say why not) and every
   `{kind,id,version,digest}` reference over the declared registries (C202 located by the caller's SEM00F `registry.resolve`,
@@ -260,8 +261,9 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   committed node and identity at its pointer in the DATA00F0-registered C202 bytes; D201; E201 whole body only, never a
   wrapper body's inner artifact: operator decision B33, ADR-032). The 28 unresolved occurrences are a pinned oracle
   (`EXPECTED_UNRESOLVED`, D-DATA00F1-1/-5); any other is a problem. Handles hold frozen values; floats are refused. `inventory_problems(expected,
-  corpus)` checks a caller's selection list. `a3.prepare_a3_inputs(corpus)` (refused unless `corpus.passed`) supplies the records/150 wrapper verified against the
-  pinned A3 binding's whole-body digest, the four fixed current fields and their complete transitive current closure (no selector,
+  corpus)` checks a caller's selection list. `a3.prepare_a3_inputs(corpus)` (refused unless `corpus.passed`) supplies the records/150 wrapper re-read from the
+  committed bytes (the record must equal it) and verified against the pinned A3 binding's whole-body digest, resolved with A3's own
+  resolver over the pinned bytes (never `corpus.resolver`), the four fixed current fields and their complete transitive current closure (no selector,
   phase or scope input); `a3.resolve_historical_scope_vector` always raises `A3HistoricalUnavailable` (fixture-content/1 missing).
   Never edit the pins, fixtures or the binding to pass a test; the package never imports SEM00F or DATA00J0. Static fixture
   conformance only: no eligibility, current authority, truth, approval or handler success (DATA03B validates A3, D-DATA00F1-4).

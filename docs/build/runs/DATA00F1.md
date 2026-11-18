@@ -177,3 +177,56 @@ Run on a copy (`PYTHONPATH=<copy>`; `engine.__file__` resolved inside the copy).
   - D-DATA00F1-5 (kind D; owner: operator; trigger: REC.2): the inner-identity question, a REC.2 candidate erratum;
   - D-DATA00F1-6 (kind D; owner: operator with the coordinator; trigger: REC.2 or the first consuming ticket): the five seam records.
 - All rows stay OPEN.
+
+## Second audit and corrections (2026-11-18T11:05:00Z)
+
+A second independent audit of PR #22 at `9e6e7d0b` returned **PASS-WITH-FIXES**: 0 blockers, 2 major, 3 minor and 3 nits, plus a mutation-survivor list (finding 9) and an optional hardening (finding 10). The auditor's model and effort are unverified. A fresh-context repair worker applied the fixes (harness devin-cli/claude-opus-5-5/subagent; model and effort unverified). The decisions are recorded in ADR-033, which amends ADR-031 and ADR-032; neither is edited.
+
+### Dispositions
+
+All new tests are in `tests/engine/data/data00f1/test_second_audit.py` (32 cases). "Fail-before" means the test was run on a copy at `9e6e7d0b` (`PYTHONPATH=<copy>`, `engine.__file__` inside the copy).
+
+| # | finding | disposition | tests | fail-before |
+|---|---|---|---|---|
+| 1 | MAJOR: a forged corpus or record passed, and A3 prepared from it | fixed. `passed` is derived and sealed (ADR-033 §1; the seal was chosen, because a fully derived form would have to re-run the whole build). It requires the `build_corpus` seal with every field the same object (the seal is set only for module-pinned sources), `f0_validated is True`, no problem, records exactly the `CORPUS` spec objects in order, and each record with no problem and a body that re-hashes to its node pin. A3 re-reads the committed records/150 node, requires the record to be its spec and typed-equal to it, requires the node to hash to the pin, and uses that node. A3 resolves with its own `ReferenceResolver` over the committed bytes; from the corpus it takes only the C202 locator, whose every answer is verified | `test_a_constructed_corpus_never_passes` (the empty corpus and an exact copy), `test_a_replaced_record_never_passes` (the auditor's forged wrapper), `test_replaced_problems_never_pass`, `test_a_foreign_resolver_never_passes`, `test_each_derived_condition_is_decisive_on_a_resealed_corpus`, `test_a_bypassed_source_pin_is_never_sealed`, `test_a3_rereads_the_committed_wrapper`, `test_a3_checks_the_pinned_node_hash`, `test_a3_never_uses_the_corpus_resolver` | all fail. The first four, the bypass test and the A3 re-read test fail behaviourally (passed True, or no refusal). The resolver test fails because the corpus resolver was used. The resealed and node-hash tests fail structurally (`_seal_content`/`_pinned_documents` do not exist) |
+| 2 | MAJOR: a read-varying `corpus=` sequence | fixed. `corpus=` is kept, because the adverse tests need it and no contract consumer uses it. `tuple(corpus)` is taken once; entries must be exactly `CorpusSpec` (`FixtureFactoryRefusal`); the snapshot is compared by identity with `CORPUS` before materializing | `test_a_read_varying_corpus_sequence_never_passes`, `test_corpus_specs_must_be_exactly_corpus_specs` | both fail (29 records passed; a non-spec entry crashed with `AttributeError`) |
+| 3 | minor: the inventory skipped records the corpus lacks | fixed. `missing in corpus <loc>` is reported for each pinned record the corpus lacks, and `corpus records are not exactly the pinned CORPUS` when the specs are not the `CORPUS` objects in order | `test_inventory_reports_a_record_the_corpus_lacks` | fails (returned `[]`) |
+| 4 | minor: unverified plain bodies; the bytes-subclass forgery | fixed. `sources.load` requires exactly `bytes` (`source-type`). The index keeps both views of every body (registry additions, correction rows, E201 records), and a body whose views differ resolves as CONFLICT; the same holds for the committed C202 node | `test_a_bytes_subclass_source_is_refused`, `test_an_indexed_body_whose_views_differ_is_a_conflict[correction, addition, e201-record]`, `test_a_c202_body_whose_views_differ_is_a_conflict` | all fail (the correction and C202 forgeries resolved; the other two were conflicts for another reason) |
+| 5 | minor: undocumented raw exceptions | fixed. `source-missing`; `source-type` for a non-mapping or a `str`; `binding_bytes="x"` is `binding-altered`; a raising or recordless C202 registry is a reported CONFLICT; `resolve(None)` is UNRESOLVED; `inventory_problems` reports non-lists, non-object entries and non-corpora; `prepare_a3_inputs(None)` is `corpus`; the historical lookup refuses a corpus that did not pass | `test_missing_and_mistyped_sources_are_source_errors`, `test_mistyped_binding_bytes_are_binding_altered`, `test_a3_refuses_what_is_not_a_corpus`, `test_a_misbehaving_registry_is_a_reported_conflict[raises, no-record]`, `test_non_references_and_non_lists_are_reported` | all fail with the raw `KeyError`/`TypeError`/`AttributeError`/`RuntimeError` |
+| 6 | nit: key order was relaxed across all of records/153 | fixed. `KEY_ORDER_RELAXED` maps records/153 to exactly `{"/body"}`, and `typed_problems(unordered=)` relaxes only those pointers | `test_key_order_is_relaxed_only_at_records_153_body` | fails (a top-level reorder was not reported) |
+| 7 | nit: the Schema rows' historical note | the note for /10, /13, /16 and /19 now reads "registry Schema row …; no JSON-Schema is declared for it" | `test_the_schema_registry_rows_are_described_as_such` | fails |
+| 8 | nit: DEFERRALS rule 5; the 54/56 count | dated notes: D-DATA00F1-1's coordinator leg is owner: build coordinator; trigger: SEM02A (134), the first chain ticket after DATA00F1 that consumes the SEM00F/DATA00F0 reference interfaces, ahead of REC.2. D-DATA00F1-2 is trigger: DATA02C (136). D-DATA00F1-6 is trigger: REC.2 (229), because no chain ticket is known to consume the five records. Count correction below | records only | — |
+| 9 | first-pass mutation survivors | killed by tests | `test_only_whole_body_records_are_indexed`, `test_body_artifact_is_skipped_only_for_an_e201_wrapper`, `test_array_indices_have_no_leading_zero`, `test_each_candidate_equality_is_decisive[0, 1, 2]` | pass at both (they pin existing behaviour; the mutation pass shows each is decisive) |
+| 10 | optional: receipt i against body i; the redundant `len` | applied. Receipt i must resolve to a committed body whose own `/artifact` is receipt i; the `len` check is dropped. The set-based location comparison stays, as the coordinator accepted (the binding's selectors are in index order, and the order is enforced by the ordered candidate equality; ADR-033 §10) | `test_each_receipt_resolves_to_its_own_body` | fails (structurally: no own resolver to inject) |
+
+**Count correction (run ledger, first pass):** the AC table row "mutation 54/54" is the second pass. The final first-run count was **56/56** killed, 0 equivalents (third pass), as stated in the Verification section.
+
+**Changed existing tests** (intent kept; ADR-033 Consequences):
+- `test_a3::test_a_body_under_the_missing_identity_would_be_refused_not_used` now injects the holding resolver through `a3._own_resolver`;
+- `test_a3::test_a_wrapper_record_passing_corpus_checks_is_still_digest_checked`: the forged records are now refused as `corpus` (unsealed), and as `wrapper` (not the committed node) with `passed` forced. They were refused as `wrapper-digest` before, a check they no longer reach;
+- `test_a3::test_a_missing_current_body_fails_preparation`: the replaced resolver is refused as `corpus`, and the withholding resolver is injected through `a3._own_resolver` to reach `current-closure`.
+
+No honest-path result changed: 30 records; 193 occurrences, of which 165 resolve and 28 are pinned; an A3 closure of 71 (C202 51 / correction_registry 11 / registry_additions 9). No fixture, pin, canonical byte, packet, companion, A3 binding or oracle entry changed. No code changed outside `engine/data/data00f1`, its tests, AGENTS.md's DATA00F1 paragraph and the records.
+
+### Mutation pass
+
+Run on a copy (`PYTHONPATH=<copy>`; `engine.__file__` resolved inside the copy). **47 mutants over the new checks and the four first-pass survivors: 46 killed and 1 equivalent.** The equivalent mutant is M42, which drops the "receipt i is not in the closure" problem. Every receipt occurrence is a closure start entry, and `closure` emits a resolution for every start entry. A 48th mutant was removed together with its code: the record-hash check in A3 was redundant with the committed-node hash, because typed-equal values have one fixture-codec hash, and the first pass showed each of the two covering the other.
+
+Killed:
+- the seal; each derived condition (problems, spec identity, record problems, re-hash, length, tuple type); the seal content (qualification, `_plain` under an in-place reorder that keeps the hash); always sealing a bypassed build;
+- reading `corpus` twice; the spec type and identity checks; the sources mapping and missing-document checks;
+- the inventory's missing-in-corpus, spec-compare and input guards; relaxing order everywhere;
+- the `bytes` type guard; `resolve(None)`; the view checks at index time, at resolve time and for C202; the raising and recordless registries;
+- A3: the committed wrapper, the spec identity, the committed hash, the typed compare, its own resolver (closure and historical), the historical passed check, the corpus type, the lookup wrap, the per-receipt artifact check, the receipt multiset and the allowed paths;
+- the first-pass survivors: the `digest_rule` filter, the `/body/artifact` skip, the leading-zero guard and the first-equality-only loop;
+- the Schema-row note.
+
+### Verification
+
+- DATA00F1 suite: 123 passed (91 before, 32 new). On the `9e6e7d0b` copy, the new file gives 26 failed and 6 passed (the finding 9 tests).
+- `make test` in the checkout (PostgreSQL via Docker): **1721 passed**, no skips.
+- `make lint` and the build-memory validators: see the PR body and the final report.
+
+### DEFERRALS
+
+- Dated notes on D-DATA00F1-1, D-DATA00F1-2 and D-DATA00F1-6 (rule 5: one trigger each). No new row. All rows stay OPEN.
