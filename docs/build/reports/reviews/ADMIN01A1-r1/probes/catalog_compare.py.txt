@@ -1,0 +1,64 @@
+"""Independent source comparison, reading raw owner documents without planning generators."""
+import hashlib,json
+from pathlib import Path
+import engine
+from engine.admin.admin01a1.catalog import catalog
+root=Path.cwd()
+assert Path(engine.__file__).resolve()==root/'engine/__init__.py'
+plan=root/'docs/build/planning/v09'
+read=lambda p: json.loads(p.read_bytes())
+encode=lambda x: json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()
+owners=read(plan/'operation-owners.json')
+ix={Path(r['path']).stem:r for r in read(plan/'effective-index.json')['files']}
+def load(name):
+    r=ix[name]; p=root/r['path']
+    assert hashlib.sha256(p.read_bytes()).hexdigest()==r['original_sha256']
+    return read(p)
+books={name:load(name) for name in ('E201-capabilities','E201-openapi','E201-contracts')}
+def edit(body,pointer,old_exists,old,new):
+    keys=pointer.split('/')[1:]
+    for i,key in enumerate(keys):
+        key=key.replace('~1','/').replace('~0','~')
+        if isinstance(body,list):key=int(key)
+        if i+1<len(keys): body=body[key];continue
+        assert old_exists==(isinstance(body,list) or key in body)
+        if old_exists:assert encode(body[key])==encode(old)
+        body[key]=new
+for stage in ('original','O207','O208'):
+    if stage=='O207':
+        for name,body in books.items():
+            for clause in ix[name]['applied_selectors']:
+                if clause['stage']=='O203-documentary-lookup-only':
+                    edit(body,clause['selector'],True,clause['old'],clause['new'])
+    if stage!='original':
+        for item in load(stage+'-owner-overlay')['changes']:
+            name=Path(item['file']).stem
+            if name in books:
+                edit(books[name],item['selector'],item['old_exists'],item['old_value'],item['new_value'])
+    actual=catalog(stage)
+    book,api,contract=books.values()
+    assert encode(actual.manifest())==encode(book)
+    assert encode(actual.http_metadata())==encode({k:v for k,v in api.items() if k!='paths'})
+    members=0
+    for cap in book['capabilities']:
+        for row in cap['operations']:
+            members+=1
+            op=actual.operation(row['operation_id'])
+            assert (op.id,op.handler,op.permission)==(row['operation_id'],owners[row['operation_id']],row['permission'])
+            assert encode(op.binding())==encode(row)
+    for path,methods in api['paths'].items():
+        for method,wire in methods.items():
+            op=actual.operation(wire['operationId'])
+            assert encode(op.http())==encode(dict(method=method,path=path,operation=wire))
+    assert set(actual.operation_ids)==set(owners)
+    assert all(actual.alias(a) is actual.operation(target) for a,target in book['operation_aliases'].items())
+    b=actual.bootstrap()
+    assert all(encode(v)==encode(contract['$defs'][k]) for k,v in b['definitions'].items())
+    assert encode(actual.kind_permissions())==encode(contract['x-authoring-kind-permissions'])
+    print(stage,len(book['capabilities']),len(book['resource_registry']),members,len(actual.operation_ids),len(book['inherited_manual_duties']),len(b['definitions']),'source equality passed')
+    surfaces=[actual.guard_definitions(),actual.manifest(),b,actual.http_metadata(),actual.kind_permissions(),*(actual.operation(k).http() for k in actual.operation_ids)]
+    def contains(tree,target):
+        if type(tree) is type(target) and tree==target:return True
+        return any(contains(v,target) for v in (tree.values() if isinstance(tree,dict) else tree if isinstance(tree,list) else ()))
+    study=contract['x-study-enforcement']
+    print('complete raw study guard bodies exposed',[(row['id'],any(contains(s,row) for s in surfaces)) for row in study])

@@ -1,0 +1,1 @@
+Eligible account reset call order: ['_consume', '_advance', '_sole_membership']

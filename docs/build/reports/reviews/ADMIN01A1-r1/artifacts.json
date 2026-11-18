@@ -1,0 +1,126 @@
+{
+  "at": "2026-11-18T20:10:01Z",
+  "reviewed_head": "2d182d4077d30f29fe1e131af970d7db4466af41",
+  "review_status": "partial FAIL; not a completed independent review",
+  "harness": "codex-cli/gpt-6.2-astra/headless",
+  "requested_effort": "high",
+  "actual_server_effort_independently_verified": false,
+  "effective_context": 828400,
+  "peak_context": 178566,
+  "artifacts": [
+    {
+      "original_name": "original-findings.md",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/original-findings.md",
+      "sha256": "a5b15fde7d7e2e9a19c144a1589f57d01833c6466c518616c4cb7313344ee451",
+      "bytes": 10291
+    },
+    {
+      "original_name": "original-findings.sha256",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/original-findings.sha256",
+      "sha256": "a512b3fdac3aad2c5b5c8d93a34cd23640dd1a4157adca7920b24d42049b0adc",
+      "bytes": 87
+    },
+    {
+      "original_name": "review.md",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/review.md",
+      "sha256": "629a5b7d7acc25692ad51b5a8af49e93ad4a78e9a84180695e6eb4feb390936b",
+      "bytes": 3210
+    },
+    {
+      "original_name": "positive_order.py",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/positive_order.py.txt",
+      "sha256": "43964085745a54465f8aa593d22b7e1f406263e4b3bf18f190ded65feda34457",
+      "bytes": 1291
+    },
+    {
+      "original_name": "positive-order.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/positive-order.log",
+      "sha256": "f870cd46402d5ef8a299fbbf6a7b6ffc6384d924772968ac0cab73dd33503290",
+      "bytes": 80
+    },
+    {
+      "original_name": "positive_reader.py",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/positive_reader.py.txt",
+      "sha256": "cf16bb8d9c67d39ad6aaef189678e02ea40e286287f7581dadb191f9ab4dcb5f",
+      "bytes": 1924
+    },
+    {
+      "original_name": "positive-reader.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/positive-reader.log",
+      "sha256": "dbecedb71f3e3bc82cb3c69e5edf2f70556bc28f6e42c6d86208881f0e8433d1",
+      "bytes": 180
+    },
+    {
+      "original_name": "client_probe.mjs",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/client_probe.mjs.txt",
+      "sha256": "f222e343b62b971356272f03c3c4a0452d7afe08aabcae18e0de9f4d719de63d",
+      "bytes": 734
+    },
+    {
+      "original_name": "client-probe.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/client-probe.log",
+      "sha256": "89c479f16507bdac627fcabb20131d878a44a8f1320cc644cb057fceaed3257c",
+      "bytes": 102
+    },
+    {
+      "original_name": "scale_probe.cjs",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/scale_probe.cjs.txt",
+      "sha256": "d329a75018c2f3d72cd043cb85d1810898e06305c1b1734ca08d6fb47387b81d",
+      "bytes": 761
+    },
+    {
+      "original_name": "scale-probe.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/scale-probe.log",
+      "sha256": "f13ea8b1c52d28f8732511bbef30069b44ffee4fbd15a7b83ee39cca5a004d0d",
+      "bytes": 133
+    },
+    {
+      "original_name": "catalog_compare.py",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/catalog_compare.py.txt",
+      "sha256": "df9abddb8830eb7dedaa57724387d72b7b4b92956d3ff8a4df5c70880a31e1e6",
+      "bytes": 3691
+    },
+    {
+      "original_name": "catalog-compare.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/catalog-compare.log",
+      "sha256": "7be8abe2ed994bffaead62d543ca28078c8e92d5e974b62097cd1f1fc7c41a56",
+      "bytes": 574
+    },
+    {
+      "original_name": "verify-suite.py",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/verify-suite.py.txt",
+      "sha256": "6138281a176a6959c3200f700346d502c63b264eac5238665979f03c222f56b4",
+      "bytes": 1114
+    },
+    {
+      "original_name": "verify-suite.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/verify-suite.log",
+      "sha256": "cf6dcca8f7edc5b5828fff91125dea89adffcaebab40649bda4b5058a5ca1fe0",
+      "bytes": 11763
+    },
+    {
+      "original_name": "lint.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/lint.log",
+      "sha256": "2dee522b109c3b28491bb9f8fa852ed8296a2f116f130fd7778f3ab54be0afb8",
+      "bytes": 282
+    },
+    {
+      "original_name": "teardown.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/teardown.log",
+      "sha256": "60308340b87639c4ff9e5bd5fbcc0e47e1eb20e35f19800fd15aae0de66830e7",
+      "bytes": 357
+    },
+    {
+      "original_name": "teardown_mutant.py",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/teardown_mutant.py.txt",
+      "sha256": "31a3e523228a105d3225da2eb4e5a46d32572d5aadac0b0de323007ee54630be",
+      "bytes": 1465
+    },
+    {
+      "original_name": "teardown-mutant.log",
+      "artifact": "docs/build/reports/reviews/ADMIN01A1-r1/probes/teardown-mutant.log",
+      "sha256": "832d15899e4d47efad377c431594685ed11d65e14719ebd1bcec7189c0962a98",
+      "bytes": 220
+    }
+  ]
+}

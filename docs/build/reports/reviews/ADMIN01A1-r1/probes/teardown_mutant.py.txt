@@ -1,0 +1,21 @@
+from pathlib import Path
+import tempfile,subprocess as s,os
+root=Path.cwd()
+with tempfile.TemporaryDirectory(dir=root.parent) as d:
+    tmp=Path(d)
+    for name in ['engine/__init__.py','tests/conftest.py','tests/test_pg_teardown.py','pyproject.toml']:
+        out=tmp/name;out.parent.mkdir(exist_ok=True)
+        out.write_bytes(s.check_output(['git','show','HEAD:'+name]))
+    env=dict(os.environ,PYTHONPATH=d,UV_PROJECT_ENVIRONMENT=str(root/'.venv'))
+    py=root/'.venv/bin/python'
+    check="""import engine, tests.conftest as c;from pathlib import Path;assert Path(engine.__file__).resolve()==Path.cwd()/'engine/__init__.py';assert Path(c.__file__).resolve()==Path.cwd()/'tests/conftest.py';print('owned copy and registered fixture sources verified')"""
+    s.run([py,'-c',check],env=env,cwd=d,check=True)
+    args=[py,'-m','pytest','-q','tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes']
+    s.run(args,cwd=d,env=env,check=True)
+    cf=tmp/'tests/conftest.py'
+    old='["docker", "rm", "--force", "--volumes", container]'
+    assert cf.read_text().count(old)==1
+    cf.write_text(cf.read_text().replace(old,old.replace('"--volumes", ','')))
+    r=s.run(args,env=env,cwd=d,text=True,stdout=s.PIPE,stderr=s.STDOUT)
+    assert r.returncode==1 and 'owned-container' in r.stdout and '--volumes' in r.stdout and '1 failed' in r.stdout, r.stdout
+    print('mutant test exit 1, cleanup command mismatch at the original assertion')

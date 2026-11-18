@@ -1,0 +1,4 @@
+owned copy and registered fixture sources verified
+.                                                                        [100%]
+1 passed in 0.01s
+mutant test exit 1, cleanup command mismatch at the original assertion

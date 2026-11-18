@@ -1,0 +1,38 @@
+"""Observe a normal successful registration without inspecting or saving response content."""
+from datetime import datetime,timezone,timedelta
+from pathlib import Path
+import os,secrets
+os.environ['DJANGO_SETTINGS_MODULE']='engine.admin.admin01a1.settings'
+import django,engine
+from engine.foundation.fund03.identity import IdentityAuthority
+from engine.foundation.fund03.opaque import DigestKey
+from engine.admin.admin01a1.catalog import catalog
+from engine.admin.admin01a1.reader import read_registration,GrantScope,Subject
+django.setup()
+assert Path(engine.__file__).resolve()==Path.cwd()/'engine/__init__.py'
+class Witness:
+    def available(self,tenant_id,now): return True
+t=datetime.now(timezone.utc)
+a=IdentityAuthority(DigestKey.generate(),origin='http://localhost:8000')
+a.control=Witness()
+key=lambda:secrets.token_hex(16)
+mail=key()+'@example.invalid'
+password=key()
+a.verify_mailbox(a.begin_signup(mail,t,'local').code,password,key(),t)
+ctx=a.authenticate_session(a.login(mail,password,t,'local').secret,t)
+realm='synthetic-fixture'
+ops=frozenset(('arch_c01_4','sem_c07_6'))
+scope=GrantScope(ctx.principal_id,ctx.tenant_id,ctx.principal_scope_ref,realm,'workbench_registration',ops,frozenset(catalog().operation(k).permission for k in ops),'epoch',t+timedelta(minutes=5),True,True,True)
+class Provider:
+    def current(self,*args): calls.append('scope');return scope
+    def visible_capabilities(self,*args): calls.append('visibility');return frozenset(('ARCH-C01','SEM-C07'))
+    def subject(self,s,key): calls.append('subject:'+key);return Subject(actor='independent-reviewer')
+    def evidence(self,*args): return None
+p=Provider();calls=[]
+r=read_registration(a,ctx,realm,p,lambda:t,lambda:(a,realm,p))
+print('initial projection checks',calls)
+assert 'subject:sem_c07_6' in calls
+calls.clear()
+response=r.response()
+print('response construction checks',calls,'status',response.status_code)
+response.close()
