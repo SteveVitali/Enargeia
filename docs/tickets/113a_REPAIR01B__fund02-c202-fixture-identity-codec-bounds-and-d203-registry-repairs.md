@@ -1,15 +1,17 @@
 # REPAIR01B — FUND02 C202 fixture identity and codec bounds, and D203 schema registry repairs
 
-- **Sequence:** 117b · **Phase:** engine-v09 · **Kind:** ticket
+- **Sequence:** 113a · **Phase:** engine-v09 · **Kind:** ticket
 - **base_branch:** current checkout
-- **Depends on:** FUND02, FUND02.1, SEM00F, DATA00J0, DATA00F0. Chain position after REPAIR01A: deliverable 15 re-checks the landed FUND02 and DATA00J0 consumers (SEM00F, FUND04, DATA00F0, DATA00F1, ADMIN01A, ADMIN01B, FUND06 and any other landed row).
-- **Run:** `implement-spec spec=docs/tickets/117b_REPAIR01B__fund02-c202-fixture-identity-codec-bounds-and-d203-registry-repairs.md`
+- **Depends on:** FUND02, FUND02.1, SEM00F, DATA00J0, DATA00F0. Chain position after DATA00F0 (B27): deliverable 15 re-checks the FUND02 and DATA00J0 consumers landed at the run's base.
+- **Run:** `implement-spec spec=docs/tickets/113a_REPAIR01B__fund02-c202-fixture-identity-codec-bounds-and-d203-registry-repairs.md`
 - **Gate status:** none for authorized isolated engineered/fixture work. Authority: the operator's repair approval quoted in the manifest `## Plan extensions` entry for this insert, which the coordinator records in `docs/build/LEDGER.md` GATE DECISIONS; the coordinator adds the B-number here as a dated amendment once it is recorded. Actual runtime evidence keeps its scheduled gates.
 - **Live stage:** offline-only
 - **Production mutations:** none
 - **Size budget:** fresh256k complete run; target89600, reviewed exception screen115200. Plan-method estimate 117,859 (just above the 115,200 screen, below 128,000; see `## Context admission`; profile `docs/build/planning/v09/context-profiles/REPAIR01B.json`). About 600 changed lines, mostly tests. Actual preflight governs, not the changed-line count.
 
 > Run-time insert (decompose-spec mode=extend, scoped), Round 1, 2026-11-17. It repairs the confirmed findings of the E1 evaluation in the landed FUND02 code (unit E1-04) and DATA00J0 code (unit E1-07). The E1 records were reverted from `main` by operator B23 and are kept on branch `stevenvitali/enargeia-v09-eval-e1` (commit `090d283`, `docs/build/reports/audits/2026-11-17_E1.*`); this contract restates every finding it repairs. See the manifest `## Plan extensions` and `## Decomposition decisions`. REPAIR01A (117a) repairs FUND04; REPAIR01C (117c) repairs DATA00F0.
+
+> Amended 2026-11-17 (coordinator, 2026-11-17T23:58:43Z): re-placed from row 117b to row 113a, after DATA00F0 and before DATA00F1, on operator decision B27 (LEDGER GATE DECISIONS); the insert's own authority is B25. File renamed from `117b_…` to `113a_…`; the `Depends on` line's chain-position sentence was rewritten for the new position (it had listed rows 114–117a as landed consumers); no other contract text changed. Consequences: it forks from the current chain tip (`main`, where DATA00F0 has landed); rows 114–117a have NOT landed at its run, so deliverable 15's consumer re-check covers the rows actually landed at its base (SEM00F, FUND04, DATA00J0, DATA00F0 and their tests), and DATA00F1, ADMIN01A, ADMIN01B, FUND06 and REPAIR01A later build on the repaired interface instead of being re-checked here. Line numbers in `## Load` are as of `c1918b3`; re-confirm on the run's base. REPAIR01C (now 113b) follows it; REPAIR01A stays at 117a.
 
 ## Goal
 - FUND02's fixture-identity check verifies the real C202 artifacts under their declared logical subject.

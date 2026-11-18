@@ -46,13 +46,13 @@ Every full marker preserves owner, trigger, evidence, withheld claim and return-
 | 111 | `111_SEM00F__exact-populated-semantic-fixture-library-and-validator.md` | discovery | ticket | Exact populated semantic fixture library and validator | — |
 | 112 | `112_DATA00J0__complete-d203-fixture-schema-registrar.md` | data | ticket | Complete D203 fixture schema registrar | — |
 | 113 | `113_DATA00F0__complete-schemas-for-shared-immutable-data-fixtures.md` | data | ticket | Complete schemas for shared immutable data fixtures | — |
+| 113a | `113a_REPAIR01B__fund02-c202-fixture-identity-codec-bounds-and-d203-registry-repairs.md` | foundation | ticket | FUND02 C202 fixture identity and codec bounds, and DATA00J0 registry repairs (E1); run-time insert | — |
+| 113b | `113b_REPAIR01C__data00f0-validator-and-adapter-boundary-repairs.md` | data | ticket | DATA00F0 validator and adapter boundary repairs (E1); run-time insert | — |
 | 114 | `114_DATA00F1__exact-shared-immutable-data-fixture-factory.md` | data | ticket | Exact shared immutable data fixture factory | — |
 | 115 | `115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md` | admin | ticket | Authenticated shell, capability registration and accessible common inspection | — |
 | 116 | `116_ADMIN01B__shared-http-command-admission-recovery-and-closed-kind-dispatcher.md` | admin | ticket | Shared HTTP command, admission, recovery and closed-kind dispatcher | — |
 | 117 | `117_FUND06__durable-execution-and-root-budget-kernel.md` | foundation | ticket | Durable execution and root-budget kernel | — |
 | 117a | `117a_REPAIR01A__fund04-hold-entitlement-delegation-repairs-and-decisive-check-tests.md` | foundation | ticket | FUND04 E1 repairs: hold scope, entitlement revocation, agent delegation and decisive-check tests; run-time insert | — |
-| 117b | `117b_REPAIR01B__fund02-c202-fixture-identity-codec-bounds-and-d203-registry-repairs.md` | foundation | ticket | FUND02 C202 fixture identity and codec bounds, and DATA00J0 registry repairs (E1); run-time insert | — |
-| 117c | `117c_REPAIR01C__data00f0-validator-and-adapter-boundary-repairs.md` | data | ticket | DATA00F0 validator and adapter boundary repairs (E1); run-time insert | — |
 | 118 | `118_OPS01__whole-current-control-independent-witness-and-same-session-recovery.md` | foundation | ticket | Whole current-control, independent witness and same-session recovery | — |
 | 119 | `119_FUND05__operational-ontology-and-type-registry.md` | foundation | ticket | Operational ontology and type registry | — |
 | 120 | `120_OPS02__durable-jobs-original-root-budgets-capacity-and-effect-fences.md` | foundation | ticket | Durable jobs, original-root budgets, capacity and effect fences | — |
@@ -606,3 +606,11 @@ None executed. Future entries append date, insert/split/merge rationale, prior/n
   - (a) **Ordering.** DATA00F1 (114) is next and runs before 117b and 117c. Either keep this order, in which case DATA00F1 must not add its own C202-identity workaround and 117b/117c re-check it, or re-place 117b and 117c ahead of DATA00F1 as suffix rows 113a/113b by a further plan-extension line. The reviewer recommends deciding this before DATA00F1 is dispatched.
   - (b) **Fewer inserts.** Merging 117b and 117c gives about 140k, above the strict boundary. That is acceptable only as an explicit exception like B22's ADMIN01A acceptance.
 - **Records not edited:** LEDGER (the coordinator's), landed tickets, landed ADRs and code. Dated notes were appended to the unexecuted contracts 118, 122 and 229.
+
+**2026-11-17 — Re-place REPAIR01B and REPAIR01C ahead of DATA00F1 (rows 117b/117c → 113a/113b; coordinator, 2026-11-17T23:58:43Z).**
+- **Authority:** operator decision B27 (LEDGER GATE DECISIONS, verbatim), choosing option (a) of the insert entry above; the inserts' own authority stays B25.
+- **Rationale:** DATA00F1 (114) consumes FUND02's `verify_fixture_identity` (the interrupted, unverified DATA00F1 work called it and skipped C202 references) and DATA00F0's `f0_validator`/`f0_registry`, which REPAIR01B and REPAIR01C repair. Running them first lets DATA00F1 build on the repaired interfaces with no workaround.
+- **Mechanics:** files renamed `117b_…` → `113a_…` and `117c_…` → `113b_…` with their Sequence and Run lines and the chain-position sentence of their `Depends on` lines (which had named rows 114–117a as landed consumers); a dated note in each of 113a, 113b and 117a. No other contract text, requirement ID or deferral changes.
+- **Dependencies:** unchanged and all earlier rows (113a: FUND02, FUND02.1, SEM00F, DATA00J0, DATA00F0; 113b: those plus FUND04 and REPAIR01B), so there is no back edge. New chain order: DATA00F0 → REPAIR01B (113a) → REPAIR01C (113b) → DATA00F1 → ADMIN01A → ADMIN01B → FUND06 → REPAIR01A (117a) → OPS01. This supersedes the insert entry's "OPS01 and later rows fork from 117c": OPS01 now forks from 117a. Rows 114–117a build on the repaired FUND02/DATA00J0/DATA00F0 interfaces; the consumer re-checks in 113a/113b cover only rows landed at their base.
+- **Layer and gate impact:** none. The owed Phase-4 fresh-context review of REPAIR01A/B/C now runs before 113a is dispatched.
+- **Full-run fit:** unchanged estimates (113a 117,859; 113b 107,261; 117a 127,247). 113a and 117a are above the 115,200 screen; the coordinator decides acceptance on the Opus 5.5 (1M) assignment at their preflight, as for ADMIN01A (B22).

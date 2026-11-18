@@ -1,15 +1,17 @@
 # REPAIR01C — DATA00F0 validator and adapter boundary repairs
 
-- **Sequence:** 117c · **Phase:** engine-v09 · **Kind:** ticket
+- **Sequence:** 113b · **Phase:** engine-v09 · **Kind:** ticket
 - **base_branch:** current checkout
-- **Depends on:** DATA00F0, DATA00J0, SEM00F, FUND04 (deliverable 6 compares FUND04's validator), FUND02, REPAIR01B (its codec-bound, J0-resolution and `j0_registry` lock changes are this ticket's base). Chain position after REPAIR01B: deliverable 8 re-checks the landed DATA00F0 consumers (DATA00F1, ADMIN01B and any other landed row).
-- **Run:** `implement-spec spec=docs/tickets/117c_REPAIR01C__data00f0-validator-and-adapter-boundary-repairs.md`
+- **Depends on:** DATA00F0, DATA00J0, SEM00F, FUND04 (deliverable 6 compares FUND04's validator), FUND02, REPAIR01B (its codec-bound, J0-resolution and `j0_registry` lock changes are this ticket's base). Chain position after REPAIR01B (B27): deliverable 8 re-checks the DATA00F0 consumers landed at the run's base.
+- **Run:** `implement-spec spec=docs/tickets/113b_REPAIR01C__data00f0-validator-and-adapter-boundary-repairs.md`
 - **Gate status:** none for authorized isolated engineered/fixture work. Authority: the operator's repair approval quoted in the manifest `## Plan extensions` entry for this insert, which the coordinator records in `docs/build/LEDGER.md` GATE DECISIONS; the coordinator adds the B-number here as a dated amendment once it is recorded.
 - **Live stage:** offline-only
 - **Production mutations:** none
 - **Size budget:** fresh256k complete run; target89600, reviewed exception screen115200. Plan-method estimate 107,261 (below the 115,200 screen; see `## Context admission`; profile `docs/build/planning/v09/context-profiles/REPAIR01C.json`). About 500 changed lines, mostly tests. Actual preflight governs, not the changed-line count.
 
 > Run-time insert (decompose-spec mode=extend, scoped), Round 1, 2026-11-17. It repairs the confirmed findings of the E1 evaluation in the landed DATA00F0 code (unit E1-02, rounds 1 and 2; all minor or nit). E1 audited `17a70a8`, before the post-audit repair `af8815f` (ADR-021). The E1 records were reverted from `main` by operator B23 and are kept on branch `stevenvitali/enargeia-v09-eval-e1` (commit `090d283`, `docs/build/reports/audits/2026-11-17_E1.*`); this contract restates every finding it repairs. See the manifest `## Plan extensions` and `## Decomposition decisions`. REPAIR01A (117a) repairs FUND04; REPAIR01B (117b) repairs FUND02 and DATA00J0.
+
+> Amended 2026-11-17 (coordinator, 2026-11-17T23:58:43Z): re-placed from row 117c to row 113b, after REPAIR01B (now 113a) and before DATA00F1, on operator decision B27 (LEDGER GATE DECISIONS); the insert's own authority is B25. File renamed from `117c_…` to `113b_…`; the `Depends on` line's chain-position sentence was rewritten for the new position (it had listed DATA00F1 and ADMIN01B as landed consumers); no other contract text changed. Consequences: it forks from REPAIR01B's branch; rows 114–117a have NOT landed at its run, so deliverable 8's consumer re-check covers the DATA00F0 consumers actually landed at its base (none outside DATA00F0's own tests unless REPAIR01B changed one), and DATA00F1 and ADMIN01B later build on the repaired validator and adapter. The `## Load` note "rows 114–117b land first" is superseded: only REPAIR01B lands first. FUND04 (landed) is still the comparison target of deliverable 6; REPAIR01A (117a) runs later.
 
 ## Goal
 Make the composed fixture-schema validator and the C202 adapter report their boundary inputs instead of crashing, hanging or silently keeping one of two records:

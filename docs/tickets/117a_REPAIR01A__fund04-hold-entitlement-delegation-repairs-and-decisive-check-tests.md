@@ -11,6 +11,8 @@
 
 > Run-time insert (decompose-spec mode=extend, scoped), Round 1, 2026-11-17. It repairs the confirmed findings of the E1 evaluation in the landed FUND04 code (unit E1-01, rounds 1 and 2). The E1 records were reverted from `main` by operator B23 and are kept on branch `stevenvitali/enargeia-v09-eval-e1` (commit `090d283`, `docs/build/reports/audits/2026-11-17_E1.*`); this contract restates every finding it repairs. See the manifest `## Plan extensions` and `## Decomposition decisions`. REPAIR01B (117b) repairs FUND02 and DATA00J0; REPAIR01C (117c) repairs DATA00F0.
 
+> Amended 2026-11-17 (coordinator, 2026-11-17T23:58:43Z): the operator's repair approval is recorded as B25 (LEDGER GATE DECISIONS). On operator decision B27, REPAIR01B and REPAIR01C were re-placed ahead of DATA00F1 as rows 113a/113b; this ticket stays at 117a, after FUND06 and before OPS01. It forks from FUND06's branch, and OPS01 forks from it. Its scope and dependencies are unchanged.
+
 ## Goal
 Make FUND04's landed authority match what its contract, ADRs and run ledger claim before OPS01 mounts the evaluator:
 - a source hold cannot be routed around by recording a new resource version;
