@@ -4,7 +4,9 @@
 all-or-nothing call on DATA00J0's single in-process registry (ADR-017/018), never a second
 registry. The extension refuses changed bytes, a re-registered (shared) selection, a document
 identity that differs from J0's, a shape failure and an open ``$ref`` closure over the union of
-180 entries, so no partial registration can exist under an original URI.
+180 entries, so no partial registration can exist under an original URI. It is built exactly
+once, also on concurrent first access (the build runs under a lock, as ``j0_registry()``'s
+does; ADR-026).
 
 ``inventory_problems`` is the complete ordered oracle over the companion's 176 selections across
 both registrars (ADR-018 §6 leaves it to DATA00F0). ``composition_problems`` restates the
@@ -15,8 +17,8 @@ Static schema conformance only: no runtime eligibility, source truth or current 
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Mapping, Sequence
-from functools import cache
 from typing import Final
 
 from engine.data.data00j0 import REGISTRAR as J0_REGISTRAR
@@ -39,10 +41,31 @@ QUALIFICATION: Final = (
 )
 
 
-@cache
+_F0_LOCK: Final = threading.Lock()
+_f0: SchemaRegistry | None = None
+
+
 def f0_registry() -> SchemaRegistry:
-    """The composed registry: J0's 114 entries (unchanged objects) then DATA00F0's 66."""
-    return j0_registry().extend(REGISTRAR, [Selection(d, s) for d, s in F0_SELECTIONS])
+    """The composed registry: J0's 114 entries (unchanged objects) then DATA00F0's 66, built
+    exactly once (also on concurrent first access: the build runs under a lock)."""
+    global _f0
+    registry = _f0
+    if registry is None:
+        with _F0_LOCK:
+            registry = _f0
+            if registry is None:
+                registry = j0_registry().extend(
+                    REGISTRAR, [Selection(d, s) for d, s in F0_SELECTIONS]
+                )
+                _f0 = registry
+    return registry
+
+
+def _reset_for_tests() -> None:
+    """Forget the built composed registry so a test can observe a first build (tests only)."""
+    global _f0
+    with _F0_LOCK:
+        _f0 = None
 
 
 def inventory_problems(

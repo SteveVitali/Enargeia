@@ -11,7 +11,8 @@
   FUND02 value (FUND02 parser output) to the plain JSON instance it takes.
 * ``run_c202_adapter(fixture)``: the 83 original C202 cases (66 journey artifacts, 7
   ``/x_review_correction_instances``, 10 ``/schema_instance_checks``) from SEM00F's loaded
-  fixture through the validator, against their own expected outcomes.
+  fixture through the validator, against their own expected outcomes; each case row is also
+  checked against its pinned digest and its pinned member order (``C202_MEMBER_ORDER``).
 
 Consumers (DATA00F1, SEM02A) use this package, not ``engine.data.data00j0`` directly. Static
 schema conformance only: no runtime eligibility, source truth, human truth or current
@@ -20,7 +21,7 @@ authorization; a durable operator registry stays SEM02A's.
 
 from __future__ import annotations
 
-from . import adapter, assignments, registry, selections, sources, validator
+from . import adapter, assignments, member_order, registry, selections, sources, validator
 from .adapter import (
     AdapterRefusal,
     AdapterReport,
@@ -32,6 +33,7 @@ from .adapter import (
     run_c202_adapter,
 )
 from .assignments import C202_ASSIGNMENTS, GROUPS, FixtureSchemaAssignment
+from .member_order import C202_MEMBER_ORDER
 from .registry import (
     QUALIFICATION,
     REGISTRAR,
@@ -53,6 +55,7 @@ from .validator import (
 
 __all__ = [
     "C202_ASSIGNMENTS",
+    "C202_MEMBER_ORDER",
     "D202",
     "F0_DOCUMENTS",
     "F0_INVENTORY",
@@ -81,6 +84,7 @@ __all__ = [
     "f0_validator",
     "inventory_problems",
     "json_instance",
+    "member_order",
     "registry",
     "require_fixture",
     "run_c202_adapter",

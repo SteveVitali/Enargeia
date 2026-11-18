@@ -16,9 +16,14 @@ case and in total:
   ``C202_ASSIGNMENTS`` case that was not evaluated, or an evaluated assignment that is not a
   pinned original (a pass requires exactly the pinned 83, in order: ADR-021);
 * ``record``: a journey artifact whose SEM00F record (pointer, artifact id, schema source) differs
-  from the assignment, or SEM00F schema assignments that are not exactly the 66 pinned ones;
+  from the assignment, SEM00F schema assignments that are not exactly the 66 pinned ones, two
+  artifact records at one body pointer, or an artifact record at a pointer no pinned assignment
+  names (ADR-026);
 * ``body``: a case row (body included) whose digest under the declared C202 fixture codec is not
-  the pinned original, or that is not, value for value, the node of SEM00F's exact parse;
+  the pinned original, that is not, value for value, the node of SEM00F's exact parse, that holds
+  the pinned original value with its members in another order (``C202_MEMBER_ORDER``: the
+  fixture codec's digest sorts members, so the order is pinned separately, ADR-026), or whose
+  body is not a plain JSON instance (a lone surrogate, a cycle, over-deep nesting);
 * ``metadata``: case metadata (id, schema_def, expected_valid, evidence_class, reason) that
   differs from the pinned original, i.e. a changed expectation;
 * ``schema``: a schema target missing from the registry or not at the pinned version/digest;
@@ -31,6 +36,7 @@ is runtime, source, human or production evidence.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any, Final, Protocol
@@ -41,12 +47,19 @@ from engine.foundation.fund02.cjson import Json
 from engine.foundation.fund02.producers import BindingError, fixture_python_json_ascii_sha256
 
 from .assignments import C202_ASSIGNMENTS, GROUPS, FixtureSchemaAssignment
+from .member_order import C202_MEMBER_ORDER, member_order_sha256
 from .validator import InstanceError, SchemaValidator, ValidationResult, f0_validator
 
 SYNTHETIC_REALM: Final = "synthetic-fixture"
 QUALIFICATION: Final = (
     "structural C202 fixture-schema conformance only: no runtime eligibility, mutation-guard "
     "enforcement, source use, human truth or production activation"
+)
+ARTIFACTS: Final = "/x_review_journey/artifacts"
+# The pinned original row digest of each case (the member-order pin applies to that value only).
+_PINNED_ROW_SHA256: Final = {a.case_selector: a.row_sha256 for a in C202_ASSIGNMENTS}
+_PINNED_ARTIFACT_BODIES: Final = frozenset(
+    a.body_selector for a in C202_ASSIGNMENTS if a.group == ARTIFACTS
 )
 
 
@@ -239,8 +252,23 @@ def run_c202_adapter(
     ]
 
     artifacts = [r for r in fixture.registry.records if r.origin == "artifact"]
-    records = {r.pointer: r for r in artifacts}
-    expected_artifacts = [a for a in assignments if a.group == "/x_review_journey/artifacts"]
+    # Two records at one pointer are reported, never resolved by keeping one silently; a record
+    # no pinned assignment names is reported too (it would otherwise never be evaluated).
+    repeated = Counter(r.pointer for r in artifacts)
+    fixture_problems += [
+        Problem("record", pointer.removesuffix("/instance"), "artifact record pointer is repeated")
+        for pointer, count in repeated.items()
+        if count > 1
+    ]
+    fixture_problems += [
+        Problem("record", r.pointer.removesuffix("/instance"), "artifact record is not assigned")
+        for r in artifacts
+        if r.pointer not in _PINNED_ARTIFACT_BODIES
+    ]
+    records: dict[str, _Record] = {}
+    for record in artifacts:
+        records.setdefault(record.pointer, record)
+    expected_artifacts = [a for a in assignments if a.group == ARTIFACTS]
     declared = [(s.artifact_id, s.schema_source) for s in fixture.registry.schema_assignments()]
     pinned_artifacts = [(a.case_id, a.schema_target) for a in expected_artifacts]
     if declared != pinned_artifacts:
@@ -255,7 +283,7 @@ def run_c202_adapter(
             exact,
             validator,
             record=records.get(assignment.body_selector),
-            is_artifact=assignment.group == "/x_review_journey/artifacts",
+            is_artifact=assignment.group == ARTIFACTS,
         )
         for assignment in assignments
     )
@@ -294,6 +322,12 @@ def evaluate_case(
         digest = f"unencodable ({exc})"
     if digest != assignment.row_sha256:
         problem("body", [f"row digest {digest} is not the pinned original {assignment.row_sha256}"])
+    if (
+        digest == _PINNED_ROW_SHA256.get(case)
+        and member_order_sha256(row) != C202_MEMBER_ORDER[case]
+    ):
+        # The pinned original value (the digest sorts members) in another member order.
+        problem("body", ["row members are not in the pinned original order"])
 
     exact_metadata = (
         {k: v for k, v in exact_row.items() if k != "instance"}

@@ -29,7 +29,13 @@ Semantics fixed here (ADR-019):
   keyword's absolute location in the original document (``keyword_location``), found by object
   identity in the projections; the engine's own ``schema_path`` omits ``$ref`` steps (ADR-021).
 * Instances are plain JSON values; ``json_instance`` converts an exact FUND02 value (refusing a
-  number it cannot convert exactly) and raises ``InstanceError``.
+  number it cannot convert exactly) and raises ``InstanceError``. A string or member name holding
+  a surrogate code point (a lone surrogate: not Unicode scalar text, so not JSON text), a cyclic
+  container and nesting deeper than ``cjson.MAX_NESTING_DEPTH`` containers are not plain JSON
+  values: they are refused before any keyword (``pattern`` included) is applied, so neither a
+  ``UnicodeEncodeError`` nor a hang nor a ``RecursionError`` comes out of the walk (ADR-026).
+* ``f0_validator()`` (like ``f0_registry()``) is built exactly once, also on concurrent first
+  access: the build runs under a lock (ADR-026).
 
 A pass is structural only: never runtime eligibility, source truth, human truth or current
 authorization (the semantic constraints C202 says JSON Schema does not prove stay their owners').
@@ -38,6 +44,7 @@ authorization (the semantic constraints C202 says JSON Schema does not prove sta
 from __future__ import annotations
 
 import math
+import threading
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
@@ -54,7 +61,7 @@ from referencing.jsonschema import DRAFT202012
 
 from engine.data.data00j0 import SchemaDocument, SchemaEntry, SchemaLookupError, SchemaRegistry
 from engine.data.data00j0.pointer import escape, resolve_pointer
-from engine.foundation.fund02.cjson import MAX_NUMERIC_TOKEN, Json, JsonNumber
+from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH, MAX_NUMERIC_TOKEN, Json, JsonNumber
 
 from .registry import QUALIFICATION, f0_registry
 
@@ -74,7 +81,8 @@ class SchemaValidatorError(ValueError):
 
 class InstanceError(TypeError):
     """The instance is not a plain JSON value (``dict``/``list``/``str``/``int``/finite
-    ``float``/``bool``/``None``); no validation result is produced for it."""
+    ``float``/``bool``/``None``, acyclic, at most ``MAX_NESTING_DEPTH`` containers deep, with no
+    surrogate code point in a string or member name); no validation result is produced for it."""
 
 
 @cache
@@ -122,7 +130,17 @@ def json_instance(value: Json) -> Any:
     number could pass ``type``, ``minimum`` or ``multipleOf`` checks the exact value fails).
 
     Raises ``InstanceError`` (never ``SchemaValidatorError``) for an inexact or out-of-range
-    number, a non-string member name or any other non-JSON value. Values are copied."""
+    number, a non-string member name, a surrogate code point, a cyclic or over-deep value or any
+    other non-JSON value. Values are copied."""
+    problems = _structure_problems(value, "", exact_numbers=True)
+    if problems:
+        raise InstanceError("; ".join(problems[:8]))
+    return _converted(value)
+
+
+def _converted(value: Json) -> Any:
+    """``json_instance`` after the structural check (acyclic and bounded, so the recursion
+    depth is at most ``MAX_NESTING_DEPTH``)."""
     if isinstance(value, JsonNumber):
         if value.exponent >= MAX_NUMERIC_TOKEN:
             raise InstanceError(f"{value.canonical()} is too large to convert exactly")
@@ -134,43 +152,85 @@ def json_instance(value: Json) -> Any:
             raise InstanceError(f"{value.canonical()} has no exactly equal JSON float")
         return converted
     if isinstance(value, dict):
-        names = [key for key in value if type(key) is not str]
-        if names:
-            raise InstanceError(f"member name {names[0]!r} is not a string")
-        return {key: json_instance(item) for key, item in value.items()}
+        return {key: _converted(item) for key, item in value.items()}
     if isinstance(value, list):
-        return [json_instance(item) for item in value]
-    problems = instance_problems(value)
-    if problems:
-        raise InstanceError("; ".join(problems[:8]))
+        return [_converted(item) for item in value]
     return value
 
 
 def instance_problems(instance: object, at: str = "") -> list[str]:
-    """Why ``instance`` is not a plain JSON value (empty: it is one)."""
+    """Why ``instance`` is not a plain JSON value (empty: it is one). Iterative and terminating:
+    a container met again on its own path is reported as a cycle, nesting deeper than
+    ``MAX_NESTING_DEPTH`` containers is reported where it occurs, and a container shared by two
+    paths (no cycle) is walked again only where it sits deeper than at every earlier walk (at
+    most ``MAX_NESTING_DEPTH`` walks each), its problems named at those paths."""
+    return _structure_problems(instance, at, exact_numbers=False)
+
+
+def _has_surrogate(text: str) -> bool:
+    """A surrogate code point (U+D800..U+DFFF): a lone surrogate, never Unicode scalar text."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return True
+    return False
+
+
+def _structure_problems(instance: object, at: str, *, exact_numbers: bool) -> list[str]:
+    """``instance_problems``; with ``exact_numbers`` a FUND02 ``JsonNumber`` is also accepted
+    (the input of ``json_instance``, which converts it)."""
     problems: list[str] = []
-    stack: list[tuple[object, str]] = [(instance, at)]
+    on_path: set[int] = set()
+    walked: dict[int, int] = {}  # container id -> the deepest depth it was walked at
+    # (node, pointer, containers enclosing it, leaving): a ``leaving`` item closes a container.
+    stack: list[tuple[object, str, int, bool]] = [(instance, at, 0, False)]
     while stack:
-        node, here = stack.pop()
-        if node is None or isinstance(node, (bool, str)):
+        node, here, depth, leaving = stack.pop()
+        where = here or "/"
+        if leaving:
+            on_path.discard(id(node))
+            walked[id(node)] = max(depth, walked.get(id(node), -1))
             continue
-        if type(node) is int:
+        if node is None or isinstance(node, bool):
+            continue
+        if isinstance(node, str):
+            if _has_surrogate(node):
+                problems.append(f"{where}: string holds a lone surrogate (not JSON text)")
+            continue
+        if type(node) is int or (exact_numbers and isinstance(node, JsonNumber)):
             continue
         if type(node) is float:
             if not math.isfinite(node):
-                problems.append(f"{here or '/'}: {node!r} is not a JSON number")
+                problems.append(f"{where}: {node!r} is not a JSON number")
             continue
-        if type(node) is dict:
+        # ``json_instance`` copies containers, so it also takes dict/list subclasses as before.
+        is_object = isinstance(node, dict) if exact_numbers else type(node) is dict
+        if not is_object and not (isinstance(node, list) if exact_numbers else type(node) is list):
+            problems.append(f"{where}: {type(node).__name__} is not a plain JSON value")
+            continue
+        if id(node) in on_path:
+            problems.append(f"{where}: cyclic reference to an enclosing container")
+            continue
+        if walked.get(id(node), -1) >= depth:
+            continue  # walked at least this deep already: nothing new to find
+        if depth >= MAX_NESTING_DEPTH:
+            problems.append(f"{where}: nested deeper than {MAX_NESTING_DEPTH} containers")
+            continue
+        on_path.add(id(node))
+        stack.append((node, here, depth, True))
+        children: list[tuple[object, str, int, bool]] = []
+        if isinstance(node, dict):
             for key, item in node.items():
                 if type(key) is not str:
-                    problems.append(f"{here or '/'}: member name {key!r} is not a string")
+                    problems.append(f"{where}: member name {key!r} is not a string")
                     continue
-                stack.append((item, f"{here}/{escape(key)}"))
-            continue
-        if type(node) is list:
-            stack.extend((item, f"{here}/{i}") for i, item in enumerate(node))
-            continue
-        problems.append(f"{here or '/'}: {type(node).__name__} is not a plain JSON value")
+                if _has_surrogate(key):
+                    problems.append(f"{where}: member name holds a lone surrogate (not JSON text)")
+                    continue
+                children.append((item, f"{here}/{escape(key)}", depth + 1, False))
+        elif isinstance(node, list):
+            children.extend((item, f"{here}/{i}", depth + 1, False) for i, item in enumerate(node))
+        stack.extend(reversed(children))
     return problems
 
 
@@ -457,7 +517,26 @@ def pattern_inventory(registry: SchemaRegistry) -> tuple[tuple[str, str], ...]:
     return tuple(found)
 
 
-@cache
+_F0_VALIDATOR_LOCK: Final = threading.Lock()
+_f0_validator: SchemaValidator | None = None
+
+
 def f0_validator() -> SchemaValidator:
-    """The validator over the composed 180-entry registry."""
-    return SchemaValidator(f0_registry())
+    """The validator over the composed 180-entry registry, built exactly once (also on
+    concurrent first access: the build runs under a lock; ADR-026)."""
+    global _f0_validator
+    validator = _f0_validator
+    if validator is None:
+        with _F0_VALIDATOR_LOCK:
+            validator = _f0_validator
+            if validator is None:
+                validator = SchemaValidator(f0_registry())
+                _f0_validator = validator
+    return validator
+
+
+def _reset_for_tests() -> None:
+    """Forget the built validator so a test can observe a first build (tests only)."""
+    global _f0_validator
+    with _F0_VALIDATOR_LOCK:
+        _f0_validator = None
