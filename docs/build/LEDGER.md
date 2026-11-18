@@ -22,7 +22,7 @@ projectStatus:   PAUSED             # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUS
 nextTicket:      ADMIN01A
 lastCompleted:   DATA00F1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T15:48:43Z
+updatedAt:       2026-11-18T16:13:19Z
 ```
 
 ## OPEN FINDINGS
@@ -90,6 +90,10 @@ updatedAt:       2026-11-18T15:48:43Z
 
 - 2026-11-18T15:48:43Z · F-031 · recovery · Docker responds (server 29.1.3); /System/Volumes/Data has 18,865,028 KiB available (about 18.0 GiB), below the operator's >20 GiB target. B34 cleanup not attempted; no volume listed, inspected or removed. Operator B37 will free space; recheck before cleanup. B35 harness correction remains ADMIN01A's. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
 
+- 2026-11-18T16:09:31Z · F-031 · recovery recheck · Docker 29.1.3 responds; /System/Volumes/Data has 14,226,452 KiB available (13.6 GiB). `docker volume ls -f dangling=true` lists only the protected named volume sig-web-nm: none of the seven B34 candidates is listed. No volume inspected or removed. Set differs from B34 and space remains below target; operator asked to confirm external cleanup and free space before PG verification. B35 remains owed. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T16:13:19Z · F-031 · cleanup disposition · Operator B40 confirms removal of the seven B34 volumes; this is operator-reported cleanup, consistent with their absence from the 16:09:31Z dangling-volume list, not a coordinator deletion. No repeat cleanup. Disk readiness still awaits operator space recovery and recheck; B35's harness fix/test remains owed inside ADMIN01A. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
+
 ## GATE DECISIONS
 
 <!-- Append rows at the END, newest last. date = `date -u +%FT%TZ` at receipt; answer = the operator's
@@ -137,10 +141,15 @@ updatedAt:       2026-11-18T15:48:43Z
 | 2026-11-18T15:48:43Z | ADMIN01A | disk-readiness | B37 | "I’ll free space; recheck before cleanup (Recommended)" (Codex ask-user reply; received at or before this clock read) | Recorder's reading: keep cleanup and PG tests stopped; operator frees space, then coordinator rechecks Docker and disk before B34. No resume instruction received. | decision |
 | 2026-11-18T15:48:43Z | ADMIN01A | branch-name | B38 | "Use admin01a-r2 (Recommended)" (Codex ask-user reply; received at or before this clock read) | Recorder's reading: create stevenvitali/enargeia-v09-admin01a-r2 from the verified chain tip 97cb4401; PR base remains stevenvitali/enargeia-v09-data00f1-r2. Never use or alter the prohibited closed SWE-2 admin01a branch. This authorizes branch preparation, not lifting the pause. | decision |
 
+| 2026-11-18T16:09:31Z | ADMIN01A | resume | B39 | "Resume the build from ADMIN01A" (Codex chat; first clock read on receipt) | Recorder's reading: lift B36's explicit pause; pauseRequested false, authorized drive resumes from ADMIN01A on B38's fresh branch. Disk/volume readiness and all pre-dispatch checks remain mandatory; this does not waive the B37 disk gate. | decision |
+
+| 2026-11-18T16:13:19Z | ADMIN01A | disk-readiness / cleanup-disposition | B40 | "I removed the seven; I’ll free more space" (Codex ask-user reply; first clock read on receipt) | Recorder's reading: B34 cleanup completed by the operator, supported by the seven candidates' absence from the prior dangling list; do not remove any other volume. Wait for space recovery and recheck before PG tests. B39 resume remains accepted; no repeat resume instruction needed. | confirmation |
+
 ## RETURN PASS
 
 | ticket | gates | what the operator must do | re-run line |
 |---|---|---|---|
+| ADMIN01A | pre-dispatch disk readiness (B37/B40, F-031) | Restore sufficient disk space (target >20 GiB); coordinator then rechecks before PG tests. B40 confirms the operator removed the seven B34 volumes; no further cleanup. B39 resume accepted; no code worker dispatched. | Resume ADMIN01A pre-dispatch checks, then implement-spec on the B38 branch |
 
 ## PHASE LOG — Round 1
 
@@ -202,3 +211,5 @@ updatedAt:       2026-11-18T15:48:43Z
 - 2026-11-18 — ADMIN01A harness-switch — devin-cli/claude-opus-5-5/coordinator → codex-desktop/model-not-exposed/coordinator at the DATA00F1 boundary · reason: operator requested this Codex coordinator recovery; the exact coordinator model ID is not exposed and is not inferred from available worker models. Operator: "Record the harness switch. If your harness/model differs from devin-cli/claude-opus-5-5, add a PHASE LOG `harness-switch` entry (old → new, reason, my words verbatim) and use `<harness>/<model-id>/coordinator` in CURRENT STATE and on every record and commit trailer." (Codex chat; recorded 2026-11-18T15:48:43Z). Installed agent-skills verified at e981ec57d487a2c41d416672483b5a4df15b1233, unchanged. Pause stays true pending the separate explicit resume instruction. · harness: codex-desktop/model-not-exposed/coordinator
 - 2026-11-18 — ADMIN01A correction — external-state reconciliation (read 2026-11-18T15:44:50Z–15:48:43Z): local and pushed DATA00F1 head 97cb4401; #22 → #21@784ead9f → #20@57d9f777 → main remain open, no off-stack open PR or merge since B36. GitHub and local origin/main both 6a9b4731 (operator's already-recorded #19 merge). Literal ancestor check is false: HEAD..origin/main contains only that merge commit; its merged parent 057154c4 is the merge-base and an ancestor of HEAD. This is the known #19 topology, not a new off-stack change. **Verify:** BUILD_INDEX/runs DATA00F1 present; tree validator and history 784ead9f..97cb4401 both 0 violations/0 warnings; ci: pass #22@97cb440 (check 44337448366) · stack: #21 #20 pass. Checkout editable import /Users/stevenvitali/Enargeia/engine/__init__.py verified with UV_PROJECT_ENVIRONMENT unset. No worktree created; lint and PG rerun remain owed. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
 - 2026-11-18 — ADMIN01A pause — B37 keeps disk cleanup/testing stopped pending operator space recovery; B38 permits fresh branch stevenvitali/enargeia-v09-admin01a-r2, created from 97cb4401 for coordinator records, with eventual PR base stevenvitali/enargeia-v09-data00f1-r2. Operator: "Start by recovering and reconciling, then report the situation and wait for my \"Resume the build from ADMIN01A\" before lifting the pause." No such instruction received; projectStatus PAUSED/pauseRequested true retained. No ticket worker, code change, volume cleanup, merge or push. Before dispatch: disk/Docker recheck, exact B34 cleanup, clean-worktree lint + full PG test, current CI, actual full-run fit on the available strongest worker model, and all ADMIN01A dated notes/B35. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
+- 2026-11-18 — ADMIN01A pause — B39 lifted the explicit B36 pause at 2026-11-18T16:09:31Z: operator "Resume the build from ADMIN01A" (Codex chat), pauseRequested false. Pre-dispatch immediately pauses at the separate disk/volume gate: Docker responds but only 13.6 GiB is free; the seven B34 anonymous volumes are absent from the dangling list, which contains only protected sig-web-nm. No deletion or external cleanup attribution inferred. RETURN PASS records the pending clarification; projectStatus PAUSED is gate-pending, blockedOn remains empty. Tracked checkout clean before this record, branch admin01a-r2; PR stack unchanged (#22@97cb440 → #21@784ead9f → #20@57d9f777). No worker, local PG run or source/external mutation. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
+- 2026-11-18 — ADMIN01A correction — B40 records operator cleanup of the seven B34 volumes (2026-11-18T16:13:19Z); no further cleanup is authorized or needed for those absent candidates. Disk gate remains pending space recovery; B39 resume stays accepted. Coordinator corrected its uncommitted returnPass-key error: an unstarted ticket is not marked landed; the readiness gate remains in the RETURN PASS table. Tree validator recheck 0 violations/0 warnings before this disposition; no skill changed. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
