@@ -31,9 +31,17 @@ D201 section 4.2 bounds only the *parse* token length and states no nesting boun
 encode-side token refusal and the 128-container bound are this implementation's.
 
 ``encode`` refuses, with ``CodecError``, anything it cannot render as parseable canonical bytes:
-a ``JsonNumber`` whose fields are not the canonical form (ADR-024), an object whose keys repeat,
-and a container whose iteration or member lookup fails. No other exception escapes it for a
-value built from the documented ``JsonValue`` types.
+a ``JsonNumber`` whose fields are not the canonical form (``reject_invalid_number``, ADR-024), an
+object whose keys repeat (``reject_duplicate_key``), and a container whose iteration or member
+lookup fails (``reject_unsupported_type``). No other exception escapes it for a value built from
+the documented ``JsonValue`` types. ``JsonNumber.as_decimal`` refuses an exponent outside what
+``Decimal`` can hold with ``reject_decimal_range`` (ADR-024).
+
+A ``JsonNumber`` refuses at construction, with ``reject_numeric_token_limit``, an exponent so large
+in magnitude that even its shortest canonical token (``1e`` plus the exponent's digits) would
+exceed ``MAX_NUMERIC_TOKEN``. The check compares integers and never converts the exponent to text,
+so no token is ever built from it (ADR-025). Every exponent ``parse``, ``from_int`` and
+``from_decimal`` produce is far inside that bound.
 """
 
 from __future__ import annotations
@@ -55,7 +63,12 @@ MAX_NESTING_DEPTH: Final = 128
 _BOM: Final = b"\xef\xbb\xbf"
 _NUMBER_TOKEN: Final = re.compile(r"(-)?(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?")
 # The only number tokens ``encode`` emits (checked on output, so a mutated value cannot slip by).
-_CANONICAL_NUMBER: Final = re.compile(r"0|-?[1-9](?:\.[0-9]*[1-9])?e-?(?:0|[1-9][0-9]*)")
+_CANONICAL_NUMBER: Final = re.compile(r"0|-?[1-9](?:\.[0-9]*[1-9])?e(?:0|-?[1-9][0-9]*)")
+# Exponents at or beyond this magnitude have at least MAX_NUMERIC_TOKEN - 1 decimal digits, so even
+# the shortest token ``1e<exponent>`` would exceed MAX_NUMERIC_TOKEN (ADR-025). A parsed token of
+# at most MAX_NUMERIC_TOKEN characters always yields a smaller exponent; Decimal's exponents are
+# smaller still. Integer comparison only: the exponent is never converted to text to check it.
+_EXPONENT_BOUND: Final = 10 ** (MAX_NUMERIC_TOKEN - 2)
 
 
 class CodecError(ValueError):
@@ -69,6 +82,15 @@ class CodecError(ValueError):
 
 def _reject(code: str, detail: str) -> NoReturn:
     raise CodecError(code, detail)
+
+
+def _check_exponent(exponent: int) -> None:
+    if not -_EXPONENT_BOUND < exponent < _EXPONENT_BOUND:
+        _reject(
+            "reject_numeric_token_limit",
+            f"exponent of about {exponent.bit_length()} bits: its canonical token exceeds "
+            f"{MAX_NUMERIC_TOKEN} characters",
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +115,7 @@ class JsonNumber:
             _reject("reject_invalid_number", f"digits {self.digits!r} is not a str")
         if type(self.exponent) is not int:
             _reject("reject_invalid_number", f"exponent {self.exponent!r} is not an int")
+        _check_exponent(self.exponent)  # before any repr or token could convert it (ADR-025)
         if self.digits == "":
             if self.negative or self.exponent != 0:
                 _reject("reject_invalid_number", "zero is unsigned with exponent 0")
@@ -140,6 +163,8 @@ class JsonNumber:
         return cls(bool(sign), stripped, exp10 + len(stripped) - 1)
 
     def canonical(self) -> str:
+        if type(self.exponent) is int:  # again here: a value mutated after construction
+            _check_exponent(self.exponent)
         if not self.digits:
             return "0"
         head, rest = self.digits[0], self.digits[1:]

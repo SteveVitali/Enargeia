@@ -141,12 +141,20 @@ _ADDED_SITES = {
 }
 
 
+def _imports_a_hash_module(text: str) -> bool:
+    """The guard's own reading (``_DigestScan.hashlib_imported``), so ``from hashlib import …``,
+    ``hmac`` and ``_hashlib`` count as well as ``import hashlib`` (ADR-025)."""
+    return _DigestScan(ast.parse(text)).hashlib_imported
+
+
 # The allowlisted modules that import a hash module (ADR-024 adds a non-hashing entry, whose
-# sorted-dumps sites alone are pinned; ``test_second_audit`` covers it).
+# sorted-dumps sites alone are pinned; ``test_second_audit`` covers it). A hashing entry whose
+# imports the added-site snippets cannot use fails the precondition below loudly, rather than
+# dropping out of the parametrization.
 _HASHING_ENTRIES = sorted(
     relative
     for relative in DUMPS_DIGEST_ALLOWLIST
-    if "import hashlib" in (ROOT / relative).read_text(encoding="utf-8")
+    if _imports_a_hash_module((ROOT / relative).read_text(encoding="utf-8"))
 )
 
 

@@ -83,7 +83,8 @@ def fixture_python_json_ascii_sha256(value: object) -> str:
     Refused with ``BindingError`` (ADR-024): a non-string object key (stdlib ``json`` would
     coerce ``1`` and ``True`` to the keys ``"1"`` and ``"true"``, so two different values would
     share one hash) and nesting deeper than ``cjson.MAX_NESTING_DEPTH`` containers (checked
-    iteratively before encoding, so no ``RecursionError`` escapes).
+    iteratively before encoding). A body within that bound, hashed from an ordinary call depth,
+    raises no ``RecursionError`` (ADR-025); no stronger claim is made.
     """
     _check_fixture_view(value)
     try:
@@ -91,8 +92,6 @@ def fixture_python_json_ascii_sha256(value: object) -> str:
                           allow_nan=False)  # fmt: skip
     except (TypeError, ValueError) as exc:
         _reject(f"value is not encodable under {FIXTURE_PYTHON_JSON_ASCII.id}: {exc}")
-    except RecursionError:  # only from a caller already near the interpreter limit
-        _reject(f"value is too deep to encode under {FIXTURE_PYTHON_JSON_ASCII.id} here")
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
