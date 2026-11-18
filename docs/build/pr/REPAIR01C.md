@@ -100,3 +100,70 @@ V05–V07 (value surrogate, member-name surrogate, nesting bound) re-run on the 
 **Verification** (on `132be00a`): data00f0 suite 169 tests (was 162: +2 concurrency scenarios, +5 tests); `make test` 1526 passed in 173.96s (PostgreSQL via Docker, none skipped); `make lint` clean in a clean detached worktree (ruff, format 139 files, mypy 63 files); `check-build-memory.sh .` 0 violations; `--range 57d9f777..HEAD` 0 violations (at `132be00a`; re-run after the records commit, see the PR body). CI: read by `ci-boundary.sh --pr 21 --stack` after push (PR body).
 
 **Records:** ADR-027 (new; ADR-026 untouched) and the regenerated index; `AGENTS.md` one sentence. `LEDGER.md`, `BUILD_INDEX.md`, `DEFERRALS.md` and the contract are not edited (no deferral opened or closed). Not re-stated in `AGENTS.md`: its plain-JSON clause ("a lone surrogate …, a cycle or nesting deeper than 128 containers is refused as non-JSON, ADR-026") does not yet list the shared-container and subclass refusals; the edit scope here was the FUND04 sentence only, so the coordinator may extend it.
+
+## Second audit and corrections (2026-11-18)
+
+**Verdict:** second independent audit of `ce8082ba` — **PASS-WITH-FIXES**: 0 blocker, 2 major, 3 minor, 2 nit (auditor model and effort unverified). All seven findings are applied in `1f56658b` and `28e533fe` (ADR-028, amends ADR-026 and ADR-027; ADR-026/027 untouched). Operator decision B32 ("Memoize $ref in-ticket (Recommended)") governs finding 2. `docs/build/LEDGER.md` is the coordinator's and is not touched. Repair worker: devin-cli/claude-opus-5-5/subagent (model self-reported as a Claude Opus model, effort not observable: both unverified, F-025). Dates from `date -u`.
+
+| # | sev | finding | disposition | tests (`test_repair01c_second_audit.py` unless named) | fail-before on `ce8082ba` |
+|---|---|---|---|---|---|
+| 1 | major | a `dict` subclass row passed the adapter (digest/order read `items()`, the validator `["instance"]`); `parsed.exact` never checked | fixed: `instance_problems` on the whole row first (one `body` problem, nothing else read), then `dict.__contains__`/`__getitem__`/`items`; artifact record bodies checked the same way; a case group must be exactly a `list`; the caller's exact row must pass `json_instance` and match the pinned original row digest and `C202_MEMBER_ORDER` (`record` problem), with no file read | `test_a_subclass_row_forgery_is_reported[/schema_instance_checks/0, /5]`, `test_a_forged_exact_parse_is_reported`, `test_the_exact_parse_is_held_to_the_pinned_digest_not_the_callers`, `test_a_subclass_artifact_record_body_is_reported`, `test_a_list_subclass_case_group_is_not_a_list` | all fail: `report.passed` was `True` for both forgeries; no `record` problem; record and group subclasses accepted |
+| 2 | major | exponential validation under recursive `IRExpression` (B32: memoize `$ref`) | fixed in `validator.py` only: per-call `ContextVar` memo of each `$ref` keyed by (node id, target id, base URI, dynamic scope) with identity guards, fresh copies of the pristine top-level errors per hit; `ValidationIssue.alternatives` converted lazily (absolute paths from the parent issue), equality/hash/repr by value; no work bound | differential: `test_memoized_results_equal_unmemoized_for_the_c202_cases_and_their_mutants`, `..._for_every_registered_schema`, `..._for_the_fund04_corpus`, `..._for_invalid_ir_chains[1–5]`, `..._for_valid_and_mixed_ir_chains`; (b) `test_a_deep_invalid_ir_chain_completes_quickly[8, 128]`; (c) `test_a_valid_128_level_ir_chain_stays_fast`; `test_the_memo_is_per_call_and_issues_are_immutable_values` | (b) `TimeoutError` at 5 s for 8 and 128 levels; differential tests error (no `_unmemoized_result` hook); (c) passes (characterization) |
+| 3 | minor | a shared-container row hung `run_c202_adapter` (hashed before refused) | fixed by finding 1's row check | `test_a_shared_container_row_is_refused_quickly_through_the_adapter` (subprocess, 5 s budget) | `TimeoutExpired` (killed at 5 s) |
+| 4 | minor | `validate(10**5000)` `ValueError`; adapter `ValueError` from DATA00J0's repr; `json_instance(JsonNumber(False,"1",-10**30))` `CodecError`; a key whose `repr` raises made the walk raise | fixed: plain `int`s beyond `sys.get_int_max_str_digits()` (4300) refused by `bit_length` + one comparison, never `str` (not 4000: the stdlib parser accepts up to 4300 digits, so 4000 would newly refuse parsed instances — the stop rule); exponents outside ±4096 and `CodecError` → `InstanceError`; an integral conversion beyond the limit refused; member names named by `type(key).__name__` | `test_an_over_long_integer_is_a_non_json_instance`, `test_an_over_long_integer_body_is_reported_by_the_adapter`, `test_json_instance_refuses_out_of_range_exponents_with_instance_error`, `test_json_instance_refuses_an_integer_beyond_a_lowered_limit`, `test_a_member_name_whose_repr_raises_is_reported` | `ValueError` (4300-digit limit) ×2; `CodecError`; no `InstanceError` under a lowered limit; `RuntimeError: no repr` |
+| 5 | minor | FUND04 accepts non-JSON values f0 refuses (route only) | recorded, FUND04 unchanged; routed to REPAIR01A via the coordinator: on 1,487 non-JSON mutants (lone surrogate, appended lone surrogate, lone-surrogate member name, trailing LF, `1.0`, `-0.0`, `2**70`, NaN, float of an int) FUND04 accepts while f0 refuses exactly 117 lone-surrogate and 117 appended-lone-surrogate string values, never a JSON-valid instance | `test_fund04_accepts_only_non_json_mutants_f0_refuses` (`FUND04_ONLY_ACCEPTS`) | passes (characterization of unchanged FUND04) |
+| 6 | nit | records | `AGENTS.md` DATA00F0 paragraph only: plain-JSON clause names shared-container, exact-type/subclass and large-int refusals, the memoized `$ref`/lazy alternatives and the adapter's row and exact checks; FUND04 sentence qualified. ADR-028 corrects ADR-026 §1 ("terminates on any input", "raises only `InstanceError`") and ADR-027 §1/§2/§4 | — | — |
+| 7 | nit | survivors V9, M4 | killing tests added | `test_int_and_json_number_subclasses_are_not_plain_json_values`, `test_member_pointers_refuses_a_cyclic_value[_cyclic_list, _cyclic_dict]` | V9 part passes (already refused); the `JsonNumber`-subclass part fails (accepted); M4 passes (characterization, decided by mutant M4) |
+
+**Fail-before** (the new file plus the changed `test_adapter.py`/`test_e1_repairs.py` on a detached `ce8082ba` worktree, `PYTHONPATH=<copy>`): new file **25 failed, 4 passed** (passes: `test_a_valid_128_level_ir_chain_stays_fast`, `test_fund04_accepts_only_non_json_mutants_f0_refuses`, `test_member_pointers_refuses_a_cyclic_value[both]` — characterization/decisiveness); the 5 changed existing tests also fail there.
+
+**Memoization differential:** memoized vs `_unmemoized_result` (memo off, pre-memo eager parent-chain conversion), compared as whole issue tuples (validity and every issue, nested alternatives, field for field, in order): 83 C202 bodies + 24 sampled mutants each (2,075); 180 entries × 17 generic instances (3,060); FUND04 World corpus + ≤40 mutants per record (354); 6 recursive IRExpression shapes; valid chains 1–6, 32, 128 levels; invalid chains 1–5 levels (5 levels: 162,860 issues). Run once outside the suite: 6 levels, 1,140,067 issues, **equal** (memo 0.002 s; unmemoized + eager 20.8 s; compare 4.8 s; 4 GB). All identical; no exact-reproduction stop arose. Registry re-check: 180 entries, `meta_schema_problems()=[]`, `ref_agreement_problems()=[]`.
+
+**Timing, `validate_entry` only (invalid / valid chain; levels as the auditor counts them):**
+| levels | `ce8082ba` | now |
+|---|---|---|
+| 1 | 0.0005 / 0.0001 s | 0.0004 / 0.0001 s |
+| 2 | 0.0031 / 0.0002 s | 0.0005 / 0.0002 s |
+| 3 | 0.027 / 0.0005 s | 0.0009 / 0.0003 s |
+| 4 | 0.235 / 0.002 s | 0.0009 / 0.0004 s |
+| 5 | 2.37 / 0.013 s | 0.0013 / 0.0005 s |
+| 6 | 19.8 / 0.11 s | 0.0014 / 0.0006 s |
+| 7 | >60 s (timeout) / 0.0009 s | 0.0017 / 0.0007 s |
+| 8 | >60 s (timeout) / 0.0011 s | 0.0019 / 0.0008 s |
+| 128 | >60 s (timeout) / 0.016 s | 0.037 / 0.015 s |
+
+**Mutation record** (detached copy at `1f56658b`, `PYTHONPATH=<copy>`, whole data00f0 suite with `-x`; the killing test is the first failure):
+| id | mutant | outcome | killing test |
+|---|---|---|---|
+| C1 | memo disabled (cache off) | killed | `test_a_deep_invalid_ir_chain_completes_quickly[8]` (5 s guard) |
+| C2 | key without the target, and the target-identity guard removed | killed | `test_adapter.py::test_all_83_cases_reach_their_expected_outcome` (and the registered-schema differential) |
+| C2b | key without the target, guard kept | **equivalent** (the guard re-evaluates on a target mismatch, so results are unchanged; only reuse is lost) | — |
+| C3 | cached errors returned uncopied (and stored uncopied) | killed | `test_memoized_results_equal_unmemoized_for_the_c202_cases_and_their_mutants` |
+| C4 | `_fresh` shares the path deques | killed | same differential |
+| C5 | memo not reset after the call | killed | `test_the_memo_is_per_call_and_issues_are_immutable_values` |
+| C6 | key without the instance id, guard kept | **equivalent** (the instance-identity guard re-evaluates on a mismatch; within a chain the latest entry per target is the next one asked for) | — |
+| L1 | lazy alternatives lose the parent's path prefix | killed | the C202 differential |
+| L2 | `ValidationIssue` equality ignores alternatives | killed | `test_the_memo_is_per_call_and_issues_are_immutable_values` |
+| W1 | walk over-long-int check removed | killed | `test_an_over_long_integer_is_a_non_json_instance` |
+| W2 | digit bound `>=` → `>` | killed | same (4301-digit boundary) |
+| W3 | negative exponent bound removed | killed | `test_json_instance_refuses_out_of_range_exponents_with_instance_error` |
+| W4 | `CodecError` → `InstanceError` mapping removed | **equivalent** (unreachable: inside ±4096 `as_decimal` cannot fail; defence in depth) | — |
+| W5 | `JsonNumber` exact type → `isinstance` | killed | `test_int_and_json_number_subclasses_are_not_plain_json_values` |
+| W6 | member name `repr` restored | killed | `test_a_member_name_whose_repr_raises_is_reported` |
+| W7 (V9) | `type(node) is int` → `isinstance` | killed | `test_int_and_json_number_subclasses_are_not_plain_json_values` |
+| W8 | conversion digit check removed | killed | `test_json_instance_refuses_an_integer_beyond_a_lowered_limit` |
+| A1 | row structure check removed | killed | `test_adapter.py::test_an_unencodable_body_is_reported_not_raised` (and the subclass forgeries) |
+| A2 | exact digest/order problem removed | killed | `test_adapter.py::test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass` |
+| A3 | exact-row subclass accepted | killed | `test_a_forged_exact_parse_is_reported` |
+| A4 | record body structure check removed | killed | `test_a_subclass_artifact_record_body_is_reported` |
+| A5 | group exact `list` → `isinstance` | killed | `test_a_list_subclass_case_group_is_not_a_list` |
+| A6 | exact order pin removed | killed | `test_e1_repairs.py::test_a_member_reordered_body_is_reported` |
+| A7 | exact digest compared with the caller's assignment | **survived first pass** → killed by the added `test_the_exact_parse_is_held_to_the_pinned_digest_not_the_callers` (re-run killed) | that test |
+| M4 | `member_pointers` list depth guard removed | killed | `test_member_pointers_refuses_a_cyclic_value[_cyclic_list]` |
+Totals: 25 mutants, 22 killed (A7 after its killing test), 3 equivalent (C2b, C6, W4), 0 survivors.
+
+**Changed existing tests (flagged; ADR-028 Consequences):** `test_adapter.py::test_an_unencodable_body_is_reported_not_raised` (the NaN row is refused whole: one problem naming the NaN), `::test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass` (the forged exact parse adds a per-case `record` problem), `test_e1_repairs.py::test_a_member_reordered_body_is_reported`, `::test_a_member_reordered_row_is_reported`, `::test_a_nested_member_reorder_of_an_artifact_is_reported` (each consistent forgery rewrote the exact parse, now reported before the unchanged order problem). Intent kept; no fixture, expected value, pinned digest, `C202_ASSIGNMENTS`, row digest or `C202_MEMBER_ORDER` changed. `ValidationIssue` is now a hand-written immutable slotted class (value equality/hash/repr unchanged; `from_error` signature unchanged). `jsonschema` is still called only in `validator.py`; no second validator. No consumer outside DATA00F0's tests.
+
+**Verification** (on `28e533fe`): data00f0 suite 198 tests (was 169; +29); `make test` **1555 passed** in 191.94 s (PostgreSQL via Docker, none skipped); `make lint` clean in a clean detached worktree (ruff, format 140 files, mypy 63 files); `check-build-memory.sh .` and `--range 57d9f777..HEAD`: see the PR body (run on the records commit). CI: `ci-boundary.sh --pr 21 --stack` after push (PR body).
+
+**Records:** ADR-028 (new) and the regenerated index; `AGENTS.md` DATA00F0 paragraph. `LEDGER.md`, `BUILD_INDEX.md`, `DEFERRALS.md` and the contract are not edited. Routed: finding 5's FUND04 side (lone surrogates) to REPAIR01A via the coordinator.
