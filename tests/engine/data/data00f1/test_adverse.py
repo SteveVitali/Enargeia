@@ -149,10 +149,10 @@ def test_a_body_that_fails_its_schema_is_reported(rebuild: Rebuild) -> None:
 
 def test_a_wrong_reference_is_reported(rebuild: Rebuild) -> None:
     def change(doc: Any) -> None:
-        doc["records"][178]["body"]["last_transition_ref"]["version"] = "2"
+        doc["records"][150]["body"]["component_receipts"][0]["version"] = "2"
 
     corpus = rebuild(E201, change)
-    at = f"{E201}#/records/178/body/last_transition_ref"
+    at = f"{E201}#/records/150/body/component_receipts/0"  # ADR-032: 178's ref is now pinned
     assert any(
         p.code == "reference" and p.detail.startswith(f"{at}: unresolved") for p in corpus.problems
     )
@@ -185,7 +185,7 @@ def test_the_pinned_unresolved_set_is_an_exact_oracle(
     flipped = {**pinned, at: (ResolutionStatus.CONFLICT, "test")}
     monkeypatch.setattr(factory, "EXPECTED_UNRESOLVED", flipped)
     assert any("pinned conflict" in p.detail for p in build_corpus(c202_fixture).problems)
-    resolved_at = f"{E201}#/records/178/body/last_transition_ref"
+    resolved_at = f"{E201}#/records/150/body/component_receipts/0"  # ADR-032 (B33)
     monkeypatch.setattr(
         factory, "EXPECTED_UNRESOLVED", {**pinned, resolved_at: (ResolutionStatus.UNRESOLVED, "t")}
     )
@@ -393,36 +393,20 @@ def test_an_inner_artifact_is_verified_on_its_own(
     )
 
 
-class _Reordering:
-    """A C202 registry that also answers for one D201 registry addition, with its body's members
-    in another order (same fixture digest, which sorts members)."""
+def test_equal_digest_bodies_that_differ_are_a_conflict(rebuild: Rebuild) -> None:
+    """Two registry bodies under one identity with the same fixture digest (the codec sorts
+    members) but another member order are a conflict. ADR-032: a C202 answer is now always the
+    committed node, so the second body is a reordered duplicate D201 registry addition."""
+    holder: dict[str, Any] = {}
 
-    def __init__(self, real: Any, row: Any) -> None:
-        self.real, self.row = real, row
+    def change(doc: Any) -> None:
+        row = copy.deepcopy(doc["registry_additions"][10])
+        holder["ref"] = row["ref"]
+        row["body"] = dict(reversed(list(row["body"].items())))
+        doc["registry_additions"].append(row)
 
-    def resolve(self, ref: Any) -> Any:
-        from engine.foundation.fund02.refs import C202ArtifactRef
-
-        if (ref.kind, ref.id, ref.version, ref.digest) != tuple(self.row["ref"].values()):
-            return self.real.resolve(ref)
-        identity = C202ArtifactRef(ref.id, ref.version, ref.kind, "1", ref.digest)
-        body = dict(reversed(list(self.row["body"].items())))
-        record = dataclasses.make_dataclass("R", ["identity", "pointer", "_b"])(
-            identity, "/x", body
-        )
-        return _with_body(record)
-
-
-def test_equal_digest_bodies_that_differ_are_a_conflict(
-    c202_fixture: Any, source_bytes: dict[str, bytes]
-) -> None:
-    import json
-
-    from engine.data.data00f1.factory import load_sources
-
-    row = json.loads(source_bytes[D201])["registry_additions"][10]
-    resolver = ReferenceResolver(load_sources(), _Reordering(c202_fixture.registry, row))
-    resolution, body = resolver.resolve(row["ref"], "test")
+    corpus = rebuild(D201, change)
+    resolution, body = corpus.resolver.resolve(holder["ref"], "test")
     assert resolution.status is ResolutionStatus.CONFLICT and body is None
     assert "differ" in resolution.detail
 

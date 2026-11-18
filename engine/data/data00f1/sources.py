@@ -30,6 +30,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Final
 
 from engine.foundation.fund02 import cjson
@@ -141,7 +142,12 @@ def typed_problems(expected: Any, actual: object, *, key_order: bool = True) -> 
     """Every difference between two JSON values: value, exact JSON type (``True`` is not ``1``,
     a number is an exact ``int`` or ``JsonNumber`` of equal value, never a float or bool), object
     key order (unless ``key_order=False``: member set only), array order and length, null. Either
-    side may be an exact FUND02 value or a plain ``json`` value. Empty: the same value."""
+    side may be an exact FUND02 value or a plain ``json`` value. Empty: the same value.
+
+    A plain ``float`` is refused on purpose, even an exactly representable one such as ``0.5``
+    (ADR-032): the stdlib view is the subject the declared fixture codec hashes, and a float there
+    is a binary approximation whose text the codec re-renders, so no selected or compared body may
+    carry one. Exact non-integers stay comparable as FUND02 ``JsonNumber`` values."""
     problems: list[str] = []
     stack: list[tuple[object, object, str]] = [(expected, actual, "")]
     while stack:
@@ -177,3 +183,23 @@ def _number(value: object) -> int | Decimal | None:
     if type(value) is JsonNumber:
         return value.as_decimal()
     return None
+
+
+def freeze(value: Any) -> Any:
+    """A read-only copy of a plain JSON value: objects become ``MappingProxyType`` over a fresh
+    dict, arrays tuples (idempotent). Handles keep only frozen values, so no mutable state is
+    reachable from them (ADR-032); ``thaw`` returns the plain value."""
+    if type(value) in (dict, MappingProxyType):
+        return MappingProxyType({k: freeze(v) for k, v in value.items()})
+    if type(value) in (list, tuple):
+        return tuple(freeze(v) for v in value)
+    return value
+
+
+def thaw(value: Any) -> Any:
+    """A fresh plain JSON value (``dict``/``list``) of a ``freeze`` result, member order kept."""
+    if type(value) is MappingProxyType:
+        return {k: thaw(v) for k, v in value.items()}
+    if type(value) is tuple:
+        return [thaw(v) for v in value]
+    return value

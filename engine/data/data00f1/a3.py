@@ -54,9 +54,11 @@ from .sources import (
     FixtureDocument,
     FixtureSourceError,
     PointerError,
+    freeze,
     load,
     read_bytes,
     resolve_pointer,
+    thaw,
     typed_problems,
 )
 
@@ -103,7 +105,7 @@ class A3HistoricalUnavailable(LookupError):
 
 @dataclass(frozen=True, slots=True)
 class A3GenerationInputs:
-    """The prepared A3 inputs (deep copies; immutable handle)."""
+    """The prepared A3 inputs (immutable handle: values held frozen, returned as fresh copies)."""
 
     wrapper_digest: str
     closure: tuple[Resolution, ...]
@@ -111,13 +113,17 @@ class A3GenerationInputs:
     _fields: Mapping[str, Any] = field(repr=False)
     qualification: str = QUALIFICATION
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "_wrapper", freeze(self._wrapper))
+        object.__setattr__(self, "_fields", freeze(self._fields))
+
     def wrapper(self) -> Any:
         """The entire original records/150 wrapper, unchanged (historical fields included)."""
-        return copy.deepcopy(self._wrapper)
+        return thaw(self._wrapper)
 
     def current(self, name: str) -> Any:
         """One of the four consumed current fields by its binding name (``CONSUMED_FIELDS``)."""
-        return copy.deepcopy(self._fields[name])
+        return thaw(self._fields[name])
 
 
 def load_binding(data: bytes | None = None) -> Any:
@@ -172,6 +178,9 @@ def prepare_a3_inputs(
     record = corpus.record(f"{E201_STATE.path}#{TARGET_SELECTOR}")
     if record.problems:
         raise A3PreparationError("wrapper", "; ".join(p.detail for p in record.problems))
+    if not corpus.passed:  # a corpus with any problem or a caller's validator (ADR-032)
+        detail = "; ".join(p.detail for p in corpus.problems) or "not validated by f0_validator()"
+        raise A3PreparationError("corpus", f"the corpus did not pass: {detail}")
     wrapper = record.body()
     # A3-WRAPPER-DIGEST: the entire wrapper body under the binding's whole-body digest, first.
     try:

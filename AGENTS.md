@@ -255,10 +255,12 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   `f0_validator()`). Per record it checks the exact node (per-record fixture-codec pin, both parsed views equal), its own identity
   only through FUND02 (E201 wrapper whole-body digest; D201 registry additions `verify_fixture_identity`; D201 artifacts
   `verify_logical_artifact`), its declared schema only through `f0_validator` (15 records; the rest say why not) and every
-  `{kind,id,version,digest}` reference over the declared registries (C202 via the caller's SEM00F `registry.resolve` and
-  `verify_fixture_identity` on the full record; D201; E201 whole body or a wrapper body's own D201 artifact). The 26 unresolved
-  occurrences are a pinned oracle (`EXPECTED_UNRESOLVED`, D-DATA00F1-1); any other is a problem. `inventory_problems(expected,
-  corpus)` checks a caller's selection list. `a3.prepare_a3_inputs(corpus)` supplies the records/150 wrapper verified against the
+  `{kind,id,version,digest}` reference over the declared registries (C202 located by the caller's SEM00F `registry.resolve`,
+  never trusted: identity equal to the reference, `verify_fixture_identity` on the full record, and the record equal to the
+  committed node and identity at its pointer in the DATA00F0-registered C202 bytes; D201; E201 whole body only, never a
+  wrapper body's inner artifact: operator decision B33, ADR-032). The 28 unresolved occurrences are a pinned oracle
+  (`EXPECTED_UNRESOLVED`, D-DATA00F1-1/-5); any other is a problem. Handles hold frozen values; floats are refused. `inventory_problems(expected,
+  corpus)` checks a caller's selection list. `a3.prepare_a3_inputs(corpus)` (refused unless `corpus.passed`) supplies the records/150 wrapper verified against the
   pinned A3 binding's whole-body digest, the four fixed current fields and their complete transitive current closure (no selector,
   phase or scope input); `a3.resolve_historical_scope_vector` always raises `A3HistoricalUnavailable` (fixture-content/1 missing).
   Never edit the pins, fixtures or the binding to pass a test; the package never imports SEM00F or DATA00J0. Static fixture

@@ -64,9 +64,11 @@ from .sources import (
     SOURCE_DOCUMENTS,
     LoadedDocument,
     PointerError,
+    freeze,
     load,
     read_bytes,
     resolve_pointer,
+    thaw,
     typed_problems,
 )
 
@@ -79,16 +81,22 @@ QUALIFICATION: Final = (
 )
 
 # The reference occurrences of the committed corpus that do not resolve, each with its status and
-# reason (ADR-031 §5). A frozen oracle over the pinned bytes: any other unresolved or conflicting
-# reference, a pinned one that now resolves, or one with another status is a problem. Their
-# resolution is owed by the records' semantic owners (D-DATA00F1-1, D-DATA00F1-3).
+# reason (ADR-031 §5; ADR-032). A frozen oracle over the pinned bytes: any other unresolved or
+# conflicting reference, a pinned one that now resolves, or one with another status is a problem.
+# Their resolution is owed by the records' semantic owners (D-DATA00F1-1, D-DATA00F1-3,
+# D-DATA00F1-5).
 _D201 = "docs/design/engine-phase2/D201-fixtures.json#"
 _D202 = "docs/design/engine-phase2/D202-fixtures.json#"
 _E201 = "docs/design/engine-phase2/E201-backend-fixture-state.json#"
 _PLACEHOLDER = "all-zero schema-example placeholder digest: never an exact body"
+_INNER = (
+    "names an E201 wrapper body's own inner D201 /artifact identity; E201 fixture-state refs "
+    "resolve only against records whole_body hashes (operator decision B33, ADR-032; the inner "
+    "identity is a REC.2 candidate erratum, D-DATA00F1-5)"
+)
 _REPAIR_PLAN = (
-    "RepairPlan repair-plan-control's own /artifact digest is reproduced by no registered FUND02 "
-    "subject, so the E201 records/174 body does not verify under that identity"
+    _INNER + "; also, RepairPlan repair-plan-control's own /artifact digest is reproduced by no "
+    "registered FUND02 subject (D-DATA00F1-3)"
 )
 _RECORD_DIGEST = (
     "AssertionVersion named by an accepted envelope's record_digest; no declared registry holds "
@@ -178,8 +186,12 @@ EXPECTED_UNRESOLVED: Final[Mapping[str, tuple[ResolutionStatus, str]]] = Mapping
         ),
         _D201 + "/correction_registry/8/roots/0": (ResolutionStatus.UNRESOLVED, _RECORD_DIGEST),
         _D201 + "/correction_registry/8/roots/1": (ResolutionStatus.UNRESOLVED, _RECORD_DIGEST),
-        _E201 + "/records/178/body/plan_ref": (ResolutionStatus.CONFLICT, _REPAIR_PLAN),
-        _E201 + "/records/177/body/plan_ref": (ResolutionStatus.CONFLICT, _REPAIR_PLAN),
+        # Operator decision B33 (ADR-032): these four were resolved (2) or conflicting (2)
+        # through ADR-031 §5's E201 inner-artifact registry, which is removed.
+        _E201 + "/records/178/body/plan_ref": (ResolutionStatus.UNRESOLVED, _REPAIR_PLAN),
+        _E201 + "/records/177/body/plan_ref": (ResolutionStatus.UNRESOLVED, _REPAIR_PLAN),
+        _E201 + "/records/216/body/delivery_ref": (ResolutionStatus.UNRESOLVED, _INNER),
+        _E201 + "/records/178/body/last_transition_ref": (ResolutionStatus.UNRESOLVED, _INNER),
     }
 )
 
@@ -222,7 +234,8 @@ class Problem:
 
 @dataclass(frozen=True, slots=True)
 class CorpusRecord:
-    """One materialized corpus record (immutable; bodies are returned as deep copies)."""
+    """One materialized corpus record (immutable: the node is held frozen, ``sources.freeze``,
+    and ``body()`` returns a fresh plain copy)."""
 
     spec: CorpusSpec
     identity_digest: str  # the record's own digest, verified ('' when it failed)
@@ -235,9 +248,12 @@ class CorpusRecord:
     def location(self) -> str:
         return self.spec.location
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "_plain", freeze(self._plain))
+
     def body(self) -> Any:
-        """A fresh deep copy of the exact selected node (stdlib view, source member order)."""
-        return copy.deepcopy(self._plain)
+        """A fresh copy of the exact selected node (stdlib view, source member order)."""
+        return thaw(self._plain)
 
 
 @dataclass(frozen=True, slots=True)

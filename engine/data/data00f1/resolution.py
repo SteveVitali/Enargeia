@@ -10,19 +10,22 @@ additions; E201 fixture-state refs resolve only against records whole_body hashe
   (this package never imports SEM00F). A C202 ``ArtifactRef`` (it carries ``schema_version``), a
   C201 ``Ref`` or a D201-shaped ``VersionRef`` is looked up only through
   ``fixture.registry.resolve`` (complete identity and the reference forms the journey itself uses)
-  and its body is then verified through FUND02's ``verify_fixture_identity`` under the C202 logical
-  subject: the full record minus only ``/artifact/digest`` (ADR-022). Nothing here strips a digest
+  and nothing the caller's registry returns is trusted (ADR-032): the record's identity must be
+  exactly the reference (kind, id, version, digest; ``schema_version`` for an ``ArtifactRef``, the
+  digest hex for a C201 ``Ref``), its body must verify through FUND02's ``verify_fixture_identity``
+  under the C202 logical subject (the full record minus only ``/artifact/digest``, ADR-022), and
+  its pointer must name a registry body of the C202 bytes registered in DATA00F0 (SHA-256-pinned,
+  parsed by FUND02) whose committed identity is that identity and whose node is typed-equal, with
+  member order, to the body. The resolved body is the committed node. Nothing here strips a digest
   or builds a C202 ref from another form;
 * **D201.registry_additions** — exact ``ref`` 4-tuple; ``verify_fixture_identity(ref, body)``
   (declared fixture codec over the whole body);
 * **D201.correction_registry** — exact ``/artifact`` 4-tuple; ``verify_logical_artifact``;
 * **E201.records** — exact (kind, id, version, ``body_sha256``) of a wrapper with ``digest_rule:
-  whole_body``; ``verify_fixture_identity`` over its ``/body`` (whole body);
-* **E201.records/body/artifact** — a D201/D202 artifact reference whose exact body is an E201
-  wrapper's ``/body``: exact match of that body's own ``/artifact`` 4-tuple, verified by the
-  wrapper's whole-body digest and then ``verify_logical_artifact`` (ADR-031 §5: the E201 records
-  name each other this way, e.g. RepairRun → RepairTransition; the "only whole_body" clause
-  governs references to a wrapper's own identity).
+  whole_body``; ``verify_fixture_identity`` over its ``/body`` (whole body). E201 fixture-state
+  references resolve only against these whole-body hashes: a wrapper body's own inner D201
+  ``/artifact`` identity is not a registry (operator decision B33, ADR-032, superseding ADR-031
+  §5), so a reference naming it is unresolved (pinned by the factory; REC.2, D-DATA00F1-5).
 
 Native rows and D202 scenario registry additions hold no versioned body: native references are
 unversioned ``{kind, id}`` (their owner's native relation, not resolved here) and the D202
@@ -35,26 +38,40 @@ kind/id-only lookup and no substitution. Static identity conformance only.
 
 from __future__ import annotations
 
-import copy
+import re
 from collections import deque
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Final, Protocol
 
+from engine.data.data00f0 import f0_validator
 from engine.foundation.fund02.producers import (
     BindingError,
     verify_fixture_identity,
     verify_logical_artifact,
 )
-from engine.foundation.fund02.refs import C201Ref, C202ArtifactRef, RefError, VersionRef
+from engine.foundation.fund02.refs import (
+    C202_SCHEMA_ID,
+    C201Ref,
+    C202ArtifactRef,
+    RefError,
+    VersionRef,
+)
 
 from .sources import (
     D201_FIXTURES,
     E201_STATE,
+    FixtureDocument,
     FixtureSourceError,
     LoadedDocument,
+    PointerError,
     escape,
+    freeze,
+    load,
+    read_bytes,
+    resolve_pointer,
+    thaw,
     typed_problems,
 )
 
@@ -62,16 +79,15 @@ C202_REGISTRY: Final = "C202"
 D201_ADDITIONS: Final = "D201.registry_additions"
 D201_CORRECTIONS: Final = "D201.correction_registry"
 E201_RECORDS: Final = "E201.records"
-E201_ARTIFACTS: Final = "E201.records/body/artifact"
-REGISTRY_ORDER: Final = (
-    C202_REGISTRY,
-    D201_ADDITIONS,
-    D201_CORRECTIONS,
-    E201_RECORDS,
-    E201_ARTIFACTS,
-)
+REGISTRY_ORDER: Final = (C202_REGISTRY, D201_ADDITIONS, D201_CORRECTIONS, E201_RECORDS)
 PLACEHOLDER_DIGEST: Final = "0" * 64
-C202_SOURCE_PATH: Final = "docs/design/engine-phase2/C202-contracts.json"
+# The two C202 registry body locations SEM00F indexes: a journey artifact's instance (its own
+# identity at /artifact) and a scenario-registry row's body (its identity on the row).
+_C202_BODY: Final = re.compile(
+    r"/x_review_journey/(?:(?P<artifact>artifacts/(?:0|[1-9][0-9]*)/instance)"
+    r"|(?P<row>scenario_registry/(?:0|[1-9][0-9]*))/body)"
+)
+_C202_IDENTITY: Final = ("id", "version", "kind", "schema_version", "digest")
 _REF_KEYS: Final = frozenset({"kind", "id", "version", "digest"})
 _C202_KEYS: Final = _REF_KEYS | {"schema_version"}
 
@@ -117,9 +133,8 @@ class Resolution:
 class _Body:
     registry: str
     location: str
-    plain: Any  # the stdlib view (fixture codec subject)
+    plain: Any  # the stdlib view (fixture codec subject), frozen (``sources.freeze``)
     exact: Any  # the FUND02 view (logical-artifact/1 subject), or None
-    wrapper: dict[str, Any] | None = None  # E201 inner artifact: the wrapper's whole-body ref
 
 
 def reference_occurrences(
@@ -151,11 +166,20 @@ def self_identity_pointers(node: Any) -> frozenset[str]:
     return frozenset(own)
 
 
+def c202_document() -> LoadedDocument:
+    """The C202 bytes registered in DATA00F0 (``f0_validator``'s own registry, never a caller's),
+    hashed before parsing and parsed by FUND02 (``sources.load``)."""
+    entry = f0_validator().registry.document(uri=C202_SCHEMA_ID)
+    document = FixtureDocument(entry.path, entry.sha256)
+    return load(document, read_bytes(document))
+
+
 class ReferenceResolver:
     """Resolves references over the four declared registries (see the module doc)."""
 
     def __init__(self, documents: Mapping[str, LoadedDocument], c202: C202Registry) -> None:
         self._c202 = c202
+        self._c202_document = c202_document()
         self._index: dict[tuple[str, str, str, str], list[tuple[str, _Body]]] = {}
         try:
             self._build(documents)
@@ -169,7 +193,7 @@ class ReferenceResolver:
             self._add(
                 D201_ADDITIONS,
                 ref,
-                f"{D201_FIXTURES.path}#/registry_additions/{i}",
+                f"{D201_FIXTURES.path}#/registry_additions/{i}/body",  # the indexed node
                 row["body"],
                 None,
             )
@@ -189,24 +213,12 @@ class ReferenceResolver:
             ref = {**{k: row[k] for k in ("kind", "id", "version")}, "digest": row["body_sha256"]}
             location = f"{E201_STATE.path}#/records/{i}/body"
             self._add(E201_RECORDS, ref, location, row["body"], None)
-            body = row["body"]
-            artifact = body.get("artifact") if type(body) is dict else None
-            if type(artifact) is dict and set(artifact) == _REF_KEYS:
-                exact = e201.exact["records"][i]  # type: ignore[index,call-overload]
-                self._add(E201_ARTIFACTS, artifact, location, body, exact, wrapper=ref)
 
-    def _add(
-        self,
-        registry: str,
-        ref: Any,
-        location: str,
-        plain: Any,
-        exact: Any,
-        wrapper: Mapping[str, Any] | None = None,
-    ) -> None:
+    def _add(self, registry: str, ref: Any, location: str, plain: Any, exact: Any) -> None:
         key = (ref["kind"], ref["id"], ref["version"], ref["digest"])
-        body = _Body(registry, location, plain, exact, dict(wrapper) if wrapper else None)
-        self._index.setdefault(key, []).append((registry, body))
+        self._index.setdefault(key, []).append(
+            (registry, _Body(registry, location, freeze(plain), exact))
+        )
 
     def resolve(self, value: Mapping[str, Any], at: str = "") -> tuple[Resolution, Any]:
         """Resolve one reference object; returns the outcome and (when resolved) a deep copy of
@@ -246,7 +258,7 @@ class ReferenceResolver:
             return Resolution(at, key, form, ResolutionStatus.UNRESOLVED, detail=detail), None
         first = candidates[0]
         for other in candidates[1:]:
-            if typed_problems(first.plain, other.plain):
+            if typed_problems(thaw(first.plain), thaw(other.plain)):
                 return Resolution(
                     at,
                     key,
@@ -259,27 +271,69 @@ class ReferenceResolver:
         resolution = Resolution(
             at, key, form, ResolutionStatus.RESOLVED, first.registry, first.location
         )
-        return resolution, copy.deepcopy(first.plain)
+        return resolution, thaw(first.plain)
 
     def _from_c202(
         self, ref: C202ArtifactRef | C201Ref | VersionRef, notes: list[str]
     ) -> tuple[_Body | None, str]:
-        """The C202 registry body with exactly this identity, verified (or a conflict)."""
+        """The committed C202 registry body with exactly this identity, verified (or a conflict).
+        The caller's registry only locates it; every answer is checked (ADR-032)."""
         try:
             record = self._c202.resolve(ref)
         except LookupError as exc:  # SEM00F FixtureResolutionError
             notes.append(f"C202: {exc}")
             return None, ""
+        identity, pointer = record.identity, record.pointer
+        location = f"{self._c202_document.document.path}#{pointer}"
+        if type(identity) is not C202ArtifactRef:
+            return None, f"{location}: the registry identity is not a C202 ArtifactRef"
+        want: tuple[str, ...] = (ref.kind, ref.id, ref.version)
+        want += (ref.digest.hex if isinstance(ref, C201Ref) else ref.digest,)
+        have: tuple[str, ...] = (identity.kind, identity.id, identity.version, identity.digest)
+        if isinstance(ref, C202ArtifactRef):
+            want, have = (*want, ref.schema_version), (*have, identity.schema_version)
+        if have != want:
+            return None, f"{location}: registry identity {have} is not the reference {want}"
         body = record.body()
-        location = f"{C202_SOURCE_PATH}#{record.pointer}"
         try:
             # Exactly FUND02's repaired C202 check: the full record under the C202 logical
-            # subject, through the record's own complete identity (never a stripped copy). SEM00F's
-            # resolve already required that identity to equal the ref (digest, schema_version).
-            verify_fixture_identity(record.identity, body)
+            # subject, through the record's own complete identity (never a stripped copy).
+            verify_fixture_identity(identity, body)
         except BindingError as exc:
             return None, f"{location} does not verify under the C202 logical subject: {exc}"
-        return _Body(C202_REGISTRY, location, body, None), ""
+        committed, problem = self._committed_c202(pointer, identity)
+        if problem:
+            return None, f"{location}: not the committed C202 registry body: {problem}"
+        differ = typed_problems(committed, body)
+        if differ:
+            return None, f"{location}: the body differs from the committed C202 node: {differ}"
+        return _Body(
+            C202_REGISTRY,
+            location,
+            freeze(resolve_pointer(self._c202_document.plain, pointer)),
+            None,
+        ), ""
+
+    def _committed_c202(self, pointer: str, identity: C202ArtifactRef) -> tuple[Any, str]:
+        """The exact FUND02 node at ``pointer`` of the registered C202 bytes, when ``pointer`` is
+        a registry body location whose committed identity is ``identity`` ('' problem)."""
+        match = _C202_BODY.fullmatch(pointer) if type(pointer) is str else None
+        if match is None:
+            return None, f"{pointer!r} is not a C202 registry body location"
+        document = self._c202_document.exact
+        try:
+            node = resolve_pointer(document, pointer)
+            if match["artifact"]:
+                owner = resolve_pointer(node, "/artifact")
+            else:
+                owner = resolve_pointer(document, f"/x_review_journey/{match['row']}")
+            committed = tuple(resolve_pointer(owner, f"/{k}") for k in _C202_IDENTITY)
+        except PointerError as exc:
+            return None, str(exc)
+        expected = (identity.id, identity.version, identity.kind, identity.schema_version)
+        if committed != (*expected, identity.digest):
+            return None, f"committed identity {committed} is not the registry identity"
+        return node, ""
 
     def closure(self, start: list[tuple[str, dict[str, Any]]]) -> tuple[Resolution, ...]:
         """Every reference reachable from ``start`` (``(at, ref)`` pairs), following each resolved
@@ -329,12 +383,8 @@ def _verify(registry: str, ref: VersionRef, body: _Body) -> str:
     try:
         if registry == D201_CORRECTIONS:
             verify_logical_artifact(ref, body.exact)
-        elif registry == E201_ARTIFACTS:  # the wrapper's whole body, then its own artifact
-            assert body.wrapper is not None
-            verify_fixture_identity(VersionRef.from_json(body.wrapper), body.plain)
-            verify_logical_artifact(ref, body.exact["body"])
         else:  # registry additions and E201 whole-body wrappers: the whole body
-            verify_fixture_identity(ref, body.plain)
+            verify_fixture_identity(ref, thaw(body.plain))
     except BindingError as exc:
         return f"{body.location} does not verify under {registry}'s rule: {exc}"
     return ""

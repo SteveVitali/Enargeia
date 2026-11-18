@@ -210,8 +210,7 @@ def test_every_reference_is_resolved_or_pinned(corpus: FixtureCorpus) -> None:
         "D201.registry_additions",
         "D201.correction_registry",
         "E201.records",
-        "E201.records/body/artifact",
-    }
+    }  # ADR-032 (B33): no E201 inner-artifact registry
     placeholders = [at for at, (_, d) in unresolved.items() if d.startswith("all-zero")]
     assert len(placeholders) == 3
 

@@ -37,3 +37,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-029](ADR-029-repair01c-recheck-corrections-amends-adr-028.md) | REPAIR01C recheck corrections (amends ADR-028) | REPAIR01C | Accepted |
 | [ADR-030](ADR-030-repair01c-final-recheck-corrections-amends-adr-029.md) | REPAIR01C final recheck corrections (amends ADR-029) | REPAIR01C | Accepted |
 | [ADR-031](ADR-031-data00f1-exact-shared-immutable-data-fixture-factory.md) | DATA00F1 exact shared immutable data fixture factory | DATA00F1 | Accepted |
+| [ADR-032](ADR-032-data00f1-independent-review-corrections-amends-adr-031.md) | DATA00F1 independent-review corrections (amends ADR-031) | DATA00F1 | Accepted |
