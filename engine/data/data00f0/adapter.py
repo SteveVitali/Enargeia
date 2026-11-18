@@ -18,12 +18,16 @@ case and in total:
 * ``record``: a journey artifact whose SEM00F record (pointer, artifact id, schema source) differs
   from the assignment, SEM00F schema assignments that are not exactly the 66 pinned ones, two
   artifact records at one body pointer, or an artifact record at a pointer no pinned assignment
-  names (ADR-026);
-* ``body``: a case row (body included) whose digest under the declared C202 fixture codec is not
-  the pinned original, that is not, value for value, the node of SEM00F's exact parse, that holds
-  the pinned original value with its members in another order (``C202_MEMBER_ORDER``: the
-  fixture codec's digest sorts members, so the order is pinned separately, ADR-026), or whose
-  body is not a plain JSON instance (a lone surrogate, a cycle, over-deep nesting);
+  names (ADR-026); or a case row of SEM00F's exact parse (``parsed.exact``, which the caller
+  supplies) that is not a plain FUND02 value or is not the committed original: its plain view
+  must hash to the pinned row digest and hold the pinned member order (ADR-028);
+* ``body``: a case row or artifact record body that is not a plain JSON value (exact
+  ``dict``/``list``/``str`` types, a tree, no lone surrogate, no over-deep nesting, no
+  over-long integer: checked first, ADR-028, and nothing else is read from a refused row); a
+  case row (body included) whose digest under the declared C202 fixture codec is not the pinned
+  original, that is not, value for value, the node of SEM00F's exact parse, or that holds the
+  pinned original value with its members in another order (``C202_MEMBER_ORDER``: the fixture
+  codec's digest sorts members, so the order is pinned separately, ADR-026);
 * ``metadata``: case metadata (id, schema_def, expected_valid, evidence_class, reason) that
   differs from the pinned original, i.e. a changed expectation;
 * ``schema``: a schema target missing from the registry or not at the pinned version/digest;
@@ -48,7 +52,14 @@ from engine.foundation.fund02.producers import BindingError, fixture_python_json
 
 from .assignments import C202_ASSIGNMENTS, GROUPS, FixtureSchemaAssignment
 from .member_order import C202_MEMBER_ORDER, member_order_sha256
-from .validator import InstanceError, SchemaValidator, ValidationResult, f0_validator
+from .validator import (
+    InstanceError,
+    SchemaValidator,
+    ValidationResult,
+    f0_validator,
+    instance_problems,
+    json_instance,
+)
 
 SYNTHETIC_REALM: Final = "synthetic-fixture"
 QUALIFICATION: Final = (
@@ -220,10 +231,10 @@ def run_c202_adapter(
         except (LookupError, ValueError) as exc:
             fixture_problems.append(Problem("coverage", f"{top}{inner}", f"unavailable: {exc}"))
             continue
-        if not isinstance(listed, list):
+        if type(listed) is not list:  # exactly a list: a subclass may override iteration
             fixture_problems.append(Problem("coverage", f"{top}{inner}", "is not a list"))
             continue
-        rows.update({f"{top}{inner}/{i}": row for i, row in enumerate(listed)})
+        rows.update({f"{top}{inner}/{i}": row for i, row in enumerate(list.__iter__(listed))})
     pinned = {a.case_selector for a in assignments}
     if len(pinned) != len(assignments):
         fixture_problems.append(Problem("coverage", "", "an assignment is repeated"))
@@ -306,15 +317,37 @@ def evaluate_case(
     def problem(code: str, details: Iterable[str]) -> None:
         problems.extend(Problem(code, case, d) for d in details)
 
-    if not isinstance(row, dict) or "instance" not in row:
+    if not isinstance(row, dict):
         problem("coverage", ["no fixture row with an instance for this assignment"])
         return CaseOutcome(assignment, None, tuple(problems))
-    body = row["instance"]
+    # The whole row first, exactly typed and a tree: a subclass could show the digest and the
+    # order pin (``items``) another body than the one validated (``[...]``), and a shared or
+    # over-long value would stall or crash the hashing below (ADR-028). Nothing else is read
+    # from a refused row.
+    refused = instance_problems(row)
+    if refused:
+        problem("body", [f"row is not a plain JSON value: {'; '.join(refused[:8])}"])
+        return CaseOutcome(assignment, None, tuple(problems))
+    if not dict.__contains__(row, "instance"):
+        problem("coverage", ["no fixture row with an instance for this assignment"])
+        return CaseOutcome(assignment, None, tuple(problems))
+    body = dict.__getitem__(row, "instance")
     try:
         exact_row = resolve_pointer(exact, case)
     except PointerError as exc:
         problem("body", [f"not in the exact parse: {exc}"])
         return CaseOutcome(assignment, None, tuple(problems))
+    # The caller supplies the exact parse too: its row must be a plain FUND02 value and the
+    # committed original, by the pins taken from the committed bytes (ADR-028).
+    try:
+        exact_plain = json_instance(exact_row)
+    except InstanceError as exc:
+        problem("record", [f"exact parse row is not a plain FUND02 value: {exc}"])
+        return CaseOutcome(assignment, None, tuple(problems))
+    if fixture_python_json_ascii_sha256(exact_plain) != _PINNED_ROW_SHA256.get(
+        case
+    ) or member_order_sha256(exact_plain) != C202_MEMBER_ORDER.get(case):
+        problem("record", ["exact parse row is not the committed original (digest or order)"])
     problem("body", (f"row {p}" for p in value_problems(exact_row, row)))
     try:
         digest = fixture_python_json_ascii_sha256(row)
@@ -330,8 +363,8 @@ def evaluate_case(
         problem("body", ["row members are not in the pinned original order"])
 
     exact_metadata = (
-        {k: v for k, v in exact_row.items() if k != "instance"}
-        if isinstance(exact_row, dict)
+        {k: v for k, v in dict.items(exact_row) if k != "instance"}
+        if type(exact_row) is dict
         else exact_row
     )
     problem("metadata", value_problems(exact_metadata, assignment.metadata()))
@@ -347,8 +380,13 @@ def evaluate_case(
                 assignment.schema_target,
             ):
                 problem("record", ["SEM00F record schema assignment differs"])
-            exact_body = exact_row.get("instance") if isinstance(exact_row, dict) else None
-            problem("body", (f"record {p}" for p in value_problems(exact_body, record.body())))
+            exact_body = dict.get(exact_row, "instance") if type(exact_row) is dict else None
+            record_body = record.body()
+            refused = instance_problems(record_body)
+            if refused:
+                problem("body", [f"record is not a plain JSON value: {'; '.join(refused[:8])}"])
+            else:
+                problem("body", (f"record {p}" for p in value_problems(exact_body, record_body)))
 
     try:
         entry = validator.registry.require(

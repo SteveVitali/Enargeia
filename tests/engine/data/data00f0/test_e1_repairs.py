@@ -53,7 +53,7 @@ from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH
 from engine.semantics import sem00f
 
 from .conftest import ROOT, file_bytes
-from .test_adapter import ARTIFACTS, FakeFixture, FakeRegistry
+from .test_adapter import ARTIFACTS, EXACT_PROBLEM, FakeFixture, FakeRegistry
 
 DIGEST = f"{C201.uri}#/$defs/Digest"
 PINNED = {"version": C201.version, "digest": C201.sha256}
@@ -419,7 +419,11 @@ def test_a_member_reordered_body_is_reported(fixture: sem00f.PopulatedFixture) -
     assert row == original and list(row["instance"]) != list(original["instance"])
     report = run_c202_adapter(forged)
     assert not report.passed
-    assert [(p.code, p.case, p.detail) for p in report.problems] == [("body", case, ORDER_PROBLEM)]
+    # ADR-028 (changed assertion): the consistently forged exact parse is reported too.
+    assert [(p.code, p.case, p.detail) for p in report.problems] == [
+        ("record", case, EXACT_PROBLEM),
+        ("body", case, ORDER_PROBLEM),
+    ]
 
 
 def test_a_member_reordered_row_is_reported(fixture: sem00f.PopulatedFixture) -> None:
@@ -427,7 +431,11 @@ def test_a_member_reordered_row_is_reported(fixture: sem00f.PopulatedFixture) ->
     case = "/x_review_correction_instances/2"
     forged = _forge_order(fixture, case, lambda row: {"instance": row["instance"], **row})
     report = run_c202_adapter(forged)
-    assert [(p.code, p.case, p.detail) for p in report.problems] == [("body", case, ORDER_PROBLEM)]
+    # ADR-028 (changed assertion): the consistently forged exact parse is reported too.
+    assert [(p.code, p.case, p.detail) for p in report.problems] == [
+        ("record", case, EXACT_PROBLEM),
+        ("body", case, ORDER_PROBLEM),
+    ]
 
 
 def test_a_nested_member_reorder_of_an_artifact_is_reported(
@@ -447,8 +455,10 @@ def test_a_nested_member_reorder_of_an_artifact_is_reported(
     records[0] = replace(records[0], _body=reordered_body)
     report = run_c202_adapter(_with_records(forged, tuple(records)))
     assert not report.passed
+    # ADR-028 (changed assertion): the consistently forged exact parse is reported too.
     assert [(p.code, p.case, p.detail) for p in report.problems] == [
-        ("body", assignment.case_selector, ORDER_PROBLEM)
+        ("record", assignment.case_selector, EXACT_PROBLEM),
+        ("body", assignment.case_selector, ORDER_PROBLEM),
     ]
 
 

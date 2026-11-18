@@ -38,6 +38,19 @@ Semantics fixed here (ADR-019):
   a ``UnicodeEncodeError`` nor a hang (the walk visits each container once, and a refused
   instance never reaches the engine or the conversion) nor a ``RecursionError`` comes out of the
   walk (ADR-026, ADR-027).
+* A plain ``int`` with more decimal digits than the interpreter's integer-string limit
+  (``sys.get_int_max_str_digits()``, 4300 by default; the stdlib ``json`` parser refuses such a
+  token itself) is refused by the walk, measured without ``str`` (ADR-028): the engine's
+  messages repr the instance, which would raise ``ValueError``.
+* Within one ``validate`` call each ``$ref`` evaluation is memoized per (instance node, resolved
+  target, base URI, dynamic scope) and every hit returns fresh copies of the cached top-level
+  errors (ADR-028). That is sound because a validated instance is a tree of exact types, so a
+  node is reached by one path and never changes during the call. A ``ValidationIssue``'s
+  ``alternatives`` are built on first access from the engine's errors (absolute paths computed
+  from the parent issue's), so a recursive schema such as C202 ``IRExpression`` costs linear time
+  to validate, while the issue tree of an invalid deep chain, whose size is exponential in its
+  depth, is only expanded as far as a caller reads it. Results are those of the unmemoized engine
+  exactly (a differential test compares them issue for issue).
 * ``f0_validator()`` (like ``f0_registry()``) is built exactly once, also on concurrent first
   access: the build runs under a lock (ADR-026).
 
@@ -48,8 +61,11 @@ authorization (the semantic constraints C202 says JSON Schema does not prove sta
 from __future__ import annotations
 
 import math
+import sys
 import threading
+from collections import deque
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import cache
@@ -65,7 +81,13 @@ from referencing.jsonschema import DRAFT202012
 
 from engine.data.data00j0 import SchemaDocument, SchemaEntry, SchemaLookupError, SchemaRegistry
 from engine.data.data00j0.pointer import escape, resolve_pointer
-from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH, MAX_NUMERIC_TOKEN, Json, JsonNumber
+from engine.foundation.fund02.cjson import (
+    MAX_NESTING_DEPTH,
+    MAX_NUMERIC_TOKEN,
+    CodecError,
+    Json,
+    JsonNumber,
+)
 
 from .registry import QUALIFICATION, f0_registry
 
@@ -87,7 +109,8 @@ class InstanceError(TypeError):
     """The instance is not a plain JSON value (exactly ``dict``/``list``/``str``/``int``/finite
     ``float``/``bool``/``None``, no subclass; a tree: no container object reached twice, so
     acyclic and unshared; at most ``MAX_NESTING_DEPTH`` containers deep; no surrogate code point
-    in a string or member name); no validation result is produced for it."""
+    in a string or member name; no ``int`` beyond the interpreter's integer-string limit); no
+    validation result is produced for it."""
 
 
 @cache
@@ -103,8 +126,59 @@ def _ecma_pattern(
         yield ValidationError(f"{instance!r} does not match {pattern!r}")
 
 
+# The ``$ref`` memo of the ``validate`` call running in this context (``None``: unmemoized, the
+# engine's own ``$ref``). Key: (id of the instance node, id of the resolved target, base URI,
+# dynamic scope); value: (the node, the target, the pristine top-level errors). Holding the node
+# and the target keeps both alive, so an id is never reused within the call (ADR-028).
+_RefKey = tuple[int, int, str, tuple[str, ...]]
+_RefMemo = dict[_RefKey, tuple[object, object, tuple[ValidationError, ...]]]
+_REF_MEMO: Final[ContextVar[_RefMemo | None]] = ContextVar("data00f0_ref_memo", default=None)
+
+
+def _fresh(error: ValidationError) -> ValidationError:
+    """A copy of a top-level ``$ref`` error that its new consumers may mutate: own relative paths
+    (the engine prepends to them as the error propagates) and no parent; the ``context`` list and
+    its errors, which the engine never touches again once an error is built, are shared."""
+    new = BaseException.__new__(type(error))
+    new.__dict__.update(vars(error))
+    new.path = new.relative_path = deque(error.relative_path)
+    new.schema_path = new.relative_schema_path = deque(error.relative_schema_path)
+    new.parent = None
+    new.__cause__ = error.__cause__
+    return new
+
+
+def _memoized_ref(
+    validator: Any, ref: str, instance: object, schema: Mapping[str, Any]
+) -> Iterator[ValidationError]:
+    """2020-12 ``$ref``, memoized for the running ``validate`` call (see ``_REF_MEMO``)."""
+    memo = _REF_MEMO.get()
+    if memo is None:
+        yield from validator._validate_reference(ref=ref, instance=instance)
+        return
+    try:
+        resolved = validator._resolver.lookup(ref)
+    except Unresolvable as err:
+        raise jsonschema.exceptions._WrappedReferencingError(err) from err
+    resolver = resolved.resolver
+    key = (
+        id(instance),
+        id(resolved.contents),
+        str(resolver._base_uri),
+        tuple(str(uri) for uri, _ in resolver.dynamic_scope()),
+    )
+    hit = memo.get(key)
+    if hit is not None and hit[0] is instance and hit[1] is resolved.contents:
+        for error in hit[2]:
+            yield _fresh(error)
+        return
+    errors = list(validator._validate_reference(ref=ref, instance=instance))
+    memo[key] = (instance, resolved.contents, tuple(_fresh(e) for e in errors))
+    yield from errors
+
+
 _Engine: Final[Any] = jsonschema.validators.extend(
-    jsonschema.Draft202012Validator, {"pattern": _ecma_pattern}
+    jsonschema.Draft202012Validator, {"pattern": _ecma_pattern, "$ref": _memoized_ref}
 )
 _META: Final[Any] = jsonschema.Draft202012Validator(jsonschema.Draft202012Validator.META_SCHEMA)
 
@@ -146,12 +220,20 @@ def json_instance(value: Json) -> Any:
 def _converted(value: Json) -> Any:
     """``json_instance`` after the structural check (a plain tree, bounded, so each container is
     converted once and the recursion depth is at most ``MAX_NESTING_DEPTH``)."""
-    if isinstance(value, JsonNumber):
-        if value.exponent >= MAX_NUMERIC_TOKEN:
-            raise InstanceError(f"{value.canonical()} is too large to convert exactly")
-        number = value.as_decimal()
+    if type(value) is JsonNumber:
+        if not -MAX_NUMERIC_TOKEN < value.exponent < MAX_NUMERIC_TOKEN:
+            # Beyond either bound no exact JSON int within the integer-string limit or float
+            # exists (a float's exact decimal expansion has an exponent above -1100).
+            raise InstanceError(f"exponent {value.exponent} is out of range to convert exactly")
+        try:
+            number = value.as_decimal()
+        except CodecError as exc:
+            raise InstanceError(f"not convertible exactly: {exc}") from exc
         if number == number.to_integral_value():
-            return int(number)
+            integral = int(number)
+            if _too_many_digits(integral):
+                raise InstanceError(f"integer of {value.exponent + 1} digits {_DIGITS_LIMIT_TEXT}")
+            return integral
         converted = float(number)
         if not math.isfinite(converted) or Decimal(converted) != number:
             raise InstanceError(f"{value.canonical()} has no exactly equal JSON float")
@@ -170,6 +252,23 @@ def instance_problems(instance: object, at: str = "") -> list[str]:
     ``MAX_NESTING_DEPTH`` containers is reported where it occurs; a ``str``/``dict``/``list``
     subclass is not a plain JSON value (ADR-027)."""
     return _structure_problems(instance, at, exact_numbers=False)
+
+
+_DIGITS_LIMIT_TEXT: Final = "exceeds the interpreter's integer-string limit"
+_POWERS: dict[int, int] = {}
+
+
+def _too_many_digits(value: int) -> bool:
+    """More decimal digits than ``sys.get_int_max_str_digits()`` (0: no limit), so ``repr``
+    (in the engine's messages) would raise; measured by ``bit_length`` and one comparison,
+    never ``str``."""
+    limit = sys.get_int_max_str_digits()
+    if not limit or value.bit_length() * 0.30103 < limit - 1:  # log10(2) < 0.30103
+        return False
+    bound = _POWERS.get(limit)
+    if bound is None:
+        bound = _POWERS[limit] = 10**limit
+    return abs(value) >= bound
 
 
 def _has_surrogate(text: str) -> bool:
@@ -201,11 +300,15 @@ def _structure_problems(instance: object, at: str, *, exact_numbers: bool) -> li
             if _has_surrogate(node):
                 problems.append(f"{where}: string holds a lone surrogate (not JSON text)")
             continue
-        if type(node) is int or (exact_numbers and isinstance(node, JsonNumber)):
+        if type(node) is int:
+            if _too_many_digits(node):
+                problems.append(f"{where}: integer {_DIGITS_LIMIT_TEXT} (ADR-028)")
+            continue
+        if exact_numbers and type(node) is JsonNumber:
             continue
         if type(node) is float:
             if not math.isfinite(node):
-                problems.append(f"{where}: {node!r} is not a JSON number")
+                problems.append(f"{where}: {float.__repr__(node)} is not a JSON number")
             continue
         # Exactly ``dict``/``list`` (also for ``json_instance``): a subclass may override
         # iteration, so what was checked need not be what is validated or converted (ADR-027).
@@ -230,7 +333,10 @@ def _structure_problems(instance: object, at: str, *, exact_numbers: bool) -> li
         if type(node) is dict:
             for key, item in dict.items(node):
                 if type(key) is not str:
-                    problems.append(f"{where}: member name {key!r} is not a string")
+                    # The type name only: a foreign key's ``repr`` may raise (ADR-028).
+                    problems.append(
+                        f"{where}: member name of type {type(key).__name__} is not a string"
+                    )
                     continue
                 if _has_surrogate(key):
                     problems.append(f"{where}: member name holds a lone surrogate (not JSON text)")
@@ -246,11 +352,32 @@ def _pointer(parts: Iterable[object]) -> str:
     return "".join(f"/{escape(str(part))}" for part in parts)
 
 
-@dataclass(frozen=True, slots=True)
+_Locate = Callable[[object], tuple[str, str] | None]
+_Pending = tuple[
+    tuple[ValidationError, ...], tuple[object, ...], tuple[object, ...], "_Locate | None"
+]
+
+
 class ValidationIssue:
     """One standards-engine error: where in the instance, which schema keyword, and, for an
-    ``anyOf``/``oneOf`` failure, the errors of each alternative."""
+    ``anyOf``/``oneOf`` failure, the errors of each alternative.
 
+    Immutable, compared and hashed by value like the frozen dataclass it replaces (ADR-028). The
+    ``alternatives`` of an issue built by ``validate`` are converted from the engine's errors on
+    first access (each with its absolute paths, computed from this issue's), so an exponentially
+    large issue tree is expanded only as far as a caller reads it; the values are exactly those of
+    an eager conversion."""
+
+    __slots__ = (
+        "_alternatives",
+        "_pending",
+        "entry_uri",
+        "instance_path",
+        "keyword",
+        "keyword_location",
+        "message",
+        "schema_path",
+    )
     instance_path: str  # RFC 6901 pointer into the instance ('' = the instance itself)
     # The engine's evaluation path from the validation root, as jsonschema reports it: it OMITS
     # every ``$ref`` step, so across nested references it is ambiguous (the keywords of a
@@ -264,39 +391,139 @@ class ValidationIssue:
     # the 2020-12 "absoluteKeywordLocation"). From ``validate`` both are ``None`` only for an
     # error of a boolean ``false`` subschema (no registered body holds one where the engine
     # descends: ADR-021).
-    entry_uri: str | None = None
-    keyword_location: str | None = None
-    alternatives: tuple[ValidationIssue, ...] = ()
+    entry_uri: str | None
+    keyword_location: str | None
+    _alternatives: tuple[ValidationIssue, ...]
+    _pending: _Pending | None
+
+    def __init__(
+        self,
+        instance_path: str,
+        schema_path: str,
+        keyword: str,
+        message: str,
+        entry_uri: str | None = None,
+        keyword_location: str | None = None,
+        alternatives: Iterable[ValidationIssue] = (),
+    ) -> None:
+        init = object.__setattr__
+        init(self, "instance_path", instance_path)
+        init(self, "schema_path", schema_path)
+        init(self, "keyword", keyword)
+        init(self, "message", message)
+        init(self, "entry_uri", entry_uri)
+        init(self, "keyword_location", keyword_location)
+        init(self, "_alternatives", tuple(alternatives))
+        init(self, "_pending", None)
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError(f"ValidationIssue is immutable (cannot set {name})")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError(f"ValidationIssue is immutable (cannot delete {name})")
+
+    @property
+    def alternatives(self) -> tuple[ValidationIssue, ...]:
+        pending = self._pending
+        if pending is not None:
+            context, path, schema_path, locate = pending
+            converted = tuple(
+                _issue(
+                    e, locate, (*path, *e.relative_path), (*schema_path, *e.relative_schema_path)
+                )
+                for e in context
+            )
+            # The value first, then the marker: a concurrent reader sees one of two equal tuples.
+            object.__setattr__(self, "_alternatives", converted)
+            object.__setattr__(self, "_pending", None)
+            return converted
+        return self._alternatives
+
+    def _fields(self) -> tuple[object, ...]:
+        return (
+            self.instance_path,
+            self.schema_path,
+            self.keyword,
+            self.message,
+            self.entry_uri,
+            self.keyword_location,
+            self.alternatives,
+        )
+
+    def __eq__(self, other: object) -> bool:
+        if type(other) is not ValidationIssue:
+            return NotImplemented
+        return self._fields() == other._fields()
+
+    def __hash__(self) -> int:
+        return hash(self._fields())
+
+    def __repr__(self) -> str:
+        names = ("instance_path", "schema_path", "keyword", "message", "entry_uri",
+                 "keyword_location", "alternatives")  # fmt: skip
+        body = ", ".join(f"{n}={v!r}" for n, v in zip(names, self._fields(), strict=True))
+        return f"ValidationIssue({body})"
 
     @classmethod
     def from_error(
         cls,
         error: ValidationError,
-        locate: Callable[[object], tuple[str, str] | None] | None = None,
+        locate: _Locate | None = None,
     ) -> ValidationIssue:
         """``locate(schema)`` maps the schema object holding the failing keyword to its
-        ``(entry_uri, pointer within the entry body)``; without it no location is given."""
-        found = locate(error.schema) if locate is not None else None
-        keyword = None if error.validator is None else str(error.validator)
-        return cls(
-            instance_path=_pointer(error.absolute_path),
-            schema_path=_pointer(error.absolute_schema_path),
-            keyword=str(error.validator),
-            message=error.message,
-            entry_uri=None if found is None else found[0],
-            keyword_location=(
-                None
-                if found is None or keyword is None
-                else f"{found[0]}{found[1]}/{escape(keyword)}"
-            ),
-            alternatives=tuple(cls.from_error(e, locate) for e in error.context or ()),
-        )
+        ``(entry_uri, pointer within the entry body)``; without it no location is given. The
+        error's own absolute paths are used; its alternatives' are this issue's plus their
+        relative paths (the same values for a tree of errors, which is what the engine
+        produces without the memo)."""
+        return _issue(error, locate, tuple(error.absolute_path), tuple(error.absolute_schema_path))
 
     def walk(self) -> Iterator[ValidationIssue]:
         """This issue and, depth first, every nested alternative issue."""
         yield self
         for alternative in self.alternatives:
             yield from alternative.walk()
+
+
+def _issue(
+    error: ValidationError,
+    locate: _Locate | None,
+    path: tuple[object, ...],
+    schema_path: tuple[object, ...],
+) -> ValidationIssue:
+    """The issue of ``error`` at the given absolute paths; its alternatives are pending."""
+    found = locate(error.schema) if locate is not None else None
+    keyword = None if error.validator is None else str(error.validator)
+    issue = ValidationIssue(
+        instance_path=_pointer(path),
+        schema_path=_pointer(schema_path),
+        keyword=str(error.validator),
+        message=error.message,
+        entry_uri=None if found is None else found[0],
+        keyword_location=(
+            None if found is None or keyword is None else f"{found[0]}{found[1]}/{escape(keyword)}"
+        ),
+    )
+    if error.context:
+        object.__setattr__(issue, "_pending", (tuple(error.context), path, schema_path, locate))
+    return issue
+
+
+def _eager_issue(error: ValidationError, locate: _Locate | None) -> ValidationIssue:
+    """The pre-memo conversion (tests only: the differential's reference). Every issue takes the
+    error's own absolute paths through jsonschema's parent chain, converted eagerly."""
+    found = locate(error.schema) if locate is not None else None
+    keyword = None if error.validator is None else str(error.validator)
+    return ValidationIssue(
+        instance_path=_pointer(error.absolute_path),
+        schema_path=_pointer(error.absolute_schema_path),
+        keyword=str(error.validator),
+        message=error.message,
+        entry_uri=None if found is None else found[0],
+        keyword_location=(
+            None if found is None or keyword is None else f"{found[0]}{found[1]}/{escape(keyword)}"
+        ),
+        alternatives=tuple(_eager_issue(e, locate) for e in error.context or ()),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -390,14 +617,42 @@ class SchemaValidator:
         problems = instance_problems(instance)
         if problems:
             raise InstanceError("; ".join(problems[:8]))
+        engine = self._engine(entry)
+        token = _REF_MEMO.set({})  # one memo per call: instance ids are only stable within it
+        try:
+            issues = tuple(
+                _issue(e, self._location, tuple(e.relative_path), tuple(e.relative_schema_path))
+                for e in engine.iter_errors(instance)
+            )
+        finally:
+            _REF_MEMO.reset(token)
+        return ValidationResult(entry.uri, entry.version, entry.digest, issues)
+
+    def _engine(self, entry: SchemaEntry) -> Any:
         engine = self._engines.get(entry.uri)
         if engine is None:
             schema = {"$ref": f"{internal_uri(entry.document)}#{entry.fragment}"}
             engine = _Engine(schema, registry=self._resources)
             self._engines[entry.uri] = engine
-        issues = tuple(
-            ValidationIssue.from_error(e, self._location) for e in engine.iter_errors(instance)
-        )
+        return engine
+
+    def _unmemoized_result(self, instance: object, entry: SchemaEntry) -> ValidationResult:
+        """Tests only: the differential's reference. The same checks and engine with the
+        ``$ref`` memo off and the eager, parent-chain conversion of every issue (exponential on
+        an invalid deep recursive chain)."""
+        registered = self._registry.lookup_file(entry.path, entry.selector)
+        if registered is not entry:
+            raise SchemaLookupError(f"{entry.uri} is not an entry of this validator's registry")
+        problems = instance_problems(instance)
+        if problems:
+            raise InstanceError("; ".join(problems[:8]))
+        token = _REF_MEMO.set(None)
+        try:
+            issues = tuple(
+                _eager_issue(e, self._location) for e in self._engine(entry).iter_errors(instance)
+            )
+        finally:
+            _REF_MEMO.reset(token)
         return ValidationResult(entry.uri, entry.version, entry.digest, issues)
 
     def meta_schema_problems(self) -> list[str]:
