@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-18T20:19:27Z",
+  "initial_admission": 570438,
+  "exact_dispatch_prompt_growth": 423,
+  "additional_coordinator_routing_and_runtime_record_reserve": 5000,
+  "additional_with_margin8": 5857,
+  "updated_total": 576295,
+  "ceiling": 700000,
+  "admitted": true,
+  "actual_prompt_sha256": "3ca28537eb217d1370d9d2af8ee34fdc066d08a0403007f3023efe59ddd90a78",
+  "reason": "Operator chain merge and routing amendment; no product/source scope change. Exact new prompt growth plus conservative5000-token reserve for current coordinator record growth, each with8 percent margin."
+}

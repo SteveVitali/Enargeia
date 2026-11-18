@@ -8,5 +8,15 @@
   "role": "ADMIN01A1 fresh repair round1",
   "base_at_preparation": "6de2be774192822b99f4e20dfe6f3c85e533203f",
   "reviewed_defect_head": "2d182d4077d30f29fe1e131af970d7db4466af41",
-  "actual_runtime_attestation_pending_at_preparation": true
+  "actual_runtime_attestation_pending_at_preparation": true,
+  "operator_merge_after_preparation": {
+    "recorded_at": "2026-11-18T20:19:27Z",
+    "merged_pr": 23,
+    "merged_by": "SteveVitali",
+    "merged_at": "2026-11-18T20:12:33Z",
+    "merge_commit": "688c065d4f357ee6a3b509706ede8cbd6387818d",
+    "main_tree_equals_reviewed_head": true,
+    "followup_pr": "create at repair close against main",
+    "updated_admission": 576295
+  }
 }

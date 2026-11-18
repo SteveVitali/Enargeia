@@ -11,3 +11,5 @@ The repair is defensive work on isolated synthetic fixtures: assert denial and z
 Probe source is preserved as text artifacts under `probes/` to avoid treating evidence as new executable project modules. `artifacts.json` maps original names, exact bytes and hashes. No private challenge, credential or protected response body was retained by the reviewer.
 
 Coordinator independently verified CI on6de2be774192822b99f4e20dfe6f3c85e533203f (check44384987545), which differs from reviewed2d182d40 only in coordinator records. No stacking is admitted until repairs, full review coverage and the second audit are finished and final CI passes.
+
+2026-11-18T20:19:27Z — The preserved raw lint.log has one trailing blank line, reported by git diff --check. It remains byte-faithful evidence under its recorded hash; no product source is involved and the artifact was not rewritten to silence the formatting diagnostic.
