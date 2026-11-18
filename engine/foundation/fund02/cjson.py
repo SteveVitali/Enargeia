@@ -41,7 +41,8 @@ CODEC_ID: Final = "engine-cjson/1"
 MAX_NUMERIC_TOKEN: Final = 4096
 # Containers (arrays and objects) enclosing the deepest value: ``[]`` is 1, ``[[]]`` is 2. Not a
 # D201 rule: an implementation limit, far above the deepest committed design document (19 levels
-# at REPAIR01B) and equal to common cross-runtime defaults (ADR-022; D-FUND02-2 corpus).
+# at REPAIR01B) and equal to serde_json's default recursion limit (ADR-022, ADR-023; D-FUND02-2
+# corpus).
 MAX_NESTING_DEPTH: Final = 128
 _BOM: Final = b"\xef\xbb\xbf"
 _NUMBER_TOKEN: Final = re.compile(r"(-)?(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?")

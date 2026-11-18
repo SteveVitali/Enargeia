@@ -99,6 +99,7 @@ def verify_fixture_identity(ref: VersionRef | C202ArtifactRef, body: object) -> 
       artifact.digest"), i.e. the body minus only ``/artifact/digest``. The body's own
       ``/artifact`` ``id``, ``version``, ``kind`` and ``schema_version`` must equal the ref's, and
       its own ``digest``, when present, must equal ``ref.digest``;
+    * a C202 ``ArtifactRef`` and a body whose ``artifact`` member is not an object: refused;
     * otherwise (a D201 ``VersionRef``, or a C202 registry-envelope body without an ``artifact``
       member): the whole body.
 
@@ -107,16 +108,17 @@ def verify_fixture_identity(ref: VersionRef | C202ArtifactRef, body: object) -> 
     is a fixture identity, never production evidence."""
     subject = body
     label = f"{ref.kind}/{ref.id}@{ref.version}"
-    if isinstance(ref, C202ArtifactRef) and isinstance(body, Mapping):
-        artifact = body.get("artifact")
-        if isinstance(artifact, Mapping):
-            for name in ("id", "version", "kind", "schema_version"):
-                if artifact.get(name) != getattr(ref, name):
-                    _reject(f"{label}: /artifact/{name} {artifact.get(name)!r} != ref {name}")
-            if "digest" in artifact and artifact["digest"] != ref.digest:
-                _reject(f"{label}: /artifact/digest disagrees with the ref digest")
-            # logical_artifact_subject's shape, over the stdlib view (its floats are not JsonValue)
-            subject = {**body, "artifact": {k: v for k, v in artifact.items() if k != "digest"}}
+    if isinstance(ref, C202ArtifactRef) and isinstance(body, Mapping) and "artifact" in body:
+        artifact = body["artifact"]
+        if not isinstance(artifact, Mapping):  # never the whole-body fallback (ADR-023)
+            _reject(f"{label}: /artifact is not an object")
+        for name in ("id", "version", "kind", "schema_version"):
+            if artifact.get(name) != getattr(ref, name):
+                _reject(f"{label}: /artifact/{name} {artifact.get(name)!r} != ref {name}")
+        if "digest" in artifact and artifact["digest"] != ref.digest:
+            _reject(f"{label}: /artifact/digest disagrees with the ref digest")
+        # logical_artifact_subject's shape, over the stdlib view (its floats are not JsonValue)
+        subject = {**body, "artifact": {k: v for k, v in artifact.items() if k != "digest"}}
     computed = fixture_python_json_ascii_sha256(subject)
     if computed != ref.digest:
         _reject(f"{label}: fixture digest {computed} != {ref.digest}")

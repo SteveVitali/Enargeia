@@ -54,3 +54,23 @@ Opened none; closed none; noted D-FUND02-2 (bounds join the cross-runtime corpus
 ## Self-reported harness
 
 devin-cli/claude-opus-5-5/subagent; model and effort unverified (F-025).
+
+## Review and corrections (2026-11-18T01:54:47Z)
+
+The independent review of `057154c` returned **PASS-WITH-FIXES**: 0 blocker, 0 major, 3 minor, 4 nit. Reviewer model and effort are unverified. All seven findings are applied in the follow-up commit and recorded in **ADR-023**, which amends ADR-022.
+
+1. **(minor) AST guard evasions:** the guard now folds `%` right sides, `.join` over a bound name and keyword `.format` fields. It counts dumps aliases, `**{"sort_keys": True}` and `importlib.import_module`/`__import__("hashlib")`. 15 shapes are tested, and all 15 passed the old guard.
+2. **(minor) FUND04 consumer impact (no FUND04 change):** a `PolicySource` epoch whose canonical token exceeds 4096 characters now makes `evaluate_use` raise `CodecError` `reject_numeric_token_limit`. Over-deep nesting is unreachable: the sealed schemas' deepest value is 4 or 5 levels, and the encoder refuses depth 129 with `CodecError`. Before REPAIR01B both records sealed. Pinned in `tests/engine/foundation/fund04/test_codec_bounds.py`. **For REPAIR01A.**
+3. **(nit)** A `C202ArtifactRef` body with a non-object `artifact` is now refused rather than whole-body hashed.
+4. **(nit)** The 128 rationale is now "serde_json's default recursion limit".
+5. **(nit)** The dumps allowlist is pinned per call site (`DUMPS_DIGEST_SITES`). A new hashing or sorted-dumps site in either allowlisted module fails the guard.
+6. **(nit)** The encode-side refusal and the 128 nesting bound are implementation limits that D201 §4.2 does not state. New DEFERRALS row **D-REPAIR01B-3** (kind D, REC.2) asks the operator to decide an erratum or amendment.
+7. **(minor)** ADR-022's "true only from this ADR's AST guard" is corrected to "a heuristic AST test flags the listed shapes".
+
+**Verification:**
+- Fail-before: 29 of 31 new fund02 tests fail on `057154c`. The 2 that pass are the consumer and whole-body controls. 2 FUND04 tests fail on `a729254b`.
+- Mutation checks: 11 of 11 mutants killed.
+- `make lint` is clean on a clean worktree copy.
+- `make test`: **1396 passed** with PostgreSQL 18.6 through Docker; 36 new tests.
+
+Deferrals: opened D-REPAIR01B-3; closed none.

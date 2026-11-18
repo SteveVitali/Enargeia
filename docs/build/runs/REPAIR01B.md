@@ -133,3 +133,49 @@ The Devin CLI harness available to this worker exposes no tool to spawn a nested
 - The independent review and recheck are owed (harness limitation).
 - `make lint` in the original checkout fails only on the pre-existing untracked `0_chatgpt_initial_commercial_event_factory_research_bundle/` directory (ruff E501); CI and clean copies are unaffected.
 - Context (estimate, not tokenizer-measured): this worker's peak was roughly 150–170k tokens, above the 117.9k plan estimate and within the 2–3× calibration of landed runs.
+
+## Review and corrections (2026-11-18T01:54:47Z)
+
+- **Reviewer:** coordinator-run fresh-context independent review of PR #19 at `057154c`. Verdict **PASS-WITH-FIXES**: 0 blocker, 0 major, 3 minor, 4 nit. Reviewer model and effort unverified.
+- **Repair worker:** devin-cli/claude-opus-5-5/subagent, a fresh-context repair worker (model and effort self-reported and unverified, F-025). Started 2026-11-18T01:33:18Z. Commits sit on top of `057154c`; no rebase, amend or force-push.
+- **Deferrals read:** the full `docs/tickets/DEFERRALS.md` was read again. **Opened:** D-REPAIR01B-3 (kind D, REC.2). **Closed:** none.
+
+| # | sev | finding (condensed) | disposition | tests |
+|---|---|---|---|---|
+| 1 | minor | The AST guard missed `%` over a tuple, `.join` over a name, keyword `.format`, `d = json.dumps`, `**{"sort_keys": True}` and `importlib.import_module("hashlib")` | FIXED in `tests/engine/foundation/fund02/test_ownership.py` (`_StringFolder._fold_percent`, `_sequences`, keyword `_fold_format`; new `_DigestScan`, which handles dumps/module aliases, `**` mappings and `import_module`/`__import__`); ADR-023 §1 | `test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found` (15 shapes), `test_the_folds_do_not_flag_ordinary_consumers` |
+| 2 | minor | FUND04 `_canonical` → `cjson.encode` can now raise `CodecError` | RECORDED, FUND04 code unchanged. Over-long number reachable: a `PolicySource` epoch with 4097 significant digits makes `evaluate_use` raise `CodecError` `reject_numeric_token_limit`. Over-deep nesting not reachable: the sealed schemas' deepest value is UseEvaluation 4 and PolicyBinding 5; the encoder refuses depth 129 with `reject_nesting_depth`. ADR-023 §2; for the coordinator to route to REPAIR01A | `tests/engine/foundation/fund04/test_codec_bounds.py` (5) |
+| 3 | nit | A `C202ArtifactRef` with a non-object `artifact` fell back to the whole body | FIXED in `engine/foundation/fund02/producers.py` `verify_fixture_identity`: refused with `BindingError` "/artifact is not an object"; ADR-023 §3 | `test_a_non_object_artifact_member_is_refused_not_hashed_whole` (None, `["id"]`, `"id"`, 1); `test_a_body_without_an_artifact_member_keeps_the_whole_body_subject` |
+| 4 | nit | "the common cross-runtime default" for 128 | FIXED: the `cjson.py` comment now says "serde_json's default recursion limit"; ADR-023 §4 corrects ADR-022 §3 | — (comment) |
+| 5 | nit | The sorted-dumps allowlist was per module | FIXED: `DUMPS_DIGEST_SITES` pins per-scope counts: amend01 `policy_digest` (1 hashlib, 1 sorted-dumps); fund01_2 `MIGRATION_LOCK_KEY` (1 hashlib), `InstallationEvidence.to_json` (1 sorted-dumps). ADR-023 §5 | `test_the_pinned_sites_are_exactly_the_current_ones`, `test_a_new_site_in_an_allowlisted_module_fails_the_guard` (4 additions × 2 modules), `test_a_second_site_inside_a_reviewed_function_fails_the_guard` |
+| 6 | nit | D201 §4.2 bounds only parsing; the encode refusal and the 128 bound are implementation limits | RECORDED in ADR-023 §6; DEFERRALS **D-REPAIR01B-3** (kind D, REC.2, operator decision on an erratum or amendment) | — |
+| 7 | minor | ADR-022 lines 47–48 and 108 overclaim ADR-007 §1 | CORRECTED in ADR-023 §7: "a heuristic AST test flags the listed shapes" | — |
+
+**Fail-before.**
+- The new fund02 test file was run in a detached worktree of `057154c` (`/tmp/r01b_rev/base`, `PYTHONPATH=<copy>`). Two absent names were shimmed in the copy only. Result: 29 failed, 2 passed:
+  - all 15 shapes failed, so the `057154c` guard returned `[]` for each;
+  - all 9 added-site tests failed;
+  - all 4 non-object `artifact` tests failed, because the old fallback accepted the whole-body digest;
+  - the pinned-sites test failed only because of the shim (a characterization test).
+  - The 2 passing tests are the consumer and whole-body tests, which pass by design.
+- The FUND04 test file was run in a detached worktree of the pre-REPAIR01B base `a729254b`, with `MAX_NESTING_DEPTH` shimmed. Result: 2 failed, 3 passed. Both the long-epoch and the depth-129 tests reported "DID NOT RAISE CodecError". That shows FUND04 sealed both records before REPAIR01B; this is the consumer impact.
+
+**Mutation checks** (`/tmp/r01b_rev/mutate.py`, a detached worktree with this change, `PYTHONPATH=<copy>`): 11 mutants, 11 killed. Each removed one check:
+- `%` right-side fold, join over a name, format keywords, format `**` dict;
+- dumps alias, `**` sort_keys, import_module detection, site pin;
+- non-object refusal, encode token bound, encode depth bound.
+
+**Verification.**
+- `make lint` in a clean worktree copy: ruff check passed, ruff format reported 134 files formatted, mypy found no issues in 62 files.
+- `make test` in this checkout: **1396 passed** in 172 s with PostgreSQL 18.6 through Docker; the PG tests ran. That is 36 new tests (31 fund02, 5 fund04) over the 1360 before.
+- The Docker Desktop daemon was down at the start (its GUI had been SIGKILLed at 01:27Z and the backend hung). The worker stopped the stale backend and restarted Docker Desktop locally; no container or volume was touched.
+
+**Changed files.**
+- Code: `engine/foundation/fund02/producers.py` and `cjson.py` (comment only).
+- Tests: `tests/engine/foundation/fund02/test_ownership.py`, new `test_review_corrections.py`, new `tests/engine/foundation/fund04/test_codec_bounds.py`.
+- Records: new ADR-023 and the regenerated `docs/adr/README.md`; DEFERRALS row D-REPAIR01B-3 appended; this section; `docs/build/pr/REPAIR01B.md`.
+- Not changed: FUND04 code, canonical text, fixtures, pinned digests, LEDGER and BUILD_INDEX.
+
+**For the coordinator.**
+- Point REPAIR01A at ADR-023 §2: FUND04 can raise `CodecError` from `evaluate_use` for an over-long epoch.
+- D-REPAIR01B-3 awaits the operator at REC.2.
+- Record the repair in LEDGER.
