@@ -189,8 +189,11 @@ def prepare_a3_inputs(
         except PointerError as exc:
             raise A3PreparationError("current-closure", f"missing current field: {exc}") from exc
 
-    _check_candidate(binding["current_resolution"], fields)
-    closure = _current_closure(corpus, binding["current_resolution"], fields)
+    try:
+        _check_candidate(binding["current_resolution"], fields)
+        closure = _current_closure(corpus, binding["current_resolution"], fields)
+    except (KeyError, TypeError, AttributeError) as exc:  # a binding without its declared shape
+        raise A3PreparationError("binding-altered", f"current_resolution: {exc!r}") from exc
     return A3GenerationInputs(digest, closure, wrapper, fields)
 
 
@@ -223,7 +226,11 @@ def _check_candidate(resolution: Any, fields: Mapping[str, Any]) -> None:
         if document is None:
             problems.append(f"{path}: not a pinned source")
             continue
-        node = resolve_pointer(load(document, read_bytes(document)).plain, selector)
+        try:
+            node = resolve_pointer(load(document, read_bytes(document)).plain, selector)
+        except (PointerError, FixtureSourceError) as exc:
+            problems.append(f"{path}#{selector}: {exc}")
+            continue
         if typed_problems(node, manifest):
             problems.append(f"candidate != {path}#{selector}")
     if problems:

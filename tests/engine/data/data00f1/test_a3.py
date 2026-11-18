@@ -234,14 +234,31 @@ def test_caller_binding_bytes_are_refused_by_the_pin(corpus: FixtureCorpus) -> N
         lambda c: c["candidate"]["component_receipts"].pop(),
         lambda c: c["exact_candidate_equalities"][0].__setitem__("selector", "/records/148/body"),
         lambda c: c["exact_candidate_equalities"][0].__setitem__("path", "docs/x.json"),
+        lambda c: c["exact_candidate_equalities"][0].__setitem__("selector", "/records/9999"),
     ],
-    ids=["generation", "manifest", "vector-order", "receipt-missing", "equality", "unpinned"],
+    ids=[
+        "generation",
+        "manifest",
+        "vector-order",
+        "receipt-missing",
+        "equality",
+        "unpinned",
+        "no-node",
+    ],
 )
 def test_candidate_identity_mismatch_rejects(
     corpus: FixtureCorpus, altered: Any, change: Any
 ) -> None:
     data = altered(lambda b: change(b["current_resolution"]))
     with pytest.raises(A3PreparationError, match="candidate"):
+        prepare_a3_inputs(corpus, binding_bytes=data)
+
+
+def test_a_binding_without_its_current_resolution_is_refused(
+    corpus: FixtureCorpus, altered: Any
+) -> None:
+    data = altered(lambda b: b["current_resolution"].pop("candidate"))
+    with pytest.raises(A3PreparationError, match="binding-altered"):
         prepare_a3_inputs(corpus, binding_bytes=data)
 
 

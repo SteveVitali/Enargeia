@@ -59,7 +59,9 @@ every current consumed reference resolves, historical body unavailable); B27 sea
 - 2026-11-18T07:58:57Z start; mandatory reads (AGENTS, SETUP, authorization, worker-context, full DEFERRALS, manifest sections, LEDGER head, ticket, all six packet inputs incl. the companion decoded in full).
 - Preflight: plan profile 83.5k; coordinator re-measure ~102k fixed pool; actual reads this run were within that order (the companion decode ~15k, DEFERRALS ~13k, manifest/LEDGER selections ~20k, landed FUND02/DATA00F0/SEM00F interfaces ~25k). Fit judged sufficient; no overflow stop.
 - Baseline: `pytest tests/engine/data tests/engine/semantics` 566 passed at 784ead9f.
-- Implemented sources/corpus/resolution/factory/a3; tests; mutation pass 54/54; ADR-031; DEFERRALS rows; AGENTS paragraph.
+- Implemented sources/corpus/resolution/factory/a3; tests; mutation pass; ADR-031; DEFERRALS rows; AGENTS paragraph.
+- Code commit 33f970a7; self-review fix (A3 shape errors) in the next commit.
+- Independent review: no nested-subagent tool in this Devin CLI worker (F-027); on-disk discipline applied (every changed file re-read from disk); the coordinator owes the fresh-context review.
 
 ## Gap table
 
@@ -87,7 +89,7 @@ every current consumed reference resolves, historical body unavailable); B27 sea
 - References: 193 occurrences, 167 resolved (C202, D201 additions/corrections, E201 records, E201 inner artifacts), 26 pinned (3 placeholder, 17 record-digest, 4 form, 2 RepairPlan conflict).
 - A3: wrapper digest 5d66c8be… verified; 71/71 current closure; historical → `A3HistoricalUnavailable` (ContentManifest fixture-content/1).
 - Seam files: 67/20/59 C202-envelope records verify under the logical subject (E201 state/E201 journeys/D203); 0 under the whole body; 5 E201 C6 successor copies verify under neither.
-- Mutation pass (copy at /tmp, PYTHONPATH=<copy>, `engine.__file__` checked inside the copy): 54 mutants over every problem-reporting branch of sources/factory/resolution/a3; first pass 51 killed, 3 survived (scalar type strictness; correction-registry verification in the index; the generation-id check duplicated by the candidate check). Fixed by two tests (typed strictness both ways incl. True vs 1.0; a changed correction body is a reference conflict) and by merging the duplicated generation check into one; second pass 54/54 killed, 0 equivalents.
+- Mutation pass (copy at /tmp, PYTHONPATH=<copy>, `engine.__file__` checked inside the copy): 54 mutants over every problem-reporting branch of sources/factory/resolution/a3; first pass 51 killed, 3 survived (scalar type strictness; correction-registry verification in the index; the generation-id check duplicated by the candidate check). Fixed by two tests (typed strictness both ways incl. True vs 1.0; a changed correction body is a reference conflict) and by merging the duplicated generation check into one; second pass 54/54 killed, 0 equivalents. Self-review then found two A3 shape errors that escaped as `KeyError`/`PointerError` (a binding without `current_resolution` members; a candidate equality naming no node); now `A3PreparationError` (`binding-altered`/`candidate`), with tests and two more mutants: third pass 56/56 killed, 0 equivalents.
 
 ## Evidence report
 
