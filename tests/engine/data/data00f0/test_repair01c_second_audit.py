@@ -17,6 +17,7 @@ import textwrap
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import replace
+from types import MappingProxyType
 from typing import Any
 
 import pytest
@@ -189,6 +190,26 @@ def test_a_forged_exact_parse_is_reported(
         )
     ]
     assert evaluate_case(assignment, row, fixture.parsed.exact, validator).passed
+
+
+def test_the_exact_parse_is_held_to_the_pinned_digest_not_the_callers(
+    fixture: sem00f.PopulatedFixture, validator: SchemaValidator
+) -> None:
+    """Finding 1 (mutant A7): a forged exact parse with the original member order and an
+    assignment recomputed for it is still reported: the exact row is compared with the pinned
+    original digest, never the caller's assignment."""
+    from engine.data.data00f0 import FixtureSchemaAssignment
+    from engine.foundation.fund02.producers import fixture_python_json_ascii_sha256
+
+    case = "/schema_instance_checks/0"
+    pinned = _assignment(case)
+    forged = _consistent(fixture, case, _forged_body(validator, case))
+    row = _row(forged, case)
+    recomputed = FixtureSchemaAssignment(
+        case, fixture_python_json_ascii_sha256(row), MappingProxyType(pinned.metadata())
+    )
+    outcome = evaluate_case(recomputed, row, forged.parsed.exact, validator)
+    assert [(p.code, p.detail) for p in outcome.problems] == [("record", EXACT_PROBLEM)]
 
 
 def test_a_subclass_artifact_record_body_is_reported(fixture: sem00f.PopulatedFixture) -> None:
