@@ -1,0 +1,968 @@
+{
+  "recorded_at": "2026-11-18T16:19:47Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "ticket": "ADMIN01A",
+  "base_head": "7cffff11d8a35a6c7d2fcbd1900e90873d135980",
+  "tokenizer": "tiktoken 0.12.0; maximum of cl100k_base and o200k_base per selection",
+  "qualification": "Planning estimate only. Actual worker capacity is not exposed. Reserves are explicit estimates, not observed usage. No implementation dispatched. Source_file_sha256 pins complete source; selected sections are described in the measurement recipe.",
+  "selection_recipe": {
+    "manifest": "lines 1-27,34-64,174-225,464-EOF, plus requirement-index lines 226-463 naming ADMIN01A",
+    "ledger": "all bytes before ## PHASE LOG, plus last 15 lines",
+    "ACTIVE_WORK": "lines 1-83",
+    "EXECUTION_PROTOCOL": "lines 54-140 and 235-EOF",
+    "ticket": "complete, counted twice",
+    "others": "complete paths, one read"
+  },
+  "conservative": {
+    "method": "sum per-selection max(cl100k_base,o200k_base), tiktoken 0.12.0; conservative full FUND03 code+tests; separate reviewers; no guarantee of actual harness capacity",
+    "groups": {
+      "adrs": 35011,
+      "code": 41524,
+      "instructions_memory": 26237,
+      "integration": 5302,
+      "ledger": 17018,
+      "manifest": 11900,
+      "packet": 25998,
+      "skills": 27423,
+      "source_authority": 5777,
+      "tests": 23759,
+      "ticket_twice": 6448
+    },
+    "input_total": 226397,
+    "reserves": {
+      "harness_user_worker_brief": 12000,
+      "implementation_reasoning": 18000,
+      "tools_testing_debug": 18000,
+      "self_review_gap_repairs": 15000,
+      "independent_handbacks": 4000,
+      "PR_CI_memory_closeout": 6000,
+      "packet_reread": 2600
+    },
+    "margin": 24160,
+    "full_run_estimate": 326157,
+    "items": [
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+        "bytes": 29938,
+        "cl100k": 7101,
+        "o200k": 7067,
+        "tokens": 7101,
+        "source_file_sha256": "b073bb7ce21d5a6040a7b59211692b3b650fd2832695de22799c57aacf90613d"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/SETUP.md",
+        "bytes": 5028,
+        "cl100k": 1410,
+        "o200k": 1392,
+        "tokens": 1410,
+        "source_file_sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/build-authorization-2026-11-16.md",
+        "bytes": 7877,
+        "cl100k": 1728,
+        "o200k": 1720,
+        "tokens": 1728,
+        "source_file_sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/worker-context.md",
+        "bytes": 4239,
+        "cl100k": 772,
+        "o200k": 770,
+        "tokens": 772,
+        "source_file_sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/tickets/DEFERRALS.md",
+        "bytes": 62661,
+        "cl100k": 15226,
+        "o200k": 15152,
+        "tokens": 15226,
+        "source_file_sha256": "907725de180ccfed0534275738199e4ace9d0c4f4302819343cf574fcef9926d"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
+        "bytes": 38710,
+        "cl100k": 9428,
+        "o200k": 9430,
+        "tokens": 9430,
+        "source_file_sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+        "bytes": 13643,
+        "cl100k": 3117,
+        "o200k": 3091,
+        "tokens": 3117,
+        "source_file_sha256": "be0cc797217f8fa78b25031bc1c84f4c31a60e6eb669f8961fc9ce1a16eb4a1e"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+        "bytes": 2045,
+        "cl100k": 450,
+        "o200k": 451,
+        "tokens": 451,
+        "source_file_sha256": "83be5de3390ee5e4709e8083edfa8b1f2f6593f04c6a0ac2133015710bae0c64"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/build-memory/layout.md",
+        "bytes": 53134,
+        "cl100k": 14343,
+        "o200k": 14425,
+        "tokens": 14425,
+        "source_file_sha256": "c2bf2107b52f5091a36b56c7e88fdb56b80ed0ccec80c28f7ccbc73c42ad53b5"
+      },
+      {
+        "group": "manifest",
+        "path": "/Users/stevenvitali/Enargeia/docs/tickets/00_MANIFEST.md",
+        "bytes": 46603,
+        "cl100k": 11900,
+        "o200k": 11873,
+        "tokens": 11900,
+        "source_file_sha256": "9ca49cd5c31d8fe4f32d2ea22b331ddf1c6b1a7c256374f7dbf5b31bf93bb5c9"
+      },
+      {
+        "group": "ledger",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/LEDGER.md",
+        "bytes": 61798,
+        "cl100k": 17018,
+        "o200k": 16880,
+        "tokens": 17018,
+        "source_file_sha256": "0da32457fddfbf0b46663e20f37d387d7884a7a23747b7abf27f08fa5a8fc93e"
+      },
+      {
+        "group": "source_authority",
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+        "bytes": 16988,
+        "cl100k": 3660,
+        "o200k": 3656,
+        "tokens": 3660,
+        "source_file_sha256": "3b6b88b2cfd0f5613c5a048434691ac0b367e459b664bc858527e83c430f7c51"
+      },
+      {
+        "group": "source_authority",
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+        "bytes": 11481,
+        "cl100k": 2117,
+        "o200k": 2114,
+        "tokens": 2117,
+        "source_file_sha256": "211118e09ee90ae29254c38bc0abc1847c94d10acf96bc582096310825febcf8"
+      },
+      {
+        "group": "ticket_twice",
+        "path": "/Users/stevenvitali/Enargeia/docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+        "bytes": 27588,
+        "cl100k": 6448,
+        "o200k": 6402,
+        "tokens": 6448,
+        "source_file_sha256": "7246ec25d43eec276e4080cfba03f98d76018ccef029565007cc30dce7301098"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/normative.json",
+        "bytes": 12016,
+        "cl100k": 3204,
+        "o200k": 3316,
+        "tokens": 3316,
+        "source_file_sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/prose.md",
+        "bytes": 26544,
+        "cl100k": 5083,
+        "o200k": 5095,
+        "tokens": 5095,
+        "source_file_sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/requirements.json",
+        "bytes": 40178,
+        "cl100k": 10231,
+        "o200k": 10490,
+        "tokens": 10490,
+        "source_file_sha256": "741b80b7e280f5f358273eb821072355e414544733ef313c1659d623cd118d77"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/requirements-owner.json",
+        "bytes": 28176,
+        "cl100k": 7030,
+        "o200k": 7097,
+        "tokens": 7097,
+        "source_file_sha256": "0c217c7b3a71b871a29950dae1c7b72a11bcde32bdfbc34adb1bfbe691fc9ff6"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/__init__.py",
+        "bytes": 2418,
+        "cl100k": 536,
+        "o200k": 535,
+        "tokens": 536,
+        "source_file_sha256": "d68221c3c0707372a07c7ee5ac19982d7397ede3800524b06f34a0529051d537"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/authorization.py",
+        "bytes": 15431,
+        "cl100k": 3508,
+        "o200k": 3517,
+        "tokens": 3517,
+        "source_file_sha256": "d9072d87771351eaed8bfcc7a34b27631f9e64770807355555476cce7373a7d4"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/browser.py",
+        "bytes": 18736,
+        "cl100k": 4314,
+        "o200k": 4367,
+        "tokens": 4367,
+        "source_file_sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/catalog.py",
+        "bytes": 16443,
+        "cl100k": 4182,
+        "o200k": 4195,
+        "tokens": 4195,
+        "source_file_sha256": "aac458970aa064d51131ec813567b2100d3c19c1349b25103f8273a9533e546d"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/context.py",
+        "bytes": 4246,
+        "cl100k": 947,
+        "o200k": 956,
+        "tokens": 956,
+        "source_file_sha256": "39e750fbf4135f2909d560f1dd2ceb7ad20b1415ed93e1ff82fdcb59dcb4ef49"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/identity.py",
+        "bytes": 52790,
+        "cl100k": 11447,
+        "o200k": 11485,
+        "tokens": 11485,
+        "source_file_sha256": "f5f65a022c2e58a06405bdf68266796a9d63d09038739c7d3eb438de79ff906b"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/isolation.py",
+        "bytes": 18485,
+        "cl100k": 4266,
+        "o200k": 4289,
+        "tokens": 4289,
+        "source_file_sha256": "3cbc348c20e00a96e88845b7e44301df726347da0d33adf9e4133ce406a71bc3"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/opaque.py",
+        "bytes": 2477,
+        "cl100k": 606,
+        "o200k": 613,
+        "tokens": 613,
+        "source_file_sha256": "8d6feeb12b41eae30768d4b345b5baba359ef5249d419933fc42b78fa179b447"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/passwords.py",
+        "bytes": 2790,
+        "cl100k": 577,
+        "o200k": 584,
+        "tokens": 584,
+        "source_file_sha256": "25eb6fe617214137f58bb0a4036c9f0afa4b0864b1ae8269b41e381e293178ca"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/services.py",
+        "bytes": 7766,
+        "cl100k": 1765,
+        "o200k": 1783,
+        "tokens": 1783,
+        "source_file_sha256": "290ea44cd7ec2cb50acca17336b1d9f3d0621b88bf45e6cda8f2e58925dfc78c"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/conftest.py",
+        "bytes": 7070,
+        "cl100k": 1665,
+        "o200k": 1683,
+        "tokens": 1683,
+        "source_file_sha256": "cd50a8a4c8523ff4769dfabdfa62471fe2206e5a89846455ac424fcafb921918"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_authorization.py",
+        "bytes": 14014,
+        "cl100k": 3399,
+        "o200k": 3426,
+        "tokens": 3426,
+        "source_file_sha256": "1d2e504113861d8f67802138f7cb992fee30b1fc83f0fa8a97d94edb46cbcbb4"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_browser.py",
+        "bytes": 14142,
+        "cl100k": 3686,
+        "o200k": 3742,
+        "tokens": 3742,
+        "source_file_sha256": "9e5465a11ffbd5a48e51e4233d99ad9d7930186d07c74c5698fd6176ccf7572c"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_catalog.py",
+        "bytes": 5679,
+        "cl100k": 1339,
+        "o200k": 1351,
+        "tokens": 1351,
+        "source_file_sha256": "7dfccb556245bea4070da64e859bb27f809a3e8a4b7130cdfd67f22ab7ae1e32"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_identity.py",
+        "bytes": 30349,
+        "cl100k": 7425,
+        "o200k": 7484,
+        "tokens": 7484,
+        "source_file_sha256": "405e7be342190a5be8378536d7c5aaf46ef88a1a2062e81927f1871ede9642b0"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_isolation_pg.py",
+        "bytes": 14337,
+        "cl100k": 3329,
+        "o200k": 3367,
+        "tokens": 3367,
+        "source_file_sha256": "d81074b386ea1b8bef57540d7a8f9115c6f6c698eaea8a74d96fc20ff8341f38"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_services.py",
+        "bytes": 5266,
+        "cl100k": 1220,
+        "o200k": 1222,
+        "tokens": 1222,
+        "source_file_sha256": "17b6562cbe0c058f660b8c5c908920da264b0baeb9258440f4a005a5041e0b71"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_threat_coverage.py",
+        "bytes": 5383,
+        "cl100k": 1464,
+        "o200k": 1484,
+        "tokens": 1484,
+        "source_file_sha256": "5789d201ef5a8615f69c359375d20fbd87af2e299b9d547dacd4a26d2148bbbf"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund04/__init__.py",
+        "bytes": 2370,
+        "cl100k": 590,
+        "o200k": 583,
+        "tokens": 590,
+        "source_file_sha256": "3c18b2a46e1c8fd63b088219213ff4d2d57aa113175c7817577ac1c6f90ecb45"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund04/evaluate.py",
+        "bytes": 24856,
+        "cl100k": 5652,
+        "o200k": 5652,
+        "tokens": 5652,
+        "source_file_sha256": "7f60c77dda4503851e4b82eca0ed3c3317e794bccfe983b12e1e34c110112737"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund04/records.py",
+        "bytes": 12952,
+        "cl100k": 2957,
+        "o200k": 2939,
+        "tokens": 2957,
+        "source_file_sha256": "4fb76b3d356df2ce7cf64769107785994982cc533b07f19adeba89692c1eecb9"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/tests/conftest.py",
+        "bytes": 13623,
+        "cl100k": 3312,
+        "o200k": 3360,
+        "tokens": 3360,
+        "source_file_sha256": "a7ea5186eb7b36ece1783afe21d76d1ab54dbc57d995ce55dfdfd4b2eb9685ae"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/tests/test_harness_config.py",
+        "bytes": 1392,
+        "cl100k": 392,
+        "o200k": 393,
+        "tokens": 393,
+        "source_file_sha256": "da9fdd747c13524f4d003a4cdcd7067adcf4dbf06d6ab71e2285f26ba5d3c2a6"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/Makefile",
+        "bytes": 760,
+        "cl100k": 201,
+        "o200k": 211,
+        "tokens": 211,
+        "source_file_sha256": "a314f542b7a3e9a49c65eb52d4f58c135e9650780b7f5ed61a293ea1477fa64a"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/pyproject.toml",
+        "bytes": 1430,
+        "cl100k": 470,
+        "o200k": 479,
+        "tokens": 479,
+        "source_file_sha256": "7dda873c31caa798fdb7e7501ed0a4b659208359969a5f9b1751717e0e32f2bd"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/.github/workflows/ci.yml",
+        "bytes": 2896,
+        "cl100k": 852,
+        "o200k": 859,
+        "tokens": 859,
+        "source_file_sha256": "d046fff239c3a07258d8ba375d053ee650af2c428957d40979cd00feb4930b06"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md",
+        "bytes": 9893,
+        "cl100k": 2329,
+        "o200k": 2331,
+        "tokens": 2331,
+        "source_file_sha256": "e19731e9d7051bd0e465b5b2a1dac6cd3fcb9fa30f4800f93ecb34ec7680a03e"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md",
+        "bytes": 7728,
+        "cl100k": 1758,
+        "o200k": 1752,
+        "tokens": 1758,
+        "source_file_sha256": "569a885a12f12d5886143012062c5a8ce980d019165179d3ff19ec695f66d13b"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-022-e1-repairs-for-fund02-and-data00j0-amends-adr-007-017-018.md",
+        "bytes": 12269,
+        "cl100k": 3298,
+        "o200k": 3283,
+        "tokens": 3298,
+        "source_file_sha256": "8ae6ed1ba0e396b0d156f73243fbbf3e2a6c2828fd2b69915f21e2571383bbe2"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-023-repair01b-independent-review-corrections-amends-adr-022.md",
+        "bytes": 7593,
+        "cl100k": 2002,
+        "o200k": 1972,
+        "tokens": 2002,
+        "source_file_sha256": "f2e040d7be63558ccec0b74b964872863aa5fbbd7dc1429c6a76f96c99337abe"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-024-repair01b-second-audit-corrections-amends-adr-022-adr-023.md",
+        "bytes": 13513,
+        "cl100k": 3604,
+        "o200k": 3595,
+        "tokens": 3604,
+        "source_file_sha256": "d24504932558f8ec01fc0d9be2e009ef372d82a9d40acc1699863d4ca4acbc9f"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-025-repair01b-recheck-corrections-amends-adr-024.md",
+        "bytes": 6671,
+        "cl100k": 1767,
+        "o200k": 1759,
+        "tokens": 1767,
+        "source_file_sha256": "aecb5763929d0de57c01c2ebfcff0b679ea37071056625d5be6163739e09307e"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-026-e1-repairs-for-data00f0-amends-adr-019-adr-021.md",
+        "bytes": 9619,
+        "cl100k": 2470,
+        "o200k": 2453,
+        "tokens": 2470,
+        "source_file_sha256": "2e0acdf4283f11060a71c9fedd60a9b972b624438a0e40fad6b2319186add286"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-027-repair01c-independent-review-corrections-amends-adr-026.md",
+        "bytes": 7051,
+        "cl100k": 1761,
+        "o200k": 1744,
+        "tokens": 1761,
+        "source_file_sha256": "dafe3e6beeb26368e05cb7ef12946c3240a3089861359f83ceb2f82cec9d40bf"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-028-repair01c-second-audit-corrections-amends-adr-026-adr-027.md",
+        "bytes": 13577,
+        "cl100k": 3519,
+        "o200k": 3504,
+        "tokens": 3519,
+        "source_file_sha256": "4b7b73c882def1e2c7a6796c039945c6798cdd48ba552b798cb99af968cf5eef"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-029-repair01c-recheck-corrections-amends-adr-028.md",
+        "bytes": 9965,
+        "cl100k": 2533,
+        "o200k": 2527,
+        "tokens": 2533,
+        "source_file_sha256": "e9f51fa277632df9b03194bdb6cb77f5f7f3e78cb183f35a20cfa296d37f2a83"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-030-repair01c-final-recheck-corrections-amends-adr-029.md",
+        "bytes": 8248,
+        "cl100k": 2022,
+        "o200k": 2017,
+        "tokens": 2022,
+        "source_file_sha256": "591707fa7f17ca209197387adbcfb74ebc1a7d4675b02e92cbf5837eb3dd164f"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-031-data00f1-exact-shared-immutable-data-fixture-factory.md",
+        "bytes": 7757,
+        "cl100k": 1900,
+        "o200k": 1894,
+        "tokens": 1900,
+        "source_file_sha256": "a8699541340b75dab347efaff2400c0c6bb580a5930629f9bf2fe5d5b6f0f1dd"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-032-data00f1-independent-review-corrections-amends-adr-031.md",
+        "bytes": 8253,
+        "cl100k": 2136,
+        "o200k": 2118,
+        "tokens": 2136,
+        "source_file_sha256": "ac11fe2e30c6236ca39c3cc2ec673cf898436fbe2bfbb145c4eb65f7f144f17b"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-033-data00f1-second-audit-corrections-amends-adr-031-adr-032.md",
+        "bytes": 10727,
+        "cl100k": 2693,
+        "o200k": 2681,
+        "tokens": 2693,
+        "source_file_sha256": "6fc816864659795a93ed164899c094e80faef1b86fd587c19771b3c343079e85"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-034-data00f1-recheck-corrections-amends-adr-033.md",
+        "bytes": 4573,
+        "cl100k": 1217,
+        "o200k": 1207,
+        "tokens": 1217,
+        "source_file_sha256": "ca06f9d614358cb75639e7fa57fd3a00cd71bec7b0b95371ba36e571b130d00c"
+      }
+    ]
+  },
+  "focused": {
+    "method": "Focused lower estimate: ADR-008/009 only; FUND04 public exports only; FUND03 browser, identity, authorization tests plus conftest; other groups and work reserves unchanged. Later interface-specific reads remain additional, not waived.",
+    "groups": {
+      "adrs": 4089,
+      "code": 32915,
+      "instructions_memory": 26237,
+      "integration": 5302,
+      "ledger": 17018,
+      "manifest": 11900,
+      "packet": 25998,
+      "skills": 27423,
+      "source_authority": 5777,
+      "tests": 16335,
+      "ticket_twice": 6448
+    },
+    "input_total": 179442,
+    "reserves": {
+      "harness_user_worker_brief": 12000,
+      "implementation_reasoning": 18000,
+      "tools_testing_debug": 18000,
+      "self_review_gap_repairs": 15000,
+      "independent_handbacks": 4000,
+      "PR_CI_memory_closeout": 6000,
+      "packet_reread": 2600
+    },
+    "margin": 20404,
+    "full_run_estimate": 275446,
+    "items": [
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/AGENTS.md",
+        "bytes": 29938,
+        "cl100k": 7101,
+        "o200k": 7067,
+        "tokens": 7101,
+        "source_file_sha256": "b073bb7ce21d5a6040a7b59211692b3b650fd2832695de22799c57aacf90613d"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/SETUP.md",
+        "bytes": 5028,
+        "cl100k": 1410,
+        "o200k": 1392,
+        "tokens": 1410,
+        "source_file_sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/build-authorization-2026-11-16.md",
+        "bytes": 7877,
+        "cl100k": 1728,
+        "o200k": 1720,
+        "tokens": 1728,
+        "source_file_sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/worker-context.md",
+        "bytes": 4239,
+        "cl100k": 772,
+        "o200k": 770,
+        "tokens": 772,
+        "source_file_sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047"
+      },
+      {
+        "group": "instructions_memory",
+        "path": "/Users/stevenvitali/Enargeia/docs/tickets/DEFERRALS.md",
+        "bytes": 62661,
+        "cl100k": 15226,
+        "o200k": 15152,
+        "tokens": 15226,
+        "source_file_sha256": "907725de180ccfed0534275738199e4ace9d0c4f4302819343cf574fcef9926d"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
+        "bytes": 38710,
+        "cl100k": 9428,
+        "o200k": 9430,
+        "tokens": 9430,
+        "source_file_sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+        "bytes": 13643,
+        "cl100k": 3117,
+        "o200k": 3091,
+        "tokens": 3117,
+        "source_file_sha256": "be0cc797217f8fa78b25031bc1c84f4c31a60e6eb669f8961fc9ce1a16eb4a1e"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+        "bytes": 2045,
+        "cl100k": 450,
+        "o200k": 451,
+        "tokens": 451,
+        "source_file_sha256": "83be5de3390ee5e4709e8083edfa8b1f2f6593f04c6a0ac2133015710bae0c64"
+      },
+      {
+        "group": "skills",
+        "path": "/Users/stevenvitali/agent-skills/skills/build-memory/layout.md",
+        "bytes": 53134,
+        "cl100k": 14343,
+        "o200k": 14425,
+        "tokens": 14425,
+        "source_file_sha256": "c2bf2107b52f5091a36b56c7e88fdb56b80ed0ccec80c28f7ccbc73c42ad53b5"
+      },
+      {
+        "group": "manifest",
+        "path": "/Users/stevenvitali/Enargeia/docs/tickets/00_MANIFEST.md",
+        "bytes": 46603,
+        "cl100k": 11900,
+        "o200k": 11873,
+        "tokens": 11900,
+        "source_file_sha256": "9ca49cd5c31d8fe4f32d2ea22b331ddf1c6b1a7c256374f7dbf5b31bf93bb5c9"
+      },
+      {
+        "group": "ledger",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/LEDGER.md",
+        "bytes": 61798,
+        "cl100k": 17018,
+        "o200k": 16880,
+        "tokens": 17018,
+        "source_file_sha256": "0da32457fddfbf0b46663e20f37d387d7884a7a23747b7abf27f08fa5a8fc93e"
+      },
+      {
+        "group": "source_authority",
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/ACTIVE_WORK.md",
+        "bytes": 16988,
+        "cl100k": 3660,
+        "o200k": 3656,
+        "tokens": 3660,
+        "source_file_sha256": "3b6b88b2cfd0f5613c5a048434691ac0b367e459b664bc858527e83c430f7c51"
+      },
+      {
+        "group": "source_authority",
+        "path": "/Users/stevenvitali/Enargeia/docs/planning/EXECUTION_PROTOCOL.md",
+        "bytes": 11481,
+        "cl100k": 2117,
+        "o200k": 2114,
+        "tokens": 2117,
+        "source_file_sha256": "211118e09ee90ae29254c38bc0abc1847c94d10acf96bc582096310825febcf8"
+      },
+      {
+        "group": "ticket_twice",
+        "path": "/Users/stevenvitali/Enargeia/docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+        "bytes": 27588,
+        "cl100k": 6448,
+        "o200k": 6402,
+        "tokens": 6448,
+        "source_file_sha256": "7246ec25d43eec276e4080cfba03f98d76018ccef029565007cc30dce7301098"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/normative.json",
+        "bytes": 12016,
+        "cl100k": 3204,
+        "o200k": 3316,
+        "tokens": 3316,
+        "source_file_sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/prose.md",
+        "bytes": 26544,
+        "cl100k": 5083,
+        "o200k": 5095,
+        "tokens": 5095,
+        "source_file_sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/requirements.json",
+        "bytes": 40178,
+        "cl100k": 10231,
+        "o200k": 10490,
+        "tokens": 10490,
+        "source_file_sha256": "741b80b7e280f5f358273eb821072355e414544733ef313c1659d623cd118d77"
+      },
+      {
+        "group": "packet",
+        "path": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/packets/ADMIN01A/requirements-owner.json",
+        "bytes": 28176,
+        "cl100k": 7030,
+        "o200k": 7097,
+        "tokens": 7097,
+        "source_file_sha256": "0c217c7b3a71b871a29950dae1c7b72a11bcde32bdfbc34adb1bfbe691fc9ff6"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/__init__.py",
+        "bytes": 2418,
+        "cl100k": 536,
+        "o200k": 535,
+        "tokens": 536,
+        "source_file_sha256": "d68221c3c0707372a07c7ee5ac19982d7397ede3800524b06f34a0529051d537"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/authorization.py",
+        "bytes": 15431,
+        "cl100k": 3508,
+        "o200k": 3517,
+        "tokens": 3517,
+        "source_file_sha256": "d9072d87771351eaed8bfcc7a34b27631f9e64770807355555476cce7373a7d4"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/browser.py",
+        "bytes": 18736,
+        "cl100k": 4314,
+        "o200k": 4367,
+        "tokens": 4367,
+        "source_file_sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/catalog.py",
+        "bytes": 16443,
+        "cl100k": 4182,
+        "o200k": 4195,
+        "tokens": 4195,
+        "source_file_sha256": "aac458970aa064d51131ec813567b2100d3c19c1349b25103f8273a9533e546d"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/context.py",
+        "bytes": 4246,
+        "cl100k": 947,
+        "o200k": 956,
+        "tokens": 956,
+        "source_file_sha256": "39e750fbf4135f2909d560f1dd2ceb7ad20b1415ed93e1ff82fdcb59dcb4ef49"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/identity.py",
+        "bytes": 52790,
+        "cl100k": 11447,
+        "o200k": 11485,
+        "tokens": 11485,
+        "source_file_sha256": "f5f65a022c2e58a06405bdf68266796a9d63d09038739c7d3eb438de79ff906b"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/isolation.py",
+        "bytes": 18485,
+        "cl100k": 4266,
+        "o200k": 4289,
+        "tokens": 4289,
+        "source_file_sha256": "3cbc348c20e00a96e88845b7e44301df726347da0d33adf9e4133ce406a71bc3"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/opaque.py",
+        "bytes": 2477,
+        "cl100k": 606,
+        "o200k": 613,
+        "tokens": 613,
+        "source_file_sha256": "8d6feeb12b41eae30768d4b345b5baba359ef5249d419933fc42b78fa179b447"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/passwords.py",
+        "bytes": 2790,
+        "cl100k": 577,
+        "o200k": 584,
+        "tokens": 584,
+        "source_file_sha256": "25eb6fe617214137f58bb0a4036c9f0afa4b0864b1ae8269b41e381e293178ca"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund03/services.py",
+        "bytes": 7766,
+        "cl100k": 1765,
+        "o200k": 1783,
+        "tokens": 1783,
+        "source_file_sha256": "290ea44cd7ec2cb50acca17336b1d9f3d0621b88bf45e6cda8f2e58925dfc78c"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/conftest.py",
+        "bytes": 7070,
+        "cl100k": 1665,
+        "o200k": 1683,
+        "tokens": 1683,
+        "source_file_sha256": "cd50a8a4c8523ff4769dfabdfa62471fe2206e5a89846455ac424fcafb921918"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_authorization.py",
+        "bytes": 14014,
+        "cl100k": 3399,
+        "o200k": 3426,
+        "tokens": 3426,
+        "source_file_sha256": "1d2e504113861d8f67802138f7cb992fee30b1fc83f0fa8a97d94edb46cbcbb4"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_browser.py",
+        "bytes": 14142,
+        "cl100k": 3686,
+        "o200k": 3742,
+        "tokens": 3742,
+        "source_file_sha256": "9e5465a11ffbd5a48e51e4233d99ad9d7930186d07c74c5698fd6176ccf7572c"
+      },
+      {
+        "group": "tests",
+        "path": "/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_identity.py",
+        "bytes": 30349,
+        "cl100k": 7425,
+        "o200k": 7484,
+        "tokens": 7484,
+        "source_file_sha256": "405e7be342190a5be8378536d7c5aaf46ef88a1a2062e81927f1871ede9642b0"
+      },
+      {
+        "group": "code",
+        "path": "/Users/stevenvitali/Enargeia/engine/foundation/fund04/__init__.py",
+        "bytes": 2370,
+        "cl100k": 590,
+        "o200k": 583,
+        "tokens": 590,
+        "source_file_sha256": "3c18b2a46e1c8fd63b088219213ff4d2d57aa113175c7817577ac1c6f90ecb45"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/tests/conftest.py",
+        "bytes": 13623,
+        "cl100k": 3312,
+        "o200k": 3360,
+        "tokens": 3360,
+        "source_file_sha256": "a7ea5186eb7b36ece1783afe21d76d1ab54dbc57d995ce55dfdfd4b2eb9685ae"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/tests/test_harness_config.py",
+        "bytes": 1392,
+        "cl100k": 392,
+        "o200k": 393,
+        "tokens": 393,
+        "source_file_sha256": "da9fdd747c13524f4d003a4cdcd7067adcf4dbf06d6ab71e2285f26ba5d3c2a6"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/Makefile",
+        "bytes": 760,
+        "cl100k": 201,
+        "o200k": 211,
+        "tokens": 211,
+        "source_file_sha256": "a314f542b7a3e9a49c65eb52d4f58c135e9650780b7f5ed61a293ea1477fa64a"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/pyproject.toml",
+        "bytes": 1430,
+        "cl100k": 470,
+        "o200k": 479,
+        "tokens": 479,
+        "source_file_sha256": "7dda873c31caa798fdb7e7501ed0a4b659208359969a5f9b1751717e0e32f2bd"
+      },
+      {
+        "group": "integration",
+        "path": "/Users/stevenvitali/Enargeia/.github/workflows/ci.yml",
+        "bytes": 2896,
+        "cl100k": 852,
+        "o200k": 859,
+        "tokens": 859,
+        "source_file_sha256": "d046fff239c3a07258d8ba375d053ee650af2c428957d40979cd00feb4930b06"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md",
+        "bytes": 9893,
+        "cl100k": 2329,
+        "o200k": 2331,
+        "tokens": 2331,
+        "source_file_sha256": "e19731e9d7051bd0e465b5b2a1dac6cd3fcb9fa30f4800f93ecb34ec7680a03e"
+      },
+      {
+        "group": "adrs",
+        "path": "/Users/stevenvitali/Enargeia/docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md",
+        "bytes": 7728,
+        "cl100k": 1758,
+        "o200k": 1752,
+        "tokens": 1758,
+        "source_file_sha256": "569a885a12f12d5886143012062c5a8ce980d019165179d3ff19ec695f66d13b"
+      }
+    ]
+  },
+  "next_decision": "Scoped reviewed shell/identity | common-components split, or a verified larger-context worker; operator question pending."
+}
