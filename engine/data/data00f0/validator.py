@@ -25,6 +25,8 @@ Semantics fixed here (ADR-019):
   before a trailing line feed. A body that would need Python regular expressions elsewhere
   (``patternProperties``) is refused at construction.
 * ``format`` is an annotation (the 2020-12 default; no format assertion).
+* A registered body holding ``$schema`` anywhere is refused at construction: the engine would
+  switch to the class it names, without the ECMA ``pattern`` or the ``$ref`` memo (ADR-029).
 * Each ``ValidationIssue`` names the registered entry holding the failing keyword and the
   keyword's absolute location in the original document (``keyword_location``), found by object
   identity in the projections; the engine's own ``schema_path`` omits ``$ref`` steps (ADR-021).
@@ -222,8 +224,11 @@ def _converted(value: Json) -> Any:
     converted once and the recursion depth is at most ``MAX_NESTING_DEPTH``)."""
     if type(value) is JsonNumber:
         if not -MAX_NUMERIC_TOKEN < value.exponent < MAX_NUMERIC_TOKEN:
-            # Beyond either bound no exact JSON int within the integer-string limit or float
-            # exists (a float's exact decimal expansion has an exponent above -1100).
+            # Refused beyond either bound (as parsed FUND02 numbers there always were). Below
+            # -4096 no float or int exists (a float's exact decimal expansion has an exponent
+            # above -1100). Above 4096 no float exists, but exact ints within the 4300-digit
+            # limit do (exponents 4096-4299, e.g. ``1e4200``): those are refused too (ADR-029
+            # corrects ADR-028 §3, which said none existed; behaviour unchanged).
             raise InstanceError(f"exponent {value.exponent} is out of range to convert exactly")
         try:
             number = value.as_decimal()
@@ -280,6 +285,19 @@ def _has_surrogate(text: str) -> bool:
     return False
 
 
+_TYPE_NAME: Final[Any] = type.__dict__["__name__"]
+
+
+def _type_name(value: object) -> str:
+    """The name of ``value``'s type, read through ``type`` itself: a metaclass may override
+    ``__name__`` (even to raise), so neither it nor the value's ``repr`` is consulted (ADR-029)."""
+    try:
+        name = _TYPE_NAME.__get__(type(value), type)
+    except Exception:  # defence in depth: the getset of a real type does not raise
+        return "an unnamed type"
+    return name if type(name) is str else "an unnamed type"
+
+
 def _structure_problems(instance: object, at: str, *, exact_numbers: bool) -> list[str]:
     """``instance_problems``; with ``exact_numbers`` a FUND02 ``JsonNumber`` is also accepted
     (the input of ``json_instance``, which converts it)."""
@@ -313,7 +331,7 @@ def _structure_problems(instance: object, at: str, *, exact_numbers: bool) -> li
         # Exactly ``dict``/``list`` (also for ``json_instance``): a subclass may override
         # iteration, so what was checked need not be what is validated or converted (ADR-027).
         if type(node) is not dict and type(node) is not list:
-            problems.append(f"{where}: {type(node).__name__} is not a plain JSON value")
+            problems.append(f"{where}: {_type_name(node)} is not a plain JSON value")
             continue
         if id(node) in on_path:
             problems.append(f"{where}: cyclic reference to an enclosing container")
@@ -335,7 +353,7 @@ def _structure_problems(instance: object, at: str, *, exact_numbers: bool) -> li
                 if type(key) is not str:
                     # The type name only: a foreign key's ``repr`` may raise (ADR-028).
                     problems.append(
-                        f"{where}: member name of type {type(key).__name__} is not a string"
+                        f"{where}: member name of type {_type_name(key)} is not a string"
                     )
                     continue
                 if _has_surrogate(key):
@@ -416,8 +434,25 @@ class ValidationIssue:
         init(self, "_alternatives", tuple(alternatives))
         init(self, "_pending", None)
 
+    # The frozen dataclass's positional pattern order (ADR-029).
+    __match_args__ = (
+        "instance_path",
+        "schema_path",
+        "keyword",
+        "message",
+        "entry_uri",
+        "keyword_location",
+        "alternatives",
+    )
+
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError(f"ValidationIssue is immutable (cannot set {name})")
+
+    def __reduce__(self) -> tuple[type[ValidationIssue], tuple[object, ...]]:
+        """``copy``, ``deepcopy`` and ``pickle`` rebuild through ``__init__`` with every field,
+        the ``alternatives`` converted (the pending engine errors are never copied): an equal
+        value, as with the frozen dataclass (ADR-029)."""
+        return (ValidationIssue, self._fields())
 
     def __delattr__(self, name: str) -> None:
         raise AttributeError(f"ValidationIssue is immutable (cannot delete {name})")
@@ -570,6 +605,7 @@ class SchemaValidator:
             projection["$defs"][name.replace("~1", "/").replace("~0", "~")] = body
             locations.update((id(node), (entry.uri, at)) for at, node in _objects("", body))
         for document, contents in projections.items():
+            problems.extend(_dialect_problems(document, contents["$defs"]))
             problems.extend(_unsupported_keyword_problems(document, contents["$defs"]))
             problems.extend(_ecma_problems(document, contents["$defs"]))
         if problems:
@@ -746,6 +782,22 @@ def _subschemas(at: str, node: Any) -> Iterator[tuple[str, Mapping[str, Any]]]:
             "contentSchema",  # an annotation in 2020-12, but its patterns are still checked
         }:
             yield from _subschemas(here, value)
+
+
+def _dialect_problems(document: SchemaDocument, defs: Mapping[str, Any]) -> list[str]:
+    """Every object in a registered body holding ``$schema``. Bodies are projected as ``$defs``
+    entries under the projection's own root (which alone names 2020-12), so none may: wherever
+    the engine descends into an object holding ``$schema``, jsonschema's ``evolve`` switches to
+    the validator class that ``$schema`` names, dropping the ECMA ``pattern`` and the ``$ref``
+    memo. Every object, schema position or not, since a ``$ref`` may point at any node
+    (ADR-029; DATA00J0's shape check already refuses it in a schema position)."""
+    return [
+        f"{document.uri}#/$defs/{escape(name)}{at}: $schema in a registered body would switch "
+        "the engine's dialect class (its ECMA pattern and $ref memo); not supported"
+        for name, body in defs.items()
+        for at, node in _objects("", body)
+        if "$schema" in node
+    ]
 
 
 def _unsupported_keyword_problems(document: SchemaDocument, defs: Mapping[str, Any]) -> list[str]:
