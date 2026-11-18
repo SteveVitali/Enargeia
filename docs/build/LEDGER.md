@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         devin-cli/claude-opus-5-5/coordinator     # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-18T03:15:03Z
+updatedAt:       2026-11-18T03:23:11Z
 ```
 
 ## OPEN FINDINGS
@@ -84,6 +84,7 @@ updatedAt:       2026-11-18T03:15:03Z
 - 2026-11-18T01:57:53Z · F-027 · coordinator · In Devin CLI (B28) a ticket worker cannot spawn a nested subagent, so implement-spec's in-ticket independent review cannot run inside the worker. The coordinator runs it as a separate fresh-context subagent after the worker's close, then a fix worker and a fresh audit/recheck. The worker's close (ledger/BUILD_INDEX advanced) therefore precedes the review; the row's PHASE LOG `done` entry says so and a `repair — review` entry records the outcome. · OPEN
 - 2026-11-18T01:57:53Z · F-028 · from the REPAIR01B review · FUND04's sealing (`engine/foundation/fund04/evaluate.py` `_canonical` → `cjson.encode`) now raises `CodecError` (`reject_numeric_token_limit`) for a policy-source epoch with more than 4096 significant digits; over-deep nesting is unreachable through FUND04's schemas (ADR-023 §2, tests/engine/foundation/fund04/test_codec_bounds.py). Owner: REPAIR01A (117a) re-checks it; dated note in its contract. · OPEN
 - 2026-11-18T03:15:03Z · F-029 · coordinator · Local Docker Desktop is down (backend processes running, no socket) after the host data volume filled during a reviewer's PG run (Errno 28); the operator freed space, ~4.9 GiB free. Until `docker info` works, local verification is lint + offline tests, and the PostgreSQL layer comes from hosted CI on the pushed head (it runs PG18; read its pass count). Records say "PG: hosted CI only". · OPEN
+- 2026-11-18T03:23:11Z · F-029 · resolution · Docker Desktop is back (server 29.1.3) with ~41 GiB free; coordinator ran make lint clean and make test 1489 passed (PG 18.6) on 57d9f777 in a clean worktree. Local PG verification resumes. · RESOLVED
 
 ## GATE DECISIONS
 
