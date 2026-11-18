@@ -1568,6 +1568,7 @@
   "total": 695387,
   "ceiling": 700000,
   "admitted": true,
-  "actual_runtime_attestation_pending": true,
-  "method": "Retain original complete author source/skills closure and all work allowances; remeasure every prior added file at current bytes, all current changed product/test/config/ADRs, full product diff, full new review evidence, current run/PR and exact prompt, sibling capture test, and positive recovery growth. Add20k explicit nine-finding implementation/test reserve plus8% margin; max cl100k/o200k counts. Historical partial-review1 reports/probes are no longer mandatory: complete review2 independently rechecked and reconciled them. Exclude that redundant11,044-token packet; retain all product regressions, sources, ADRs, complete review2 reports and every current evidence artifact. No omitted mandatory reads."
+  "actual_runtime_attestation_pending": false,
+  "method": "Retain original complete author source/skills closure and all work allowances; remeasure every prior added file at current bytes, all current changed product/test/config/ADRs, full product diff, full new review evidence, current run/PR and exact prompt, sibling capture test, and positive recovery growth. Add20k explicit nine-finding implementation/test reserve plus8% margin; max cl100k/o200k counts. Historical partial-review1 reports/probes are no longer mandatory: complete review2 independently rechecked and reconciled them. Exclude that redundant11,044-token packet; retain all product regressions, sources, ADRs, complete review2 reports and every current evidence artifact. No omitted mandatory reads.",
+  "runtime_effective_context": 828400
 }

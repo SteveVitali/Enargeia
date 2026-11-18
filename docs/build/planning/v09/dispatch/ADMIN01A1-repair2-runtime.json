@@ -6,7 +6,17 @@
   "full_run_stop_limit": 700000,
   "context_window": 872000,
   "role": "ADMIN01A1 repair2 R2-01\u201309",
-  "actual_window_attestation_pending": true,
-  "phase": "admitted; actual runtime attestation pending",
-  "admission_total": 695387
+  "actual_window_attestation_pending": false,
+  "phase": "fresh worker active; attested; awaiting committed release",
+  "admission_total": 695387,
+  "runtime_attestation": {
+    "at": "2026-11-18T22:38:13Z",
+    "thread_id": "01a1f0ce-ad7f-7c02-a23a-ce9d2f30067a",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "9f6da18c3b860fd8e4d38e7280412da97dbdd3cf",
+    "actual_server_effort_independently_verified": false,
+    "disk_available_bytes": 38799454208
+  }
 }
