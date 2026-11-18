@@ -1,25 +1,44 @@
 # One obvious entrypoint per task; CI runs the same targets. See AGENTS.md "Engineering commands".
-.PHONY: setup lint format test test-offline check
+.PHONY: setup lint format test test-offline check workbench workbench-build test-browser test-pg-teardown
 
 # Every `uv run` fails instead of silently re-locking when pyproject.toml and uv.lock disagree.
 export UV_LOCKED := 1
 
 setup:  ## install the locked toolchain into .venv
 	uv sync --locked
+	cd frontend && npm ci --ignore-scripts --no-audit --no-fund
+	cd frontend && npx --no-install playwright install --only-shell $(BROWSER_SYSTEM_DEPS) chromium
 
 lint:  ## ruff lint + format check + mypy (strict, engine/)
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run mypy
+	uv run python tools/generate_workbench_wire.py --check
+	npm --prefix frontend run lint
 
 format:  ## apply ruff fixes and formatting
 	uv run ruff check --fix .
 	uv run ruff format .
+	cd frontend && npx --no-install prettier --write src tests playwright.config.ts eslint.config.js
 
 test:  ## all tests; PostgreSQL tests need Docker or ENARGEIA_TEST_PG_DSN (never skipped)
 	uv run pytest
+	npm --prefix frontend run test:unit
+	$(MAKE) test-browser
 
 test-offline:  ## only tests that need no database
 	uv run pytest -m "not pg"
 
 check: lint test
+
+workbench-build:
+	npm --prefix frontend run build
+
+workbench: workbench-build
+	uv run python -m engine.admin.admin01a1
+
+test-browser: workbench-build
+	npm --prefix frontend run test:browser
+
+test-pg-teardown:
+	uv run python tests/harness/anonymous_volume.py

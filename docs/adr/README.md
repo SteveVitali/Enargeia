@@ -40,3 +40,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-032](ADR-032-data00f1-independent-review-corrections-amends-adr-031.md) | DATA00F1 independent-review corrections (amends ADR-031) | DATA00F1 | Accepted |
 | [ADR-033](ADR-033-data00f1-second-audit-corrections-amends-adr-031-adr-032.md) | DATA00F1 second-audit corrections (amends ADR-031, ADR-032) | DATA00F1 | Accepted |
 | [ADR-034](ADR-034-data00f1-recheck-corrections-amends-adr-033.md) | DATA00F1 recheck corrections (amends ADR-033) | DATA00F1 | Accepted |
+| [ADR-035](ADR-035-admin01a1-isolated-account-and-registration-boundary.md) | Workbench account and capability registration boundaries | ADMIN01A1 | Accepted |
+| [ADR-036](ADR-036-admin01a1-workbench-toolchain-and-pg-teardown.md) | Pinned workbench toolchain and PostgreSQL fixture teardown | ADMIN01A1 | Accepted |
