@@ -134,7 +134,8 @@ class _Body:
     registry: str
     location: str
     plain: Any  # the stdlib view (fixture codec subject), frozen (``sources.freeze``)
-    exact: Any  # the FUND02 view (logical-artifact/1 subject), or None
+    exact: Any  # the FUND02 view (logical-artifact/1 subject)
+    views: str  # '' when both views are the same JSON value (checked at index time), else why
 
 
 def reference_occurrences(
@@ -188,6 +189,8 @@ class ReferenceResolver:
 
     def _build(self, documents: Mapping[str, LoadedDocument]) -> None:
         d201 = documents[D201_FIXTURES.path]
+        d201_exact: Any = d201.exact
+        exact_additions = d201_exact["registry_additions"]
         for i, row in enumerate(d201.plain["registry_additions"]):
             ref = row["ref"]
             self._add(
@@ -195,34 +198,50 @@ class ReferenceResolver:
                 ref,
                 f"{D201_FIXTURES.path}#/registry_additions/{i}/body",  # the indexed node
                 row["body"],
-                None,
+                exact_additions[i]["body"],
             )
+        exact_corrections = d201_exact["correction_registry"]
         for i, row in enumerate(d201.plain["correction_registry"]):
-            exact = d201.exact["correction_registry"][i]  # type: ignore[index,call-overload]
             self._add(
                 D201_CORRECTIONS,
                 row["artifact"],
                 f"{D201_FIXTURES.path}#/correction_registry/{i}",
                 row,
-                exact,
+                exact_corrections[i],
             )
         e201 = documents[E201_STATE.path]
+        e201_exact: Any = e201.exact
+        exact_records = e201_exact["records"]
         for i, row in enumerate(e201.plain["records"]):
             if row.get("digest_rule") != "whole_body":
                 continue
             ref = {**{k: row[k] for k in ("kind", "id", "version")}, "digest": row["body_sha256"]}
             location = f"{E201_STATE.path}#/records/{i}/body"
-            self._add(E201_RECORDS, ref, location, row["body"], None)
+            self._add(E201_RECORDS, ref, location, row["body"], exact_records[i]["body"])
 
     def _add(self, registry: str, ref: Any, location: str, plain: Any, exact: Any) -> None:
+        """Index one body. Its two views must be the same JSON value: the owner rule verifies one
+        view (the exact view for correction rows) and ``resolve`` returns the other (ADR-033)."""
         key = (ref["kind"], ref["id"], ref["version"], ref["digest"])
+        views = "; ".join(typed_problems(exact, plain))
         self._index.setdefault(key, []).append(
-            (registry, _Body(registry, location, freeze(plain), exact))
+            (registry, _Body(registry, location, freeze(plain), exact, views))
         )
+
+    @property
+    def c202_locator(self) -> C202Registry:
+        """The caller's C202 registry this resolver locates C202 records with (never trusted:
+        every answer is verified, ADR-032)."""
+        return self._c202
 
     def resolve(self, value: Mapping[str, Any], at: str = "") -> tuple[Resolution, Any]:
         """Resolve one reference object; returns the outcome and (when resolved) a deep copy of
-        the resolved body's stdlib view."""
+        the resolved body's stdlib view. Anything but a JSON object is ``unresolved``."""
+        if not isinstance(value, Mapping):
+            detail = f"{type(value).__name__} is not a reference object"
+            return Resolution(
+                at, ("", "", "", ""), "", ResolutionStatus.UNRESOLVED, detail=detail
+            ), None
         form, parsed, problem = _parse(value)
         digest = value.get("digest")
         hex_digest = digest.get("hex") if isinstance(digest, dict) else digest
@@ -245,7 +264,10 @@ class ReferenceResolver:
             candidates.append(c202)
         if isinstance(parsed, VersionRef):
             for registry, body in self._index.get(key, []):
-                problem = _verify(registry, parsed, body)
+                problem = (
+                    body.views and f"{body.location}: exact and plain views differ: {body.views}"
+                )
+                problem = problem or _verify(registry, parsed, body)
                 if problem:
                     return Resolution(
                         at, key, form, ResolutionStatus.CONFLICT, registry, body.location, problem
@@ -278,13 +300,19 @@ class ReferenceResolver:
     ) -> tuple[_Body | None, str]:
         """The committed C202 registry body with exactly this identity, verified (or a conflict).
         The caller's registry only locates it; every answer is checked (ADR-032)."""
+        path = self._c202_document.document.path
         try:
             record = self._c202.resolve(ref)
         except LookupError as exc:  # SEM00F FixtureResolutionError
             notes.append(f"C202: {exc}")
             return None, ""
-        identity, pointer = record.identity, record.pointer
-        location = f"{self._c202_document.document.path}#{pointer}"
+        except Exception as exc:  # a misbehaving caller registry is a conflict, never a crash
+            return None, f"{path}: the C202 registry failed: {exc!r}"
+        try:
+            identity, pointer, body = record.identity, record.pointer, record.body()
+        except Exception as exc:  # not a record (ADR-033)
+            return None, f"{path}: the C202 registry answered no record: {exc!r}"
+        location = f"{path}#{pointer}"
         if type(identity) is not C202ArtifactRef:
             return None, f"{location}: the registry identity is not a C202 ArtifactRef"
         want: tuple[str, ...] = (ref.kind, ref.id, ref.version)
@@ -294,12 +322,11 @@ class ReferenceResolver:
             want, have = (*want, ref.schema_version), (*have, identity.schema_version)
         if have != want:
             return None, f"{location}: registry identity {have} is not the reference {want}"
-        body = record.body()
         try:
             # Exactly FUND02's repaired C202 check: the full record under the C202 logical
             # subject, through the record's own complete identity (never a stripped copy).
             verify_fixture_identity(identity, body)
-        except BindingError as exc:
+        except Exception as exc:  # BindingError, or a caller body FUND02 cannot read
             return None, f"{location} does not verify under the C202 logical subject: {exc}"
         committed, problem = self._committed_c202(pointer, identity)
         if problem:
@@ -307,12 +334,11 @@ class ReferenceResolver:
         differ = typed_problems(committed, body)
         if differ:
             return None, f"{location}: the body differs from the committed C202 node: {differ}"
-        return _Body(
-            C202_REGISTRY,
-            location,
-            freeze(resolve_pointer(self._c202_document.plain, pointer)),
-            None,
-        ), ""
+        plain = resolve_pointer(self._c202_document.plain, pointer)
+        views = "; ".join(typed_problems(committed, plain))
+        if views:
+            return None, f"{location}: exact and plain views differ: {views}"
+        return _Body(C202_REGISTRY, location, freeze(plain), committed, ""), ""
 
     def _committed_c202(self, pointer: str, identity: C202ArtifactRef) -> tuple[Any, str]:
         """The exact FUND02 node at ``pointer`` of the registered C202 bytes, when ``pointer`` is

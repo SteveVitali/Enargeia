@@ -27,14 +27,16 @@ Per record the table also fixes, from the source's own declarations (ADR-031 §3
 * ``schema``: the registered schema the body is validated against, only where the source
   declares it (an E201 ``schema_ref``; a schema example's ``definition``; the body's own declared
   type naming a ``$defs`` entry of its contract) and only through ``f0_validator``. ``None`` carries
-  the reason (no declared schema, a historical pre-correction body, or a declared type whose
-  schema DATA00F0 did not register).
+  the reason (no declared schema, a historical pre-correction body, a registry Schema row with
+  no declared JSON-Schema, or a declared type whose schema DATA00F0 did not register).
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from types import MappingProxyType
 from typing import Final
 
 from .sources import D201_FIXTURES, D202_FIXTURES, E201_STATE, FixtureDocument
@@ -86,6 +88,10 @@ _NO_SCHEMA = "no $defs entry of D201-contracts or D202-contracts is named {}; no
 _HISTORICAL = (
     "historical D201 /registry_additions body (pre-correction fixture-scope:1 corpus); no current "
     "schema is declared for it"
+)
+_SCHEMA_ROW = (
+    "registry Schema row (D201 /registry_additions, kind Schema; in the current A3 closure); no "
+    "JSON-Schema is declared for it"
 )
 _UNREGISTERED = (
     "declared type D201 EffectAllocationManifest ({}) is not registered in f0_registry (DATA00F0 "
@@ -218,7 +224,7 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         "FUND02",
         _A3,
         None,
-        _HISTORICAL,
+        _SCHEMA_ROW,
     ),
     _d201(
         "/correction_registry/13",
@@ -236,7 +242,7 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         "FUND02",
         _A3,
         None,
-        _HISTORICAL,
+        _SCHEMA_ROW,
     ),
     _d201(
         "/correction_registry/15",
@@ -254,7 +260,7 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         "FUND02",
         _A3,
         None,
-        _HISTORICAL,
+        _SCHEMA_ROW,
     ),
     _d201(
         "/correction_registry/16",
@@ -272,7 +278,7 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         "FUND02",
         _A3,
         None,
-        _HISTORICAL,
+        _SCHEMA_ROW,
     ),
     _d201(
         "/correction_registry/14",
@@ -434,7 +440,9 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
 )
 
 # Companion bodies whose encoding reorders object members relative to the committed source
-# (equal values, like DATA00F0's F-023 four); the committed bytes stay authoritative for order.
-KEY_ORDER_RELAXED: Final[frozenset[tuple[str, str]]] = frozenset(
-    {(E201_STATE.path, "/records/153")}
+# (equal values, like DATA00F0's F-023 four), each with the exact pointers inside the node whose
+# member order alone differs; everything else stays strict (ADR-033). The committed bytes stay
+# authoritative for order.
+KEY_ORDER_RELAXED: Final[Mapping[tuple[str, str], frozenset[str]]] = MappingProxyType(
+    {(E201_STATE.path, "/records/153"): frozenset({"/body"})}
 )

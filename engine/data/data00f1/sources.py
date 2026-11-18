@@ -92,7 +92,16 @@ def read_bytes(document: FixtureDocument, root: Path = REPO_ROOT) -> bytes:
 
 
 def load(document: FixtureDocument, data: bytes) -> LoadedDocument:
-    """Hash (before any parse), then parse ``data`` with FUND02 and stdlib ``json``."""
+    """Hash (before any parse), then parse ``data`` with FUND02 and stdlib ``json``.
+
+    ``data`` must be exactly ``bytes`` (``FixtureSourceError('source-type')`` otherwise): a
+    ``bytes`` subclass could hash as the pinned bytes and still hand stdlib ``json`` another text
+    through its own ``decode``, and copying it with ``bytes(data)`` would call its ``__bytes__``
+    (ADR-033)."""
+    if type(data) is not bytes:
+        raise FixtureSourceError(
+            "source-type", f"{document.path}: {type(data).__name__} is not exactly bytes"
+        )
     actual = hashlib.sha256(data).hexdigest()
     if actual != document.sha256:
         raise FixtureSourceError(
@@ -104,6 +113,12 @@ def load(document: FixtureDocument, data: bytes) -> LoadedDocument:
     except (CodecError, ValueError) as exc:
         raise FixtureSourceError("source-parse", f"{document.path}: {exc}") from exc
     return LoadedDocument(document, exact, plain)
+
+
+def committed_documents(root: Path = REPO_ROOT) -> dict[str, LoadedDocument]:
+    """Every pinned ``SOURCE_DOCUMENTS`` entry, loaded from its committed bytes (by path; no
+    caller input). The A3 preparation reads its wrapper, candidates and closure from these."""
+    return {d.path: load(d, read_bytes(d, root)) for d in SOURCE_DOCUMENTS}
 
 
 class PointerError(LookupError):
@@ -138,11 +153,14 @@ def resolve_pointer(document: Any, pointer: str) -> Any:
     return node
 
 
-def typed_problems(expected: Any, actual: object, *, key_order: bool = True) -> list[str]:
+def typed_problems(
+    expected: Any, actual: object, *, unordered: frozenset[str] = frozenset()
+) -> list[str]:
     """Every difference between two JSON values: value, exact JSON type (``True`` is not ``1``,
     a number is an exact ``int`` or ``JsonNumber`` of equal value, never a float or bool), object
-    key order (unless ``key_order=False``: member set only), array order and length, null. Either
-    side may be an exact FUND02 value or a plain ``json`` value. Empty: the same value.
+    member order (except for the objects at exactly the ``unordered`` pointers, whose member sets
+    only are compared; their descendants stay strict), array order and length, null. Either side
+    may be an exact FUND02 value or a plain ``json`` value. Empty: the same value.
 
     A plain ``float`` is refused on purpose, even an exactly representable one such as ``0.5``
     (ADR-032): the stdlib view is the subject the declared fixture codec hashes, and a float there
@@ -166,7 +184,8 @@ def typed_problems(expected: Any, actual: object, *, key_order: bool = True) -> 
                 continue
             stack.extend((x, y, f"{at}/{i}") for i, (x, y) in enumerate(zip(a, b, strict=True)))
         elif type(a) is dict:
-            if type(b) is not dict or (list(a) != list(b) if key_order else set(a) != set(b)):
+            ordered = at not in unordered
+            if type(b) is not dict or (list(a) != list(b) if ordered else set(a) != set(b)):
                 problems.append(f"{where}: object members or member order differ")
                 continue
             stack.extend((a[k], b[k], f"{at}/{escape(k)}") for k in a)

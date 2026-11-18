@@ -15,9 +15,14 @@ checked.
   (``resolution``); a conflict is a problem, and so is any unresolved reference other than the
   pinned ``EXPECTED_UNRESOLVED`` set (each with its reason), or a pinned one that now resolves.
 
-``FixtureCorpus.passed`` is true only with no problem. Handles are immutable and return deep
+``FixtureCorpus.passed`` is derived, never stored (ADR-033): true only for the exact object
+``build_corpus`` produced from the pinned sources with exactly ``f0_validator()`` (sealed by
+identity; a copy, a constructed or ``dataclasses.replace``d corpus, or a rewritten field is
+unsealed), with no problem, whose records are exactly ``CORPUS`` in order, each with no problem
+and a body that re-hashes to its pinned node SHA-256. Handles are immutable and return deep
 copies. ``inventory_problems`` checks a caller's expected selection list (for example the decoded
-companion) against the pinned corpus: missing, extra, repeated, reordered or changed bodies.
+companion) against the pinned corpus: missing, extra, repeated, reordered or changed bodies, and a
+corpus that lacks a pinned record.
 
 Static fixture conformance only (``QUALIFICATION``): no runtime eligibility, current authority,
 source or human truth, or handler success. The current semantic owner of each record stays its
@@ -27,6 +32,7 @@ validator; nothing here is an approval or a cached authorization.
 from __future__ import annotations
 
 import copy
+import weakref
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,6 +56,7 @@ from engine.foundation.fund02.producers import (
 )
 from engine.foundation.fund02.refs import C202_SCHEMA_ID, RefError, VersionRef
 
+from . import sources as _sources
 from .corpus import CORPUS, KEY_ORDER_RELAXED, CorpusSpec, IdentityRule
 from .resolution import (
     C202Registry,
@@ -62,6 +69,7 @@ from .resolution import (
 from .sources import (
     REPO_ROOT,
     SOURCE_DOCUMENTS,
+    FixtureSourceError,
     LoadedDocument,
     PointerError,
     freeze,
@@ -197,7 +205,8 @@ EXPECTED_UNRESOLVED: Final[Mapping[str, tuple[ResolutionStatus, str]]] = Mapping
 
 
 class FixtureFactoryRefusal(ValueError):
-    """The C202 fixture handed in is not the synthetic, authority-free, pinned one."""
+    """A build input is refused: the C202 fixture handed in is not the synthetic, authority-free,
+    pinned one, or the corpus specs are not a sequence of ``CorpusSpec`` values."""
 
 
 class _Source(Protocol):
@@ -256,8 +265,11 @@ class CorpusRecord:
         return thaw(self._plain)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class FixtureCorpus:
+    """The built corpus. ``passed`` is derived (see the module doc); constructing one directly or
+    copying one never yields a passed corpus."""
+
     records: tuple[CorpusRecord, ...]
     problems: tuple[Problem, ...]
     resolver: ReferenceResolver = field(repr=False)
@@ -266,7 +278,14 @@ class FixtureCorpus:
 
     @property
     def passed(self) -> bool:
-        return not self.problems and self.f0_validated
+        sealed = _SEALED.get(self)
+        return (
+            sealed is not None
+            and _same(sealed, _seal_content(self))
+            and self.f0_validated is True
+            and not self.problems
+            and _exact_records(self.records)
+        )
 
     def record(self, location: str) -> CorpusRecord:
         """The record at ``<file>#<selector>`` (exact; no other lookup)."""
@@ -277,6 +296,53 @@ class FixtureCorpus:
 
     def unresolved(self) -> tuple[Resolution, ...]:
         return tuple(r for rec in self.records for r in rec.references if not r.resolved)
+
+
+# Corpora ``build_corpus`` produced from the pinned sources -> every field object they were built
+# with (identity; FUND04 ``evaluate`` pattern, ADR-033). Keyed by object identity (``eq=False``).
+_SEALED: Final[weakref.WeakKeyDictionary[FixtureCorpus, tuple[object, ...]]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _seal_content(corpus: FixtureCorpus) -> tuple[object, ...]:
+    content: list[object] = [
+        corpus.records,
+        corpus.problems,
+        corpus.resolver,
+        corpus.f0_validated,
+        corpus.qualification,
+    ]
+    for record in corpus.records if type(corpus.records) is tuple else ():
+        content += (
+            record.spec,
+            record.identity_digest,
+            record.schema_result,
+            record.references,
+            record.problems,
+            record._plain,
+        )
+    return tuple(content)
+
+
+def _same(a: tuple[object, ...], b: tuple[object, ...]) -> bool:
+    return len(a) == len(b) and all(x is y for x, y in zip(a, b, strict=True))
+
+
+def _exact_records(records: object) -> bool:
+    """Exactly ``CORPUS`` in order (the same spec objects), each record without a problem and
+    with a body that re-hashes to its pinned node SHA-256 under the declared fixture codec."""
+    if type(records) is not tuple or len(records) != len(CORPUS):
+        return False
+    for record, spec in zip(records, CORPUS, strict=True):
+        if type(record) is not CorpusRecord or record.spec is not spec or record.problems:
+            return False
+        try:
+            if fixture_python_json_ascii_sha256(record.body()) != spec.node_sha256:
+                return False
+        except BindingError:
+            return False
+    return True
 
 
 def require_fixture(fixture: C202FixtureLike, validator: SchemaValidator) -> None:
@@ -299,9 +365,16 @@ def load_sources(
 ) -> dict[str, LoadedDocument]:
     """Every pinned source document, from ``sources`` (by path) or the committed files; a
     missing or changed document refuses the whole build (``FixtureSourceError``)."""
+    if sources is not None and not isinstance(sources, Mapping):
+        raise FixtureSourceError("source-type", f"{type(sources).__name__} is not a mapping")
     loaded: dict[str, LoadedDocument] = {}
     for document in SOURCE_DOCUMENTS:
-        data = sources[document.path] if sources is not None else read_bytes(document, root)
+        if sources is None:
+            data = read_bytes(document, root)
+        elif document.path in sources:
+            data = sources[document.path]
+        else:
+            raise FixtureSourceError("source-missing", f"{document.path}: not in sources")
         loaded[document.path] = load(document, data)
     return loaded
 
@@ -313,22 +386,38 @@ def build_corpus(
     validator: SchemaValidator | None = None,
     corpus: Sequence[CorpusSpec] = CORPUS,
 ) -> FixtureCorpus:
-    """Materialize and check every corpus record (see the module doc)."""
+    """Materialize and check every corpus record (see the module doc).
+
+    ``corpus`` is read exactly once (a snapshot); each entry must be exactly a ``CorpusSpec``
+    (``FixtureFactoryRefusal`` otherwise). Anything but the ``CORPUS`` spec objects themselves, in
+    order, is still materialized (so its per-record problems are reported) but never passes."""
     if validator is None:  # never ``or``: a caller's validator is used and recorded
         validator = f0_validator()
+    try:
+        specs = tuple(corpus)
+    except TypeError as exc:
+        raise FixtureFactoryRefusal(f"corpus is not a sequence of CorpusSpec: {exc}") from exc
+    if any(type(spec) is not CorpusSpec for spec in specs):
+        raise FixtureFactoryRefusal("corpus is not a sequence of exactly CorpusSpec values")
+    exact = len(specs) == len(CORPUS) and all(a is b for a, b in zip(specs, CORPUS, strict=False))
     require_fixture(fixture, validator)
     documents = load_sources(sources)
     resolver = ReferenceResolver(documents, fixture.registry)
-    records = tuple(_materialize(spec, documents, resolver, validator) for spec in corpus)
+    records = tuple(_materialize(spec, documents, resolver, validator) for spec in specs)
     problems = [p for record in records for p in record.problems]
-    if tuple(corpus) != CORPUS:
+    if not exact:
         problems.append(Problem("inventory", "", "corpus specs are not exactly the pinned CORPUS"))
     seen: set[str] = set()
     for record in records:
         if record.location in seen:
             problems.append(Problem("inventory", record.location, "record repeated"))
         seen.add(record.location)
-    return FixtureCorpus(records, tuple(problems), resolver, validator is f0_validator())
+    built = FixtureCorpus(records, tuple(problems), resolver, validator is f0_validator())
+    # Sealed only when every document is the module-pinned one (never a bypassed pin).
+    pinned = _sources.SOURCE_DOCUMENTS
+    if all(d.path in documents and documents[d.path].document is d for d in pinned):
+        _SEALED[built] = _seal_content(built)
+    return built
 
 
 def _materialize(
@@ -446,7 +535,16 @@ def _resolve_references(
 def inventory_problems(expected: Sequence[Mapping[str, Any]], corpus: FixtureCorpus) -> list[str]:
     """A caller's ``{"path", "selector", "body"}`` list (plain ``json`` values) must be exactly the
     pinned corpus, in order, each body typed-equal to the materialized one (value, type, member
-    and array order, null; members as a set only for ``KEY_ORDER_RELAXED``)."""
+    and array order, null; members as a set only at a ``KEY_ORDER_RELAXED`` pointer). The corpus
+    must hold exactly the ``CORPUS`` records in order: a record it lacks is reported, never
+    skipped. Input that is not a selection list or a corpus is reported, not raised."""
+    if type(corpus) is not FixtureCorpus or type(corpus.records) is not tuple:
+        return [f"{type(corpus).__name__} is not a FixtureCorpus"]
+    if isinstance(expected, str | bytes) or not isinstance(expected, Sequence):
+        return [f"expected selections: {type(expected).__name__} is not a list of selections"]
+    expected = tuple(expected)  # read once
+    if not all(isinstance(x, Mapping) for x in expected):
+        return ["expected selections: an entry is not a selection object"]
     problems: list[str] = []
     want = [(str(x.get("path")), str(x.get("selector"))) for x in expected]
     have = [(s.document.path, s.selector) for s in CORPUS]
@@ -457,14 +555,18 @@ def inventory_problems(expected: Sequence[Mapping[str, Any]], corpus: FixtureCor
     if not problems and want != have:
         first = next(i for i, (a, b) in enumerate(zip(have, want, strict=True)) if a != b)
         problems.append(f"order differs at {first}: pinned {have[first]} expected {want[first]}")
+    specs = [r.spec for r in corpus.records]
+    if len(specs) != len(CORPUS) or any(a is not b for a, b in zip(specs, CORPUS, strict=False)):
+        problems.append("corpus records are not exactly the pinned CORPUS")
     by_key = {(r.spec.document.path, r.spec.selector): r for r in corpus.records}
+    problems += [f"missing in corpus {p}#{s}" for p, s in have if (p, s) not in by_key]
     for item, key in zip(expected, want, strict=True):
         record = by_key.get(key)
-        if record is None:
+        if record is None:  # reported above (a pinned record) or as unexpected
             continue
-        relaxed = key in KEY_ORDER_RELAXED
+        unordered = KEY_ORDER_RELAXED.get(key, frozenset())
         problems += [
             f"{key[0]}#{key[1]}: {p}"
-            for p in typed_problems(record.body(), item.get("body"), key_order=not relaxed)
+            for p in typed_problems(record.body(), item.get("body"), unordered=unordered)
         ]
     return problems

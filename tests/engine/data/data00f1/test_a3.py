@@ -143,15 +143,18 @@ def test_the_historical_scope_vector_is_unavailable(corpus: FixtureCorpus) -> No
     assert (missing["kind"], missing["id"], missing["version"], missing["digest"]) in unresolved
 
 
-def test_a_body_under_the_missing_identity_would_be_refused_not_used(corpus: FixtureCorpus) -> None:
+def test_a_body_under_the_missing_identity_would_be_refused_not_used(
+    corpus: FixtureCorpus, monkeypatch: pytest.MonkeyPatch
+) -> None:
     class Holding:
         def resolve(self, ref: Any, at: str = "") -> tuple[Resolution, Any]:
             key = (ref["kind"], ref["id"], ref["version"], ref["digest"])
             return Resolution(at, key, "VersionRef", ResolutionStatus.RESOLVED, "X", "x#/y"), {}
 
-    forged = dataclasses.replace(corpus, resolver=Holding())  # type: ignore[arg-type]
+    # ADR-033: A3 resolves with its own resolver, so the holding one is injected there.
+    monkeypatch.setattr(a3, "_own_resolver", lambda corpus, documents: Holding())
     with pytest.raises(A3PreparationError, match="historical-substitution"):
-        resolve_historical_scope_vector(forged)
+        resolve_historical_scope_vector(corpus)
 
 
 def test_wrapper_digest_is_checked_before_mapping(corpus: FixtureCorpus, altered: Any) -> None:
@@ -170,23 +173,27 @@ def test_a_changed_wrapper_never_prepares(rebuild: Rebuild) -> None:
 
 
 def test_a_wrapper_record_passing_corpus_checks_is_still_digest_checked(
-    corpus: FixtureCorpus,
+    corpus: FixtureCorpus, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The A3 digest check is decisive on its own (a handle whose body changed but which carries
-    no corpus problem)."""
+    """A handle whose body changed but which carries no corpus problem never prepares. ADR-033:
+    such a corpus is unsealed (refused as ``corpus``), and with ``passed`` forced it is refused by
+    the committed-node check (``wrapper``) before the digest; the digest check's own decisiveness
+    is test_wrapper_digest_is_checked_before_mapping."""
     index = next(i for i, r in enumerate(corpus.records) if r.location == WRAPPER)
     body = corpus.records[index].body()
     body["body"]["generation_id"] = "fixture-generation-2"
-    forged = dataclasses.replace(corpus.records[index], _plain=body)
-    records = (*corpus.records[:index], forged, *corpus.records[index + 1 :])
-    with pytest.raises(A3PreparationError, match="wrapper-digest"):
-        prepare_a3_inputs(dataclasses.replace(corpus, records=records))
     own = corpus.records[index].body()
     own["body_sha256"] = "5" * 64  # the record's own digest field, its body unchanged
-    forged = dataclasses.replace(corpus.records[index], _plain=own)
-    records = (*corpus.records[:index], forged, *corpus.records[index + 1 :])
-    with pytest.raises(A3PreparationError, match="binding's whole-body digest"):
-        prepare_a3_inputs(dataclasses.replace(corpus, records=records))
+    for changed in (body, own):
+        forged = dataclasses.replace(corpus.records[index], _plain=changed)
+        records = (*corpus.records[:index], forged, *corpus.records[index + 1 :])
+        replaced = dataclasses.replace(corpus, records=records)
+        with pytest.raises(A3PreparationError, match=r"^corpus"):
+            prepare_a3_inputs(replaced)
+        with monkeypatch.context() as patch:
+            patch.setattr(FixtureCorpus, "passed", property(lambda self: True))
+            with pytest.raises(A3PreparationError, match=r"^wrapper: .*not the committed node"):
+                prepare_a3_inputs(replaced)
 
 
 @pytest.mark.parametrize(
@@ -288,14 +295,20 @@ class _Without:
         return self.real.resolve(ref)
 
 
-def test_a_missing_current_body_fails_preparation(corpus: FixtureCorpus, c202_fixture: Any) -> None:
+def test_a_missing_current_body_fails_preparation(
+    corpus: FixtureCorpus, c202_fixture: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from engine.data.data00f1.factory import load_sources
 
     kinds = {r.ref[0] for r in prepare_a3_inputs(corpus).closure if r.registry == "C202"}
     assert kinds
     resolver = ReferenceResolver(load_sources(), _Without(c202_fixture.registry, sorted(kinds)[0]))
-    with pytest.raises(A3PreparationError, match="current-closure"):
+    # ADR-033: a corpus with a replaced resolver is unsealed; A3's own resolver is replaced here.
+    with pytest.raises(A3PreparationError, match=r"^corpus"):
         prepare_a3_inputs(dataclasses.replace(corpus, resolver=resolver))
+    monkeypatch.setattr(a3, "_own_resolver", lambda corpus, documents: resolver)
+    with pytest.raises(A3PreparationError, match="current-closure"):
+        prepare_a3_inputs(corpus)
 
 
 def test_a_missing_current_field_fails_preparation(

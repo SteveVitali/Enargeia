@@ -11,8 +11,11 @@ nothing here takes a selector, phase, scope or binding from a caller.
 
 1. reads the pinned binding and checks it names exactly that record, operation, digest rule,
    four consumed selectors and historical field (an altered binding is refused);
-2. verifies the entire immutable wrapper body against the binding's whole-body digest through
-   FUND02 *before* mapping any field (A3-WRAPPER-DIGEST);
+2. requires a passed corpus (``FixtureCorpus.passed``, derived and sealed; ADR-033) whose
+   records/150 record is the ``CORPUS`` spec, re-hashes to its pinned node SHA-256 and equals,
+   with member order, the committed node it re-reads from the pinned bytes; the wrapper used is
+   that committed node. It then verifies the entire immutable wrapper body against the binding's
+   whole-body digest through FUND02 *before* mapping any field (A3-WRAPPER-DIGEST);
 3. maps exactly the four consumed fields (generation identity, current candidate, required
    accepted vector, complete required validation receipts); a missing field fails preparation;
 4. checks the binding's static candidate identities: generation id, manifest digest, the complete
@@ -20,9 +23,13 @@ nothing here takes a selector, phase, scope or binding from a caller.
    every ``exact_candidate_equalities`` node (E201 records/149, the E201 journey A3 request, the
    D201 schema example) value for value;
 5. resolves every reference reachable from the four fields, transitively, over the declared
-   registries (``resolution``); any unresolved or conflicting reference fails preparation
-   (A3-CURRENT-CLOSURE), and each receipt must resolve to the binding's receipt body and the
-   vector proof to its causal proof.
+   registries with its own ``ReferenceResolver`` over the committed pinned bytes (never the
+   corpus's resolver; only the caller's C202 locator, whose every answer is verified, is taken
+   from the sealed corpus); any unresolved or conflicting reference fails preparation
+   (A3-CURRENT-CLOSURE). Receipt i must resolve to a body whose own ``/artifact`` is receipt i,
+   the receipts must resolve to exactly the binding's receipt bodies (a multiset: the binding
+   lists them in index order, the wrapper's order is checked by the candidate equality; ADR-033)
+   and the vector proof to its causal proof.
 
 The preserved ``/body/scope_vector`` (historical fixture-scope:1 material) is outside this
 closure and never mapped: ``resolve_historical_scope_vector`` always raises
@@ -42,18 +49,25 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from engine.foundation.fund02.producers import BindingError, verify_fixture_identity
+from engine.foundation.fund02.producers import (
+    BindingError,
+    fixture_python_json_ascii_sha256,
+    verify_fixture_identity,
+)
 from engine.foundation.fund02.refs import RefError, VersionRef
 
+from .corpus import CORPUS
 from .factory import FixtureCorpus
-from .resolution import Resolution, reference_occurrences
+from .resolution import ReferenceResolver, Resolution, reference_occurrences
 from .sources import (
     D201_FIXTURES,
     E201_JOURNEYS,
     E201_STATE,
     FixtureDocument,
     FixtureSourceError,
+    LoadedDocument,
     PointerError,
+    committed_documents,
     freeze,
     load,
     read_bytes,
@@ -175,13 +189,20 @@ def prepare_a3_inputs(
     """Prepare the four current A3 fields from the exact wrapper (see the module doc)."""
     binding = load_binding(binding_bytes)
     target = binding["target"]
-    record = corpus.record(f"{E201_STATE.path}#{TARGET_SELECTOR}")
+    if type(corpus) is not FixtureCorpus:
+        raise A3PreparationError("corpus", f"{type(corpus).__name__} is not a FixtureCorpus")
+    location = f"{E201_STATE.path}#{TARGET_SELECTOR}"
+    try:
+        record = corpus.record(location)
+    except LookupError as exc:
+        raise A3PreparationError("wrapper", str(exc)) from exc
     if record.problems:
         raise A3PreparationError("wrapper", "; ".join(p.detail for p in record.problems))
-    if not corpus.passed:  # a corpus with any problem or a caller's validator (ADR-032)
-        detail = "; ".join(p.detail for p in corpus.problems) or "not validated by f0_validator()"
+    if not corpus.passed:  # unsealed, any problem, a caller's validator (ADR-032, ADR-033)
+        detail = "; ".join(p.detail for p in corpus.problems) or "not a sealed f0-validated build"
         raise A3PreparationError("corpus", f"the corpus did not pass: {detail}")
-    wrapper = record.body()
+    documents = _pinned_documents()
+    wrapper = _committed_wrapper(record, documents)
     # A3-WRAPPER-DIGEST: the entire wrapper body under the binding's whole-body digest, first.
     try:
         ref = VersionRef(target["kind"], target["id"], target["version"], target["body_sha256"])
@@ -199,14 +220,56 @@ def prepare_a3_inputs(
             raise A3PreparationError("current-closure", f"missing current field: {exc}") from exc
 
     try:
-        _check_candidate(binding["current_resolution"], fields)
-        closure = _current_closure(corpus, binding["current_resolution"], fields)
+        _check_candidate(binding["current_resolution"], fields, documents)
+        resolver = _own_resolver(corpus, documents)
+        closure = _current_closure(resolver, binding["current_resolution"], fields, documents)
     except (KeyError, TypeError, AttributeError) as exc:  # a binding without its declared shape
         raise A3PreparationError("binding-altered", f"current_resolution: {exc!r}") from exc
     return A3GenerationInputs(digest, closure, wrapper, fields)
 
 
-def _check_candidate(resolution: Any, fields: Mapping[str, Any]) -> None:
+def _pinned_documents() -> dict[str, LoadedDocument]:
+    """The pinned source documents, read here from their committed bytes (no caller input)."""
+    try:
+        return committed_documents()
+    except FixtureSourceError as exc:
+        raise A3PreparationError("wrapper", f"pinned sources: {exc}") from exc
+
+
+def _committed_wrapper(record: Any, documents: Mapping[str, LoadedDocument]) -> Any:
+    """The committed records/150 node, after checking the corpus record is its ``CORPUS`` spec
+    and is the committed node (member order included), and that node re-hashes to the pinned
+    node SHA-256 (so the record does too: typed-equal values have one fixture-codec hash)."""
+    spec = next(s for s in CORPUS if s.document is E201_STATE and s.selector == TARGET_SELECTOR)
+    committed = copy.deepcopy(resolve_pointer(documents[E201_STATE.path].plain, TARGET_SELECTOR))
+    body = record.body()
+    problems: list[str] = []
+    if record.spec is not spec:
+        problems.append("the record is not the pinned CORPUS records/150 spec")
+    try:
+        if fixture_python_json_ascii_sha256(committed) != spec.node_sha256:
+            problems.append("the committed node does not hash to the pinned node sha256")
+    except BindingError as exc:
+        problems.append(str(exc))
+    differ = typed_problems(committed, body)
+    if differ:
+        problems.append(f"the record is not the committed node: {differ}")
+    if problems:
+        raise A3PreparationError("wrapper", "; ".join(problems))
+    return committed
+
+
+def _own_resolver(
+    corpus: FixtureCorpus, documents: Mapping[str, LoadedDocument]
+) -> ReferenceResolver:
+    """A3's own resolver over the committed pinned bytes. Only the sealed corpus's C202 locator
+    is taken, and the resolver verifies every one of its answers (ADR-032)."""
+    return ReferenceResolver(documents, corpus.resolver.c202_locator)
+
+
+def _check_candidate(
+    resolution: Any, fields: Mapping[str, Any], documents: Mapping[str, LoadedDocument]
+) -> None:
     candidate = resolution["candidate"]
     manifest = fields["current_candidate"]
     checks = (
@@ -228,16 +291,15 @@ def _check_candidate(resolution: Any, fields: Mapping[str, Any]) -> None:
         for name, have, want in checks
         if typed_problems(want, have)
     ]
-    documents = {d.path: d for d in (E201_STATE, E201_JOURNEYS, D201_FIXTURES)}
+    allowed = {d.path for d in (E201_STATE, E201_JOURNEYS, D201_FIXTURES)}
     for equality in resolution["exact_candidate_equalities"]:
         path, selector = equality["path"], equality["selector"]
-        document = documents.get(path)
-        if document is None:
+        if path not in allowed:
             problems.append(f"{path}: not a pinned source")
             continue
         try:
-            node = resolve_pointer(load(document, read_bytes(document)).plain, selector)
-        except (PointerError, FixtureSourceError) as exc:
+            node = resolve_pointer(documents[path].plain, selector)
+        except PointerError as exc:
             problems.append(f"{path}#{selector}: {exc}")
             continue
         if typed_problems(node, manifest):
@@ -251,7 +313,10 @@ def _get(value: Any, name: str) -> Any:
 
 
 def _current_closure(
-    corpus: FixtureCorpus, resolution: Any, fields: Mapping[str, Any]
+    resolver: ReferenceResolver,
+    resolution: Any,
+    fields: Mapping[str, Any],
+    documents: Mapping[str, LoadedDocument],
 ) -> tuple[Resolution, ...]:
     at = f"{E201_STATE.path}#{TARGET_SELECTOR}"
     start = [
@@ -259,18 +324,23 @@ def _current_closure(
         for name, selector in CONSUMED_FIELDS
         for pointer, ref in reference_occurrences(fields[name])
     ]
-    closure = corpus.resolver.closure(start)
+    closure = resolver.closure(start)
     failed = [f"{r.at}: {r.status}: {r.detail}" for r in closure if not r.resolved]
     if failed:
         raise A3PreparationError("current-closure", "; ".join(failed))
     receipts_at = f"{at}/body/component_receipts/"
-    receipt_locations = [
-        r.location
-        for r in closure
-        if r.at.startswith(receipts_at) and r.at.count("/") == receipts_at.count("/")
-    ]
+    by_at = {r.at: r for r in reversed(closure)}  # the first resolution of each occurrence
+    receipt_locations: list[str] = []
+    for i, receipt in enumerate(fields["complete_required_validation_receipts"]):
+        found = by_at.get(f"{receipts_at}{i}")
+        problem = "" if found is not None else f"receipt {i} is not in the closure"
+        if found is not None:
+            receipt_locations.append(found.location)
+            problem = _own_artifact_problem(found.location, receipt, documents)
+        if problem:
+            raise A3PreparationError("current-closure", f"receipt {i}: {problem}")
     expected = [f"{s['path']}#{s['selector']}" for s in resolution["receipt_body_selectors"]]
-    if sorted(receipt_locations) != sorted(expected) or len(receipt_locations) != len(expected):
+    if sorted(receipt_locations) != sorted(expected):  # a multiset (ADR-032 §6, ADR-033)
         raise A3PreparationError(
             "current-closure", f"receipts resolve to {receipt_locations}, not {expected}"
         )
@@ -280,13 +350,34 @@ def _current_closure(
     return closure
 
 
+def _own_artifact_problem(
+    location: str, receipt: Any, documents: Mapping[str, LoadedDocument]
+) -> str:
+    """'' when the committed node at ``location`` carries exactly ``receipt`` as its own
+    ``/artifact`` (the explicit receipt-i-to-body-i identity, ADR-033)."""
+    path, _, pointer = location.partition("#")
+    if path not in documents:
+        return f"{location} is not a pinned source location"
+    try:
+        artifact = resolve_pointer(documents[path].plain, f"{pointer}/artifact")
+    except PointerError as exc:
+        return f"{location} has no own /artifact: {exc}"
+    differ = typed_problems(artifact, receipt)
+    return f"{location}/artifact is not the receipt: {differ}" if differ else ""
+
+
 def resolve_historical_scope_vector(
     corpus: FixtureCorpus, *, binding_bytes: bytes | None = None
 ) -> None:
-    """Historical replay or interpretation of ``/body/scope_vector``: always unavailable."""
+    """Historical replay or interpretation of ``/body/scope_vector``: always unavailable. The
+    absence is confirmed with A3's own resolver, so a corpus that did not pass is refused
+    (``A3PreparationError('corpus')``)."""
     binding = load_binding(binding_bytes)
     missing = binding["historical_field"]["missing_body"]
-    resolution, _ = corpus.resolver.resolve(missing, "A3 historical scope_vector")
+    if type(corpus) is not FixtureCorpus or not corpus.passed:
+        raise A3PreparationError("corpus", "the corpus did not pass")
+    resolver = _own_resolver(corpus, _pinned_documents())
+    resolution, _ = resolver.resolve(missing, "A3 historical scope_vector")
     if resolution.resolved:  # a body under that identity would be an unpinned substitution
         raise A3PreparationError(
             "historical-substitution", f"{resolution.location} holds the missing body identity"
