@@ -4,7 +4,7 @@ import ast
 import re
 from pathlib import Path
 
-GATES = (14, 22, 35, 38, 39, 40, 41, 42)
+GATES = (14, 22, 35, 38, 39, 40, 41, 42, 43)
 DEPENDENCIES = (
     "FUND01.2",
     "FUND02.1",
@@ -14,6 +14,8 @@ DEPENDENCIES = (
     "AMEND01",
     "DATA00F1",
     "ADMIN01A",
+    "ADMIN01A1",
+    "ADMIN01A2",
 )
 MANIFEST = Path("docs/tickets/00_MANIFEST.md")
 LEDGER = Path("docs/build/LEDGER.md")

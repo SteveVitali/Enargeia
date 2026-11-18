@@ -18,8 +18,8 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # resource gate; not a revoked resume request
-nextTicket:      ADMIN01A
+projectStatus:   IN_PROGRESS        # B43 autonomous drive resumed
+nextTicket:      ADMIN01A1
 lastCompleted:   DATA00F1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
@@ -27,7 +27,7 @@ returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
 memoryRoot:      docs/build
-dispatchTarget:  subagent
+dispatchTarget:  headless          # fresh Codex worker per ticket; compaction prohibited
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T17:59:24Z
+updatedAt:       2026-11-18T18:10:07Z
 ```
 
 ## OPEN FINDINGS
@@ -153,6 +153,8 @@ updatedAt:       2026-11-18T17:59:24Z
 
 | 2026-11-18T16:20:33Z | ADMIN01A | full-run-fit / scoped-split | B42 | "Prepare the reviewed split (Recommended)" (Codex ask-user reply; first clock read on receipt; question cited measured 275k focused / 326k conservative estimates against the documented 256k baseline and the existing shell/identity then common-components seam) | Recorder's reading: run decompose-spec mode=extend scoped to ADMIN01A, preserving all requirements, duties and ownership, with independent fresh-context review and actual full-run sizing before implementation. Do not reopen completed upstream design/research/reviews or silently omit mandatory reads. | decision |
 
+| 2026-11-18T18:10:07Z | BUILD / ADMIN01A | context-budget / standing-split-authority / autonomous-drive | B43 | "From this Codex session, I'm okay with ticket splits with 1M context limits, ideally more like 500-750k given context rot on 1M context window models, let's say 700k conservatively, unless you disagree. And then going forward I don't need your approval for such splits. Please continue fully autonomously driving the orchestrate-build drive" (Codex chat) | Recorder's reading: standing authorization for reviewed, scoped splits throughout this build without repeat approval;700,000 full-run tokens is a ceiling, not a target, and actual verified context capacity still binds. Supersedes the old256k numeric admission restriction for appropriately configured fresh roles; preserve full implementation/review/mutation/closeout rigor and all source/human/external/merge gates. Continue autonomously; select the reviewed cohesive two-ticket generic variant. Coordinator uses the normal post-merge PR base main for the next ticket, with chain lineage unchanged and no existing PR retarget. Fresh Codex worker processes may use supported per-process context settings; no global config changes or assumed1M capacity. expires: v0.9.1 completion; voided-by: explicit operator revocation. Actual resource change voids that run's fit until rechecked, not the standing split authorization. | pre-authorization |
+
 ## RETURN PASS
 
 | ticket | gates | what the operator must do | re-run line |
@@ -166,6 +168,8 @@ updatedAt:       2026-11-18T17:59:24Z
 | ticket | gates | what the operator must do | re-run line |
 |---|---|---|---|
 | ADMIN01A | Reviewed split resource and next PR base; pre-dispatch only | Select a verified fresh author/reviewer resource and reviewed partition, and confirm the next PR base after #20–22 merged; see planning/v09/admin01a-split/resource-decision.md. Resume authorization B39/B41 remains valid. | Recover the decision packet, record exact answers and verify actual role fit before integrating/dispatching the selected suffix contracts |
+
+2026-11-18T18:10:07Z — The reviewed resource/PR-base row above is resolved by B43 for autonomous execution after actual runtime verification. Selected two-ticket generic partition;700k full-run ceiling. Local Codex catalog advertises GPT-6.2 Astra max872k with95% effective context; per-process override validation passed, runtime token-window attestation is still checked before product work. Next PR base main follows operator-merged#20–22 under the renewed autonomous direction. No pending operator split permission.
 
 ## PHASE LOG — Round 1
 
@@ -249,3 +253,9 @@ updatedAt:       2026-11-18T17:59:24Z
 
 - 2026-11-18 — ADMIN01A repair — review: affected independent account recheck round 3 (2026-11-18T17:59:24Z), requested gpt-6.2-astra/high, actual runtime identity/effort/capacity/usage unverified. planning/v09/admin01a-split/review3.md: PLAN SEMANTICS PASS / EXECUTION HOLD. No-preclaim, cross-browser token-only verification, separate holder password setup, exact form/current-terms/lifecycle sources and single reauthentication owner pass;80 documentary adverse controls plus3 independent source substitutions reject. All eleven requirement owners,478 handlers and seven downstream edges remain conserved; mounted evidence still owed. Recommended cohesive generic two needs current target-band usable capacities835,235 author/734,066 reviewer; seven needs635,840/581,215. No current resource verified; no model or policy exception inferred. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A pending resource decision · harness: codex-desktop/model-not-exposed/coordinator
 - 2026-11-18 — ADMIN01A gate — resource decision pending (2026-11-18T17:59:24Z), decision packet planning/v09/admin01a-split/resource-decision.md. B42 preparation complete, implementation not admitted; projectStatus PAUSED, pauseRequested false, blockedOn empty. Await available verified larger-context assignment/partition and PR base after operator merges; no new generic planning permission requested. Final clean-worktree lint and original editable import pass; tree/history through68766840 pass, unchanged1,727-test baseline retained. No implementation, push, merge, source/held action or production mutation. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A pending resource decision · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18 — ADMIN01A split — B43 standing autonomous split authority (2026-11-18T18:10:07Z); selected independently reviewed two-ticket generic ADMIN01A1→ADMIN01A2.700k complete-run ceiling replaces old256k admission numbers for capable fresh roles; actual context and preflight still bind. Review closure planning/v09/admin01a-split/review3.md; last measured author/reviewer A1=292,332/256,923 and A2=224,977/202,626 before current adoption deltas. Local runtime catalog max872k,95% effective; validated per-process config, actual startup attestation pending. Fresh worker executor codex-cli/gpt-6.2-astra/headless, high requested, no compaction; coordinator remains codex-desktop/model-not-exposed/coordinator. Operator words verbatim in B43. Planning records stay on approved admin01a-r2; first PR targets main after its predecessor was operator-merged, no merge/rebase/retarget by coordinator. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A1 · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18 — ADMIN01A1 harness-switch — worker executor codex-desktop/model-not-exposed/subagent → codex-cli/gpt-6.2-astra/headless (2026-11-18T18:14:10Z); coordinator remains codex-desktop/model-not-exposed/coordinator. Reason: strongest available model catalog supports max872k, while this session's spawn tool has no context setting; fresh per-ticket processes allow isolated explicit872k configuration and observable runtime token window, without global configuration changes. High effort requested, actual server effort unverified;700k stop before configured800k compaction threshold. Operator: "From this Codex session, I'm okay with ticket splits with 1M context limits, ideally more like 500-750k given context rot on 1M context window models, let's say 700k conservatively, unless you disagree. And then going forward I don't need your approval for such splits. Please continue fully autonomously driving the orchestrate-build drive" (Codex chat; B43). Full implement-spec and independent root-managed review/audit remain mandatory. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A1 · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18 — ADMIN01A1 correction — adopted preflight (2026-11-18T18:19:23Z): actual conservative reads/brief/system allowance yield353,975 author and318,133 reviewer tokens; A2 projections287,075/264,280. B43 ceiling700k, configured effective828,400 pending startup attestation. Tree validator0 violations/11 expected superseded-parent ownership warnings; all11 live owner mappings and both successor chain rows verified; documentary mutation checks pass. Docker29.1.3 responds and disk8,691,972KiB free exceeds5GB minimum; CI pass#22@97cb440 matches pushed head, no open PR. Full1,727-test product baseline unchanged. Fresh worker brief/runtime control saved under planning/v09/dispatch; read-only startup handshake precedes any product changes. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A1 · harness: codex-desktop/model-not-exposed/coordinator

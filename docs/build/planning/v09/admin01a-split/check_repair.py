@@ -128,7 +128,7 @@ def main():
                 "new unclassified decision",
                 cur.LEDGER,
                 "## RETURN PASS",
-                "| B43 |\n## RETURN PASS",
+                f"| B{max(cur.GATES) + 1} |\n## RETURN PASS",
                 cur.ledger,
             ),
         ]:

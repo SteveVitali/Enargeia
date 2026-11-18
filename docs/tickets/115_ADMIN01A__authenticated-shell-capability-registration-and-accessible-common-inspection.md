@@ -130,3 +130,7 @@ REQ-P2-ADMIN-0021
 >   - withholds: actual keyboard, assistive-technology and journey claims.
 > - **Fit:** the coordinator accepts the over-ceiling estimate under the manifest Extension rule for an Opus 5.5 1M run (B14). On a 256k harness, preflight first and split at the seam ADMIN01A shell/identity | common component library if it does not fit.
 
+
+## 2026-11-18T18:10:07Z — reviewed split supersession (B42/B43)
+
+This original contract and all original clauses are preserved. It is superseded for execution by115a ADMIN01A1 (shell, identity, catalog/read client/toolchain, B35) and115b ADMIN01A2 (common inspection/accessibility/mounted parity). Latest generic input and account-flow amendments are in docs/build/planning/v09/admin01a-split; independent Phase4 closes at review3.md. Both successors preserve this contract's compound duties and original gated layers. Sole requirement ownership is the adopted overlay; no domain handler owner changes. ADMIN01B now follows both successors.

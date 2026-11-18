@@ -1,0 +1,2015 @@
+{
+  "at": "2026-11-18T18:18:27Z",
+  "head_at_measurement": "e63ffd8094f39a9cce6133758d3b37ef1e9df599",
+  "method": "max of two tokenizers per actual source; complete ledger and manifest; live contract twice for author; measured dispatch brief; 32k additional system/tool allowance; retained full work/repair/closeout reserves; 8% margin",
+  "policy": {
+    "B43_ceiling": 700000,
+    "configured_effective_context": 828400
+  },
+  "runtime_attestation_pending": true,
+  "future_roles_require_actual_remeasurement": true,
+  "roles": {
+    "A1": {
+      "author": {
+        "items": [
+          {
+            "group": "current",
+            "source": "AGENTS.md",
+            "reads": 1,
+            "bytes": 29938,
+            "cl100k_base": 7101,
+            "o200k_base": 7067,
+            "charged": 7101,
+            "content_sha256": "b073bb7ce21d5a6040a7b59211692b3b650fd2832695de22799c57aacf90613d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/SETUP.md",
+            "reads": 1,
+            "bytes": 5028,
+            "cl100k_base": 1410,
+            "o200k_base": 1392,
+            "charged": 1410,
+            "content_sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/worker-context.md",
+            "reads": 1,
+            "bytes": 4239,
+            "cl100k_base": 772,
+            "o200k_base": 770,
+            "charged": 772,
+            "content_sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/build-authorization-2026-11-16.md",
+            "reads": 1,
+            "bytes": 7877,
+            "cl100k_base": 1728,
+            "o200k_base": 1720,
+            "charged": 1728,
+            "content_sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/DEFERRALS.md",
+            "reads": 1,
+            "bytes": 62661,
+            "cl100k_base": 15226,
+            "o200k_base": 15152,
+            "charged": 15226,
+            "content_sha256": "907725de180ccfed0534275738199e4ace9d0c4f4302819343cf574fcef9926d"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
+            "reads": 1,
+            "bytes": 38710,
+            "cl100k_base": 9428,
+            "o200k_base": 9430,
+            "charged": 9430,
+            "content_sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+            "reads": 1,
+            "bytes": 13643,
+            "cl100k_base": 3117,
+            "o200k_base": 3091,
+            "charged": 3117,
+            "content_sha256": "be0cc797217f8fa78b25031bc1c84f4c31a60e6eb669f8961fc9ce1a16eb4a1e"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+            "reads": 1,
+            "bytes": 2045,
+            "cl100k_base": 450,
+            "o200k_base": 451,
+            "charged": 451,
+            "content_sha256": "83be5de3390ee5e4709e8083edfa8b1f2f6593f04c6a0ac2133015710bae0c64"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/00_MANIFEST.md",
+            "reads": 1,
+            "bytes": 75485,
+            "cl100k_base": 20371,
+            "o200k_base": 20542,
+            "charged": 20542,
+            "content_sha256": "212801dd06f366054090ce5fca2b92660406df4c3fd7f3f974d1681194189d84"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/LEDGER.md",
+            "reads": 1,
+            "bytes": 111104,
+            "cl100k_base": 30474,
+            "o200k_base": 30257,
+            "charged": 30474,
+            "content_sha256": "30631fb178a93703e189fa33d5e641e7914a64286fabd148757c323a0dfa0612"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/ACTIVE_WORK.md",
+            "reads": 1,
+            "bytes": 16989,
+            "cl100k_base": 3660,
+            "o200k_base": 3656,
+            "charged": 3660,
+            "content_sha256": "eac07826506a97a7e44a8e2deb8153f42c05c6171fca3119d5e52ce1b8cc9997"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/EXECUTION_PROTOCOL.md",
+            "reads": 1,
+            "bytes": 11482,
+            "cl100k_base": 2117,
+            "o200k_base": 2114,
+            "charged": 2117,
+            "content_sha256": "06e9f7c5101dda470a269d6ceedb8904be70c1d81a60990e25dca6cd1abc97a0"
+          },
+          {
+            "group": "live adopted contract",
+            "source": "docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md",
+            "reads": 2,
+            "bytes": 33500,
+            "cl100k_base": 6914,
+            "o200k_base": 6884,
+            "charged": 6914,
+            "content_sha256": "45fbd1da7abef76da72d6a021f7d48a5582c13ed483412ad42fb671908818b9d"
+          },
+          {
+            "group": "parent",
+            "source": "docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+            "reads": 1,
+            "bytes": 14438,
+            "cl100k_base": 3368,
+            "o200k_base": 3345,
+            "charged": 3368,
+            "content_sha256": "969c564564b43588bd60c7c70a1a0c3ae26e96521748415e90f0f55224f9cb95"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/normative.json",
+            "reads": 1,
+            "bytes": 12016,
+            "cl100k_base": 3204,
+            "o200k_base": 3316,
+            "charged": 3316,
+            "content_sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/prose.md",
+            "reads": 1,
+            "bytes": 26544,
+            "cl100k_base": 5083,
+            "o200k_base": 5095,
+            "charged": 5095,
+            "content_sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a"
+          },
+          {
+            "group": "packet",
+            "source": "H6 exact headings",
+            "reads": 1,
+            "bytes": 7470,
+            "cl100k_base": 1589,
+            "o200k_base": 1589,
+            "charged": 1589,
+            "content_sha256": "d39726fe8143f481aa46f99a4685ade5582cd07040ab38440b3cac0e6f55f232"
+          },
+          {
+            "group": "packet",
+            "source": "A1 requirements.json",
+            "reads": 1,
+            "bytes": 21532,
+            "cl100k_base": 5840,
+            "o200k_base": 6007,
+            "charged": 6007,
+            "content_sha256": "0e838622924bc2c2b9d9eeabacf1c0575092aabcf52cf88ec425b40777425959"
+          },
+          {
+            "group": "packet",
+            "source": "A1 requirements-owner.json",
+            "reads": 1,
+            "bytes": 14778,
+            "cl100k_base": 3883,
+            "o200k_base": 3928,
+            "charged": 3928,
+            "content_sha256": "5f04d4415954078147bf98ef24d6e87688c1f86fa62e5cb2b4f81374b41ca421"
+          },
+          {
+            "group": "packet",
+            "source": "non-owner exact contributing clauses",
+            "reads": 1,
+            "bytes": 7870,
+            "cl100k_base": 1673,
+            "o200k_base": 1676,
+            "charged": 1676,
+            "content_sha256": "e02890a1b868fe4e206458022fc174220d5446ec3d57d6a336f6a40e1743e208"
+          },
+          {
+            "group": "registration",
+            "source": "complete mounted typed GET adapter source",
+            "reads": 1,
+            "bytes": 8429,
+            "cl100k_base": 2456,
+            "o200k_base": 2515,
+            "charged": 2515,
+            "content_sha256": "8ad84646c74b62b48b6a4683242f391a6abdfa4ce7279a66e5b2813190b66a7d"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 current challenge, effect, authority and generation mechanisms",
+            "reads": 1,
+            "bytes": 12376,
+            "cl100k_base": 2893,
+            "o200k_base": 2893,
+            "charged": 2893,
+            "content_sha256": "a8a913c9ee7176b0b19dc04168f02fe994dab8491c64097d5cbee278ba83cb1c"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 maintained password policy and absent-verifier authentication",
+            "reads": 1,
+            "bytes": 2790,
+            "cl100k_base": 577,
+            "o200k_base": 584,
+            "charged": 584,
+            "content_sha256": "25eb6fe617214137f58bb0a4036c9f0afa4b0864b1ae8269b41e381e293178ca"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 no-preclaim, race, garbage, replay, throttling and policy regressions",
+            "reads": 1,
+            "bytes": 7629,
+            "cl100k_base": 1900,
+            "o200k_base": 1913,
+            "charged": 1913,
+            "content_sha256": "40ca9d25f4d3c09c4a3ace8253bec63b2b2a64f86b9f65542ac817b3c142a6fa"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 original independent review Major 2",
+            "reads": 1,
+            "bytes": 86,
+            "cl100k_base": 21,
+            "o200k_base": 21,
+            "charged": 21,
+            "content_sha256": "51fa356c4a43cac78c829f203254e1a20cf567853d69dfc65e66f2aaecc013af"
+          },
+          {
+            "group": "integration",
+            "source": "identity.py mounted methods",
+            "reads": 1,
+            "bytes": 11437,
+            "cl100k_base": 2437,
+            "o200k_base": 2441,
+            "charged": 2441,
+            "content_sha256": "6a4ff61db56daa34ec129aa0ae1499679b939e709e99314319d4d66acd8fdbf1"
+          },
+          {
+            "group": "integration",
+            "source": "browser transport (entire middleware and settings)",
+            "reads": 1,
+            "bytes": 18736,
+            "cl100k_base": 4314,
+            "o200k_base": 4367,
+            "charged": 4367,
+            "content_sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 fixture mount and identity bootstrap",
+            "reads": 1,
+            "bytes": 7070,
+            "cl100k_base": 1665,
+            "o200k_base": 1683,
+            "charged": 1683,
+            "content_sha256": "cd50a8a4c8523ff4769dfabdfa62471fe2206e5a89846455ac424fcafb921918"
+          },
+          {
+            "group": "integration",
+            "source": "test_browser mounted positive/adverse cases",
+            "reads": 1,
+            "bytes": 4904,
+            "cl100k_base": 1225,
+            "o200k_base": 1245,
+            "charged": 1245,
+            "content_sha256": "60c517d639b43fce3427688a7a021830feb3ffd14cf1a15fc20799e05419f6ae"
+          },
+          {
+            "group": "integration",
+            "source": "test_identity authentication/reauth/recovery/realm",
+            "reads": 1,
+            "bytes": 5354,
+            "cl100k_base": 1320,
+            "o200k_base": 1328,
+            "charged": 1328,
+            "content_sha256": "191d0fb9c93b4ac61a57d2e14d430e25c412f887d890ba921325dfe1d11e1291"
+          },
+          {
+            "group": "integration",
+            "source": "test_authorization refused/current/tenant",
+            "reads": 1,
+            "bytes": 2276,
+            "cl100k_base": 594,
+            "o200k_base": 600,
+            "charged": 600,
+            "content_sha256": "d588e1283118daba870f3c9a27f94dbcc34a1dfce0f6ce1d41d6d467428ab128"
+          },
+          {
+            "group": "integration",
+            "source": "amend01 database precondition",
+            "reads": 1,
+            "bytes": 615,
+            "cl100k_base": 124,
+            "o200k_base": 125,
+            "charged": 125,
+            "content_sha256": "fdcf3da91c89ad940def03811cdfb0fff5ef21091e286917c4a2d426d2d21130"
+          },
+          {
+            "group": "integration",
+            "source": "ADR-008 effective decision/consequences",
+            "reads": 1,
+            "bytes": 6521,
+            "cl100k_base": 1492,
+            "o200k_base": 1496,
+            "charged": 1496,
+            "content_sha256": "bde95fe53512c24170ad2bffd4b5464a022f442ec84a8dfce3abe2513251b26e"
+          },
+          {
+            "group": "integration",
+            "source": "Makefile",
+            "reads": 1,
+            "bytes": 760,
+            "cl100k_base": 201,
+            "o200k_base": 211,
+            "charged": 211,
+            "content_sha256": "a314f542b7a3e9a49c65eb52d4f58c135e9650780b7f5ed61a293ea1477fa64a"
+          },
+          {
+            "group": "integration",
+            "source": ".github/workflows/ci.yml",
+            "reads": 1,
+            "bytes": 2896,
+            "cl100k_base": 852,
+            "o200k_base": 859,
+            "charged": 859,
+            "content_sha256": "d046fff239c3a07258d8ba375d053ee650af2c428957d40979cd00feb4930b06"
+          },
+          {
+            "group": "integration",
+            "source": "pyproject.toml",
+            "reads": 1,
+            "bytes": 1430,
+            "cl100k_base": 470,
+            "o200k_base": 479,
+            "charged": 479,
+            "content_sha256": "7dda873c31caa798fdb7e7501ed0a4b659208359969a5f9b1751717e0e32f2bd"
+          },
+          {
+            "group": "integration",
+            "source": "tests/conftest.py",
+            "reads": 1,
+            "bytes": 13623,
+            "cl100k_base": 3312,
+            "o200k_base": 3360,
+            "charged": 3360,
+            "content_sha256": "a7ea5186eb7b36ece1783afe21d76d1ab54dbc57d995ce55dfdfd4b2eb9685ae"
+          },
+          {
+            "group": "integration",
+            "source": "tests/test_harness_config.py",
+            "reads": 1,
+            "bytes": 1392,
+            "cl100k_base": 392,
+            "o200k_base": 393,
+            "charged": 393,
+            "content_sha256": "da9fdd747c13524f4d003a4cdcd7067adcf4dbf06d6ab71e2285f26ba5d3c2a6"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/authorization.py",
+            "reads": 1,
+            "bytes": 15431,
+            "cl100k_base": 3508,
+            "o200k_base": 3517,
+            "charged": 3517,
+            "content_sha256": "d9072d87771351eaed8bfcc7a34b27631f9e64770807355555476cce7373a7d4"
+          },
+          {
+            "group": "reference clarification",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/reference-variants.md",
+            "reads": 1,
+            "bytes": 4132,
+            "cl100k_base": 758,
+            "o200k_base": 754,
+            "charged": 758,
+            "content_sha256": "abfdaa14d4b182cd3dd3a22fc0145bc30c77554f8684c15bdfa2243c61fad01d"
+          },
+          {
+            "group": "account contract",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/account-flow.md",
+            "reads": 1,
+            "bytes": 14385,
+            "cl100k_base": 2589,
+            "o200k_base": 2583,
+            "charged": 2589,
+            "content_sha256": "0535edfd28a82cc63bd147230d301def55dd8fee31bd9ad55a38b443f264808a"
+          },
+          {
+            "group": "account oracle",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_accounts.py",
+            "reads": 1,
+            "bytes": 8240,
+            "cl100k_base": 2010,
+            "o200k_base": 2031,
+            "charged": 2031,
+            "content_sha256": "a98b709d995c4960ac8650fd26210fe1cd7f25b1f57eebd58c7047850693fc70"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+            "reads": 1,
+            "bytes": 345,
+            "cl100k_base": 106,
+            "o200k_base": 107,
+            "charged": 107,
+            "content_sha256": "8ed6d8078eac1941c5065566caf5e78c5fd07ff4c0090add654429b966327068"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+            "reads": 1,
+            "bytes": 938,
+            "cl100k_base": 198,
+            "o200k_base": 197,
+            "charged": 198,
+            "content_sha256": "4fd2c89351d841bb42c6e8f9cb940550afd0cf130a9288ba31ebacdb3011be82"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+            "reads": 1,
+            "bytes": 20039,
+            "cl100k_base": 3775,
+            "o200k_base": 3805,
+            "charged": 3805,
+            "content_sha256": "c2df11511d35008cfe4649a19beecb3158102fdedcc6cde0a32a437b0c293ae0"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+            "reads": 1,
+            "bytes": 2592,
+            "cl100k_base": 554,
+            "o200k_base": 556,
+            "charged": 556,
+            "content_sha256": "cb120a308a6e3ad1384f23b7ea970ed705e16a99ec01bbf93c4fdc58a541605b"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+            "reads": 1,
+            "bytes": 838,
+            "cl100k_base": 185,
+            "o200k_base": 186,
+            "charged": 186,
+            "content_sha256": "ad6549c613bfd0b295bb9aa11ad8f1f94522a469f89c2953fbb565f4b1785d0d"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+            "reads": 1,
+            "bytes": 13650,
+            "cl100k_base": 2647,
+            "o200k_base": 2678,
+            "charged": 2678,
+            "content_sha256": "c56d5f04c3faffef33c7ac96f1858e37c58bcbec626796f48d9cb9a6d422b88f"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+            "reads": 1,
+            "bytes": 4499,
+            "cl100k_base": 872,
+            "o200k_base": 875,
+            "charged": 875,
+            "content_sha256": "5f4460fd178d3b734ef832ed5b66abc78a1fb9047c006a3c05c40103af60bbcc"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+            "reads": 1,
+            "bytes": 2256,
+            "cl100k_base": 426,
+            "o200k_base": 427,
+            "charged": 427,
+            "content_sha256": "9a546a6ef74eefd9e424bfa7e647ea76c7f5753481a7983a5c638e4c7d81147d"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+            "reads": 1,
+            "bytes": 2653,
+            "cl100k_base": 531,
+            "o200k_base": 526,
+            "charged": 531,
+            "content_sha256": "d8587a7ac7e5d7f88b5f6e00cdc7abb8cdb460f31a82afc7331a869488fdb64f"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/context.py",
+            "reads": 1,
+            "bytes": 4246,
+            "cl100k_base": 947,
+            "o200k_base": 956,
+            "charged": 956,
+            "content_sha256": "39e750fbf4135f2909d560f1dd2ceb7ad20b1415ed93e1ff82fdcb59dcb4ef49"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/catalog.py",
+            "reads": 1,
+            "bytes": 16443,
+            "cl100k_base": 4182,
+            "o200k_base": 4195,
+            "charged": 4195,
+            "content_sha256": "aac458970aa064d51131ec813567b2100d3c19c1349b25103f8273a9533e546d"
+          },
+          {
+            "group": "integration",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_envelopes.py",
+            "reads": 1,
+            "bytes": 6457,
+            "cl100k_base": 1403,
+            "o200k_base": 1409,
+            "charged": 1409,
+            "content_sha256": "519aea361fe6de3b75c59d044ec8641c8bce526222bd85ad8bb957daf82ece49"
+          },
+          {
+            "group": "packet",
+            "source": "E201 \u00a7\u00a74/17 and E201 corrections \u00a7\u00a7R3/R4",
+            "reads": 1,
+            "bytes": 8399,
+            "cl100k_base": 1530,
+            "o200k_base": 1530,
+            "charged": 1530,
+            "content_sha256": "2cf0150cd2750b25f2af24344d52050d7d92bc0152b738f91e6ff60d3fec40f3"
+          },
+          {
+            "group": "packet",
+            "source": "H6 \u00a7\u00a74/5 shell and browser duties",
+            "reads": 1,
+            "bytes": 10407,
+            "cl100k_base": 2012,
+            "o200k_base": 2006,
+            "charged": 2012,
+            "content_sha256": "fd6aa4cf080a91e9ae7be1e5d2ddfa19530cdbdfd4f6677c87953289312476c3"
+          },
+          {
+            "group": "integration",
+            "source": "FUND04 evaluation/gate public ports",
+            "reads": 1,
+            "bytes": 2968,
+            "cl100k_base": 655,
+            "o200k_base": 658,
+            "charged": 658,
+            "content_sha256": "13aadb1728240438d749e492e55deed0806fd2fc41624168b4c8f033a2b29430"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 5499,
+            "cl100k_base": 1206,
+            "o200k_base": 1201,
+            "charged": 1206,
+            "content_sha256": "e5dce4f0543162b9c3a48ee16ffe3d618657483d78062233f987006e0dda3d8a"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 9260,
+            "cl100k_base": 2506,
+            "o200k_base": 2512,
+            "charged": 2512,
+            "content_sha256": "674cbdbae9d89733ac5ba630a82d25ee9327e5d2191981d2d158b7e55d6d863b"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-015-amend01-review-corrections-amends-adr-014.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 2515,
+            "cl100k_base": 612,
+            "o200k_base": 602,
+            "charged": 612,
+            "content_sha256": "dc2d06a63d9f7efa080d18fafb72b2a69bca4afc03df8268566c890b7995d723"
+          },
+          {
+            "group": "packet",
+            "source": "existing account owner shapes for all mounted forms",
+            "reads": 1,
+            "bytes": 20419,
+            "cl100k_base": 4439,
+            "o200k_base": 4511,
+            "charged": 4511,
+            "content_sha256": "ac133749de9d78e4e0140aa5d996fd7f1a93bb386ac8f1abe74f2be155ad332c"
+          },
+          {
+            "group": "integration",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/registry_inputs.py",
+            "reads": 1,
+            "bytes": 33416,
+            "cl100k_base": 7410,
+            "o200k_base": 7514,
+            "charged": 7514,
+            "content_sha256": "f4382fd49799d7eae6c7175aaacdbdb03d838a905280a29634fe368ad0582fed"
+          },
+          {
+            "group": "registration",
+            "source": "generic semantic registration excluding separately charged views",
+            "reads": 1,
+            "bytes": 20632,
+            "cl100k_base": 5036,
+            "o200k_base": 5137,
+            "charged": 5137,
+            "content_sha256": "7a25f074a778383cc10139a036768a64a88510126287974c67b982c18a0ed8b7"
+          },
+          {
+            "group": "registration",
+            "source": "interpreted permission rules and applicable stage readings",
+            "reads": 1,
+            "bytes": 30903,
+            "cl100k_base": 7360,
+            "o200k_base": 7542,
+            "charged": 7542,
+            "content_sha256": "3c5f4dc175b635baf0012ce2003930c81c8345d4113c2e59b784f03d2b42e268"
+          },
+          {
+            "group": "actual dispatch brief or conservative next-role placeholder",
+            "source": "docs/build/planning/v09/dispatch/ADMIN01A1.md",
+            "reads": 1,
+            "bytes": 15602,
+            "cl100k_base": 3345,
+            "o200k_base": 3330,
+            "charged": 3345,
+            "content_sha256": "600c48627199720f0c23a9ac5e7906b735971ca343ad23602daba01a718a94fc"
+          }
+        ],
+        "measured_input": 215831,
+        "allowances": {
+          "new and relevant source/ADR/checklist/CI inputs": 4000,
+          "implementation/reasoning": 18000,
+          "tests/debug": 18000,
+          "self-review/gap/repairs": 15000,
+          "independent review and second audit handback": 4000,
+          "PR/CI/closeout": 6000,
+          "prospective landed A1 ports": 0,
+          "remaining effective binding/version evidence": 3000,
+          "companion reread": 5423,
+          "token-only commit, independent reset proof, signed form intents and replay": 6500,
+          "headless system and tool envelope, excluding measured brief": 32000
+        },
+        "allowance_sum": 111923,
+        "margin8": 26221,
+        "total": 353975
+      },
+      "reviewer": {
+        "items": [
+          {
+            "group": "current",
+            "source": "AGENTS.md",
+            "reads": 1,
+            "bytes": 29938,
+            "cl100k_base": 7101,
+            "o200k_base": 7067,
+            "charged": 7101,
+            "content_sha256": "b073bb7ce21d5a6040a7b59211692b3b650fd2832695de22799c57aacf90613d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/SETUP.md",
+            "reads": 1,
+            "bytes": 5028,
+            "cl100k_base": 1410,
+            "o200k_base": 1392,
+            "charged": 1410,
+            "content_sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/worker-context.md",
+            "reads": 1,
+            "bytes": 4239,
+            "cl100k_base": 772,
+            "o200k_base": 770,
+            "charged": 772,
+            "content_sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/build-authorization-2026-11-16.md",
+            "reads": 1,
+            "bytes": 7877,
+            "cl100k_base": 1728,
+            "o200k_base": 1720,
+            "charged": 1728,
+            "content_sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/DEFERRALS.md",
+            "reads": 1,
+            "bytes": 62661,
+            "cl100k_base": 15226,
+            "o200k_base": 15152,
+            "charged": 15226,
+            "content_sha256": "907725de180ccfed0534275738199e4ace9d0c4f4302819343cf574fcef9926d"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+            "reads": 1,
+            "bytes": 13643,
+            "cl100k_base": 3117,
+            "o200k_base": 3091,
+            "charged": 3117,
+            "content_sha256": "be0cc797217f8fa78b25031bc1c84f4c31a60e6eb669f8961fc9ce1a16eb4a1e"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+            "reads": 1,
+            "bytes": 2045,
+            "cl100k_base": 450,
+            "o200k_base": 451,
+            "charged": 451,
+            "content_sha256": "83be5de3390ee5e4709e8083edfa8b1f2f6593f04c6a0ac2133015710bae0c64"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/00_MANIFEST.md",
+            "reads": 1,
+            "bytes": 75485,
+            "cl100k_base": 20371,
+            "o200k_base": 20542,
+            "charged": 20542,
+            "content_sha256": "212801dd06f366054090ce5fca2b92660406df4c3fd7f3f974d1681194189d84"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/LEDGER.md",
+            "reads": 1,
+            "bytes": 111104,
+            "cl100k_base": 30474,
+            "o200k_base": 30257,
+            "charged": 30474,
+            "content_sha256": "30631fb178a93703e189fa33d5e641e7914a64286fabd148757c323a0dfa0612"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/ACTIVE_WORK.md",
+            "reads": 1,
+            "bytes": 16989,
+            "cl100k_base": 3660,
+            "o200k_base": 3656,
+            "charged": 3660,
+            "content_sha256": "eac07826506a97a7e44a8e2deb8153f42c05c6171fca3119d5e52ce1b8cc9997"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/EXECUTION_PROTOCOL.md",
+            "reads": 1,
+            "bytes": 11482,
+            "cl100k_base": 2117,
+            "o200k_base": 2114,
+            "charged": 2117,
+            "content_sha256": "06e9f7c5101dda470a269d6ceedb8904be70c1d81a60990e25dca6cd1abc97a0"
+          },
+          {
+            "group": "live adopted contract",
+            "source": "docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md",
+            "reads": 1,
+            "bytes": 16750,
+            "cl100k_base": 3457,
+            "o200k_base": 3442,
+            "charged": 3457,
+            "content_sha256": "45fbd1da7abef76da72d6a021f7d48a5582c13ed483412ad42fb671908818b9d"
+          },
+          {
+            "group": "parent",
+            "source": "docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+            "reads": 1,
+            "bytes": 14438,
+            "cl100k_base": 3368,
+            "o200k_base": 3345,
+            "charged": 3368,
+            "content_sha256": "969c564564b43588bd60c7c70a1a0c3ae26e96521748415e90f0f55224f9cb95"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/normative.json",
+            "reads": 1,
+            "bytes": 12016,
+            "cl100k_base": 3204,
+            "o200k_base": 3316,
+            "charged": 3316,
+            "content_sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/prose.md",
+            "reads": 1,
+            "bytes": 26544,
+            "cl100k_base": 5083,
+            "o200k_base": 5095,
+            "charged": 5095,
+            "content_sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a"
+          },
+          {
+            "group": "packet",
+            "source": "H6 exact headings",
+            "reads": 1,
+            "bytes": 7470,
+            "cl100k_base": 1589,
+            "o200k_base": 1589,
+            "charged": 1589,
+            "content_sha256": "d39726fe8143f481aa46f99a4685ade5582cd07040ab38440b3cac0e6f55f232"
+          },
+          {
+            "group": "packet",
+            "source": "A1 requirements.json",
+            "reads": 1,
+            "bytes": 21532,
+            "cl100k_base": 5840,
+            "o200k_base": 6007,
+            "charged": 6007,
+            "content_sha256": "0e838622924bc2c2b9d9eeabacf1c0575092aabcf52cf88ec425b40777425959"
+          },
+          {
+            "group": "packet",
+            "source": "A1 requirements-owner.json",
+            "reads": 1,
+            "bytes": 14778,
+            "cl100k_base": 3883,
+            "o200k_base": 3928,
+            "charged": 3928,
+            "content_sha256": "5f04d4415954078147bf98ef24d6e87688c1f86fa62e5cb2b4f81374b41ca421"
+          },
+          {
+            "group": "packet",
+            "source": "non-owner exact contributing clauses",
+            "reads": 1,
+            "bytes": 7870,
+            "cl100k_base": 1673,
+            "o200k_base": 1676,
+            "charged": 1676,
+            "content_sha256": "e02890a1b868fe4e206458022fc174220d5446ec3d57d6a336f6a40e1743e208"
+          },
+          {
+            "group": "registration",
+            "source": "complete mounted typed GET adapter source",
+            "reads": 1,
+            "bytes": 8429,
+            "cl100k_base": 2456,
+            "o200k_base": 2515,
+            "charged": 2515,
+            "content_sha256": "8ad84646c74b62b48b6a4683242f391a6abdfa4ce7279a66e5b2813190b66a7d"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 current challenge, effect, authority and generation mechanisms",
+            "reads": 1,
+            "bytes": 12376,
+            "cl100k_base": 2893,
+            "o200k_base": 2893,
+            "charged": 2893,
+            "content_sha256": "a8a913c9ee7176b0b19dc04168f02fe994dab8491c64097d5cbee278ba83cb1c"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 maintained password policy and absent-verifier authentication",
+            "reads": 1,
+            "bytes": 2790,
+            "cl100k_base": 577,
+            "o200k_base": 584,
+            "charged": 584,
+            "content_sha256": "25eb6fe617214137f58bb0a4036c9f0afa4b0864b1ae8269b41e381e293178ca"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 no-preclaim, race, garbage, replay, throttling and policy regressions",
+            "reads": 1,
+            "bytes": 7629,
+            "cl100k_base": 1900,
+            "o200k_base": 1913,
+            "charged": 1913,
+            "content_sha256": "40ca9d25f4d3c09c4a3ace8253bec63b2b2a64f86b9f65542ac817b3c142a6fa"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 original independent review Major 2",
+            "reads": 1,
+            "bytes": 86,
+            "cl100k_base": 21,
+            "o200k_base": 21,
+            "charged": 21,
+            "content_sha256": "51fa356c4a43cac78c829f203254e1a20cf567853d69dfc65e66f2aaecc013af"
+          },
+          {
+            "group": "integration",
+            "source": "identity.py mounted methods",
+            "reads": 1,
+            "bytes": 11437,
+            "cl100k_base": 2437,
+            "o200k_base": 2441,
+            "charged": 2441,
+            "content_sha256": "6a4ff61db56daa34ec129aa0ae1499679b939e709e99314319d4d66acd8fdbf1"
+          },
+          {
+            "group": "integration",
+            "source": "browser transport (entire middleware and settings)",
+            "reads": 1,
+            "bytes": 18736,
+            "cl100k_base": 4314,
+            "o200k_base": 4367,
+            "charged": 4367,
+            "content_sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 fixture mount and identity bootstrap",
+            "reads": 1,
+            "bytes": 7070,
+            "cl100k_base": 1665,
+            "o200k_base": 1683,
+            "charged": 1683,
+            "content_sha256": "cd50a8a4c8523ff4769dfabdfa62471fe2206e5a89846455ac424fcafb921918"
+          },
+          {
+            "group": "integration",
+            "source": "test_browser mounted positive/adverse cases",
+            "reads": 1,
+            "bytes": 4904,
+            "cl100k_base": 1225,
+            "o200k_base": 1245,
+            "charged": 1245,
+            "content_sha256": "60c517d639b43fce3427688a7a021830feb3ffd14cf1a15fc20799e05419f6ae"
+          },
+          {
+            "group": "integration",
+            "source": "test_identity authentication/reauth/recovery/realm",
+            "reads": 1,
+            "bytes": 5354,
+            "cl100k_base": 1320,
+            "o200k_base": 1328,
+            "charged": 1328,
+            "content_sha256": "191d0fb9c93b4ac61a57d2e14d430e25c412f887d890ba921325dfe1d11e1291"
+          },
+          {
+            "group": "integration",
+            "source": "test_authorization refused/current/tenant",
+            "reads": 1,
+            "bytes": 2276,
+            "cl100k_base": 594,
+            "o200k_base": 600,
+            "charged": 600,
+            "content_sha256": "d588e1283118daba870f3c9a27f94dbcc34a1dfce0f6ce1d41d6d467428ab128"
+          },
+          {
+            "group": "integration",
+            "source": "amend01 database precondition",
+            "reads": 1,
+            "bytes": 615,
+            "cl100k_base": 124,
+            "o200k_base": 125,
+            "charged": 125,
+            "content_sha256": "fdcf3da91c89ad940def03811cdfb0fff5ef21091e286917c4a2d426d2d21130"
+          },
+          {
+            "group": "integration",
+            "source": "ADR-008 effective decision/consequences",
+            "reads": 1,
+            "bytes": 6521,
+            "cl100k_base": 1492,
+            "o200k_base": 1496,
+            "charged": 1496,
+            "content_sha256": "bde95fe53512c24170ad2bffd4b5464a022f442ec84a8dfce3abe2513251b26e"
+          },
+          {
+            "group": "integration",
+            "source": "Makefile",
+            "reads": 1,
+            "bytes": 760,
+            "cl100k_base": 201,
+            "o200k_base": 211,
+            "charged": 211,
+            "content_sha256": "a314f542b7a3e9a49c65eb52d4f58c135e9650780b7f5ed61a293ea1477fa64a"
+          },
+          {
+            "group": "integration",
+            "source": ".github/workflows/ci.yml",
+            "reads": 1,
+            "bytes": 2896,
+            "cl100k_base": 852,
+            "o200k_base": 859,
+            "charged": 859,
+            "content_sha256": "d046fff239c3a07258d8ba375d053ee650af2c428957d40979cd00feb4930b06"
+          },
+          {
+            "group": "integration",
+            "source": "pyproject.toml",
+            "reads": 1,
+            "bytes": 1430,
+            "cl100k_base": 470,
+            "o200k_base": 479,
+            "charged": 479,
+            "content_sha256": "7dda873c31caa798fdb7e7501ed0a4b659208359969a5f9b1751717e0e32f2bd"
+          },
+          {
+            "group": "integration",
+            "source": "tests/conftest.py",
+            "reads": 1,
+            "bytes": 13623,
+            "cl100k_base": 3312,
+            "o200k_base": 3360,
+            "charged": 3360,
+            "content_sha256": "a7ea5186eb7b36ece1783afe21d76d1ab54dbc57d995ce55dfdfd4b2eb9685ae"
+          },
+          {
+            "group": "integration",
+            "source": "tests/test_harness_config.py",
+            "reads": 1,
+            "bytes": 1392,
+            "cl100k_base": 392,
+            "o200k_base": 393,
+            "charged": 393,
+            "content_sha256": "da9fdd747c13524f4d003a4cdcd7067adcf4dbf06d6ab71e2285f26ba5d3c2a6"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/authorization.py",
+            "reads": 1,
+            "bytes": 15431,
+            "cl100k_base": 3508,
+            "o200k_base": 3517,
+            "charged": 3517,
+            "content_sha256": "d9072d87771351eaed8bfcc7a34b27631f9e64770807355555476cce7373a7d4"
+          },
+          {
+            "group": "independent source comparison",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/registry_inputs.py",
+            "reads": 1,
+            "bytes": 33416,
+            "cl100k_base": 7410,
+            "o200k_base": 7514,
+            "charged": 7514,
+            "content_sha256": "f4382fd49799d7eae6c7175aaacdbdb03d838a905280a29634fe368ad0582fed"
+          },
+          {
+            "group": "reference clarification",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/reference-variants.md",
+            "reads": 1,
+            "bytes": 4132,
+            "cl100k_base": 758,
+            "o200k_base": 754,
+            "charged": 758,
+            "content_sha256": "abfdaa14d4b182cd3dd3a22fc0145bc30c77554f8684c15bdfa2243c61fad01d"
+          },
+          {
+            "group": "account contract",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/account-flow.md",
+            "reads": 1,
+            "bytes": 14385,
+            "cl100k_base": 2589,
+            "o200k_base": 2583,
+            "charged": 2589,
+            "content_sha256": "0535edfd28a82cc63bd147230d301def55dd8fee31bd9ad55a38b443f264808a"
+          },
+          {
+            "group": "account oracle",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_accounts.py",
+            "reads": 1,
+            "bytes": 8240,
+            "cl100k_base": 2010,
+            "o200k_base": 2031,
+            "charged": 2031,
+            "content_sha256": "a98b709d995c4960ac8650fd26210fe1cd7f25b1f57eebd58c7047850693fc70"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+            "reads": 1,
+            "bytes": 345,
+            "cl100k_base": 106,
+            "o200k_base": 107,
+            "charged": 107,
+            "content_sha256": "8ed6d8078eac1941c5065566caf5e78c5fd07ff4c0090add654429b966327068"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+            "reads": 1,
+            "bytes": 938,
+            "cl100k_base": 198,
+            "o200k_base": 197,
+            "charged": 198,
+            "content_sha256": "4fd2c89351d841bb42c6e8f9cb940550afd0cf130a9288ba31ebacdb3011be82"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+            "reads": 1,
+            "bytes": 20039,
+            "cl100k_base": 3775,
+            "o200k_base": 3805,
+            "charged": 3805,
+            "content_sha256": "c2df11511d35008cfe4649a19beecb3158102fdedcc6cde0a32a437b0c293ae0"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+            "reads": 1,
+            "bytes": 2592,
+            "cl100k_base": 554,
+            "o200k_base": 556,
+            "charged": 556,
+            "content_sha256": "cb120a308a6e3ad1384f23b7ea970ed705e16a99ec01bbf93c4fdc58a541605b"
+          },
+          {
+            "group": "packet",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+            "reads": 1,
+            "bytes": 838,
+            "cl100k_base": 185,
+            "o200k_base": 186,
+            "charged": 186,
+            "content_sha256": "ad6549c613bfd0b295bb9aa11ad8f1f94522a469f89c2953fbb565f4b1785d0d"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+            "reads": 1,
+            "bytes": 13650,
+            "cl100k_base": 2647,
+            "o200k_base": 2678,
+            "charged": 2678,
+            "content_sha256": "c56d5f04c3faffef33c7ac96f1858e37c58bcbec626796f48d9cb9a6d422b88f"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+            "reads": 1,
+            "bytes": 4499,
+            "cl100k_base": 872,
+            "o200k_base": 875,
+            "charged": 875,
+            "content_sha256": "5f4460fd178d3b734ef832ed5b66abc78a1fb9047c006a3c05c40103af60bbcc"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+            "reads": 1,
+            "bytes": 2256,
+            "cl100k_base": 426,
+            "o200k_base": 427,
+            "charged": 427,
+            "content_sha256": "9a546a6ef74eefd9e424bfa7e647ea76c7f5753481a7983a5c638e4c7d81147d"
+          },
+          {
+            "group": "packet",
+            "source": "docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+            "reads": 1,
+            "bytes": 2653,
+            "cl100k_base": 531,
+            "o200k_base": 526,
+            "charged": 531,
+            "content_sha256": "d8587a7ac7e5d7f88b5f6e00cdc7abb8cdb460f31a82afc7331a869488fdb64f"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/context.py",
+            "reads": 1,
+            "bytes": 4246,
+            "cl100k_base": 947,
+            "o200k_base": 956,
+            "charged": 956,
+            "content_sha256": "39e750fbf4135f2909d560f1dd2ceb7ad20b1415ed93e1ff82fdcb59dcb4ef49"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/catalog.py",
+            "reads": 1,
+            "bytes": 16443,
+            "cl100k_base": 4182,
+            "o200k_base": 4195,
+            "charged": 4195,
+            "content_sha256": "aac458970aa064d51131ec813567b2100d3c19c1349b25103f8273a9533e546d"
+          },
+          {
+            "group": "integration",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_envelopes.py",
+            "reads": 1,
+            "bytes": 6457,
+            "cl100k_base": 1403,
+            "o200k_base": 1409,
+            "charged": 1409,
+            "content_sha256": "519aea361fe6de3b75c59d044ec8641c8bce526222bd85ad8bb957daf82ece49"
+          },
+          {
+            "group": "packet",
+            "source": "E201 \u00a7\u00a74/17 and E201 corrections \u00a7\u00a7R3/R4",
+            "reads": 1,
+            "bytes": 8399,
+            "cl100k_base": 1530,
+            "o200k_base": 1530,
+            "charged": 1530,
+            "content_sha256": "2cf0150cd2750b25f2af24344d52050d7d92bc0152b738f91e6ff60d3fec40f3"
+          },
+          {
+            "group": "packet",
+            "source": "H6 \u00a7\u00a74/5 shell and browser duties",
+            "reads": 1,
+            "bytes": 10407,
+            "cl100k_base": 2012,
+            "o200k_base": 2006,
+            "charged": 2012,
+            "content_sha256": "fd6aa4cf080a91e9ae7be1e5d2ddfa19530cdbdfd4f6677c87953289312476c3"
+          },
+          {
+            "group": "integration",
+            "source": "FUND04 evaluation/gate public ports",
+            "reads": 1,
+            "bytes": 2968,
+            "cl100k_base": 655,
+            "o200k_base": 658,
+            "charged": 658,
+            "content_sha256": "13aadb1728240438d749e492e55deed0806fd2fc41624168b4c8f033a2b29430"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 5499,
+            "cl100k_base": 1206,
+            "o200k_base": 1201,
+            "charged": 1206,
+            "content_sha256": "e5dce4f0543162b9c3a48ee16ffe3d618657483d78062233f987006e0dda3d8a"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 9260,
+            "cl100k_base": 2506,
+            "o200k_base": 2512,
+            "charged": 2512,
+            "content_sha256": "674cbdbae9d89733ac5ba630a82d25ee9327e5d2191981d2d158b7e55d6d863b"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-015-amend01-review-corrections-amends-adr-014.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 2515,
+            "cl100k_base": 612,
+            "o200k_base": 602,
+            "charged": 612,
+            "content_sha256": "dc2d06a63d9f7efa080d18fafb72b2a69bca4afc03df8268566c890b7995d723"
+          },
+          {
+            "group": "packet",
+            "source": "existing account owner shapes for all mounted forms",
+            "reads": 1,
+            "bytes": 20419,
+            "cl100k_base": 4439,
+            "o200k_base": 4511,
+            "charged": 4511,
+            "content_sha256": "ac133749de9d78e4e0140aa5d996fd7f1a93bb386ac8f1abe74f2be155ad332c"
+          },
+          {
+            "group": "registration",
+            "source": "generic semantic registration excluding separately charged views",
+            "reads": 1,
+            "bytes": 20632,
+            "cl100k_base": 5036,
+            "o200k_base": 5137,
+            "charged": 5137,
+            "content_sha256": "7a25f074a778383cc10139a036768a64a88510126287974c67b982c18a0ed8b7"
+          },
+          {
+            "group": "registration",
+            "source": "interpreted permission rules and applicable stage readings",
+            "reads": 1,
+            "bytes": 30903,
+            "cl100k_base": 7360,
+            "o200k_base": 7542,
+            "charged": 7542,
+            "content_sha256": "3c5f4dc175b635baf0012ce2003930c81c8345d4113c2e59b784f03d2b42e268"
+          },
+          {
+            "group": "actual dispatch brief or conservative next-role placeholder",
+            "source": "docs/build/planning/v09/dispatch/ADMIN01A1.md",
+            "reads": 1,
+            "bytes": 15602,
+            "cl100k_base": 3345,
+            "o200k_base": 3330,
+            "charged": 3345,
+            "content_sha256": "600c48627199720f0c23a9ac5e7906b735971ca343ad23602daba01a718a94fc"
+          }
+        ],
+        "measured_input": 202944,
+        "allowances": {
+          "implemented diff/tests/ADR": 18000,
+          "prior code at dispatch": 0,
+          "independent adverse tests and review": 21000,
+          "current inputs and output growth": 4000,
+          "recheck+report": 7000,
+          "companion reread": 5423,
+          "token-only commit, independent reset proof, signed form intents and replay": 4200,
+          "headless system and tool envelope, excluding measured brief": 32000
+        },
+        "allowance_sum": 91623,
+        "margin8": 23566,
+        "total": 318133
+      }
+    },
+    "A2": {
+      "author": {
+        "items": [
+          {
+            "group": "current",
+            "source": "AGENTS.md",
+            "reads": 1,
+            "bytes": 29938,
+            "cl100k_base": 7101,
+            "o200k_base": 7067,
+            "charged": 7101,
+            "content_sha256": "b073bb7ce21d5a6040a7b59211692b3b650fd2832695de22799c57aacf90613d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/SETUP.md",
+            "reads": 1,
+            "bytes": 5028,
+            "cl100k_base": 1410,
+            "o200k_base": 1392,
+            "charged": 1410,
+            "content_sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/worker-context.md",
+            "reads": 1,
+            "bytes": 4239,
+            "cl100k_base": 772,
+            "o200k_base": 770,
+            "charged": 772,
+            "content_sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/build-authorization-2026-11-16.md",
+            "reads": 1,
+            "bytes": 7877,
+            "cl100k_base": 1728,
+            "o200k_base": 1720,
+            "charged": 1728,
+            "content_sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/DEFERRALS.md",
+            "reads": 1,
+            "bytes": 62661,
+            "cl100k_base": 15226,
+            "o200k_base": 15152,
+            "charged": 15226,
+            "content_sha256": "907725de180ccfed0534275738199e4ace9d0c4f4302819343cf574fcef9926d"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
+            "reads": 1,
+            "bytes": 38710,
+            "cl100k_base": 9428,
+            "o200k_base": 9430,
+            "charged": 9430,
+            "content_sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+            "reads": 1,
+            "bytes": 13643,
+            "cl100k_base": 3117,
+            "o200k_base": 3091,
+            "charged": 3117,
+            "content_sha256": "be0cc797217f8fa78b25031bc1c84f4c31a60e6eb669f8961fc9ce1a16eb4a1e"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+            "reads": 1,
+            "bytes": 2045,
+            "cl100k_base": 450,
+            "o200k_base": 451,
+            "charged": 451,
+            "content_sha256": "83be5de3390ee5e4709e8083edfa8b1f2f6593f04c6a0ac2133015710bae0c64"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/00_MANIFEST.md",
+            "reads": 1,
+            "bytes": 75485,
+            "cl100k_base": 20371,
+            "o200k_base": 20542,
+            "charged": 20542,
+            "content_sha256": "212801dd06f366054090ce5fca2b92660406df4c3fd7f3f974d1681194189d84"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/LEDGER.md",
+            "reads": 1,
+            "bytes": 111104,
+            "cl100k_base": 30474,
+            "o200k_base": 30257,
+            "charged": 30474,
+            "content_sha256": "30631fb178a93703e189fa33d5e641e7914a64286fabd148757c323a0dfa0612"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/ACTIVE_WORK.md",
+            "reads": 1,
+            "bytes": 16989,
+            "cl100k_base": 3660,
+            "o200k_base": 3656,
+            "charged": 3660,
+            "content_sha256": "eac07826506a97a7e44a8e2deb8153f42c05c6171fca3119d5e52ce1b8cc9997"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/EXECUTION_PROTOCOL.md",
+            "reads": 1,
+            "bytes": 11482,
+            "cl100k_base": 2117,
+            "o200k_base": 2114,
+            "charged": 2117,
+            "content_sha256": "06e9f7c5101dda470a269d6ceedb8904be70c1d81a60990e25dca6cd1abc97a0"
+          },
+          {
+            "group": "live adopted contract",
+            "source": "docs/tickets/115b_ADMIN01A2__accessible-common-inspection-and-mounted-parity.md",
+            "reads": 2,
+            "bytes": 25998,
+            "cl100k_base": 5354,
+            "o200k_base": 5318,
+            "charged": 5354,
+            "content_sha256": "1bf397818e7633ffe21da34147839e18a523acf57b70fdc6ce84c39fcf92021d"
+          },
+          {
+            "group": "parent",
+            "source": "docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+            "reads": 1,
+            "bytes": 14438,
+            "cl100k_base": 3368,
+            "o200k_base": 3345,
+            "charged": 3368,
+            "content_sha256": "969c564564b43588bd60c7c70a1a0c3ae26e96521748415e90f0f55224f9cb95"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/normative.json",
+            "reads": 1,
+            "bytes": 12016,
+            "cl100k_base": 3204,
+            "o200k_base": 3316,
+            "charged": 3316,
+            "content_sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/prose.md",
+            "reads": 1,
+            "bytes": 26544,
+            "cl100k_base": 5083,
+            "o200k_base": 5095,
+            "charged": 5095,
+            "content_sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a"
+          },
+          {
+            "group": "packet",
+            "source": "H6 exact headings",
+            "reads": 1,
+            "bytes": 17877,
+            "cl100k_base": 3601,
+            "o200k_base": 3595,
+            "charged": 3601,
+            "content_sha256": "ab0cb3850e2d122e5f08548f34572381d7bbf11f8b711132b1db8d5e4dee53c4"
+          },
+          {
+            "group": "packet",
+            "source": "A2 requirements.json",
+            "reads": 1,
+            "bytes": 25574,
+            "cl100k_base": 6135,
+            "o200k_base": 6285,
+            "charged": 6285,
+            "content_sha256": "0545aba842153ad587f2e5eb805840bb45c73efd5d952bc306aa33922f8b239f"
+          },
+          {
+            "group": "packet",
+            "source": "A2 requirements-owner.json",
+            "reads": 1,
+            "bytes": 16390,
+            "cl100k_base": 3888,
+            "o200k_base": 3923,
+            "charged": 3923,
+            "content_sha256": "82caeafe595b11c14730202c1c6212d31039d4f8a95d199c9c0a9e9c71db4e24"
+          },
+          {
+            "group": "packet",
+            "source": "non-owner exact contributing clauses",
+            "reads": 1,
+            "bytes": 19566,
+            "cl100k_base": 4175,
+            "o200k_base": 4241,
+            "charged": 4241,
+            "content_sha256": "2f90f6f17a1c655a6992524ddc9d9dfc429dfb26b2e76fe971572fc1148850ed"
+          },
+          {
+            "group": "live predecessor contract",
+            "source": "docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md",
+            "reads": 1,
+            "bytes": 16750,
+            "cl100k_base": 3457,
+            "o200k_base": 3442,
+            "charged": 3457,
+            "content_sha256": "45fbd1da7abef76da72d6a021f7d48a5582c13ed483412ad42fb671908818b9d"
+          },
+          {
+            "group": "integration",
+            "source": "Makefile",
+            "reads": 1,
+            "bytes": 760,
+            "cl100k_base": 201,
+            "o200k_base": 211,
+            "charged": 211,
+            "content_sha256": "a314f542b7a3e9a49c65eb52d4f58c135e9650780b7f5ed61a293ea1477fa64a"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/__init__.py",
+            "reads": 1,
+            "bytes": 2418,
+            "cl100k_base": 536,
+            "o200k_base": 535,
+            "charged": 536,
+            "content_sha256": "d68221c3c0707372a07c7ee5ac19982d7397ede3800524b06f34a0529051d537"
+          },
+          {
+            "group": "reference clarification",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/reference-variants.md",
+            "reads": 1,
+            "bytes": 4132,
+            "cl100k_base": 758,
+            "o200k_base": 754,
+            "charged": 758,
+            "content_sha256": "abfdaa14d4b182cd3dd3a22fc0145bc30c77554f8684c15bdfa2243c61fad01d"
+          },
+          {
+            "group": "account contract",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/account-flow.md",
+            "reads": 1,
+            "bytes": 14385,
+            "cl100k_base": 2589,
+            "o200k_base": 2583,
+            "charged": 2589,
+            "content_sha256": "0535edfd28a82cc63bd147230d301def55dd8fee31bd9ad55a38b443f264808a"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/browser.py",
+            "reads": 1,
+            "bytes": 18736,
+            "cl100k_base": 4314,
+            "o200k_base": 4367,
+            "charged": 4367,
+            "content_sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 current decision",
+            "reads": 1,
+            "bytes": 6181,
+            "cl100k_base": 1444,
+            "o200k_base": 1443,
+            "charged": 1444,
+            "content_sha256": "433472c6bd081815c6f1e53d06e806bc767ae075f7680de6c1867bf89a09bfea"
+          },
+          {
+            "group": "integration",
+            "source": "amended installation",
+            "reads": 1,
+            "bytes": 615,
+            "cl100k_base": 124,
+            "o200k_base": 125,
+            "charged": 125,
+            "content_sha256": "fdcf3da91c89ad940def03811cdfb0fff5ef21091e286917c4a2d426d2d21130"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 6521,
+            "cl100k_base": 1492,
+            "o200k_base": 1496,
+            "charged": 1496,
+            "content_sha256": "bde95fe53512c24170ad2bffd4b5464a022f442ec84a8dfce3abe2513251b26e"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 9260,
+            "cl100k_base": 2506,
+            "o200k_base": 2512,
+            "charged": 2512,
+            "content_sha256": "674cbdbae9d89733ac5ba630a82d25ee9327e5d2191981d2d158b7e55d6d863b"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-015-amend01-review-corrections-amends-adr-014.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 2515,
+            "cl100k_base": 612,
+            "o200k_base": 602,
+            "charged": 612,
+            "content_sha256": "dc2d06a63d9f7efa080d18fafb72b2a69bca4afc03df8268566c890b7995d723"
+          },
+          {
+            "group": "actual dispatch brief or conservative next-role placeholder",
+            "source": "docs/build/planning/v09/dispatch/ADMIN01A1.md",
+            "reads": 1,
+            "bytes": 15602,
+            "cl100k_base": 3345,
+            "o200k_base": 3330,
+            "charged": 3345,
+            "content_sha256": "600c48627199720f0c23a9ac5e7906b735971ca343ad23602daba01a718a94fc"
+          }
+        ],
+        "measured_input": 152663,
+        "allowances": {
+          "new and relevant source/ADR/checklist/CI inputs": 4000,
+          "implementation/reasoning": 15000,
+          "tests/debug": 14000,
+          "self-review/gap/repairs": 13000,
+          "independent review and second audit handback": 4000,
+          "PR/CI/closeout": 6000,
+          "prospective landed A1 ports": 18000,
+          "remaining effective binding/version evidence": 3000,
+          "companion reread": 2647,
+          "changed A1 account form, tests and ADR at landing": 1500,
+          "headless system and tool envelope, excluding measured brief": 32000
+        },
+        "allowance_sum": 113147,
+        "margin8": 21265,
+        "total": 287075
+      },
+      "reviewer": {
+        "items": [
+          {
+            "group": "current",
+            "source": "AGENTS.md",
+            "reads": 1,
+            "bytes": 29938,
+            "cl100k_base": 7101,
+            "o200k_base": 7067,
+            "charged": 7101,
+            "content_sha256": "b073bb7ce21d5a6040a7b59211692b3b650fd2832695de22799c57aacf90613d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/SETUP.md",
+            "reads": 1,
+            "bytes": 5028,
+            "cl100k_base": 1410,
+            "o200k_base": 1392,
+            "charged": 1410,
+            "content_sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/worker-context.md",
+            "reads": 1,
+            "bytes": 4239,
+            "cl100k_base": 772,
+            "o200k_base": 770,
+            "charged": 772,
+            "content_sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/planning/v09/build-authorization-2026-11-16.md",
+            "reads": 1,
+            "bytes": 7877,
+            "cl100k_base": 1728,
+            "o200k_base": 1720,
+            "charged": 1728,
+            "content_sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/DEFERRALS.md",
+            "reads": 1,
+            "bytes": 62661,
+            "cl100k_base": 15226,
+            "o200k_base": 15152,
+            "charged": 15226,
+            "content_sha256": "907725de180ccfed0534275738199e4ace9d0c4f4302819343cf574fcef9926d"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+            "reads": 1,
+            "bytes": 13643,
+            "cl100k_base": 3117,
+            "o200k_base": 3091,
+            "charged": 3117,
+            "content_sha256": "be0cc797217f8fa78b25031bc1c84f4c31a60e6eb669f8961fc9ce1a16eb4a1e"
+          },
+          {
+            "group": "skill",
+            "source": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+            "reads": 1,
+            "bytes": 2045,
+            "cl100k_base": 450,
+            "o200k_base": 451,
+            "charged": 451,
+            "content_sha256": "83be5de3390ee5e4709e8083edfa8b1f2f6593f04c6a0ac2133015710bae0c64"
+          },
+          {
+            "group": "current",
+            "source": "docs/tickets/00_MANIFEST.md",
+            "reads": 1,
+            "bytes": 75485,
+            "cl100k_base": 20371,
+            "o200k_base": 20542,
+            "charged": 20542,
+            "content_sha256": "212801dd06f366054090ce5fca2b92660406df4c3fd7f3f974d1681194189d84"
+          },
+          {
+            "group": "current",
+            "source": "docs/build/LEDGER.md",
+            "reads": 1,
+            "bytes": 111104,
+            "cl100k_base": 30474,
+            "o200k_base": 30257,
+            "charged": 30474,
+            "content_sha256": "30631fb178a93703e189fa33d5e641e7914a64286fabd148757c323a0dfa0612"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/ACTIVE_WORK.md",
+            "reads": 1,
+            "bytes": 16989,
+            "cl100k_base": 3660,
+            "o200k_base": 3656,
+            "charged": 3660,
+            "content_sha256": "eac07826506a97a7e44a8e2deb8153f42c05c6171fca3119d5e52ce1b8cc9997"
+          },
+          {
+            "group": "authority",
+            "source": "docs/planning/EXECUTION_PROTOCOL.md",
+            "reads": 1,
+            "bytes": 11482,
+            "cl100k_base": 2117,
+            "o200k_base": 2114,
+            "charged": 2117,
+            "content_sha256": "06e9f7c5101dda470a269d6ceedb8904be70c1d81a60990e25dca6cd1abc97a0"
+          },
+          {
+            "group": "live adopted contract",
+            "source": "docs/tickets/115b_ADMIN01A2__accessible-common-inspection-and-mounted-parity.md",
+            "reads": 1,
+            "bytes": 12999,
+            "cl100k_base": 2677,
+            "o200k_base": 2659,
+            "charged": 2677,
+            "content_sha256": "1bf397818e7633ffe21da34147839e18a523acf57b70fdc6ce84c39fcf92021d"
+          },
+          {
+            "group": "parent",
+            "source": "docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+            "reads": 1,
+            "bytes": 14438,
+            "cl100k_base": 3368,
+            "o200k_base": 3345,
+            "charged": 3368,
+            "content_sha256": "969c564564b43588bd60c7c70a1a0c3ae26e96521748415e90f0f55224f9cb95"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/normative.json",
+            "reads": 1,
+            "bytes": 12016,
+            "cl100k_base": 3204,
+            "o200k_base": 3316,
+            "charged": 3316,
+            "content_sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359"
+          },
+          {
+            "group": "packet",
+            "source": "docs/build/planning/v09/packets/ADMIN01A/prose.md",
+            "reads": 1,
+            "bytes": 26544,
+            "cl100k_base": 5083,
+            "o200k_base": 5095,
+            "charged": 5095,
+            "content_sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a"
+          },
+          {
+            "group": "packet",
+            "source": "H6 exact headings",
+            "reads": 1,
+            "bytes": 17877,
+            "cl100k_base": 3601,
+            "o200k_base": 3595,
+            "charged": 3601,
+            "content_sha256": "ab0cb3850e2d122e5f08548f34572381d7bbf11f8b711132b1db8d5e4dee53c4"
+          },
+          {
+            "group": "packet",
+            "source": "A2 requirements.json",
+            "reads": 1,
+            "bytes": 25574,
+            "cl100k_base": 6135,
+            "o200k_base": 6285,
+            "charged": 6285,
+            "content_sha256": "0545aba842153ad587f2e5eb805840bb45c73efd5d952bc306aa33922f8b239f"
+          },
+          {
+            "group": "packet",
+            "source": "A2 requirements-owner.json",
+            "reads": 1,
+            "bytes": 16390,
+            "cl100k_base": 3888,
+            "o200k_base": 3923,
+            "charged": 3923,
+            "content_sha256": "82caeafe595b11c14730202c1c6212d31039d4f8a95d199c9c0a9e9c71db4e24"
+          },
+          {
+            "group": "packet",
+            "source": "non-owner exact contributing clauses",
+            "reads": 1,
+            "bytes": 19566,
+            "cl100k_base": 4175,
+            "o200k_base": 4241,
+            "charged": 4241,
+            "content_sha256": "2f90f6f17a1c655a6992524ddc9d9dfc429dfb26b2e76fe971572fc1148850ed"
+          },
+          {
+            "group": "live predecessor contract",
+            "source": "docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md",
+            "reads": 1,
+            "bytes": 16750,
+            "cl100k_base": 3457,
+            "o200k_base": 3442,
+            "charged": 3457,
+            "content_sha256": "45fbd1da7abef76da72d6a021f7d48a5582c13ed483412ad42fb671908818b9d"
+          },
+          {
+            "group": "integration",
+            "source": "Makefile",
+            "reads": 1,
+            "bytes": 760,
+            "cl100k_base": 201,
+            "o200k_base": 211,
+            "charged": 211,
+            "content_sha256": "a314f542b7a3e9a49c65eb52d4f58c135e9650780b7f5ed61a293ea1477fa64a"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/__init__.py",
+            "reads": 1,
+            "bytes": 2418,
+            "cl100k_base": 536,
+            "o200k_base": 535,
+            "charged": 536,
+            "content_sha256": "d68221c3c0707372a07c7ee5ac19982d7397ede3800524b06f34a0529051d537"
+          },
+          {
+            "group": "reference clarification",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/reference-variants.md",
+            "reads": 1,
+            "bytes": 4132,
+            "cl100k_base": 758,
+            "o200k_base": 754,
+            "charged": 758,
+            "content_sha256": "abfdaa14d4b182cd3dd3a22fc0145bc30c77554f8684c15bdfa2243c61fad01d"
+          },
+          {
+            "group": "account contract",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/account-flow.md",
+            "reads": 1,
+            "bytes": 14385,
+            "cl100k_base": 2589,
+            "o200k_base": 2583,
+            "charged": 2589,
+            "content_sha256": "0535edfd28a82cc63bd147230d301def55dd8fee31bd9ad55a38b443f264808a"
+          },
+          {
+            "group": "integration",
+            "source": "engine/foundation/fund03/browser.py",
+            "reads": 1,
+            "bytes": 18736,
+            "cl100k_base": 4314,
+            "o200k_base": 4367,
+            "charged": 4367,
+            "content_sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42"
+          },
+          {
+            "group": "integration",
+            "source": "FUND03 current decision",
+            "reads": 1,
+            "bytes": 6181,
+            "cl100k_base": 1444,
+            "o200k_base": 1443,
+            "charged": 1444,
+            "content_sha256": "433472c6bd081815c6f1e53d06e806bc767ae075f7680de6c1867bf89a09bfea"
+          },
+          {
+            "group": "integration",
+            "source": "amended installation",
+            "reads": 1,
+            "bytes": 615,
+            "cl100k_base": 124,
+            "o200k_base": 125,
+            "charged": 125,
+            "content_sha256": "fdcf3da91c89ad940def03811cdfb0fff5ef21091e286917c4a2d426d2d21130"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 6521,
+            "cl100k_base": 1492,
+            "o200k_base": 1496,
+            "charged": 1496,
+            "content_sha256": "bde95fe53512c24170ad2bffd4b5464a022f442ec84a8dfce3abe2513251b26e"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 9260,
+            "cl100k_base": 2506,
+            "o200k_base": 2512,
+            "charged": 2512,
+            "content_sha256": "674cbdbae9d89733ac5ba630a82d25ee9327e5d2191981d2d158b7e55d6d863b"
+          },
+          {
+            "group": "integration",
+            "source": "docs/adr/ADR-015-amend01-review-corrections-amends-adr-014.md Decision and Consequences",
+            "reads": 1,
+            "bytes": 2515,
+            "cl100k_base": 612,
+            "o200k_base": 602,
+            "charged": 612,
+            "content_sha256": "dc2d06a63d9f7efa080d18fafb72b2a69bca4afc03df8268566c890b7995d723"
+          },
+          {
+            "group": "actual dispatch brief or conservative next-role placeholder",
+            "source": "docs/build/planning/v09/dispatch/ADMIN01A1.md",
+            "reads": 1,
+            "bytes": 15602,
+            "cl100k_base": 3345,
+            "o200k_base": 3330,
+            "charged": 3345,
+            "content_sha256": "600c48627199720f0c23a9ac5e7906b735971ca343ad23602daba01a718a94fc"
+          }
+        ],
+        "measured_input": 140556,
+        "allowances": {
+          "implemented diff/tests/ADR": 18000,
+          "prior code at dispatch": 18000,
+          "independent adverse tests and review": 21000,
+          "current inputs and output growth": 4000,
+          "recheck+report": 7000,
+          "companion reread": 2647,
+          "changed A1 account form, tests and ADR at landing": 1500,
+          "headless system and tool envelope, excluding measured brief": 32000
+        },
+        "allowance_sum": 104147,
+        "margin8": 19577,
+        "total": 264280
+      }
+    }
+  }
+}
