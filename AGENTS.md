@@ -228,13 +228,24 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   (do not depend on `engine.data.data00j0` directly). `f0_registry()` is DATA00J0's registry extended once with DATA00F0's
   66 own selections (D202 `urn:enargeia:engine-phase2:D202:contracts:1`, D201, C202, C201): 180 entries, closed `$ref`
   union, original URI/version/digest; never extend it again under `DATA00F0` and never re-register a shared selection.
-  `f0_validator().validate(instance, uri[, fragment], version=, digest=)` is the only schema validator: JSON Schema 2020-12
-  via pinned `jsonschema`/`referencing`, offline in-memory projections of registered bodies only, ECMA-262 `pattern`
-  (`regress`), `format` annotation-only, plain-JSON instances only (a FUND02 `JsonNumber` is refused: convert a FUND02
-  value with `json_instance(value)`, exact or `InstanceError`). Locate a failing keyword by `ValidationIssue.entry_uri` /
+  `f0_validator().validate(instance, uri[, fragment], version=, digest=)` is the only fixture-schema validator: JSON
+  Schema 2020-12 via pinned `jsonschema`/`referencing`, offline in-memory projections of registered bodies only, ECMA-262
+  `pattern` (`regress`), `format` annotation-only (the 2020-12 default), plain-JSON instances only (a FUND02 `JsonNumber`
+  is refused: convert a FUND02 value with `json_instance(value)`, exact or `InstanceError`; a lone surrogate in a string
+  or member name, a cycle, a container shared by two paths, a `str`/`dict`/`list`/`int`/`JsonNumber` subclass (exact
+  types only), an `int` beyond the interpreter's integer-string limit (4300 digits) or nesting deeper than 128
+  containers is refused as non-JSON, ADR-026/027/028). Within one call each `$ref` evaluation is memoized per (instance
+  node, target, resolver state) and `ValidationIssue.alternatives` expand lazily, results equal to the unmemoized engine
+  (ADR-028); the adapter refuses a non-plain row or record body before reading it and checks the caller's
+  `parsed.exact` rows against the pinned digests and member order, validating only private copies taken as each caller
+  value is checked (a row the caller's record code rewrites mid-case is reported), and resolves each assignment by exact
+  type and typed value, never its `__eq__` (a subclass never vouches); a body holding `$schema` is refused (ADR-029). FUND04's closed record
+  validator (`engine.foundation.fund04.schemas`, ADR-009 §1) validates FUND04's own F1/F2/F3/F6 records and, unlike
+  `f0_validator`, asserts `format: date-time`; on the named corpus (FUND04 World bindings/evaluations and their mutants) it is never more permissive on JSON-valid instances of the shared F2 definitions; it accepts lone-surrogate strings, which `f0_validator` refuses as non-JSON (ADR-026, ADR-027, ADR-028; routed to REPAIR01A). Locate a failing keyword by `ValidationIssue.entry_uri` /
   `keyword_location` (absolute, through `$ref`), never by `schema_path` (it omits `$ref` steps). Do not add a
   second validator or call `jsonschema` directly. `run_c202_adapter(sem00f.load_fixture(realm="synthetic-fixture"))` runs
-  the 83 C202 cases, each also checked against its pinned original row digest; a report passes only for exactly the
-  pinned `C202_ASSIGNMENTS` (call it from tests; the package never
+  the 83 C202 cases, each also checked against its pinned original row digest and its pinned member order
+  (`C202_MEMBER_ORDER`, no serializer); repeated or unassigned artifact records are reported; a report passes only for
+  exactly the pinned `C202_ASSIGNMENTS`, validated by exactly `f0_validator()` (a caller-supplied validator is used, recorded and never passes; each outcome names the resolved assignment, ADR-030) (call it from tests; the package never
   imports SEM00F). Structural only: no runtime eligibility,
   mutation-guard enforcement, source truth or authorization.

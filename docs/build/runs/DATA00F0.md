@@ -220,3 +220,15 @@ Gaps found after first implementation and closed: the planning "68 refs" count h
 - **ci:** pass #14@af8815f (check 44050120562), read via `ci-boundary.sh --ledger
   docs/build/LEDGER.md --pr 14 --stack`. This build-memory commit is read again after it is
   pushed.
+
+## Dated note — 2026-11-18 (REPAIR01C, E1-02-010 and E1-02-008)
+
+Appended by the REPAIR01C worker (harness devin-cli/claude-opus-5-5/subagent, model and effort unverified, F-025); earlier lines are unchanged.
+
+- **Code heads, verified with git (E1-02-010).** The sections above name two commits as "the code head pushed": `1ca3c72` (tests and lint) and `a1dd019` (CI). They are different kinds of commit:
+  - `1ca3c727` is the last commit on this ticket's branch that touches `engine/` or `tests/` (`git log 8b98b3cf..17a70a8 -- engine tests`). It is the code head of the original close.
+  - `a1dd019e` changes only `docs/` (run ledger, PR body, DEFERRALS, ADR index). It was the pushed branch head when CI was read, so CI ran on the `1ca3c72` code tree.
+  - `17a70a82`, the closeout and the head the E1 audit read, carries the same code tree: `git diff 1ca3c72 17a70a8 -- engine tests` is empty.
+  - The post-repair code head is `af8815f0` (ADR-021). The branch's last pushed head is `0cd2d4c5`, docs only, with an empty code diff from `af8815f`. It is in `main`.
+  - So the audited code head is `1ca3c72`, as closed at `17a70a8`, and the post-repair code head is `af8815f`.
+- **Mutation claim (E1-02-008).** The PR body's line "every non-equivalent mutant is killed" (`docs/build/pr/DATA00F0.md`) is not supported: E1 found 12 non-equivalent decisive-check mutants surviving. REPAIR01C's mutation pass replaces that claim. It covers 42 problem-reporting branches of `adapter.py` (`require_fixture`, `run_c202_adapter`, `evaluate_case`, `AdapterReport.passed`) and `registry.py` (`inventory_problems`, `composition_problems`), plus 8 further checks. After the four survivors got killing tests, all 50 are killed, with no equivalents (`docs/build/runs/REPAIR01C.md`, mutation table; ADR-026).

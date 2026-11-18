@@ -31,6 +31,8 @@ from engine.data.data00j0 import C202, j0_registry
 from engine.semantics import sem00f
 
 ARTIFACTS = "/x_review_journey/artifacts"
+# A forged exact parse (ADR-028): the caller's ``parsed.exact`` row is checked against the pins.
+EXACT_PROBLEM = "exact parse row is not the committed original (digest or order)"
 
 # The documented defect of each original negative (from its own reason text) and the instance
 # location the standards engine must name for it.
@@ -360,8 +362,9 @@ def test_an_unencodable_body_is_reported_not_raised(
     outcome = evaluate_case(assignment, row, fixture.parsed.exact, validator)
     assert outcome.result is None and not outcome.passed
     details = [p.detail for p in outcome.problems if p.code == "body"]
-    assert any("unencodable" in d for d in details)
-    assert any("not a plain JSON instance" in d for d in details)
+    # ADR-028 (changed assertion): the whole row is refused as non-plain JSON before it is hashed
+    # or validated, so the one problem names the NaN instead of an unencodable digest.
+    assert details == ["row is not a plain JSON value: /instance/nan: nan is not a JSON number"]
 
 
 def _forged_fixture(
@@ -401,11 +404,18 @@ def test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass(
     assert recomputed.row_sha256 != pinned.row_sha256
     assignments = (*C202_ASSIGNMENTS[:index], recomputed, *C202_ASSIGNMENTS[index + 1 :])
     report = run_c202_adapter(forged, assignments=assignments)
-    assert all(o.passed for o in report.outcomes)  # every per-case check is satisfied ...
-    assert not report.passed  # ... but the evaluated table is not the pinned one
+    # ADR-028 (changed assertion): every other per-case check is satisfied, and the forged exact
+    # parse is now reported against the committed original as well ...
+    # ADR-030 (changed filter): an outcome names the resolved private copy, never the caller's
+    # ``recomputed`` object, so the other cases are selected by their case selector.
+    assert all(
+        o.passed for o in report.outcomes if o.assignment.case_selector != pinned.case_selector
+    )
+    assert not report.passed  # ... and the evaluated table is not the pinned one
     assert [(p.code, p.case, p.detail) for p in report.problems] == [
         ("coverage", "/schema_instance_checks/5", "pinned case is not evaluated"),
         ("coverage", "/schema_instance_checks/5", "assignment is not a pinned original"),
+        ("record", "/schema_instance_checks/5", EXACT_PROBLEM),
     ]
     with pytest.raises(AssertionError):
         report.require_passed()
