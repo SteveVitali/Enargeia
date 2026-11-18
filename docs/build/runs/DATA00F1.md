@@ -7,8 +7,8 @@
 - **Harness:** devin-cli/claude-opus-5-5/subagent (model and effort self-reported and unverified, F-025: this worker believes it is a Claude Opus model; its effort setting is not observable from inside the session)
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-18T07:58:57Z (first clock read)
-- **Closed:** (set at closeout)
-- **ci:** (set at closeout)
+- **Closed:** 2026-11-18T08:57:13Z
+- **ci:** pass #22@066941b (check 44270567946) · stack: #21 #20 pass · read at 2026-11-18T08:56:52Z via `ci-boundary.sh --pr 22 --stack` on the pushed code head 066941b (PR #22 → `stevenvitali/enargeia-v09-repair01c`). The closeout commit is re-read after push. Local results are locally-green only.
 
 ## Deferrals read
 
@@ -93,4 +93,20 @@ every current consumed reference resolves, historical body unavailable); B27 sea
 
 ## Evidence report
 
-(see the PR body `docs/build/pr/DATA00F1.md`; completed at closeout)
+1. **PR:** https://github.com/SteveVitali/Enargeia/pull/22 (base `stevenvitali/enargeia-v09-repair01c`; do not merge).
+2. **AC table:** the Gap table above (also in `docs/build/pr/DATA00F1.md`). AC1, AC3, AC4 and AC-SEAM are met at the fixture-verified layer. AC2 is met-engineered(D-DATA00F1-2). The corpus-wide resolve-all is met-engineered(D-DATA00F1-1, D-DATA00F1-3). The A3 validator and composed negatives are deferred (D-DATA00F1-4).
+3. **Gap analysis:** the 4.1 reread found four gaps, and all were closed:
+   - a wrong schema version or digest had no test (added `test_a_schema_document_at_another_digest_is_refused`);
+   - the E201 records reference each other by the wrapper body's own D201 artifact, so strict whole-body resolution left the repair and delivery references unresolved (added the verified inner-artifact registry, MET-DIFFERENTLY, ADR-031 §5);
+   - a redundant second C202 verification was removed: SEM00F's resolve already requires identity equality;
+   - A3 binding shape errors escaped as raw exceptions (now `A3PreparationError`).
+4. **Verification:**
+   - `make test` in the checkout, with PostgreSQL 18 via Docker: 1671 passed on 066941bb, no skips.
+   - `make lint` in a clean detached worktree with its own `UV_PROJECT_ENVIRONMENT`: ruff clean, 153 files formatted, mypy strict with no issues. Afterwards `engine.__file__` in the checkout is `/Users/stevenvitali/Enargeia/engine/__init__.py`.
+   - DATA00F1 suite: 73 passed.
+   - Mutation pass: 56/56 killed.
+   - Build-memory validator: tree mode reports 0 violations, and history mode `--range 784ead9f..HEAD` reports 0 violations.
+   - CI: as in the header.
+   - Not run: the in-ticket independent review (F-027; the coordinator owes it) and any live or runtime layer (none applies: an offline library).
+5. **Deviations:** the E201 inner-artifact resolution (MET-DIFFERENTLY, ADR-031 §5). No existing assertion changed. No fixture, pin, packet, companion, binding or canonical byte changed.
+6. **ci:** pass #22@066941b (check 44270567946) · stack: #21 #20 pass.
