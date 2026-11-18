@@ -18,7 +18,7 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   PAUSED             # resource gate; not a revoked resume request
 nextTicket:      ADMIN01A
 lastCompleted:   DATA00F1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T16:20:33Z
+updatedAt:       2026-11-18T17:59:24Z
 ```
 
 ## OPEN FINDINGS
@@ -161,6 +161,8 @@ updatedAt:       2026-11-18T16:20:33Z
 
 2026-11-18T16:15:29Z — The ADMIN01A disk readiness row above is resolved by B41's replacement minimum of 5 GB and the current 10,433,620 KiB available. No pending return pass; pre-dispatch verification resumes. Historical target retained above only as history.
 
+2026-11-18T17:59:24Z — ADMIN01A pre-dispatch resource gate: the B42 reviewed split now passes semantics (planning/v09/admin01a-split/review3.md), but neither concrete partition fits the current256k policy. Pending operator selection of a verified larger author/reviewer resource and next PR base after#20–22 merged; exact alternatives and resume checklist in planning/v09/admin01a-split/resource-decision.md. No unstarted ticket is marked landed; returnPass key stays(none), blockedOn empty, pauseRequested false. B41 disk gate remains resolved.
+
 ## PHASE LOG — Round 1
 
 <!-- The LAST region and the only append target: new entries go at EOF; a new round opens
@@ -240,3 +242,6 @@ updatedAt:       2026-11-18T16:20:33Z
 - 2026-11-18 — ADMIN01A repair — review: independent Phase-4 round 2 (2026-11-18T17:43:16Z), requested gpt-6.2-astra/high, runtime identity/effort/capacity/usage unverified. planning/v09/admin01a-split/review2.md closes R1a: all1,434 complete HTTP associations match independent source replay,59 adverse documentary controls plus3 independent typed substitutions pass. Seven-concern coverage and non-account seams pass. One bounded account-flow repair remains: pending-verifier activation violates landed no-preclaim when a different mailbox holder redeems; original wire requires token-only cross-browser redemption. Add exact original form/permission/current-terms/lifecycle inputs and one reauthentication form owner. No source clause found requiring immediate initial-password usability; safe reset-based proof is a candidate requiring exact reconciliation and affected review, not an adopted waiver. Fresh narrow planner dispatched under B42. Both partition alternatives remain unadmitted; no product defect/exploit claimed, no implementation or source amendment. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A pending reviewed split · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18 — ADMIN01A repair — review: bounded account planning repair round 3 submitted (2026-11-18T17:54:10Z); requested gpt-6.2-astra/high, actual runtime identity/effort/capacity/usage unverified. planning/v09/admin01a-split/repair3.md and account-flow.md propose one same/cross-browser policy: validate/discard signup password, token-only mailbox/account effect with no usable verifier or session, separate ordinary reset chooses holder credential, explicit sign-in. Exact original form/permission/current-terms/lifecycle bindings and landed no-preclaim regression are supplied; one A1 reauthentication owner. Fresh affected independent recheck dispatched; no semantic acceptance inferred from documentary controls. Seven author/reviewer peaks222,540/203,421; generic two292,327/256,918; literal two375,207/339,798 remain unadmitted. No live chain, code, source, ADR or debt status changed. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A pending reviewed split · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18 — ADMIN01A repair — review: affected independent account recheck round 3 (2026-11-18T17:59:24Z), requested gpt-6.2-astra/high, actual runtime identity/effort/capacity/usage unverified. planning/v09/admin01a-split/review3.md: PLAN SEMANTICS PASS / EXECUTION HOLD. No-preclaim, cross-browser token-only verification, separate holder password setup, exact form/current-terms/lifecycle sources and single reauthentication owner pass;80 documentary adverse controls plus3 independent source substitutions reject. All eleven requirement owners,478 handlers and seven downstream edges remain conserved; mounted evidence still owed. Recommended cohesive generic two needs current target-band usable capacities835,235 author/734,066 reviewer; seven needs635,840/581,215. No current resource verified; no model or policy exception inferred. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A pending resource decision · harness: codex-desktop/model-not-exposed/coordinator
+- 2026-11-18 — ADMIN01A gate — resource decision pending (2026-11-18T17:59:24Z), decision packet planning/v09/admin01a-split/resource-decision.md. B42 preparation complete, implementation not admitted; projectStatus PAUSED, pauseRequested false, blockedOn empty. Await available verified larger-context assignment/partition and PR base after operator merges; no new generic planning permission requested. Final clean-worktree lint and original editable import pass; tree/history through68766840 pass, unchanged1,727-test baseline retained. No implementation, push, merge, source/held action or production mutation. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A pending resource decision · harness: codex-desktop/model-not-exposed/coordinator
