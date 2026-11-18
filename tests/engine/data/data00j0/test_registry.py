@@ -135,9 +135,13 @@ def test_unresolvable_refs_are_refused(registry: SchemaRegistry, ref: str) -> No
 
 def test_a_ref_into_a_registered_body_resolves_to_its_sub_node(registry: SchemaRegistry) -> None:
     owner = registry.lookup_uri(C202.uri, "/$defs/ArtifactDescriptor")
-    target = registry.resolve_ref(owner, "#/$defs/ArtifactRef/properties")
-    assert target.entry.fragment == "/$defs/ArtifactRef" and target.pointer == "/properties"
-    assert target.target() == target.entry.body()["properties"]  # type: ignore[index]
+    # REPAIR01B second audit (ADR-024): the sub-node is now a schema position (a member of
+    # ``properties``); the bare ``properties`` map this test used to resolve is refused.
+    target = registry.resolve_ref(owner, "#/$defs/ArtifactRef/properties/id")
+    assert target.entry.fragment == "/$defs/ArtifactRef" and target.pointer == "/properties/id"
+    assert target.target() == target.entry.body()["properties"]["id"]  # type: ignore[index,call-overload]
+    with pytest.raises(SchemaLookupError, match="not a schema position"):
+        registry.resolve_ref(owner, "#/$defs/ArtifactRef/properties")
 
 
 def test_a_later_producer_extends_without_changing_j0_entries(registry: SchemaRegistry) -> None:

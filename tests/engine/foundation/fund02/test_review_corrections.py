@@ -98,13 +98,21 @@ def test_the_folds_do_not_flag_ordinary_consumers() -> None:
         _FUND02 + 'MESSAGE = "%s/%s" % ("tenant", "resource")',
         _FUND02 + 'PATH = "/".join(["docs", "build"])',
         _FUND02 + 'URL = "{host}/{path}".format(host="example", path="x")',
-        "import hashlib, json\n"
-        'def h(x):\n    return json.dumps(x, **{"sort_keys": False}), hashlib.sha256(b"")',
-        "import json\nd = json.dumps\nd({}, sort_keys=True)",  # rendering without hashing
-        'import importlib\nm = importlib.import_module("json")\nm.dumps({}, sort_keys=True)',
+        "import json\nd = json.dumps\nd({})",  # an unsorted rendering without hashing
+        'import importlib\nm = importlib.import_module("json")\nm.dumps({})',
     ]
     for source in consumers:
         assert codec_violations(source, "engine/x/consumer.py") == [], source
+    # Amended by ADR-024 (second audit, finding 4): these three were allowed consumers; any
+    # sorted dumps and a hash module with any dumps now need a reviewed entry.
+    now_reviewed = [
+        "import hashlib, json\n"
+        'def h(x):\n    return json.dumps(x, **{"sort_keys": False}), hashlib.sha256(b"")',
+        "import json\nd = json.dumps\nd({}, sort_keys=True)",
+        'import importlib\nm = importlib.import_module("json")\nm.dumps({}, sort_keys=True)',
+    ]
+    for source in now_reviewed:
+        assert codec_violations(source, "engine/x/consumer.py"), source
 
 
 # --- finding 5: the allowlist is pinned per call site ---------------------------------------
@@ -114,7 +122,7 @@ def test_the_pinned_sites_are_exactly_the_current_ones() -> None:
     assert sorted(DUMPS_DIGEST_SITES) == sorted(DUMPS_DIGEST_ALLOWLIST)
     for relative, pinned in DUMPS_DIGEST_SITES.items():
         scan = _DigestScan(ast.parse((ROOT / relative).read_text(encoding="utf-8")))
-        assert dict(scan.sites) == pinned, relative
+        assert scan.reviewed_sites() == pinned, relative  # ADR-024: the pinned subset
 
 
 _ADDED_SITES = {
@@ -133,7 +141,16 @@ _ADDED_SITES = {
 }
 
 
-@pytest.mark.parametrize("relative", sorted(DUMPS_DIGEST_ALLOWLIST))
+# The allowlisted modules that import a hash module (ADR-024 adds a non-hashing entry, whose
+# sorted-dumps sites alone are pinned; ``test_second_audit`` covers it).
+_HASHING_ENTRIES = sorted(
+    relative
+    for relative in DUMPS_DIGEST_ALLOWLIST
+    if "import hashlib" in (ROOT / relative).read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("relative", _HASHING_ENTRIES)
 @pytest.mark.parametrize("added", sorted(_ADDED_SITES))
 def test_a_new_site_in_an_allowlisted_module_fails_the_guard(relative: str, added: str) -> None:
     text = (ROOT / relative).read_text(encoding="utf-8")

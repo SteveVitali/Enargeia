@@ -41,7 +41,7 @@ from engine.foundation.fund02.refs import (
 from engine.semantics import sem00f
 
 from .conftest import ROOT
-from .test_ownership import DUMPS_DIGEST_ALLOWLIST, _hashes_sorted_json, codec_violations
+from .test_ownership import DUMPS_DIGEST_ALLOWLIST, _needs_digest_review, codec_violations
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _ENVELOPE = ("id", "version", "kind", "schema_version", "digest")
@@ -391,24 +391,36 @@ def test_the_ast_guard_still_allows_real_consumers() -> None:
         'owner_digest("repair-effect/1", record)',
         "from engine.foundation import fund02\nKIND = 'release-manifest/2'",
         "import hashlib\nhashlib.sha256(original_bytes).hexdigest()",
-        "import json\njson.dumps(record, sort_keys=True)",  # rendering without hashing
-        "import hashlib, json\njson.dumps(x, sort_keys=False)\nhashlib.sha256(b'')",
+        "import json\njson.dumps(record)",  # an unsorted rendering without hashing
         'URN = "urn:enargeia:schema:F2:1.0.0"',
     ]
     for source in consumers:
         assert codec_violations(source, "engine/x/consumer.py") == [], source
+    # Amended by ADR-024 (second audit, finding 4): these two were allowed consumers; any sorted
+    # dumps (it can be hashed in another module) and a hash module with any dumps now flag.
+    now_reviewed = [
+        "import json\njson.dumps(record, sort_keys=True)",
+        "import hashlib, json\njson.dumps(x, sort_keys=False)\nhashlib.sha256(b'')",
+    ]
+    for source in now_reviewed:
+        assert codec_violations(source, "engine/x/consumer.py"), source
 
 
 def test_the_dumps_allowlist_is_exact_and_not_stale() -> None:
+    # ADR-024 adds the four modules the widened rule catches (amended from the two of ADR-022).
     assert sorted(DUMPS_DIGEST_ALLOWLIST) == [
         "engine/foundation/amend01/installer.py",
+        "engine/foundation/fund01_2/definition.py",
         "engine/foundation/fund01_2/installer.py",
+        "engine/foundation/fund01_2/manifest.py",
+        "engine/foundation/fund02_1/artifacts.py",
+        "engine/foundation/fund02_1/installer.py",
     ]
     import ast
 
     for relative in DUMPS_DIGEST_ALLOWLIST:
         text = (ROOT / relative).read_text(encoding="utf-8")
-        assert _hashes_sorted_json(ast.parse(text)), relative  # still needs its entry
+        assert _needs_digest_review(ast.parse(text)), relative  # still needs its entry
         assert codec_violations(text, relative) == []
         assert codec_violations(text, "engine/x/copy.py"), relative  # only by its entry
 

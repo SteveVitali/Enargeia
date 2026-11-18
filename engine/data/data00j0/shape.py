@@ -14,10 +14,9 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
-from decimal import Decimal
 from typing import Final
 
-from engine.foundation.fund02.cjson import Json, JsonNumber
+from engine.foundation.fund02.cjson import CodecError, Json, JsonNumber
 
 from .pointer import escape
 
@@ -61,11 +60,22 @@ KEYWORDS: Final = (
 )
 
 
-def _integer(value: Json) -> int | None:
-    if isinstance(value, JsonNumber):
-        exact = value.as_decimal()
-        if exact == exact.to_integral_value():
-            return int(exact)
+# The largest exponent a count keyword may carry (as ``refs._integer`` bounds a sequence):
+# ``1e100000000`` must never build a huge ``int`` (ADR-024).
+_COUNT_MAX_EXPONENT: Final = 18
+
+
+def _count_problem(key: str, value: Json) -> str | None:
+    """Why ``value`` is not a usable count, or None. Decided from the exact digits and exponent:
+    no ``Decimal`` or ``int`` is built before the exponent is bounded."""
+    if not isinstance(value, JsonNumber):
+        return f"{key} is a non-negative integer"
+    if value.digits and value.exponent < len(value.digits) - 1:
+        return f"{key} is a non-negative integer"  # a fraction
+    if value.negative:
+        return f"{key} is a non-negative integer"
+    if value.digits and value.exponent > _COUNT_MAX_EXPONENT:
+        return f"{key} exceeds the count bound 1e{_COUNT_MAX_EXPONENT + 1} (implementation limit)"
     return None
 
 
@@ -109,15 +119,22 @@ def shape_problems(body: Json, at: str = "") -> list[str]:
                 else:
                     stack.extend((v, f"{here}/{i}") for i, v in enumerate(value))
             elif key in _COUNT:
-                count = _integer(value)
-                if count is None or count < 0:
-                    problems.append(f"{here}: {key} is a non-negative integer")
+                problem = _count_problem(key, value)
+                if problem is not None:
+                    problems.append(f"{here}: {problem}")
             elif key in _NUMBER:
                 if not isinstance(value, JsonNumber):
                     problems.append(f"{here}: {key} is a number")
             elif key == "multipleOf":
-                if not isinstance(value, JsonNumber) or value.as_decimal() <= Decimal(0):
+                # Sign from the exact fields; an exponent Decimal cannot hold is refused as a
+                # problem, never an escaping exception (ADR-024).
+                if not isinstance(value, JsonNumber) or value.negative or not value.digits:
                     problems.append(f"{here}: multipleOf is a positive number")
+                else:
+                    try:
+                        value.as_decimal()
+                    except CodecError as exc:
+                        problems.append(f"{here}: multipleOf {exc.code} (implementation limit)")
             elif key in _STRING:
                 if not isinstance(value, str):
                     problems.append(f"{here}: {key} is a string")

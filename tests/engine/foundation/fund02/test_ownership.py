@@ -26,8 +26,9 @@ def _python_files(root: Path) -> list[Path]:
     return sorted(path for path in root.rglob("*.py") if "__pycache__" not in path.parts)
 
 
-# Modules that both import hashlib and call json.dumps(sort_keys=True) without being a second
-# codec. Reviewed entries only; each new entry needs an ADR (ADR-022 records these two).
+# Modules that need a reviewed entry (see ``_DigestScan.needs_review``: any sorted dumps, or a
+# hash module with any dumps or hand-sorted items) without being a second codec. Reviewed entries
+# only; each new entry needs an ADR (ADR-022 records the first two, ADR-024 the other four).
 DUMPS_DIGEST_ALLOWLIST: dict[str, str] = {
     "engine/foundation/amend01/installer.py": (
         "policy_digest is an installation-evidence digest over the AM-02 policy manifest that "
@@ -37,11 +38,29 @@ DUMPS_DIGEST_ALLOWLIST: dict[str, str] = {
         "MIGRATION_LOCK_KEY (an advisory-lock key hash) and InstallationEvidence.to_json (an "
         "unhashed rendering) share a module; neither is a JSON digest"
     ),
+    "engine/foundation/fund01_2/definition.py": (
+        "definition_digest is the installation-evidence digest of the pg_catalog definition "
+        "snapshot that backs the pinned INTEGRATED_DEFINITION_SHA256; installed_definition "
+        "returns that snapshot key-sorted. Not an engine digest profile"
+    ),
+    "engine/foundation/fund01_2/manifest.py": (
+        "sequence_digest pins the J1 SQL statement split (an installation-evidence digest over "
+        "the ordered manifest entries); not an engine digest profile"
+    ),
+    "engine/foundation/fund02_1/artifacts.py": (
+        "sequence_digest pins the J2 successor SQL statement split (ordinal, lines, statement "
+        "SHA-256); an installation-evidence digest, not an engine digest profile"
+    ),
+    "engine/foundation/fund02_1/installer.py": (
+        "StorageEvidence.to_json is an unhashed evidence rendering; the module imports no hash "
+        "module"
+    ),
 }
-# The exact reviewed call sites of each allowlisted module, per enclosing function (a module-level
-# assignment is named by its target): ``hashlib`` counts every use of a hashlib name,
-# ``sorted-dumps`` every json.dumps/JSONEncoder call with sort_keys not literally false. Any new,
-# moved or removed site in an allowlisted module fails the guard (ADR-023).
+# The exact reviewed sites of each allowlisted module, per enclosing function (a module-level
+# assignment is named by its target), by ``_DigestScan`` kind: ``hashlib`` (every use of a hash
+# module name), ``sorted-dumps``, ``dumps`` and ``sorted-items``. A hashing module pins all its
+# sites, a non-hashing one only its sorted dumps. Any new, moved or removed site fails the guard
+# (ADR-023, ADR-024).
 DUMPS_DIGEST_SITES: dict[str, dict[tuple[str, str], int]] = {
     "engine/foundation/amend01/installer.py": {
         ("hashlib", "policy_digest"): 1,
@@ -50,6 +69,28 @@ DUMPS_DIGEST_SITES: dict[str, dict[tuple[str, str], int]] = {
     "engine/foundation/fund01_2/installer.py": {
         ("hashlib", "MIGRATION_LOCK_KEY"): 1,
         ("sorted-dumps", "InstallationEvidence.to_json"): 1,
+    },
+    "engine/foundation/fund01_2/definition.py": {
+        ("sorted-items", "installed_definition"): 1,
+        ("dumps", "definition_digest"): 1,
+        ("sorted-items", "definition_digest"): 1,
+        ("hashlib", "definition_digest"): 1,
+    },
+    "engine/foundation/fund01_2/manifest.py": {
+        ("hashlib", "verify_tail_bytes"): 1,
+        ("hashlib", "assemble_from"): 2,
+        ("dumps", "sequence_digest"): 1,
+        ("hashlib", "sequence_digest"): 1,
+    },
+    "engine/foundation/fund02_1/artifacts.py": {
+        ("hashlib", "apply_source_amendments"): 1,
+        ("hashlib", "verify_artifact_bytes"): 1,
+        ("hashlib", "statement_sha256"): 1,
+        ("hashlib", "sequence_digest"): 1,
+        ("dumps", "sequence_digest"): 1,
+    },
+    "engine/foundation/fund02_1/installer.py": {
+        ("sorted-dumps", "StorageEvidence.to_json"): 1,
     },
 }
 CODEC_MARKERS = ("engine-cjson", "x-digest-profiles")
@@ -273,14 +314,29 @@ def _imports_fund02(tree: ast.Module) -> bool:
     return False
 
 
+# Modules whose functions produce a digest or MAC (ADR-024 adds ``_hashlib`` and ``hmac``).
+_HASH_MODULES = frozenset({"hashlib", "_hashlib", "hmac"})
+_JSON_MODULES = frozenset({"json", "json.encoder"})
+_DUMPS_NAMES = frozenset({"dumps", "dump", "JSONEncoder"})
+
+
 class _DigestScan:
-    """Where a module uses hashlib and calls json.dumps / json.JSONEncoder with ``sort_keys``
-    not literally false (directly, through a wrapper call such as ``functools.partial``, or
-    through a name bound to dumps). hashlib and json count under any import form or alias,
-    including ``importlib.import_module``/``__import__`` and names bound to them; a ``**``
-    mapping counts as sorting unless it is a dict literal or ``dict(...)`` call without a true
-    ``sort_keys``. ``sites`` counts each use per enclosing scope (a module-level assignment is
-    named by its target). A heuristic AST check: it flags these shapes, not every program."""
+    """Where a module hashes and serializes JSON (a heuristic AST check: it flags these shapes,
+    not every program). ``sites`` counts each use per enclosing scope (a module-level assignment
+    is named by its target), by kind:
+
+    * ``hashlib``: a use of ``hashlib``, ``_hashlib`` or ``hmac`` (or a name imported from one);
+    * ``sorted-dumps``: a ``json.dumps``/``dump``/``JSONEncoder`` call (also
+      ``json.encoder.JSONEncoder``, a wrapper call such as ``functools.partial`` or a name bound
+      to one) with ``sort_keys`` not literally false;
+    * ``dumps``: any other such call;
+    * ``sorted-items``: a ``sorted(<x>.items())`` value that is not a loop or comprehension
+      iterator (a hand-sorted serialization).
+
+    The modules count under any import form or alias, including ``importlib.import_module``,
+    ``__import__``, ``sys.modules[...]``/``sys.modules.get(...)`` and names bound to them;
+    ``getattr(json, "dumps")`` counts as dumps. A ``**`` mapping counts as sorting unless it is
+    a dict literal or ``dict(...)`` call without a true ``sort_keys`` (ADR-022, -023, -024)."""
 
     def __init__(self, tree: ast.Module) -> None:
         self.hashlib_imported = False
@@ -290,30 +346,41 @@ class _DigestScan:
         self._hashlib_names: set[str] = set()
         self._importers: set[str] = {"__import__"}
         self._importlib: set[str] = set()
+        self._sys: set[str] = set()
+        self._sys_modules: set[str] = set()
         self._folder = _StringFolder(tree)
         self._bindings: dict[str, list[ast.expr]] = {}
+        self._iterators: set[int] = set()  # ids of loop/comprehension iterator expressions
         for node in ast.walk(tree):
+            if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
+                self._iterators.add(id(node.iter))
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     bound = alias.asname or alias.name.split(".")[0]
-                    if alias.name == "hashlib":
+                    if alias.name in _HASH_MODULES:
                         self.hashlib_imported = True
                         self._hashlib_names.add(bound)
-                    elif alias.name == "json":
+                    elif alias.name in _JSON_MODULES:
                         self._json_modules.add(bound)
                     elif alias.name == "importlib":
                         self._importlib.add(bound)
+                    elif alias.name == "sys":
+                        self._sys.add(bound)
             elif isinstance(node, ast.ImportFrom) and node.level == 0:
                 names = {a.name: a.asname or a.name for a in node.names}
-                if node.module == "hashlib":
+                if node.module in _HASH_MODULES:
                     self.hashlib_imported = True
                     self._hashlib_names |= set(names.values())
-                elif node.module == "json":
+                elif node.module in _JSON_MODULES:
                     self._json_functions |= {
-                        bound for name, bound in names.items() if name in {"dumps", "JSONEncoder"}
+                        bound for name, bound in names.items() if name in _DUMPS_NAMES
                     }
+                    if node.module == "json" and "encoder" in names:
+                        self._json_modules.add(names["encoder"])
                 elif node.module == "importlib" and "import_module" in names:
                     self._importers.add(names["import_module"])
+                elif node.module == "sys" and "modules" in names:
+                    self._sys_modules.add(names["modules"])
             elif isinstance(node, ast.Assign):
                 for target in node.targets:
                     self._bind(target, node.value)
@@ -333,12 +400,35 @@ class _DigestScan:
             for name, item in zip(target.elts, value.elts, strict=False):
                 self._bind(name, item)
 
+    def _single(self, node: ast.expr) -> str | None:
+        names = self._folder.fold(node) or []
+        return names[0] if len(set(names)) == 1 else None
+
+    def _is_sys_modules(self, node: ast.expr) -> bool:
+        if isinstance(node, ast.Name):
+            return node.id in self._sys_modules
+        return (
+            isinstance(node, ast.Attribute)
+            and node.attr == "modules"
+            and isinstance(node.value, ast.Name)
+            and node.value.id in self._sys
+        )
+
     def _imported_module(self, node: ast.expr) -> str | None:
-        """``importlib.import_module("x")`` / ``__import__("x")`` (any alias): the module named,
-        when its argument folds to one value."""
+        """The module ``node`` evaluates to when it names one by a string that folds to one
+        value: ``importlib.import_module("x")`` / ``__import__("x")`` (any alias),
+        ``sys.modules["x"]`` or ``sys.modules.get("x")``."""
+        if isinstance(node, ast.Subscript) and self._is_sys_modules(node.value):
+            return self._single(node.slice)
         if not isinstance(node, ast.Call) or not node.args:
             return None
         func = node.func
+        if (
+            isinstance(func, ast.Attribute)
+            and func.attr == "get"
+            and self._is_sys_modules(func.value)
+        ):
+            return self._single(node.args[0])
         importer = (isinstance(func, ast.Name) and func.id in self._importers) or (
             isinstance(func, ast.Attribute)
             and func.attr in {"import_module", "__import__"}
@@ -347,23 +437,20 @@ class _DigestScan:
         )
         if not importer:
             return None
-        names = self._folder.fold(node.args[0]) or []
-        return names[0] if len(set(names)) == 1 else None
+        return self._single(node.args[0])
 
     def _propagate_aliases(self) -> None:
-        """Names bound to hashlib/json modules or to json.dumps, to a fixed point."""
+        """Names bound to hash/json modules or to json.dumps, to a fixed point."""
         changed = True
         while changed:
             changed = False
             for name, values in self._bindings.items():
                 for value in values:
                     imported = self._imported_module(value)
-                    if imported == "hashlib" or self._is_hashlib(value):
-                        self.hashlib_imported |= imported == "hashlib"
+                    if imported in _HASH_MODULES or self._is_hashlib(value):
+                        self.hashlib_imported |= imported in _HASH_MODULES
                         group = self._hashlib_names
-                    elif imported == "json" or (
-                        isinstance(value, ast.Name) and value.id in self._json_modules
-                    ):
+                    elif imported in _JSON_MODULES or self._is_json_module(value):
                         group = self._json_modules
                     elif self._is_dumps(value):
                         group = self._json_functions
@@ -376,16 +463,30 @@ class _DigestScan:
     def _is_hashlib(self, expr: ast.expr) -> bool:
         while isinstance(expr, ast.Attribute):
             expr = expr.value
+        if self._imported_module(expr) in _HASH_MODULES:
+            return True
         return isinstance(expr, ast.Name) and expr.id in self._hashlib_names
+
+    def _is_json_module(self, expr: ast.expr) -> bool:
+        """``json``, ``json.encoder`` or a name, import or ``sys.modules`` entry bound to one."""
+        if isinstance(expr, ast.Name):
+            return expr.id in self._json_modules
+        if isinstance(expr, ast.Attribute) and expr.attr == "encoder":
+            return self._is_json_module(expr.value)
+        return self._imported_module(expr) in _JSON_MODULES
 
     def _is_dumps(self, expr: ast.expr) -> bool:
         if isinstance(expr, ast.Name):
             return expr.id in self._json_functions
-        return (
-            isinstance(expr, ast.Attribute)
-            and expr.attr in {"dumps", "JSONEncoder"}
-            and isinstance(expr.value, ast.Name)
-            and expr.value.id in self._json_modules
+        if isinstance(expr, ast.Attribute):
+            return expr.attr in _DUMPS_NAMES and self._is_json_module(expr.value)
+        return (  # getattr(json, "dumps")
+            isinstance(expr, ast.Call)
+            and isinstance(expr.func, ast.Name)
+            and expr.func.id == "getattr"
+            and len(expr.args) >= 2
+            and self._is_json_module(expr.args[0])
+            and self._single(expr.args[1]) in _DUMPS_NAMES
         )
 
     def _mapping_sorts(self, value: ast.expr, seen: frozenset[str] = frozenset()) -> bool:
@@ -449,25 +550,56 @@ class _DigestScan:
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
             if node.id in self._hashlib_names:
                 self.sites["hashlib", scope] += 1
+        elif isinstance(node, ast.Subscript) and self._imported_module(node) in _HASH_MODULES:
+            self.hashlib_imported = True
+            self.sites["hashlib", scope] += 1
         elif isinstance(node, ast.Call):
-            if self._imported_module(node) == "hashlib":
+            if self._imported_module(node) in _HASH_MODULES:
                 self.hashlib_imported = True
                 self.sites["hashlib", scope] += 1
-            elif self._sorts_keys(node) and (
-                self._is_dumps(node.func) or any(self._is_dumps(arg) for arg in node.args)
-            ):
-                self.sites["sorted-dumps", scope] += 1
+            elif self._is_dumps(node.func) or any(self._is_dumps(arg) for arg in node.args):
+                kind = "sorted-dumps" if self._sorts_keys(node) else "dumps"
+                self.sites[kind, scope] += 1
+            elif self._sorted_items(node) and id(node) not in self._iterators:
+                self.sites["sorted-items", scope] += 1
+
+    @staticmethod
+    def _sorted_items(node: ast.Call) -> bool:
+        return (
+            isinstance(node.func, ast.Name)
+            and node.func.id == "sorted"
+            and len(node.args) == 1
+            and isinstance(node.args[0], ast.Call)
+            and isinstance(node.args[0].func, ast.Attribute)
+            and node.args[0].func.attr == "items"
+        )
+
+    def _has(self, kind: str) -> bool:
+        return any(k == kind for k, _ in self.sites)
 
     @property
     def sorted_dumps(self) -> bool:
-        return any(kind == "sorted-dumps" for kind, _ in self.sites)
+        return self._has("sorted-dumps")
+
+    @property
+    def needs_review(self) -> bool:
+        """Any sorted dumps (a digest serializer can be hashed in another module), or a hash
+        module together with any dumps or hand-sorted items (ADR-024)."""
+        return self.sorted_dumps or (
+            self.hashlib_imported and (self._has("dumps") or self._has("sorted-items"))
+        )
+
+    def reviewed_sites(self) -> dict[tuple[str, str], int]:
+        """The sites an allowlist entry pins: all of them in a hashing module, else only the
+        sorted dumps (a non-hashing module's plain dumps and sorted items are not digests)."""
+        if self.hashlib_imported:
+            return dict(self.sites)
+        return {site: n for site, n in self.sites.items() if site[0] == "sorted-dumps"}
 
 
-def _hashes_sorted_json(tree: ast.Module) -> bool:
-    """The module uses hashlib and calls json.dumps / json.JSONEncoder with ``sort_keys`` not
-    literally false (see ``_DigestScan``)."""
-    scan = _DigestScan(tree)
-    return scan.hashlib_imported and scan.sorted_dumps
+def _needs_digest_review(tree: ast.Module) -> bool:
+    """The module needs a reviewed ``DUMPS_DIGEST_SITES`` entry (see ``_DigestScan``)."""
+    return _DigestScan(tree).needs_review
 
 
 def codec_violations(text: str, path: str | None = None) -> list[str]:
@@ -478,8 +610,13 @@ def codec_violations(text: str, path: str | None = None) -> list[str]:
       ``enargeia/`` followed by a part that cannot be evaluated;
     * the codec name or the profile-registry key (``engine-cjson``, ``x-digest-profiles``);
     * a registered profile id in a module that does not import ``engine.foundation.fund02``;
-    * hashlib together with ``json.dumps(sort_keys=True)``, unless ``path`` is allowlisted and
-      its hashlib/sorted-dumps sites equal the pinned ``DUMPS_DIGEST_SITES`` entry exactly.
+    * any ``json.dumps(sort_keys=True)`` / ``JSONEncoder(sort_keys=True)``, or a hash module
+      (``hashlib``, ``_hashlib``, ``hmac``) together with any ``json.dumps`` or hand-sorted
+      ``sorted(x.items())``, unless ``path`` is allowlisted and its reviewed sites equal the
+      pinned ``DUMPS_DIGEST_SITES`` entry exactly (ADR-024).
+
+    Known heuristic limits (ADR-024): names spelled at run time (``.lower()``, ``[::-1]``,
+    ``bytes([...])``, ``.replace``) and hand-written encoders are not detected.
     """
     tree = ast.parse(text)
     folder = _StringFolder(tree)
@@ -497,12 +634,15 @@ def codec_violations(text: str, path: str | None = None) -> list[str]:
     if not _imports_fund02(tree) and any(p in value for p in PROFILES for value in values):
         hits.append("profile id without importing engine.foundation.fund02")
     scan = _DigestScan(tree)
-    if scan.hashlib_imported and scan.sorted_dumps:
+    if scan.needs_review:
         if path not in DUMPS_DIGEST_ALLOWLIST:
-            hits.append("hashlib with json.dumps(sort_keys=True): a second JSON digest serializer")
-        elif dict(scan.sites) != DUMPS_DIGEST_SITES[path]:
             hits.append(
-                f"hashlib/sorted-dumps sites {dict(scan.sites)} differ from the reviewed "
+                "sorted json.dumps, or a hash module with json.dumps or sorted items: a second "
+                "JSON digest serializer"
+            )
+        elif scan.reviewed_sites() != DUMPS_DIGEST_SITES[path]:
+            hits.append(
+                f"hashlib/dumps sites {scan.reviewed_sites()} differ from the reviewed "
                 f"allowlist entry {DUMPS_DIGEST_SITES[path]}"
             )
     return hits

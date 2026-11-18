@@ -79,13 +79,44 @@ def fixture_python_json_ascii_sha256(value: object) -> str:
 
     This reproduces accepted fixture identities only. It takes the stdlib representation (the
     one those fixtures were hashed from), not engine-cjson's exact numbers.
+
+    Refused with ``BindingError`` (ADR-024): a non-string object key (stdlib ``json`` would
+    coerce ``1`` and ``True`` to the keys ``"1"`` and ``"true"``, so two different values would
+    share one hash) and nesting deeper than ``cjson.MAX_NESTING_DEPTH`` containers (checked
+    iteratively before encoding, so no ``RecursionError`` escapes).
     """
+    _check_fixture_view(value)
     try:
         text = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
                           allow_nan=False)  # fmt: skip
     except (TypeError, ValueError) as exc:
         _reject(f"value is not encodable under {FIXTURE_PYTHON_JSON_ASCII.id}: {exc}")
+    except RecursionError:  # only from a caller already near the interpreter limit
+        _reject(f"value is too deep to encode under {FIXTURE_PYTHON_JSON_ASCII.id} here")
     return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+def _check_fixture_view(value: object) -> None:
+    """Refuse non-string keys and over-deep nesting, iteratively (see the caller)."""
+    stack: list[tuple[object, int]] = [(value, 0)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, dict | list | tuple):
+            if depth >= cjson.MAX_NESTING_DEPTH:
+                _reject(
+                    f"value is nested deeper than {cjson.MAX_NESTING_DEPTH} containers "
+                    f"({FIXTURE_PYTHON_JSON_ASCII.id})"
+                )
+            if isinstance(item, dict):
+                for key, child in item.items():
+                    if not isinstance(key, str):
+                        _reject(
+                            f"object key {key!r} is not a string ({FIXTURE_PYTHON_JSON_ASCII.id} "
+                            "would coerce it)"
+                        )
+                    stack.append((child, depth + 1))
+            else:
+                stack.extend((child, depth + 1) for child in item)
 
 
 def verify_fixture_identity(ref: VersionRef | C202ArtifactRef, body: object) -> str:
