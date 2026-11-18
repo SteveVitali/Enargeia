@@ -713,6 +713,7 @@ class IdentityAuthority:
             if (
                 principal is None
                 or principal.state != "active"
+                or self._sole_membership(principal) is None
                 or self.verified_mailbox(principal.principal_id) != mailbox_ref
             ):
                 return None
@@ -745,6 +746,8 @@ class IdentityAuthority:
                 or self.verified_mailbox(principal.principal_id) != challenge.mailbox_ref
             ):
                 raise _refuse("invalid_code", 400)
+            if self._sole_membership(principal) is None:
+                raise _refuse("proof_required", 403)
             self._consume(challenge, now, "existing_mailbox", challenge.request_id)
             principal.password_hash = password_hash
             self._revoke_everything(principal, now, sessions=True, keys=False)

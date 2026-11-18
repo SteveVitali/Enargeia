@@ -276,6 +276,7 @@ test("registration requires the exact associated maturity fields and records act
       new Response(JSON.stringify(body), {
         headers: { "Content-Type": "application/json", "Retry-After": "73" },
       }),
+    { stage: page.stage, version: page.version },
   );
   assert.deepEqual(await c.registration(), page);
   assert.equal(c.observation("registration")?.retryAfter, 73000);
@@ -329,8 +330,11 @@ test("registration rejects historical stages and nonstring versions even on empt
     ["original", "fixture"],
     ["O208", { length: 1 }],
   ]) {
-    const c = new WorkbenchClient("a", "b", async () =>
-      json({ stage, version, policy_epoch: "1", items: [] }),
+    const c = new WorkbenchClient(
+      "a",
+      "b",
+      async () => json({ stage, version, policy_epoch: "1", items: [] }),
+      { stage: "O208", version: "fixture" },
     );
     await assert.rejects(c.registration(), ReadError);
   }
@@ -425,4 +429,207 @@ test("wire decoding preserves the integer constraint before JavaScript rounding"
     assert.equal(strictJSON(raw), 503);
   assert.equal(strictJSON("0e-99999"), 0);
   assert.equal(strictJSON("0.125"), 0.125);
+});
+
+test("registration binds empty and populated pages to the server declaration and epoch", async () => {
+  const binding = { stage: "O208", version: "catalog-fixture-1" };
+  const evidence = {
+    ...binding,
+    capability_id: "ARCH-C01",
+    designed: true,
+    implemented: null,
+    bound: null,
+    fixture_tested: null,
+    runtime_verified: null,
+    quality_demonstrated: null,
+  };
+  for (const items of [
+    [],
+    [
+      {
+        capability_id: "ARCH-C01",
+        ui_route: "/workbench/operations",
+        operations: [],
+        evidence,
+      },
+    ],
+  ]) {
+    const page = { ...binding, policy_epoch: "current", items };
+    for (const change of [
+      { version: "catalog-fixture-2" },
+      { stage: "O207" },
+      { policy_epoch: "" },
+    ]) {
+      let data: unknown = page;
+      const client = new WorkbenchClient(
+        "actor",
+        "csrf",
+        async () => json(data),
+        binding,
+      );
+      assert.deepEqual(await client.registration(), page);
+      const modified = { ...page, ...change };
+      data = {
+        ...modified,
+        items: items.map((row) => ({
+          ...row,
+          evidence: {
+            ...evidence,
+            version: modified.version,
+            stage: modified.stage,
+          },
+        })),
+      };
+      await assert.rejects(client.registration(), ReadError);
+      assert.equal(client.observation("registration"), undefined);
+    }
+  }
+});
+
+test("changing only the registration version drops a late page", async () => {
+  const first = { stage: "O208", version: "one" },
+    second = { ...first, version: "two" };
+  let finish!: (response: Response) => void;
+  let next = false;
+  const page = { ...second, policy_epoch: "e", items: [] };
+  const c = new WorkbenchClient(
+    "actor",
+    "csrf",
+    async () =>
+      next
+        ? json(page)
+        : new Promise<Response>((resolve) => {
+            finish = resolve;
+          }),
+    first,
+  );
+  const pending = c.registration();
+  c.reset("actor", "csrf", second);
+  next = true;
+  assert.deepEqual(await c.registration(), page);
+  finish(json({ ...page, version: first.version }));
+  await assert.rejects(pending, ReadError);
+  assert.equal(c.observation("registration")?.status, 200);
+});
+
+test("a missing server declaration never starts a registration read", async () => {
+  for (const binding of [
+    undefined,
+    { stage: "", version: "v" },
+    { stage: "O208", version: "" },
+  ]) {
+    let calls = 0;
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async () => {
+        calls++;
+        return json({});
+      },
+      binding,
+    );
+    await assert.rejects(client.registration(), ReadError);
+    assert.equal(calls, 0);
+  }
+});
+
+test("a new current epoch discards earlier observations and in-flight reads", async () => {
+  const binding = { stage: "O208", version: "fixture-version" };
+  let epoch = "first",
+    hold = false;
+  let finish!: (value: Response) => void;
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async (url) => {
+      if (url === "/workbench/registration")
+        return json({ ...binding, policy_epoch: epoch, items: [] });
+      if (hold)
+        return new Promise<Response>((resolve) => {
+          finish = resolve;
+        });
+      return json(wire);
+    },
+    binding,
+  );
+  await client.registration();
+  await client.capabilities();
+  assert.equal(client.observation("arch_c01_4")?.status, 200);
+  hold = true;
+  const pending = client.capabilities({ cursor: "pending" });
+  const refused = assert.rejects(pending, ReadError);
+  epoch = "second";
+  assert.equal((await client.registration()).policy_epoch, epoch);
+  finish(json(wire));
+  await refused;
+  assert.equal(client.observation("arch_c01_4"), undefined);
+  assert.equal(client.observation("registration")?.status, 200);
+});
+
+test("overlapping registration polls share the outcome across epoch changes and invalid pages", async () => {
+  const binding = { stage: "O208", version: "pinned" };
+  let page = { ...binding, items: [], policy_epoch: "first" };
+  let calls = 0;
+  const c = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async () => {
+      calls++;
+      return json(page);
+    },
+    binding,
+  );
+  await c.registration();
+  page = { ...page, policy_epoch: "second" };
+  const both = await Promise.all([c.registration(), c.registration()]);
+  assert.deepEqual(both, [page, page]);
+  page = { ...page, version: "unrelated" };
+  const errors = await Promise.allSettled([c.registration(), c.registration()]);
+  assert.deepEqual(
+    errors.map((r) => r.status === "rejected" && r.reason.status),
+    [502, 502],
+  );
+  assert.equal(calls, 3);
+});
+
+test("a retired read cannot detach a new pending registration or change its failure", async () => {
+  const first = { stage: "O208", version: "one" };
+  const second = { ...first, version: "two" };
+  const releases: ((response: Response) => void)[] = [];
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    () => new Promise((resolve) => releases.push(resolve)),
+    first,
+  );
+  const retired = assert.rejects(client.registration(), ReadError);
+  client.reset("scope", "csrf", second);
+  const fresh = client.registration();
+  releases[0]!(json({ ...first, policy_epoch: "e", items: [] }));
+  await retired;
+  const outcomes = Promise.allSettled([fresh, client.registration()]);
+  releases[1]!(json({ ...first, policy_epoch: "e", items: [] }));
+  assert.deepEqual(
+    (await outcomes).map((r) => r.status === "rejected" && r.reason.status),
+    [502, 502],
+  );
+  assert.equal(releases.length, 2);
+});
+
+test("registration keeps its declared binding until explicit reset", async () => {
+  const original = { stage: "O208", version: "one" };
+  let page = { ...original, policy_epoch: "e", items: [] };
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async () => json(page),
+    original,
+  );
+  original.version = "mutated";
+  assert.deepEqual(await client.registration(), page);
+  const replacement = { ...original, version: "two" };
+  client.reset("scope", "csrf", replacement);
+  page = { ...page, version: "two" };
+  replacement.version = "mutated";
+  assert.deepEqual(await client.registration(), page);
 });

@@ -160,7 +160,8 @@ for (const journey of [
         { headers: { Origin: fixture.origin, "X-CSRF-Token": token! } },
       );
       expect(api.status()).toBe(200);
-      const visible = (await api.json()).items[0].operations[0];
+      const permitted = await api.json();
+      const visible = permitted.items[0].operations[0];
       const [shell, registration] = await Promise.all([
         holder.reload(),
         holder.waitForResponse(
@@ -220,15 +221,61 @@ for (const journey of [
       const sizes = bytes.map((b) => [b.length, gzipSync(b).length]);
       console.info("Mounted HTML/JS/CSS [raw,gzip]", sizes);
       expect(sizes.reduce((n, b) => n + b[1]!, 0)).toBeLessThanOrEqual(153600);
-      const devtools = await other.newCDPSession(holder);
-      await devtools.send("Emulation.setPageScaleFactor", {
-        pageScaleFactor: 2,
+      await holder.setViewportSize({ width: 720, height: 900 });
+      const palette = holder.getByRole("button", {
+        name: "Open command palette",
       });
-      expect(await holder.evaluate(() => window.visualViewport?.scale)).toBe(2);
-      await devtools.send("Emulation.setPageScaleFactor", {
-        pageScaleFactor: 1,
+      const font = () =>
+        palette.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+      const originalFont = await font();
+      const originalHeight = (await palette.boundingBox())!.height;
+      await holder.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
       });
-      await devtools.detach();
+      expect(await font()).toBe(originalFont * 2);
+      expect((await palette.boundingBox())!.height).toBeGreaterThan(
+        originalHeight,
+      );
+      const search = holder.getByRole("searchbox", {
+        name: "Search permitted operations",
+      });
+      await search.focus();
+      await holder.keyboard.press("Tab");
+      await expect(palette).toBeFocused();
+      const checkControl = async (control: typeof palette) => {
+        await expect(control).toBeInViewport({ ratio: 1 });
+        expect(
+          await control.evaluate((el) => {
+            const rect = el.getBoundingClientRect();
+            return (
+              el.scrollWidth <= el.clientWidth &&
+              el.scrollHeight <= el.clientHeight &&
+              document.elementFromPoint(
+                rect.x + rect.width / 2,
+                rect.y + rect.height / 2,
+              ) === el
+            );
+          }),
+        ).toBe(true);
+      };
+      await checkControl(palette);
+      await holder.keyboard.press("Enter");
+      await expect(holder.getByRole("dialog")).toBeVisible();
+      const dialogSearch = holder.getByRole("searchbox", {
+        name: "Find an operation or module",
+      });
+      await expect(dialogSearch).toBeFocused();
+      await checkControl(dialogSearch);
+      await holder.keyboard.press("Escape");
+      await expect(palette).toBeFocused();
+      expect(
+        await holder.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await holder.evaluate(() =>
+        document.documentElement.style.removeProperty("font-size"),
+      );
       // No-JavaScript navigation consumes the same server-held session.
       const passive = await browser.newContext({
         javaScriptEnabled: false,
@@ -253,6 +300,53 @@ for (const journey of [
         }
       } finally {
         await passive.close();
+      }
+      if (same) {
+        const route = fixture.origin + "/workbench/registration";
+        const pollNow = () =>
+          holder.evaluate(() =>
+            document.dispatchEvent(new Event("visibilitychange")),
+          );
+        for (const change of [
+          { version: "different-same-stage" },
+          { policy_epoch: "" },
+        ]) {
+          await search.fill(visible.operation_id);
+          const page = { ...permitted, ...change };
+          page.items = permitted.items.map((row: { evidence: object }) => ({
+            ...row,
+            evidence: { ...row.evidence, version: page.version },
+          }));
+          await holder.route(route, (request) =>
+            request.fulfill({ json: page }),
+          );
+          await pollNow();
+          await expect(holder.getByRole("status")).toContainText("unknown");
+          await expect(
+            holder.getByText(visible.operation_id, { exact: false }),
+          ).toHaveCount(0);
+          await expect(holder.locator("time")).toHaveCount(0);
+          await expect(search).toHaveValue("");
+          await holder.unroute(route);
+          await pollNow();
+          await expect(holder.getByRole("status")).toHaveText(
+            "Current registration checked.",
+          );
+        }
+        await search.fill("previous epoch selection");
+        await holder.route(route, (request) =>
+          request.fulfill({
+            json: { ...permitted, policy_epoch: "new-authorized-epoch" },
+          }),
+        );
+        await pollNow();
+        await expect(search).toHaveValue("");
+        await expect(
+          holder
+            .getByRole("listitem")
+            .filter({ hasText: visible.operation_id }),
+        ).toBeVisible();
+        await holder.unroute(route);
       }
       await fixture.command("disable");
       await expect(holder.getByRole("status")).toContainText("OPS01");

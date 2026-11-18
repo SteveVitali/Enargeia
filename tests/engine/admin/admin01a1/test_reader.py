@@ -388,3 +388,84 @@ def test_registration_uses_fund03_kind_authority_and_opaque_owning_command_grant
     # independent FUND03/documentary agreement must itself refuse a changed grant.
     with pytest.raises(ReadFailure, match="forbidden"):
         require_operation(scope, op, Subject(kind="MilestoneProtocolV1"))
+
+
+@pytest.mark.parametrize(
+    ("key", "change", "guard"),
+    [
+        ("sem_c07_6", "actor", "independent_actor_required"),
+        ("e201_authoring_create", "kind", "kind_permission_denied"),
+        ("e201_authoring_read", "kind", "kind_permission_denied"),
+        ("e201_ops_2", "scope", "original_subject_scope_denied"),
+        ("e201_ops_2", "operation", "original_operation_current_permission_denied"),
+        ("e201_precondition_read", "scope", "original_subject_scope_denied"),
+        ("e201_precondition_read", "operation", "original_operation_current_permission_denied"),
+    ],
+)
+@pytest.mark.parametrize("boundary", ["buffered", "first_chunk", "later_chunk"])
+def test_subject_eligibility_at_each_release(reader, key, change, guard, boundary, monkeypatch):
+    from engine.admin.admin01a1 import reader as production
+
+    provider, mounted_get = reader
+    book = catalog()
+    target = "arch_c01_4"
+    scope = provider.scope = replace(
+        provider.scope,
+        operations=frozenset({target, key}),
+        permissions=frozenset(
+            {
+                book.operation(key).permission,
+                "engine.operations.read",
+                "engine.meaning.author",
+                "engine.meaning.read",
+            }
+        ),
+    )
+    visible = frozenset(d["id"] for d in book.manifest()["capabilities"])
+    provider.visible_capabilities = lambda _: visible
+    provider.proof = None
+    allowed = Subject(
+        actor="independent-fixture",
+        kind="KnowledgeDefinition",
+        selected_operation=target,
+        selected_scope=(scope.principal_id, scope.tenant_id, scope.realm, scope.purpose),
+    )
+    revoked = {
+        "actor": replace(allowed, actor=scope.principal_id),
+        "kind": replace(allowed, kind="StrataPolicy"),
+        "scope": replace(
+            allowed, selected_scope=(scope.principal_id, "other", scope.realm, scope.purpose)
+        ),
+        "operation": replace(allowed, selected_operation="sem_c10_5"),
+    }[change]
+    provider.subjects[key] = allowed
+    if boundary == "buffered":
+        positive = mounted_get()
+        assert not positive.streaming and key.encode() in positive.content
+        response = production.RegistrationRead.response
+
+        def change_before_release(pending):
+            provider.subjects[key] = revoked
+            try:
+                return response(pending)
+            except ReadFailure as failure:
+                assert failure.guard == guard
+                raise
+
+        monkeypatch.setattr(production.RegistrationRead, "response", change_before_release)
+        refused = mounted_get()
+        assert refused.status_code == 403
+        assert "items" not in refused.json() and key.encode() not in refused.content
+    else:
+        # The real release iterator, with shorter fixture chunks to exercise multiple boundaries.
+        monkeypatch.setattr(
+            production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64)
+        )
+        positive = list(mounted_get().streaming_content)
+        assert len(positive) > 2 and key.encode() in b"".join(positive)
+        parts = iter(mounted_get().streaming_content)
+        if boundary == "later_chunk":
+            assert next(parts) == positive[0]
+        provider.subjects[key] = revoked
+        released = next(parts, None) is not None
+        assert not released

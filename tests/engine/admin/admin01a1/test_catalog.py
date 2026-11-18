@@ -198,3 +198,31 @@ def test_account_registry_refuses_same_id_substituted_scheme(monkeypatch):
             account_contract.account_operations()
     finally:
         account_contract.account_operations.cache_clear()
+
+
+@pytest.mark.parametrize("stage", ["original", "O207", "O208"])
+def test_study_enforcement_matches_the_exact_selected_contract(stage):
+    from engine.admin.admin01a1.catalog import catalog
+
+    design = ROOT / "docs/design/engine-phase2"
+    raw = json.loads((design / "E201-contracts.json").read_bytes())
+    expected = raw["x-study-enforcement"]
+    for name in ("O207", "O208")[: ("original", "O207", "O208").index(stage)]:
+        for change in json.loads((design / f"{name}-owner-overlay.json").read_bytes())["changes"]:
+            if change["file"].endswith("/E201-contracts.json") and change["selector"].startswith(
+                "/x-study-enforcement/"
+            ):
+                slot = int(change["selector"].split("/")[-1])
+                assert expected[slot] == change["old_value"]
+                expected[slot] = change["new_value"]
+    selected = catalog(stage)
+    actual = selected.study_enforcement()
+    assert json.dumps(actual, ensure_ascii=False) == json.dumps(expected, ensure_ascii=False)
+    for guard in actual:
+        for key in guard["operations"]:
+            assert (
+                guard["id"]
+                in selected.operation(key).http()["operation"]["x-mandatory-handler-guards"]
+            )
+    actual.clear()
+    assert selected.study_enforcement() == expected

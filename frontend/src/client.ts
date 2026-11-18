@@ -127,14 +127,19 @@ function isMaturity(
     "quality_demonstrated",
   ].every((k) => v[k] === null || typeof v[k] === "boolean");
 }
-function isRegistration(v: unknown): v is Registration {
+type CatalogBinding = Readonly<Pick<Registration, "stage" | "version">>;
+
+function isRegistration(
+  v: unknown,
+  binding: CatalogBinding,
+): v is Registration {
   return (
     object(v) &&
     Object.keys(v).length === 4 &&
-    typeof v.version === "string" &&
-    v.version.length > 0 &&
-    v.stage === "O208" &&
+    v.version === binding.version &&
+    v.stage === binding.stage &&
     typeof v.policy_epoch === "string" &&
+    v.policy_epoch.length > 0 &&
     Array.isArray(v.items) &&
     v.items.every(
       (row: unknown) =>
@@ -225,12 +230,24 @@ export class WorkbenchClient {
   private token: string;
   private scope: string;
   private readonly fetcher: typeof fetch;
-  constructor(scope: string, csrf: string, fetcher: typeof fetch = fetch) {
+  private binding?: CatalogBinding;
+  private policyEpoch?: string;
+  private registrationRead?: Promise<Registration>;
+  constructor(
+    scope: string,
+    csrf: string,
+    fetcher: typeof fetch = fetch,
+    binding?: CatalogBinding,
+  ) {
+    this.binding = binding && { ...binding };
     this.scope = scope;
     this.token = csrf;
     this.fetcher = fetcher.bind(globalThis);
   }
-  reset(scope: string, csrf: string): void {
+  reset(scope: string, csrf: string, binding = this.binding): void {
+    this.binding = binding && { ...binding };
+    this.policyEpoch = undefined;
+    this.registrationRead = undefined;
     this.version++;
     this.scope = scope;
     this.token = csrf;
@@ -243,7 +260,25 @@ export class WorkbenchClient {
   }
 
   registration(): Promise<Registration> {
-    return this.get("/workbench/registration", isRegistration);
+    const binding = this.binding;
+    if (!binding?.stage || !binding.version)
+      return Promise.reject(
+        new ReadError(503, "Registration binding unavailable."),
+      );
+    // A visibility refresh can overlap a timer poll. Share the epoch transition and
+    // its result as well as the HTTP request that QueryClient already deduplicates.
+    if (this.registrationRead) return this.registrationRead;
+    const pending = this.get(
+      "/workbench/registration",
+      (v): v is Registration => isRegistration(v, binding),
+      (page) => page.policy_epoch,
+    );
+    this.registrationRead = pending;
+    const finished = () => {
+      if (this.registrationRead === pending) this.registrationRead = undefined;
+    };
+    void pending.then(finished, finished);
+    return pending;
   }
 
   capabilities(
@@ -279,6 +314,7 @@ export class WorkbenchClient {
   private async get<T>(
     path: string,
     accepts: (v: unknown) => v is T,
+    policyEpoch?: (value: T) => string,
   ): Promise<T> {
     if (this.stopped || !this.scope || !this.token)
       throw new ReadError(401, "Sign in again.");
@@ -364,9 +400,16 @@ export class WorkbenchClient {
         throw new ReadError(401, "Session or realm changed.");
       if (error instanceof ReadError && [401, 403, 503].includes(error.status))
         this.close();
+      else if (policyEpoch) this.reset(this.scope, this.token);
       throw error;
     }
     current();
+    if (policyEpoch) {
+      const epoch = policyEpoch(result.body);
+      if (this.policyEpoch !== undefined && epoch !== this.policyEpoch)
+        this.reset(this.scope, this.token);
+      this.policyEpoch = epoch;
+    }
     this.observations.set(
       path === "/workbench/registration" ? "registration" : "arch_c01_4",
       Object.freeze(result.info),
@@ -391,9 +434,9 @@ export function pollDelay(
   );
 }
 
-export function poll(
-  read: () => Promise<Observation>,
-  observe: (value: Observation, observedAt: number) => void,
+export function poll<T extends Observation>(
+  read: () => Promise<T>,
+  observe: (value: T, observedAt: number) => void,
   unavailable: (failure: unknown) => void,
   visibility: Pick<
     Document,

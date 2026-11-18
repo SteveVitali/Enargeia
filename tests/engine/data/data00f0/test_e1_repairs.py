@@ -790,22 +790,40 @@ SHARED_VALUE = textwrap.dedent(
 )
 
 
+def _output_after_ready(process: subprocess.Popen[str]) -> str:
+    assert process.stdout is not None
+    assert process.stdout.readline().strip() == "ready"  # imports and the validator build
+    # Only two short lines follow. Keep the same reader: readline can already have
+    # buffered those lines, while timed communicate reads directly from the descriptor.
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        pytest.fail("a 40-level shared value was not refused within 5 s")
+    assert process.returncode == 0
+    return process.stdout.read()
+
+
+def test_ready_child_output_is_preserved_when_the_writer_finishes_first() -> None:
+    """Force the pipe's readiness and both result lines to be available in the same read."""
+    with subprocess.Popen(
+        [sys.executable, "-c", "print('ready'); print('first'); print('second')"],
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as process:
+        process.wait(timeout=30)  # Only this tiny capture fixture runs to completion up front.
+        assert _output_after_ready(process).splitlines() == ["first", "second"]
+
+
 def test_a_shared_container_value_is_refused_quickly() -> None:
     """Review finding 3. On 6abd64c8 ``validate`` (the engine's error message is the repr of the
     2**40-leaf expansion, built in C where no signal handler runs) and ``json_instance`` (the
     conversion) never finished; a fresh interpreter is killed after the time budget instead."""
-    process = subprocess.Popen(
+    with subprocess.Popen(
         [sys.executable, "-c", SHARED_VALUE], stdout=subprocess.PIPE, text=True, cwd=ROOT
-    )
-    assert process.stdout is not None
-    try:
-        assert process.stdout.readline().strip() == "ready"  # imports and the validator build
-        output, _ = process.communicate(timeout=5)
-    except subprocess.TimeoutExpired:
-        process.kill()
-        process.communicate()
-        pytest.fail("a 40-level shared value was not refused within 5 s")
-    assert process.returncode == 0
+    ) as process:
+        output = _output_after_ready(process)
     first = f"{'/0' * 39}/1: {SHARED}"  # the deepest shared level is met first
     assert output.splitlines() == [f"validate refused: {first}", f"json_instance refused: {first}"]
 

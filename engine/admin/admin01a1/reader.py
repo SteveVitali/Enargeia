@@ -187,6 +187,7 @@ def read_registration(
     if type(visible) is not frozenset:
         raise ReadFailure("current_authority_unknown", 503, "visibility")
     current = catalog()
+    included: dict[str, Operation] = {}
     items = []
     for descriptor in current.manifest()["capabilities"]:
         cap = descriptor["id"]
@@ -199,6 +200,7 @@ def read_registration(
                 require_operation(scope, op, partial(provider.subject, scope, key))
             except ReadFailure:
                 continue
+            included[key] = op
             ops.append(
                 {
                     "operation_id": key,
@@ -243,11 +245,11 @@ def read_registration(
         live_identity, live_realm, live_provider = installed()
         if live_identity is not identity or live_realm != realm or live_provider is not provider:
             raise ReadFailure("current_authority_unknown", 503, "installation")
-        if (
-            _current(identity, context, realm, provider, clock()) != scope
-            or provider.visible_capabilities(scope) != visible
-        ):
+        live_scope = _current(identity, context, realm, provider, clock())
+        if live_scope != scope or provider.visible_capabilities(live_scope) != visible:
             raise ReadFailure("current_authority_unknown", 503, "release")
+        for key, operation in included.items():
+            require_operation(live_scope, operation, partial(provider.subject, live_scope, key))
 
     recheck()
     encoded = json.dumps(
