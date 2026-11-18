@@ -257,3 +257,76 @@ Totals: 25 mutants, 22 killed (A7 after its killing test), 3 equivalent (C2b, C6
 **Verification** (on `28e533fe`): data00f0 suite 198 tests (was 169; +29); `make test` **1555 passed** in 191.94 s (PostgreSQL via Docker, none skipped); `make lint` clean in a clean detached worktree (ruff, format 140 files, mypy 63 files); `check-build-memory.sh .` and `--range 57d9f777..HEAD`: see the PR body (run on the records commit). CI: `ci-boundary.sh --pr 21 --stack` after push (PR body).
 
 **Records:** ADR-028 (new) and the regenerated index; `AGENTS.md` DATA00F0 paragraph. `LEDGER.md`, `BUILD_INDEX.md`, `DEFERRALS.md` and the contract are not edited. Routed: finding 5's FUND04 side (lone surrogates) to REPAIR01A via the coordinator.
+
+## Recheck and corrections (2026-11-18)
+
+**Verdict:** the recheck of `1145c35c` returned **PASS-WITH-FIXES** (reviewer model and effort unverified).
+- **Closed:** second-audit findings 2–7.
+- **Partly closed:** finding 1.
+- **New findings:** 1 major (N1), 3 minor (N2, N3, N4), 1 nit group (N5).
+
+All new findings are applied in `0ee646c8` (ADR-029, which amends ADR-028; ADR-026/027/028 are untouched).
+- `docs/build/LEDGER.md`, `BUILD_INDEX.md`, `DEFERRALS.md` and the contract are not edited.
+- Repair worker: devin-cli/claude-opus-5-5/subagent. It reports itself as a Claude Opus model; the effort is not observable, so both are unverified.
+- Dates are from `date -u` (2026-11-18T06:51:43Z).
+
+| # | sev | finding | disposition | tests (`test_repair01c_recheck.py`) | fail-before on `1145c35c` |
+|---|---|---|---|---|---|
+| N1 | major | Caller code (`record.schema`, `record.body()`) ran between the row checks and the validation of the same mutable body. A `body()` that rewrote its row in place passed with no problem (all 66 artifact cases). | Fixed (finding 1 now closed):<br>• `_evaluate` deep-copies the row as soon as `instance_problems` accepts it, and the exact row as soon as `json_instance` accepts it.<br>• Every digest, order, value and metadata check, and the validation, read only these copies.<br>• `record.schema` and `record.body()` are each read once; the schema fields must be exact `str` (`_exact_strs`).<br>• After the record code runs, the caller's row and exact row are re-read with `_same_tree` (exact types, foreign keys never compared). A change is reported as `body: row changed while the case was evaluated` or `record: exact parse row changed while the case was evaluated`.<br>• `run_c202_adapter` reads the table, `fixture.registry`, each record's `origin`/`pointer` and each declared source once each, as exact `str`. | `test_a_hook_that_rewrites_its_row_in_place_is_reported[body, schema]`, `test_a_hook_that_rewrites_the_exact_parse_row_is_reported`, `test_a_row_rewritten_into_a_non_plain_value_is_reported[_as_subclass, _rekeyed]`, `test_record_handles_are_read_with_exact_strings` | All fail:<br>• hooks: `report.passed` was `True`;<br>• exact hook: `body` `record …` value differences instead of the change itself;<br>• rewritten rows: no problem;<br>• handles: always-equal fields accepted. |
+| N2 | minor | A subclassed assignment (`__eq__` always True, another `schema_def`, flipped expectation) passed the pinned-83 check. | Fixed:<br>• `_resolved` reads the fields through the base slot descriptors and the metadata mapping once. It requires exact types and plain-JSON metadata.<br>• It returns the pinned original when the value, compared with types (`repr` key), is equal; otherwise it returns a private copy.<br>• A subclass gets the per-case `coverage` problem `assignment is not exactly a FixtureSchemaAssignment`.<br>• Coverage uses identity with the resolved assignment. `passed` requires 83 exact `CaseOutcome`s, each resolving to its pinned original.<br>• **Deviation:** a non-pinned exact copy is still evaluated with its own schema and expectation, not the pinned one. Every field is held to the pins by the case checks, and using the pinned values would have changed 3 existing assertions (ADR-029 §2). | `test_a_subclassed_assignment_cannot_vouch_for_its_case`, `test_a_subclassed_assignment_with_pinned_values_still_fails`, `test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[4]`, `test_an_assignment_equal_only_under_python_equality_is_not_the_pinned_one`, `test_a_report_of_foreign_case_outcomes_does_not_pass` | All fail: `passed` was `True`, and foreign assignments were evaluated through their own fields. |
+| N3 | minor | `ValidationIssue` lost copy, deepcopy, pickle and `__match_args__`. | Fixed: `__reduce__` returns all fields with `alternatives` converted; `__match_args__` restored in the dataclass field order. | `test_validation_issues_copy_deepcopy_and_pickle_to_equal_values`, `test_validation_issues_match_positionally_in_dataclass_field_order` | `AttributeError` (immutable `_alternatives`); `AttributeError` (no `__match_args__`) |
+| N4 | nit | `$schema` in a body switches `evolve` to the stock class, which drops the ECMA pattern hook and the memo. | Fixed: bodies are `$defs` entries under the projection's own 2020-12 root, so `_dialect_problems` refuses any object in any body that holds `$schema` (any object, because a `$ref` can reach any node). The 180 entries hold none. | `test_a_registered_body_holding_schema_is_refused_at_construction[3]` (direct registry, J0 shape check patched out), `test_schema_in_a_body_would_drop_the_ecma_pattern`, `test_no_registered_body_holds_schema` | `DID NOT RAISE` ×3. The "why" test errors with `AttributeError` (no `_dialect_problems` hook). The 180-entry check passes (characterization). |
+| N5a | nit | A metaclass `__name__` that raises made `instance_problems` raise. | Fixed: `_type_name` reads the name through `type.__dict__["__name__"]`, with a fixed fallback. | `test_a_type_whose_name_raises_is_reported` | `RuntimeError: no name` |
+| N5b | nit | The `_converted` comment and ADR-028 §3 said no exact int within the limit exists at exponents 4096–4299. | Comment corrected; ADR-029 corrects ADR-028 §3. Behaviour unchanged: `1e4200` is still refused. | — | — |
+| N5c | nit | No tests killed K1, K2 or T1. | Decisiveness tests added: the validator's `_Engine` over a synthetic `referencing` registry (J0 refuses `$id`/`$dynamic*`), memo on vs off; and validate → change in place → validate. | `test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[dynamic scope, two retrieval URIs, two $id bases]`, `test_a_second_validation_sees_an_in_place_change` | Pass (decisiveness; proven by K1/K2/T1 below) |
+
+**Fail-before:** the new file was run on a detached `1145c35c` worktree with `PYTHONPATH=<copy>`: **21 failed, 5 passed**. The 5 passes are the three memo-key cases, T1 and the 180-entry `$schema` characterization.
+
+**Mutation record:** run on a detached copy of the fixed code with `PYTHONPATH=<copy>`, the whole data00f0 suite, `-x`; the killing test is the first failure. A11–A13 and A17 were re-run after the final test tweak (the `_AlwaysEqual` hash).
+| id | mutant | outcome | killing test |
+|---|---|---|---|
+| A1 | row not copied (`own_row = row`) | killed | `test_a_hook_that_rewrites_its_row_in_place_is_reported[body]` |
+| A2 | row re-check removed | killed | same |
+| A3 | exact-row re-check removed | killed | `test_a_hook_that_rewrites_the_exact_parse_row_is_reported` |
+| A4 | exact row not copied | killed | same |
+| A5 | subclass problem dropped | killed | `test_a_subclassed_assignment_cannot_vouch_for_its_case` |
+| A6 | metadata read through `metadata()` instead of the slot | killed | same |
+| A7 | `_is_pinned` → `==` | killed | `test_a_subclassed_assignment_with_pinned_values_still_fails` |
+| A8 | `_is_pinned` compares the resolved copy with `==` | killed | `test_an_assignment_equal_only_under_python_equality_is_not_the_pinned_one` |
+| A9 | metadata key without types (`tuple(items)`) | killed | same |
+| A10 | `type(o) is CaseOutcome` removed | killed | `test_a_report_of_foreign_case_outcomes_does_not_pass` |
+| A11 | `_exact_strs` type check removed | killed | `test_record_handles_are_read_with_exact_strings` |
+| A12 | record pointer type check removed | killed | same |
+| A13 | record origin type check removed | killed | same |
+| A14 | selector/digest type check removed | killed | `…_not_evaluated[str-subclass-selector]` |
+| A15 | metadata plain check removed | killed | `…_not_evaluated[nan-metadata]` |
+| A16 | non-subclass early return removed | killed | `…_not_evaluated[not-an-assignment]` |
+| A17 | `_same_tree` foreign-key check removed | killed | `test_a_row_rewritten_into_a_non_plain_value_is_reported[_rekeyed]` |
+| V1 | `__reduce__` removed | killed | `test_validation_issues_copy_deepcopy_and_pickle_to_equal_values` |
+| V2 | `__reduce__` passes the unforced `_alternatives` | killed | same |
+| V3 | `__match_args__` reordered | killed | `test_validation_issues_match_positionally_in_dataclass_field_order` |
+| V4 | `_dialect_problems` not called | killed | `test_a_registered_body_holding_schema_is_refused_at_construction[body0]` |
+| V5 | `$schema` checked in schema positions only (`_subschemas`) | killed | `…[body2]` (`const`) |
+| V6/V7 | value / key type name through `type(x).__name__` | killed | `test_a_type_whose_name_raises_is_reported` |
+| K1 | memo key without the dynamic scope | killed | `test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[dynamic scope]` |
+| K2 | memo key without the base URI | killed | `…[two retrieval URIs]` (also `[two $id bases]`) |
+| T1 | one process-global memo | killed | `test_a_second_validation_sees_an_in_place_change` |
+
+**Totals:** 27 mutants, 27 killed, 0 equivalent, 0 survivors.
+- An earlier pass of the same mutants also tried the redundant post-check guards (`instance_problems`/`json_instance` before `_same_tree`), the uncopied record body and the outcome's named assignment. All were equivalent, so that code was removed rather than kept.
+
+**Existing tests:** none changed. No fixture, expected value, pinned digest, `C202_ASSIGNMENTS`, row digest or `C202_MEMBER_ORDER` changed.
+- `jsonschema` is still called only in `validator.py`; there is one validator.
+- No consumer outside DATA00F0's tests exists or changed.
+- No result changes for a parser-produced instance or for the committed cases: 83/83 pass, the memo differentials pass, and `f0_validator()` holds 180 entries with `meta_schema_problems() == []` and `ref_agreement_problems() == []`.
+
+**Verification** (on `0ee646c8`):
+- **data00f0 suite:** 224 tests (was 198; +26).
+- **`make test`:** **1581 passed** in 205.65 s. PostgreSQL ran via Docker, nothing was skipped.
+- **`make lint`:** clean in a clean detached worktree (ruff; format 141 files; mypy 63 files).
+  - Incident: that worktree's `uv run` repointed the shared editable `.venv` install to the temporary worktree. It was restored at once with `uv run --frozen` in the checkout, which now resolves `engine` to `/Users/stevenvitali/Enargeia`.
+- **`check-build-memory.sh`:** `.` and `--range 57d9f777..HEAD` were run on the records commit (see the PR body).
+- **CI:** `ci-boundary.sh --pr 21 --stack` after the push (see the PR body).
+
+**Records:** ADR-029 (new) and the regenerated index; the `AGENTS.md` DATA00F0 paragraph (adapter clause only).
+**Residual, stated not fixed:** the adapter trusts its `validator` argument (default `f0_validator()`).

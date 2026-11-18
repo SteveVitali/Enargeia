@@ -237,7 +237,9 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   containers is refused as non-JSON, ADR-026/027/028). Within one call each `$ref` evaluation is memoized per (instance
   node, target, resolver state) and `ValidationIssue.alternatives` expand lazily, results equal to the unmemoized engine
   (ADR-028); the adapter refuses a non-plain row or record body before reading it and checks the caller's
-  `parsed.exact` rows against the pinned digests and member order. FUND04's closed record
+  `parsed.exact` rows against the pinned digests and member order, validating only private copies taken as each caller
+  value is checked (a row the caller's record code rewrites mid-case is reported), and resolves each assignment by exact
+  type and typed value, never its `__eq__` (a subclass never vouches); a body holding `$schema` is refused (ADR-029). FUND04's closed record
   validator (`engine.foundation.fund04.schemas`, ADR-009 §1) validates FUND04's own F1/F2/F3/F6 records and, unlike
   `f0_validator`, asserts `format: date-time`; on the named corpus (FUND04 World bindings/evaluations and their mutants) it is never more permissive on JSON-valid instances of the shared F2 definitions; it accepts lone-surrogate strings, which `f0_validator` refuses as non-JSON (ADR-026, ADR-027, ADR-028; routed to REPAIR01A). Locate a failing keyword by `ValidationIssue.entry_uri` /
   `keyword_location` (absolute, through `$ref`), never by `schema_path` (it omits `$ref` steps). Do not add a
