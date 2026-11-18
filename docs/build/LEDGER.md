@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B43 autonomous drive resumed
-nextTicket:      ADMIN01A2
+nextTicket:      ADMIN01A2          # not admitted until ADMIN01A1 independent review/audit closes
 lastCompleted:   ADMIN01A1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T19:35:48Z
+updatedAt:       2026-11-18T19:49:43Z
 ```
 
 ## OPEN FINDINGS
@@ -263,3 +263,7 @@ updatedAt:       2026-11-18T19:35:48Z
 - 2026-11-18 — ADMIN01A1 correction — runtime admission verified (2026-11-18T18:21:38Z): fresh Codex process reports model gpt-6.2-astra, configured effort high and effective model_context_window828,400 in turn/token telemetry. This verifies the actual available worker window, not merely the catalog label; server reasoning effort remains independently unverified. Measured conservative author353,975 fits below B43 ceiling700k and actual window; read-only startup on approved admin01a-r2 confirmed. Coordinator records committed before allowing implementation. Runtime evidence and unique control path in planning/v09/dispatch/ADMIN01A1-runtime.json; monitor stops at700k or any compaction. No product changes at this checkpoint; next independent reviewer receives its own identical runtime verification. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A1 · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18 — ADMIN01A1 done — stevenvitali/enargeia-v09-admin01a-r2 · PR #23 · base main (DATA00F1 lineage 97cb4401) · authenticated single-process Django/React shell, token-only mailbox/ordinary reset, complete versioned registration and scoped read port, pinned frontend and B35 owned-volume cleanup. **Verify:** 1,824 Python passes with PG18; 13 Node + 3 real headless journeys; clean detached lint; 61 Python + 26 frontend + 122 source substitutions and independent B35 command mutant rejected; actual anonymous mount absent; code tree/history green (11 expected parent-115 warnings). **Deferrals:** opened D-ADMIN01A1-1/-2; D-FUND03-2 PARTIAL and D-FUND03-1 stays OPEN. **Deviations:** no landed assertion or domain owner changed. F-027 coordinator independent review, repair, primitive audit and recheck follow this author close. · chainTip → stevenvitali/enargeia-v09-admin01a-r2 · next → ADMIN01A2 · ci: pass #23@dfde1bf (check 44381074030) · layer: fixture-verified · harness: codex-cli/gpt-6.2-astra/headless
+
+- 2026-11-18T19:49:43Z — ADMIN01A1 external-state: coordinator independently confirmed close at2d182d4077d30f29fe1e131af970d7db4466af41, PR#23 OPEN → main, local/remote/PR/CI SHA equality; ci: pass #23@2d182d4 (check44382716190). CURRENT STATE, run ledger and full BUILD_INDEX agree. Tree0 violations/11 preserved-parent ownership warnings; history97cb4401..HEAD0/0; all41 frozen product/test/config file hashes match the tested commit, original editable import correct. origin/main remains9c6e4ee954fd6eb3354689c8b942ba1f5d939374; no merges since prior boundary and no off-chain open PR. Literal main ancestry remains false solely for the already recorded operator merge topology; main tree equals prior product97cb4401. No merge, source/human/production act or A2 dispatch. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T19:49:43Z — ADMIN01A1 repair — review: first independent original-first review admitted under B43 at610227 tokens including actual changed files/diff, full current sources, retained work allowances and8% margin. Prepared fresh codex-cli/gpt-6.2-astra/headless high-effort role on exact2d182d40, in its own detached worktree/environment; actual runtime window must be attested before probes. Brief/admission/runtime preparation: planning/v09/dispatch/ADMIN01A1-review1*. Author run/PR/new-ADR rationale withheld until independent findings are written. Author completed at observed peak571032 of effective828400, no compaction; high configured, actual server effort/billed usage unverified. Review, fresh repair if needed, second independent primitive audit and affected rechecks remain active duties; ADMIN01A2 is not admitted until they close. No review verdict is claimed. · harness: codex-desktop/model-not-exposed/coordinator
