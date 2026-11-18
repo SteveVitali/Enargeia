@@ -74,3 +74,27 @@ The independent review of `057154c` returned **PASS-WITH-FIXES**: 0 blocker, 0 m
 - `make test`: **1396 passed** with PostgreSQL 18.6 through Docker; 36 new tests.
 
 Deferrals: opened D-REPAIR01B-3; closed none.
+
+## Second audit and corrections (2026-11-18T02:39:25Z)
+
+A second independent audit of `c7d52700` returned **PASS-WITH-FIXES**: 0 blocker, 0 major, 7 minor, 3 nit. Auditor model and effort are unverified. ADR-024 records the corrections and amends ADR-022 and ADR-023. The repair worker was devin-cli/claude-opus-5-5/subagent; its model and effort are unverified.
+
+1. **(minor) Encode output always parses:** `JsonNumber` checks its field types exactly, and `encode` checks every emitted number token. Repeated keys raise `reject_duplicate_key` and member-access failures raise `reject_unsupported_type`. No non-`CodecError` crash escapes for the documented types.
+2. **(minor) `as_decimal` range:** it raises `CodecError` `reject_decimal_range`. J0 decides counts without building an `int` (exponent bound 18) and range-checks `multipleOf`. The `minLength 1e100000000` hang is gone. Consumers: refs unaffected; FUND04 `validate`, DATA00F0 `plain`, SEM00F and the J0 typed comparison raise `CodecError` instead of `InvalidOperation` (DATA00F0 `plain` and the J0 typed comparison are unreachable from registered bodies); `json_instance` unaffected (ADR-024 §2).
+3. **(minor) `$ref` lands on a schema position:** the bare `properties` map, `examples/0` and `const` are refused. All 696 refs of the 180 union bodies still resolve.
+4. **(minor) Guard:** any sorted dumps flags, and so does a hash module (`hashlib`/`_hashlib`/`hmac`) with any dumps or hand-sorted items. `getattr`, `sys.modules` and `json.encoder` now resolve. Four reviewed allowlist entries are added: the three installer digests the audit named, plus `fund02_1/installer.py` `StorageEvidence.to_json`. Known limits are named.
+5. **(minor)** D-FUND02-2 gets an appended addition: its bound legs depend on D-REPAIR01B-3.
+6. **(minor)** A missing envelope member test kills mutant P6.
+7. **(minor) Fixture codec:** non-string keys and depth over 128 raise `BindingError`; no `RecursionError` escapes.
+
+- **N1** is recorded as a limit, **N2** is left as is (it fails closed), and **N3**'s docstring is fixed.
+- **Deviation for coordinator confirmation:** landed assertions that accepted the shapes findings 3–4 now refuse were changed to keep their intent. ADR-024 lists each.
+
+**Verification:**
+- Fail-before on `c7d52700`: 51 of 65 new tests fail, including the hang test, which fails at its 60 s guard. The 14 that pass are controls and the P6 tests.
+- Mutation checks: 25 of 25 killed.
+- `make test`: **1473 passed** with PostgreSQL through Docker.
+- `make lint` is clean on a clean worktree copy of the code commit.
+- `check-build-memory.sh .`: no violations.
+
+Deferrals: opened none; closed none; D-FUND02-2 noted.

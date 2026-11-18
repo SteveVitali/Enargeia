@@ -29,3 +29,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-021](ADR-021-data00f0-replacement-review-corrections-amends-adr-019-020.md) | DATA00F0 replacement-review corrections (amends ADR-019/020) | DATA00F0 | Accepted |
 | [ADR-022](ADR-022-e1-repairs-for-fund02-and-data00j0-amends-adr-007-017-018.md) | E1 repairs for FUND02 and DATA00J0 (amends ADR-007, ADR-017 and ADR-018) | REPAIR01B | Accepted |
 | [ADR-023](ADR-023-repair01b-independent-review-corrections-amends-adr-022.md) | REPAIR01B independent-review corrections (amends ADR-022) | REPAIR01B | Accepted |
+| [ADR-024](ADR-024-repair01b-second-audit-corrections-amends-adr-022-adr-023.md) | REPAIR01B second-audit corrections (amends ADR-022, ADR-023) | REPAIR01B | Accepted |
