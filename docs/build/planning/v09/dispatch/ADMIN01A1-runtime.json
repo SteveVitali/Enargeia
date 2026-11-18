@@ -9,6 +9,9 @@
   "model_context_window": 872000,
   "model_auto_compact_token_limit": 800000,
   "full_run_stop_limit": 700000,
-  "runtime_verified": false,
-  "base_product_sha": "97cb4401fb99e134b210343126d8c14946e0d92b"
+  "runtime_verified": true,
+  "base_product_sha": "97cb4401fb99e134b210343126d8c14946e0d92b",
+  "observed_effective_context": 828400,
+  "runtime_thread_id": "01a1efe3-768a-77c0-8662-d7b581c9f028",
+  "verified_at": "2026-11-18T18:21:38Z"
 }

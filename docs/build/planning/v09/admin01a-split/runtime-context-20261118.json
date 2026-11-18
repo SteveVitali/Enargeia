@@ -18,6 +18,14 @@
   },
   "operator_full_run_ceiling": 700000,
   "startup_configuration_validation_exit": 0,
-  "runtime_window_attested": false,
-  "notes": "Catalog and validated config are evidence of supported configuration, not yet observed worker runtime. No global configuration changed. Enforce700k stop before compaction."
+  "runtime_window_attested": true,
+  "notes": "Observed runtime metadata confirms configured GPT-6.2 Astra/high and828,400 effective tokens. Server execution effort is not independently measured. Root enforces700k stop before compaction; no global config changed.",
+  "runtime_observation": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "model_context_window": 828400,
+    "thread_id": "01a1efe3-768a-77c0-8662-d7b581c9f028",
+    "observed_at": "2026-11-18T18:21:35Z",
+    "peak_last_total_tokens": 72955
+  }
 }
