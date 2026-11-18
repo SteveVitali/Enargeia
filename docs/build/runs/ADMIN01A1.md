@@ -7,7 +7,8 @@ Config: full implement-spec, autonomous, all rigor toggles on. Offline isolated 
 Harness: codex-cli/gpt-6.2-astra/headless
 Skills: e981ec57d487a2c41d416672483b5a4df15b1233
 Started: 2026-11-18T18:24:52Z
-Closed: pending
+Closed: 2026-11-18T19:35:48Z
+ci: pass #23@dfde1bf (check 44381074030)
 
 ## Deferrals read
 
@@ -288,3 +289,9 @@ The final three fresh Chromium loads measured raw HTML/JS/CSS 1,381 / 276,339 / 
 An independent local HTTP walkthrough exercised the real process-local app and inspected both HTTP and restricted state. Anonymous deep link → 302. Signup → accepted/one fixture delivery. Token verification → active/one tenant/one owner membership/zero sessions/no password verifier. Separate reset → active; explicit signin → rotated session. Served assets matched the local build byte-for-byte (JS SHA-256 3107a9c2e8e2c54933152d877c1a7184d2c0da29d8943b5f7861d90255a86ae8, CSS d2a8a07531372e2f9ca56bf98c64a940500f85eb212eed3e5d99f8560021e9a8). Default registration → 503 current_authority_unknown, no receipt/budget root. Logout → session_ended and the protected deep link returned to signin.
 
 2026-11-18T19:28:46Z — Author implementation, checklist, gap re-walk and local fixture verification complete. No existing assertion changes. The full source/AC/requirement and mutation tables above identify the achieved layer. Tree check: 0 violations, 11 expected obsolete-parent ownership warnings. Coordinator-prefix range 97cb4401..7a935643 and staged history check: 0 violations, 0 warnings. The separate pushed-head CI and close record follows. Independent review and the second primitive audit remain coordinator-owned after worker close (F-027).
+
+### Hosted code-head boundary and close
+
+2026-11-18T19:35:48Z — GitHub PR [#23](https://github.com/SteveVitali/Enargeia/pull/23), base main, head `dfde1bf9204d511370546fe69c547aff6f23e8da`. ci-boundary.sh --pr 23 --stack matched the pushed head: ci: pass #23@dfde1bf (check 44381074030). Hosted check run 44381074030. Local tree and complete history through this SHA passed (11 documented tree warnings, zero history warnings). Final local product SHA-256 manifest matched every corresponding Git object. All temporary verification worktrees were removed and the original editable import was rechecked. ADR-035/036 and the two new deferrals are in the code PR. Worker closes only A1; independent review, repair and separate audit follow under F-027.
+
+Hosted Linux evidence read at 2026-11-18T19:35:30Z: 1,824 Python passes with PostgreSQL in 231.50 s, 13 Node tests, three Chromium journeys in 19.0 s. Tree 0 violations/11 superseded-parent warnings; history 0 violations/0 warnings.

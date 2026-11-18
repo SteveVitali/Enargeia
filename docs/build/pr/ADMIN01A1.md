@@ -45,3 +45,9 @@ The local walkthrough observed one tenant, one owner membership and zero session
 D-FUND03-2 is PARTIAL for the mounted session/route leg. Durable identity remains ADMIN02's. D-FUND03-1 stays OPEN. Actual staged, human, source, public and commercial proofs remain at their existing gates. No original fixture, oracle, source contract, handler owner or existing test assertion changed. The tree validator retains 11 documented warnings from superseded parent 115.
 
 Harness: codex-cli/gpt-6.2-astra/headless, high requested/configured. The coordinator observed an effective context of 828,400; actual server effort and billed usage were not independently measured.
+
+## Hosted boundary
+
+2026-11-18T19:35:48Z — ci: pass #23@dfde1bf (check 44381074030). The code-head SHA `dfde1bf9204d511370546fe69c547aff6f23e8da` matched the pushed branch; all open stack checks passed. The following close commit contains build records only. The worker checks its new pushed SHA separately before returning.
+
+Hosted Linux evidence read at 2026-11-18T19:35:30Z: 1,824 Python passes with PostgreSQL in 231.50 s, 13 Node tests, three Chromium journeys in 19.0 s. Tree 0 violations/11 superseded-parent warnings; history 0 violations/0 warnings.

@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B43 autonomous drive resumed
-nextTicket:      ADMIN01A1
-lastCompleted:   DATA00F1
+nextTicket:      ADMIN01A2
+lastCompleted:   ADMIN01A1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # fresh Codex worker per ticket; compaction p
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data00f1-r2
+chainTip:        stevenvitali/enargeia-v09-admin01a-r2
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T18:10:07Z
+updatedAt:       2026-11-18T19:35:48Z
 ```
 
 ## OPEN FINDINGS
@@ -261,3 +261,5 @@ updatedAt:       2026-11-18T18:10:07Z
 - 2026-11-18 — ADMIN01A1 correction — adopted preflight (2026-11-18T18:19:23Z): actual conservative reads/brief/system allowance yield353,975 author and318,133 reviewer tokens; A2 projections287,075/264,280. B43 ceiling700k, configured effective828,400 pending startup attestation. Tree validator0 violations/11 expected superseded-parent ownership warnings; all11 live owner mappings and both successor chain rows verified; documentary mutation checks pass. Docker29.1.3 responds and disk8,691,972KiB free exceeds5GB minimum; CI pass#22@97cb440 matches pushed head, no open PR. Full1,727-test product baseline unchanged. Fresh worker brief/runtime control saved under planning/v09/dispatch; read-only startup handshake precedes any product changes. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A1 · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18 — ADMIN01A1 correction — runtime admission verified (2026-11-18T18:21:38Z): fresh Codex process reports model gpt-6.2-astra, configured effort high and effective model_context_window828,400 in turn/token telemetry. This verifies the actual available worker window, not merely the catalog label; server reasoning effort remains independently unverified. Measured conservative author353,975 fits below B43 ceiling700k and actual window; read-only startup on approved admin01a-r2 confirmed. Coordinator records committed before allowing implementation. Runtime evidence and unique control path in planning/v09/dispatch/ADMIN01A1-runtime.json; monitor stops at700k or any compaction. No product changes at this checkpoint; next independent reviewer receives its own identical runtime verification. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A1 · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18 — ADMIN01A1 done — stevenvitali/enargeia-v09-admin01a-r2 · PR #23 · base main (DATA00F1 lineage 97cb4401) · authenticated single-process Django/React shell, token-only mailbox/ordinary reset, complete versioned registration and scoped read port, pinned frontend and B35 owned-volume cleanup. **Verify:** 1,824 Python passes with PG18; 13 Node + 3 real headless journeys; clean detached lint; 61 Python + 26 frontend + 122 source substitutions and independent B35 command mutant rejected; actual anonymous mount absent; code tree/history green (11 expected parent-115 warnings). **Deferrals:** opened D-ADMIN01A1-1/-2; D-FUND03-2 PARTIAL and D-FUND03-1 stays OPEN. **Deviations:** no landed assertion or domain owner changed. F-027 coordinator independent review, repair, primitive audit and recheck follow this author close. · chainTip → stevenvitali/enargeia-v09-admin01a-r2 · next → ADMIN01A2 · ci: pass #23@dfde1bf (check 44381074030) · layer: fixture-verified · harness: codex-cli/gpt-6.2-astra/headless
