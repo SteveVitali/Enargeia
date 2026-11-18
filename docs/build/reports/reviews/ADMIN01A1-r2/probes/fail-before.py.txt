@@ -1,0 +1,21 @@
+from pathlib import Path
+import subprocess,os,re,shutil
+w=Path.cwd();c=w/'.venv/r2-mutations';prior='2d182d4077d30f29fe1e131af970d7db4466af41';env=dict(os.environ,PYTHONPATH=str(c),PYTHONDONTWRITEBYTECODE='1',UV_OFFLINE='1',UV_PROJECT_ENVIRONMENT=str(w/'.venv'),npm_config_offline='true')
+files=subprocess.check_output(['git','diff','--name-only',prior,'HEAD','--','engine','frontend/src'],text=True).splitlines()
+saved={}
+try:
+ for f in files:
+  t=c/f;assert not t.is_symlink() and t.read_bytes()==(w/f).read_bytes()
+  saved[t]=t.read_bytes();t.write_bytes(subprocess.check_output(['git','show',prior+':'+f]))
+ env['PYTHONPYCACHEPREFIX']=str(c/'absent-pycache')
+ py=str(w/'.venv/bin/python')
+ ident=subprocess.run([py,'-c','from pathlib import Path;from engine.admin.admin01a1 import reader,catalog;from engine.foundation.fund03 import identity;assert all(m.__file__.startswith(str(Path.cwd())+"/") for m in (reader,catalog,identity));print(reader.__file__)'],cwd=c,env=env,check=True,capture_output=True,text=True)
+ print('prior',prior,'verified import',ident.stdout.strip(),flush=True)
+ for node,needle in [('test_mount.py::test_reset_checks_live_membership_before_commit_and_again_at_replay','ineligible reset reached consumption'),('test_reader.py::test_subject_eligibility_at_each_release','failed'),('test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract','study_enforcement')]:
+  r=subprocess.run([py,'-m','pytest','-q','--tb=line','--show-capture=no','tests/engine/admin/admin01a1/'+node],cwd=c,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+  print(node,'exit',r.returncode, 'expected diagnostic',needle in r.stdout,[x for x in r.stdout.splitlines() if re.search(r'\d+ failed.+ in ',x)][-1:],flush=True)
+  assert r.returncode==1 and needle in r.stdout
+ r=subprocess.run(['node','--test','--test-name-pattern','registration binds empty and populated','tests/client.test.ts'],cwd=c/'frontend',env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+ print('prior client, final validation test',r.returncode,'missing rejection','Missing expected rejection' in r.stdout,flush=True);assert r.returncode==1 and 'Missing expected rejection' in r.stdout
+finally:
+ for t,data in saved.items():t.write_bytes(data)

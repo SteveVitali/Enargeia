@@ -1,0 +1,4 @@
+module file:///private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/frontend/src/client.ts
+hidden-to-visible in-flight: physical reads 1 pre-visibility page delivered true
+typed GET after epoch transition: current epoch e2 old response accepted true registration observation retained true
+default Problem with nondeclared media exposed true

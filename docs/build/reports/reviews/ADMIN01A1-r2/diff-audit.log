@@ -1,0 +1,8 @@
+files 43 all added lines accounted for 7525 product diff 304531 781c4eee044323f420c988cad847bb250d9fbbf836f8525521b2ae2936841f27
+diff hygiene 9 locations 4 files
+scope and runtime privilege 6 locations 2 files
+state and fetch surfaces 6 locations 4 files
+secrets and release 11 locations 6 files
+resource lifetimes 56 locations 9 files
+failure handling 32 locations 10 files
+public interfaces 352 locations 25 files

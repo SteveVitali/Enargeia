@@ -1,0 +1,68 @@
+import json,hashlib,pathlib,sys
+from engine.admin.admin01a1 import catalog as product
+root=pathlib.Path.cwd()
+assert pathlib.Path(product.__file__).resolve()==root/'engine/admin/admin01a1/catalog.py'
+def blob(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)
+def same(x,y):assert blob(x)==blob(y)
+def read(path):return json.loads(path.read_bytes())
+plan=root/'docs/build/planning/v09'
+design=root/'docs/design/engine-phase2'
+names=('E201-capabilities','E201-openapi','E201-contracts')
+d={n:read(design/(n+'.json')) for n in names}
+owners=read(plan/'operation-owners.json')
+index=read(plan/'effective-index.json')['files']
+def change(data,ptr,exists,before,after):
+ parts=ptr.split('/')[1:]
+ for i,p in enumerate(parts):
+  p=p.replace('~1','/').replace('~0','~')
+  if isinstance(data,list):p=int(p)
+  if i==len(parts)-1:
+   if not isinstance(data,list): assert (p in data)==exists
+   if exists:same(data[p],before)
+   data[p]=after
+  else:data=data[p]
+def check(op,key,meth,path,body,row):
+ same(op.id,key);same(op.handler,owners[key]);same(op.permission,body['x-current-permission'])
+ same(op.binding(),row);same(op.http(),{'method':meth,'path':path,'operation':body})
+seen=[];guards={}
+for stage in ('original','O207','O208'):
+ if stage!='original':
+  if stage=='O207':
+   for e in index:
+    n=pathlib.Path(e['path']).stem
+    if n in d:
+     for ch in e['applied_selectors']:
+      if ch['stage']=='O203-documentary-lookup-only':change(d[n],ch['selector'],True,ch['old'],ch['new'])
+  overlay=read(design/(stage+'-owner-overlay.json'))
+  guards[stage]=overlay['handler_guards']
+  for ch in overlay['changes']:
+   n=pathlib.Path(ch['file']).stem
+   if n in d:change(d[n],ch['selector'],ch['old_exists'],ch['old_value'],ch['new_value'])
+ book,api,contract=[d[n] for n in names]
+ c=product.catalog(stage)
+ same(c.manifest(),book);same(c.http_metadata(),{k:v for k,v in api.items() if k!='paths'})
+ same(c.study_enforcement(),contract['x-study-enforcement']);same(c.kind_permissions(),contract['x-authoring-kind-permissions']);same(c.guard_definitions(),guards)
+ rows={}
+ for descriptor in book['capabilities']:
+  for row in descriptor['operations']:
+   k=row['operation_id']
+   if k in rows:same(rows[k],row)
+   rows[k]=row
+ for path,verbs in api['paths'].items():
+  for meth,body in verbs.items():
+   key=body['operationId']
+   same((path,meth),(rows[key]['route'],rows[key]['method'].lower()))
+   check(c.operation(key),key,meth,path,body,rows[key])
+ assert set(rows)==set(owners)==set(c.operation_ids)
+ for alias,target in book['operation_aliases'].items():assert c.alias(alias) is c.operation(target)
+ b=c.bootstrap(); op=c.operation('arch_c01_4');same(b['operation'],op.http()['operation'])
+ same(b['definitions'],{k:contract['$defs'][k] for k in ['Wire_arch_c01_4','CapabilityDescriptor','ActionAvailability','Ref','VersionedRef','UnversionedRef','Problem']})
+ same(b['components'],api['components']);assert b['owner']=='FUND05'
+ returned=c.manifest();returned['capabilities'].clear();same(c.manifest(),book)
+ orig_study=c.study_enforcement();orig_study.clear();same(c.study_enforcement(),contract['x-study-enforcement'])
+ seen.append((c,blob(c.manifest()),blob(c.study_enforcement()),blob(c.guard_definitions())))
+ totals=[len(book['capabilities']),len(book['resource_registry']),sum(len(r['operations']) for r in book['capabilities']),len(rows),len(book['inherited_manual_duties'])]
+ assert totals==[84,70,772,478,28]
+ print(stage,totals,'complete order/type/value associations OK')
+for c,book,study,guard in seen:assert (blob(c.manifest()),blob(c.study_enforcement()),blob(c.guard_definitions()))==(book,study,guard)
+print('old readouts stable')

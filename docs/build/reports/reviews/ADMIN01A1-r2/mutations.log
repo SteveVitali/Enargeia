@@ -1,0 +1,12 @@
+delayed-parent /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/tests/engine/data/data00f0/test_e1_repairs.py
+delayed-parent normal exit 0 .                                                                        [100%] 1 passed in 0.08s
+delayed-parent changed exit 1 FAILED tests/engine/data/data00f0/test_e1_repairs.py::test_ready_child_output_is_preserved_when_the_writer_finishes_first 1 failed in 0.08s
+teardown /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/tests/conftest.py
+teardown normal exit 0 .                                                                        [100%] 1 passed in 0.01s
+teardown changed exit 1 FAILED tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes 1 failed in 0.01s
+eligible-reset /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/foundation/fund03/identity.py
+eligible-reset normal exit 0 .                                                                        [100%] 1 passed in 0.45s
+eligible-reset changed exit 1 FAILED tests/engine/admin/admin01a1/test_mount.py::test_reset_checks_live_membership_before_commit_and_again_at_replay 1 failed in 0.35s
+subject-release /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/reader.py
+subject-release normal exit 0 .....................                                                    [100%] 21 passed in 4.58s
+subject-release changed exit 1   File "/private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/lib/python3.13/site-packages/django/dispatch/dispatcher.py", line 84, in connect ImportError: sys.meta_path is None, Python is likely shutting down

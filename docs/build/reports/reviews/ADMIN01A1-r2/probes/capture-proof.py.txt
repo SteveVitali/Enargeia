@@ -1,0 +1,25 @@
+from pathlib import Path
+import os,subprocess,sys,ast,time,contextlib,pytest
+root=Path.cwd();sys.path.insert(0,str(root))
+from tests.engine.data.data00f0 import test_e1_repairs as target,test_repair01c_second_audit as adjacent
+assert Path(target.__file__).resolve()==root/'tests/engine/data/data00f0/test_e1_repairs.py'
+old=subprocess.check_output(['git','show','97cb4401:tests/engine/data/data00f0/test_e1_repairs.py'],text=True)
+def oldread(p):
+ assert p.stdout.readline().strip()=='ready'
+ out,_=p.communicate(timeout=5);return out
+for label,prog,fn,expected in [('baseline',target.SHARED_VALUE,oldread,0),('repaired',target.SHARED_VALUE,target._output_after_ready,2),('adjacent',adjacent.SHARED_ROW,oldread,0)]:
+ with subprocess.Popen([sys.executable,'-c',prog],cwd=root,stdout=subprocess.PIPE,text=True) as p:
+  p.wait(timeout=60);assert p.returncode==0
+  output=fn(p);n=len(output.splitlines());print(label,'delayed-parent captured lines',n,flush=True);assert n==expected
+  if label=='repaired':
+   err=f"{'/0'*39}/1: container already reached by another path (shared)"
+   assert output.splitlines()==[f'validate refused: {err}',f'json_instance refused: {err}']
+for phase in ['before','after']:
+ seq="import time; time.sleep(5.4); print('ready',flush=True); print('ok')" if phase=='before' else "import time; print('ready',flush=True); time.sleep(6.5); print('ok')"
+ with subprocess.Popen([sys.executable,'-c',seq],stdout=subprocess.PIPE,text=True,cwd=root) as p:
+  start=time.monotonic()
+  if phase=='before':assert target._output_after_ready(p).strip()=='ok'
+  else:
+   with pytest.raises(pytest.fail.Exception,match='within 5 s'):target._output_after_ready(p)
+   assert p.returncode<0
+  print(phase+'-readiness delay',round(time.monotonic()-start,1),'child exit',p.returncode,flush=True)

@@ -1,0 +1,37 @@
+import json,subprocess,pathlib,hashlib,re
+w=pathlib.Path.cwd();d=w.parent
+paths=['engine','frontend','tests','tools','.github','Makefile','AGENTS.md','.node-version','.gitignore']
+base='97cb4401'; head='HEAD'
+def git(*args):return subprocess.check_output(['git',*args])
+raw=git('diff',base+'..'+head,'--',*paths);expect=json.loads((d/'admission.json').read_text())
+adm=next(a for a in expect['actual_additional_items'] if a['source'].startswith('complete product diff'))
+assert hashlib.sha256(raw).hexdigest()==adm['sha256'] and len(raw)==adm['bytes']
+splits=re.split(b'(?m)(?=^diff --git a/)',raw)[1:]
+rows=[]
+for diff in splits:
+ fname=diff.splitlines()[0].split(b' b/',1)[1].decode();content=git('show','HEAD:'+fname);assert (w/fname).read_bytes()==content
+ if b'new file mode' in diff:
+  chunks=diff.split(b'\n@@ ',1)
+  post=chunks[1].split(b'\n',1)[1] if len(chunks)>1 else b''
+  lines=post.splitlines(keepends=True);assert all(l.startswith(b'+') for l in lines)
+  assert b''.join(l[1:] for l in lines)==content
+ changed=[l[1:].decode() for l in diff.splitlines() if l.startswith(b'+') and not l.startswith(b'+++')]
+ rows.append((fname,len(content.splitlines()),hashlib.sha256(content).hexdigest(),len(changed),'new' if b'new file mode' in diff else 'modified'))
+print('files',len(rows),'all added lines accounted for',sum(r[3] for r in rows),'product diff',len(raw),adm['sha256'])
+p=d/'product-inventory.tsv'
+p.write_text('file\tHEAD lines\tHEAD SHA256\tadded lines\tstatus\n'+'\n'.join('\t'.join(map(str,r)) for r in rows)+'\n')
+for check,pattern in {
+ 'diff hygiene':r'TODO|FIXME|debugger|console\.(log|info)|\bprint\(|set_trace',
+ 'scope and runtime privilege':r'\bGRANT\b|\b(CREATE|ALTER) TABLE\b|connection\.cursor|psycopg\.connect|DATABASES',
+ 'state and fetch surfaces':r'localStorage|sessionStorage|indexedDB|EventSource|serviceWorker|XMLHttpRequest|\bfetch\b|dangerouslySetInnerHTML',
+ 'secrets and release':r'log_message|logging|logger|console\.|Http(Response|Only)|Cache-Control',
+ 'resource lifetimes':r'createBrowser|newContext|Popen\(|\.close\(|addEventListener|removeEventListener|\.clear\(|\.flush\(|cycle_key|rotate_token|docker|rm\",',
+ 'failure handling':r'catch\s*\(|except |suppress\(|pass$|check=False',
+ 'public interfaces':r'^export |^def |^class |^    def \w+|^urlpatterns',
+ }.items():
+  matches=[]
+  for name,*_ in rows:
+   if name.endswith(('lock.json','.md')):continue
+   for i,line in enumerate((w/name).read_text().splitlines(),1):
+    if re.search(pattern,line):matches.append((name,i))
+  print(check,len(matches),'locations',len(set(f for f,i in matches)),'files')

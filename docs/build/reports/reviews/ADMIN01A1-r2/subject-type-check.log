@@ -1,0 +1,10 @@
+account failure status 401 rendered request ID False
+author-cannot-lock positive and denial reached exact_permission_denied
+evaluator-self-review positive and denial reached independent_actor_required
+revoked-suspend positive and denial reached original_operation_current_permission_denied
+malformed epoch bool status 200 metadata released True provider visits 3
+malformed epoch int status 200 metadata released True provider visits 3
+malformed epoch dict status 200 metadata released True provider visits 3
+invalid stored actor bool lock row released True
+invalid stored actor int lock row released True
+ordinary lifecycle, historical verify, real logout passed

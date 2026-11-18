@@ -1,0 +1,12 @@
+original [84, 70, 772, 478, 28] complete order/type/value associations OK
+O207 [84, 70, 772, 478, 28] complete order/type/value associations OK
+O208 [84, 70, 772, 478, 28] complete order/type/value associations OK
+old readouts stable
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-review2-20261118T213341Z/additional-source-check.py", line 54, in <module>
+    exercise(c,'study_enforcement',c.study_enforcement,schema['x-study-enforcement'],list(leaves(schema['x-study-enforcement'])))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-review2-20261118T213341Z/additional-source-check.py", line 37, in exercise
+    assert hit==[1] and raw(actual)!=raw(expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

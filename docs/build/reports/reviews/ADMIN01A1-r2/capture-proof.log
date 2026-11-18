@@ -1,0 +1,5 @@
+baseline delayed-parent captured lines 0
+repaired delayed-parent captured lines 2
+adjacent delayed-parent captured lines 0
+before-readiness delay 5.4 child exit 0
+after-readiness delay 5.0 child exit -9

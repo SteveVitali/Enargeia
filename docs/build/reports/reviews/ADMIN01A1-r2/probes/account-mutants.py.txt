@@ -1,0 +1,38 @@
+from pathlib import Path
+import os,sys,subprocess,json,re,ast,shutil
+w=Path.cwd();control=w.parent;copy=w/'.venv'/'r2-mutations';copy.mkdir(exist_ok=True)
+env=dict(os.environ,PYTHONPATH=str(copy),PYTHONDONTWRITEBYTECODE='1',UV_OFFLINE='1',UV_PROJECT_ENVIRONMENT=str(w/'.venv'))
+env.pop('ENARGEIA_TEST_PG_DSN',None)
+py=str(w/'.venv/bin/python')
+def run(args):return subprocess.run(args,cwd=copy,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+def sub(src,old,new):
+ text=src.read_text();assert text.count(old)==1;src.write_text(text.replace(old,new))
+def check(label,module,fn,path,old,new,tids,expected):
+ src=copy/path;assert src.is_file() and not src.is_symlink()
+ contents=src.read_bytes()
+ script=f'import engine,importlib,pathlib; m=importlib.import_module("{module}"); root=pathlib.Path.cwd(); assert pathlib.Path(engine.__file__).resolve()==root/"engine/__init__.py"; assert pathlib.Path(m.__file__).resolve()==root/"{path}"; print(m.__file__)'
+ idr=run([py,'-c',script]);assert idr.returncode==0,idr.stdout
+ print(label,idr.stdout.strip(),flush=True)
+ try:
+  for mutate in (False,True):
+   if mutate:sub(src,old,new)
+   result=run([py,'-m','pytest','-q','--tb=line','--show-capture=no',*tids])
+   line=' '.join(x for x in result.stdout.splitlines() if re.search(r'\d+ (?:passed|failed)',x));print(label,('changed' if mutate else 'normal'),'exit',result.returncode, line[-320:],flush=True)
+   if mutate:assert result.returncode==1 and expected in result.stdout, line
+   else:assert result.returncode==0,line
+ finally:src.write_bytes(contents)
+
+
+identityfile='engine/foundation/fund03/identity.py'
+mod='engine.foundation.fund03.identity'
+test=['tests/engine/admin/admin01a1/test_mount.py::test_reset_checks_live_membership_before_commit_and_again_at_replay']
+for name,old in [('reset-issuance','                or self._sole_membership(principal) is None\n                or self.verified_mailbox'),('reset-replay','                or self._sole_membership(principal) is None\n            ):')]:
+ check(name,mod,'method',identityfile,old,old.replace('                or self._sole_membership(principal) is None\n',''),test,'failed')
+acc='engine/admin/admin01a1/accounts.py';mod='engine.admin.admin01a1.accounts'
+for label,old,new,target in [
+ ('cycle','    request.session.cycle_key()','    pass','test_signin_rotates_both_preauth_values_and_respects_safe_return'),
+ ('login-csrf','    rotate_token(request)\n    return (','    pass\n    return (','test_signin_rotates_both_preauth_values_and_respects_safe_return'),
+ ('logout','        identity.logout(request.session[SESSION], now)','        pass','test_session_rotation_and_revoke_reach_real_guards'),
+ ('terms','    if ref != dict(zip(keys, rt.terms, strict=True)):','    if False:','test_signup_refuses_before_delivery[wrong-version]'),
+ ('intent-session','or saved[:2] != [path, expected]','or saved[0] != path','test_recovery_intents_do_not_cross_session_or_shape'),
+ ]:check(label,mod,'form',acc,old,new,['tests/engine/admin/admin01a1/test_mount.py::'+target],'failed')

@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      ADMIN01A2          # not admitted until ADMIN01A1 independent review/audit closes
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: repairs delivered; complete fresh review and primitive audit pending
+blockedOn:       REVIEW ADMIN01A1: R2-01–09 repair, fresh recheck and blind primitive audit pending
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T21:57:56Z
+updatedAt:       2026-11-18T22:33:52Z
 ```
 
 ## OPEN FINDINGS
@@ -101,6 +101,8 @@ updatedAt:       2026-11-18T21:57:56Z
 - 2026-11-18T20:15:04Z · F-031 · B35 verification · ADMIN01A1 adds --volumes to the default session teardown. Author and fresh independent reviewer both exercised a real default pytest session, captured its own anonymous mount and confirmed the container and volume absent; removal of --volumes in an import-verified isolated copy killed the exact command regression. Independent evidence: reports/reviews/ADMIN01A1-r1/probes/teardown.log and teardown-mutant.log. B34 cleanup remains operator-reported under B40; no coordinator/user-resource cleanup was repeated. The B35 code/regression obligation is resolved at engineered/fixture level; unrelated ADMIN01A1 authorization findings still block the next ticket. · RESOLVED · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18T21:51:33Z · F-032 · from ADMIN01A1 full verification · Existing DATA00F0 test_a_shared_container_value_is_refused_quickly mixed buffered stdout.readline with timed communicate; controlled scheduling reproduced losing both exact refusal lines despite child exit0. First final run1849 passed/1 failed; later retry interrupted after255 passes, neither counted green. Root directed capture-only correction at2026-11-18T21:01:13Z; ADR-037 preserves the child program, exact assertions and five-second post-readiness bound. Deterministic fail-before/removal proof and final1851/20/3 pass are recorded in runs/ADMIN01A1.md; code88c3ea0, close3f15f864, PR24 CI pass. Owner: coordinator complete independent recheck, then record resolution. Product validator defect not established; no source/fixture/digest change. · OPEN pending independent recheck · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T22:33:52Z · F-032 · independent recheck and extension · Complete review2 confirms the assigned capture-only repair: original child/path/refusal assertions unchanged, delayed-parent proof passes, pre-ready5.4s allowed and post-ready stall killed at5s; removing the correction fails. Separate unchanged test_repair01c_second_audit.py reader loses its one result under the same controlled schedule (R2-09). Coordinator directs fresh repair2 to reuse bounded single-reader capture while preserving that sibling child, expected JSON and5s post-ready limit. No product validator defect established. Evidence: reports/reviews/ADMIN01A1-r2. · OPEN for adjacent sibling repair/recheck · harness: codex-desktop/model-not-exposed/coordinator
 
 ## GATE DECISIONS
 
@@ -305,3 +307,9 @@ updatedAt:       2026-11-18T21:57:56Z
 - 2026-11-18T21:55:37Z — ADMIN01A1 pause — B44 automatic readiness recheck passed: available7,647,641,600 bytes above B41 minimum and Docker29.1.3 responds. projectStatus IN_PROGRESS, pauseRequested false; prepared review2 admission634977, actual fresh runtime attestation remains required. PR24 OPEN at3f15f864 and main688c065d unchanged. Continue complete independent review then separate blind audit; no implementation replay, merge or next-ticket admission. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18T21:57:56Z — ADMIN01A1 repair — review: complete fresh independent review2 runtime attested before probe release: codex-cli/gpt-6.2-astra/headless, high configured, effective828400 from its own telemetry, server effort independently unverified. Startup exact3f15f864 in its own detached worktree matches the reviewed/passed product; admission634977 <700000. Available6,119,890,944 bytes above B41 minimum after B44 recheck. The role must complete all omitted first-review recovery/source/diff/category/provenance/mutation and author-rationale reconciliation, plus R1–R4/G1/F-032 recheck; author rationale stays withheld until independent findings. Separate blind primitive audit still follows. No review verdict or ADMIN01A2 admission is claimed. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T22:33:52Z — ADMIN01A1 external-state — SteveVitali merged PR24 at2026-11-18T22:18:12Z, headc1b73fba, merge/main30d240e60ae47991ca3b199adb39658024c25288. Verified main tree3404aec26e5d1e2bec8f80890c03b62c3207bb54 equals the pushed head; no off-stack product change or open PR. Literal ancestry false only for the known operator merge node. Repair2 continues approved r2 branch and creates a new follow-up PR to main, without merge/rebase/reset or editing merged23/24. Current c1 CI pass#24 check44406946931. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T22:33:52Z — ADMIN01A1 repair — review: complete independent review2 FAIL,5 major R2-01–05,3 moderate R2-06–08, adjacent test-only R2-09; exact reports/probes/hash manifest in reports/reviews/ADMIN01A1-r2. Frozen original hash1a1afa8aa8388bfba5777fa1c247c9eb07e1ba3adc787f9378ab17d00fdd7738 precedes rationale reconciliation. Independent1851 PG Python/20 Node/3 Chromium, clean lint and source/mutation checks pass, but adverse fixtures establish remaining defects. Specific R1–R4/G1 repairs and assigned F-032 fix independently confirmed; sibling capture repair now directed. Reviewer gpt-6.2-astra/high configured, effective828400, peak499408, exit0/no compaction; server effort unverified. Root verified43 product hashes atc1, preserved81 artifacts, removed owned worktree, confirmed original editable import. Fresh repair2 then fresh recheck and separate blind full-diff primitive audit; ADMIN01A2 stays held. Disk39.13GB and Docker29.1.3 ready under B41/B44. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T22:36:29Z — ADMIN01A1 repair — review: fresh repair2 prepared for all R2-01–09 under full implement-spec. Exact complete-run estimate695387 <700000 includes current full product/diff, sources/skills, full review2 evidence, recovery growth,131923 work/system reserve and8% margin. Initial707314 included the superseded partial-review1 evidence packet redundantly; that11044-token packet is no longer a required read because complete review2 independently reconciled it. No current source, regression, report, verification or closeout duty omitted. Runtime828400 remains to be attested before release; root monitors700k and stops rather than compacts. Brief/admission/runtime in planning/v09/dispatch/ADMIN01A1-repair2*. New follow-up PR→main after operator merge24; REVIEW hold and separate blind audit remain. · harness: codex-desktop/model-not-exposed/coordinator

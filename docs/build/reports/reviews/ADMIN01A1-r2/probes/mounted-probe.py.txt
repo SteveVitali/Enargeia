@@ -1,0 +1,31 @@
+import sys,pathlib,os,json,secrets,threading
+from wsgiref.simple_server import make_server
+from engine.admin.admin01a1.__main__ import PrivateRequestHandler
+from engine.admin.admin01a1.reader import GrantScope,Subject
+from engine.admin.admin01a1.catalog import catalog
+from engine.admin.admin01a1.runtime import runtime
+from django.core.wsgi import get_wsgi_application
+os.environ['DJANGO_SETTINGS_MODULE']='engine.admin.admin01a1.settings'
+with make_server('localhost',0,None,handler_class=PrivateRequestHandler) as server:
+ os.environ['ENARGEIA_WORKBENCH_PORT']=str(server.server_port);server.set_app(get_wsgi_application())
+ rt=runtime();identity=rt.identity;pw=secrets.token_urlsafe(32)
+ mailbox='review-fixture@example.invalid'
+ d=identity.begin_signup(mailbox,rt.now(),'local');ids=identity.verify_mailbox(d.code,pw,'fixture-established',rt.now())
+ book=json.loads(pathlib.Path('docs/design/engine-phase2/E201-capabilities.json').read_text())
+ keys=json.loads(pathlib.Path('docs/build/planning/v09/operation-owners.json').read_text())
+ key=max(keys,key=len)
+ chosen=frozenset(('arch_c01_4',key))
+ perms=frozenset(op['permission'] for cap in book['capabilities'] for op in cap['operations'] if op['operation_id'] in chosen)
+ class Fixture:
+  def available(self,tenant,now):return tenant==ids['tenant_id']
+  def current(self,ctx,realm,now):
+   if ctx.principal_id==ids['principal_id'] and ctx.tenant_id==ids['tenant_id']:
+    return GrantScope(ctx.principal_id,ctx.tenant_id,ctx.principal_scope_ref,realm,'workbench_registration',chosen,perms,'current',ctx.expires_at,True,True,True)
+  def visible_capabilities(self,scope):return frozenset(c['id'] for c in book['capabilities'])
+  def subject(self,scope,key):return Subject()
+  def evidence(self,scope,cap):return None
+ rt.provider=identity.control=Fixture()
+ threading.Thread(target=server.serve_forever,daemon=True).start()
+ print(json.dumps([server.server_port,mailbox,pw,key]),flush=True)
+ sys.stdin.readline()
+ server.shutdown()

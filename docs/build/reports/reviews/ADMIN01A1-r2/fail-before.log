@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/../fail-before.py", line 8, in <module>
+    t=c/f;assert not t.is_symlink() and t.read_bytes()==(w/f).read_bytes()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

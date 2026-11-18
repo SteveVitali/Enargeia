@@ -1,0 +1,31 @@
+from pathlib import Path
+import os,shutil,subprocess,re
+w=Path.cwd();c=w/'.venv/r2-mutations';front=c/'frontend'
+if front.is_symlink():
+ assert front.resolve()==w/'frontend'
+ front.unlink()
+front.mkdir(exist_ok=True)
+for f in subprocess.check_output(['git','ls-files','frontend'],text=True).splitlines():
+ t=c/f;t.parent.mkdir(parents=True,exist_ok=True);t.write_bytes((w/f).read_bytes())
+for dst,source in [(c/'.venv',w/'.venv'),(front/'node_modules',w/'frontend/node_modules')]:
+ if not dst.exists():dst.symlink_to(source)
+env=dict(os.environ,PYTHONPATH=str(c),npm_config_offline='true',UV_PROJECT_ENVIRONMENT=str(w/'.venv'),PYTHONDONTWRITEBYTECODE='1')
+ident=subprocess.check_output([str(w/'.venv/bin/python'),'-c','from pathlib import Path;from engine.admin.admin01a1 import urls;assert Path(urls.__file__).resolve()==Path.cwd()/"engine/admin/admin01a1/urls.py"; print(urls.__file__)'],cwd=c,env=env,text=True)
+print('mounted python',ident.strip());print('frontend',front.resolve())
+def run(args):return subprocess.run(args,env=env,cwd=front,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+def test(path,before,after,cmd):
+ assert shutil.disk_usage(c).free>=5_000_000_000
+ t=front/path;original=t.read_text();assert original.count(before)==1
+ try:
+  for mutant in [False,True]:
+   if mutant:t.write_text(original.replace(before,after))
+   r=run(cmd)
+   summaries=[l for l in r.stdout.splitlines() if re.search(r'\b[0-9]+ (?:passed|failed)|ℹ (?:pass|fail) ',l)]
+   print(path,before[:42],('removed' if mutant else 'baseline'),'exit',r.returncode,' '.join(summaries),flush=True)
+   assert (r.returncode==1 if mutant else r.returncode==0)
+ finally:t.write_text(original)
+test('src/client.ts','v.version === binding.version &&','', ['node','--test','--test-name-pattern','registration binds empty and populated','tests/client.test.ts'])
+test('src/client.ts','v.policy_epoch.length > 0 &&','', ['node','--test','--test-name-pattern','registration binds empty and populated','tests/client.test.ts'])
+test('src/client.ts','epoch !== this.policyEpoch','false', ['node','--test','--test-name-pattern','a new current epoch discards','tests/client.test.ts'])
+assert run(['npm','run','build']).returncode==0
+test('tests/shell.spec.ts','document.documentElement.style.fontSize = "200%"','document.documentElement.style.fontSize = "100%"',['npm','run','test:browser','--','--grep','same browser account lifecycle'])
