@@ -24,6 +24,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Final
 
 from engine.foundation.fund02 import cjson
@@ -95,6 +96,25 @@ F2: Final = SchemaDocument(
     root="/design_schema",
 )
 J0_DOCUMENTS: Final = (C201, C202, D201, F2)
+
+# The only nested-root schema documents and the exact URI each one is registered under, by
+# (repository path, schema root). A nested root has no ``$id`` of its own, so its version suffix
+# alone cannot prove its identity (E1-07-001); another nested-root document needs an ADR first.
+NESTED_ROOT_URIS: Final = MappingProxyType({(F2.path, F2.root): F2.uri})
+
+
+def nested_root_problems(document: SchemaDocument) -> list[str]:
+    """A nested-root document must be declared above, under exactly its declared URI."""
+    if not document.root:
+        return []
+    declared = NESTED_ROOT_URIS.get((document.path, document.root))
+    if declared is None:
+        return [f"{document.path}{document.root}: undeclared nested schema root (needs an ADR)"]
+    if document.uri != declared:
+        return [
+            f"{document.path}{document.root}: URI {document.uri} is not the declared {declared}"
+        ]
+    return []
 
 
 @dataclass(frozen=True, slots=True)

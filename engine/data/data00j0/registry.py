@@ -16,7 +16,12 @@ way). Every build and extension is all-or-nothing and refuses:
 
 Lookups are read-only and return fresh copies. ``$ref`` resolution is offline only: a fragment
 in the same document, a relative file path resolved against the referencing document's
-repository directory, or an absolute registered document URI. Nothing is fetched.
+repository directory, or an absolute registered document URI. Nothing is fetched. A target must
+be a JSON Schema (an object or a boolean), and a relative file ``$ref`` may not name a nested-root
+document (F2 ``P01_contract.json``): RFC 3986 would resolve its fragment against the file root,
+while the projections resolve it against the nested root, so a body reaches F2 by its URI
+(``urn:enargeia:schema:F2:1.0.0#...``) instead (ADR-022). A nested-root document must carry exactly
+its declared URI (``sources.NESTED_ROOT_URIS``).
 
 Static schema conformance only: no instance is validated here (the composed validator is
 DATA00F0's), and nothing grants runtime eligibility, source truth or current authorization.
@@ -26,9 +31,9 @@ from __future__ import annotations
 
 import copy
 import posixpath
+import threading
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from functools import cache
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final, NoReturn
@@ -37,7 +42,14 @@ from engine.foundation.fund02.cjson import Json
 
 from .pointer import PointerError, resolve_pointer, value_problems
 from .shape import refs, shape_problems
-from .sources import REPO_ROOT, LoadedDocument, SchemaDocument, load_document, read_document
+from .sources import (
+    REPO_ROOT,
+    LoadedDocument,
+    SchemaDocument,
+    load_document,
+    nested_root_problems,
+    read_document,
+)
 
 REGISTRAR: Final = "DATA00J0"
 QUALIFICATION: Final = (
@@ -269,6 +281,12 @@ class SchemaRegistry:
                 posixpath.join(posixpath.dirname(entry.document.path), target_uri)
             )
             document = self._registered(path=joined, ref=ref, owner=entry)
+            if document.root:
+                raise SchemaLookupError(
+                    f"{entry.uri}: $ref {ref!r} is a file reference into the nested-root document "
+                    f"{document.path} (schema root {document.root}); its fragment is ambiguous "
+                    f"between the file root and the schema root: use {document.uri}#..."
+                )
         # The longest registered entry at or above the target pointer.
         candidate = fragment
         while True:
@@ -276,9 +294,14 @@ class SchemaRegistry:
             if found is not None:
                 rest = fragment[len(candidate) :]
                 try:
-                    resolve_pointer(found._body, rest)
+                    target = resolve_pointer(found._body, rest)
                 except PointerError as exc:
                     raise SchemaLookupError(f"{entry.uri}: $ref {ref!r}: {exc}") from None
+                if not isinstance(target, dict | bool):
+                    raise SchemaLookupError(
+                        f"{entry.uri}: $ref {ref!r} lands on a {type(target).__name__}, "
+                        "not a JSON Schema (object or boolean)"
+                    )
                 return ResolvedRef(found, rest)
             if not candidate:
                 raise SchemaLookupError(f"{entry.uri}: $ref {ref!r} names no registered schema")
@@ -339,6 +362,8 @@ class SchemaRegistry:
                 problems.append(
                     f"{document.path}: identity {document} differs from registered {same}"
                 )
+        for document in documents[len(self._documents) :]:
+            problems.extend(nested_root_problems(document))
         if problems:
             raise SchemaRegistrationError("document-identity", problems)
 
@@ -443,9 +468,28 @@ def register(
     return EMPTY.extend(registrar, selections, root=root, sources=sources)
 
 
-@cache
-def j0_registry() -> SchemaRegistry:
-    """DATA00J0's registry of its 114 selections, built once from the pinned original bytes."""
-    from .selections import J0_SELECTIONS
+_J0_LOCK: Final = threading.Lock()
+_j0: SchemaRegistry | None = None
 
-    return register(REGISTRAR, [Selection(d, s) for d, s in J0_SELECTIONS])
+
+def j0_registry() -> SchemaRegistry:
+    """DATA00J0's registry of its 114 selections, built exactly once (also on concurrent first
+    access: the build runs under a lock) from the pinned original bytes."""
+    global _j0
+    registry = _j0
+    if registry is None:
+        with _J0_LOCK:
+            registry = _j0
+            if registry is None:
+                from .selections import J0_SELECTIONS
+
+                registry = register(REGISTRAR, [Selection(d, s) for d, s in J0_SELECTIONS])
+                _j0 = registry
+    return registry
+
+
+def _reset_for_tests() -> None:
+    """Forget the built J0 registry so a test can observe a first build (tests only)."""
+    global _j0
+    with _J0_LOCK:
+        _j0 = None

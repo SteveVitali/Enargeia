@@ -19,7 +19,7 @@ from engine.foundation.fund02.producers import (
     verify_native_handle,
 )
 from engine.foundation.fund02.profiles import digest
-from engine.foundation.fund02.refs import C202ArtifactRef, NativeRef, PortNativeRef, VersionRef
+from engine.foundation.fund02.refs import NativeRef, PortNativeRef, VersionRef
 
 
 def test_producer_codecs_are_registered_exactly(c202_contracts: Any, d201_fixtures: Any) -> None:
@@ -104,10 +104,5 @@ def test_native_handle_binding_and_its_negatives(d201_fixtures: Any) -> None:
         verify_native_handle(ref, body, "0" * 64)
 
 
-def test_fixture_identity_accepts_a_c202_artifact_ref() -> None:
-    body = {"program": "synthetic", "n": 1, "x": 1.5}
-    hex_digest = producers.fixture_python_json_ascii_sha256(body)
-    ref = C202ArtifactRef("program-1", "1", "SemanticProgram", "1", hex_digest)
-    assert verify_fixture_identity(ref, body) == hex_digest
-    with pytest.raises(BindingError):
-        verify_fixture_identity(ref, {**body, "n": 2})
+# The former tautological C202 self-hash test is replaced by the decisive journey-record tests in
+# test_e1_repairs.py (REPAIR01B, E1-04-001).

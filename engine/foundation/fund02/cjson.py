@@ -15,6 +15,17 @@ normalized. Decimal quantities carried as JSON strings stay exactly as written.
 
 Hash verification runs over these bytes before any JSONB storage: a JSONB rendering is not the
 preimage (PostgreSQL silently keeps the last duplicate key and reorders keys).
+
+Two bounds keep the codec closed and independent of the caller's stack (ADR-022):
+
+* ``encode`` refuses a number whose canonical token would be longer than ``MAX_NUMERIC_TOKEN``,
+  so every output ``encode`` produces parses again and ``canonicalize`` is idempotent wherever it
+  succeeds. (A 4096-character input token can canonicalize to up to 4102 characters; D201 section
+  4.2 fixes the parse bound at 4096, so the refusal is on the encode side.)
+* ``parse`` and ``encode`` both refuse nesting deeper than ``MAX_NESTING_DEPTH`` containers with
+  ``reject_nesting_depth``, by an explicit count (``parse`` scans the text before decoding;
+  ``encode`` is iterative), never from interpreter recursion. This is an implementation limit:
+  D201 section 4.2 states none.
 """
 
 from __future__ import annotations
@@ -28,6 +39,10 @@ from typing import Final, NoReturn
 
 CODEC_ID: Final = "engine-cjson/1"
 MAX_NUMERIC_TOKEN: Final = 4096
+# Containers (arrays and objects) enclosing the deepest value: ``[]`` is 1, ``[[]]`` is 2. Not a
+# D201 rule: an implementation limit, far above the deepest committed design document (19 levels
+# at REPAIR01B) and equal to common cross-runtime defaults (ADR-022; D-FUND02-2 corpus).
+MAX_NESTING_DEPTH: Final = 128
 _BOM: Final = b"\xef\xbb\xbf"
 _NUMBER_TOKEN: Final = re.compile(r"(-)?(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?")
 
@@ -181,6 +196,7 @@ def parse(data: bytes) -> Json:
         text = raw.decode("utf-8", errors="strict")
     except UnicodeDecodeError as exc:
         _reject("reject_invalid_utf8", str(exc))
+    _check_nesting(text)
     try:
         value: Json = json.loads(
             text,
@@ -191,10 +207,26 @@ def parse(data: bytes) -> Json:
         )
     except json.JSONDecodeError as exc:
         _reject("reject_invalid_json", str(exc))
-    except RecursionError:
-        _reject("reject_nesting_depth", "JSON nesting exceeds the interpreter limit")
     _walk_strings(value)
     return value
+
+
+# A JSON string (an unterminated one runs to the end of the text) or one structural bracket.
+_STRING_OR_BRACKET: Final = re.compile(r'"[^"\\]*(?:\\.[^"\\]*)*"?|[\[\]{}]', re.DOTALL)
+
+
+def _check_nesting(text: str) -> None:
+    """Refuse text that opens more than ``MAX_NESTING_DEPTH`` containers at once, before any
+    recursive decoding runs (brackets inside strings are not structure)."""
+    depth = 0
+    for match in _STRING_OR_BRACKET.finditer(text):
+        token = match.group()
+        if token in "[{":
+            depth += 1
+            if depth > MAX_NESTING_DEPTH:
+                _reject("reject_nesting_depth", f"nesting deeper than {MAX_NESTING_DEPTH}")
+        elif token in "]}":
+            depth -= 1
 
 
 _ESCAPES: Final = str.maketrans(
@@ -209,55 +241,90 @@ def _encode_string(text: str, out: list[str]) -> None:
     out.append('"')
 
 
-def _encode(value: JsonValue, out: list[str]) -> None:
-    if value is None:
-        out.append("null")
-    elif value is True:
-        out.append("true")
-    elif value is False:
-        out.append("false")
-    elif isinstance(value, str):
-        _encode_string(value, out)
-    elif isinstance(value, JsonNumber):
-        out.append(value.canonical())
-    elif isinstance(value, int):
-        out.append(JsonNumber.from_int(value).canonical())
-    elif isinstance(value, Decimal):
-        out.append(JsonNumber.from_decimal(value).canonical())
-    elif isinstance(value, float):
-        _reject("reject_binary_float", "binary floating point is never encoded; use JsonNumber")
-    elif isinstance(value, dict | Mapping):  # dict first: the ABC check is slow
+def _number_token(value: JsonNumber) -> str:
+    token = value.canonical()
+    if len(token) > MAX_NUMERIC_TOKEN:
+        _reject(
+            "reject_numeric_token_limit",
+            f"canonical numeric token of {len(token)} characters exceeds {MAX_NUMERIC_TOKEN}",
+        )
+    return token
+
+
+@dataclass(frozen=True, slots=True)
+class _Emit:
+    """Literal output queued on the encoder's work stack (keeps it apart from string values)."""
+
+    text: str
+
+
+def _encode(root: JsonValue, out: list[str]) -> None:
+    """Depth-first canonical encoding with an explicit work stack (no recursion), so the result
+    and every refusal are the same whatever the caller's stack depth."""
+    stack: list[tuple[JsonValue, int] | _Emit] = [(root, 0)]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, _Emit):
+            out.append(item.text)
+            continue
+        value, depth = item
+        if value is None:
+            out.append("null")
+        elif value is True:
+            out.append("true")
+        elif value is False:
+            out.append("false")
+        elif isinstance(value, str):
+            _encode_string(value, out)
+        elif isinstance(value, JsonNumber):
+            out.append(_number_token(value))
+        elif isinstance(value, int):
+            out.append(_number_token(JsonNumber.from_int(value)))
+        elif isinstance(value, Decimal):
+            out.append(_number_token(JsonNumber.from_decimal(value)))
+        elif isinstance(value, float):
+            _reject("reject_binary_float", "binary floating point is never encoded; use JsonNumber")
+        elif isinstance(value, dict | Mapping | list | tuple):
+            if depth >= MAX_NESTING_DEPTH:
+                _reject("reject_nesting_depth", f"nesting deeper than {MAX_NESTING_DEPTH}")
+            stack.extend(reversed(_container_work(value, depth + 1)))
+        else:
+            _reject("reject_unsupported_type", f"{type(value).__name__} is not a JSON value")
+
+
+def _container_work(
+    value: Mapping[str, JsonValue] | Sequence[JsonValue], depth: int
+) -> list[tuple[JsonValue, int] | _Emit]:
+    """The output of one container in order: punctuation as ``_Emit``, members as work items."""
+    work: list[tuple[JsonValue, int] | _Emit] = []
+    if isinstance(value, dict | Mapping):  # dict first: the ABC check is slow
         keys = list(value)
         for key in keys:
             if not isinstance(key, str):
                 _reject("reject_non_string_key", f"object key {key!r} is not a string")
             _check_scalar_text(key)
-        out.append("{")
+        work.append(_Emit("{"))
         for index, key in enumerate(sorted(keys)):
-            if index:
-                out.append(",")
-            _encode_string(key, out)
-            out.append(":")
-            _encode(value[key], out)
-        out.append("}")
-    elif isinstance(value, list | tuple):
-        out.append("[")
-        for index, item in enumerate(value):
-            if index:
-                out.append(",")
-            _encode(item, out)
-        out.append("]")
+            text: list[str] = [","] if index else []
+            _encode_string(key, text)
+            text.append(":")
+            work.append(_Emit("".join(text)))
+            work.append((value[key], depth))
+        work.append(_Emit("}"))
     else:
-        _reject("reject_unsupported_type", f"{type(value).__name__} is not a JSON value")
+        work.append(_Emit("["))
+        for index, member in enumerate(value):
+            if index:
+                work.append(_Emit(","))
+            work.append((member, depth))
+        work.append(_Emit("]"))
+    return work
 
 
 def encode(value: JsonValue) -> bytes:
     """The engine-cjson/1 canonical bytes of ``value``."""
     out: list[str] = []
-    try:
-        _encode(value, out)
-    except RecursionError:
-        _reject("reject_nesting_depth", "JSON nesting exceeds the interpreter limit")
+    _encode(value, out)
     return "".join(out).encode("utf-8")
 
 

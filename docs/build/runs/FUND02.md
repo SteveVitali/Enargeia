@@ -154,3 +154,9 @@ deferrals, ADRs, deviations); the gap table and evidence log above back every ro
   (source erratum candidate); three profiles without a source expected hash; the stdlib-json
   derivation recipe in the FUND02 packet; three postgis containers from before this session were
   left running on the machine (not created or touched by this run).
+
+## Dated note — 2026-11-18T01:03:29Z (REPAIR01B, E1-04-006; appended, nothing above edited)
+
+Written by REPAIR01B (devin-cli/claude-opus-5-5/subagent). Two claims in this ledger overstate what FUND02 verified:
+- **"C202 ArtifactRef fixture identities reproduced"** (the AC1/ADR-007 §7 reading that the 21 fixture identities include C202 ArtifactRefs): the 21 reproduced identities are all D201 VersionRefs. No C202 ArtifactRef record verified as a full record: `verify_fixture_identity` hashed the whole body (own `/artifact/digest` included), while C202 `/x_digest_contract/logical_subject` excludes only `artifact.digest`; only SEM00F's pre-stripped call passed. REPAIR01B repaired it (ADR-022): 66 of the 71 C202 records carrying a 64-hex `/artifact/digest` now verify; the 5 named in ADR-022 are refused by design.
+- **"m8 fixed"** (review item m8, "fixture identity ref types → VersionRef | C202ArtifactRef"): only the accepted ref types were widened; the C202 subject was not, so m8 was not fixed in substance until REPAIR01B. Also, the "codec-marker checker" for m4 was a substring heuristic that missed split, aliased and computed shapes (E1-04-004/007); REPAIR01B replaced it with an AST guard.
