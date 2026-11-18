@@ -1,0 +1,13 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   AssertionError: assert None is not None
+     +  where None = context_problem(SecurityContext(principal_id='prn_e4c6f99042f524ee03af7b7da981932f', tenant_id='tnt_d220c3482cafc050b0436adfa75fdbd1',..., 11, 18, 23, 36, 52, 338837, tzinfo=datetime.timezone.utc), owner_delegation_ref=None, source='trusted_authenticator'), CurrentAuthority(readable=True, principal_state='active', principal_generation=1, membership_state='active', membershi...e='tenant_owner', principal_scope_ref='psr_8d57bd39fee4c3df76604e8a63e2e960fcfb358ac7ac23e6', tenant_auth_generation=0), datetime.datetime(2026, 11, 18, 23, 6, 52, 338837, tzinfo=datetime.timezone.utc))
+     +    where CurrentAuthority(readable=True, principal_state='active', principal_generation=1, membership_state='active', membershi...e='tenant_owner', principal_scope_ref='psr_8d57bd39fee4c3df76604e8a63e2e960fcfb358ac7ac23e6', tenant_auth_generation=0) = current_authority(SecurityContext(principal_id='prn_e4c6f99042f524ee03af7b7da981932f', tenant_id='tnt_d220c3482cafc050b0436adfa75fdbd1',..., 11, 18, 23, 36, 52, 338837, tzinfo=datetime.timezone.utc), owner_delegation_ref=None, source='trusted_authenticator'))
+     +      where current_authority = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104357890>.current_authority
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:277: AssertionError: assert None is not None
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_replacing_owner_during_password_check_retires_old_verifier
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_tenant_binding_is_current_for_session_and_release
+2 failed, 24 deselected in 0.68s

@@ -1,0 +1,5 @@
+account target 100% [ 16, 288, 44 ]
+account target 200% [ 32, 288, 112 ]
+served js 632bba035af344fc959ad3f0b9919e3a2782418ff7d54bdeee860021af407a63
+served css e8203ac5b7058be89e1ee7be1a5370884a3f004063c727cf2835f6df09511457
+Chromium 156.0.8078.4 signup/verify/reset generations 1/2; old password refused; focused request ID; default 503, positive API/UI equality; width [ 320, 320 ] keyboard focus restored; permission loss cleared; logout; outside requests 0

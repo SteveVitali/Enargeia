@@ -1,0 +1,13 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+E   Failed: malformed epoch reached operation check
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:571: Failed: malformed epoch reached operation check
+E   Failed: malformed epoch reached operation check
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:571: Failed: malformed epoch reached operation check
+E   Failed: malformed epoch reached operation check
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:571: Failed: malformed epoch reached operation check
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[later_chunk]
+3 failed, 82 deselected in 1.70s

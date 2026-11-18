@@ -1,0 +1,366 @@
+uv run pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/stevenvitali/Enargeia
+configfile: pyproject.toml
+testpaths: tests
+collected 1934 items
+
+tests/engine/admin/admin01a1/test_catalog.py .................           [  0%]
+tests/engine/admin/admin01a1/test_mount.py ............................. [  2%]
+...................                                                      [  3%]
+tests/engine/admin/admin01a1/test_owner_eligibility.py ................. [  4%]
+......                                                                   [  4%]
+tests/engine/admin/admin01a1/test_reader.py ............................ [  5%]
+.................................................................        [  9%]
+tests/engine/data/data00f0/test_adapter.py ............................. [ 10%]
+..                                                                       [ 10%]
+tests/engine/data/data00f0/test_companion.py .............               [ 11%]
+tests/engine/data/data00f0/test_consumers.py ........................... [ 13%]
+.............                                                            [ 13%]
+tests/engine/data/data00f0/test_e1_repairs.py .......................... [ 15%]
+............                                                             [ 15%]
+tests/engine/data/data00f0/test_registry.py ...............              [ 16%]
+tests/engine/data/data00f0/test_repair01c_final_recheck.py ............. [ 17%]
+....                                                                     [ 17%]
+tests/engine/data/data00f0/test_repair01c_recheck.py ................... [ 18%]
+.......                                                                  [ 18%]
+tests/engine/data/data00f0/test_repair01c_second_audit.py .............. [ 19%]
+................                                                         [ 20%]
+tests/engine/data/data00f0/test_validator.py ........................... [ 21%]
+........                                                                 [ 22%]
+tests/engine/data/data00f1/test_a3.py .............................      [ 23%]
+tests/engine/data/data00f1/test_adverse.py ............................  [ 24%]
+tests/engine/data/data00f1/test_corpus.py ..............                 [ 25%]
+tests/engine/data/data00f1/test_ownership.py ..                          [ 25%]
+tests/engine/data/data00f1/test_recheck.py ......                        [ 26%]
+tests/engine/data/data00f1/test_review.py ..................             [ 27%]
+tests/engine/data/data00f1/test_second_audit.py ........................ [ 28%]
+........                                                                 [ 28%]
+tests/engine/data/data00j0/test_adverse.py ..........................    [ 30%]
+tests/engine/data/data00j0/test_catalog_pg.py .                          [ 30%]
+tests/engine/data/data00j0/test_companion.py ......                      [ 30%]
+tests/engine/data/data00j0/test_consumers.py ........................... [ 31%]
+.....                                                                    [ 32%]
+tests/engine/data/data00j0/test_e1_repairs.py .......................... [ 33%]
+...                                                                      [ 33%]
+tests/engine/data/data00j0/test_registry.py ....................         [ 34%]
+tests/engine/data/data00j0/test_second_audit.py ...............          [ 35%]
+tests/engine/data/data00j0/test_shape.py ..............................  [ 36%]
+tests/engine/data/data00j0/test_sources.py ...................           [ 37%]
+tests/engine/data/data00j0/test_strictness.py ................           [ 38%]
+tests/engine/foundation/amend01/test_apply_pg.py ..............Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/main.py", line 333, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+                         ~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/main.py", line 387, in _main
+    config.hook.pytest_runtestloop(session=session)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/logging.py", line 829, in pytest_runtestloop
+    return (yield)  # Run all the tests.
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/terminal.py", line 723, in pytest_runtestloop
+    result = yield
+             ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/main.py", line 411, in pytest_runtestloop
+    item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/warnings.py", line 75, in pytest_runtest_protocol
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/assertion/__init__.py", line 212, in pytest_runtest_protocol
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/unittest.py", line 610, in pytest_runtest_protocol
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/faulthandler.py", line 102, in pytest_runtest_protocol
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 118, in pytest_runtest_protocol
+    runtestprotocol(item, nextitem=nextitem)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 139, in runtestprotocol
+    reports.append(call_and_report(item, "call", log))
+                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 249, in call_and_report
+    call = CallInfo.from_call(
+        lambda: runtest_hook(item=item, **kwds),
+        when=when,
+        reraise=get_reraise_exceptions(item.config),
+    )
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 361, in from_call
+    result: TResult | None = func()
+                             ~~~~^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 250, in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/logging.py", line 878, in pytest_runtest_call
+    yield
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/capture.py", line 906, in pytest_runtest_call
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 184, in pytest_runtest_call
+    item.runtest()
+    ~~~~~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/python.py", line 1798, in runtest
+    self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/python.py", line 187, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/Users/stevenvitali/Enargeia/tests/engine/foundation/amend01/test_apply_pg.py", line 309, in test_the_verifier_reports_each_tampering
+    require_amended_installation(amended_conn, amended_db.binding)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/engine/foundation/amend01/installer.py", line 156, in require_amended_installation
+    report = verify_amended_installation(conn, binding)
+  File "/Users/stevenvitali/Enargeia/engine/foundation/amend01/installer.py", line 129, in verify_amended_installation
+    pre = _pre_state(conn, binding)
+  File "/Users/stevenvitali/Enargeia/engine/foundation/amend01/installer.py", line 277, in _pre_state
+    conn.execute(statement.encode())
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 304, in execute
+    raise ex.with_traceback(None)
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/main.py", line 347, in wrap_session
+    config.hook.pytest_keyboard_interrupt(excinfo=excinfo)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/terminal.py", line 1051, in pytest_keyboard_interrupt
+    self._keyboardinterrupt_memo = excinfo.getrepr(funcargs=True)
+                                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/_code/code.py", line 784, in getrepr
+    return fmt.repr_excinfo(self)
+           ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/_code/code.py", line 1243, in repr_excinfo
+    reprtraceback = self.repr_traceback(excinfo_)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/_code/code.py", line 1160, in repr_traceback
+    self.repr_traceback_entry(entry, excinfo if last == entry else None)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/_code/code.py", line 1090, in repr_traceback_entry
+    source = self._getentrysource(entry)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/_code/code.py", line 926, in _getentrysource
+    source = entry.getsource(self.astcache)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/_code/code.py", line 304, in getsource
+    astnode, _, end = getstatementrange_ast(
+                      ~~~~~~~~~~~~~~~~~~~~~^
+        self.lineno, source, astnode=astnode
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/_code/source.py", line 225, in getstatementrange_ast
+    with warnings.catch_warnings():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/warnings.py", line 509, in __exit__
+    def __exit__(self, *exc_info):
+    
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/bin/pytest", line 10, in <module>
+    sys.exit(_console_main())
+             ~~~~~~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 286, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 262, in _main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/main.py", line 380, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/main.py", line 368, in wrap_session
+    config.hook.pytest_sessionfinish(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        session=session, exitstatus=session.exitstatus
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/logging.py", line 901, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/terminal.py", line 992, in pytest_sessionfinish
+    result = yield
+             ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/warnings.py", line 104, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 112, in pytest_sessionfinish
+    session._setupstate.teardown_exact(None)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 579, in teardown_exact
+    raise exceptions[0]
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 568, in teardown_exact
+    fin()
+    ~~~^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/fixtures.py", line 1235, in finish
+    raise exceptions[0]
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/fixtures.py", line 1225, in finish
+    fin()
+    ~~~^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/_pytest/fixtures.py", line 1083, in _teardown_yield_fixture
+    next(it)
+    ~~~~^^^^
+  File "/Users/stevenvitali/Enargeia/tests/engine/foundation/amend01/test_apply_pg.py", line 67, in amended_conn
+    conn.rollback()
+    ~~~~~~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 314, in rollback
+    self.wait(self._rollback_gen())
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 495, in wait
+    return waiting.wait(
+           ~~~~~~~~~~~~^
+        gen, self.pgconn.socket, interval=interval, timeout=timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "psycopg_binary/_psycopg/waiting.pyx", line 227, in psycopg_binary._psycopg.wait_c
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/psycopg/_connection_base.py", line 617, in _rollback_gen
+    yield from self._exec_command(b"ROLLBACK")
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/psycopg/_connection_base.py", line 474, in _exec_command
+    self.pgconn.send_query(command)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "psycopg_binary/pq/pgconn.pyx", line 310, in psycopg_binary.pq.PGconn.send_query
+psycopg.OperationalError: sending query failed: another command is already in progress
+another command is already in progress
+another command is already in progress
+make: *** [test] Error 1

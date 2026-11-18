@@ -1,0 +1,80 @@
+from pathlib import Path
+import os, subprocess, hashlib, json
+d=Path(__file__).resolve().parent; w=(d/'verification').resolve(); py=w/'.venv/bin/python'
+env={**os.environ,'PYTHONPATH':str(w),'UV_PROJECT_ENVIRONMENT':str(w/'.venv'),'PYTHONDONTWRITEBYTECODE':'1'}
+h='tests/harness/anonymous_volume.py'; pg='tests/conftest.py'; child='tests/engine/data/data00f0/child_output.py'
+t='engine/admin/admin01a1/templates/account.html'; urls='engine/admin/admin01a1/urls.py'
+fields='tests/engine/admin/admin01a1/test_mount.py'
+teardown='tests/test_pg_teardown.py'
+capture='tests/engine/data/data00f0/test_e1_repairs.py';sibling='tests/engine/data/data00f0/test_repair01c_second_audit.py'
+run="""
+from pathlib import Path
+import importlib.util,sys,builtins,pytest
+root=Path.cwd()
+kind,rel,target=sys.argv[1:]
+import engine
+assert Path(engine.__file__).resolve()==root/'engine/__init__.py'
+seen=[]
+def site(file):
+    p=Path(file).resolve()
+    assert p.is_relative_to(root),p
+    seen.append(str(p))
+    return False
+builtins.r2_site=site
+if kind=='template':
+    import django.shortcuts
+    original=django.shortcuts.render
+    def render(request,name,*args,**kw):
+        if name=='account.html':
+            from django.template.loader import get_template
+            path=Path(get_template(name).origin.name)
+            assert path.resolve()==root/rel
+            site(path)
+        return original(request,name,*args,**kw)
+    django.shortcuts.render=render
+else:
+    spec=importlib.util.find_spec(rel[:-3].replace('/','.'))
+    assert Path(spec.origin).resolve()==root/rel
+result=pytest.main(['-q','--tb=line','--show-capture=no',target])
+print('REACHED',set(seen),len(seen),int(result))
+sys.exit(0 if result==pytest.ExitCode.TESTS_FAILED and seen else 1)
+"""
+def replace(text,old,new):
+ assert text.count(old)==1,old
+ return text.replace(old,new)
+cases=[]
+def add(name,path,change,target,kind='python'):
+ cases.append((name,path,change,target,kind))
+def old_probe(_):
+ source=subprocess.check_output(['git','show','3f15f864:'+h],cwd=w,text=True)
+ return replace(source,'mounts = json.loads(original(', 'r2_site(plugin.__file__)\n            mounts = json.loads(original(')
+add('observer-inspect',h,old_probe,teardown+'::test_failed_mount_observation_cleans_up_the_created_container[inspect]')
+add('observer-write',h,old_probe,teardown+'::test_failed_mount_observation_cleans_up_the_created_container[write]')
+add('explicit-volumes',pg,lambda x:replace(x,'["docker", "rm", "--force", "--volumes", container]','["docker", "rm", "--force", (r2_site(__file__) or container)]'),teardown+'::test_session_removes_its_container_and_anonymous_volumes')
+def mixed(x):return replace(x,'return process.stdout.read()','return r2_site(__file__) or process.communicate(timeout=5)[0]')
+add('same-reader-old-case',child,mixed,capture+'::test_ready_child_output_is_preserved_when_the_writer_finishes_first')
+add('same-reader-row',child,mixed,sibling+'::test_shared_row_writer_can_finish_before_parent_reads')
+add('post-ready-bound',child,lambda x:replace(x,'process.wait(timeout=5)','process.wait(timeout=(r2_site(__file__) or 6))'),capture+'::test_child_timeout_starts_at_readiness_and_reaps_a_stall[False]')
+for name,old,new,target in [
+ ('diagnostic-id','Request ID: {{ request_id }}','',fields+'::test_account_error_has_safe_request_id_and_actionable_target'),
+ ('error-target','href="#{{ error_target }}"','href="#account-form"',fields+'::test_lost_session_error_links_to_the_present_signin_control'),
+ ('signin-target','id="sign-in-again"','id="absent"',fields+'::test_lost_session_error_links_to_the_present_signin_control'),
+ ('completion-target','id="password-form"','id="absent"',fields+'::test_account_error_has_safe_request_id_and_actionable_target'),
+]:
+ add(name,t,lambda x,old=old,new=new:replace(x,old,new),target,'template')
+add('selected-form','engine/admin/admin01a1/accounts.py',lambda x:replace(x,'request.workbench_account_operation = operation','r2_site(__file__)'),fields+'::test_account_error_has_safe_request_id_and_actionable_target')
+for name,rel,change,target,kind in cases:
+ path=w/rel;original=path.read_bytes()
+ try:
+  path.write_text(change(original.decode()))
+  for cached in path.parent.glob('__pycache__/'+path.stem+'.*.pyc'):cached.unlink()
+  res=subprocess.run([str(py),'-c',run,kind,rel,target],cwd=w,env=env,text=True,capture_output=True,timeout=120)
+  msg=res.stdout+res.stderr
+  marker=[s for s in msg.splitlines() if s.startswith('REACHED')]
+  assert marker,name
+  fails=[s for s in msg.splitlines() if s.startswith('FAILED ')]
+  print(name,marker[-1],len(fails),'failed assertions','verified' if res.returncode==0 and fails else 'RECHECK',flush=True)
+  if res.returncode or not fails:(d/('support-'+name+'.log')).write_text(msg)
+ finally:
+  path.write_bytes(original)
+  for cached in path.parent.glob('__pycache__/'+path.stem+'.*.pyc'):cached.unlink()

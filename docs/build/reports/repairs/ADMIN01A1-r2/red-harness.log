@@ -1,0 +1,19 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert [] == [['docker', '...aaaaaaaaaaa']]
+      
+      Right contains one more item: ['docker', 'rm', '--force', '--volumes', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa']
+      Use -v to get more diff
+/Users/stevenvitali/Enargeia/tests/test_pg_teardown.py:129: AssertionError: assert [] == [['docker', '...aaaaaaaaaaa']]
+E   AssertionError: assert [] == [['docker', '...aaaaaaaaaaa']]
+      
+      Right contains one more item: ['docker', 'rm', '--force', '--volumes', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa']
+      Use -v to get more diff
+/Users/stevenvitali/Enargeia/tests/test_pg_teardown.py:129: AssertionError: assert [] == [['docker', '...aaaaaaaaaaa']]
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/json/decoder.py:363: json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+=========================== short test summary info ============================
+FAILED tests/test_pg_teardown.py::test_failed_mount_observation_cleans_up_the_created_container[inspect]
+FAILED tests/test_pg_teardown.py::test_failed_mount_observation_cleans_up_the_created_container[write]
+FAILED tests/engine/data/data00f0/test_repair01c_second_audit.py::test_shared_row_writer_can_finish_before_parent_reads
+3 failed in 1.23s

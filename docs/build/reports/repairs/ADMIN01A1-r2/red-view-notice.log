@@ -1,0 +1,45 @@
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (26.6285ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (3.623083ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.782375ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.516333ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (0.973708ms)
+✔ typed refusal stops polling and preserves the safe Problem (0.837709ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (4.895083ms)
+✔ registration requires the exact associated maturity fields and records actual wait (6.770125ms)
+✔ a real state transition resets the one-minute backoff (0.888042ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (3.640791ms)
+✔ HTTP status must agree before a Problem is exposed (0.700375ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (33.870208ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (1.244792ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (7.178334ms)
+✔ changing only the registration version drops a late page (1.547583ms)
+✔ a missing server declaration never starts a registration read (0.353084ms)
+✔ a new current epoch discards earlier observations and in-flight reads (3.5585ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (1.574583ms)
+✔ a retired read cannot detach a new pending registration or change its failure (1.144792ms)
+✔ registration keeps its declared binding until explicit reset (1.514ms)
+✔ capability and registration reads share one current opaque epoch (6.008791ms)
+✔ visible generation makes a second physical registration read (27.130833ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (1.143584ms)
+✖ a capability epoch transition invalidates dependent views and allows the next registration (0.269917ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 309.001875
+
+✖ failing tests:
+
+test at tests/client.test.ts:711:1
+✖ a capability epoch transition invalidates dependent views and allows the next registration (0.269917ms)
+  TypeError [Error]: client.onAuthorityChange is not a function
+      at TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia/frontend/tests/client.test.ts:722:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

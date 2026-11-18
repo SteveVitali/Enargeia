@@ -1,0 +1,75 @@
+verified baseline import /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py
+verified baseline import /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py
+FFFFF.FFF..FFFFFF..FFF.FFFFF                                             [100%]
+=================================== FAILURES ===================================
+E   AssertionError: ineligible owner reached real verifier
+    assert 'pbkdf2_sha256$1000000$GJb9Wz71aboBXwOk4jwbYb$MbCB/2kA7q9B7/zdBvgkxdMt3698FG/GlAC3heAOxFc=' is None
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:62: AssertionError: ineligible owner reached real verifier
+E   AssertionError: ineligible owner reached real verifier
+    assert 'pbkdf2_sha256$1000000$Ns0O1rLmbXU8zyH64zykaI$7tJFlwNCCkVkmm08pe/zaUqKsl5+VYXXeldPuzY6yJI=' is None
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:62: AssertionError: ineligible owner reached real verifier
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   KeyError: 'principal_id'
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py:456: KeyError: 'principal_id'
+E   KeyError: 'mailbox_ref'
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py:458: KeyError: 'mailbox_ref'
+E   AssertionError: mailbox mismatch reached real verifier
+    assert 'pbkdf2_sha256$1000000$yJwW1aS8W0RhMOd8ukimqK$SAR6zgbgwWdCoJFJgk3OTq7bfHqPoE8sRPzaX4KY5f8=' is None
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:258: AssertionError: mailbox mismatch reached real verifier
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-mailbox]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-mailbox]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_ordinary_reset_request_suppresses_ineligible_delivery[role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-mailbox]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[True-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-verify_email]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-reset_password]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-verify_email]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-reset_password]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[two_memberships]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[mailbox_index]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_mailbox_evidence_field_suppresses_delivery[principal_id]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_mailbox_evidence_field_suppresses_delivery[mailbox_ref]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_mailbox_must_match_the_owner_evidence
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_replacing_owner_during_password_check_retires_old_verifier
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_tenant_binding_is_current_for_session_and_release
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_step_up_cannot_rotate_with_a_replaced_verifier
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_replay_needs_the_matching_consumed_challenge
+22 failed, 6 passed in 7.56s

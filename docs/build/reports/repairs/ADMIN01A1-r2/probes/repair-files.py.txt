@@ -1,0 +1,29 @@
+from pathlib import Path
+import subprocess, shutil, hashlib, json, sys
+root=Path('/Users/stevenvitali/Enargeia')
+control=Path(__file__).resolve().parent
+copy=control/'verification'
+def git(*args):
+    return subprocess.check_output(['git','-C',str(root),*args],text=True).splitlines()
+paths=git('diff','--name-only','61e4e12d','--','engine','frontend','tests')+['tests/engine/admin/admin01a1/test_owner_eligibility.py','tests/engine/data/data00f0/child_output.py']
+paths=sorted(set(paths))
+def hashes():
+    return {p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths}
+if __name__=='__main__':
+    if sys.argv[1]=='format':
+        py=[p for p in paths if p.endswith('.py')]
+        import os
+        env=os.environ.copy();env.pop('UV_PROJECT_ENVIRONMENT',None)
+        subprocess.run(['uv','run','--frozen','ruff','check','--fix',*py],cwd=root,env=env)
+        subprocess.run(['uv','run','--frozen','ruff','format',*py],cwd=root,env=env,check=True)
+        subprocess.run(['npx','--no-install','prettier','--write',*[p.removeprefix('frontend/') for p in paths if p.startswith('frontend/')]],cwd=root/'frontend',check=True)
+    elif sys.argv[1] in ('copy','copy-tests'):
+        for p in paths:
+            if sys.argv[1]=='copy' or p.startswith(('tests/','frontend/tests/')):
+                shutil.copyfile(root/p,copy/p)
+    elif sys.argv[1]=='freeze':
+        frozen=hashes()
+        assert all(hashlib.sha256((copy/p).read_bytes()).hexdigest()==v for p,v in frozen.items())
+        contents=json.dumps(frozen,sort_keys=True,indent=2)
+        (control/'freeze.json').write_text(contents)
+        print(len(frozen),hashlib.sha256(contents.encode()).hexdigest())

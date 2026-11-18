@@ -1,0 +1,64 @@
+import {createRequire} from "node:module";
+import {spawn} from "node:child_process";
+import {createInterface} from "node:readline";
+import {once} from "node:events";
+import {randomUUID,createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {resolve} from "node:path";
+import assert from "node:assert/strict";
+const root=process.cwd(), require=createRequire(resolve(root,"frontend/package.json"));
+const fixture=spawn(resolve(root,".venv/bin/python"),["-u",resolve(root,"tests/engine/admin/admin01a1/browser_fixture.py")],{cwd:root,stdio:["pipe","pipe","inherit"]});
+const closed=once(fixture,"close"), lines=createInterface({input:fixture.stdout})[Symbol.asyncIterator]();
+const receive=async()=>JSON.parse((await lines.next()).value);
+async function cmd(op,args={}){fixture.stdin.write(JSON.stringify({op,...args})+"\n");return receive();}
+let browser;
+try {
+ const {origin}=await receive();
+ browser=await require("playwright").chromium.launch();
+ const ctx=await browser.newContext({viewport:{width:320,height:840},serviceWorkers:"block"});
+ let external=0;
+ await ctx.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():(external++,r.abort()));
+ const p=await ctx.newPage();
+ const mailbox=randomUUID()+"@example.invalid",initial=randomUUID(),password=randomUUID();
+ await p.goto(origin+"/signup");
+ await p.getByLabel("Email").fill(mailbox);await p.getByLabel("Password",{exact:true}).fill(initial);
+ await p.getByRole("button",{name:"Create your account"}).click();
+ assert.equal(await p.getByRole("status").getAttribute("data-state"),"accepted");
+ await p.getByRole("link",{name:"Enter verification code"}).click();
+ await p.getByLabel("Verification code").fill((await cmd("delivery",{mailbox,path:"/verify"})).code);
+ await p.getByRole("button",{name:"Verify your mailbox"}).click();
+ assert.equal(await p.getByRole("status").getAttribute("data-generation"),"1");
+ await p.getByRole("link",{name:"Request password-setting code"}).click();
+ await p.getByLabel("Email").fill(mailbox);await p.getByRole("button",{name:"Request password-setting code"}).click();
+ await p.getByRole("link",{name:"Enter password-setting code"}).click();
+ await p.getByLabel("Password-setting code",{exact:true}).fill((await cmd("delivery",{mailbox,path:"/recover"})).code);
+ await p.getByLabel("New password").fill(password);await p.getByRole("button",{name:"Set password",exact:true}).click();
+ assert.equal(await p.getByRole("status").getAttribute("data-generation"),"2");
+ await p.getByRole("link",{name:"Continue",exact:true}).click();
+ for (const pw of [initial,password]){
+  await p.getByLabel("Email").fill(mailbox);await p.getByLabel("Password",{exact:true}).fill(pw);
+  await p.getByRole("button",{name:"Sign in",exact:true}).click();
+  if(pw===initial){const err=p.getByRole("alert");assert.match(await err.innerText(),/Request ID: req_/);assert.equal(await err.evaluate(e=>e===document.activeElement),true);assert.equal(await err.locator("a").getAttribute("href"),"#account-form");await p.keyboard.press("Tab");assert(await err.locator("a").evaluate(el=>document.activeElement===el));await p.keyboard.press("Enter");assert.equal(await p.evaluate(()=>document.activeElement.id),"account-form");}
+ }
+ const link=p.getByRole("link",{name:"Continue to workbench"});
+ for(const zoom of ["100%","200%"]){await p.evaluate(z=>document.documentElement.style.fontSize=z,zoom);const metrics=await link.evaluate(el=>[parseFloat(getComputedStyle(el).fontSize),el.getBoundingClientRect().width,el.getBoundingClientRect().height]);console.log("account target",zoom,metrics);assert(metrics[1]>=44 && metrics[2]>=44);}
+ const initialRead=p.waitForResponse(r=>r.url()===origin+"/workbench/registration");
+ await link.click();assert.equal((await initialRead).status(),503);
+ await cmd("enable",{mailbox,password});
+ const allowed=p.waitForResponse(r=>r.url()===origin+"/workbench/registration");await p.reload();
+ const resp=await allowed;assert.equal(resp.status(),200);
+ const key="e201_semantic_operator_registries_post";await p.getByRole("listitem").filter({hasText:key}).waitFor();
+ const token=await p.locator('meta[name="csrf-token"]').getAttribute("content");
+ const direct=await ctx.request.get(origin+"/workbench/registration",{headers:{Origin:origin,"X-CSRF-Token":token}});
+ assert.deepEqual(await resp.json(),await direct.json());
+ const width=await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);assert.deepEqual(width,[320,320]);
+ await p.getByRole("button",{name:"Open command palette"}).focus();await p.keyboard.press("Enter");
+ await p.getByRole("dialog").getByRole("listitem").filter({hasText:key}).waitFor();await p.keyboard.press("Escape");
+ assert(await p.getByRole("button",{name:"Open command palette"}).evaluate(e=>document.activeElement===e));
+ for(const ext of ["js","css"]){const asset=await ctx.request.get(origin+"/workbench/assets/workbench."+ext);const bytes=await asset.body();assert(bytes.equals(readFileSync(resolve(root,"frontend/dist/workbench."+ext))));console.log("served",ext,createHash("sha256").update(bytes).digest("hex"));}
+ await cmd("disable");await p.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await p.getByRole("status").filter({hasText:"OPS01"}).waitFor();
+ assert.equal(await p.getByRole("listitem").count(),0);
+ await p.goto(origin+"/workbench/logout");await p.getByRole("button",{name:"Sign out"}).click();assert.equal(await p.getByRole("status").getAttribute("data-state"),"session_ended");
+ await p.goto(origin+"/workbench/knowledge");assert(new URL(p.url()).pathname==="/signin");
+ assert.equal(external,0);console.log("Chromium",browser.version(),"signup/verify/reset generations 1/2; old password refused; focused request ID; default 503, positive API/UI equality; width",width,"keyboard focus restored; permission loss cleared; logout; outside requests",external);
+}finally{if(browser)await browser.close();fixture.stdin.end();await closed;}

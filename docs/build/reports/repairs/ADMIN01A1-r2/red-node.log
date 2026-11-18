@@ -1,0 +1,99 @@
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (21.952042ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (2.201ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.555625ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.138291ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (2.67975ms)
+✔ typed refusal stops polling and preserves the safe Problem (1.835417ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (1.351166ms)
+✔ registration requires the exact associated maturity fields and records actual wait (1.404375ms)
+✔ a real state transition resets the one-minute backoff (0.241958ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (0.36175ms)
+✔ HTTP status must agree before a Problem is exposed (0.240208ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (29.191ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.2585ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (1.873125ms)
+✔ changing only the registration version drops a late page (0.295542ms)
+✔ a missing server declaration never starts a registration read (0.168125ms)
+✔ a new current epoch discards earlier observations and in-flight reads (0.4875ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (0.668541ms)
+✔ a retired read cannot detach a new pending registration or change its failure (0.513875ms)
+✔ registration keeps its declared binding until explicit reset (0.479208ms)
+✖ capability and registration reads share one current opaque epoch (1.926875ms)
+✖ visible generation makes a second physical registration read (0.3065ms)
+✖ only declared Problem media exposes an error body, preserving refusal status (0.272958ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 20
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 256.5635
+
+✖ failing tests:
+
+test at tests/client.test.ts:637:1
+✖ capability and registration reads share one current opaque epoch (1.926875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   observedAt: 1795042381275,
+  +   retryAfter: 0,
+  +   status: 200
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia/frontend/tests/client.test.ts:665:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { observedAt: 1795042381275, status: 200, retryAfter: 0 },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/client.test.ts:672:1
+✖ visible generation makes a second physical registration read (0.3065ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia/frontend/tests/client.test.ts:686:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/client.test.ts:694:1
+✖ only declared Problem media exposes an error body, preserving refusal status (0.272958ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: conflict
+      at async TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia/frontend/tests/client.test.ts:705:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: conflict
+        at queryFn (file:///Users/stevenvitali/Enargeia/frontend/src/client.ts:368:23),
+    operator: 'rejects',
+    diff: 'simple'
+  }

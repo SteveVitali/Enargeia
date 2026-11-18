@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      ADMIN01A2          # not admitted until ADMIN01A1 independent review/audit closes
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: R2-01–09 repair, fresh recheck and blind primitive audit pending
+blockedOn:       REVIEW ADMIN01A1: repair2 delivered; fresh recheck and blind primitive audit pending
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T23:37:20Z
+updatedAt:       2026-11-18T23:55:57Z
 ```
 
 ## OPEN FINDINGS
@@ -319,3 +319,5 @@ updatedAt:       2026-11-18T23:37:20Z
 - 2026-11-18T22:42:17Z — ADMIN01A1 repair — review: repair2 stopped during recovery, no product changes/tests/PR, at96217 tokens over concern about issuing an ineligible fixture credential or releasing fixture metadata in R2-01/02 fail-before probes. Root adopts its proposed safe alternative: reached first-effect sentinel raises before mutation/disclosure; baseline and removed-guard regression must fail there, fixed code denies earlier, valid positive controls pass. Full fail-before/mutation obligation remains, no bypass output required. Same fresh ticket role resumes within unchanged700k total ceiling; all nine items and full verification/closeout remain. No operator permission or scope change needed. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18T23:37:20Z — ADMIN01A1 repair — review: all nine round-two findings repaired on stevenvitali/enargeia-v09-admin01a-r2, follow-up PR #25 to main, code 04fca6ffeb9063e0d106669478f5ff8bacbea591, ADR-038. **Verify:** 1940 Python including 334 PG, 25 Node, 3 pinned Chromium, clean detached lint, real default B35 teardown, 72 reached targeted control runs and full three-stage source comparison. Tree 0 violations/11 expected parent warnings, c1b73fba and 97cb4401 history ranges 0/0. ci: pass #25@04fca6f (check 44421328497). The existing 115a/#23 landing and #24 annotation stand. Existing deferral owners and statuses retained. REVIEW hold remains for the fresh recheck and separate blind 97cb..final audit. Layer: fixture-verified, injected composed positives engineered only. · harness: codex-cli/gpt-6.2-astra/headless
+
+- 2026-11-18T23:55:57Z — ADMIN01A1 repair — review: repair2 close independently verified, code04fca6ff, close2027ee24, PR25→main OPEN; ci: pass #25@2027ee2 (check44422415854), code check44421328497 also pass. All19 frozen hashes match at both heads; close only four build records. Root tree0/11 known and both full history ranges0/0. Author final1940 Python/334 PG,25 Node,3 Chromium, clean lint, actual default teardown and72 reached controls; interrupted/superseded attempts separately retained. Actual peak592302/effective828400, high configured, no compaction, server effort unverified. Exact99-file evidence/custody in reports/repairs/ADMIN01A1-r2. Same main30d operator merge24, known ancestry-only difference, no new merge/off-stack PR; original editable import correct, Docker29.1.3/disk34.96GB ready. Prepared fresh affected recheck3 estimate684772 <700000, actual runtime attestation pending; separate blind full97cb..final audit still owed. All findings remain subject to independent recheck, including F-032 sibling leg; ADMIN01A2 stays held. · harness: codex-desktop/model-not-exposed/coordinator

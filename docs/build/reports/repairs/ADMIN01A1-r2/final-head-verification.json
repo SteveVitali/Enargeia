@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-18T23:51:29Z",
+  "pr": {
+    "baseRefName": "main",
+    "headRefOid": "2027ee24bc8181620d106de97370ee98964fe2c6",
+    "mergeCommit": null,
+    "mergedAt": null,
+    "state": "OPEN",
+    "url": "https://github.com/SteveVitali/Enargeia/pull/25"
+  },
+  "main": "30d240e60ae47991ca3b199adb39658024c25288",
+  "verified_code": "04fca6ffeb9063e0d106669478f5ff8bacbea591",
+  "verified_head": "2027ee24bc8181620d106de97370ee98964fe2c6",
+  "source_sha256": "9428100d0aad75a7aadec8c18f64f542cb90f6a06c9598a7fdbe5e48f2b8f306",
+  "ci": {
+    "schema": "ci-boundary/1",
+    "pr": 25,
+    "head_sha": "2027ee24bc8181620d106de97370ee98964fe2c6",
+    "state": "pass",
+    "read_at": "2026-11-18T23:51:16Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 25,
+        "head_sha": "2027ee24bc8181620d106de97370ee98964fe2c6",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 25,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44422415854",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44422415854/job/135218501822",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #25@2027ee2 (check 44422415854)",
+    "exit": 0
+  },
+  "hosted": [
+    "2026-11-18T23:50:29.4876182Z ======================= 1940 passed in 184.68s (0:03:04) =======================",
+    "2026-11-18T23:50:30.1256773Z \u2139 pass 25",
+    "2026-11-18T23:50:53.5010490Z   3 passed (22.7s)",
+    "2026-11-18T23:51:01.6208662Z   \u2713 no violations (11 warning(s))",
+    "2026-11-18T23:51:02.8716880Z   \u2713 no violations (0 warning(s); 10 record date(s), 4301 changed protected line(s) judged)"
+  ]
+}

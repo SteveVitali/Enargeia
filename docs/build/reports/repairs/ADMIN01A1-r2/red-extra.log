@@ -1,0 +1,92 @@
+FFFFF..FFFFFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:701: Failed: malformed proof reached protected serialization
+E   TypeError: '>=' not supported between instances of 'datetime.datetime' and 'str'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/urls.py", line 168, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py", line 184, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py", line 141, in _current
+    or now >= scope.expires_at
+       ^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>=' not supported between instances of 'datetime.datetime' and 'str'
+/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py:141: TypeError: '>=' not supported between instances of 'datetime.datetime' and 'str'
+E   TypeError: can't compare offset-naive and offset-aware datetimes
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/urls.py", line 168, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py", line 184, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py", line 141, in _current
+    or now >= scope.expires_at
+       ^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: can't compare offset-naive and offset-aware datetimes
+/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py:141: TypeError: can't compare offset-naive and offset-aware datetimes
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:701: Failed: malformed proof reached protected serialization
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:701: Failed: malformed proof reached protected serialization
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:701: Failed: malformed proof reached protected serialization
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:701: Failed: malformed proof reached protected serialization
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:701: Failed: malformed proof reached protected serialization
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-verify_email]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-reset_password]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-verify_email]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-reset_password]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[two_memberships]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[mailbox_index]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[control]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_type]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_zone]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[visibility]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[late_visibility]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[scope_type]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[epoch_scalar]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[empty_permission]
+14 failed, 2 passed, 97 deselected in 11.62s

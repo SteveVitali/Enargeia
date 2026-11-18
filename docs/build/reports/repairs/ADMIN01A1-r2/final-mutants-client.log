@@ -1,0 +1,14 @@
+capability epoch module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+retire other reads module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+retire observations module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+detach registration module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+shared result module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+old completion module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+visibility transport module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+visibility notification module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+poll forwarding module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+error media module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+stale-read status module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+invalidate subscriptions module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+unsubscribe module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true
+session after notification module file:///private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/frontend/src/client.ts reached true exit 1 verified true

@@ -1,0 +1,3 @@
+check-history: range c1b73fba..HEAD (c1b73fba35f6..2027ee24bc81) in /Users/stevenvitali/Enargeia
+  ✓ no violations (0 warning(s); 10 record date(s), 4301 changed protected line(s) judged)
+  JSON: /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T//build-memory-history.INrHZ38B

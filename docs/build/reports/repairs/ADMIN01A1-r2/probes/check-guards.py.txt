@@ -1,0 +1,113 @@
+"""Single-site negative controls in our tracked-only verification checkout."""
+from pathlib import Path
+import subprocess, sys, json, os, shutil, hashlib, re
+d=Path(__file__).resolve().parent
+w=(d/'verification').resolve()
+assert w!=Path.cwd().resolve() and (w/'.git').is_file()
+py=w/'.venv/bin/python'
+frozen=json.loads((d/'freeze.json').read_text())
+owner='engine/foundation/fund03/identity.py'
+reader='engine/admin/admin01a1/reader.py'
+ut='tests/engine/admin/admin01a1/test_owner_eligibility.py'
+rt='tests/engine/admin/admin01a1/test_reader.py'
+forms='tests/engine/admin/admin01a1/test_mount.py'
+cases=[]
+def site(name,file,method,expression,replacement,test,slug):
+    cases.append((name,file,method,expression,replacement,test+'::'+slug))
+def own(name,method,expression,replacement,slug):site(name,owner,method,expression,replacement,ut,slug)
+S='test_signin_requires_current_eligible_owner_at_password_check_and_commit'
+C='test_credential_use_requires_one_current_owner_and_matching_mailbox'
+H='test_historical_account_effect_needs_a_current_owner'
+R='test_reset_requires_eligible_owner_before_hash_and_at_commit'
+own('login-before-password','login','self._eligible_owner(principal, mailbox_ref) is not None','True',S+'[False-role]')
+own('login-locked-after-password','login','self._eligible_owner(principal, mailbox_ref) if principal else None','self._sole_membership(principal) if principal else None',S+'[True-role]')
+own('eligible-owner-role','_eligible_owner','membership.role == "tenant_owner"','True',S+'[False-role]')
+own('current-mailbox-index','_eligible_owner','self._by_mailbox.get(mailbox) != principal.principal_id','False',C+'[mailbox_index]')
+own('session-live-eligibility','_live_credential','self._eligible_owner(principal) is not membership','False','test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]')
+own('minted-context-eligibility','_current','self._eligible_owner(p) is not m','False','test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]')
+own('reset-issuance','request_password_reset','self._eligible_owner(principal) is None','False','test_ordinary_reset_request_suppresses_ineligible_delivery[role]')
+own('reset-entry','complete_password_reset','self._require_reset_owner(self._principals[challenge.principal_id], challenge)','None',R+'[False-role]')
+own('reset-commit','complete_password_reset','self._require_reset_owner(principal, challenge)','None',R+'[True-role]')
+own('historical-owner','_wire_challenge','self._eligible_owner(principal) is None','False',H+'[False-reset_password]')
+own('restricted-replay','_prior_account_effect','self._committed_challenge(code, purpose, request_key, now)','None',H+'[False-verify_email]')
+own('sole-active-owner','_sole_membership','len(current) == 1','bool(current)',C+'[two_memberships]')
+own('absent-tenant','_sole_membership','tenant is None','False',C+'[missing_tenant]')
+own('nonclosed-tenant','_sole_membership','tenant.state != "closed"','True','test_closed_former_membership_does_not_hide_the_sole_current_owner')
+def read(name,fn,old,new,test):site(name,reader,fn,old,new,rt,test)
+G='test_grant_fact_types_are_checked_before_metadata_lookup'
+F='test_malformed_current_proof_is_unavailable_before_protected_serialization'
+M='test_malformed_epoch_refuses_before_metadata_lookup'
+A='test_malformed_actor_at_each_metadata_boundary'
+D='test_stored_deciding_fact_must_have_its_declared_type'
+read('epoch-shape','_current','not _wire_id(scope.policy_epoch)','False',M+'[True]')
+read('actor-shape','require_operation','not _wire_id(subject.actor)','not subject.actor',A+'[True-buffered]')
+read('exact-text','_wire_id','type(value) is str','isinstance(value,str)',G.replace('grant_fact_types_are_checked_before_metadata_lookup','epoch_rechecked_before_releasing_prepared_bytes')+'[later_chunk]')
+read('text-length','_wire_id','1 <= len(value) <= 256','len(value) >= 1',M)
+read('unicode-scalar','_wire_id','not any(0xD800 <= ord(char) <= 0xDFFF for char in value)','True',F+'[epoch_scalar]')
+read('control-bool','_current','identity.control.available(context.tenant_id, now) is not True','not identity.control.available(context.tenant_id, now)',F+'[control]')
+read('scope-type','_current','type(scope) is not GrantScope','not isinstance(scope,GrantScope)',F+'[scope_type]')
+read('grant-bindings','_current','not all(type(part) is str for part in binding)','False',G+'[principal_id]')
+read('operation-set','_current','not _string_set(scope.operations)','False',G+'[operations]')
+read('permission-set','_current','not _string_set(scope.permissions)','False',G+'[permissions]')
+read('set-member-type','_string_set','type(item) is str and item','item',G+'[permissions]')
+read('set-member-empty','_string_set','type(item) is str and item','type(item) is str',F+'[empty_permission]')
+read('expiry-type','_current','type(scope.expires_at) is not datetime','False',F+'[expiry_type]')
+read('expiry-zone','_current','scope.expires_at.utcoffset() is None','False',F+'[expiry_zone]')
+read('selected-id-type','require_operation','type(selected) is not str','False',D+'[e201_ops_2-operation]')
+read('subject-shape','require_operation','type(subject) is not Subject','False',D+'[sem_c07_6-subject]')
+read('selected-scope-members','require_operation','not all(type(part) is str for part in subject.selected_scope)','False',D+'[e201_precondition_read-scope]')
+read('stored-kind','require_operation','type(subject.kind) is not str','False',D+'[e201_authoring_read-kind]')
+read('visible-ids','read_registration','not _string_set(visible)','False',F+'[visibility]')
+read('visible-ids-recheck','read_registration','not _string_set(live_visible)','False',F+'[late_visibility]')
+own('principal-replaced','_eligible_owner','self._principals.get(principal.principal_id) is not principal','False','test_replacing_owner_during_password_check_retires_old_verifier')
+own('login-mailbox-association','_eligible_owner','expected_mailbox is not None and mailbox != expected_mailbox','False','test_signin_mailbox_must_match_the_owner_evidence')
+own('live-credential-tenant','_live_credential','membership.tenant_id != cred.tenant_id','False','test_credential_tenant_binding_is_current_for_session_and_release')
+own('context-credential-tenant','_current','c.principal_id, c.membership_id, c.tenant_id','(c.principal_id,c.membership_id,context.tenant_id)','test_credential_tenant_binding_is_current_for_session_and_release')
+own('mailbox-evidence-attachment','verified_mailbox','ev.get("principal_id")','ev["principal_id"]','test_missing_mailbox_evidence_field_suppresses_delivery[principal_id]')
+own('mailbox-evidence-value','verified_mailbox','ev.get("mailbox_ref")','ev["mailbox_ref"]','test_missing_mailbox_evidence_field_suppresses_delivery[mailbox_ref]')
+read('selected-scope-type','require_operation','type(subject.selected_scope) is not tuple','not isinstance(subject.selected_scope,tuple)',D+'[e201_precondition_read-scope_tuple]')
+own('commit-proof-state','_committed_challenge','challenge.state != "consumed"','False','test_replay_needs_the_matching_consumed_challenge')
+own('stepup-live-verifier','reauthenticate','not ok or principal.password_hash != encoded','not ok','test_step_up_cannot_rotate_with_a_replaced_verifier')
+run="""
+import os,sys,builtins,pytest,importlib
+from pathlib import Path
+root=Path.cwd()
+mod=importlib.import_module(sys.argv[1])
+assert Path(mod.__file__).resolve()==root/sys.argv[2]
+import engine
+assert Path(engine.__file__).resolve()==root/'engine/__init__.py'
+visits=[]
+def mark(path):
+    assert Path(path).resolve()==root/sys.argv[2]
+    visits.append(1)
+    return False
+builtins.r2_site=mark
+rc=pytest.main(['-q','--tb=line','--show-capture=no',sys.argv[3]])
+print('COPY_SITE',mod.__file__,len(visits),int(rc))
+sys.exit(0 if rc==pytest.ExitCode.TESTS_FAILED and visits else 1)
+"""
+def main():
+ env=os.environ.copy();env.update(PYTHONPATH=str(w),UV_PROJECT_ENVIRONMENT=str(w/'.venv'),PYTHONDONTWRITEBYTECODE='1')
+ for name,rel,fn,old,new,target in cases:
+    path=w/rel; data=path.read_bytes()
+    assert hashlib.sha256(data).hexdigest()==frozen[rel],rel
+    source=data.decode()
+    import ast
+    tree=ast.parse(source); method=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name==fn)
+    lines=source.splitlines(keepends=True);before=''.join(lines[:method.lineno-1]);body=''.join(lines[method.lineno-1:method.end_lineno]);after=''.join(lines[method.end_lineno:])
+    assert body.count(old)==1,(name,old)
+    change='(r2_site(__file__) or ('+new+'))'
+    try:
+        path.write_text(before+body.replace(old,change)+after)
+        for cache in path.parent.glob('__pycache__/'+path.stem+'.*.pyc'): cache.unlink()
+        p=subprocess.run([str(py),'-c',run,rel.removesuffix('.py').replace('/','.'),rel,target],cwd=w,env=env,capture_output=True,text=True,timeout=150)
+        logs=p.stdout+p.stderr
+        reached=[s for s in logs.splitlines() if s.startswith('COPY_SITE')]
+        failure=[s for s in logs.splitlines() if s.startswith(('E   ','FAILED '))]
+        print(name, ' '.join(reached), (failure[0][:145] if failure else 'no expected assertion'), 'verified' if p.returncode==0 else 'RECHECK',flush=True)
+        if p.returncode or not failure:
+            (d/('diagnose-'+name+'.log')).write_text(logs)
+    finally:
+        path.write_bytes(data)
+        for cache in path.parent.glob('__pycache__/'+path.stem+'.*.pyc'):cache.unlink()
+if __name__=='__main__':main()

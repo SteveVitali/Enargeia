@@ -1,0 +1,18 @@
+{
+  "at_preparation": "2026-11-18T23:18:18Z",
+  "control_dir": "/tmp/enargeia-admin01a1-recheck3-20261118T231818Z",
+  "workspace": "/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 independent affected recheck3 after repair2",
+  "phase": "admitted after verified repair close; actual runtime pending",
+  "actual_window_attestation_pending": true,
+  "reviewed_head": "2027ee24bc8181620d106de97370ee98964fe2c6",
+  "code_head": "04fca6ffeb9063e0d106669478f5ff8bacbea591",
+  "at_preparation_final": "2026-11-18T23:54:32Z",
+  "author_evidence_root": "/Users/stevenvitali/Enargeia/docs/build/reports/repairs/ADMIN01A1-r2",
+  "admission_total": 684772,
+  "disk_available_bytes_at_close": 34964946944,
+  "docker_server_version": "29.1.3"
+}

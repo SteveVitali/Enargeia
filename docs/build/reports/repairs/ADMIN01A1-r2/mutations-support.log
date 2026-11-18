@@ -1,0 +1,11 @@
+observer-inspect REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/conftest.py'} 1 1 1 failed assertions verified
+observer-write REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/conftest.py'} 1 1 1 failed assertions verified
+explicit-volumes REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/conftest.py'} 1 1 1 failed assertions verified
+same-reader-old-case REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/data/data00f0/child_output.py'} 1 1 1 failed assertions verified
+same-reader-row REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/data/data00f0/child_output.py'} 1 1 1 failed assertions verified
+post-ready-bound REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/data/data00f0/child_output.py'} 1 1 1 failed assertions verified
+diagnostic-id REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/templates/account.html'} 18 1 7 failed assertions verified
+error-target REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/templates/account.html'} 4 1 1 failed assertions verified
+signin-target REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/templates/account.html'} 4 1 1 failed assertions verified
+completion-target REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/templates/account.html'} 18 1 1 failed assertions verified
+selected-form REACHED {'/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/accounts.py'} 9 1 1 failed assertions verified
