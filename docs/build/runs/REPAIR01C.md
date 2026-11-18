@@ -151,3 +151,42 @@ Totals: 42 listed problem-reporting branches (A01–A29, R01–R08, C01–C05) +
 4. **Verification:** `make test` 1519 passed (PG 18.6, Docker, none skipped); `make lint` clean in a clean detached worktree at 99e5871; fail-before 17/24 on the pre-repair tree; mutation 50/50; validator tree + `--staged` history 0 violations; hosted CI pass #21@99e5871 (stack #20 pass).
 5. **Deviations/deferrals:** none. No existing assertion changed; no consumer changed. Independent in-ticket review not run (Devin CLI has no nested-subagent tool, F-027): the coordinator owes it after this close.
 6. **CI:** `ci: pass #21@99e5871 (check 44233063130) · stack: #20 pass`.
+
+## Review and corrections (2026-11-18)
+
+**Verdict:** independent review of `6abd64c8` — **PASS-WITH-FIXES**: 0 blocker, 0 major, 4 minor, 4 nit (reviewer model and effort unverified). Findings 1–7 are this ticket's and are applied in `132be00a` (ADR-027, amends ADR-026); finding 8 (the `docs/build/LEDGER.md` edit) is the coordinator's and is not touched here. Repair worker: devin-cli/claude-opus-5-5/subagent (model self-reported as a Claude Opus model, effort not observable: both unverified, F-025). Dates from `date -u`.
+
+| # | sev | finding | disposition | tests | fail-before on `6abd64c8` |
+|---|---|---|---|---|---|
+| 1 | minor | `f0_registry` lock had no decisive test (L1/L2 survived: every thread called `f0_validator()` first) | fixed: the concurrency subprocess runs `validator-first`, `registry-first` and `mixed` scenarios, each asserting 1 registry build and one object | `test_f0_registry_and_validator_are_built_once_on_concurrent_first_access[validator-first, registry-first, mixed]` | pass (the lock is correct at `6abd64c8`); decisiveness shown by mutation: L1 and L2 each give 8 registry builds `registry-first` and 5 `mixed` |
+| 2 | minor | a `str` subclass overriding `encode` hid a lone surrogate (`validate` raised `UnicodeEncodeError`; `json_instance` returned the subclass) | fixed: strings must be exactly `str` (refused as `<type> is not a plain JSON value`); `_has_surrogate` uses `str.encode(text, "utf-8")` | `test_a_str_subclass_is_not_a_plain_json_value` | `UnicodeEncodeError` from the ECMA `pattern` |
+| 3 | minor | shared containers expanded exponentially in `json_instance` and the engine (22 levels 1.78 s; 40 never) | fixed: a container object reached twice is refused as `container already reached by another path (shared)`; the walk visits each container once. Pre-check: no production caller shares (the adapter validates SEM00F `deepcopy`s of parsed values); with the change applied, the data and foundation suites gave 1382 passed and 2 failed, the two deliberate shared-container tests listed below | `test_a_shared_container_value_is_refused_quickly` (fresh interpreter, killed after 5 s: the engine's repr runs in C where no signal fires), `test_shared_containers_are_refused_by_the_walk` | `validate`: killed at the 5 s budget (hang); `json_instance` 18/20/22 levels 0.11/0.42/1.78 s (exponential); walk returned `[]` |
+| 4 | minor | mutant V6 (already-walked skip removed) survived | fixed with item 3: the skip is now the shared refusal; a 120-level shared value is refused within a 2 s guard | `test_instance_problems_walks_each_container_once` | the walk returned `[]` (accepted) |
+| 5 | nit | `json_instance` re-iterated a `dict` subclass to convert (`RecursionError` when the second `items()` cycles) | fixed: containers must be exactly `dict`/`list`, in `json_instance` too; the conversion uses `dict.items(value)` | `test_dict_and_list_subclasses_are_not_plain_json_values` | `RecursionError` |
+| 6 | nit | "FUND04 never more permissive" stated without its corpus | fixed: `AGENTS.md` DATA00F0 sentence (that sentence only) and ADR-027 §4 now say "on the named corpus (FUND04 World bindings/evaluations and their mutants)" | — | — |
+| 7 | nit | mutation record lacked L1, L2, V6; "50/50 killed" | fixed: rows and corrected total below | — | — |
+| 8 | nit | ledger edit | coordinator's; not touched | — | — |
+
+**Fail-before** (the new test file on a detached `6abd64c8` worktree, `PYTHONPATH=<copy>`; new and changed tests only): **7 failed, 3 passed**. The 3 passes are the three concurrency scenarios (characterization of a correct lock, decided by L1/L2 below).
+
+**Changed existing tests (flagged; ADR-027 Consequences).** Two REPAIR01C tests asserted ADR-026's shared-container acceptance on purpose (not incidental sharing), so their assertions changed and no value was deep-copied to hide sharing:
+- `test_over_deep_and_shared_instances`: the shared value is now refused (two named problems; `json_instance` raises); its tree form (deep copies) still validates and converts.
+- `test_a_shared_container_is_rechecked_where_it_sits_deeper` → renamed `test_a_container_reached_shallow_and_again_deep_is_refused_as_shared`: refused as shared where it recurs; its tree form is still held to the nesting bound with the same problem as before.
+No fixture, expected value, pinned digest, `C202_ASSIGNMENTS`, row digest or `C202_MEMBER_ORDER` changed. No consumer changed. `jsonschema` is still called only in `validator.py`.
+
+**Mutation record, additions** (detached copy at the corrected tree, `PYTHONPATH=<copy>`, data00f0 + data00j0 tests; the one `test_catalog_pg` error in the copy is environmental — the runner's stripped env has no PG — and occurs on the unmutated copy too):
+| id | mutant | outcome | killing test |
+|---|---|---|---|
+| L1 | `f0_registry()` lock removed | killed | `..._concurrent_first_access[registry-first]` (8 builds), `[mixed]` (5 builds) |
+| L2 | `f0_registry()` inner re-check removed | killed | `..._concurrent_first_access[registry-first]` (8 builds), `[mixed]` (5 builds) |
+| V6 (review numbering; not the table's V06) | the already-walked skip removed — on the corrected tree, the whole shared-refusal branch | killed | `test_instance_problems_walks_each_container_once` (TimeoutError at 2 s), `test_a_shared_container_value_is_refused_quickly` (5 s budget), and the shared-value assertion tests |
+| N1 | shared problem not reported (skip kept) | killed | the shared-value assertion tests (5) |
+| N2 | `type(node) is str` → `isinstance` | killed | `test_a_str_subclass_is_not_a_plain_json_value` |
+| N3 | exact `dict`/`list` → `isinstance` | killed | `test_dict_and_list_subclasses_are_not_plain_json_values` |
+| N4 | `str.encode(text, …)` → `text.encode(…)` | **equivalent** (survives: the exact-`str` check already excludes an override; defence in depth) | — |
+| N5 | `walked.add` removed | killed | the shared-value tests (5) |
+V05–V07 (value surrogate, member-name surrogate, nesting bound) re-run on the corrected walk: all killed. **Corrected total:** the first pass's "50/50 killed, 0 equivalents" covered 50 mutants and did not include L1, L2 or V6; L1/L2 would have survived that suite and V6 did (review). After the corrections: 58 mutants (the 50, plus L1, L2, V6, N1–N5), **57 killed, 1 equivalent (N4), 0 survivors**. The A/R/C rows target unchanged code and were not re-run.
+
+**Verification** (on `132be00a`): data00f0 suite 169 tests (was 162: +2 concurrency scenarios, +5 tests); `make test` 1526 passed in 173.96s (PostgreSQL via Docker, none skipped); `make lint` clean in a clean detached worktree (ruff, format 139 files, mypy 63 files); `check-build-memory.sh .` 0 violations; `--range 57d9f777..HEAD` 0 violations (at `132be00a`; re-run after the records commit, see the PR body). CI: read by `ci-boundary.sh --pr 21 --stack` after push (PR body).
+
+**Records:** ADR-027 (new; ADR-026 untouched) and the regenerated index; `AGENTS.md` one sentence. `LEDGER.md`, `BUILD_INDEX.md`, `DEFERRALS.md` and the contract are not edited (no deferral opened or closed). Not re-stated in `AGENTS.md`: its plain-JSON clause ("a lone surrogate …, a cycle or nesting deeper than 128 containers is refused as non-JSON, ADR-026") does not yet list the shared-container and subclass refusals; the edit scope here was the FUND04 sentence only, so the coordinator may extend it.

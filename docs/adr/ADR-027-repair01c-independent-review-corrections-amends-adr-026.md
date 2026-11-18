@@ -43,9 +43,9 @@ coordinator's). All were reproduced at `6abd64c8`:
    No instance produced by FUND02's `cjson.parse` or stdlib `json.loads` shares a container, so
    no result for one changes. Checked before the change: the only production caller,
    `run_c202_adapter`, validates bodies selected by SEM00F (`copy.deepcopy` of a parsed value,
-   which never shares); the full suite (1382 data and foundation tests, including the FUND04
-   differential and all 83 C202 cases) passed with only the two tests below failing, both of
-   which asserted ADR-026's shared-container behaviour on purpose.
+   which never shares). With the change applied, the data and foundation suites (1384 tests,
+   including the FUND04 differential and all 83 C202 cases) gave 1382 passed and 2 failed: the
+   two tests below, both of which asserted ADR-026's shared-container behaviour on purpose.
 2. **Exact types only.** Strings must be exactly `str`, containers exactly `dict` or `list`, for
    `json_instance` too (ADR-026 kept accepting `dict`/`list` subclasses there). A subclass is
    reported as `<type> is not a plain JSON value`: it may override `encode` or iteration, so what
