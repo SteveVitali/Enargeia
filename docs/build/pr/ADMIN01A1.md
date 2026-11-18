@@ -87,3 +87,43 @@ Owned requirements are REQ-P2-EPI-0001, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2
 ### Hosted code boundary
 
 2026-11-18T21:39:55Z — PR [#24](https://github.com/SteveVitali/Enargeia/pull/24) targets main. Code SHA `88c3ea0bcfa1f4062acd10dbb4f9d15758b1cf50`. ci: pass #24@88c3ea0 (check 44402618654). [Hosted check](https://github.com/SteveVitali/Enargeia/actions/runs/44402618654/job/135149386938). The code, branch, provider-check and PR SHAs agree. This repair remains at the engineered/fixture layer. Root's full independent recheck and separate original-first primitive audit are pending. The record-only head is checked separately before worker handoff.
+
+2026-11-18T23:21:38Z — Follow-up to merged PRs #23 and #24. The following section is the body for the round-two repair PR.
+
+## ADMIN01A1 round-two repairs
+
+This follow-up addresses the nine findings from the complete independent review of the authenticated workbench. The coordinator will run a fresh affected recheck and a separate blind audit across the whole A1 diff. ADMIN01A2 stays held.
+
+| Finding | Change and proof |
+|---|---|
+| R2-01 | FUND03 checks current principal, verified mailbox and sole eligible owner under lock at issuance, redemption, replay and credential use. Removed-control tests stop before the forbidden verifier write, credential, delivery, consumption, revocation or receipt copy. Valid flows still work through the fixed forms. |
+| R2-02 | Malformed epochs, actor identities, selected original-operation facts or grant bindings deny at the deciding predicate. Tests cover initial lookup, buffered release and both early and later chunks. Exact typed positive grants still return their permitted rows. |
+| R2-03 | Registration and capability pages share an authority lifetime. A change in opaque epoch invalidates previous observations, pending reads and selected UI state. Tests exercise different cursors, both completion orders and both cross-surface directions. A listener closing the session also prevents publication of its pending response. |
+| R2-04 | A visible generation starts a fresh authorized HTTP read after the known Retry-After deadline. Holding the earlier request in pinned Chromium requires a second physical request. Ordinary same-generation callers still coalesce. |
+| R2-05 | A real permitted e201_semantic_operator_registries_post wraps in results and palette at 320 CSS pixels. Continuation links use the shared 44-pixel target. A measured continuation grew from 288×44 to 288×112 at 200% text. |
+| R2-06 | Mount inspection and evidence writes run after the default fixture owns cleanup. Each fault injection removed exactly the owned container with its volumes. A real default session verified disappearance of its container and actual anonymous volume. |
+| R2-07 | All seven fixed account adapters expose a safe request ID and code. The focused summary links to the selected form or present sign-in control. The local walkthrough followed the summary by keyboard. Middleware transport failures keep their own safe format. |
+| R2-08 | ReadError exposes a typed Problem only for the operation's declared error media, valid schema and matching HTTP status. Wrong-media 401/403/503 still stop the client. |
+| R2-09 | Both short-output DATA00F0 probes keep one reader and start their five-second deadline after readiness. Delayed-parent output, slow preparation and post-ready kill/reap were exercised. Both original child programs and exact result assertions match the baseline bytes. |
+
+**Verification.** The final 19-file source/test hash manifest is 9428100d0aad75a7aadec8c18f64f542cb90f6a06c9598a7fdbe5e48f2b8f306. Full lint passed in a clean detached checkout with its own locked environment. A separate loopback Chromium walkthrough matched both served assets to the build, direct registration to the mounted view, and exercised account error focus, enlargement, reflow, revocation and logout. A restored copy passed source comparison across all 1,434 complete HTTP associations, 84 capabilities, 70 resources, 772 memberships and 28 duties in every stage. The 44 source substitutions and 248 additional accessor substitutions overlap. Each of 72 targeted removal/substitution runs reached the controlled site and failed the intended regression.
+
+The existing browser fixture now adds a long permitted ID and explicitly selects its original arch_c01_4 for the earlier parity assertion. Keyboard Enter activates its continuation. DATA00F0's changed test setup only selects the shared capture helper. Original oracles, source and dependency pins, validators and domain handler owners retain their identities. ADR-038 records those decisions.
+
+An initial offline image lookup failed before startup. An early full-suite attempt was deliberately interrupted after its code changed. The following intermediate run passed 1,938 Python tests, 25 Node tests and three browser journeys. Two further self-review cases changed the tested identity implementation, so the exact final suite is recorded separately below. Both intermediate services were removed.
+
+| Acceptance | Achieved evidence and remaining duty |
+|---|---|
+| AC1, engineered | Fixed owner/session forms, server-side discovery checks, one client, six-module shell, locked toolchain and B35 at their normal entry points. |
+| AC2, fixture-verified | Adverse and positive account/metadata/read/browser/cleanup cases. D-FUND03-1 stays OPEN. D-FUND03-2 stays PARTIAL for ADMIN02 durable identity. |
+| AC3, staging required | MET-ENGINEERED(D-ADMIN01A1-1). Actual composed service/control/storage/job/budget/effect/receipt proof remains with OPS01/FUND06/OPS02 and PROOF04, with A2/B contributions. |
+| AC4, engineered routing | D-ADMIN01A1-2 retains H105 actual engineering-user/AT observation, G103 and PROOF04. Actual source, runtime, quality and commercial gates remain at their original triggers. |
+| AC5, engineering and hosted CI | Source, tests, self-review, gap analysis, isolated sensitivity, verification, records and exact-head CI. Fresh recheck and blind audit remain coordinator-owned. |
+
+Owned requirements are REQ-P2-EPI-0001, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008, REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0002, REQ-P2-ADMIN-0004 and REQ-P2-ADMIN-0021. Contributions are REQ-UX-0500, REQ-UX-0501 and REQ-P2-ADMIN-0020.
+
+[Ticket 115a](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md) · [Round-two run and evidence](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/build/runs/ADMIN01A1.md) · [ADR-038](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/adr/ADR-038-admin01a1-current-owner-and-read-lifetime.md)
+
+### Final local verification · 2026-11-18T23:29:13Z
+
+Full make test exited 0 on the reviewed 19-file freeze 9428100d0aad75a7aadec8c18f64f542cb90f6a06c9598a7fdbe5e48f2b8f306. **1940 Python tests passed in 598.21 seconds, including all 334 collected PostgreSQL cases, 25 Node tests passed, and three pinned Chromium journeys passed in 54.2 seconds.** No skips. The original checkout used the supported external DSN to its owned linux/amd64 postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4 container with a random loopback port and 8 GiB tmpfs at /var/lib/postgresql. Launch free space was 33,953,771,520 bytes. Its only mount was the verified tmpfs. Exact owned container acafa1967801b62f31bb99c341d8ea02cdc4186beb8349336d62821a65ad2e91 was removed and its absence confirmed. Credential provided: yes. The three mounted HTML/JS/CSS raw sizes were [1565, 277648, 2690] bytes. Combined gzip totals were [87561, 87558, 87558] bytes. Final detached make lint passed, including strict mypy on 81 sources, generated-wire equality, TypeScript and ESLint. The real default B35 teardown separately confirmed its container and anonymous volume absent. All restored copy hashes matched, its owned worktree was removed, and the original editable import resolved to /Users/stevenvitali/Enargeia/engine/__init__.py.

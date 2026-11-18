@@ -70,3 +70,66 @@ def test_missing_owned_resource_requires_exact_docker_diagnostic(
         with pytest.raises(RuntimeError, match="absence unconfirmed"):
             absent(kind, identity)
     assert call.call_args.args[0] == ["docker", kind, "inspect", identity]
+
+
+@pytest.mark.parametrize("fault", ["inspect", "write"])
+def test_failed_mount_observation_cleans_up_the_created_container(monkeypatch, tmp_path, fault):
+    import json
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from tests import conftest as fixture
+    from tests.harness.anonymous_volume import PROBE
+
+    created, removed = [], []
+    container, volume = "a" * 64, "b" * 64
+
+    def docker(*args):
+        if args[0] == "run":
+            created.append(container)
+            return container
+        if args[0] == "port":
+            return "127.0.0.1:54321"
+        if args[0] == "inspect":
+            assert args[-1] == container
+            if fault == "inspect":
+                raise OSError(fault)
+            return json.dumps(
+                [{"Type": "volume", "Name": volume, "Destination": "/var/lib/postgresql"}]
+            )
+        assert args[:2] == ("volume", "inspect") and args[-1] == volume
+        return volume
+
+    record = tmp_path / "record.json"
+
+    def fail_write(path, *_args, **_kwargs):
+        assert fault == "write" and path == record
+        raise OSError(fault)
+
+    monkeypatch.delenv(fixture.DSN_ENV, raising=False)
+    monkeypatch.setenv("PROBE_HARNESS", fixture.__file__)
+    monkeypatch.setenv("PROBE_RECORD", str(record))
+    monkeypatch.setattr(fixture, "_docker", docker)
+    monkeypatch.setattr(fixture, "_wait_ready", lambda _: None)
+    monkeypatch.setattr(fixture.shutil, "which", lambda _: "/test/docker")
+    monkeypatch.setattr(fixture.subprocess, "run", lambda args, **_: removed.append(args))
+    monkeypatch.setattr(Path, "write_text", fail_write)
+    # Mirror pytest's fixture lifetime: setup, test body, then unconditional finalization.
+    from contextlib import ExitStack
+
+    with ExitStack() as stack:
+
+        def getfixturevalue(name):
+            assert name == "pg_dsn"
+            return stack.enter_context(contextmanager(fixture.pg_dsn.__wrapped__)())
+
+        request = SimpleNamespace(
+            config=SimpleNamespace(pluginmanager=SimpleNamespace(get_plugin=lambda _: fixture)),
+            getfixturevalue=getfixturevalue,
+        )
+        namespace = {}
+        exec(PROBE, namespace)
+        with pytest.raises(OSError, match=fault):
+            namespace["test_observe_owned_mount"](request, monkeypatch)
+    assert created == [container]
+    assert removed == [["docker", "rm", "--force", "--volumes", container]]

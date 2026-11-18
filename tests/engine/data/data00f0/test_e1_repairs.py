@@ -52,6 +52,7 @@ from engine.foundation.fund02 import cjson
 from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH
 from engine.semantics import sem00f
 
+from .child_output import output_after_ready
 from .conftest import ROOT, file_bytes
 from .test_adapter import ARTIFACTS, EXACT_PROBLEM, FakeFixture, FakeRegistry
 
@@ -790,21 +791,6 @@ SHARED_VALUE = textwrap.dedent(
 )
 
 
-def _output_after_ready(process: subprocess.Popen[str]) -> str:
-    assert process.stdout is not None
-    assert process.stdout.readline().strip() == "ready"  # imports and the validator build
-    # Only two short lines follow. Keep the same reader: readline can already have
-    # buffered those lines, while timed communicate reads directly from the descriptor.
-    try:
-        process.wait(timeout=5)
-    except subprocess.TimeoutExpired:
-        process.kill()
-        process.wait()
-        pytest.fail("a 40-level shared value was not refused within 5 s")
-    assert process.returncode == 0
-    return process.stdout.read()
-
-
 def test_ready_child_output_is_preserved_when_the_writer_finishes_first() -> None:
     """Force the pipe's readiness and both result lines to be available in the same read."""
     with subprocess.Popen(
@@ -813,7 +799,10 @@ def test_ready_child_output_is_preserved_when_the_writer_finishes_first() -> Non
         text=True,
     ) as process:
         process.wait(timeout=30)  # Only this tiny capture fixture runs to completion up front.
-        assert _output_after_ready(process).splitlines() == ["first", "second"]
+        assert output_after_ready(process, "a 40-level shared value").splitlines() == [
+            "first",
+            "second",
+        ]
 
 
 def test_a_shared_container_value_is_refused_quickly() -> None:
@@ -823,7 +812,7 @@ def test_a_shared_container_value_is_refused_quickly() -> None:
     with subprocess.Popen(
         [sys.executable, "-c", SHARED_VALUE], stdout=subprocess.PIPE, text=True, cwd=ROOT
     ) as process:
-        output = _output_after_ready(process)
+        output = output_after_ready(process, "a 40-level shared value")
     first = f"{'/0' * 39}/1: {SHARED}"  # the deepest shared level is met first
     assert output.splitlines() == [f"validate refused: {first}", f"json_instance refused: {first}"]
 
@@ -901,3 +890,29 @@ def test_dict_and_list_subclasses_are_not_plain_json_values(validator: SchemaVal
         json_instance({"a": _PlainList([1])})
     with pytest.raises(InstanceError, match="_FlippingDict is not a plain JSON value"):
         validator.validate(_FlippingDict(_digest("a" * 64)), DIGEST, **PINNED)
+
+
+@pytest.mark.parametrize("slow_setup", [True, False])
+def test_child_timeout_starts_at_readiness_and_reaps_a_stall(slow_setup, monkeypatch):
+    script = (
+        "import time; time.sleep(5.2); print('ready', flush=True); print('finished')"
+        if slow_setup
+        else "import time; print('ready', flush=True); time.sleep(15)"
+    )
+    with subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, text=True) as p:
+        waits = []
+        wait = p.wait
+
+        def observed_wait(timeout=None):
+            waits.append(timeout)
+            return wait(timeout=timeout)
+
+        monkeypatch.setattr(p, "wait", observed_wait)
+        if slow_setup:
+            assert output_after_ready(p, "fixture").splitlines() == ["finished"]
+            assert waits == [5]
+        else:
+            with pytest.raises(pytest.fail.Exception, match="within 5 s"):
+                output_after_ready(p, "fixture")
+            assert waits == [5, None]  # real bounded wait, then reap the killed child
+            assert p.returncode is not None and p.returncode < 0

@@ -324,16 +324,16 @@ class IdentityAuthority:
     ) -> dict[str, str]:
         now = _utc(now)
         with self._lock:  # cheap code check first: no hashing for garbage codes
-            prior = self._effects.get(self._effect_key(code, "verify_email", request_key))
+            prior = self._prior_account_effect(code, "verify_email", request_key, now)
             if prior is not None:
-                return dict(prior[1])
+                return prior
             self._redeemable(code, "verify_email", now)
         password_hash = _hash(password) if password is not None else None
         with self._lock:
             replay_key = self._effect_key(code, "verify_email", request_key)
-            prior = self._effects.get(replay_key)
+            prior = self._prior_account_effect(code, "verify_email", request_key, now)
             if prior is not None:
-                return dict(prior[1])
+                return prior
             challenge = self._redeemable(code, "verify_email", now)
             principal = self._principals[challenge.principal_id]
             if (
@@ -389,7 +389,7 @@ class IdentityAuthority:
             if (
                 principal.state != "active"
                 or self.verified_mailbox(principal.principal_id) != challenge.mailbox_ref
-                or self._sole_membership(principal) is None
+                or self._eligible_owner(principal) is None
             ):
                 raise _refuse("proof_required", 403)
         elif challenge.state == "expired" or (
@@ -405,13 +405,30 @@ class IdentityAuthority:
             raise _refuse("proof_required", 403)
         return challenge
 
+    def _prior_account_effect(
+        self, code: str, purpose: str, request_key: str, now: datetime
+    ) -> dict[str, str] | None:
+        prior = self._effects.get(self._effect_key(code, purpose, request_key))
+        if prior is None:
+            return None
+        # A historical result still needs the current holder's disclosure authority.
+        self._committed_challenge(code, purpose, request_key, now)
+        return dict(prior[1])
+
+    def _committed_challenge(
+        self, code: str, purpose: str, request_key: str, now: datetime
+    ) -> _Challenge:
+        challenge = self._wire_challenge(code, purpose, request_key, now)
+        if challenge.state != "consumed" or challenge.committed_generation is None:
+            raise _refuse("proof_required", 403)
+        return challenge
+
     def _acknowledge(
         self, code: str, purpose: str, request_key: str, now: datetime
     ) -> dict[str, str | int]:
         with self._lock:
-            ch = self._wire_challenge(code, purpose, request_key, now)
-            if ch.state != "consumed" or ch.committed_generation is None:
-                raise _refuse("proof_required", 403)
+            ch = self._committed_challenge(code, purpose, request_key, now)
+            assert ch.committed_generation is not None
             return {
                 "request_id": ch.public_request_id,
                 "state": "active",
@@ -453,9 +470,10 @@ class IdentityAuthority:
             if p is None or p.verified_email_ref is None:
                 return None
             ev = self._mailbox_evidence.get(p.verified_email_ref)
-            if ev is None or ev["principal_id"] != principal_id:
+            if ev is None or ev.get("principal_id") != principal_id:
                 return None
-            return ev["mailbox_ref"]
+            mailbox = ev.get("mailbox_ref")
+            return mailbox if type(mailbox) is str and mailbox else None
 
     # ----- sessions -------------------------------------------------------------------------
 
@@ -469,21 +487,22 @@ class IdentityAuthority:
         with self._lock:
             self._reserve_attempt(mailbox_ref, client_key, now)
             principal = self._principals.get(self._by_mailbox.get(mailbox_ref, ""))
-            encoded = principal.password_hash if principal is not None else None
+            encoded = None
+            if principal is not None and self._eligible_owner(principal, mailbox_ref) is not None:
+                encoded = principal.password_hash
         upgraded: list[str] = []
         ok = passwords.verify_password(password, encoded, upgraded.append)  # outside the lock
         with self._lock:
-            if ok and principal is not None and upgraded and principal.password_hash == encoded:
-                principal.password_hash = upgraded[0]
-            membership = self._sole_membership(principal) if principal is not None else None
+            membership = self._eligible_owner(principal, mailbox_ref) if principal else None
             if (
                 not ok
                 or principal is None
-                or principal.state != "active"
-                or principal.password_hash != (upgraded[0] if upgraded else encoded)
                 or membership is None
+                or principal.password_hash != encoded
             ):
-                raise _refuse()  # the reserved attempt stays counted as a failure
+                raise _refuse()  # keep the failed attempt reservation
+            if upgraded:
+                principal.password_hash = upgraded[0]
             self._release_attempt(mailbox_ref, client_key, now)
             return self._new_session(principal, membership, now, authenticated_at=now)
 
@@ -514,10 +533,11 @@ class IdentityAuthority:
             encoded = principal.password_hash
         ok = passwords.verify_password(password, encoded)  # outside the lock
         with self._lock:
+            cred = self._live_credential(session_secret, SESSION, now)
+            principal = self._principals[cred.principal_id]
             if not ok or principal.password_hash != encoded:
                 raise _refuse()
             self._release_attempt(account_key, client_key, now)
-            cred = self._live_credential(session_secret, SESSION, now)
             membership = self._memberships[cred.membership_id]
             self._revoke(cred, now)
             assert cred.authenticated_at is not None
@@ -713,7 +733,7 @@ class IdentityAuthority:
             if (
                 principal is None
                 or principal.state != "active"
-                or self._sole_membership(principal) is None
+                or self._eligible_owner(principal) is None
                 or self.verified_mailbox(principal.principal_id) != mailbox_ref
             ):
                 return None
@@ -729,25 +749,20 @@ class IdentityAuthority:
         """
         now = _utc(now)
         with self._lock:  # cheap code check first: no hashing for garbage codes
-            prior = self._effects.get(self._effect_key(code, "reset_password", request_key))
+            prior = self._prior_account_effect(code, "reset_password", request_key, now)
             if prior is not None:
-                return dict(prior[1])
-            self._redeemable(code, "reset_password", now)
+                return prior
+            challenge = self._redeemable(code, "reset_password", now)
+            self._require_reset_owner(self._principals[challenge.principal_id], challenge)
         password_hash = _hash(new_password)  # policy check + hash outside the lock
         with self._lock:
             replay_key = self._effect_key(code, "reset_password", request_key)
-            prior = self._effects.get(replay_key)
+            prior = self._prior_account_effect(code, "reset_password", request_key, now)
             if prior is not None:
-                return dict(prior[1])
+                return prior
             challenge = self._redeemable(code, "reset_password", now)
             principal = self._principals[challenge.principal_id]
-            if (
-                principal.state != "active"
-                or self.verified_mailbox(principal.principal_id) != challenge.mailbox_ref
-            ):
-                raise _refuse("invalid_code", 400)
-            if self._sole_membership(principal) is None:
-                raise _refuse("proof_required", 403)
+            self._require_reset_owner(principal, challenge)
             self._consume(challenge, now, "existing_mailbox", challenge.request_id)
             principal.password_hash = password_hash
             self._revoke_everything(principal, now, sessions=True, keys=False)
@@ -756,6 +771,12 @@ class IdentityAuthority:
             result = {"principal_id": principal.principal_id, "outcome": "password_reset"}
             self._effects[replay_key] = ("reset_password", result)
             return dict(result)
+
+    def _require_reset_owner(self, principal: _Principal, challenge: _Challenge) -> None:
+        if self.verified_mailbox(principal.principal_id) != challenge.mailbox_ref:
+            raise _refuse("invalid_code", 400)
+        if self._eligible_owner(principal) is None:
+            raise _refuse("proof_required", 403)
 
     def recover_compromise(
         self, principal_id: str, proof_kind: str, proof_ref: str, now: datetime, client_key: str
@@ -839,10 +860,10 @@ class IdentityAuthority:
         m = self._memberships.get(context.membership_id)
         c = self._credentials.get(context.credential_id)
         t = self._tenants.get(context.tenant_id)
-        if m is not None and m.principal_id != context.principal_id:
+        if p is None or self._eligible_owner(p) is not m:
             m = None
-        if c is not None and (c.principal_id, c.membership_id) != (
-            context.principal_id, context.membership_id,
+        if c is not None and (c.principal_id, c.membership_id, c.tenant_id) != (
+            context.principal_id, context.membership_id, context.tenant_id,
         ):  # fmt: skip
             c = None
         return CurrentAuthority(
@@ -940,8 +961,8 @@ class IdentityAuthority:
             or principal is None
             or principal.state != "active"
             or membership is None
-            or membership.state != "active"
-            or membership.role != "tenant_owner"  # tenant_reader is disabled (no flow yet)
+            or self._eligible_owner(principal) is not membership
+            or membership.tenant_id != cred.tenant_id
             or tenant is None
             or tenant.state == "closed"
             or cred.principal_generation != principal.security_generation
@@ -982,12 +1003,32 @@ class IdentityAuthority:
         return cred
 
     def _sole_membership(self, principal: _Principal) -> _Membership | None:
-        active = [
-            m for m in self._memberships.values()
-            if m.principal_id == principal.principal_id and m.state == "active"
-            and self._tenants[m.tenant_id].state != "closed"
-        ]  # fmt: skip
-        return active[0] if len(active) == 1 else None
+        current = []
+        for membership in self._memberships.values():
+            if membership.principal_id != principal.principal_id or membership.state != "active":
+                continue
+            tenant = self._tenants.get(membership.tenant_id)
+            if tenant is None:
+                return None
+            if tenant.state != "closed":
+                current.append(membership)
+        return current[0] if len(current) == 1 else None
+
+    def _eligible_owner(
+        self, principal: _Principal, expected_mailbox: str | None = None
+    ) -> _Membership | None:
+        """Caller holds the lock through the effect or the current-authority snapshot."""
+        mailbox = self.verified_mailbox(principal.principal_id)
+        if (
+            self._principals.get(principal.principal_id) is not principal
+            or principal.state != "active"
+            or not mailbox
+            or self._by_mailbox.get(mailbox) != principal.principal_id
+            or (expected_mailbox is not None and mailbox != expected_mailbox)
+        ):
+            return None
+        membership = self._sole_membership(principal)
+        return membership if membership is not None and membership.role == "tenant_owner" else None
 
     def _new_session(
         self,

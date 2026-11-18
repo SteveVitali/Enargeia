@@ -227,12 +227,20 @@ export class WorkbenchClient {
   }
   private version = 0;
   private stopped = false;
+  private session = 0;
+  private readonly authorityEvents = new EventTarget();
+
+  onAuthorityChange(clear: () => void): () => void {
+    this.authorityEvents.addEventListener("change", clear);
+    return () => this.authorityEvents.removeEventListener("change", clear);
+  }
   private token: string;
   private scope: string;
   private readonly fetcher: typeof fetch;
   private binding?: CatalogBinding;
   private policyEpoch?: string;
-  private registrationRead?: Promise<Registration>;
+  private readonly registrations = new Map<string, Promise<Registration>>();
+  private readonly pages = new Map<string, Promise<Wire_arch_c01_4>>();
   constructor(
     scope: string,
     csrf: string,
@@ -247,11 +255,17 @@ export class WorkbenchClient {
   reset(scope: string, csrf: string, binding = this.binding): void {
     this.binding = binding && { ...binding };
     this.policyEpoch = undefined;
-    this.registrationRead = undefined;
-    this.version++;
     this.scope = scope;
     this.token = csrf;
     this.stopped = !scope || !csrf;
+    this.session++;
+    this.retireReads();
+    this.authorityEvents.dispatchEvent(new Event("change"));
+  }
+  private retireReads(): void {
+    this.version++;
+    this.registrations.clear();
+    this.pages.clear();
     this.observations.clear();
     this.cache.clear();
   }
@@ -259,26 +273,18 @@ export class WorkbenchClient {
     this.reset("", "");
   }
 
-  registration(): Promise<Registration> {
+  registration(fresh = false): Promise<Registration> {
+    if (fresh) this.retireReads();
     const binding = this.binding;
     if (!binding?.stage || !binding.version)
       return Promise.reject(
         new ReadError(503, "Registration binding unavailable."),
       );
-    // A visibility refresh can overlap a timer poll. Share the epoch transition and
-    // its result as well as the HTTP request that QueryClient already deduplicates.
-    if (this.registrationRead) return this.registrationRead;
-    const pending = this.get(
+    return this.share(
+      this.registrations,
       "/workbench/registration",
       (v): v is Registration => isRegistration(v, binding),
-      (page) => page.policy_epoch,
     );
-    this.registrationRead = pending;
-    const finished = () => {
-      if (this.registrationRead === pending) this.registrationRead = undefined;
-    };
-    void pending.then(finished, finished);
-    return pending;
   }
 
   capabilities(
@@ -305,23 +311,43 @@ export class WorkbenchClient {
         throw new ReadError(400, "Invalid page parameter.");
       query.set(name, String(value));
     }
-    return this.get(
+    return this.share(
+      this.pages,
       capabilityRead.path + (query.size ? "?" + query : ""),
       isWire_arch_c01_4,
     );
   }
 
-  private async get<T>(
+  // Share validation and the authority transition as well as the transport response.
+  private share<T extends { policy_epoch: string }>(
+    pool: Map<string, Promise<T>>,
     path: string,
     accepts: (v: unknown) => v is T,
-    policyEpoch?: (value: T) => string,
+  ): Promise<T> {
+    const pending = pool.get(path);
+    if (pending) return pending;
+    const read = this.get(path, accepts);
+    pool.set(path, read);
+    const finished = () => {
+      if (pool.get(path) === read) pool.delete(path);
+    };
+    void read.then(finished, finished);
+    return read;
+  }
+
+  private async get<T extends { policy_epoch: string }>(
+    path: string,
+    accepts: (v: unknown) => v is T,
   ): Promise<T> {
     if (this.stopped || !this.scope || !this.token)
       throw new ReadError(401, "Sign in again.");
-    const version = this.version;
+    let version = this.version;
+    const session = this.session;
     const current = () => {
-      if (version !== this.version || this.stopped)
+      if (session !== this.session || this.stopped)
         throw new ReadError(401, "Session or realm changed.");
+      if (version !== this.version)
+        throw new ReadError(409, "Read superseded. Refresh current access.");
     };
     let result: { body: T; info: ReadObservation };
     try {
@@ -352,10 +378,7 @@ export class WorkbenchClient {
               response.headers.get("Retry-After"),
               Date.now(),
             );
-            if (
-              media === capabilityRead.problem ||
-              media === capabilityRead.response
-            ) {
+            if (media === capabilityRead.problem) {
               let body: unknown;
               try {
                 body = await readJSON(response, current);
@@ -396,19 +419,21 @@ export class WorkbenchClient {
         },
       });
     } catch (error) {
-      if (version !== this.version || this.stopped)
-        throw new ReadError(401, "Session or realm changed.");
+      current();
       if (error instanceof ReadError && [401, 403, 503].includes(error.status))
         this.close();
-      else if (policyEpoch) this.reset(this.scope, this.token);
+      else if (path === "/workbench/registration") this.retireReads();
       throw error;
     }
     current();
-    if (policyEpoch) {
-      const epoch = policyEpoch(result.body);
-      if (this.policyEpoch !== undefined && epoch !== this.policyEpoch)
-        this.reset(this.scope, this.token);
-      this.policyEpoch = epoch;
+    if (result.body.policy_epoch !== this.policyEpoch) {
+      const previous = this.policyEpoch;
+      this.retireReads();
+      version = this.version;
+      this.policyEpoch = result.body.policy_epoch;
+      if (previous !== undefined)
+        this.authorityEvents.dispatchEvent(new Event("change"));
+      current();
     }
     this.observations.set(
       path === "/workbench/registration" ? "registration" : "arch_c01_4",
@@ -435,7 +460,7 @@ export function pollDelay(
 }
 
 export function poll<T extends Observation>(
-  read: () => Promise<T>,
+  read: (fresh: boolean) => Promise<T>,
   observe: (value: T, observedAt: number) => void,
   unavailable: (failure: unknown) => void,
   visibility: Pick<
@@ -446,6 +471,7 @@ export function poll<T extends Observation>(
 ): () => void {
   let active = true,
     generation = 0,
+    fresh = false,
     previous = "",
     since = now(),
     serverDeadline = 0,
@@ -473,6 +499,8 @@ export function poll<T extends Observation>(
   const visibilityChanged = () => {
     if (!active) return;
     if (!visibility.hidden) {
+      generation++;
+      fresh = true;
       if (now() >= serverDeadline) refresh();
       else schedule(serverDeadline);
     } else {
@@ -483,7 +511,9 @@ export function poll<T extends Observation>(
     if (!active) return;
     clearTimeout(timer);
     const invocation = ++generation;
-    void read().then(
+    const currentRead = read(fresh);
+    fresh = false;
+    void currentRead.then(
       (value) => {
         if (!active || invocation !== generation) return;
         lastRead = now();

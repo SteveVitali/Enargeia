@@ -40,6 +40,7 @@ from engine.foundation.fund02 import cjson
 from engine.foundation.fund02.cjson import JsonNumber
 from engine.semantics import sem00f
 
+from .child_output import output_after_ready
 from .conftest import ROOT
 from .test_adapter import EXACT_PROBLEM, FakeFixture
 from .test_e1_repairs import _fund04_corpus, _mutants, _with_records, time_limit
@@ -280,18 +281,10 @@ SHARED_ROW = textwrap.dedent(
 def test_a_shared_container_row_is_refused_quickly_through_the_adapter() -> None:
     """Finding 3. On ce8082ba the row was hashed (``_check_fixture_view``, ``json.dumps``) before
     the body was refused: 24 levels took 9.9 s and 40 never finished."""
-    process = subprocess.Popen(
+    with subprocess.Popen(
         [sys.executable, "-c", SHARED_ROW], stdout=subprocess.PIPE, text=True, cwd=ROOT
-    )
-    assert process.stdout is not None
-    try:
-        assert process.stdout.readline().strip() == "ready"
-        output, _ = process.communicate(timeout=5)
-    except subprocess.TimeoutExpired:
-        process.kill()
-        process.communicate()
-        pytest.fail("a 40-level shared row was not refused through the adapter within 5 s")
-    assert process.returncode == 0
+    ) as process:
+        output = output_after_ready(process, "a 40-level shared row through the adapter")
     passed, body, _seconds = json.loads(output)
     assert passed is False and len(body) == 1
     prefix = "row is not a plain JSON value: "
@@ -672,3 +665,21 @@ def test_member_pointers_refuses_a_cyclic_value(make: Callable[[], object]) -> N
     """Survivor M4: without its list depth guard ``member_pointers`` looped on a cyclic list."""
     with time_limit(2):
         assert member_pointers(make()) is None
+
+
+def test_shared_row_writer_can_finish_before_parent_reads(monkeypatch):
+    """Force read-ahead in the actual row case, including its original JSON/path assertions."""
+    popen = subprocess.Popen
+
+    def already_complete(*args, **kwargs):
+        process = popen(*args, **kwargs)
+        try:
+            process.wait(timeout=60)
+        except BaseException:
+            process.kill()
+            process.wait()
+            raise
+        return process
+
+    monkeypatch.setattr(subprocess, "Popen", already_complete)
+    test_a_shared_container_row_is_refused_quickly_through_the_adapter()

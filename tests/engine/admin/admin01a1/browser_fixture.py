@@ -35,8 +35,13 @@ class Provider:
             context.principal_scope_ref,
             realm,
             "workbench_registration",
-            frozenset({"arch_c01_4"}),
-            frozenset({"engine.operations.read"}),
+            frozenset({"arch_c01_4", "e201_semantic_operator_registries_post"}),
+            frozenset(
+                {
+                    "engine.operations.read",
+                    catalog().operation("e201_semantic_operator_registries_post").permission,
+                }
+            ),
             "fixture-epoch",
             context.expires_at,
             True,
@@ -45,7 +50,12 @@ class Provider:
         )
 
     def visible_capabilities(self, scope):
-        return frozenset({"ARCH-C01"})
+        return frozenset(
+            row["id"]
+            for row in catalog().manifest()["capabilities"]
+            if row["id"] == "ARCH-C01"
+            or "e201_semantic_operator_registries_post" in row["operation_ids"]
+        )
 
     def subject(self, scope, operation_id):
         return Subject()

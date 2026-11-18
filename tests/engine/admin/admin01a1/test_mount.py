@@ -510,3 +510,46 @@ def test_restricted_and_public_reset_share_a_single_effect(mount):
     with pytest.raises(SafeFailure):
         authority.reset_password_token(reset.code, NEW, "different-effect", T0)
     assert authority.login(MAILBOX, NEW, T0, "fixture").secret
+
+
+@pytest.mark.parametrize(
+    ("operation", "path", "index", "target"),
+    [
+        ("requestSignup", "/signup", 0, "account-form"),
+        ("verifyMailbox", "/verify", 0, "account-form"),
+        ("createSession", "/signin", 0, "account-form"),
+        ("requestRecovery", "/recover", 0, "account-form"),
+        ("completeRecovery", "/recover", 1, "password-form"),
+        ("reauthenticate", "/workbench/reauth", 0, "account-form"),
+        ("endSession", "/workbench/logout", 0, "account-form"),
+    ],
+)
+def test_account_error_has_safe_request_id_and_actionable_target(
+    mount, client, operation, path, index, target
+):
+    import re
+
+    if account_operations()[operation].owner_required:
+        active(mount, client)
+    data = form(client, path, index)
+    response = post(client, path, {**data, "unexpected": "must-not-be-rendered"})
+    assert response.status_code == 400
+    html = response.content.decode()
+    alert = re.search(r'<div role="alert".*?</div>', html, re.S).group()
+    assert 'data-code="invalid_request"' in alert
+    assert re.search(r"Request ID: req_[A-Za-z0-9_-]+", alert)
+    assert f'href="#{target}"' in alert and f'<form id="{target}"' in html
+    assert "must-not-be-rendered" not in html
+    transport = post(client, path, {**data, "csrfmiddlewaretoken": ""})
+    assert transport.status_code == 403 and transport.json() == {"code": "csrf_rejected"}
+
+
+def test_lost_session_error_links_to_the_present_signin_control(mount, client):
+    active(mount, client)
+    fields = form(client, "/workbench/reauth")
+    mount.identity.logout(client.session[accounts.SESSION], T0)
+    result = post(client, "/workbench/reauth", {**fields, "password": PASSWORD})
+    assert result.status_code == 401
+    assert b'href="#sign-in-again"' in result.content
+    assert b'id="sign-in-again" href="/signin"' in result.content
+    assert b"Request ID: req_" in result.content

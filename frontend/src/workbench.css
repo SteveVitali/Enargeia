@@ -36,7 +36,8 @@ body {
 }
 h1,
 h2,
-p {
+p,
+.operations {
   overflow-wrap: anywhere;
 }
 h1 {
@@ -84,6 +85,7 @@ a {
   color: var(--action);
 }
 nav a,
+.account > a,
 .brand a,
 summary {
   display: flex;
