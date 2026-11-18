@@ -125,10 +125,17 @@ def role(n, review):
         "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
         "new current chain/index rows, source authority amendments and acceptance decisions": 1000,
     }
-    if n == 2:
-        reserves["pending verifier migration and replacement/replay regressions"] = (
-            1900 if review else 3100
+    if n == 1:
+        reserves["fixed account proof bindings and sole step-up form regressions"] = (
+            1400 if review else 2200
         )
+    if n == 2:
+        reserves["token-only commit, independent reset proof, signed form intents and replay"] = (
+            4200 if review else 6500
+        )
+        reserves["changed A1 binding, regression and decision reads"] = 1100
+    if n == 7:
+        reserves["changed A2 account form, tests and ADR at landing"] = 1500
     for label, (code, tests, adr) in PREDECESSOR[n].items():
         for suffix, count in (("code/port", code), ("tests", tests), ("ADR", adr)):
             reserves[label + " — " + suffix] = count

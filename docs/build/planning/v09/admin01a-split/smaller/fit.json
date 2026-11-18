@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-18T17:32:36Z",
-  "head": "2df36d5f376e3cb5484a9e70d3acbaf97b58564b",
+  "at": "2026-11-18T17:51:01Z",
+  "head": "0fb18bf8fee2bcea829b647c82a9a3df0744d2fb",
   "policy": {
     "window": 256000,
     "target": 89600,
@@ -100,10 +100,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -136,19 +136,19 @@
             "group": "complete candidate",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md",
             "reads": 2,
-            "bytes": 12226,
-            "cl100k_base": 2688,
-            "o200k_base": 2668,
-            "charged": 2688
+            "bytes": 12598,
+            "cl100k_base": 2776,
+            "o200k_base": 2756,
+            "charged": 2776
           },
           {
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -190,19 +190,109 @@
             "group": "companion",
             "source": "contributing original clauses",
             "reads": 1,
-            "bytes": 18739,
-            "cl100k_base": 3908,
-            "o200k_base": 3955,
-            "charged": 3955
+            "bytes": 18778,
+            "cl100k_base": 3916,
+            "o200k_base": 3963,
+            "charged": 3963
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+            "reads": 1,
+            "bytes": 345,
+            "cl100k_base": 106,
+            "o200k_base": 107,
+            "charged": 107
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+            "reads": 1,
+            "bytes": 938,
+            "cl100k_base": 198,
+            "o200k_base": 197,
+            "charged": 198
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+            "reads": 1,
+            "bytes": 20039,
+            "cl100k_base": 3775,
+            "o200k_base": 3805,
+            "charged": 3805
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+            "reads": 1,
+            "bytes": 2592,
+            "cl100k_base": 554,
+            "o200k_base": 556,
+            "charged": 556
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+            "reads": 1,
+            "bytes": 838,
+            "cl100k_base": 185,
+            "o200k_base": 186,
+            "charged": 186
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+            "reads": 1,
+            "bytes": 13650,
+            "cl100k_base": 2647,
+            "o200k_base": 2678,
+            "charged": 2678
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+            "reads": 1,
+            "bytes": 4499,
+            "cl100k_base": 872,
+            "o200k_base": 875,
+            "charged": 875
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+            "reads": 1,
+            "bytes": 2256,
+            "cl100k_base": 426,
+            "o200k_base": 427,
+            "charged": 427
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+            "reads": 1,
+            "bytes": 2653,
+            "cl100k_base": 531,
+            "o200k_base": 526,
+            "charged": 531
+          },
+          {
+            "group": "companion",
+            "source": "account flow and mounted acceptance",
+            "reads": 1,
+            "bytes": 14425,
+            "cl100k_base": 2596,
+            "o200k_base": 2590,
+            "charged": 2596
           },
           {
             "group": "companion",
             "source": "existing account owner shapes for fixed form adapters",
             "reads": 1,
-            "bytes": 9448,
-            "cl100k_base": 2072,
-            "o200k_base": 2110,
-            "charged": 2110
+            "bytes": 20477,
+            "cl100k_base": 4449,
+            "o200k_base": 4521,
+            "charged": 4521
           },
           {
             "group": "existing ports/test/ADR",
@@ -287,12 +377,57 @@
           },
           {
             "group": "existing ports/test/ADR",
-            "source": "engine/foundation/fund03/identity.py :: Grant IdentityAuthority.login IdentityAuthority.reauthenticate IdentityAuthority.logout IdentityAuthority.authenticate_session IdentityAuthority.authorize IdentityAuthority.current_authority",
+            "source": "FUND03 current challenge, effect, authority and generation mechanisms",
             "reads": 1,
-            "bytes": 4456,
-            "cl100k_base": 925,
-            "o200k_base": 926,
-            "charged": 926
+            "bytes": 12450,
+            "cl100k_base": 2907,
+            "o200k_base": 2906,
+            "charged": 2907
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 maintained password policy and absent-verifier authentication",
+            "reads": 1,
+            "bytes": 2863,
+            "cl100k_base": 590,
+            "o200k_base": 596,
+            "charged": 596
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 no-preclaim, race, garbage, replay, throttling and policy regressions",
+            "reads": 1,
+            "bytes": 7710,
+            "cl100k_base": 1921,
+            "o200k_base": 1933,
+            "charged": 1933
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 original independent review Major 2",
+            "reads": 1,
+            "bytes": 133,
+            "cl100k_base": 32,
+            "o200k_base": 31,
+            "charged": 32
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_accounts.py",
+            "reads": 1,
+            "bytes": 8330,
+            "cl100k_base": 2037,
+            "o200k_base": 2058,
+            "charged": 2058
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "engine/foundation/fund03/identity.py :: Grant IdentityAuthority.login IdentityAuthority.reauthenticate IdentityAuthority.logout IdentityAuthority.authenticate_session IdentityAuthority.authorize IdentityAuthority.current_authority Delivery IdentityAuthority.begin_signup IdentityAuthority.verify_mailbox IdentityAuthority.request_password_reset IdentityAuthority.complete_password_reset IdentityAuthority.neutral_link",
+            "reads": 1,
+            "bytes": 11859,
+            "cl100k_base": 2498,
+            "o200k_base": 2502,
+            "charged": 2502
           },
           {
             "group": "existing ports/test/ADR",
@@ -322,22 +457,23 @@
             "charged": 638
           }
         ],
-        "measured_input": 104199,
+        "measured_input": 127936,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
           "new current chain/index rows, source authority amendments and acceptance decisions": 1000,
+          "fixed account proof bindings and sole step-up form regressions": 2200,
           "implementation and reasoning": 6500,
           "test authoring, removal controls, execution logs and debug": 7200,
           "self-review, complete gap pass and repairs": 5200,
           "independent first and second audit handbacks, fixes and final recheck": 4100,
           "ADR/PR/CI/validator, tree/history and durable closeout": 3800,
           "revisit complete designated source: original prose selection": 1691,
-          "other port/source rereads (10% measured port/companion pool)": 3412
+          "other port/source rereads (10% measured port/companion pool)": 5760
         },
-        "allowance_sum": 47703,
-        "margin8": 12153,
-        "total": 164055
+        "allowance_sum": 52251,
+        "margin8": 14415,
+        "total": 194602
       },
       "reviewer": {
         "items": [
@@ -417,10 +553,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -453,19 +589,19 @@
             "group": "complete candidate",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md",
             "reads": 1,
-            "bytes": 6113,
-            "cl100k_base": 1344,
-            "o200k_base": 1334,
-            "charged": 1344
+            "bytes": 6299,
+            "cl100k_base": 1388,
+            "o200k_base": 1378,
+            "charged": 1388
           },
           {
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -507,19 +643,109 @@
             "group": "companion",
             "source": "contributing original clauses",
             "reads": 1,
-            "bytes": 18739,
-            "cl100k_base": 3908,
-            "o200k_base": 3955,
-            "charged": 3955
+            "bytes": 18778,
+            "cl100k_base": 3916,
+            "o200k_base": 3963,
+            "charged": 3963
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+            "reads": 1,
+            "bytes": 345,
+            "cl100k_base": 106,
+            "o200k_base": 107,
+            "charged": 107
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+            "reads": 1,
+            "bytes": 938,
+            "cl100k_base": 198,
+            "o200k_base": 197,
+            "charged": 198
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+            "reads": 1,
+            "bytes": 20039,
+            "cl100k_base": 3775,
+            "o200k_base": 3805,
+            "charged": 3805
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+            "reads": 1,
+            "bytes": 2592,
+            "cl100k_base": 554,
+            "o200k_base": 556,
+            "charged": 556
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+            "reads": 1,
+            "bytes": 838,
+            "cl100k_base": 185,
+            "o200k_base": 186,
+            "charged": 186
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+            "reads": 1,
+            "bytes": 13650,
+            "cl100k_base": 2647,
+            "o200k_base": 2678,
+            "charged": 2678
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+            "reads": 1,
+            "bytes": 4499,
+            "cl100k_base": 872,
+            "o200k_base": 875,
+            "charged": 875
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+            "reads": 1,
+            "bytes": 2256,
+            "cl100k_base": 426,
+            "o200k_base": 427,
+            "charged": 427
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+            "reads": 1,
+            "bytes": 2653,
+            "cl100k_base": 531,
+            "o200k_base": 526,
+            "charged": 531
+          },
+          {
+            "group": "companion",
+            "source": "account flow and mounted acceptance",
+            "reads": 1,
+            "bytes": 14425,
+            "cl100k_base": 2596,
+            "o200k_base": 2590,
+            "charged": 2596
           },
           {
             "group": "companion",
             "source": "existing account owner shapes for fixed form adapters",
             "reads": 1,
-            "bytes": 9448,
-            "cl100k_base": 2072,
-            "o200k_base": 2110,
-            "charged": 2110
+            "bytes": 20477,
+            "cl100k_base": 4449,
+            "o200k_base": 4521,
+            "charged": 4521
           },
           {
             "group": "existing ports/test/ADR",
@@ -604,12 +830,57 @@
           },
           {
             "group": "existing ports/test/ADR",
-            "source": "engine/foundation/fund03/identity.py :: Grant IdentityAuthority.login IdentityAuthority.reauthenticate IdentityAuthority.logout IdentityAuthority.authenticate_session IdentityAuthority.authorize IdentityAuthority.current_authority",
+            "source": "FUND03 current challenge, effect, authority and generation mechanisms",
             "reads": 1,
-            "bytes": 4456,
-            "cl100k_base": 925,
-            "o200k_base": 926,
-            "charged": 926
+            "bytes": 12450,
+            "cl100k_base": 2907,
+            "o200k_base": 2906,
+            "charged": 2907
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 maintained password policy and absent-verifier authentication",
+            "reads": 1,
+            "bytes": 2863,
+            "cl100k_base": 590,
+            "o200k_base": 596,
+            "charged": 596
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 no-preclaim, race, garbage, replay, throttling and policy regressions",
+            "reads": 1,
+            "bytes": 7710,
+            "cl100k_base": 1921,
+            "o200k_base": 1933,
+            "charged": 1933
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 original independent review Major 2",
+            "reads": 1,
+            "bytes": 133,
+            "cl100k_base": 32,
+            "o200k_base": 31,
+            "charged": 32
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_accounts.py",
+            "reads": 1,
+            "bytes": 8330,
+            "cl100k_base": 2037,
+            "o200k_base": 2058,
+            "charged": 2058
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "engine/foundation/fund03/identity.py :: Grant IdentityAuthority.login IdentityAuthority.reauthenticate IdentityAuthority.logout IdentityAuthority.authenticate_session IdentityAuthority.authorize IdentityAuthority.current_authority Delivery IdentityAuthority.begin_signup IdentityAuthority.verify_mailbox IdentityAuthority.request_password_reset IdentityAuthority.complete_password_reset IdentityAuthority.neutral_link",
+            "reads": 1,
+            "bytes": 11859,
+            "cl100k_base": 2498,
+            "o200k_base": 2502,
+            "charged": 2502
           },
           {
             "group": "existing ports/test/ADR",
@@ -639,22 +910,23 @@
             "charged": 638
           }
         ],
-        "measured_input": 93425,
+        "measured_input": 117118,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
           "new current chain/index rows, source authority amendments and acceptance decisions": 1000,
+          "fixed account proof bindings and sole step-up form regressions": 1400,
           "actual incoming implementation diff": 3500,
           "actual incoming tests and controls": 4400,
           "actual decision and durable closeout diff": 1500,
           "independent original-first adverse probes/analysis": 7200,
           "actual recheck, boundary evidence and report/handback": 3300,
           "revisit complete designated source: original prose selection": 1691,
-          "other port/source rereads (10% measured port/companion pool)": 3412
+          "other port/source rereads (10% measured port/companion pool)": 5760
         },
-        "allowance_sum": 40803,
-        "margin8": 10739,
-        "total": 144967
+        "allowance_sum": 44551,
+        "margin8": 12934,
+        "total": 174603
       }
     },
     "ADMIN01A2": {
@@ -745,10 +1017,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -781,19 +1053,19 @@
             "group": "complete candidate",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115b_ADMIN01A2__neutral-account-and-recovery-forms.md",
             "reads": 2,
-            "bytes": 13206,
-            "cl100k_base": 2704,
-            "o200k_base": 2684,
-            "charged": 2704
+            "bytes": 11442,
+            "cl100k_base": 2410,
+            "o200k_base": 2378,
+            "charged": 2410
           },
           {
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -835,19 +1107,109 @@
             "group": "companion",
             "source": "contributing original clauses",
             "reads": 1,
-            "bytes": 13115,
-            "cl100k_base": 2677,
-            "o200k_base": 2723,
-            "charged": 2723
+            "bytes": 13161,
+            "cl100k_base": 2688,
+            "o200k_base": 2734,
+            "charged": 2734
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+            "reads": 1,
+            "bytes": 345,
+            "cl100k_base": 106,
+            "o200k_base": 107,
+            "charged": 107
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+            "reads": 1,
+            "bytes": 938,
+            "cl100k_base": 198,
+            "o200k_base": 197,
+            "charged": 198
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+            "reads": 1,
+            "bytes": 20039,
+            "cl100k_base": 3775,
+            "o200k_base": 3805,
+            "charged": 3805
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+            "reads": 1,
+            "bytes": 2592,
+            "cl100k_base": 554,
+            "o200k_base": 556,
+            "charged": 556
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+            "reads": 1,
+            "bytes": 838,
+            "cl100k_base": 185,
+            "o200k_base": 186,
+            "charged": 186
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+            "reads": 1,
+            "bytes": 13650,
+            "cl100k_base": 2647,
+            "o200k_base": 2678,
+            "charged": 2678
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+            "reads": 1,
+            "bytes": 4499,
+            "cl100k_base": 872,
+            "o200k_base": 875,
+            "charged": 875
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+            "reads": 1,
+            "bytes": 2256,
+            "cl100k_base": 426,
+            "o200k_base": 427,
+            "charged": 427
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+            "reads": 1,
+            "bytes": 2653,
+            "cl100k_base": 531,
+            "o200k_base": 526,
+            "charged": 531
+          },
+          {
+            "group": "companion",
+            "source": "account flow and mounted acceptance",
+            "reads": 1,
+            "bytes": 14425,
+            "cl100k_base": 2596,
+            "o200k_base": 2590,
+            "charged": 2596
           },
           {
             "group": "companion",
             "source": "existing account owner shapes for fixed form adapters",
             "reads": 1,
-            "bytes": 11741,
-            "cl100k_base": 2596,
-            "o200k_base": 2634,
-            "charged": 2634
+            "bytes": 20477,
+            "cl100k_base": 4449,
+            "o200k_base": 4521,
+            "charged": 4521
           },
           {
             "group": "existing ports/test/ADR",
@@ -932,6 +1294,51 @@
           },
           {
             "group": "existing ports/test/ADR",
+            "source": "FUND03 current challenge, effect, authority and generation mechanisms",
+            "reads": 1,
+            "bytes": 12450,
+            "cl100k_base": 2907,
+            "o200k_base": 2906,
+            "charged": 2907
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 maintained password policy and absent-verifier authentication",
+            "reads": 1,
+            "bytes": 2863,
+            "cl100k_base": 590,
+            "o200k_base": 596,
+            "charged": 596
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 no-preclaim, race, garbage, replay, throttling and policy regressions",
+            "reads": 1,
+            "bytes": 7710,
+            "cl100k_base": 1921,
+            "o200k_base": 1933,
+            "charged": 1933
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 original independent review Major 2",
+            "reads": 1,
+            "bytes": 133,
+            "cl100k_base": 32,
+            "o200k_base": 31,
+            "charged": 32
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_accounts.py",
+            "reads": 1,
+            "bytes": 8330,
+            "cl100k_base": 2037,
+            "o200k_base": 2058,
+            "charged": 2058
+          },
+          {
+            "group": "existing ports/test/ADR",
             "source": "engine/foundation/fund03/identity.py :: Grant IdentityAuthority.login IdentityAuthority.reauthenticate IdentityAuthority.logout IdentityAuthority.authenticate_session IdentityAuthority.authorize IdentityAuthority.current_authority Delivery IdentityAuthority.begin_signup IdentityAuthority.verify_mailbox IdentityAuthority.request_password_reset IdentityAuthority.complete_password_reset IdentityAuthority.neutral_link",
             "reads": 1,
             "bytes": 11859,
@@ -952,18 +1359,19 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           }
         ],
-        "measured_input": 98777,
+        "measured_input": 120060,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
           "new current chain/index rows, source authority amendments and acceptance decisions": 1000,
-          "pending verifier migration and replacement/replay regressions": 3100,
+          "token-only commit, independent reset proof, signed form intents and replay": 6500,
+          "changed A1 binding, regression and decision reads": 1100,
           "A1 binder/view contract, mounted fixtures and rotation ADR \u2014 code/port": 2800,
           "A1 binder/view contract, mounted fixtures and rotation ADR \u2014 tests": 2000,
           "A1 binder/view contract, mounted fixtures and rotation ADR \u2014 ADR": 700,
@@ -973,11 +1381,11 @@
           "independent first and second audit handbacks, fixes and final recheck": 3500,
           "ADR/PR/CI/validator, tree/history and durable closeout": 3500,
           "revisit complete designated source: original prose selection": 1691,
-          "other port/source rereads (10% measured port/companion pool)": 2865
+          "other port/source rereads (10% measured port/companion pool)": 5004
         },
-        "allowance_sum": 52356,
-        "margin8": 12091,
-        "total": 163224
+        "allowance_sum": 58995,
+        "margin8": 14325,
+        "total": 193380
       },
       "reviewer": {
         "items": [
@@ -1057,10 +1465,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -1093,19 +1501,19 @@
             "group": "complete candidate",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115b_ADMIN01A2__neutral-account-and-recovery-forms.md",
             "reads": 1,
-            "bytes": 6603,
-            "cl100k_base": 1352,
-            "o200k_base": 1342,
-            "charged": 1352
+            "bytes": 5721,
+            "cl100k_base": 1205,
+            "o200k_base": 1189,
+            "charged": 1205
           },
           {
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -1147,19 +1555,109 @@
             "group": "companion",
             "source": "contributing original clauses",
             "reads": 1,
-            "bytes": 13115,
-            "cl100k_base": 2677,
-            "o200k_base": 2723,
-            "charged": 2723
+            "bytes": 13161,
+            "cl100k_base": 2688,
+            "o200k_base": 2734,
+            "charged": 2734
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+            "reads": 1,
+            "bytes": 345,
+            "cl100k_base": 106,
+            "o200k_base": 107,
+            "charged": 107
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+            "reads": 1,
+            "bytes": 938,
+            "cl100k_base": 198,
+            "o200k_base": 197,
+            "charged": 198
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+            "reads": 1,
+            "bytes": 20039,
+            "cl100k_base": 3775,
+            "o200k_base": 3805,
+            "charged": 3805
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+            "reads": 1,
+            "bytes": 2592,
+            "cl100k_base": 554,
+            "o200k_base": 556,
+            "charged": 556
+          },
+          {
+            "group": "companion",
+            "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+            "reads": 1,
+            "bytes": 838,
+            "cl100k_base": 185,
+            "o200k_base": 186,
+            "charged": 186
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+            "reads": 1,
+            "bytes": 13650,
+            "cl100k_base": 2647,
+            "o200k_base": 2678,
+            "charged": 2678
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+            "reads": 1,
+            "bytes": 4499,
+            "cl100k_base": 872,
+            "o200k_base": 875,
+            "charged": 875
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+            "reads": 1,
+            "bytes": 2256,
+            "cl100k_base": 426,
+            "o200k_base": 427,
+            "charged": 427
+          },
+          {
+            "group": "companion",
+            "source": "docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+            "reads": 1,
+            "bytes": 2653,
+            "cl100k_base": 531,
+            "o200k_base": 526,
+            "charged": 531
+          },
+          {
+            "group": "companion",
+            "source": "account flow and mounted acceptance",
+            "reads": 1,
+            "bytes": 14425,
+            "cl100k_base": 2596,
+            "o200k_base": 2590,
+            "charged": 2596
           },
           {
             "group": "companion",
             "source": "existing account owner shapes for fixed form adapters",
             "reads": 1,
-            "bytes": 11741,
-            "cl100k_base": 2596,
-            "o200k_base": 2634,
-            "charged": 2634
+            "bytes": 20477,
+            "cl100k_base": 4449,
+            "o200k_base": 4521,
+            "charged": 4521
           },
           {
             "group": "existing ports/test/ADR",
@@ -1244,6 +1742,51 @@
           },
           {
             "group": "existing ports/test/ADR",
+            "source": "FUND03 current challenge, effect, authority and generation mechanisms",
+            "reads": 1,
+            "bytes": 12450,
+            "cl100k_base": 2907,
+            "o200k_base": 2906,
+            "charged": 2907
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 maintained password policy and absent-verifier authentication",
+            "reads": 1,
+            "bytes": 2863,
+            "cl100k_base": 590,
+            "o200k_base": 596,
+            "charged": 596
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 no-preclaim, race, garbage, replay, throttling and policy regressions",
+            "reads": 1,
+            "bytes": 7710,
+            "cl100k_base": 1921,
+            "o200k_base": 1933,
+            "charged": 1933
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "FUND03 original independent review Major 2",
+            "reads": 1,
+            "bytes": 133,
+            "cl100k_base": 32,
+            "o200k_base": 31,
+            "charged": 32
+          },
+          {
+            "group": "existing ports/test/ADR",
+            "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/check_accounts.py",
+            "reads": 1,
+            "bytes": 8330,
+            "cl100k_base": 2037,
+            "o200k_base": 2058,
+            "charged": 2058
+          },
+          {
+            "group": "existing ports/test/ADR",
             "source": "engine/foundation/fund03/identity.py :: Grant IdentityAuthority.login IdentityAuthority.reauthenticate IdentityAuthority.logout IdentityAuthority.authenticate_session IdentityAuthority.authorize IdentityAuthority.current_authority Delivery IdentityAuthority.begin_signup IdentityAuthority.verify_mailbox IdentityAuthority.request_password_reset IdentityAuthority.complete_password_reset IdentityAuthority.neutral_link",
             "reads": 1,
             "bytes": 11859,
@@ -1264,18 +1807,19 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           }
         ],
-        "measured_input": 87995,
+        "measured_input": 109425,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
           "new current chain/index rows, source authority amendments and acceptance decisions": 1000,
-          "pending verifier migration and replacement/replay regressions": 1900,
+          "token-only commit, independent reset proof, signed form intents and replay": 4200,
+          "changed A1 binding, regression and decision reads": 1100,
           "A1 binder/view contract, mounted fixtures and rotation ADR \u2014 code/port": 2800,
           "A1 binder/view contract, mounted fixtures and rotation ADR \u2014 tests": 2000,
           "A1 binder/view contract, mounted fixtures and rotation ADR \u2014 ADR": 700,
@@ -1285,11 +1829,11 @@
           "independent original-first adverse probes/analysis": 6200,
           "actual recheck, boundary evidence and report/handback": 3000,
           "revisit complete designated source: original prose selection": 1691,
-          "other port/source rereads (10% measured port/companion pool)": 2865
+          "other port/source rereads (10% measured port/companion pool)": 5004
         },
-        "allowance_sum": 44956,
-        "margin8": 10637,
-        "total": 143588
+        "allowance_sum": 50495,
+        "margin8": 12794,
+        "total": 172714
       }
     },
     "ADMIN01A3": {
@@ -1380,10 +1924,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -1425,10 +1969,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -1548,7 +2092,7 @@
             "charged": 1438
           }
         ],
-        "measured_input": 108818,
+        "measured_input": 108987,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -1562,8 +2106,8 @@
           "other port/source rereads (10% measured port/companion pool)": 3871
         },
         "allowance_sum": 51114,
-        "margin8": 12795,
-        "total": 172727
+        "margin8": 12809,
+        "total": 172910
       },
       "reviewer": {
         "items": [
@@ -1643,10 +2187,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -1688,10 +2232,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -1811,7 +2355,7 @@
             "charged": 1438
           }
         ],
-        "measured_input": 98037,
+        "measured_input": 98206,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -1825,8 +2369,8 @@
           "other port/source rereads (10% measured port/companion pool)": 3871
         },
         "allowance_sum": 46314,
-        "margin8": 11549,
-        "total": 155900
+        "margin8": 11562,
+        "total": 156082
       }
     },
     "ADMIN01A4": {
@@ -1917,10 +2461,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -1962,10 +2506,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -2115,10 +2659,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -2130,7 +2674,7 @@
             "charged": 100
           }
         ],
-        "measured_input": 103836,
+        "measured_input": 104030,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -2150,8 +2694,8 @@
           "other port/source rereads (10% measured port/companion pool)": 3324
         },
         "allowance_sum": 67081,
-        "margin8": 13674,
-        "total": 184591
+        "margin8": 13689,
+        "total": 184800
       },
       "reviewer": {
         "items": [
@@ -2231,10 +2775,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -2276,10 +2820,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -2429,10 +2973,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -2444,7 +2988,7 @@
             "charged": 100
           }
         ],
-        "measured_input": 92915,
+        "measured_input": 93109,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -2464,8 +3008,8 @@
           "other port/source rereads (10% measured port/companion pool)": 3324
         },
         "allowance_sum": 56981,
-        "margin8": 11992,
-        "total": 161888
+        "margin8": 12008,
+        "total": 162098
       }
     },
     "ADMIN01A5": {
@@ -2556,10 +3100,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -2601,10 +3145,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -2736,10 +3280,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -2751,7 +3295,7 @@
             "charged": 91
           }
         ],
-        "measured_input": 93458,
+        "measured_input": 93652,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -2771,8 +3315,8 @@
           "other port/source rereads (10% measured port/companion pool)": 2319
         },
         "allowance_sum": 56191,
-        "margin8": 11972,
-        "total": 161621
+        "margin8": 11988,
+        "total": 161831
       },
       "reviewer": {
         "items": [
@@ -2852,10 +3396,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -2897,10 +3441,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -3032,10 +3576,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -3047,7 +3591,7 @@
             "charged": 91
           }
         ],
-        "measured_input": 82699,
+        "measured_input": 82893,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -3067,8 +3611,8 @@
           "other port/source rereads (10% measured port/companion pool)": 2319
         },
         "allowance_sum": 49891,
-        "margin8": 10608,
-        "total": 143198
+        "margin8": 10623,
+        "total": 143407
       }
     },
     "ADMIN01A6": {
@@ -3159,10 +3703,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -3204,10 +3748,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -3411,10 +3955,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -3444,7 +3988,7 @@
             "charged": 73
           }
         ],
-        "measured_input": 123660,
+        "measured_input": 123854,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -3470,8 +4014,8 @@
           "other port/source rereads (10% measured port/companion pool)": 5283
         },
         "allowance_sum": 82201,
-        "margin8": 16469,
-        "total": 222330
+        "margin8": 16485,
+        "total": 222540
       },
       "reviewer": {
         "items": [
@@ -3551,10 +4095,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -3596,10 +4140,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -3803,10 +4347,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -3836,7 +4380,7 @@
             "charged": 73
           }
         ],
-        "measured_input": 112707,
+        "measured_input": 112901,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
@@ -3862,8 +4406,8 @@
           "other port/source rereads (10% measured port/companion pool)": 5283
         },
         "allowance_sum": 75451,
-        "margin8": 15053,
-        "total": 203211
+        "margin8": 15069,
+        "total": 203421
       }
     },
     "ADMIN01A7": {
@@ -3954,10 +4498,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -3999,10 +4543,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -4170,10 +4714,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -4221,11 +4765,12 @@
             "charged": 83
           }
         ],
-        "measured_input": 114123,
+        "measured_input": 114317,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
           "new current chain/index rows, source authority amendments and acceptance decisions": 1000,
+          "changed A2 account form, tests and ADR at landing": 1500,
           "A1 binder/session and default forbidden transport cases/ADR \u2014 code/port": 1400,
           "A1 binder/session and default forbidden transport cases/ADR \u2014 tests": 1150,
           "A1 binder/session and default forbidden transport cases/ADR \u2014 ADR": 400,
@@ -4252,9 +4797,9 @@
           "revisit complete designated source: H6 exact sections": 3607,
           "other port/source rereads (10% measured port/companion pool)": 4298
         },
-        "allowance_sum": 89855,
-        "margin8": 16319,
-        "total": 220297
+        "allowance_sum": 91355,
+        "margin8": 16454,
+        "total": 222126
       },
       "reviewer": {
         "items": [
@@ -4334,10 +4879,10 @@
             "group": "current",
             "source": "current ledger, selected rulings, return + supersession and last three",
             "reads": 1,
-            "bytes": 29853,
-            "cl100k_base": 8130,
-            "o200k_base": 8089,
-            "charged": 8130
+            "bytes": 30037,
+            "cl100k_base": 8247,
+            "o200k_base": 8204,
+            "charged": 8247
           },
           {
             "group": "authority",
@@ -4379,10 +4924,10 @@
             "group": "common contract",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/shared.md",
             "reads": 1,
-            "bytes": 5685,
-            "cl100k_base": 1094,
-            "o200k_base": 1092,
-            "charged": 1094
+            "bytes": 5954,
+            "cl100k_base": 1146,
+            "o200k_base": 1143,
+            "charged": 1146
           },
           {
             "group": "companion",
@@ -4550,10 +5095,10 @@
             "group": "predecessor scope/ownership clauses",
             "source": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a-split/smaller/115a_ADMIN01A1__django-session-and-route-binding.md Goal + Out of scope",
             "reads": 1,
-            "bytes": 412,
-            "cl100k_base": 82,
-            "o200k_base": 81,
-            "charged": 82
+            "bytes": 515,
+            "cl100k_base": 107,
+            "o200k_base": 106,
+            "charged": 107
           },
           {
             "group": "predecessor scope/ownership clauses",
@@ -4601,11 +5146,12 @@
             "charged": 83
           }
         ],
-        "measured_input": 103086,
+        "measured_input": 103280,
         "allowances": {
           "unverified runtime instructions, dispatch brief, tools and harness": 12000,
           "current run/CI, debt/AGENTS/manifest deltas and derived language/checklist inputs": 2800,
           "new current chain/index rows, source authority amendments and acceptance decisions": 1000,
+          "changed A2 account form, tests and ADR at landing": 1500,
           "A1 binder/session and default forbidden transport cases/ADR \u2014 code/port": 1400,
           "A1 binder/session and default forbidden transport cases/ADR \u2014 tests": 1150,
           "A1 binder/session and default forbidden transport cases/ADR \u2014 ADR": 400,
@@ -4632,9 +5178,9 @@
           "revisit complete designated source: H6 exact sections": 3607,
           "other port/source rereads (10% measured port/companion pool)": 4298
         },
-        "allowance_sum": 79505,
-        "margin8": 14608,
-        "total": 197199
+        "allowance_sum": 81005,
+        "margin8": 14743,
+        "total": 199028
       }
     }
   }

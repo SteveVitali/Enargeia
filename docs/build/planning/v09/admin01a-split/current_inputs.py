@@ -151,6 +151,68 @@ def symbols(path, names):
     return "".join(selected)
 
 
+def account_ports():
+    root = "engine/foundation/fund03/"
+    tests = "tests/engine/foundation/fund03/"
+    methods = [
+        "__init__",
+        "verified_mailbox",
+        "_reserve_attempt",
+        "_release_attempt",
+        "_challenge",
+        "_cancel_challenges",
+        "_sends_exceeded",
+        "_effect_key",
+        "_redeemable",
+        "_consume",
+        "_advance",
+        "_revoke_everything",
+        "_sole_membership",
+        "_new_session",
+        "_recovery_record",
+        "principal_record",
+        "membership_record",
+        "tenant_generation",
+    ]
+    names = [
+        "_Principal",
+        "_Challenge",
+        "_Tenant",
+        "_Membership",
+        "RateWindow",
+        "_hash",
+        *("IdentityAuthority." + name for name in methods),
+    ]
+    return {
+        "FUND03 current challenge, effect, authority and generation mechanisms": symbols(
+            root + "identity.py", " ".join(names)
+        ),
+        "FUND03 maintained password policy and absent-verifier authentication": Path(
+            root + "passwords.py"
+        ).read_text(),
+        "FUND03 no-preclaim, race, garbage, replay, throttling and policy regressions": symbols(
+            tests + "test_identity.py",
+            "test_signup_cannot_be_pre_claimed_or_squatted "
+            "test_concurrent_verification_creates_exactly_one_tenant "
+            "test_verification_code_expires_and_is_purpose_bound "
+            "test_replay_needs_the_same_code_and_request_key "
+            "test_login_failures_are_uniform_and_throttled_without_permanent_lock "
+            "test_recovery_sends_are_bounded_with_identical_responses "
+            "test_garbage_codes_never_reach_the_password_hasher "
+            "test_production_password_hasher_and_policy "
+            "test_compromise_recovery_never_accepts_mailbox_only_proof",
+        ),
+        "FUND03 original independent review Major 2": one(
+            (
+                line
+                for line in Path("docs/build/runs/FUND03.md").read_text().splitlines(True)
+                if line.startswith("    2. A signup could be pre-claimed")
+            ),
+            "FUND03 major 2",
+        ),
+    }
+
+
 def identity_inputs():
     root = "engine/foundation/fund03/"
     tests = "tests/engine/foundation/fund03/"
@@ -171,6 +233,7 @@ def identity_inputs():
         ]
     )
     return {
+        **account_ports(),
         "identity.py mounted methods": symbols(root + "identity.py", "Delivery Grant " + identity),
         "browser transport (entire middleware and settings)": Path(root + "browser.py").read_text(),
         "FUND03 fixture mount and identity bootstrap": Path(tests + "conftest.py").read_text(),

@@ -153,11 +153,64 @@ def prose(n):
     )
 
 
+ACCOUNT_HTML = {
+    "requestSignup": "/signup",
+    "verifyMailbox": "/verify",
+    "createSession": "/signin",
+    "requestRecovery": "/recover",
+    "completeRecovery": "/recover",
+}
+ACCOUNT_OPS = (
+    "requestSignup",
+    "verifyMailbox",
+    "createSession",
+    "endSession",
+    "reauthenticate",
+    "requestRecovery",
+    "completeRecovery",
+)
+ACCOUNT_CLAUSES = {
+    "docs/2_canonical_design_spec_v0.5_draft.md": (
+        "68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e",
+        ((984, 984), (1129, 1129), (1357, 1434), (1697, 1709), (1715, 1715)),
+    ),
+    "docs/design/platform_v0_5/browser-security.md": (
+        "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+        ((1, 58),),
+    ),
+    "docs/design/G3_security-tenancy-accounts-and-access.md": (
+        "7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687",
+        ((76, 84), (88, 90)),
+    ),
+    "docs/design/H2_discovery-purchase-and-activation.md": (
+        "5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088",
+        ((128, 146),),
+    ),
+}
+
+
+def account_clauses():
+    rows = {}
+    for path, (digest, spans) in ACCOUNT_CLAUSES.items():
+        original = Path(path).read_bytes()
+        if registry.sha(original) != digest:
+            raise ValueError(f"account lifecycle source changed: {path}")
+        lines = original.decode().splitlines(keepends=True)
+        for first, last in spans:
+            rows[f"{path} sha256 {digest} lines {first}-{last}"] = "".join(lines[first - 1 : last])
+    return rows
+
+
 def account_shapes(operations):
     """Select exact pre-existing form-owner schemas; this creates no additional HTTP routes."""
     files = {}
     identities = {}
-    for name in ("account-operations.json", "account.openapi.json", "activation.schema.json"):
+    for name in (
+        "account-operations.json",
+        "account.openapi.json",
+        "activation.schema.json",
+        "browser-permission-bindings.json",
+    ):
         path = Path("docs/design/platform_v0_5") / name
         entry = current.one((r for r in registry.INDEX if r["path"] == str(path)), name)
         original = path.read_bytes()
@@ -199,8 +252,35 @@ def account_shapes(operations):
         wires.append(operation)
         for field in ("request_schema", "response_schema"):
             include(row[field])
+    browser = files["browser-permission-bindings.json"]
+    paths = {ACCOUNT_HTML[op] for op in operations if op in ACCOUNT_HTML}
+    html = {
+        f"/html_routes/{i}": row
+        for i, row in enumerate(browser["html_routes"])
+        if row["path"] in paths
+    }
+    proofs = {
+        f"/operations/{i}": row
+        for i, row in enumerate(browser["operations"])
+        if row["operation_id"] in operations
+    }
+    if (
+        len(html) != len(paths)
+        or len(proofs) != len(operations)
+        or any(row["openapi"] != "account.openapi.json" for row in proofs.values())
+    ):
+        raise ValueError("missing or ambiguous original browser binding")
     return {
         "source_digests": identities,
+        "browser_permission_bindings": {
+            **{
+                "/" + key: value
+                for key, value in browser.items()
+                if key not in {"operations", "html_routes"}
+            },
+            **html,
+            **proofs,
+        },
         "schema_uri": schemas["$id"],
         "definitions": definitions,
         "bindings": bindings,
@@ -221,17 +301,11 @@ def portfolio(n):
         )
     rows["contributing original clauses"] = registry.raw(contributions(n))
     if n in (1, 2):
-        operations = (
-            ("createSession", "endSession", "reauthenticate")
-            if n == 1
-            else (
-                "requestSignup",
-                "verifyMailbox",
-                "requestRecovery",
-                "completeRecovery",
-                "reauthenticate",
-            )
-        )
+        # The shared form/authority seam is interpreted by both roles. Carry all seven
+        # owner operations and all four HTML paths, with one owner per mounted form.
+        operations = ACCOUNT_OPS
+        rows.update(account_clauses())
+        rows["account flow and mounted acceptance"] = (HERE / "account-flow.md").read_text()
         rows["existing account owner shapes for fixed form adapters"] = registry.raw(
             account_shapes(operations)
         )
@@ -299,19 +373,20 @@ def ports(n):
             if k.startswith("test_browser") or k.startswith("test_authorization"):
                 rows[k] = v
     if n in (1, 2):
+        rows.update(current.account_ports())
+        entire(HERE / "check_accounts.py")
         functions = (
             "Grant IdentityAuthority.login IdentityAuthority.reauthenticate "
             "IdentityAuthority.logout "
             "IdentityAuthority.authenticate_session IdentityAuthority.authorize "
             "IdentityAuthority.current_authority"
         )
-        if n == 2:
-            functions += (
-                " Delivery IdentityAuthority.begin_signup IdentityAuthority.verify_mailbox "
-                "IdentityAuthority.request_password_reset "
-                "IdentityAuthority.complete_password_reset "
-                "IdentityAuthority.neutral_link"
-            )
+        functions += (
+            " Delivery IdentityAuthority.begin_signup IdentityAuthority.verify_mailbox "
+            "IdentityAuthority.request_password_reset "
+            "IdentityAuthority.complete_password_reset "
+            "IdentityAuthority.neutral_link"
+        )
         symbols(SEC + "identity.py", functions)
         rows["existing authentication and challenge cases"] = current.identity_inputs()[
             "test_identity authentication/reauth/recovery/realm"

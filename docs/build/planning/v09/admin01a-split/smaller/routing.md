@@ -4,8 +4,8 @@ The only current candidates for this variant are the seven 115a–g files in thi
 
 | Proposed row | Sole decision and deliverable | Actual earlier sources of its new interface | Stack predecessor / PR base |
 |---|---|---|---|
-| 115a ADMIN01A1 | Django project, route-to-view/session binding, login/step-up/logout and minimal bootstrap | Existing FUND03 identity and browser transport, B22 | B38 prepared branch, based on DATA00F1-r2 |
-| 115b ADMIN01A2 | Neutral account forms and isolated message sink | A1 fixed route/binder. FUND03 owns all challenge semantics | A1 |
+| 115a ADMIN01A1 | Django project, route-to-view/session binding, /signin, sole step-up/logout forms and rotation, minimal bootstrap | Existing FUND03 identity and browser transport, B22 | B38 prepared branch, based on DATA00F1-r2 |
+| 115b ADMIN01A2 | /signup, /verify and two closed /recover forms, token-only activation, separate holder-selected password via reset, isolated sink | A1 fixed route/binder. FUND03 owns all challenge semantics | A1 |
 | 115c ADMIN01A3 | Immutable catalog version and lossless source projection | Accepted original and overlays, unchanged sole operation owners | A2 (stack position only) |
 | 115d ADMIN01A4 | One frontend toolchain, shell, six navigation modules and shared mount points, single B35 duty | A1 bootstrap and A3 static structural identities | A3 |
 | 115e ADMIN01A5 | Single typed fetch client, read lifetime, poll scheduler and realm reset | A1 session/security, A4 shell/tooling | A4 |

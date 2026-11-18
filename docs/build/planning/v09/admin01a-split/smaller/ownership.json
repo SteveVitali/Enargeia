@@ -5,8 +5,8 @@
     "REQ-UX-0500": {
       "owner": "ADMIN01A7",
       "contributors": {
-        "ADMIN01A1": "Accessible no-script session controls and safe bootstrap",
-        "ADMIN01A2": "Labelled neutral account forms and linked errors",
+        "ADMIN01A1": "Accessible /signin, sole reauthentication and logout forms, session controls and safe bootstrap",
+        "ADMIN01A2": "Labelled /signup, /verify and /recover forms, mailbox-holder password choice and linked errors",
         "ADMIN01A4": "Accessible shell/navigation, tokens and keyboard fallback",
         "ADMIN01A5": "Announce only observed state transitions and clear stale results",
         "ADMIN01A6": "Expose only safe reasons, currentness and permitted history"

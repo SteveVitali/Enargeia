@@ -11,7 +11,7 @@
 
 ## Load (read these — do not re-read others)
 
-Read smaller/shared.md in full with current worker-context recovery, original 115 and both dated clarifications. Read the complete `smaller_inputs.py ADMIN01A1 packet` and `smaller_inputs.py ADMIN01A1 ports` outputs from docs/build/planning/v09/admin01a-split (run python3 -B from the repository root). They select original prose, normative roots/bases, owned obligations, contributing clauses and current source ports. Reconfirm anchors before work. engine/foundation/fund03/browser.py:89, :325 and :334, identity.py:189, context.py:31, catalog.py:145, authorization.py:47 and the named tests. B22 and ADR-008 control the binding. Read the selected original account-operations/OpenAPI/activation schema shapes for the existing owners. Keep the fixed HTML POST adapter distinct from the owner operation’s JSON method and request class (including endSession). This PR forks from and targets the current DATA00F1-r2 chain tip on B38’s admin01a-r2 branch.
+Read smaller/shared.md in full with current worker-context recovery, original 115 and both dated clarifications. Read the complete `smaller_inputs.py ADMIN01A1 packet` and `smaller_inputs.py ADMIN01A1 ports` outputs from docs/build/planning/v09/admin01a-split (run python3 -B from the repository root). They select original prose, normative roots/bases, owned obligations, contributing clauses and current source ports. Reconfirm anchors before work. engine/foundation/fund03/browser.py:89, :325 and :334, identity.py:189, context.py:31, catalog.py:145, authorization.py:47 and the named tests. B22 and ADR-008 control the binding. Read the account-flow contract, exact source lifecycle, fixed form/permission rows, no-preclaim regression, and the schema/operation closure included in the packet and ports. Keep the fixed HTML POST adapter distinct from the owner operation’s JSON method and request class (including endSession). This PR forks from and targets the current DATA00F1-r2 chain tip on B38’s admin01a-r2 branch.
 
 ## Goal
 
@@ -19,7 +19,7 @@ Make one single-process Django application bind the authenticated session and ea
 
 ## In scope — deliverables
 
-1. Mount the maintained BrowserSecurityMiddleware, fixed RouteTable and DJANGO_SECURITY_SETTINGS. Compare each route with Django resolve() and its actual view, method, request class and operation. Provide a small, accessible server-rendered login, reauthentication and logout surface plus the authenticated HTML bootstrap used by the later shell. Declare the single extension point through which later fixed views are registered. No domain data enters bootstrap HTML. A direct/deep link and protected forms work without JS.
+1. Mount the maintained BrowserSecurityMiddleware, fixed RouteTable and DJANGO_SECURITY_SETTINGS. Compare each route with Django resolve() and its actual view, method, request class and operation. Own the sole accessible server-rendered /signin, reauthentication and logout forms and their views plus the authenticated HTML bootstrap used by the later shell. Declare the single extension point through which later fixed views are registered. No domain data enters bootstrap HTML. A direct/deep link and protected forms work without JS.
 2. Maintain one restricted server-side session bound to the in-process IdentityAuthority. Seed accounts only through its flows. Rotate Django session key and CSRF secret on login and step-up, revoke the old authority session, call IdentityAuthority.logout and session.flush() on logout, and ensure old CSRF and cookies cannot resume access. Enforce configured realm/origin, current membership, generation and expiry on subsequent access. Never accept caller-supplied identity/authority.
 3. Set the original __Host- cookie, masked escaped CSRF meta/hidden input, exact origin/Fetch Metadata and no-store/CSP/Referrer rules. Under unknown control every attempted mounted engine mutation gives a typed safe 503 with no effect or fabricated budget root. Session/account transactions remain the distinct B22 identity mount. Publish only the usable binder/URL extension interface with tests and ADR.
 
@@ -37,7 +37,7 @@ Exercise mounted URL resolution and maintained middleware with enforced CSRF, no
 
 ## Out of scope
 
-A2 owns the remaining account/challenge pages. A4 adds the React mount, A5 the fetch client, A6 the disclosure projection. No durable identity, writer grants or operational domain handler.
+A2 owns /signup, /verify and /recover, including the two fixed ordinary recovery form intents. It consumes A1’s step-up form without remounting it. A4 adds the React mount, A5 the fetch client, A6 the disclosure projection. No durable identity, writer grants or operational domain handler.
 
 ## Requirement IDs to satisfy and stamp in the PR
 

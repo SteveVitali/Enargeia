@@ -15,8 +15,11 @@ def estimate(ticket, variant, original, reader_rules, semantic):
     for role, value in original.items():
         rows = list(value["items"])
         rows.append(base.full("reference clarification", s.HERE / "reference-variants.md"))
+        rows.append(base.full("account contract", s.HERE / "account-flow.md"))
         if ticket == "A1":
             extra = [
+                base.full("account oracle", s.HERE / "check_accounts.py"),
+                *(base.size("packet", k, f"## {k}\n{v}\n") for k, v in s.account_clauses().items()),
                 base.full("integration", s.SEC + "context.py"),
                 base.full("integration", s.SEC + "catalog.py"),
                 base.full("integration", s.HERE / "check_envelopes.py"),
@@ -147,9 +150,11 @@ def estimate(ticket, variant, original, reader_rules, semantic):
                 )
         reserves = dict(value["reserves"])
         if ticket == "A1":
-            reserves["pending verifier and cross-browser replacement/replay"] = (
-                1900 if role == "reviewer" else 3100
-            )
+            reserves[
+                "token-only commit, independent reset proof, signed form intents and replay"
+            ] = 4200 if role == "reviewer" else 6500
+        if ticket == "A2":
+            reserves["changed A1 account form, tests and ADR at landing"] = 1500
         reserves["companion reread"] = math.ceil(
             0.1 * sum(r["charged"] for r in rows if r["group"] in ("registration", "packet"))
         )
