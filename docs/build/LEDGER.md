@@ -163,6 +163,10 @@ updatedAt:       2026-11-18T17:59:24Z
 
 2026-11-18T17:59:24Z — ADMIN01A pre-dispatch resource gate: the B42 reviewed split now passes semantics (planning/v09/admin01a-split/review3.md), but neither concrete partition fits the current256k policy. Pending operator selection of a verified larger author/reviewer resource and next PR base after#20–22 merged; exact alternatives and resume checklist in planning/v09/admin01a-split/resource-decision.md. No unstarted ticket is marked landed; returnPass key stays(none), blockedOn empty, pauseRequested false. B41 disk gate remains resolved.
 
+| ticket | gates | what the operator must do | re-run line |
+|---|---|---|---|
+| ADMIN01A | Reviewed split resource and next PR base; pre-dispatch only | Select a verified fresh author/reviewer resource and reviewed partition, and confirm the next PR base after #20–22 merged; see planning/v09/admin01a-split/resource-decision.md. Resume authorization B39/B41 remains valid. | Recover the decision packet, record exact answers and verify actual role fit before integrating/dispatching the selected suffix contracts |
+
 ## PHASE LOG — Round 1
 
 <!-- The LAST region and the only append target: new entries go at EOF; a new round opens
