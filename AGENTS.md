@@ -249,3 +249,17 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   exactly the pinned `C202_ASSIGNMENTS`, validated by exactly `f0_validator()` (a caller-supplied validator is used, recorded and never passes; each outcome names the resolved assignment, ADR-030) (call it from tests; the package never
   imports SEM00F). Structural only: no runtime eligibility,
   mutation-guard enforcement, source truth or authorization.
+- The data fixture factory (DATA00F1, ADR-031): `engine.data.data00f1.build_corpus(sem00f.load_fixture(realm="synthetic-fixture"))`
+  materializes the 30 companion records (`CORPUS`, companion order) from the SHA-256-pinned committed E201/D201/D202 bytes and
+  returns an immutable `FixtureCorpus` (`record("<file>#<selector>").body()` deep copies; `passed` needs no problem and exactly
+  `f0_validator()`). Per record it checks the exact node (per-record fixture-codec pin, both parsed views equal), its own identity
+  only through FUND02 (E201 wrapper whole-body digest; D201 registry additions `verify_fixture_identity`; D201 artifacts
+  `verify_logical_artifact`), its declared schema only through `f0_validator` (15 records; the rest say why not) and every
+  `{kind,id,version,digest}` reference over the declared registries (C202 via the caller's SEM00F `registry.resolve` and
+  `verify_fixture_identity` on the full record; D201; E201 whole body or a wrapper body's own D201 artifact). The 26 unresolved
+  occurrences are a pinned oracle (`EXPECTED_UNRESOLVED`, D-DATA00F1-1); any other is a problem. `inventory_problems(expected,
+  corpus)` checks a caller's selection list. `a3.prepare_a3_inputs(corpus)` supplies the records/150 wrapper verified against the
+  pinned A3 binding's whole-body digest, the four fixed current fields and their complete transitive current closure (no selector,
+  phase or scope input); `a3.resolve_historical_scope_vector` always raises `A3HistoricalUnavailable` (fixture-content/1 missing).
+  Never edit the pins, fixtures or the binding to pass a test; the package never imports SEM00F or DATA00J0. Static fixture
+  conformance only: no eligibility, current authority, truth, approval or handler success (DATA03B validates A3, D-DATA00F1-4).
