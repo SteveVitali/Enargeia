@@ -246,6 +246,6 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   second validator or call `jsonschema` directly. `run_c202_adapter(sem00f.load_fixture(realm="synthetic-fixture"))` runs
   the 83 C202 cases, each also checked against its pinned original row digest and its pinned member order
   (`C202_MEMBER_ORDER`, no serializer); repeated or unassigned artifact records are reported; a report passes only for
-  exactly the pinned `C202_ASSIGNMENTS` (call it from tests; the package never
+  exactly the pinned `C202_ASSIGNMENTS`, validated by exactly `f0_validator()` (a caller-supplied validator is used, recorded and never passes; each outcome names the resolved assignment, ADR-030) (call it from tests; the package never
   imports SEM00F). Structural only: no runtime eligibility,
   mutation-guard enforcement, source truth or authorization.

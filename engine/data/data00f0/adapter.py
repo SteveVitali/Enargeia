@@ -39,7 +39,9 @@ case and in total:
 * ``schema``: a schema target missing from the registry or not at the pinned version/digest;
 * ``outcome``: a structural result other than the expected one.
 
-A pass is structural only. Every non-schema integrity check stays SEM00F's; runtime enforcement
+A pass also requires that every case was validated by exactly ``f0_validator()`` (the default;
+a caller's own ``SchemaValidator`` is used and reported but never passes, ADR-030). A pass is
+structural only. Every non-schema integrity check stays SEM00F's; runtime enforcement
 of the R1 mutation guards, eligibility and the ordered journey stay SEM04E/SEM05; nothing here
 is runtime, source, human or production evidence.
 """
@@ -81,6 +83,7 @@ _PINNED_ARTIFACT_BODIES: Final = frozenset(
     a.body_selector for a in C202_ASSIGNMENTS if a.group == ARTIFACTS
 )
 _PINNED_BY_CASE: Final = {a.case_selector: a for a in C202_ASSIGNMENTS}
+_PINNED_SELECTOR_BY_ID: Final = {a.case_id: a.case_selector for a in C202_ASSIGNMENTS}
 # The base class's slot descriptors: a subclass's properties or methods are never consulted.
 _CASE_SLOT: Final[Any] = FixtureSchemaAssignment.__dict__["case_selector"]
 _DIGEST_SLOT: Final[Any] = FixtureSchemaAssignment.__dict__["row_sha256"]
@@ -234,9 +237,14 @@ class Problem:
 class CaseOutcome:
     """One original case: the expected and the actual structural outcome."""
 
+    # The resolved assignment that was evaluated (a pinned original or a private copy), or the
+    # caller's own object only when it could not be resolved (then it always has a problem).
     assignment: FixtureSchemaAssignment
     result: ValidationResult | None  # None when the body or schema was unavailable
     problems: tuple[Problem, ...]
+    # The validator used was exactly ``f0_validator()`` (ADR-030): a caller's own validator,
+    # even a fresh ``SchemaValidator`` over the same registry, never makes a case pass.
+    f0_validated: bool = False
 
     @property
     def expected_valid(self) -> bool:
@@ -248,7 +256,7 @@ class CaseOutcome:
 
     @property
     def passed(self) -> bool:
-        return not self.problems and self.valid is self.expected_valid
+        return not self.problems and self.f0_validated is True and self.valid is self.expected_valid
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,9 +272,18 @@ class AdapterReport:
         return self.fixture_problems + tuple(p for o in self.outcomes for p in o.problems)
 
     @property
+    def f0_validated(self) -> bool:
+        """There are case outcomes, and every one was validated by exactly ``f0_validator()``
+        (ADR-030)."""
+        return bool(self.outcomes) and all(
+            type(o) is CaseOutcome and o.f0_validated is True for o in self.outcomes
+        )
+
+    @property
     def passed(self) -> bool:
         """No problem, and exactly the pinned ``C202_ASSIGNMENTS`` (every member, digest and
-        metadata equal, in order) were evaluated, each to its expected outcome."""
+        metadata equal, in order) were evaluated by ``f0_validator()``, each to its expected
+        outcome (``CaseOutcome.passed`` requires the validator, ADR-030)."""
         return (
             not self.problems
             and len(self.outcomes) == len(C202_ASSIGNMENTS)
@@ -277,9 +294,17 @@ class AdapterReport:
         )
 
     def outcome(self, case_id: str) -> CaseOutcome:
-        for outcome in self.outcomes:
-            if outcome.assignment.case_id == case_id:
-                return outcome
+        """The outcome of the pinned case ``case_id``, found by its pinned case selector in the
+        resolved assignments (read through the base slot, exact ``str``), never through a
+        caller value (ADR-030)."""
+        selector = _PINNED_SELECTOR_BY_ID.get(case_id)
+        if selector is not None:
+            for outcome in self.outcomes:
+                assignment = outcome.assignment
+                if type(assignment) is FixtureSchemaAssignment:
+                    case = _CASE_SLOT.__get__(assignment)
+                    if type(case) is str and case == selector:
+                        return outcome
         raise KeyError(case_id)
 
     def require_passed(self) -> AdapterReport:
@@ -311,7 +336,8 @@ def run_c202_adapter(
     assignments: Sequence[FixtureSchemaAssignment] = C202_ASSIGNMENTS,
 ) -> AdapterReport:
     """Validate every assigned original C202 body from ``fixture`` (see the module doc)."""
-    validator = validator or f0_validator()
+    if validator is None:  # never ``or``: a caller's validator is used and recorded (ADR-030)
+        validator = f0_validator()
     require_fixture(fixture, validator)
     exact = fixture.parsed.exact
     fixture_problems: list[Problem] = []
@@ -454,13 +480,17 @@ def _evaluate(
     is reported (ADR-029)."""
     case = "" if assignment is None else assignment.case_selector
     problems: list[Problem] = [Problem("coverage", case, d) for d in resolve_problems]
+    f0_validated = validator is f0_validator()  # identity: never the caller's ``__eq__``
 
     def problem(code: str, details: Iterable[str]) -> None:
         problems.extend(Problem(code, case, d) for d in details)
 
     def done(result: ValidationResult | None = None) -> CaseOutcome:
-        # The outcome names the caller's own assignment (``passed`` resolves it again).
-        return CaseOutcome(original, result, tuple(problems))  # type: ignore[arg-type]
+        # The outcome names the resolved assignment that was evaluated; the caller's own object
+        # only when it could not be resolved, and then ``resolve_problems`` is never empty
+        # (ADR-030).
+        named = original if assignment is None else assignment
+        return CaseOutcome(named, result, tuple(problems), f0_validated)  # type: ignore[arg-type]
 
     if assignment is None:
         return done()
@@ -477,8 +507,14 @@ def _evaluate(
     if refused:
         problem("body", [f"row is not a plain JSON value: {'; '.join(refused[:8])}"])
         return done()
-    # A private copy at once (exact types: no caller code runs in the check or the copy).
+    # A private copy at once (exact types: no caller code runs in the check or the copy). The
+    # copy is checked again: another thread may have changed the row between the check and the
+    # copy (ADR-030).
     own_row = copy.deepcopy(row)
+    refused = instance_problems(own_row)
+    if refused:
+        problem("body", [f"row is not a plain JSON value: {'; '.join(refused[:8])}"])
+        return done()
     if "instance" not in own_row:
         problem("coverage", ["no fixture row with an instance for this assignment"])
         return done()

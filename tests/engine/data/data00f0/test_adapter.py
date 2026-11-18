@@ -406,7 +406,11 @@ def test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass(
     report = run_c202_adapter(forged, assignments=assignments)
     # ADR-028 (changed assertion): every other per-case check is satisfied, and the forged exact
     # parse is now reported against the committed original as well ...
-    assert all(o.passed for o in report.outcomes if o.assignment is not recomputed)
+    # ADR-030 (changed filter): an outcome names the resolved private copy, never the caller's
+    # ``recomputed`` object, so the other cases are selected by their case selector.
+    assert all(
+        o.passed for o in report.outcomes if o.assignment.case_selector != pinned.case_selector
+    )
     assert not report.passed  # ... and the evaluated table is not the pinned one
     assert [(p.code, p.case, p.detail) for p in report.problems] == [
         ("coverage", "/schema_instance_checks/5", "pinned case is not evaluated"),
