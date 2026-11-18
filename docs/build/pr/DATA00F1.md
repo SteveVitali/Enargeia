@@ -161,3 +161,46 @@ Killed:
 ### DEFERRALS
 
 - Dated notes on D-DATA00F1-1, D-DATA00F1-2 and D-DATA00F1-6 (rule 5: one trigger each). No new row. All rows stay OPEN.
+
+## Recheck and corrections (2026-11-18T11:43:15Z)
+
+A recheck of PR #22 at `c1dc2eb0` returned **PASS-WITH-FIXES**. All 10 findings of the second audit (ADR-033) are closed. The recheck raised 2 minor findings and 3 nits. The reviewer's model and effort are unverified. A fresh-context repair worker applied the fixes (harness devin-cli/claude-opus-5-5/subagent; model and effort unverified). The decisions are recorded in ADR-034, which amends ADR-033; ADR-031, ADR-032 and ADR-033 are not edited.
+
+### Dispositions
+
+All new tests are in `tests/engine/data/data00f1/test_recheck.py` (6 cases). "Fail-before" means the test was run on a copy at `c1dc2eb0` (`PYTHONPATH=<copy>`, `engine.__file__` inside the copy).
+
+| # | finding | disposition | tests | fail-before |
+|---|---|---|---|---|
+| 1 | minor: `ReferenceResolver.resolve` read its input more than once, so a read-varying `Mapping` could pair a forged key with a genuine body | fixed (ADR-034 §1). `resolve` takes one `dict(value)` snapshot. The form, the parsed reference and the reported key all come from it. A parsed reference is keyed on its parsed identity, which is exactly the identity that is looked up and verified; an unparsed one is keyed on the snapshot as written. `_parse` takes the snapshot. `type(value) is dict` was not chosen, because the snapshot closes the forgery without narrowing the accepted input | `test_recheck.py::test_a_read_varying_reference_is_read_once` (the forgery returns exactly the honest answer for the genuine identity; the reverse forgery is UNRESOLVED under the forged identity) | fails. At `c1dc2eb0` the forgery resolves as `resolved`, with key `('Forged', 'forged', '9', '000…0')` and the genuine body's location `C202-contracts.json#/x_review_journey/artifacts/53/instance` |
+| 2 | minor (test gap): dropping `corpus.resolver`, `record.schema_result` or `record.references` from `_seal_content` survived | tests added (no code change). Each field is rewritten in place with `object.__setattr__` to an equal value that is another object, without re-sealing; `passed` must be False and A3 must refuse the corpus as `corpus` | `test_an_in_place_rewrite_of_a_sealed_field_never_passes[corpus.resolver, record.schema_result, record.references]` | pass at both (they pin existing behaviour); each kills its mutant (below) |
+| 3 | nit: relaxing member order in A3's committed-node comparison survived | test added (no code change). With `passed` forced, a records/150 record with its members reordered (same values, same node hash) is refused as `wrapper: … not the committed node`, at the top level and inside `/body` | `test_a3_refuses_a_member_reordered_wrapper[wrapper, wrapper-body]` | pass at both; each kills its mutant |
+| 4 | nit: AGENTS.md said A3 never uses `corpus.resolver` | corrected. The DATA00F1 paragraph now says that of `corpus.resolver`, A3 takes only the C202 locator (`corpus.resolver.c202_locator`), whose every answer is verified (ADR-033 §3, ADR-034) | records only | — |
+| 5 | nit: D-DATA00F1-1 did not say why ADMIN01B (116) is not the trigger | dated note appended (append only). ADMIN01B lists SEM00F, DATA00J0, DATA00F0 and DATA00F1 as dependencies, but it reuses only `f0_registry()`/`f0_validator()` and uses no reference interface. The trigger stays SEM02A (134) | records only | — |
+
+No existing test changed. No honest-path result changed: 30 records; 193 occurrences, of which 165 resolve and 28 are pinned; an A3 closure of 71 (C202 51 / correction_registry 11 / registry_additions 9). No fixture, pin, canonical byte, packet, companion, A3 binding or oracle entry changed. No code changed outside `engine/data/data00f1/resolution.py`, the new test file, AGENTS.md's DATA00F1 paragraph and the records.
+
+### Mutation pass
+
+Run on a copy of the corrected tree (`PYTHONPATH=<copy>`; `engine.__file__` resolved inside the copy, `/tmp/d1-mut/engine/__init__.py`). **7 mutants: 7 killed, 0 equivalent.** Each mutant survives the 123 pre-existing DATA00F1 tests and is killed by the named new test:
+
+| mutant | killed by |
+|---|---|
+| M1: the reported key read from `value.get(...)` again (the pre-fix code) | `test_a_read_varying_reference_is_read_once` |
+| M2: `corpus.resolver` dropped from `_seal_content` | `test_an_in_place_rewrite_of_a_sealed_field_never_passes[corpus.resolver]` |
+| M3: `record.schema_result` dropped | `…[record.schema_result]` |
+| M4: `record.references` dropped | `…[record.references]` |
+| M5: A3's comparison relaxed to value equality (member order ignored everywhere) | `test_a3_refuses_a_member_reordered_wrapper[wrapper]` and `[wrapper-body]` |
+| M6: order relaxed at the top level only (`unordered={""}`) | `…[wrapper]` |
+| M7: order relaxed at `/body` only (`unordered={"/body"}`) | `…[wrapper-body]` |
+
+### Verification
+
+- DATA00F1 suite: 129 passed (123 before, 6 new). On the `c1dc2eb0` copy, the new file gives 1 failed and 5 passed (the finding 2 and 3 tests pin existing behaviour).
+- `make test` in the checkout (PostgreSQL via Docker): **1727 passed**, no skips.
+- `make lint` in a clean worktree with its own `UV_PROJECT_ENVIRONMENT`: ruff check passed, 156 files formatted, mypy found no issues in 69 source files.
+- `check-build-memory.sh .` and `check-build-memory.sh . --range 784ead9f..HEAD`: 0 violations (run on the records commit; see the final report).
+
+### DEFERRALS
+
+- Dated note on D-DATA00F1-1 (ADMIN01B is not the trigger). No new row. All rows stay OPEN.
