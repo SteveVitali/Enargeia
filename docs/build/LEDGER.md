@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      REPAIR01B
-lastCompleted:   DATA00F0
+nextTicket:      REPAIR01C
+lastCompleted:   REPAIR01B
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data00f0
+chainTip:        stevenvitali/enargeia-v09-repair01b
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         devin-cli/claude-opus-5-5/coordinator     # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-18T00:38:55Z
+updatedAt:       2026-11-18T01:08:40Z
 ```
 
 ## OPEN FINDINGS
@@ -175,3 +175,4 @@ updatedAt:       2026-11-18T00:38:55Z
 - 2026-11-17 — REPAIR01B correction — rows re-placed on operator decision B27: REPAIR01B 117b → 113a and REPAIR01C 117c → 113b, before DATA00F1 (files renamed, Sequence/Run lines and dated notes in 113a/113b/117a; manifest Plan extensions line). Chain: DATA00F0 → REPAIR01B → REPAIR01C → DATA00F1 → … → FUND06 → REPAIR01A → OPS01. Phase-4 fresh-context review of REPAIR01A/B/C owed before 113a dispatch. · chainTip → stevenvitali/enargeia-v09-data00f0 (merged; fork from main) · next → REPAIR01B · harness: devin-cli/claude-opus-5-5/coordinator
 - 2026-11-18 — REPAIR01B harness-switch — claude-code/claude-opus-5-5/coordinator → devin-cli/claude-opus-5-5/coordinator, at the DATA00F1 ticket boundary where the B26 session started (the two entries above were written in it) · reason: the operator resumed the build in Devin CLI on Claude Opus 5.5; model unchanged · operator: "Continue in Devin CLI (Recommended)" (2026-11-18T00:04:54Z, Devin CLI AskUserQuestion; B28) · dispatch: one fresh Devin CLI subagent per ticket; model/effort self-reported, unverified (F-025) · next → REPAIR01B after the Phase-4 review of REPAIR01A/B/C · harness: devin-cli/claude-opus-5-5/coordinator
 - 2026-11-18 — REPAIR01A correction — Phase-4 fresh-context review of REPAIR01A/B/C ran (Devin CLI subagent; effort and model unverified, F-025): all PASS-WITH-FIXES, 0 blocker / 4 major / 14 minor / 3 nit; all five major E1 findings reproduce at 2353fb6. Fixes applied to 113a, 113b and 117a, plus a seam note on 114; record in the manifest Decomposition decisions. Operator rulings B29 (O1–O3 defaults), B30 (O4 default + O5 unappointed-delegate bar) and B31 (117a fit accepted). · chainTip → stevenvitali/enargeia-v09-data00f0 (merged; fork from main) · next → REPAIR01B · harness: devin-cli/claude-opus-5-5/coordinator
+- 2026-11-18 — REPAIR01B done — branch stevenvitali/enargeia-v09-repair01b · PR #19 · base main@61484df5 (+ coordinator records 2353fb6f, a729254b) · E1 repairs: FUND02 verify_fixture_identity uses the C202 logical subject (66 of 71 digest-carrying records verify, 5 named refused); encode refuses canonical tokens >4096 (parse bound unchanged, D201 §4.2); one stack-independent nesting bound 128 in parse/encode; AST sole-owner guard (2-entry allowlist); DATA00J0 exact nested-root URI, schema-only $ref targets, no file $ref into F2, locked j0_registry(). **Verify:** make test 1360 passed (PG 18.6); lint clean (clean copy); 23 fail-before; 19/19 mutants killed; in-ticket independent review NOT run (no nested-subagent tool; coordinator owes it); validator tree + history 0 violations · **Deferrals:** opened none; closed none; noted D-FUND02-2, D-REPAIR01B-1 · **Deviations:** two test_cjson assertions that asserted the E1-04-002 defect now assert refusal (ADR-022; coordinator to confirm) · chainTip → stevenvitali/enargeia-v09-repair01b · next → REPAIR01C · ci: pass #19@63d5924 (check 44213091640) · layer: fixture-verified · harness: devin-cli/claude-opus-5-5/subagent

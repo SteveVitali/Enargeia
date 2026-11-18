@@ -7,8 +7,8 @@
 - **Harness:** devin-cli/claude-opus-5-5/subagent (model and effort self-reported and unverified, F-025: this worker believes it is a Claude Opus model; the effort setting is not observable from inside the session)
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-18T00:49:55Z (first clock read; the mandatory reads began a few minutes earlier)
-- **Closed:** (set at closeout)
-- **ci:** (set at closeout)
+- **Closed:** 2026-11-18T01:08:40Z
+- **ci:** pass #19@63d5924 (check 44213091640) · read at 2026-11-18T01:08:40Z via `ci-boundary.sh --pr 19 --stack` on the pushed code head 63d5924 (PR #19 → main; no other open stack PR, DATA00F0 and earlier rows are merged). The closeout commit is re-read after push. Local results are locally-green only.
 
 ## Deferrals read
 
@@ -121,4 +121,15 @@ The Devin CLI harness available to this worker exposes no tool to spawn a nested
 
 ## Evidence report
 
-(Written at closeout; the PR body `docs/build/pr/REPAIR01B.md` carries the same report.)
+1. **PR:** https://github.com/SteveVitali/Enargeia/pull/19 (`stevenvitali/enargeia-v09-repair01b` → `main`; mergePolicy OPERATOR, not merged). Code head 63d5924; the closeout commit follows.
+2. **AC table:** the gap table above. Every AC is met at its required layer (engineered or fixture-verified); no runtime, cross-runtime, source or human layer is claimed (D-FUND02-2, D-DATA00J0-1 stay OPEN).
+3. **Gap-analysis summary:** the 4.1 re-read found two gaps after first implementation: (a) the "split prefix" evasion shapes were caught by the old heuristic's profile-id rule, so they did not demonstrate an evasion; they now include a real fund02 import, and the old heuristic misses all 10 shapes; (b) the relative `importlib.import_module(".sem00f", …)` form was not caught; the import guard now matches a trailing `.sem00f` module string. Test-arithmetic errors in the sweep and depth helpers were fixed before the first green run.
+4. **Verification:** the evidence log above (baseline 1299 → 1360 passed with PG; lint clean on a clean copy; 23 fail-before; 19/19 mutants killed). No runtime surface: live verification n/a.
+5. **Deviations:** two landed FUND02 assertions that asserted the E1-04-002 defect were changed to assert the repaired behaviour (ADR-022, flagged for coordinator confirmation). The in-ticket independent review could not run (no nested-subagent tool in this harness); the coordinator owes it.
+6. **CI:** the `ci:` field in the header.
+
+**Findings for the coordinator:**
+- The test_cjson deviation above (stop-rule reading).
+- The independent review and recheck are owed (harness limitation).
+- `make lint` in the original checkout fails only on the pre-existing untracked `0_chatgpt_initial_commercial_event_factory_research_bundle/` directory (ruff E501); CI and clean copies are unaffected.
+- Context (estimate, not tokenizer-measured): this worker's peak was roughly 150–170k tokens, above the 117.9k plan estimate and within the 2–3× calibration of landed runs.
