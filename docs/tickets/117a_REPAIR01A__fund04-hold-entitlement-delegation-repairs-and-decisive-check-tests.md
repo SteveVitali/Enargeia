@@ -169,6 +169,8 @@ These are readings the coordinator may put to the operator before dispatch. The 
 
 > Amended 2026-11-18 (coordinator, 2026-11-18T01:57:53Z): REPAIR01B's review found that FUND04 sealing now raises `CodecError` (`reject_numeric_token_limit`) for a policy-source epoch with more than 4096 significant digits (ADR-023 §2, F-028; `tests/engine/foundation/fund04/test_codec_bounds.py`). Deliverable 13's consumer re-check confirms that behaviour on the run's base and records whether any REPAIR01A change touches it; no FUND04 change for it is in scope unless the run finds a reachable crash.
 
+> Amended 2026-11-18 (coordinator, 2026-11-18T07:51:27Z): F-030. REPAIR01C's differential found FUND04's `schemas.validate` accepts lone-surrogate strings that `f0_validator` refuses as non-JSON (ADR-028; `tests/engine/data/data00f0/test_repair01c_second_audit.py::test_fund04_accepts_only_non_json_mutants_f0_refuses`). Deliverable 13 decides it: either FUND04's record validator refuses non-JSON strings (lone surrogates) with its existing error type, with a test, and the REPAIR01C differential is updated to expect agreement; or the ADR records why FUND04 keeps accepting them. No other FUND04 behaviour changes for it.
+
 Further notes:
 - D-REPAIR01A-1 and D-REPAIR01A-2 were appended to DEFERRALS when this insert was planned, and dated notes bind OPS01 (118) and DISC01A (122) to them. This ticket does not close them.
 - The audit's own probe scripts are not in the repository. The scenarios above restate them in full.
