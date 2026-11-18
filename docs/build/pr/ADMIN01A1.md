@@ -83,3 +83,7 @@ An earlier run found a DATA00F0 test capture race (1,849 passes, one failure). A
 Owned requirements are REQ-P2-EPI-0001, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008, REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0002, REQ-P2-ADMIN-0004 and REQ-P2-ADMIN-0021. Contributions are REQ-UX-0500, REQ-UX-0501 and REQ-P2-ADMIN-0020. The engineering/fixture evidence preserves the original source, human and deployment gates.
 
 [Ticket 115a](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md) · [Repair evidence and per-file hashes](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/build/runs/ADMIN01A1.md) · [ADR-037](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/adr/ADR-037-admin01a1-review-corrections.md)
+
+### Hosted code boundary
+
+2026-11-18T21:39:55Z — PR [#24](https://github.com/SteveVitali/Enargeia/pull/24) targets main. Code SHA `88c3ea0bcfa1f4062acd10dbb4f9d15758b1cf50`. ci: pass #24@88c3ea0 (check 44402618654). [Hosted check](https://github.com/SteveVitali/Enargeia/actions/runs/44402618654/job/135149386938). The code, branch, provider-check and PR SHAs agree. This repair remains at the engineered/fixture layer. Root's full independent recheck and separate original-first primitive audit are pending. The record-only head is checked separately before worker handoff.
