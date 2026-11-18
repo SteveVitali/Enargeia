@@ -201,10 +201,19 @@ def test_over_deep_and_shared_instances(validator: SchemaValidator) -> None:
         validator.validate(_nested(5000), DIGEST, **PINNED)
     assert instance_problems(_nested(MAX_NESTING_DEPTH)) == []
     assert len(instance_problems(_nested(MAX_NESTING_DEPTH + 1))) == 1
-    # A container reached by two paths is not a cycle (the JSON value is its tree expansion).
+    # A container reached by two paths is not a cycle, but it is not a JSON tree either: it is
+    # refused as shared (ADR-027; ADR-026 accepted it as its tree expansion).
     shared = [1, {"k": "v"}]
-    assert instance_problems({"a": shared, "b": [shared, shared]}) == []
-    assert json_instance({"a": shared, "b": shared}) == {"a": shared, "b": shared}  # type: ignore[dict-item]
+    assert instance_problems({"a": shared, "b": [shared, shared]}) == [
+        "/b/0: container already reached by another path (shared)",
+        "/b/1: container already reached by another path (shared)",
+    ]
+    with pytest.raises(InstanceError, match="shared"):
+        json_instance({"a": shared, "b": shared})  # type: ignore[dict-item]
+    # The same value as a tree (no container object twice) is plain JSON.
+    tree = {"a": shared, "b": [copy.deepcopy(shared), copy.deepcopy(shared)]}
+    assert instance_problems(tree) == []
+    assert json_instance(tree) == {"a": shared, "b": [shared, shared]}  # type: ignore[arg-type]
 
 
 def test_the_adapter_reports_a_cyclic_forged_body(fixture: sem00f.PopulatedFixture) -> None:
@@ -225,7 +234,7 @@ def test_the_adapter_reports_a_cyclic_forged_body(fixture: sem00f.PopulatedFixtu
 
 CONCURRENT_FIRST_ACCESS = textwrap.dedent(
     """
-    import json, threading, time
+    import json, sys, threading, time
     from engine.data.data00f0 import registry as registry_module
     from engine.data.data00f0 import validator as validator_module
 
@@ -248,12 +257,19 @@ CONCURRENT_FIRST_ACCESS = textwrap.dedent(
     threads, registries, validators = 8, [], []
     barrier = threading.Barrier(threads)
 
-    def first_access():
-        barrier.wait()
-        validators.append(validator_module.f0_validator())
-        registries.append(registry_module.f0_registry())
+    scenario = sys.argv[1]  # which accessor each thread calls first
 
-    workers = [threading.Thread(target=first_access) for _ in range(threads)]
+    def first_access(index):
+        registry_first = scenario == "registry-first" or (scenario == "mixed" and index % 2)
+        barrier.wait()
+        if registry_first:  # f0_registry's own lock alone must serialize these builds
+            registries.append(registry_module.f0_registry())
+            validators.append(validator_module.f0_validator())
+        else:
+            validators.append(validator_module.f0_validator())
+            registries.append(registry_module.f0_registry())
+
+    workers = [threading.Thread(target=first_access, args=(i,)) for i in range(threads)]
     for worker in workers:
         worker.start()
     for worker in workers:
@@ -270,10 +286,16 @@ CONCURRENT_FIRST_ACCESS = textwrap.dedent(
 )
 
 
-def test_f0_registry_and_validator_are_built_once_on_concurrent_first_access() -> None:
-    """In a fresh interpreter; pre-repair ``functools.cache`` built one per thread."""
+@pytest.mark.parametrize("scenario", ["validator-first", "registry-first", "mixed"])
+def test_f0_registry_and_validator_are_built_once_on_concurrent_first_access(
+    scenario: str,
+) -> None:
+    """In a fresh interpreter; pre-repair ``functools.cache`` built one per thread. Only the
+    ``registry-first`` and ``mixed`` scenarios reach ``f0_registry()`` without the validator's
+    lock, so only they decide ``f0_registry``'s own lock and its inner re-check (review
+    finding 1: mutants L1/L2 survived ``validator-first`` alone)."""
     completed = subprocess.run(
-        [sys.executable, "-c", CONCURRENT_FIRST_ACCESS],
+        [sys.executable, "-c", CONCURRENT_FIRST_ACCESS, scenario],
         capture_output=True,
         text=True,
         timeout=180,
@@ -698,13 +720,156 @@ def test_the_inventory_oracle_names_each_unregistered_selection(
     assert unregistered == [f"not registered {d.path}{s}" for d, s in F0_SELECTIONS]
 
 
-def test_a_shared_container_is_rechecked_where_it_sits_deeper() -> None:
-    """A container reached first shallow and later deep is still held to the nesting bound."""
+def test_a_container_reached_shallow_and_again_deep_is_refused_as_shared() -> None:
+    """ADR-027 (was ``..._rechecked_where_it_sits_deeper``, ADR-026): the shared container is
+    refused where it recurs; the same value as a tree is still held to the nesting bound."""
     shared = _nested(MAX_NESTING_DEPTH - 2)  # fits at depth 1, too deep at depth 3
-    instance = [shared, [[shared]]]
-    problems = instance_problems(instance)
+    assert instance_problems([shared, [[shared]]]) == [
+        "/1/0/0: container already reached by another path (shared)"
+    ]
+    assert instance_problems([shared, [shared]]) == [
+        "/1/0: container already reached by another path (shared)"
+    ]
+    tree = [shared, [[copy.deepcopy(shared)]]]
+    problems = instance_problems(tree)
     assert len(problems) == 1 and problems[0].startswith("/1/0/0/")
     assert "deeper than" in problems[0]
     with pytest.raises(InstanceError, match="deeper than"):
-        json_instance(instance)  # type: ignore[arg-type]
-    assert instance_problems([shared, [shared]]) == []
+        json_instance(tree)  # type: ignore[arg-type]
+    assert instance_problems([shared, [copy.deepcopy(shared)]]) == []
+
+
+# --- ADR-027: independent-review corrections ------------------------------------------------
+
+
+def _shared_levels(levels: int) -> list[Any]:
+    """``n = [n, n]`` ``levels`` times: ``levels + 1`` containers deep, 2**levels leaves as a
+    tree, but only ``levels + 1`` container objects."""
+    value: list[Any] = []
+    for _ in range(levels):
+        value = [value, value]
+    return value
+
+
+SHARED = "container already reached by another path (shared)"
+
+
+SHARED_VALUE = textwrap.dedent(
+    """
+    from engine.data.data00f0 import InstanceError, f0_validator, json_instance
+    from engine.data.data00j0 import C201
+
+    validator = f0_validator()
+    value = []
+    for _ in range(40):
+        value = [value, value]
+    calls = {
+        "validate": lambda: validator.validate(
+            value, f"{C201.uri}#/$defs/Digest", version=C201.version, digest=C201.sha256
+        ),
+        "json_instance": lambda: json_instance(value),
+    }
+    print("ready", flush=True)
+    for name, call in calls.items():
+        try:
+            call()
+            print(name, "accepted", flush=True)
+        except InstanceError as exc:
+            print(name, "refused:", str(exc).partition(";")[0], flush=True)
+    """
+)
+
+
+def test_a_shared_container_value_is_refused_quickly() -> None:
+    """Review finding 3. On 6abd64c8 ``validate`` (the engine's error message is the repr of the
+    2**40-leaf expansion, built in C where no signal handler runs) and ``json_instance`` (the
+    conversion) never finished; a fresh interpreter is killed after the time budget instead."""
+    process = subprocess.Popen(
+        [sys.executable, "-c", SHARED_VALUE], stdout=subprocess.PIPE, text=True, cwd=ROOT
+    )
+    assert process.stdout is not None
+    try:
+        assert process.stdout.readline().strip() == "ready"  # imports and the validator build
+        output, _ = process.communicate(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.communicate()
+        pytest.fail("a 40-level shared value was not refused within 5 s")
+    assert process.returncode == 0
+    first = f"{'/0' * 39}/1: {SHARED}"  # the deepest shared level is met first
+    assert output.splitlines() == [f"validate refused: {first}", f"json_instance refused: {first}"]
+
+
+def test_shared_containers_are_refused_by_the_walk() -> None:
+    """Review finding 3 (in-process half). On 6abd64c8 the walk accepted each value (``[]``)."""
+    instance = _shared_levels(40)
+    # One problem per shared level (the second occurrence of each list object), deepest first.
+    with time_limit(2):
+        assert instance_problems(instance) == [
+            f"{'/0' * k}/1: {SHARED}" for k in reversed(range(40))
+        ]
+    # A dict placed twice is refused too (cjson and stdlib json never share a container).
+    member = {"k": "v"}
+    with pytest.raises(InstanceError, match=re.escape(SHARED)):
+        json_instance({"a": member, "b": [member]})
+    for parsed in (cjson.parse(b'{"a":{"k":"v"},"b":[{"k":"v"}]}'),
+                   json.loads('{"a":{"k":"v"},"b":[{"k":"v"}]}')):  # fmt: skip
+        assert instance_problems(parsed) == []
+        assert json_instance(parsed) == {"a": member, "b": [member]}
+
+
+def test_instance_problems_walks_each_container_once() -> None:
+    """Review finding 4 (mutant V6: the skip of an already-walked container removed walks the
+    2**120-leaf expansion). On 6abd64c8 the walk accepted the value (``[]``)."""
+    instance = _shared_levels(120)
+    with time_limit(2):
+        problems = instance_problems(instance)
+    assert len(problems) == 120 and all(p.endswith(SHARED) for p in problems)
+
+
+class _OverridingStr(str):
+    """A ``str`` whose ``encode`` hides its surrogate (review finding 2)."""
+
+    def encode(self, *args: Any, **kwargs: Any) -> bytes:  # type: ignore[override]
+        return b"x"
+
+
+def test_a_str_subclass_is_not_a_plain_json_value(validator: SchemaValidator) -> None:
+    """Review finding 2. On 6abd64c8 ``validate`` raised ``UnicodeEncodeError`` from the ECMA
+    ``pattern`` and ``json_instance`` returned the subclass unchanged."""
+    hidden = _OverridingStr("\ud800" * 64)
+    with pytest.raises(InstanceError, match="_OverridingStr is not a plain JSON value"):
+        validator.validate(_digest(hidden), DIGEST, **PINNED)
+    with pytest.raises(InstanceError, match="_OverridingStr is not a plain JSON value"):
+        json_instance(_OverridingStr("plain text"))  # type: ignore[arg-type]
+    assert instance_problems({"s": _OverridingStr("a")}) == [
+        "/s: _OverridingStr is not a plain JSON value"
+    ]
+
+
+class _FlippingDict(dict[str, Any]):
+    """Checked once, then a cycle on the next ``items()`` call (review finding 5)."""
+
+    calls = 0
+
+    def items(self) -> Any:
+        self.calls += 1
+        if self.calls > 1:
+            return {"loop": self}.items()
+        return super().items()
+
+
+class _PlainList(list[Any]):
+    pass
+
+
+def test_dict_and_list_subclasses_are_not_plain_json_values(validator: SchemaValidator) -> None:
+    """Review finding 5. On 6abd64c8 ``json_instance`` checked the dict subclass, then iterated
+    it again to convert and raised ``RecursionError``; it also converted a list subclass."""
+    flipping = _FlippingDict(a=1)
+    with time_limit(5), pytest.raises(InstanceError, match="_FlippingDict is not a plain JSON"):
+        json_instance(flipping)
+    with pytest.raises(InstanceError, match="_PlainList is not a plain JSON value"):
+        json_instance({"a": _PlainList([1])})
+    with pytest.raises(InstanceError, match="_FlippingDict is not a plain JSON value"):
+        validator.validate(_FlippingDict(_digest("a" * 64)), DIGEST, **PINNED)

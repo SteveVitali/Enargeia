@@ -234,7 +234,7 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   is refused: convert a FUND02 value with `json_instance(value)`, exact or `InstanceError`; a lone surrogate in a string
   or member name, a cycle or nesting deeper than 128 containers is refused as non-JSON, ADR-026). FUND04's closed record
   validator (`engine.foundation.fund04.schemas`, ADR-009 §1) validates FUND04's own F1/F2/F3/F6 records and, unlike
-  `f0_validator`, asserts `format: date-time`; it is never more permissive on the shared F2 definitions (ADR-026). Locate a failing keyword by `ValidationIssue.entry_uri` /
+  `f0_validator`, asserts `format: date-time`; on the named corpus (FUND04 World bindings/evaluations and their mutants) it is never more permissive on the shared F2 definitions (ADR-026, ADR-027). Locate a failing keyword by `ValidationIssue.entry_uri` /
   `keyword_location` (absolute, through `$ref`), never by `schema_path` (it omits `$ref` steps). Do not add a
   second validator or call `jsonschema` directly. `run_c202_adapter(sem00f.load_fixture(realm="synthetic-fixture"))` runs
   the 83 C202 cases, each also checked against its pinned original row digest and its pinned member order
