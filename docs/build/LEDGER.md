@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T21:55:37Z
+updatedAt:       2026-11-18T21:57:56Z
 ```
 
 ## OPEN FINDINGS
@@ -303,3 +303,5 @@ updatedAt:       2026-11-18T21:55:37Z
 - 2026-11-18T21:53:20Z — ADMIN01A1 pause — B44 records operator "I’ll free space; recheck automatically (Recommended)" verbatim. Automatic readiness rechecks are requested; B43 drive authorization persists. Available2,754,580KiB remains below B41's5GB minimum, so the prepared complete reviewer is not dispatched. Resume from this review checkpoint after actual readiness, without repeating implementation or asking basic-command permission. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-18T21:55:37Z — ADMIN01A1 pause — B44 automatic readiness recheck passed: available7,647,641,600 bytes above B41 minimum and Docker29.1.3 responds. projectStatus IN_PROGRESS, pauseRequested false; prepared review2 admission634977, actual fresh runtime attestation remains required. PR24 OPEN at3f15f864 and main688c065d unchanged. Continue complete independent review then separate blind audit; no implementation replay, merge or next-ticket admission. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-18T21:57:56Z — ADMIN01A1 repair — review: complete fresh independent review2 runtime attested before probe release: codex-cli/gpt-6.2-astra/headless, high configured, effective828400 from its own telemetry, server effort independently unverified. Startup exact3f15f864 in its own detached worktree matches the reviewed/passed product; admission634977 <700000. Available6,119,890,944 bytes above B41 minimum after B44 recheck. The role must complete all omitted first-review recovery/source/diff/category/provenance/mutation and author-rationale reconciliation, plus R1–R4/G1/F-032 recheck; author rationale stays withheld until independent findings. Separate blind primitive audit still follows. No review verdict or ADMIN01A2 admission is claimed. · harness: codex-desktop/model-not-exposed/coordinator

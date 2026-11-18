@@ -552,6 +552,17 @@
   "runtime_effective_context": 828400,
   "admitted": true,
   "method": "Retain all original exact source/recovery closure and work reserves; add complete final changed product files, product diff, author records for later reconciliation, actual prompt, 16k additional repair/probe allowance and eight percent margin; maximum of two tokenizers. Coordinator dispatch/report duplicates excluded from product review; required final records still read in reconciliation.",
-  "runtime_attestation_pending": true,
-  "runtime_status": "828400 observed on previous fresh role; this role not yet launched"
+  "runtime_attestation_pending": false,
+  "runtime_status": "Fresh role own telemetry verified at 2026-11-18T21:57:56Z",
+  "runtime_attestation": {
+    "at": "2026-11-18T21:57:56Z",
+    "thread_id": "01a1f0a9-3ff6-7692-96e9-996632f7cbd1",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+    "actual_server_effort_independently_verified": false,
+    "probe_release_authorized": true,
+    "disk_available_bytes": 6119890944
+  }
 }
