@@ -73,3 +73,7 @@ REQ-ACQ-0001: complete original definition, original acceptance/layer/gate body 
 - Final full-run context record: docs/build/planning/v09/context-profiles/DISC03B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
 
 > Amended 2026-11-17: [run-time insert SEC01, row 124a; manifest Plan extensions 2026-11-17; operator decision B13] perform every fetch, redirect, subrequest, streaming budget and response classification through SEC01 (`resolve_and_pin`, `open_connection`, `redirect_decision`, `read_bounded`, `classify_response`). Retry and budget accounting stay here. Also enforce `json_page_rows` and retained-byte ceilings from the admitted plan, and the unexpected-field rejection with DISC04. No second guard (D-SEC01-2 leg). This binds REQ-POL-0008's transport/limit/challenge legs to SEC01.
+
+## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
+
+Shared-HTTP producer/common-component references to historical ADMIN01A now route shell/identity/read client to ADMIN01A1, §7 common inspection/accessibility to ADMIN01A2, commands/receipts to ADMIN01B. Domain handler/writer and all other dependencies remain unchanged. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.

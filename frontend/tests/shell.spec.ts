@@ -1,0 +1,281 @@
+import { test as base, expect } from "@playwright/test";
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { gzipSync } from "node:zlib";
+import { resolve } from "node:path";
+import axe from "axe-core";
+
+declare global {
+  interface Window {
+    axe: typeof axe;
+  }
+}
+
+type Fixture = {
+  origin: string;
+  command: (
+    op: string,
+    data?: Record<string, string>,
+  ) => Promise<Record<string, string>>;
+};
+const test = base.extend<{ fixture: Fixture }>({
+  fixture: async ({}, use) => {
+    const project = resolve("..");
+    const proc = spawn(
+      resolve(project, ".venv/bin/python"),
+      [
+        "-u",
+        resolve(project, "tests/engine/admin/admin01a1/browser_fixture.py"),
+      ],
+      { cwd: project, stdio: ["pipe", "pipe", "inherit"] },
+    );
+    const lines = createInterface({ input: proc.stdout })[
+      Symbol.asyncIterator
+    ]();
+    const read = async (): Promise<Record<string, string>> => {
+      const next = await lines.next();
+      if (next.done) throw Error("Fixture closed");
+      return JSON.parse(next.value);
+    };
+    const close = once(proc, "close");
+    try {
+      const { origin } = await read();
+      if (!origin) throw Error("Missing test origin");
+      await use({
+        origin,
+        command: async (op, data = {}) => {
+          proc.stdin.write(JSON.stringify({ op, ...data }) + "\n");
+          return read();
+        },
+      });
+    } finally {
+      proc.stdin.end();
+      await close;
+    }
+  },
+});
+
+for (const journey of [
+  "same browser account lifecycle",
+  "holder changes browser",
+  "separate initiating person and mailbox holder",
+]) {
+  const same = journey === "same browser account lifecycle";
+  test(journey, async ({ browser, fixture }) => {
+    const first = await browser.newContext();
+    const other = same ? first : await browser.newContext();
+    const start = await first.newPage(),
+      holder = same ? start : await other.newPage();
+    const mailbox = randomUUID() + "@example.invalid",
+      initial = randomUUID(),
+      chosen = randomUUID();
+    let outside = 0;
+    for (const context of new Set([first, other])) {
+      await context.route("**/*", (route) =>
+        new URL(route.request().url()).origin === fixture.origin
+          ? route.continue()
+          : (++outside, route.abort()),
+      );
+    }
+    try {
+      await start.goto(fixture.origin + "/signup");
+      await start.getByLabel("Email").fill(mailbox);
+      await start.getByLabel("Password", { exact: true }).fill(initial);
+      await start.getByRole("button", { name: "Create your account" }).click();
+      await expect(start.getByRole("status")).toHaveAttribute(
+        "data-state",
+        "accepted",
+      );
+      const proof = await fixture.command("delivery", {
+        mailbox,
+        path: "/verify",
+      });
+      await holder.goto(fixture.origin + "/verify");
+      await holder.getByLabel("Verification code").fill(proof.code!);
+      await holder.getByRole("button", { name: "Verify your mailbox" }).click();
+      await expect(holder.getByRole("status")).toHaveAttribute(
+        "data-generation",
+        "1",
+      );
+      await holder.goto(fixture.origin + "/workbench/knowledge");
+      await expect(holder).toHaveURL(/\/signin\?next=/);
+      await start.goto(fixture.origin + "/signin");
+      await start.getByLabel("Email").fill(mailbox);
+      await start.getByLabel("Password", { exact: true }).fill(initial);
+      await start.getByRole("button", { name: "Sign in" }).click();
+      await expect(start.getByRole("alert")).toContainText(
+        "could not sign you in",
+      );
+      await holder.goto(fixture.origin + "/recover");
+      await holder.getByLabel("Email").fill(mailbox);
+      await holder
+        .getByRole("button", { name: "Request password-setting code" })
+        .click();
+      const reset = await fixture.command("delivery", {
+        mailbox,
+        path: "/recover",
+      });
+      await holder
+        .getByRole("link", { name: "Enter password-setting code" })
+        .click();
+      await holder
+        .getByLabel("Password-setting code", { exact: true })
+        .fill(reset.code!);
+      await holder.getByLabel("New password").fill(chosen);
+      await holder
+        .getByRole("button", { name: "Set password", exact: true })
+        .click();
+      await expect(holder.getByRole("status")).toHaveAttribute(
+        "data-generation",
+        "2",
+      );
+      await holder.goto(fixture.origin + "/signin");
+      await holder.getByLabel("Email").fill(mailbox);
+      await holder.getByLabel("Password", { exact: true }).fill(chosen);
+      await holder
+        .getByRole("button", { name: "Sign in", exact: true })
+        .click();
+      await holder.getByRole("link", { name: "Continue to workbench" }).click();
+      await expect(holder.getByRole("status")).toContainText("OPS01");
+      const session = (await other.cookies()).find(
+        (c) => c.name === "__Host-enargeia_session",
+      );
+      expect(
+        session?.secure && session.httpOnly && session.sameSite === "Lax",
+      ).toBe(true);
+      const token = await holder
+        .locator('meta[name="csrf-token"]')
+        .getAttribute("content");
+      const direct = await other.request.get(
+        fixture.origin + "/workbench/registration",
+        { headers: { Origin: fixture.origin, "X-CSRF-Token": token! } },
+      );
+      expect(direct.status()).toBe(503);
+      expect((await direct.json()).code).toBe("current_authority_unknown");
+      await fixture.command("enable", { mailbox, password: chosen });
+      const api = await other.request.get(
+        fixture.origin + "/workbench/registration",
+        { headers: { Origin: fixture.origin, "X-CSRF-Token": token! } },
+      );
+      expect(api.status()).toBe(200);
+      const visible = (await api.json()).items[0].operations[0];
+      const [shell, registration] = await Promise.all([
+        holder.reload(),
+        holder.waitForResponse(
+          (r) => r.url() === fixture.origin + "/workbench/registration",
+        ),
+      ]);
+      expect(registration.status()).toBe(200);
+      await expect(holder.getByRole("status")).toHaveText(
+        "Current registration checked.",
+      );
+      await expect(
+        holder.getByRole("listitem").filter({
+          hasText:
+            visible.operation_id + " · Unavailable · " + visible.handler_owner,
+        }),
+      ).toBeVisible();
+      expect(shell?.headers()["cache-control"]).toContain("no-store");
+      expect(shell?.headers()["content-security-policy"]).not.toMatch(
+        /unsafe-inline|unsafe-eval/,
+      );
+      await holder.keyboard.press("Control+k");
+      await expect(holder.getByRole("dialog")).toBeVisible();
+      await holder.keyboard.press("Escape");
+      await expect(
+        holder.getByRole("button", { name: "Open command palette" }),
+      ).toBeFocused();
+      await holder.setViewportSize({ width: 320, height: 800 });
+      expect(
+        await holder.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await holder.evaluate(axe.source);
+      const violations = await holder.evaluate(async () =>
+        (
+          await window.axe.run(document, {
+            runOnly: {
+              type: "tag",
+              values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+            },
+          })
+        ).violations.map((v) => v.id),
+      );
+      expect(violations).toEqual([]);
+      const bytes = await Promise.all([
+        shell!.body(),
+        ...(await Promise.all(
+          ["js", "css"].map(async (ext) =>
+            (
+              await other.request.get(
+                fixture.origin + "/workbench/assets/workbench." + ext,
+              )
+            ).body(),
+          ),
+        )),
+      ]);
+      const sizes = bytes.map((b) => [b.length, gzipSync(b).length]);
+      console.info("Mounted HTML/JS/CSS [raw,gzip]", sizes);
+      expect(sizes.reduce((n, b) => n + b[1]!, 0)).toBeLessThanOrEqual(153600);
+      const devtools = await other.newCDPSession(holder);
+      await devtools.send("Emulation.setPageScaleFactor", {
+        pageScaleFactor: 2,
+      });
+      expect(await holder.evaluate(() => window.visualViewport?.scale)).toBe(2);
+      await devtools.send("Emulation.setPageScaleFactor", {
+        pageScaleFactor: 1,
+      });
+      await devtools.detach();
+      // No-JavaScript navigation consumes the same server-held session.
+      const passive = await browser.newContext({
+        javaScriptEnabled: false,
+        storageState: await other.storageState(),
+      });
+      try {
+        const fallback = await passive.newPage();
+        for (const name of [
+          "catalog",
+          "meaning",
+          "knowledge",
+          "evaluation",
+          "operations",
+          "access",
+        ]) {
+          await fallback.goto(fixture.origin + "/workbench/" + name);
+          await expect(
+            fallback
+              .getByRole("navigation", { name: "Workbench modules" })
+              .getByRole("link"),
+          ).toHaveCount(6);
+        }
+      } finally {
+        await passive.close();
+      }
+      await fixture.command("disable");
+      await expect(holder.getByRole("status")).toContainText("OPS01");
+      await expect(
+        holder.getByText(visible.operation_id, { exact: false }),
+      ).toHaveCount(0);
+      await holder.goto(fixture.origin + "/workbench/reauth");
+      await holder.getByLabel("Password", { exact: true }).fill(chosen);
+      await holder
+        .getByRole("button", { name: "Confirm your password" })
+        .click();
+      await expect(holder.getByRole("status")).toHaveAttribute(
+        "data-state",
+        "reauthenticated",
+      );
+      await holder.goto(fixture.origin + "/workbench/logout");
+      await holder.getByRole("button", { name: "Sign out" }).click();
+      await holder.goto(fixture.origin + "/workbench");
+      await expect(holder).toHaveURL(/\/signin\?next=/);
+      expect(outside).toBe(0);
+    } finally {
+      if (other !== first) await other.close();
+      await first.close();
+    }
+  });
+}

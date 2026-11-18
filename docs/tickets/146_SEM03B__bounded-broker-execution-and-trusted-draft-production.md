@@ -72,3 +72,7 @@ Read landing-boundary.md in full. PROOF03A present/prospective provider is requi
 - Sole operation handlers: sem_c06_1, sem_c06_2, sem_c06_3, sem_c06_4, sem_c06_6, sem_c13_1, sem_c13_2, sem_c13_3, sem_c13_5, sem_c13_6, sem_c13_7. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/SEM03B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
+
+Shared-HTTP producer/common-component references to historical ADMIN01A now route shell/identity/read client to ADMIN01A1, §7 common inspection/accessibility to ADMIN01A2, commands/receipts to ADMIN01B. Domain handler/writer and all other dependencies remain unchanged. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.

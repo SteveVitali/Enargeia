@@ -1,0 +1,546 @@
+{
+  "at": "2026-11-18T19:49:43Z",
+  "base": "7a93564340a9e956d27a6a0b019a75c1a7658b9d",
+  "reviewed_head": "2d182d4077d30f29fe1e131af970d7db4466af41",
+  "original_measured": 204673,
+  "original_allowances_retained": {
+    "implemented diff/tests/ADR": 18000,
+    "prior code at dispatch": 0,
+    "independent adverse tests and review": 21000,
+    "current inputs and output growth": 4000,
+    "recheck+report": 7000,
+    "companion reread": 5423,
+    "token-only commit, independent reset proof, signed form intents and replay": 4200,
+    "headless system and tool envelope, excluding measured brief": 32000
+  },
+  "actual_additional_items": [
+    {
+      "source": ".github/workflows/ci.yml",
+      "bytes": 3173,
+      "sha256": "eeb1fb936589d955a1a240f7bf4402658d94ac695656ba6ffafe7ff3256dd085",
+      "token_counts": [
+        935,
+        942
+      ],
+      "charged": 942
+    },
+    {
+      "source": ".gitignore",
+      "bytes": 3441,
+      "sha256": "6885c3e55731b697e81ed5088242ef214a69b1ccdd6c303b218e5df2397fd7ff",
+      "token_counts": [
+        808,
+        829
+      ],
+      "charged": 829
+    },
+    {
+      "source": ".node-version",
+      "bytes": 8,
+      "sha256": "6e775beae185bb3f5837d2f6d3fbe910e6f60e18fa507e661e312e84d707a92f",
+      "token_counts": [
+        6,
+        6
+      ],
+      "charged": 6
+    },
+    {
+      "source": "AGENTS.md",
+      "bytes": 31670,
+      "sha256": "ea27a6c3c378dcfa196ebf66e0365fa34aa85b4d43e3df4455a9aa3597f0efeb",
+      "token_counts": [
+        7506,
+        7474
+      ],
+      "charged": 7506
+    },
+    {
+      "source": "Makefile",
+      "bytes": 1478,
+      "sha256": "729d3d1022e4a58c9730c67e78216d1109d5e4005bc388e8fa893c950c428a58",
+      "token_counts": [
+        376,
+        389
+      ],
+      "charged": 389
+    },
+    {
+      "source": "docs/adr/ADR-035-admin01a1-isolated-account-and-registration-boundary.md",
+      "bytes": 6924,
+      "sha256": "b705201d2cd76f69028d2e89f472433bb6bd10f8bebdbe052d18c31f40dce41f",
+      "token_counts": [
+        1383,
+        1386
+      ],
+      "charged": 1386
+    },
+    {
+      "source": "docs/adr/ADR-036-admin01a1-workbench-toolchain-and-pg-teardown.md",
+      "bytes": 5612,
+      "sha256": "723317b2d31e021a49ce0e8e4b4dc5d1db1261a491725eb158295b05126c4b1f",
+      "token_counts": [
+        1500,
+        1505
+      ],
+      "charged": 1505
+    },
+    {
+      "source": "docs/adr/README.md",
+      "bytes": 6277,
+      "sha256": "8e503571c24d95ddf127b726ac96dbed30ef2125d9eda1b5ec349365d93e2b37",
+      "token_counts": [
+        1910,
+        1881
+      ],
+      "charged": 1910
+    },
+    {
+      "source": "docs/build/BUILD_INDEX.md",
+      "bytes": 4830,
+      "sha256": "529136c14bc0c0025327517c7a10948a58caadc84c7ce104dc43245c10315172",
+      "token_counts": [
+        1908,
+        1853
+      ],
+      "charged": 1908
+    },
+    {
+      "source": "docs/build/LEDGER.md",
+      "bytes": 113974,
+      "sha256": "fc990f171f4eebd7a9a4a5ff7caa006971d8ebfd9e24b750059541a4de45e661",
+      "token_counts": [
+        31184,
+        30965
+      ],
+      "charged": 31184
+    },
+    {
+      "source": "docs/build/pr/ADMIN01A1.md",
+      "bytes": 8765,
+      "sha256": "2153ef926fa8cdcc2f16a9134d4d374533c50a3a27eacf318f4f074e514a199b",
+      "token_counts": [
+        2040,
+        2049
+      ],
+      "charged": 2049
+    },
+    {
+      "source": "docs/build/runs/ADMIN01A1.md",
+      "bytes": 37168,
+      "sha256": "300efde4cbbb2c72285f15368a67a5646b12e73039725c0f77411a6efc10f7d6",
+      "token_counts": [
+        8618,
+        8660
+      ],
+      "charged": 8660
+    },
+    {
+      "source": "docs/tickets/DEFERRALS.md",
+      "bytes": 65535,
+      "sha256": "15c40db9e73af36faef022fa02100f470b165a7df04c2fe4827d6a5343b8fa39",
+      "token_counts": [
+        15860,
+        15782
+      ],
+      "charged": 15860
+    },
+    {
+      "source": "engine/admin/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "token_counts": [
+        0,
+        0
+      ],
+      "charged": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "token_counts": [
+        0,
+        0
+      ],
+      "charged": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/__main__.py",
+      "bytes": 788,
+      "sha256": "3e6195e266b85dc52c7a283bf8885aabc280e67b4e5dd5585e07c77652aaf3dc",
+      "token_counts": [
+        184,
+        182
+      ],
+      "charged": 184
+    },
+    {
+      "source": "engine/admin/admin01a1/account_contract.py",
+      "bytes": 2994,
+      "sha256": "28be759f7907c5a3e917394679d9f4cf325df7c6c5653885022912996c87cdfb",
+      "token_counts": [
+        760,
+        762
+      ],
+      "charged": 762
+    },
+    {
+      "source": "engine/admin/admin01a1/accounts.py",
+      "bytes": 9540,
+      "sha256": "02820a8ee18499d254f8f39ed7d5733378080a30e523cb04cbc98b963c1ace7b",
+      "token_counts": [
+        2140,
+        2151
+      ],
+      "charged": 2151
+    },
+    {
+      "source": "engine/admin/admin01a1/catalog.py",
+      "bytes": 9734,
+      "sha256": "cc67cb67a14f46acd1790600a75474f85c1990adf4a318f0641c4620bf36d98f",
+      "token_counts": [
+        2305,
+        2323
+      ],
+      "charged": 2323
+    },
+    {
+      "source": "engine/admin/admin01a1/reader.py",
+      "bytes": 10056,
+      "sha256": "07d1cf35cddf7deed4b063f396a6abea9dc305476cabe0883ab125f3e16accbf",
+      "token_counts": [
+        2117,
+        2123
+      ],
+      "charged": 2123
+    },
+    {
+      "source": "engine/admin/admin01a1/routes.py",
+      "bytes": 1932,
+      "sha256": "4396ff5aaa49ab8d28f4a821f6d112964d300be1d947b5363d2588d8a61e9249",
+      "token_counts": [
+        461,
+        459
+      ],
+      "charged": 461
+    },
+    {
+      "source": "engine/admin/admin01a1/runtime.py",
+      "bytes": 1164,
+      "sha256": "6c1983ceb1724aa321a004f6c9ca3dd61f02668269194028875f6382c0121b11",
+      "token_counts": [
+        251,
+        251
+      ],
+      "charged": 251
+    },
+    {
+      "source": "engine/admin/admin01a1/settings.py",
+      "bytes": 1719,
+      "sha256": "c2b5708f403ec9161793df378953e1a6b668885be99fc0651c22004d0b7d68a3",
+      "token_counts": [
+        414,
+        419
+      ],
+      "charged": 419
+    },
+    {
+      "source": "engine/admin/admin01a1/templates/account.html",
+      "bytes": 3539,
+      "sha256": "0fdd26184d46a447c239273cacf06fcdbe7098f9805ef684971608415bcec8c5",
+      "token_counts": [
+        912,
+        919
+      ],
+      "charged": 919
+    },
+    {
+      "source": "engine/admin/admin01a1/templates/workbench.html",
+      "bytes": 1066,
+      "sha256": "7b5607b799421b0a51ce6dd517279e743b6c535b4c9c54152c1aca5eed494e76",
+      "token_counts": [
+        278,
+        279
+      ],
+      "charged": 279
+    },
+    {
+      "source": "engine/admin/admin01a1/terms.py",
+      "bytes": 325,
+      "sha256": "629770f3429cc5c8635711c22a7fdfd48a005bad63e7b25e118ff330897c1967",
+      "token_counts": [
+        101,
+        100
+      ],
+      "charged": 101
+    },
+    {
+      "source": "engine/admin/admin01a1/urls.py",
+      "bytes": 7766,
+      "sha256": "7c23635c732bc192a3899f7f6746e83aece7a90b7a1c765686b9584aa289415d",
+      "token_counts": [
+        1678,
+        1689
+      ],
+      "charged": 1689
+    },
+    {
+      "source": "engine/foundation/fund03/identity.py",
+      "bytes": 59385,
+      "sha256": "9b018c3880f01eb9e027f33250d5d59d05c27b8a17b55f949203004bb9a0a1c7",
+      "token_counts": [
+        12841,
+        12891
+      ],
+      "charged": 12891
+    },
+    {
+      "source": "frontend/.prettierignore",
+      "bytes": 71,
+      "sha256": "f45e9f0c62a673a3956c17c57428dbc0610b14e7023acd7a161583b819cb71e3",
+      "token_counts": [
+        18,
+        18
+      ],
+      "charged": 18
+    },
+    {
+      "source": "frontend/eslint.config.js",
+      "bytes": 206,
+      "sha256": "cabd163ff8bfca2eb0316f427e73227c41ebd695cabe1c0c5053c977372b828b",
+      "token_counts": [
+        53,
+        51
+      ],
+      "charged": 53
+    },
+    {
+      "source": "frontend/package-lock.json",
+      "bytes": 67974,
+      "sha256": "91ca017a2613bf6bc95a5f0188e1eaef80267a9395c35f9b1056b64e122c2195",
+      "token_counts": [
+        26914,
+        26588
+      ],
+      "charged": 26914
+    },
+    {
+      "source": "frontend/package.json",
+      "bytes": 866,
+      "sha256": "5e26419577789629a2b37d77cfcb4bd7d46ec244be3f9822aa6e59ef874e1eb1",
+      "token_counts": [
+        326,
+        324
+      ],
+      "charged": 326
+    },
+    {
+      "source": "frontend/playwright.config.ts",
+      "bytes": 410,
+      "sha256": "75ea5713fa91f0b6882414b97efeb1dda3fa6af95299ef525b5c3e29f591a61e",
+      "token_counts": [
+        113,
+        112
+      ],
+      "charged": 113
+    },
+    {
+      "source": "frontend/src/client.ts",
+      "bytes": 14498,
+      "sha256": "749ba0c6b972f0efd1082e30aa1a31881335c36808b707e1719062affd7ffba0",
+      "token_counts": [
+        3345,
+        3369
+      ],
+      "charged": 3369
+    },
+    {
+      "source": "frontend/src/index.tsx",
+      "bytes": 7424,
+      "sha256": "1f4013f7d7c403a70b648bcf9d0c217d26b713aca82872ed5a38c0b9caaccc7c",
+      "token_counts": [
+        1596,
+        1652
+      ],
+      "charged": 1652
+    },
+    {
+      "source": "frontend/src/wire.generated.ts",
+      "bytes": 11215,
+      "sha256": "e5ae86d1aab32a72579d02bcf7422ee33ed0d6256ece59192115bb45f4f15355",
+      "token_counts": [
+        3442,
+        3465
+      ],
+      "charged": 3465
+    },
+    {
+      "source": "frontend/src/workbench.css",
+      "bytes": 3334,
+      "sha256": "eac1be21d3eb438765b764be3ba2d3b884a1d6ec3ad8acd4cbebfb995f29f36a",
+      "token_counts": [
+        1144,
+        1151
+      ],
+      "charged": 1151
+    },
+    {
+      "source": "frontend/tests/client.test.ts",
+      "bytes": 12581,
+      "sha256": "e3761fed604592cb0c994686d03efad2709e6b8a5f8ff3d1630006dffb926b81",
+      "token_counts": [
+        3393,
+        3415
+      ],
+      "charged": 3415
+    },
+    {
+      "source": "frontend/tests/shell.spec.ts",
+      "bytes": 10206,
+      "sha256": "95050eb40fc79f769bd08c286ba42cb64cf723ca261ea4a1c52d34ed4983bcce",
+      "token_counts": [
+        2290,
+        2361
+      ],
+      "charged": 2361
+    },
+    {
+      "source": "frontend/tsconfig.json",
+      "bytes": 382,
+      "sha256": "1b0b5309cadf8121c085ae8d7a4eccce457947f285b5adc6e292d09d6e7ae8a9",
+      "token_counts": [
+        119,
+        118
+      ],
+      "charged": 119
+    },
+    {
+      "source": "tests/conftest.py",
+      "bytes": 13673,
+      "sha256": "172f9caf804dd80bde154efb0bf6293101b57d5cd49b5d0d86f3e0f340bdc4c1",
+      "token_counts": [
+        3323,
+        3371
+      ],
+      "charged": 3371
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/browser_fixture.py",
+      "bytes": 3383,
+      "sha256": "2733c310ccd836a0c63e255a18ce77d511e976d3a92ede77a7c255609fe11c80",
+      "token_counts": [
+        673,
+        676
+      ],
+      "charged": 676
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/conftest.py",
+      "bytes": 1836,
+      "sha256": "60bc9b93451f9dd513959b7811d9b5ddcceb38f1248704c855074a9990e44ada",
+      "token_counts": [
+        412,
+        415
+      ],
+      "charged": 415
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_catalog.py",
+      "bytes": 7501,
+      "sha256": "8037a5531227ded541383d3b81886ba496cf9d9248801dba7d9fc1828a42f8ec",
+      "token_counts": [
+        1707,
+        1739
+      ],
+      "charged": 1739
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_mount.py",
+      "bytes": 16512,
+      "sha256": "33ace9b2099fe5f73e0d1d3e694d8614d9dbfef9846d79f267f8f2936ab88be6",
+      "token_counts": [
+        3916,
+        3950
+      ],
+      "charged": 3950
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_reader.py",
+      "bytes": 13678,
+      "sha256": "4126b787bc0806ff7667e06cd7c759db01bc8a7188783514ee4e7c35159bb4cf",
+      "token_counts": [
+        3150,
+        3157
+      ],
+      "charged": 3157
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_account_effects.py",
+      "bytes": 10720,
+      "sha256": "2fca407248220932edea113112fe9ce14bcadedb99252f596dd91181550be8e0",
+      "token_counts": [
+        2522,
+        2533
+      ],
+      "charged": 2533
+    },
+    {
+      "source": "tests/harness/anonymous_volume.py",
+      "bytes": 3484,
+      "sha256": "55f0227c46c3383b2214001237df932e810df2e60972cc9ecd8f3497173fa6bd",
+      "token_counts": [
+        798,
+        804
+      ],
+      "charged": 804
+    },
+    {
+      "source": "tests/test_pg_teardown.py",
+      "bytes": 3005,
+      "sha256": "d766312859f717482b69b1952792e1d9bd5c0f52a11c0c2a44f002dcfa45c954",
+      "token_counts": [
+        705,
+        716
+      ],
+      "charged": 716
+    },
+    {
+      "source": "tools/generate_workbench_wire.py",
+      "bytes": 4746,
+      "sha256": "88f91f8e78ca58948d254ea6999bb418f7d9b3f45ef440f876145b80887f9471",
+      "token_counts": [
+        1124,
+        1139
+      ],
+      "charged": 1139
+    },
+    {
+      "source": "complete committed diff (rationale portions read only after independent findings)",
+      "bytes": 370700,
+      "sha256": "b460e5ae39580748f976569f7bbe49d25b4760a2097f2ef0562631272c64af30",
+      "token_counts": [
+        105718,
+        105940
+      ],
+      "charged": 105940
+    },
+    {
+      "source": "actual independent review dispatch prompt",
+      "bytes": 13386,
+      "sha256": "919eac1b179f4c5467095bca36c8a0bd663d5b5e2a133f43347fffe3744903fb",
+      "token_counts": [
+        2646,
+        2640
+      ],
+      "charged": 2646
+    }
+  ],
+  "measured_input": 473402,
+  "allowances": 91623,
+  "margin8": 45202,
+  "total": 610227,
+  "ceiling": 700000,
+  "runtime_effective_context": 828400,
+  "admitted": true,
+  "method": "Full current planned reads and allowances retained; actual full changed files, complete diff and reviewer brief added; max of two tokenizers and eight percent margin. Read-order independence is mandatory."
+}

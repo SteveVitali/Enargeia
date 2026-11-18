@@ -267,3 +267,25 @@ Python 3.13 (`.python-version`) managed by `uv`; the lock `uv.lock` is committed
   phase or scope input); `a3.resolve_historical_scope_vector` always raises `A3HistoricalUnavailable` (fixture-content/1 missing).
   Never edit the pins, fixtures or the binding to pass a test; the package never imports SEM00F or DATA00J0. Static fixture
   conformance only: no eligibility, current authority, truth, approval or handler success (DATA03B validates A3, D-DATA00F1-4).
+
+- The workbench (ADMIN01A1) builds with Node from .node-version. Run `make setup` for the locked Python
+  and npm environments and pinned headless Chromium, `make workbench` for the isolated single-process
+  Django server at http://localhost:8000, and `make test-browser` for the offline mounted keyboard,
+  axe and reflow suite. Set ENARGEIA_WORKBENCH_PORT to choose another loopback port. `make lint`
+  also checks the generated E201 read adapter, TypeScript and ESLint. `make test` includes Python
+  with PostgreSQL, frontend unit tests and the headless suite. `make test-pg-teardown` explicitly
+  exercises the default harness in a real separate pytest session even when the full suite used
+  ENARGEIA_TEST_PG_DSN. The bundle is built locally and in CI. Refresh the generated wire projection
+  with `uv run python tools/generate_workbench_wire.py` when its owning contract changes.
+
+## 2026-11-18T18:49:58Z — ADMIN01A successor consumer routing
+
+ADMIN01A1 owns the single-process session and fixed account forms, structural shell, versioned
+E201 catalog and filtered registration reader (engine.admin.admin01a1), shared read client,
+poll lifetime and H6 CSS tokens (frontend/src). ADMIN01A2 consumes these interfaces for common
+inspection, history, accessibility and mounted parity. ADMIN01B extends the same transport with
+commands, receipts, status and recovery. FUND05 owns the operational capability GET. Consumers
+116, 117a, 126, 134, 138, 146 and 203 follow the B42/B43 dated notes in their live contracts.
+B22 keeps durable identity at ADMIN02 and grants with each actual first writer. The B35 teardown
+belongs to A1. H101/H105, composed control/storage/job/receipt and later domain proof retain their
+original gates.

@@ -106,3 +106,7 @@ Read landing-boundary.md in full. Its exact earlier/later acceptance ownership a
 > - **Fetch client:** this ticket extends ADMIN01A's read-only fetch core into the command/Problem adapter. There is one client.
 > - **Fit:** the coordinator accepts the over-ceiling estimate under the manifest Extension rule for an Opus 5.5 1M run (B14). On a 256k harness, preflight first and split it if it does not fit.
 
+
+## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
+
+Both ADMIN01A1 and ADMIN01A2 replace the old ADMIN01A dependency. Extend A1's sole shared read client/registry/session binding; consume A2 common components. Own command/receipt/status/recovery and command-specific panels; preserve all prior dated dependencies and blocked-until behavior. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.

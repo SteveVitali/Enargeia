@@ -1,0 +1,96 @@
+{
+  "prior_owner": "ADMIN01A",
+  "proposed_owner_by_id": {
+    "REQ-UX-0500": "ADMIN01A2",
+    "REQ-UX-0501": "ADMIN01A2",
+    "REQ-P2-EPI-0001": "ADMIN01A1",
+    "REQ-P2-EPI-0005": "ADMIN01A1",
+    "REQ-P2-ELE-0007": "ADMIN01A1",
+    "REQ-P2-ONT-0008": "ADMIN01A1",
+    "REQ-P2-ADMIN-0001": "ADMIN01A1",
+    "REQ-P2-ADMIN-0002": "ADMIN01A1",
+    "REQ-P2-ADMIN-0004": "ADMIN01A1",
+    "REQ-P2-ADMIN-0020": "ADMIN01A2",
+    "REQ-P2-ADMIN-0021": "ADMIN01A1"
+  },
+  "handler_owner_changes": {},
+  "contribution_selectors": {
+    "REQ-UX-0500": {
+      "contributor": "ADMIN01A1",
+      "selectors": [
+        "/full_conserved_row/meaning",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-UX-0501": {
+      "contributor": "ADMIN01A1",
+      "selectors": [
+        "/full_conserved_row/meaning",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-EPI-0001": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-EPI-0005": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ELE-0007": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ONT-0008": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0001": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0002": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0004": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0020": {
+      "contributor": "ADMIN01A1",
+      "selectors": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0021": {
+      "contributor": "ADMIN01A2",
+      "selectors": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    }
+  }
+}

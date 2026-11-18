@@ -89,3 +89,7 @@ Exercise the complete actual ordered A0→A1→A1R→A2→A3→A4→A5→A6 sequ
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/PROOF04.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
+
+Both ADMIN01A1 and ADMIN01A2 replace the old ADMIN01A dependency and each contributes its exact full-operation/browser/evidence layers. Preserve all original independent human, source, staged/current-control and quality duties. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.

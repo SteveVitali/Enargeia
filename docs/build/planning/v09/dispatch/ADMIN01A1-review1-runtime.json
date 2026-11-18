@@ -1,0 +1,22 @@
+{
+  "control_dir": "/tmp/enargeia-admin01a1-review-20261118T193842Z",
+  "workspace": "/tmp/enargeia-admin01a1-review-20261118T193842Z/worktree",
+  "reviewed_head": "2d182d4077d30f29fe1e131af970d7db4466af41",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 independent review 1",
+  "phase": "prepared; not dispatched",
+  "at_preparation": "2026-11-18T19:49:43Z",
+  "actual_window_attestation_pending": true,
+  "runtime_attestation": {
+    "at": "2026-11-18T19:52:04Z",
+    "thread_id": "01a1f036-28bc-7e81-affa-51d838c987fd",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "2d182d4077d30f29fe1e131af970d7db4466af41",
+    "actual_server_effort_independently_verified": false,
+    "probe_release_authorized": true
+  }
+}

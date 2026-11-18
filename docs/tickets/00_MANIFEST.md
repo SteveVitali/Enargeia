@@ -49,7 +49,9 @@ Every full marker preserves owner, trigger, evidence, withheld claim and return-
 | 113a | `113a_REPAIR01B__fund02-c202-fixture-identity-codec-bounds-and-d203-registry-repairs.md` | foundation | ticket | FUND02 C202 fixture identity and codec bounds, and DATA00J0 registry repairs (E1); run-time insert | — |
 | 113b | `113b_REPAIR01C__data00f0-validator-and-adapter-boundary-repairs.md` | data | ticket | DATA00F0 validator and adapter boundary repairs (E1); run-time insert | — |
 | 114 | `114_DATA00F1__exact-shared-immutable-data-fixture-factory.md` | data | ticket | Exact shared immutable data fixture factory | — |
-| 115 | `115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md` | admin | ticket | Authenticated shell, capability registration and accessible common inspection | — |
+| 115 | `115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md` | admin | ticket | Authenticated shell, capability registration and accessible common inspection | superseded-by(ADMIN01A1,ADMIN01A2) |
+| 115a | `115a_ADMIN01A1__authenticated-shell-and-capability-registration.md` | admin | ticket | Authenticated shell, identity, capability registration and shared read client | — |
+| 115b | `115b_ADMIN01A2__accessible-common-inspection-and-mounted-parity.md` | admin | ticket | Accessible common inspection and mounted parity | — |
 | 116 | `116_ADMIN01B__shared-http-command-admission-recovery-and-closed-kind-dispatcher.md` | admin | ticket | Shared HTTP command, admission, recovery and closed-kind dispatcher | — |
 | 117 | `117_FUND06__durable-execution-and-root-budget-kernel.md` | foundation | ticket | Durable execution and root-budget kernel | — |
 | 117a | `117a_REPAIR01A__fund04-hold-entitlement-delegation-repairs-and-decisive-check-tests.md` | foundation | ticket | FUND04 E1 repairs: hold scope, entitlement revocation, agent delegation and decisive-check tests; run-time insert | — |
@@ -336,17 +338,17 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-JOB-0002 → OPS04
 - REQ-OPS-0001 → OPS01
 - REQ-OPS-0002 → OPS04
-- REQ-UX-0500 → ADMIN01A
-- REQ-UX-0501 → ADMIN01A
+- REQ-UX-0500 → ADMIN01A2
+- REQ-UX-0501 → ADMIN01A2
 - REQ-QUALITY-0001 → EVAL01A
 - REQ-P2-ALE-0001 → SEM01C
 - REQ-P2-ALE-0002 → SEM04B
 - REQ-P2-ALE-0003 → EVAL03
-- REQ-P2-EPI-0001 → ADMIN01A
+- REQ-P2-EPI-0001 → ADMIN01A1
 - REQ-P2-EPI-0002 → RES01C
 - REQ-P2-EPI-0003 → DATA03B
 - REQ-P2-EPI-0004 → SEM04B
-- REQ-P2-EPI-0005 → ADMIN01A
+- REQ-P2-EPI-0005 → ADMIN01A1
 - REQ-P2-EPI-0006 → EVAL02B
 - REQ-P2-ELE-0001 → DISC03C
 - REQ-P2-ELE-0002 → SEM02B
@@ -354,7 +356,7 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-ELE-0004 → DATA05
 - REQ-P2-ELE-0005 → RES04B
 - REQ-P2-ELE-0006 → EVAL02A
-- REQ-P2-ELE-0007 → ADMIN01A
+- REQ-P2-ELE-0007 → ADMIN01A1
 - REQ-P2-ELE-0008 → DATA03B
 - REQ-P2-ONT-0001 → FUND05
 - REQ-P2-ONT-0002 → FUND05
@@ -363,7 +365,7 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-ONT-0005 → DATA05
 - REQ-P2-ONT-0006 → RES04C
 - REQ-P2-ONT-0007 → EVAL02A
-- REQ-P2-ONT-0008 → ADMIN01A
+- REQ-P2-ONT-0008 → ADMIN01A1
 - REQ-P2-ONT-0009 → EVAL03
 - REQ-P2-ONT-0010 → PROOF01A
 - REQ-P2-ONT-0011 → SEM04B
@@ -410,10 +412,10 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-RES-0014 → EVAL02A
 - REQ-P2-RES-0015 → RES04C
 - REQ-P2-RES-0016 → PROOF03B
-- REQ-P2-ADMIN-0001 → ADMIN01A
-- REQ-P2-ADMIN-0002 → ADMIN01A
+- REQ-P2-ADMIN-0001 → ADMIN01A1
+- REQ-P2-ADMIN-0002 → ADMIN01A1
 - REQ-P2-ADMIN-0003 → ADMIN01B
-- REQ-P2-ADMIN-0004 → ADMIN01A
+- REQ-P2-ADMIN-0004 → ADMIN01A1
 - REQ-P2-ADMIN-0005 → ADMIN01B
 - REQ-P2-ADMIN-0006 → SEM04A
 - REQ-P2-ADMIN-0007 → DISC02
@@ -429,8 +431,8 @@ Implementation during decomposition; source acquisition/renewal; held data/metad
 - REQ-P2-ADMIN-0017 → ADMIN01B
 - REQ-P2-ADMIN-0018 → DATA06B
 - REQ-P2-ADMIN-0019 → ADMIN02
-- REQ-P2-ADMIN-0020 → ADMIN01A
-- REQ-P2-ADMIN-0021 → ADMIN01A
+- REQ-P2-ADMIN-0020 → ADMIN01A2
+- REQ-P2-ADMIN-0021 → ADMIN01A1
 - REQ-P2-EVAL-0001 → PROOF04
 - REQ-P2-EVAL-0002 → EVAL02B
 - REQ-P2-EVAL-0003 → EVAL03
@@ -532,6 +534,8 @@ The review confirmed all counts (114/176/110 = 68+24+12+6; 66 = D202 37 + D201 2
   - 114 DATA00F1: a dated seam note binds it to the repaired `verify_fixture_identity` and `f0_validator` with no workaround.
 - **Fit:** 113a was accepted under B27 and 117a under B31. 113b is below the screen. Each worker preflights actual sizes.
 
+2026-11-18T18:10:07Z — **Phase-4 reviewed split: ADMIN01A → ADMIN01A1 (115a) / ADMIN01A2 (115b).** Scoped decompose-spec under B42, autonomously admitted under B43's revised context policy. Fresh independent reviews are planning/v09/admin01a-split/review.md, recheck.md, review2.md and final review3.md. Requested GPT-6.2 Astra/high, runtime snapshot/effort/usage unverified; all major input and account-flow findings repaired in fresh contexts and rechecked. Final verdict PLAN SEMANTICS PASS; actual role preflight remains mandatory. Complete three-era HTTP joins,11 requirement owners,478 unchanged domain handler owners and seven downstream bindings conserved;80 documentary adverse cases plus3 final independent refusals pass. Adopt the two-ticket **generic** input variant and account-flow.md; seven-ticket experiment remains historical only. No source or human gate is answered.
+
 ## Plan extensions
 
 None executed. Future entries append date, insert/split/merge rationale, prior/new ownership/dependencies/compound/layer/gate impact and full-run fit. No implementation permission follows.
@@ -624,3 +628,10 @@ None executed. Future entries append date, insert/split/merge rationale, prior/n
 - **Dependencies:** unchanged and all earlier rows (113a: FUND02, FUND02.1, SEM00F, DATA00J0, DATA00F0; 113b: those plus FUND04 and REPAIR01B), so there is no back edge. New chain order: DATA00F0 → REPAIR01B (113a) → REPAIR01C (113b) → DATA00F1 → ADMIN01A → ADMIN01B → FUND06 → REPAIR01A (117a) → OPS01. This supersedes the insert entry's "OPS01 and later rows fork from 117c": OPS01 now forks from 117a. Rows 114–117a build on the repaired FUND02/DATA00J0/DATA00F0 interfaces; the consumer re-checks in 113a/113b cover only rows landed at their base.
 - **Layer and gate impact:** none. The owed Phase-4 fresh-context review of REPAIR01A/B/C now runs before 113a is dispatched.
 - **Full-run fit:** unchanged estimates (113a 117,859; 113b 107,261; 117a 127,247). 113a and 117a are above the 115,200 screen; the coordinator decides acceptance on the Opus 5.5 (1M) assignment at their preflight, as for ADMIN01A (B22).
+
+**2026-11-18T18:10:07Z — B42/B43 reviewed ADMIN01A split and standing autonomous fit policy.**
+- Original115 is preserved and superseded-by(ADMIN01A1,ADMIN01A2). Chain: DATA00F1 →115a ADMIN01A1 →115b ADMIN01A2 →116 ADMIN01B →FUND06 →REPAIR01A; all later order/tail duties unchanged. A1 may use B38's prepared admin01a-r2 branch; after operator merged#20–22 its PR targets main. A2 forks/targets A1; ADMIN01B forks/targets A2. No coordinator merge.
+- Live11-ID assignments above apply the exact planning/v09/admin01a-split/requirement-owner-overlay.json; frozen v09 seed and original packet owner values remain unchanged. A1 owns8 IDs, A2 owns3; exact opposite contributions and original layered obligations remain. operation-owners.json is unchanged.
+- A1 owns one session/route authority, complete source-bound capability projector, filtered reader, shell/toolchain/B35 and shared read client/poll lifetime. A2 owns common components and mounted inspection/accessibility. ADMIN01B owns shared commands/receipts and command panels. Sole existing codec/registry/validator/evaluator/fixture owners remain; ADMIN01A1/A2 add no writer grant.
+- Append-only consumer notes route116,117a,126,134,138,146,203 to the new owners. D-FUND03-1/-2 contributions and B35 route to A1; durable identity and original human/source/quality debts remain. A1 appends the matching AGENTS consumer note with its engineering command update. No DEFERRALS status changes at adoption.
+- B43 preauthorizes future scoped splits without another permission question, preserving full fresh Phase4 review, actual complete-run preflight and quality/closeout.700k is the ceiling, not a target; actual runtime capacity and observed growth bind. Old256k numeric screens do not govern capable configured roles after B43. Local Codex catalog max872k supports per-process settings, not a claim of1M; actual startup window is checked before work. The selected A1/A2 estimates are about292k/225k before final adoption deltas, each with a separate reviewer.

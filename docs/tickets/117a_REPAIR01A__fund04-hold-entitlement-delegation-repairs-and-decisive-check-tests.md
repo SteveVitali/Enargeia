@@ -186,3 +186,7 @@ Further notes:
   - This is above the 115,200 screen and below the strict 128,000 boundary, so it is not a clean fit. It is recorded as an exception for coordinator acceptance on the B14 Opus 5.5 (1M) assignment. The margin to the strict boundary is under 1,000 tokens, so this is not "well below 128,000" either. The coordinator should either accept it explicitly on B14, as B22 did for ADMIN01A, or take the split below before dispatch.
   - If the exception is not accepted, the split seam is REPAIR01A1 (deliverables 1–4 and their records) | REPAIR01A2 (deliverables 5–11). Make that split by a reviewed scoped extend before dispatch, never by compaction.
 - **Empirical calibration:** landed Opus 5.5 runs peaked at about 2–3× their plan figures.
+
+## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
+
+Deliverable13 rechecks the actual landed ADMIN01A1 and ADMIN01A2 FUND04 importers and full suites. Original O1–O5 rulings, F-028/F-030 and all other dependencies remain unchanged. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.

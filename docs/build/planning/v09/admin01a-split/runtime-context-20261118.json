@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-11-18T18:10:07Z",
+  "source": "/Users/stevenvitali/.codex/models_cache.json",
+  "catalog_fetched_at": "2026-11-18T18:09:40.547762Z",
+  "cli_version": "0.170.0",
+  "model": {
+    "slug": "gpt-6.2-astra",
+    "context_window": 272000,
+    "max_context_window": 872000,
+    "effective_context_window_percent": 95,
+    "supports_experimental_context": false
+  },
+  "configured_worker": {
+    "model": "gpt-6.2-astra",
+    "reasoning_effort": "high",
+    "model_context_window": 872000,
+    "model_auto_compact_token_limit": 800000
+  },
+  "operator_full_run_ceiling": 700000,
+  "startup_configuration_validation_exit": 0,
+  "runtime_window_attested": true,
+  "notes": "Observed runtime metadata confirms configured GPT-6.2 Astra/high and828,400 effective tokens. Server execution effort is not independently measured. Root enforces700k stop before compaction; no global config changed.",
+  "runtime_observation": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "model_context_window": 828400,
+    "thread_id": "01a1efe3-768a-77c0-8662-d7b581c9f028",
+    "observed_at": "2026-11-18T18:21:35Z",
+    "peak_last_total_tokens": 72955
+  }
+}

@@ -1,0 +1,89 @@
+"""Run a real, separate pytest session to verify the default PG fixture's cleanup.
+
+Invoke explicitly with "uv run python tests/harness/anonymous_volume.py". Normal PG
+tests also support an external DSN on hosts without Docker. This proof always creates
+its own container using the default fixture and observes that container's mount only.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+# Observe the container ID returned by the real run in the fixture, before its teardown.
+PROBE = """
+import json
+import os
+from pathlib import Path
+
+def test_observe_owned_mount(request, monkeypatch):
+    plugin = request.config.pluginmanager.get_plugin("conftest")
+    assert Path(plugin.__file__).resolve() == Path(os.environ["PROBE_HARNESS"])
+    original = plugin._docker
+    def observed(*args):
+        result = original(*args)
+        if args[0] == "run":
+            assert "--mount" not in args and "--volume" not in args and "-v" not in args
+            mounts = json.loads(original("inspect", "--format", "{{json .Mounts}}", result))
+            data, = mounts
+            assert data["Type"] == "volume" and data["Destination"] == "/var/lib/postgresql"
+            name = data["Name"]
+            assert original("volume", "inspect", "--format", "{{.Name}}", name) == name
+            Path(os.environ["PROBE_RECORD"]).write_text(json.dumps([result, data["Name"]]))
+        return result
+    monkeypatch.setattr(plugin, "_docker", observed)
+    assert request.getfixturevalue("pg_dsn")
+"""
+
+
+def absent(kind: str, identity: str) -> None:
+    probe = subprocess.run(
+        ["docker", kind, "inspect", identity], capture_output=True, text=True, check=False
+    )
+    # A nonzero status by itself could just be a broken daemon or missing permission.
+    diagnostic = probe.stderr.strip().lower()
+    expected = rf"(?:error(?: response from daemon)?: )?no such (?:object|{kind}): {identity}"
+    missing = bool(re.fullmatch(expected, diagnostic)) or (
+        kind == "volume"
+        and diagnostic == f"error response from daemon: get {identity}: no such volume"
+    )
+    if probe.returncode != 1 or not missing:
+        raise RuntimeError(f"{kind} absence unconfirmed: status {probe.returncode}, {diagnostic}")
+
+
+def main() -> None:
+    with tempfile.TemporaryDirectory(prefix="enargeia-pg-session-") as tmp:
+        directory = Path(tmp)
+        test = directory / "test_mount.py"
+        test.write_text(PROBE)
+        record = directory / "observed.json"
+        env = dict(
+            os.environ,
+            PYTHONPATH=str(ROOT / "tests"),
+            PROBE_RECORD=str(record),
+            PROBE_HARNESS=str(ROOT / "tests/conftest.py"),
+            PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+        )
+        env.pop("ENARGEIA_TEST_PG_DSN", None)
+        subprocess.run(
+            [sys.executable, "-m", "pytest", "-p", "conftest", "-q", str(test)],
+            cwd=directory,
+            env=env,
+            check=True,
+        )
+        container, volume = json.loads(record.read_text())
+        for kind, identity in (("container", container), ("volume", volume)):
+            if not re.fullmatch(r"[0-9a-f]{64}", identity):
+                raise RuntimeError(f"unexpected {kind} identity")
+            absent(kind, identity)
+            print(f"confirmed absent after session: {kind} {identity}")
+
+
+if __name__ == "__main__":
+    main()

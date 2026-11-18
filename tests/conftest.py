@@ -4,7 +4,7 @@ One server per pytest session:
 
 * ``ENARGEIA_TEST_PG_DSN`` set (CI service container): use that superuser DSN as is.
 * otherwise: start a throwaway ``PG_IMAGE`` container on a random loopback port and
-  remove it at session end (``docker rm -f``; the container also runs with ``--rm``).
+  remove it at session end (``docker rm --force --volumes``; the container also runs with ``--rm``).
 
 Without Docker or a DSN every ``pg`` test fails loudly; it never skips. To run only the
 offline tests, deselect explicitly: ``uv run pytest -m "not pg"``.
@@ -177,7 +177,9 @@ def pg_dsn() -> Iterator[str]:
             pytest.fail(f"{PG_IMAGE} never accepted connections: {exc}\n{logs.stdout}", False)
         yield dsn
     finally:
-        subprocess.run(["docker", "rm", "--force", container], capture_output=True, check=False)
+        subprocess.run(
+            ["docker", "rm", "--force", "--volumes", container], capture_output=True, check=False
+        )
 
 
 @pytest.fixture(scope="session")
