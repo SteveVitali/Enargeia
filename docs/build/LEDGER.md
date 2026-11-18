@@ -18,7 +18,7 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextTicket:      ADMIN01A
 lastCompleted:   DATA00F1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-18T16:13:19Z
+updatedAt:       2026-11-18T16:15:29Z
 ```
 
 ## OPEN FINDINGS
@@ -145,11 +145,15 @@ updatedAt:       2026-11-18T16:13:19Z
 
 | 2026-11-18T16:13:19Z | ADMIN01A | disk-readiness / cleanup-disposition | B40 | "I removed the seven; I’ll free more space" (Codex ask-user reply; first clock read on receipt) | Recorder's reading: B34 cleanup completed by the operator, supported by the seven candidates' absence from the prior dangling list; do not remove any other volume. Wait for space recovery and recheck before PG tests. B39 resume remains accepted; no repeat resume instruction needed. | confirmation |
 
+| 2026-11-18T16:15:29Z | ADMIN01A | disk-threshold / resume | B41 | "Please increase the mimimum disk threshold to 5GB and resume" (Codex chat; first clock read on receipt) | Recorder's reading: replace the prior >20 GiB target with a minimum of 5 GB (5,000,000,000 bytes). Current available space 10,433,620 KiB exceeds it; clear the disk gate and resume pre-dispatch verification. B40 cleanup remains complete; B35 fix stays owed to ADMIN01A. | decision |
+
 ## RETURN PASS
 
 | ticket | gates | what the operator must do | re-run line |
 |---|---|---|---|
 | ADMIN01A | pre-dispatch disk readiness (B37/B40, F-031) | Restore sufficient disk space (target >20 GiB); coordinator then rechecks before PG tests. B40 confirms the operator removed the seven B34 volumes; no further cleanup. B39 resume accepted; no code worker dispatched. | Resume ADMIN01A pre-dispatch checks, then implement-spec on the B38 branch |
+
+2026-11-18T16:15:29Z — The ADMIN01A disk readiness row above is resolved by B41's replacement minimum of 5 GB and the current 10,433,620 KiB available. No pending return pass; pre-dispatch verification resumes. Historical target retained above only as history.
 
 ## PHASE LOG — Round 1
 
@@ -213,3 +217,4 @@ updatedAt:       2026-11-18T16:13:19Z
 - 2026-11-18 — ADMIN01A pause — B37 keeps disk cleanup/testing stopped pending operator space recovery; B38 permits fresh branch stevenvitali/enargeia-v09-admin01a-r2, created from 97cb4401 for coordinator records, with eventual PR base stevenvitali/enargeia-v09-data00f1-r2. Operator: "Start by recovering and reconciling, then report the situation and wait for my \"Resume the build from ADMIN01A\" before lifting the pause." No such instruction received; projectStatus PAUSED/pauseRequested true retained. No ticket worker, code change, volume cleanup, merge or push. Before dispatch: disk/Docker recheck, exact B34 cleanup, clean-worktree lint + full PG test, current CI, actual full-run fit on the available strongest worker model, and all ADMIN01A dated notes/B35. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
 - 2026-11-18 — ADMIN01A pause — B39 lifted the explicit B36 pause at 2026-11-18T16:09:31Z: operator "Resume the build from ADMIN01A" (Codex chat), pauseRequested false. Pre-dispatch immediately pauses at the separate disk/volume gate: Docker responds but only 13.6 GiB is free; the seven B34 anonymous volumes are absent from the dangling list, which contains only protected sig-web-nm. No deletion or external cleanup attribution inferred. RETURN PASS records the pending clarification; projectStatus PAUSED is gate-pending, blockedOn remains empty. Tracked checkout clean before this record, branch admin01a-r2; PR stack unchanged (#22@97cb440 → #21@784ead9f → #20@57d9f777). No worker, local PG run or source/external mutation. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
 - 2026-11-18 — ADMIN01A correction — B40 records operator cleanup of the seven B34 volumes (2026-11-18T16:13:19Z); no further cleanup is authorized or needed for those absent candidates. Disk gate remains pending space recovery; B39 resume stays accepted. Coordinator corrected its uncommitted returnPass-key error: an unstarted ticket is not marked landed; the readiness gate remains in the RETURN PASS table. Tree validator recheck 0 violations/0 warnings before this disposition; no skill changed. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
+- 2026-11-18 — ADMIN01A pause — disk gate lifted on B41 (2026-11-18T16:15:29Z): operator "Please increase the mimimum disk threshold to 5GB and resume"; minimum now 5,000,000,000 bytes, current available 10,433,620 KiB. projectStatus IN_PROGRESS, pauseRequested false, no pending return pass. B34 cleanup completed by operator under B40; B35 remains in ADMIN01A. Required previous-close rechecks and actual fit precede dispatch. · chainTip → stevenvitali/enargeia-v09-data00f1-r2 · next → ADMIN01A · harness: codex-desktop/model-not-exposed/coordinator
