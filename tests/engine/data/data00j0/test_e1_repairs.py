@@ -388,15 +388,16 @@ def test_values_returned_by_public_accessors_do_not_alter_the_registry(
         copy = returned.body()
         assert isinstance(copy, dict)
         copy["additionalProperties"] = True
-    target = registry.resolve_ref(entry, "#/$defs/Digest/properties").target()
+    # ADR-024: a schema position (the bare ``properties`` map is no longer a $ref target).
+    target = registry.resolve_ref(entry, "#/$defs/Digest/properties/hex").target()
     assert isinstance(target, dict)
-    target.pop("hex")
+    target.pop("pattern")
     with pytest.raises(TypeError):
         registry._by_uri[uri] = entry  # type: ignore[index]
     with pytest.raises(AttributeError):
         registry._entries = ()  # type: ignore[misc]
     assert json.dumps(cjson.encode(registry.lookup_uri(uri).body()).decode()) == before
-    assert "hex" in registry.resolve_ref(entry, "#/$defs/Digest/properties").target()  # type: ignore[operator]
+    assert "pattern" in registry.resolve_ref(entry, "#/$defs/Digest/properties/hex").target()  # type: ignore[operator]
 
 
 def test_the_private_body_is_reachable_only_outside_the_public_api() -> None:

@@ -133,3 +133,156 @@ The Devin CLI harness available to this worker exposes no tool to spawn a nested
 - The independent review and recheck are owed (harness limitation).
 - `make lint` in the original checkout fails only on the pre-existing untracked `0_chatgpt_initial_commercial_event_factory_research_bundle/` directory (ruff E501); CI and clean copies are unaffected.
 - Context (estimate, not tokenizer-measured): this worker's peak was roughly 150–170k tokens, above the 117.9k plan estimate and within the 2–3× calibration of landed runs.
+
+## Review and corrections (2026-11-18T01:54:47Z)
+
+- **Reviewer:** coordinator-run fresh-context independent review of PR #19 at `057154c`. Verdict **PASS-WITH-FIXES**: 0 blocker, 0 major, 3 minor, 4 nit. Reviewer model and effort unverified.
+- **Repair worker:** devin-cli/claude-opus-5-5/subagent, a fresh-context repair worker (model and effort self-reported and unverified, F-025). Started 2026-11-18T01:33:18Z. Commits sit on top of `057154c`; no rebase, amend or force-push.
+- **Deferrals read:** the full `docs/tickets/DEFERRALS.md` was read again. **Opened:** D-REPAIR01B-3 (kind D, REC.2). **Closed:** none.
+
+| # | sev | finding (condensed) | disposition | tests |
+|---|---|---|---|---|
+| 1 | minor | The AST guard missed `%` over a tuple, `.join` over a name, keyword `.format`, `d = json.dumps`, `**{"sort_keys": True}` and `importlib.import_module("hashlib")` | FIXED in `tests/engine/foundation/fund02/test_ownership.py` (`_StringFolder._fold_percent`, `_sequences`, keyword `_fold_format`; new `_DigestScan`, which handles dumps/module aliases, `**` mappings and `import_module`/`__import__`); ADR-023 §1 | `test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found` (15 shapes), `test_the_folds_do_not_flag_ordinary_consumers` |
+| 2 | minor | FUND04 `_canonical` → `cjson.encode` can now raise `CodecError` | RECORDED, FUND04 code unchanged. Over-long number reachable: a `PolicySource` epoch with 4097 significant digits makes `evaluate_use` raise `CodecError` `reject_numeric_token_limit`. Over-deep nesting not reachable: the sealed schemas' deepest value is UseEvaluation 4 and PolicyBinding 5; the encoder refuses depth 129 with `reject_nesting_depth`. ADR-023 §2; for the coordinator to route to REPAIR01A | `tests/engine/foundation/fund04/test_codec_bounds.py` (5) |
+| 3 | nit | A `C202ArtifactRef` with a non-object `artifact` fell back to the whole body | FIXED in `engine/foundation/fund02/producers.py` `verify_fixture_identity`: refused with `BindingError` "/artifact is not an object"; ADR-023 §3 | `test_a_non_object_artifact_member_is_refused_not_hashed_whole` (None, `["id"]`, `"id"`, 1); `test_a_body_without_an_artifact_member_keeps_the_whole_body_subject` |
+| 4 | nit | "the common cross-runtime default" for 128 | FIXED: the `cjson.py` comment now says "serde_json's default recursion limit"; ADR-023 §4 corrects ADR-022 §3 | — (comment) |
+| 5 | nit | The sorted-dumps allowlist was per module | FIXED: `DUMPS_DIGEST_SITES` pins per-scope counts: amend01 `policy_digest` (1 hashlib, 1 sorted-dumps); fund01_2 `MIGRATION_LOCK_KEY` (1 hashlib), `InstallationEvidence.to_json` (1 sorted-dumps). ADR-023 §5 | `test_the_pinned_sites_are_exactly_the_current_ones`, `test_a_new_site_in_an_allowlisted_module_fails_the_guard` (4 additions × 2 modules), `test_a_second_site_inside_a_reviewed_function_fails_the_guard` |
+| 6 | nit | D201 §4.2 bounds only parsing; the encode refusal and the 128 bound are implementation limits | RECORDED in ADR-023 §6; DEFERRALS **D-REPAIR01B-3** (kind D, REC.2, operator decision on an erratum or amendment) | — |
+| 7 | minor | ADR-022 lines 47–48 and 108 overclaim ADR-007 §1 | CORRECTED in ADR-023 §7: "a heuristic AST test flags the listed shapes" | — |
+
+**Fail-before.**
+- The new fund02 test file was run in a detached worktree of `057154c` (`/tmp/r01b_rev/base`, `PYTHONPATH=<copy>`). Two absent names were shimmed in the copy only. Result: 29 failed, 2 passed:
+  - all 15 shapes failed, so the `057154c` guard returned `[]` for each;
+  - all 9 added-site tests failed;
+  - all 4 non-object `artifact` tests failed, because the old fallback accepted the whole-body digest;
+  - the pinned-sites test failed only because of the shim (a characterization test).
+  - The 2 passing tests are the consumer and whole-body tests, which pass by design.
+- The FUND04 test file was run in a detached worktree of the pre-REPAIR01B base `a729254b`, with `MAX_NESTING_DEPTH` shimmed. Result: 2 failed, 3 passed. Both the long-epoch and the depth-129 tests reported "DID NOT RAISE CodecError". That shows FUND04 sealed both records before REPAIR01B; this is the consumer impact.
+
+**Mutation checks** (`/tmp/r01b_rev/mutate.py`, a detached worktree with this change, `PYTHONPATH=<copy>`): 11 mutants, 11 killed. Each removed one check:
+- `%` right-side fold, join over a name, format keywords, format `**` dict;
+- dumps alias, `**` sort_keys, import_module detection, site pin;
+- non-object refusal, encode token bound, encode depth bound.
+
+**Verification.**
+- `make lint` in a clean worktree copy: ruff check passed, ruff format reported 134 files formatted, mypy found no issues in 62 files.
+- `make test` in this checkout: **1396 passed** in 172 s with PostgreSQL 18.6 through Docker; the PG tests ran. That is 36 new tests (31 fund02, 5 fund04) over the 1360 before.
+- The Docker Desktop daemon was down at the start (its GUI had been SIGKILLed at 01:27Z and the backend hung). The worker stopped the stale backend and restarted Docker Desktop locally; no container or volume was touched.
+
+**Changed files.**
+- Code: `engine/foundation/fund02/producers.py` and `cjson.py` (comment only).
+- Tests: `tests/engine/foundation/fund02/test_ownership.py`, new `test_review_corrections.py`, new `tests/engine/foundation/fund04/test_codec_bounds.py`.
+- Records: new ADR-023 and the regenerated `docs/adr/README.md`; DEFERRALS row D-REPAIR01B-3 appended; this section; `docs/build/pr/REPAIR01B.md`.
+- Not changed: FUND04 code, canonical text, fixtures, pinned digests, LEDGER and BUILD_INDEX.
+
+**For the coordinator.**
+- Point REPAIR01A at ADR-023 §2: FUND04 can raise `CodecError` from `evaluate_use` for an over-long epoch.
+- D-REPAIR01B-3 awaits the operator at REC.2.
+- Record the repair in LEDGER.
+
+## Second audit and corrections (2026-11-18T02:39:25Z)
+
+- **Auditor:** a second independent audit of open PR #20 at `c7d52700`. Verdict **PASS-WITH-FIXES**: 0 blocker, 0 major, 7 minor, 3 nit. Auditor model and effort unverified.
+- **Repair worker:** devin-cli/claude-opus-5-5/subagent, a fresh-context repair worker (model and effort self-reported and unverified). Commits sit on top of `c7d52700`; no rebase, amend or force-push.
+- **Deferrals read:** the full `docs/tickets/DEFERRALS.md`. **Opened:** none. **Closed:** none. **Noted:** D-FUND02-2 gets an appended, timestamped addition (not a status flip; finding 5).
+- **ADR:** ADR-024 (amends ADR-022, ADR-023); `docs/adr/README.md` regenerated with `adr-index.sh`.
+
+| # | sev | finding (condensed) | disposition | tests (`test_second_audit.py` unless named) |
+|---|---|---|---|---|
+| 1 | minor | `encode` emitted unparseable bytes (`1e1.5`, `1eTrue`, `1ex`), raised `AttributeError` for int digits, emitted a repeated key, and let a bare `KeyError` escape | FIXED in `cjson.py`. `JsonNumber.__post_init__` checks the exact field types. `encode` checks each emitted number token against the canonical grammar, refuses repeated keys (exact-`str` text) with `reject_duplicate_key`, and maps member-access failures to `reject_unsupported_type`. Strings render from an exact `str` and a Decimal subclass is read through `Decimal(value)`. ADR-024 §1 | fund02: `test_a_json_number_with_non_canonical_field_types_is_refused` (7), `test_a_str_subclass_or_int_subclass_field_is_refused`, `test_encode_refuses_a_mutated_number_instead_of_emitting_it`, `test_a_mapping_that_yields_a_key_twice_is_refused`, `test_a_failing_member_access_is_a_codec_error` (2), `test_a_str_subclass_cannot_change_the_emitted_string`, `test_a_decimal_subclass_cannot_change_the_emitted_number`, `test_encode_either_refuses_or_emits_bytes_that_parse_back` |
+| 2 | minor | `as_decimal` raised `InvalidOperation`; `register` escaped with it for `minLength`/`multipleOf` `1e1000000000000000000` and hung >150 s for `minLength` `1e100000000` | FIXED: `as_decimal` raises `CodecError` `reject_decimal_range`, also with traps off. `shape._count_problem` decides counts from digits/exponent, with no `int` built and the exponent bounded at 18. `multipleOf` takes its sign from the exact fields, and a value outside the Decimal range is a shape problem. No FUND04/DATA00F0/SEM00F code changed; the per-consumer effect is in ADR-024 §2 | fund02: `test_as_decimal_outside_the_decimal_range_is_a_codec_error` (2), `test_as_decimal_at_the_edge_of_the_range_is_exact`; data00j0: `test_an_out_of_range_count_or_multiple_of_is_a_selection_problem` (6), `test_a_count_at_the_bound_still_registers`, `test_a_short_huge_count_is_refused_promptly_not_built_as_an_int` (subprocess, 60 s timeout guard) |
+| 3 | minor | The `$ref` check tested only the type, so `#/$defs/A/properties`, `…/examples/0` and `…/const` registered | FIXED: `registry._schema_position` (shape's `_SCHEMA`/`_SCHEMA_MAP`/`_SCHEMA_LIST`) runs after the type check. Proven first: all 696 refs of the 180 union bodies resolve directly to entries (inner pointer `""`). ADR-024 §3 | data00j0: `test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused` (4), `test_resolve_ref_refuses_a_non_schema_position_directly`, `test_schema_positions_still_resolve`, `test_every_registered_body_ref_lands_on_a_schema_position` |
+| 4 | minor | The guard missed cross-module sorted dumps, `getattr(json,"dumps")`, `json.encoder.JSONEncoder`, hand-sorted items, `sys.modules`, `_hashlib` and `hmac`; three installer JSON digests were outside the census | FIXED in `test_ownership.py` `_DigestScan`: any sorted dumps flags; a hash module (`hashlib`/`_hashlib`/`hmac`) with any dumps or non-iterator `sorted(x.items())` flags; `getattr`, `sys.modules[...]`/`.get`/`from sys import modules` and `json.encoder` resolve. The allowlist adds `fund01_2/definition.py`, `fund01_2/manifest.py` and `fund02_1/artifacts.py`, plus `fund02_1/installer.py` (`StorageEvidence.to_json`, an unhashed sorted rendering the widened rule caught; **new, beyond the audit's list**). Known limits are named in ADR-024 §4 | fund02: `test_the_guard_flags_the_shapes_the_second_audit_found` (14), `test_unsorted_rendering_and_plain_hashing_stay_allowed`, `test_the_newly_caught_installer_sites_need_their_reviewed_entry` (4), `test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard` |
+| 5 | minor | D-FUND02-2's "must agree … including the refusals" contradicts D-REPAIR01B-3 | FIXED: an appended `2026-11-18T02:35:00Z addition` (not a status flip) makes the bound legs depend on D-REPAIR01B-3's decision; the row stays OPEN | — (record) |
+| 6 | minor | Mutant P6 (missing envelope member accepted) survived | FIXED (test only; the code already refused it) | fund02: `test_a_body_missing_an_envelope_member_is_refused` (4) |
+| 7 | minor | The fixture codec let `RecursionError` escape and hashed `{1:"a"}` like `{"1":"a"}` | FIXED in `producers.py`: an iterative pre-check refuses non-string keys and depth > 128 with `BindingError`; a residual `RecursionError` is mapped to `BindingError`. DATA00F0's adapter and SEM00F's journey pass unchanged | fund02: `test_a_non_string_key_is_refused_not_coerced` (3), `test_an_over_deep_body_is_a_binding_error_not_recursion_error`, `test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers` (4) |
+| N1 | nit | A fresh `register()` accepts a non-J0 file claiming C202's URI | RECORDED as a limit in ADR-024 (Nits) | — |
+| N2 | nit | Percent-decoding in fragments | LEFT (fails closed) | — |
+| N3 | nit | Label the encode-side refusal and the 128 bound as implementation limits in the `cjson.py` docstring | FIXED | — |
+
+**Deviation (for coordinator confirmation; ADR-024).** Findings 3 and 4 refuse shapes that some landed assertions accepted. Each assertion was changed to keep its intent:
+- `test_registry.py` `test_a_ref_into_a_registered_body_resolves_to_its_sub_node`: `…/properties` → `…/properties/id`, and the bare map is now asserted refused.
+- data00j0 `test_e1_repairs.py` immutability test: `…/Digest/properties` → `…/properties/hex`.
+- fund02 `test_e1_repairs.py`: two consumer cases are now asserted flagged; the allowlist-exactness test lists six modules and uses `_needs_digest_review`, which replaces `_hashes_sorted_json`.
+- `test_review_corrections.py`: three consumer cases are now asserted flagged; the pinned-sites test compares `reviewed_sites()`; the added-site test is parametrized over the five hashing entries.
+
+No fixture, pinned digest, source vector or canonical byte changed.
+
+**Fail-before.** Both new test files were run in a detached worktree of `c7d52700` (`/tmp/r1b-base`, `PYTHONPATH=<copy>`, no shim needed). Result: **51 failed, 14 passed** in 61 s.
+- The hang test hit its 60 s timeout guard and failed.
+- Every finding-1, -2, -3, -4 and -7 regression test failed.
+- The 14 that pass are preservation or positive controls by design:
+  - `as_decimal` at the edge of the range;
+  - the allowed-consumer test;
+  - the 4 finding-6 tests, which kill P6 instead;
+  - the 4 deep-caller no-RecursionError cases;
+  - `maxLength 1.5`, which was already refused;
+  - the count at the bound, schema positions still resolve, and every union ref resolves.
+
+**Mutation checks** (`/tmp/mutate.py` in a detached worktree of `594e26ad`, `PYTHONPATH=<copy>`): **25 mutants, 25 killed**.
+- cjson (9): the field-type checks (2), the output token check, duplicate keys, the member-access wrap, the exact str, the exact Decimal, and the `as_decimal` except and finite checks.
+- shape (3): the count bound, the old `int(Decimal)` path (killed by the timeout guard at 60 s), and the multipleOf range.
+- registry (2): the position check and map-member state.
+- guard (8): sorted dumps anywhere, `hmac`/`_hashlib`, `sys.modules`, `getattr`, `json.encoder`, plain dumps with hash, sorted items, and the iterator exclusion.
+- producers (3): P6, non-string keys and depth.
+
+Both worktrees were removed.
+
+**Verification.**
+- `make test` in this checkout: **1473 passed** in 186 s, with PostgreSQL through Docker (29.1.3); the PG tests ran. That is +77 over 1396: 65 in the two new files, and 12 from the added-site test now covering five hashing entries.
+- `make lint` in a clean detached worktree of `594e26ad` (the code commit; the records commit adds only Markdown): ruff check passed, ruff format reported 136 files formatted, mypy found no issues in 62 files. The worktree was removed.
+- `check-build-memory.sh .` on the records tree: no violations, 0 warnings. The `--range 61484df..HEAD` run needs the records commit, so its result is in the PR #20 body.
+
+**Changed files.**
+- Code: `engine/foundation/fund02/cjson.py` and `producers.py`, `engine/data/data00j0/shape.py` and `registry.py`.
+- Tests: two new `test_second_audit.py` files (fund02, data00j0); `test_ownership.py`, fund02 `test_e1_repairs.py`, `test_review_corrections.py`, data00j0 `test_e1_repairs.py` and `test_registry.py`.
+- Records: ADR-024, `docs/adr/README.md`, the DEFERRALS D-FUND02-2 addition, this section and `docs/build/pr/REPAIR01B.md`.
+- Not changed: FUND04/DATA00F0/SEM00F code, canonical text, fixtures, packets, registered bodies, pinned digests, LEDGER, BUILD_INDEX and the ticket contract.
+
+**For the coordinator.**
+- Confirm or reject the test-assertion deviation above.
+- `fund02_1/installer.py` is a fourth new allowlist entry, beyond the three the audit named.
+- Under the widened guard, a FUND04 `validate` of a JsonNumber outside the Decimal range now raises `CodecError` (a `ValueError`) instead of `InvalidOperation`. Point REPAIR01A at ADR-024 §2.
+- Record this repair in LEDGER.
+
+## Recheck and corrections (2026-11-18T03:08:54Z)
+
+- **Reviewer:** a recheck review of open PR #20 at `cba7c3f1`. Verdict **PASS-WITH-FIXES**: all 7 second-audit findings closed; 1 minor and 4 nits remain. Reviewer model and effort unverified.
+- **Repair worker:** devin-cli/claude-opus-5-5/subagent, a fresh-context repair worker (model and effort self-reported and unverified). Commits sit on top of `cba7c3f1`; no rebase, amend or force-push.
+- **Deferrals read:** none newly relevant. **Opened:** none. **Closed:** none.
+- **ADR:** ADR-025 (amends ADR-024); `docs/adr/README.md` regenerated with `adr-index.sh`.
+
+| # | sev | finding (condensed) | disposition | tests (`tests/engine/foundation/fund02/test_recheck.py`) |
+|---|---|---|---|---|
+| N-1 | minor | `encode(JsonNumber(False,"1",10**5000))`, `canonical()` and `as_decimal()` raised the interpreter's `ValueError` (4300-digit int-to-text limit), contradicting ADR-024 §1 | FIXED in `cjson.py`. `JsonNumber.__post_init__` refuses `\|exponent\| >= 10**(MAX_NUMERIC_TOKEN-2)` with `reject_numeric_token_limit`, by integer comparison and never a text conversion. `canonical()` repeats the check for a value mutated after construction. Exponents from `parse` (at most `10**4094-1`), `from_int` and `from_decimal` are unaffected, and a parsed value with a canonical token over 4096 characters is still refused only by `encode`. ADR-025 §1 | `test_a_huge_exponent_is_a_codec_error_through_every_token_path[plus,minus]`, `test_a_huge_exponent_set_after_construction_is_a_codec_error[plus,minus]`, `test_the_exponent_bound_is_where_the_shortest_token_stops_fitting`; preservation: `test_parsed_extreme_exponents_are_unaffected` (3), `test_parse_still_refuses_only_at_encode_for_a_long_canonical_token`, `test_from_int_and_from_decimal_exponents_are_unaffected` |
+| N-2 | nit | The output check `e-?(?:0\|[1-9][0-9]*)` accepted `e-0` | FIXED: `e(?:0\|-?[1-9][0-9]*)`. ADR-025 §2 | `test_a_mutated_non_canonical_exponent_text_is_refused` (4: `-0`, `-00`, `00`, `+1`), `test_canonical_exponents_are_still_emitted` |
+| N-3 | nit | The fixture codec's `except RecursionError` was unreachable at the 128 bound; its mutant survived | FIXED in `producers.py`: handler removed; the docstring and ADR-025 §3 now claim only that no `RecursionError` escapes for bodies within the 128 bound called from ordinary depth (corrects ADR-024 §7) | existing `test_second_audit.py` depth tests pass unchanged |
+| N-4 | nit | `_HASHING_ENTRIES` selected modules by the text `"import hashlib"` | FIXED in `test_review_corrections.py`: `_imports_a_hash_module` uses `_DigestScan(tree).hashlib_imported`. Same five entries today. ADR-025 §4 | `test_hashing_entries_are_selected_by_the_guards_ast_reading` |
+| N-5 | nit | Record two more guard limits | RECORDED in ADR-025 §5: a `JSONEncoder` subclass called with `sort_keys=True`, and a hand-sorted `json.dumps(dict(sorted(x.items())))` in a module importing no hash module. Both confirmed unflagged by `codec_violations` | — (record) |
+| doc | — | Name the new reject codes in the `cjson.py` docstring | FIXED: `reject_duplicate_key`, `reject_unsupported_type`, `reject_decimal_range` and `reject_numeric_token_limit` (construction bound) | — |
+
+**Fail-before.** `test_recheck.py` was copied into a detached worktree of `cba7c3f1` (`/tmp/r1b-recheck-base`, `PYTHONPATH=<copy>`): **7 failed, 9 passed**.
+- The four huge-exponent tests failed with the bare `ValueError: Exceeds the limit (4300 digits) for integer string conversion`.
+- The bound test failed: `DID NOT RAISE CodecError`.
+- `test_a_mutated_non_canonical_exponent_text_is_refused[-0]` failed: `1e-0` was emitted.
+- The N-4 test failed: `_imports_a_hash_module` does not exist there. The old text predicate, checked separately on the same inputs, missed `from hashlib import sha256`, `import hmac` and `from _hashlib import …`, and matched `# import hashlib` and a string literal.
+- The 9 that pass are preservation tests by design, plus the `-00`, `00` and `+1` cases, which the old pattern already refused.
+
+**Mutation checks** (detached worktree of `0287605d`, `PYTHONPATH=<copy>`): **6 mutants, 6 killed**. The mutants: the construction bound removed, the `canonical()` bound removed, both removed, the output pattern reverted, the bound made inclusive (`<=`), and the N-4 predicate reverted to text. Both worktrees were removed.
+
+**Verification.**
+- `make test-offline` in this checkout: **1155 passed, 334 deselected**. That is +16 offline over `cba7c3f1` (1139 + 334 = 1473 total there; 1489 total now).
+- PG: hosted CI only (local Docker unavailable).
+- `make lint` in a clean detached worktree of `0287605d`: ruff check passed, ruff format reported 137 files formatted, mypy found no issues in 62 files.
+- `check-build-memory.sh .`: no violations. The `--range 61484df..HEAD` result is in the PR #20 body.
+
+**Changed files.**
+- Code: `engine/foundation/fund02/cjson.py` and `producers.py`.
+- Tests: new `tests/engine/foundation/fund02/test_recheck.py`; `test_review_corrections.py` (selection only, no assertion weakened).
+- Records: ADR-025, `docs/adr/README.md`, this section and `docs/build/pr/REPAIR01B.md`.
+- Not changed: ADR-022/023/024, data00j0/FUND04/DATA00F0/SEM00F code, canonical text, fixtures, packets, registered bodies, pinned digests, LEDGER, BUILD_INDEX, DEFERRALS and the ticket contract.
+
+**For the coordinator.**
+- The PostgreSQL layer for `0287605d` and later is hosted CI only.
+- Constructing a `JsonNumber` with `|exponent| >= 10**4094` now raises `CodecError`. No producer in the codebase makes one.
+- Record this repair in LEDGER.

@@ -17,11 +17,12 @@ way). Every build and extension is all-or-nothing and refuses:
 Lookups are read-only and return fresh copies. ``$ref`` resolution is offline only: a fragment
 in the same document, a relative file path resolved against the referencing document's
 repository directory, or an absolute registered document URI. Nothing is fetched. A target must
-be a JSON Schema (an object or a boolean), and a relative file ``$ref`` may not name a nested-root
-document (F2 ``P01_contract.json``): RFC 3986 would resolve its fragment against the file root,
-while the projections resolve it against the nested root, so a body reaches F2 by its URI
-(``urn:enargeia:schema:F2:1.0.0#...``) instead (ADR-022). A nested-root document must carry exactly
-its declared URI (``sources.NESTED_ROOT_URIS``).
+be a JSON Schema (an object or a boolean) at a schema position of its body (ADR-024), and a
+relative file ``$ref`` may not name a nested-root document (F2 ``P01_contract.json``): RFC 3986
+would resolve its fragment against the file root, while the projections resolve it against the
+nested root, so a body reaches F2 by its URI (``urn:enargeia:schema:F2:1.0.0#...``) instead
+(ADR-022). A nested-root document must carry exactly its declared URI
+(``sources.NESTED_ROOT_URIS``).
 
 Static schema conformance only: no instance is validated here (the composed validator is
 DATA00F0's), and nothing grants runtime eligibility, source truth or current authorization.
@@ -41,7 +42,7 @@ from typing import Final, NoReturn
 from engine.foundation.fund02.cjson import Json
 
 from .pointer import PointerError, resolve_pointer, value_problems
-from .shape import refs, shape_problems
+from .shape import _SCHEMA, _SCHEMA_LIST, _SCHEMA_MAP, refs, shape_problems
 from .sources import (
     REPO_ROOT,
     LoadedDocument,
@@ -128,6 +129,28 @@ class ResolvedRef:
     def target(self) -> Json:
         node: Json = resolve_pointer(self.entry._body, self.pointer)
         return copy.deepcopy(node)
+
+
+def _schema_position(pointer: str) -> bool:
+    """Whether ``pointer``, inside a registered schema body, names a schema position: the body
+    itself, a member of a schema-map keyword (``$defs``, ``properties``, ...), an item of a
+    schema-list keyword (``allOf``, ``prefixItems``, ...) or the value of a single-schema keyword
+    (``items``, ``not``, ``additionalProperties``, ...). The vocabulary is ``shape``'s, so a
+    ``$ref`` into ``examples``, ``const``, ``enum`` or a bare ``properties`` map is refused even
+    when the value there happens to be an object or a boolean (ADR-024)."""
+    state = "schema"
+    for raw in pointer.split("/")[1:] if pointer else []:
+        token = raw.replace("~1", "/").replace("~0", "~")
+        # A member name or an array index under a map or list keyword, or a single-schema keyword.
+        if state != "schema" or token in _SCHEMA:
+            state = "schema"
+        elif token in _SCHEMA_MAP:
+            state = "map"
+        elif token in _SCHEMA_LIST:
+            state = "list"
+        else:
+            return False
+    return state == "schema"
 
 
 _NO_BODY: Final = object()
@@ -301,6 +324,11 @@ class SchemaRegistry:
                     raise SchemaLookupError(
                         f"{entry.uri}: $ref {ref!r} lands on a {type(target).__name__}, "
                         "not a JSON Schema (object or boolean)"
+                    )
+                if not _schema_position(rest):
+                    raise SchemaLookupError(
+                        f"{entry.uri}: $ref {ref!r} lands inside {found.uri} at {rest!r}, "
+                        "which is not a schema position (ADR-024)"
                     )
                 return ResolvedRef(found, rest)
             if not candidate:

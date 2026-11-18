@@ -79,13 +79,43 @@ def fixture_python_json_ascii_sha256(value: object) -> str:
 
     This reproduces accepted fixture identities only. It takes the stdlib representation (the
     one those fixtures were hashed from), not engine-cjson's exact numbers.
+
+    Refused with ``BindingError`` (ADR-024): a non-string object key (stdlib ``json`` would
+    coerce ``1`` and ``True`` to the keys ``"1"`` and ``"true"``, so two different values would
+    share one hash) and nesting deeper than ``cjson.MAX_NESTING_DEPTH`` containers (checked
+    iteratively before encoding). A body within that bound, hashed from an ordinary call depth,
+    raises no ``RecursionError`` (ADR-025); no stronger claim is made.
     """
+    _check_fixture_view(value)
     try:
         text = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
                           allow_nan=False)  # fmt: skip
     except (TypeError, ValueError) as exc:
         _reject(f"value is not encodable under {FIXTURE_PYTHON_JSON_ASCII.id}: {exc}")
     return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+def _check_fixture_view(value: object) -> None:
+    """Refuse non-string keys and over-deep nesting, iteratively (see the caller)."""
+    stack: list[tuple[object, int]] = [(value, 0)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, dict | list | tuple):
+            if depth >= cjson.MAX_NESTING_DEPTH:
+                _reject(
+                    f"value is nested deeper than {cjson.MAX_NESTING_DEPTH} containers "
+                    f"({FIXTURE_PYTHON_JSON_ASCII.id})"
+                )
+            if isinstance(item, dict):
+                for key, child in item.items():
+                    if not isinstance(key, str):
+                        _reject(
+                            f"object key {key!r} is not a string ({FIXTURE_PYTHON_JSON_ASCII.id} "
+                            "would coerce it)"
+                        )
+                    stack.append((child, depth + 1))
+            else:
+                stack.extend((child, depth + 1) for child in item)
 
 
 def verify_fixture_identity(ref: VersionRef | C202ArtifactRef, body: object) -> str:
@@ -99,6 +129,7 @@ def verify_fixture_identity(ref: VersionRef | C202ArtifactRef, body: object) -> 
       artifact.digest"), i.e. the body minus only ``/artifact/digest``. The body's own
       ``/artifact`` ``id``, ``version``, ``kind`` and ``schema_version`` must equal the ref's, and
       its own ``digest``, when present, must equal ``ref.digest``;
+    * a C202 ``ArtifactRef`` and a body whose ``artifact`` member is not an object: refused;
     * otherwise (a D201 ``VersionRef``, or a C202 registry-envelope body without an ``artifact``
       member): the whole body.
 
@@ -107,16 +138,17 @@ def verify_fixture_identity(ref: VersionRef | C202ArtifactRef, body: object) -> 
     is a fixture identity, never production evidence."""
     subject = body
     label = f"{ref.kind}/{ref.id}@{ref.version}"
-    if isinstance(ref, C202ArtifactRef) and isinstance(body, Mapping):
-        artifact = body.get("artifact")
-        if isinstance(artifact, Mapping):
-            for name in ("id", "version", "kind", "schema_version"):
-                if artifact.get(name) != getattr(ref, name):
-                    _reject(f"{label}: /artifact/{name} {artifact.get(name)!r} != ref {name}")
-            if "digest" in artifact and artifact["digest"] != ref.digest:
-                _reject(f"{label}: /artifact/digest disagrees with the ref digest")
-            # logical_artifact_subject's shape, over the stdlib view (its floats are not JsonValue)
-            subject = {**body, "artifact": {k: v for k, v in artifact.items() if k != "digest"}}
+    if isinstance(ref, C202ArtifactRef) and isinstance(body, Mapping) and "artifact" in body:
+        artifact = body["artifact"]
+        if not isinstance(artifact, Mapping):  # never the whole-body fallback (ADR-023)
+            _reject(f"{label}: /artifact is not an object")
+        for name in ("id", "version", "kind", "schema_version"):
+            if artifact.get(name) != getattr(ref, name):
+                _reject(f"{label}: /artifact/{name} {artifact.get(name)!r} != ref {name}")
+        if "digest" in artifact and artifact["digest"] != ref.digest:
+            _reject(f"{label}: /artifact/digest disagrees with the ref digest")
+        # logical_artifact_subject's shape, over the stdlib view (its floats are not JsonValue)
+        subject = {**body, "artifact": {k: v for k, v in artifact.items() if k != "digest"}}
     computed = fixture_python_json_ascii_sha256(subject)
     if computed != ref.digest:
         _reject(f"{label}: fixture digest {computed} != {ref.digest}")

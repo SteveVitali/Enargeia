@@ -167,6 +167,8 @@ These are readings the coordinator may put to the operator before dispatch. The 
 
 > Amended 2026-11-18 (coordinator, 2026-11-18T00:38:55Z): operator rulings. B29: O1, O2 and O3 keep their defaults. B30: O4 keeps its default (only `collector` is barred; `discovery_agent` keeps F1's delegated assessor authority), and new item O5 bars delegating a decision-recording role to an actor that holds no appointment (deliverable 3). B31: the fit exception below is accepted as one ticket on the Opus 5.5 run; the worker preflights actual sizes and stops for the named split if it does not fit. All readings stay provisional under B10 and join D-FUND04-6.
 
+> Amended 2026-11-18 (coordinator, 2026-11-18T01:57:53Z): REPAIR01B's review found that FUND04 sealing now raises `CodecError` (`reject_numeric_token_limit`) for a policy-source epoch with more than 4096 significant digits (ADR-023 §2, F-028; `tests/engine/foundation/fund04/test_codec_bounds.py`). Deliverable 13's consumer re-check confirms that behaviour on the run's base and records whether any REPAIR01A change touches it; no FUND04 change for it is in scope unless the run finds a reachable crash.
+
 Further notes:
 - D-REPAIR01A-1 and D-REPAIR01A-2 were appended to DEFERRALS when this insert was planned, and dated notes bind OPS01 (118) and DISC01A (122) to them. This ticket does not close them.
 - The audit's own probe scripts are not in the repository. The scenarios above restate them in full.
