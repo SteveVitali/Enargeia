@@ -39,6 +39,7 @@ Canonical bytes, the companions, every registered body, `C202_ASSIGNMENTS` and e
 - Mutation pass: 50 mutants (42 listed branches plus 8 further checks). All are killed and there are no equivalents. The four first-pass survivors got killing tests.
 - Differential: 1266 instances over the six shared F2 definitions. FUND04 is never more permissive. Its 62 extra rejections are all `format: date-time`.
 - Validator: tree and history checks, 0 violations.
+- Hosted CI: `ci: pass #21@99e5871 (check 44233063130) · stack: #20 pass` (code head; the closeout commit is re-read after push).
 - Independent review: not run in-ticket. Devin CLI cannot spawn a nested subagent (F-027), so the coordinator runs it after close. The self-review followed the on-disk fallback discipline.
 
 ## Requirement IDs

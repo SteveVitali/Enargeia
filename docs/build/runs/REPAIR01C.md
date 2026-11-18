@@ -7,8 +7,8 @@
 - **Harness:** devin-cli/claude-opus-5-5/subagent (model and effort self-reported and unverified, F-025: this worker believes it is a Claude Opus model; the effort setting is not observable from inside the session)
 - **Skills:** agent-skills at `/Users/stevenvitali/agent-skills` (commit `e981ec5`)
 - **Started:** 2026-11-18T03:24:07Z (first clock read; the mandatory reads began a few minutes earlier)
-- **Closed:** (open)
-- **ci:** (pending)
+- **Closed:** 2026-11-18T03:54:07Z
+- **ci:** pass #21@99e5871 (check 44233063130) · stack: #20 pass · read at 2026-11-18T03:53:28Z via `ci-boundary.sh --pr 21 --stack` on the pushed code head 99e5871 (PR #21 → `stevenvitali/enargeia-v09-repair01b`). The closeout commit is re-read after push. Local results are locally-green only.
 
 ## Deferrals read
 
@@ -145,4 +145,9 @@ Totals: 42 listed problem-reporting branches (A01–A29, R01–R08, C01–C05) +
 
 ## Evidence report
 
-(Phase 6)
+1. **PR:** https://github.com/SteveVitali/Enargeia/pull/21 (base `stevenvitali/enargeia-v09-repair01b`; code head 99e5871; closeout commit follows).
+2. **Acceptance criteria:** see the Gap table — every row met at its required layer (AC1/AC3 engineered + fixture-verified, AC2/AC4/AC5/AC6 engineered, AC7/AC-DISABLED fixture-verified, AC-LAYERS structural only). No `met-engineered` row, no new deferral.
+3. **Gap analysis:** the contract was re-read in full at 4.1. Gaps found after first implementation: (a) the memoized shared-container walk escaped the nesting bound where a shared container recurs deeper → re-walk where deeper + test; (b) four mutation survivors (A04, A28, A29, R06) → killing tests; (c) the differential only counted FUND04-only rejections → now proves each is a date-time rejection. Deliverable 4's pin covers the whole case row (body included); recorded in ADR-026 as a deliberate superset.
+4. **Verification:** `make test` 1519 passed (PG 18.6, Docker, none skipped); `make lint` clean in a clean detached worktree at 99e5871; fail-before 17/24 on the pre-repair tree; mutation 50/50; validator tree + `--staged` history 0 violations; hosted CI pass #21@99e5871 (stack #20 pass).
+5. **Deviations/deferrals:** none. No existing assertion changed; no consumer changed. Independent in-ticket review not run (Devin CLI has no nested-subagent tool, F-027): the coordinator owes it after this close.
+6. **CI:** `ci: pass #21@99e5871 (check 44233063130) · stack: #20 pass`.

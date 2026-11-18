@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      REPAIR01C
-lastCompleted:   REPAIR01B
+nextTicket:      DATA00F1
+lastCompleted:   REPAIR01C
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-repair01b
+chainTip:        stevenvitali/enargeia-v09-repair01c
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         devin-cli/claude-opus-5-5/coordinator     # optional: <harness>/<model-id>/<tier>
-updatedAt:       2026-11-18T03:23:11Z
+updatedAt:       2026-11-18T03:53:54Z
 ```
 
 ## OPEN FINDINGS
@@ -182,3 +182,4 @@ updatedAt:       2026-11-18T03:23:11Z
 - 2026-11-18 — REPAIR01B done — branch stevenvitali/enargeia-v09-repair01b · PR #19 · base main@61484df5 (+ coordinator records 2353fb6f, a729254b) · E1 repairs: FUND02 verify_fixture_identity uses the C202 logical subject (66 of 71 digest-carrying records verify, 5 named refused); encode refuses canonical tokens >4096 (parse bound unchanged, D201 §4.2); one stack-independent nesting bound 128 in parse/encode; AST sole-owner guard (2-entry allowlist); DATA00J0 exact nested-root URI, schema-only $ref targets, no file $ref into F2, locked j0_registry(). **Verify:** make test 1360 passed (PG 18.6); lint clean (clean copy); 23 fail-before; 19/19 mutants killed; in-ticket independent review NOT run (no nested-subagent tool; coordinator owes it); validator tree + history 0 violations · **Deferrals:** opened none; closed none; noted D-FUND02-2, D-REPAIR01B-1 · **Deviations:** two test_cjson assertions that asserted the E1-04-002 defect now assert refusal (ADR-022; coordinator to confirm) · chainTip → stevenvitali/enargeia-v09-repair01b · next → REPAIR01C · ci: pass #19@63d5924 (check 44213091640) · layer: fixture-verified · harness: devin-cli/claude-opus-5-5/subagent
 - 2026-11-18 — REPAIR01B repair — review: in-ticket independent review run by the coordinator (F-027; Devin CLI subagent, model/effort unverified) on PR #19@057154c: PASS-WITH-FIXES, 0 blocker / 0 major / 3 minor / 4 nit; it ruled the two changed test_cjson assertions contract-required, not weakened, and the encode refusal consistent with D201 §4.2 (parse-only bound). Fixes by a fresh repair worker in 00785ce3: AST guard folds and per-function allowlist, non-object `artifact` refused, FUND04 codec-bound impact tested and recorded (F-028), ADR-023 amends ADR-022, D-REPAIR01B-3 (D → REC.2) opened. **Verify:** coordinator: make lint clean and make test 1360 passed (clean worktree @057154c), validator tree + history 0 violations, ci-boundary pass #19@057154c (= pushed head); repair worker: make test 1396 passed (PG 18.6), validator 0 violations. External state: operator merged PR #19 at 2026-11-18T01:30:33Z (merge 6a9b4731) before the fixes; they reach main via a follow-up PR from the same branch. Second fresh-context audit of the landed diff owed before REPAIR01C (quality policy). · chainTip → stevenvitali/enargeia-v09-repair01b · next → REPAIR01C · harness: devin-cli/claude-opus-5-5/coordinator
 - 2026-11-18 — REPAIR01B repair — review: second fresh-context audit of the landed diff (quality policy; Devin CLI subagent, model/effort unverified) on c7d52700: PASS-WITH-FIXES, 0 blocker / 0 major / 7 minor / 3 nit (encode emitting unparseable bytes for directly built JsonNumbers and duplicate-key mappings; as_decimal range and a count-keyword hang in J0 shape; $ref targets not at a schema position; guard coverage incl. 3 installer digests; D-FUND02-2/D-REPAIR01B-3 contradiction; envelope-member test gap; fixture-codec keys/depth). Fixed in 594e26ad (ADR-024); fresh recheck closed all 7, found 1 minor (huge-exponent ValueError) + 4 nits, fixed in 0287605d (ADR-025). Coordinator accepted the changed landed assertions as fix-required, intent kept (recheck ruling, quoted in runs/REPAIR01B.md). **Verify:** coordinator probes (±10**5000 → CodecError; 4096-character tokens parse and encode; long canonical refused at encode); validator tree + history 61484df..HEAD 0 violations; ci: pass #20@196bdd9 (check 44228430368), hosted Test (PostgreSQL 18 service) 1489 passed; local PG unavailable (F-029). · chainTip → stevenvitali/enargeia-v09-repair01b · next → REPAIR01C · harness: devin-cli/claude-opus-5-5/coordinator
+- 2026-11-18 — REPAIR01C done — branch stevenvitali/enargeia-v09-repair01c · PR #21 · base stevenvitali/enargeia-v09-repair01b@57d9f777 (+ coordinator records 65c8126b) · E1 repairs: lone surrogates, cycles and >128-deep values refused as non-JSON before any keyword (no UnicodeEncodeError/hang/RecursionError via validate or run_c202_adapter); f0_registry()/f0_validator() built once under a lock; adapter reports repeated and unassigned artifact records and member-reorder forgeries (separate serializer-free C202_MEMBER_ORDER pin; C202_ASSIGNMENTS/row digests unchanged); 5(a)–(c) decisive tests; FUND04-vs-F0 differential (1266 instances, FUND04 never more permissive, 62 extra rejections all date-time); AGENTS.md 'only fixture-schema validator'. **Verify:** make test 1519 passed (PG 18.6, Docker); make lint clean (clean worktree); 17 fail-before; mutation 50/50 killed, 0 equivalents (4 first-pass survivors got killing tests); in-ticket independent review NOT run (no nested-subagent tool, F-027; coordinator owes it); validator tree + history 0 violations · **Deferrals:** opened none; closed D-DATA00J0-2 (DONE 2026-11-18, re-verified) · **Deviations:** none; no existing assertion changed; no consumer change (ADR-026) · chainTip → stevenvitali/enargeia-v09-repair01c · next → DATA00F1 · ci: pass #21@99e5871 (check 44233063130) · layer: fixture-verified · harness: devin-cli/claude-opus-5-5/subagent
