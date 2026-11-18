@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-18T22:36:10Z",
+  "head_at_preparation": "c1b73fba35f672a8db59deb126d071f5cd085985",
+  "base_measured_input": 218494,
+  "measured_input": 511953,
+  "base_allowances_retained": {
+    "new and relevant source/ADR/checklist/CI inputs": 4000,
+    "implementation/reasoning": 18000,
+    "tests/debug": 18000,
+    "self-review/gap/repairs": 15000,
+    "independent review and second audit handback": 4000,
+    "PR/CI/closeout": 6000,
+    "prospective landed A1 ports": 0,
+    "remaining effective binding/version evidence": 3000,
+    "companion reread": 5423,
+    "token-only commit, independent reset proof, signed form intents and replay": 6500,
+    "headless system and tool envelope, excluding measured brief": 32000
+  },
+  "extra_nine_finding_repair_reserve": 20000,
+  "allowances": 131923,
+  "margin8": 51511,
+  "total": 695387,
+  "ceiling": 700000,
+  "admitted": true,
+  "actual_runtime_attestation_pending": false,
+  "method": "Retain original complete author source/skills closure and all work allowances; remeasure every prior added file at current bytes, all current changed product/test/config/ADRs, full product diff, full new review evidence, current run/PR and exact prompt, sibling capture test, and positive recovery growth. Add20k explicit nine-finding implementation/test reserve plus8% margin; max cl100k/o200k counts. Historical partial-review1 reports/probes are no longer mandatory: complete review2 independently rechecked and reconciled them. Exclude that redundant11,044-token packet; retain all product regressions, sources, ADRs, complete review2 reports and every current evidence artifact. No omitted mandatory reads.",
+  "runtime_effective_context": 828400,
+  "root_method_clarification_reserve": 3000,
+  "total_with_method_clarification": 698387,
+  "method_clarification_note": "Additional3000 tokens reserved for the actual short resumed prompt, appended ledger/brief and bounded restart metadata. Same thread context retained; no original read/implementation/test obligation removed.",
+  "at_update": "2026-11-18T22:42:32Z"
+}
