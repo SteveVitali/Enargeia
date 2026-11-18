@@ -9,7 +9,7 @@
 - **Production mutations:** none
 - **Size budget:** fresh256k complete run; target89600, reviewed exception screen115200. Plan-method estimate 127,247: above the 115,200 screen and below the strict 128,000 boundary, so it is a recorded exception (see `## Context admission`; profile `docs/build/planning/v09/context-profiles/REPAIR01A.json`). About 900 changed lines, mostly tests. Actual preflight governs, not the changed-line count.
 
-> Run-time insert (decompose-spec mode=extend, scoped), Round 1, 2026-11-17. It repairs the confirmed findings of the E1 evaluation in the landed FUND04 code (unit E1-01, rounds 1 and 2). The E1 records were reverted from `main` by operator B23 and are kept on branch `stevenvitali/enargeia-v09-eval-e1` (commit `090d283`, `docs/build/reports/audits/2026-11-17_E1.*`); this contract restates every finding it repairs. See the manifest `## Plan extensions` and `## Decomposition decisions`. REPAIR01B (117b) repairs FUND02 and DATA00J0; REPAIR01C (117c) repairs DATA00F0.
+> Run-time insert (decompose-spec mode=extend, scoped), Round 1, 2026-11-17. It repairs the confirmed findings of the E1 evaluation in the landed FUND04 code (unit E1-01, rounds 1 and 2). The E1 records were reverted from `main` by operator B23 and are kept on branch `stevenvitali/enargeia-v09-eval-e1` (commit `090d283`, `docs/build/reports/audits/2026-11-17_E1.*`); this contract restates every finding it repairs. See the manifest `## Plan extensions` and `## Decomposition decisions`. REPAIR01B (113a) repairs FUND02 and DATA00J0; REPAIR01C (113b) repairs DATA00F0.
 
 > Amended 2026-11-17 (coordinator, 2026-11-17T23:58:43Z): the operator's repair approval is recorded as B25 (LEDGER GATE DECISIONS). On operator decision B27, REPAIR01B and REPAIR01C were re-placed ahead of DATA00F1 as rows 113a/113b; this ticket stays at 117a, after FUND06 and before OPS01. It forks from FUND06's branch, and OPS01 forks from it. Its scope and dependencies are unchanged.
 
@@ -44,7 +44,7 @@ Line numbers are as of `main` `c1918b3`; re-confirm at build time, because rows 
 - Re-read this complete ticket at implement-spec 4.1.
 
 ## In scope — deliverables
-**Step 0:** re-confirm on the run's base that each finding below still reproduces. A finding that no longer reproduces is recorded in the run ledger with the commit that closed it, and its test is still added. Each regression test in A and B is first run on the pre-repair code, where it must fail, and the run ledger records the test id and that failure. The reproduction scenarios below are the audit's. They are built with the conftest `World` (synthetic actors `assessor`, `operator`, `collector`, `agent`, `reviewer`; resources R1–R3; the clock T0/T1/DAY).
+**Step 0:** re-confirm on the run's base that each finding below still reproduces. A finding that no longer reproduces is recorded in the run ledger with the commit that closed it, and its test is still added. Each regression test for deliverables 1–3 and 5–8 is first run on the pre-repair code, where it must fail, and the run ledger records the test id and that failure. Deliverables 4 and 9 test existing checks; they are shown decisive by AC6's mutation record, not by fail-before. The reproduction scenarios below are the audit's. They are built with the conftest `World` (synthetic actors `assessor`, `operator`, `collector`, `agent`, `reviewer`; resources R1–R3; the clock T0/T1/DAY).
 
 ### A. Major findings
 1. **Holds bind the resource, not one version** (E1-01-001; claim E1-01-007). `SourceHold.blocks` matches every version of each resource id the hold names (`resource.id`), whether that version is recorded before or after the hold, for the hold's acts (empty means every act). The `SourceHold` record keeps its `resources: frozenset[VersionRef]`; only the matching rule changes. Basis: F1 §5 line 104 ("cannot … waive a hold") and line 108 ("cannot … waive a protected-file hold").
@@ -62,6 +62,7 @@ Line numbers are as of `main` `c1918b3`; re-confirm at build time, because rows 
 3. **Collectors cannot widen admission through a delegation** (E1-01-r2-009, adjusted to major). Basis: F1 §5 line 104 ("A source assessor agent acting within delegated ordinary research authority is distinct from a collector making a new rights judgment") and FUND04 AC3 ("collectors cannot widen use").
    - `record_delegation` refuses to delegate a role in `DECISION_RECORDING_ROLES` to a delegate holding the `collector` appointment.
    - As defence in depth, `record_decision` refuses a delegated write by an actor holding the `collector` appointment.
+   - (O5, operator B30) `record_delegation` also refuses to delegate a role in `DECISION_RECORDING_ROLES` to a delegate that holds no appointment. Regression test (Phase-4 probe): the assessor delegates `source_assessor` to `mallory`, who holds no appointment, and `mallory` records an internal decision. The delegation is refused, and no delegation or decision is recorded. The ADR lists this under reading 3.
    - `discovery_agent` keeps its delegated authority. F1 explicitly allows "a source assessor agent acting within delegated ordinary research authority", and `_no_self_admission` already stops an agent admitting its own proposal. Whether discovery agents should also be barred is operator item O4.
    - Regression test (audit P1, round 2): the assessor delegates `source_assessor` to `collector` for `derive`/`research`, and the collector records an internal-research decision on R1, which `agent` proposed. It is refused and nothing is recorded.
    - Guard against over-narrowing (ADR-012 §2): a non-collector delegate, such as `researcher`, still records internal decisions within its delegation on resources it did not propose. The existing tests that delegate `source_assessor` to `agent` (`test_registry.py` 119–128, 389–399 and 469–475) stay green unchanged. If the operator rules O4 the other way, those three are rewritten: the refusal moves to `record_delegation`, and the lifecycle test uses `researcher`. Each rewrite is listed in the ADR.
@@ -97,7 +98,7 @@ Line numbers are as of `main` `c1918b3`; re-confirm at build time, because rows 
     - It states the seven corrected readings, which are the single list that AC9, the manifest entry and the D-FUND04-6 note use:
       1. hold scope covers every version of a named resource id (O2);
       2. entitlement revocation is final, and a non-revoked entitlement revives when upstream again supports it (O1);
-      3. no decision-recording delegation to a collector (O4);
+      3. no decision-recording delegation to a collector (O4) or to an unappointed actor (O5);
       4. no self-review;
       5. entitlements are bounded by the mandatory dimensions' validity;
       6. exception resolution needs a covering decision later in registry order, and a first version must be pending;
@@ -114,7 +115,7 @@ Line numbers are as of `main` `c1918b3`; re-confirm at build time, because rows 
 
 ### D. Consumer re-check
 13. **Landed consumers.**
-    - Record in the run ledger the importers of `engine.foundation.fund04` at the run's base, found with `rg -l "fund04" engine tests` outside `engine/foundation/fund04` and `tests/engine/foundation/fund04`. At `aab665c` these are `tests/engine/semantics/sem00f/test_closure.py` and `tests/engine/data/data00j0/{test_sources,test_consumers}.py`. ADMIN01A, ADMIN01B, FUND06 and any other row landed by dispatch time are added.
+    - Record in the run ledger the importers of `engine.foundation.fund04` at the run's base, found with `rg -l "fund04" engine tests` outside `engine/foundation/fund04` and `tests/engine/foundation/fund04`. At `aab665c` these are `tests/engine/semantics/sem00f/test_closure.py` and `tests/engine/data/data00j0/{test_sources,test_consumers}.py`. REPAIR01C's FUND04-versus-F0 differential (`tests/engine/data/data00f0/test_e1_repairs.py`), ADMIN01A, ADMIN01B, FUND06 and any other row landed by dispatch time are added.
     - Run the full repository suite, non-PG and PG. Every consumer passes unchanged.
     - A consumer may be changed only where it relied on a behaviour this ticket removes: a backdated transition, a decision-recording delegation to an agent role, a re-versioned revoked entitlement, or a single-version hold. Each such change is listed in the ADR.
     - Anything needing a wider semantic change is a stop for the coordinator.
@@ -124,17 +125,17 @@ Line numbers are as of `main` `c1918b3`; re-confirm at build time, because rows 
 - Holds following a source that is re-identified under a different resource id. Catalog identity is DISC01A's (D-REPAIR01A-2).
 - Durable registry (D-FUND04-2, OPS03), composed handlers and authenticated actors (D-FUND04-4, OPS01), and customer-delivery sublegs (D-FUND04-3).
 - Any reading not listed in deliverable 12. That includes the act→dimension map, U01–U06 guards, purpose classes and the F3 reason-code set: no reason code is added or renamed.
-- Canonical bytes, the F1/F6 packets, `schemas.json`, any other ticket's ADR or contract, LEDGER edits (the coordinator's), and REPAIR01B's FUND02, DATA00J0 and DATA00F0 findings.
+- Canonical bytes, the F1/F6 packets, `schemas.json`, any other ticket's ADR or contract, LEDGER edits (the coordinator's), REPAIR01B's FUND02/DATA00J0 findings and REPAIR01C's DATA00F0 findings.
 - If a repair turns out to need canonical text, stop and route it to the operator. Do not choose a canonical meaning.
 
 ## Acceptance criteria
 - [ ] AC1: Hold scope. A hold on a resource id blocks every recorded version of it, earlier or later, for the hold's acts. The audit P1 scenario denies with `source_hold`, and the deliverable 1 cases hold. *(deterministic · layer: engineered and fixture-verified)*
 - [ ] AC2: Revocation. `revoke_entitlement` records under narrowed and retired upstream. A revoked entitlement yields `no_entitlement` after upstream re-expansion or re-admission and cannot be re-versioned. Non-operator, non-current and `record_entitlement(revoked=True)` writes are refused and leave no state. *(deterministic · layer: engineered and fixture-verified)*
-- [ ] AC3: Delegation. No decision-recording role can be delegated to a collector, and no delegated decision write by a collector is recorded. Other delegates, including `discovery_agent` under the O4 default, keep their ADR-012 §2 internal-decision authority. *(deterministic · layer: engineered and fixture-verified)*
+- [ ] AC3: Delegation. No decision-recording role can be delegated to a collector or to an actor that holds no appointment (O5), and no delegated decision write by a collector is recorded. Other delegates, including `discovery_agent` under the O4 default, keep their ADR-012 §2 internal-decision authority. *(deterministic · layer: engineered and fixture-verified)*
 - [ ] AC4: Each `_check_entitlement` clause in deliverable 4 is decisive on its own. *(deterministic · layer: engineered and fixture-verified)*
 - [ ] AC5: Deliverables 5–8 hold: self-review refused, the dimension-bounded entitlement time, exception resolution scope and first-version state, and the exact transition clock. *(deterministic · layer: engineered and fixture-verified)*
 - [ ] AC6: Every check in deliverables 1–9 has a recorded mutation that at least one new test kills, with equivalents justified. *(deterministic · layer: engineered)*
-- [ ] AC7: Every regression test in A and B fails on the pre-repair code, recorded in the run ledger, and passes after. *(deterministic · layer: engineered)*
+- [ ] AC7: Every regression test for deliverables 1–3 and 5–8 fails on the pre-repair code, recorded in the run ledger, and passes after. Deliverables 4 and 9 test existing checks; they are shown decisive by AC6's mutation record, not by fail-before. *(deterministic · layer: engineered)*
 - [ ] AC8: Consumer re-check. The importer list is recorded and the full suite (non-PG and PG) is green. Any consumer change is limited to deliverable 13's list and appears in the ADR. *(deterministic · layer: fixture-verified)*
 - [ ] AC9: Records. The new ADR marks all seven readings in deliverable 12 as provisional under B10 / D-FUND04-6. The FUND04 run-ledger note and the D-FUND04-6 note are appended. `git diff` touches nothing under `docs/design/`, `docs/2_canonical_design_spec_*`, `docs/build/planning/v09/packets/` or `engine/foundation/fund04/schemas.json`. *(deterministic · layer: engineered)*
 - [ ] AC-DISABLED: FUND04 stays a disabled library. There is no mount, handler or witness, the shipped `UNAVAILABLE_UNTIL_OPS01` still makes every evaluation a `PolicyGateFailure`, and only isolated test and library entrypoints exist. *(deterministic · layer: fixture-verified)*
@@ -163,6 +164,8 @@ These are readings the coordinator may put to the operator before dispatch. The 
 - **O2, hold version scope.** Default: all versions of the named id, earlier and later. Alternative: the named version and later versions only.
 - **O3, transition clock.** Default: exact equality with the recording clock. Alternative: a declared bounded skew.
 - **O4, discovery agents and delegated decisions.** Default: only `collector` is barred from receiving a decision-recording delegation, which is what E1-01-r2-009 found. Alternative: bar `discovery_agent` too. F1 line 104 allows a delegated "source assessor agent", and the existing tests rely on that, so the alternative is a further narrowing that only the operator should choose.
+
+> Amended 2026-11-18 (coordinator, 2026-11-18T00:38:55Z): operator rulings. B29: O1, O2 and O3 keep their defaults. B30: O4 keeps its default (only `collector` is barred; `discovery_agent` keeps F1's delegated assessor authority), and new item O5 bars delegating a decision-recording role to an actor that holds no appointment (deliverable 3). B31: the fit exception below is accepted as one ticket on the Opus 5.5 run; the worker preflights actual sizes and stops for the named split if it does not fit. All readings stay provisional under B10 and join D-FUND04-6.
 
 Further notes:
 - D-REPAIR01A-1 and D-REPAIR01A-2 were appended to DEFERRALS when this insert was planned, and dated notes bind OPS01 (118) and DISC01A (122) to them. This ticket does not close them.
