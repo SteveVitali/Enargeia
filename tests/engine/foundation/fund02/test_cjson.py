@@ -58,7 +58,11 @@ def test_equal_values_are_one_number_and_no_float_is_involved() -> None:
 
 
 def test_numeric_token_bound_counts_the_whole_token() -> None:
-    assert canon("[" + "9" * 4096 + "]").startswith("[9.")
+    # A 4096-character token parses; its 4102-character canonical form is refused on encode, so
+    # canonicalize stays closed (REPAIR01B, ADR-022; the parse bound is D201 section 4.2's).
+    assert cjson.parse(("[" + "9" * 4096 + "]").encode()) == [JsonNumber(False, "9" * 4096, 4095)]
+    with pytest.raises(CodecError, match="reject_numeric_token_limit"):
+        canon("[" + "9" * 4096 + "]")
     assert rejection(("[" + "9" * 4097 + "]").encode()) == "reject_numeric_token_limit"
     assert rejection(("[-" + "9" * 4096 + "]").encode()) == "reject_numeric_token_limit"
     assert rejection(("[1." + "0" * 4095 + "]").encode()) == "reject_numeric_token_limit"
@@ -93,7 +97,10 @@ def test_encode_exact_python_numbers_and_booleans() -> None:
         b"[true,false,null,0,0,1.2e3,1.2e0,0]"
     )
     assert cjson.encode(10**5000) == b"1e5000"
-    assert cjson.encode(-(10**5000) - 7) == b"-1." + b"0" * 4999 + b"7e5000"
+    assert cjson.encode(-(10**4000) - 7) == b"-1." + b"0" * 3999 + b"7e4000"
+    # A canonical token longer than MAX_NUMERIC_TOKEN would not parse again (REPAIR01B, ADR-022).
+    with pytest.raises(CodecError, match="reject_numeric_token_limit"):
+        cjson.encode(-(10**5000) - 7)
 
 
 def test_jsonnumber_rejects_non_canonical_construction() -> None:

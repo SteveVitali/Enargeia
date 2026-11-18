@@ -146,3 +146,7 @@ Re-read the whole ticket (incl. the amendment) and companion `producer_interface
 - **Context (estimates, not tokenizer-measured):**
   - This worker's peak was about 175k tokens (Opus 5.5). That is above the 86.6k plan estimate and within the 2–3× calibration of landed runs.
   - The reviewer reported about 120k tokens for round 1 and about 150k cumulative; the subagent usage line shows about 201k.
+
+## Dated note — 2026-11-18T01:03:29Z (REPAIR01B, E1-07-008; appended, nothing above edited)
+
+Written by REPAIR01B (devin-cli/claude-opus-5-5/subagent). The LEDGER PHASE LOG "done" entry for DATA00J0 says the independent review's findings were "all fixed". The review section above shows that n2 and n3 were **kept** (n2 for its clearer message; n3, the re-pinned digests, kept and tested against the FUND04/FUND02.1 constants) and n5's cross-registrar oracle was **routed** to DATA00F0 (ADR-018), so "all fixed" overstates it: all were dispositioned, not all fixed. The LEDGER PHASE LOG is the coordinator's and is not edited. REPAIR01B also corrected ADR-017's SEM02A ownership sentence and ADR-018's immutability claim (ADR-022; D-REPAIR01B-1).
