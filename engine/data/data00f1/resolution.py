@@ -242,15 +242,12 @@ class ReferenceResolver:
             return Resolution(
                 at, ("", "", "", ""), "", ResolutionStatus.UNRESOLVED, detail=detail
             ), None
-        form, parsed, problem = _parse(value)
-        digest = value.get("digest")
-        hex_digest = digest.get("hex") if isinstance(digest, dict) else digest
-        key = (
-            str(value.get("kind")),
-            str(value.get("id")),
-            str(value.get("version")),
-            str(hex_digest),
-        )
+        # One snapshot: the form, the parsed reference and the reported key all come from it, so
+        # a mapping whose reads vary can never pair one identity with another's body (ADR-034).
+        snapshot = dict(value)
+        form, parsed, problem = _parse(snapshot)
+        key = _key(snapshot) if parsed is None else _parsed_key(parsed)
+        hex_digest = key[3]
         if parsed is None:
             return Resolution(at, key, form, ResolutionStatus.UNRESOLVED, detail=problem), None
         candidates: list[_Body] = []
@@ -383,6 +380,24 @@ class ReferenceResolver:
         return tuple(out)
 
 
+def _key(record: dict[str, Any]) -> tuple[str, str, str, str]:
+    """The reported key of a snapshot that is no exact reference (its members as written)."""
+    digest = record.get("digest")
+    hex_digest = digest.get("hex") if isinstance(digest, dict) else digest
+    return (
+        str(record.get("kind")),
+        str(record.get("id")),
+        str(record.get("version")),
+        str(hex_digest),
+    )
+
+
+def _parsed_key(ref: C202ArtifactRef | C201Ref | VersionRef) -> tuple[str, str, str, str]:
+    """The key of a parsed reference: exactly the identity that is looked up and verified."""
+    digest = ref.digest.hex if isinstance(ref, C201Ref) else ref.digest
+    return (ref.kind, ref.id, ref.version, digest)
+
+
 def _form(value: Mapping[str, Any]) -> str:
     if "schema_version" in value:
         return "C202.ArtifactRef"
@@ -390,10 +405,10 @@ def _form(value: Mapping[str, Any]) -> str:
 
 
 def _parse(
-    value: Mapping[str, Any],
+    record: dict[str, Any],
 ) -> tuple[str, C202ArtifactRef | C201Ref | VersionRef | None, str]:
-    form = _form(value)
-    record = dict(value)  # the typed parsers check every member (closed, typed, exact pattern)
+    form = _form(record)  # ``record`` is the caller's one snapshot (ADR-034)
+    # the typed parsers check every member (closed, typed, exact pattern)
     try:
         if form == "C202.ArtifactRef":
             return form, C202ArtifactRef.from_json(record), ""
