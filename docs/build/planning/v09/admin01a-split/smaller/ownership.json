@@ -1,0 +1,159 @@
+{
+  "status": "proposed and withheld; original owner ADMIN01A",
+  "handler_owner_changes": {},
+  "requirements": {
+    "REQ-UX-0500": {
+      "owner": "ADMIN01A7",
+      "contributors": {
+        "ADMIN01A1": "Accessible no-script session controls and safe bootstrap",
+        "ADMIN01A2": "Labelled neutral account forms and linked errors",
+        "ADMIN01A4": "Accessible shell/navigation, tokens and keyboard fallback",
+        "ADMIN01A5": "Announce only observed state transitions and clear stale results",
+        "ADMIN01A6": "Expose only safe reasons, currentness and permitted history"
+      },
+      "source_clauses": [
+        "/full_conserved_row/meaning",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-UX-0501": {
+      "owner": "ADMIN01A7",
+      "contributors": {
+        "ADMIN01A1": "No-store identity bootstrap",
+        "ADMIN01A3": "Preserve bounded, versioned result/page/response associations",
+        "ADMIN01A4": "Measure initial mounted compressed shell and lazy route assets",
+        "ADMIN01A5": "Bound polling and discard responses after loss of authority",
+        "ADMIN01A6": "Bound current results and suppress forbidden counts or stale projections"
+      },
+      "source_clauses": [
+        "/full_conserved_row/meaning",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-EPI-0001": {
+      "owner": "ADMIN01A3",
+      "contributors": {
+        "ADMIN01A4": "Provide shell mounts for independently sourced state",
+        "ADMIN01A5": "Preserve exact response identity and observed time",
+        "ADMIN01A6": "Render six distinct evidence states for the same source/version",
+        "ADMIN01A7": "Present status and missing evidence accessibly without promotion"
+      },
+      "source_clauses": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-EPI-0005": {
+      "owner": "ADMIN01A6",
+      "contributors": {
+        "ADMIN01A1": "Fixed authenticated route/view authority",
+        "ADMIN01A3": "Retain disabled and missing producer bindings",
+        "ADMIN01A4": "Provide navigable modules and inspect/control/history/error mounts",
+        "ADMIN01A5": "One current typed read path and failure handling",
+        "ADMIN01A7": "Mounted inspection/control/history/error components"
+      },
+      "source_clauses": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ELE-0007": {
+      "owner": "ADMIN01A6",
+      "contributors": {
+        "ADMIN01A1": "Current bound principal for API and HTML",
+        "ADMIN01A3": "Conserve backend/HTTP/UI/permission/audit/test mapping",
+        "ADMIN01A4": "Navigation, status and evidence mounts",
+        "ADMIN01A5": "Preserve absence, current failure and recovery on one transport",
+        "ADMIN01A7": "Exercise mounted success, refusal, unknown and recovery"
+      },
+      "source_clauses": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ONT-0008": {
+      "owner": "ADMIN01A6",
+      "contributors": {
+        "ADMIN01A3": "Link each original producer and evaluation contract to its real owner",
+        "ADMIN01A4": "Shared module mount points",
+        "ADMIN01A5": "Typed transport for future producer reads",
+        "ADMIN01A7": "Reusable inspection/history and evidence path, defer actual domain probes"
+      },
+      "source_clauses": [
+        "/full_definition/proposal",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0001": {
+      "owner": "ADMIN01A6",
+      "contributors": {
+        "ADMIN01A1": "Shared authenticated route-to-view checks",
+        "ADMIN01A3": "Freeze exact operation-level resource/action/evidence bindings",
+        "ADMIN01A4": "Bind shell links and palette to sole safe manifest port",
+        "ADMIN01A5": "Use single same-origin HTTP client",
+        "ADMIN01A7": "Mounted permitted and adverse interaction evidence"
+      },
+      "source_clauses": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0002": {
+      "owner": "ADMIN01A3",
+      "contributors": {
+        "ADMIN01A4": "Render known safe unavailable slots without shrinking prior scope",
+        "ADMIN01A5": "Pin returned identity before replacing cached state",
+        "ADMIN01A6": "Filter current visibility without rewriting historical readout membership",
+        "ADMIN01A7": "Show omissions, failed/unknown/blocked history"
+      },
+      "source_clauses": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0004": {
+      "owner": "ADMIN01A1",
+      "contributors": {
+        "ADMIN01A2": "No-script account input through the same secured Django boundary",
+        "ADMIN01A4": "Only the authenticated Django HTML shell and one React root",
+        "ADMIN01A5": "Domain data through shared same-origin HTTP only",
+        "ADMIN01A6": "Current-authorized read interface",
+        "ADMIN01A7": "Panels use one client and no privileged loader"
+      },
+      "source_clauses": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0020": {
+      "owner": "ADMIN01A7",
+      "contributors": {
+        "ADMIN01A1": "Mounted authentication, exact route, CSRF and session-loss cases",
+        "ADMIN01A2": "Successful and adverse protected form transactions",
+        "ADMIN01A3": "Independent all-operation equality and wrong-binding controls",
+        "ADMIN01A4": "Browser shell keyboard/axe/reflow and packet measurements",
+        "ADMIN01A5": "Transport clock, refusal and realm-race tests",
+        "ADMIN01A6": "Real route and DOM read parity at fixed principal/scope/version"
+      },
+      "source_clauses": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    },
+    "REQ-P2-ADMIN-0021": {
+      "owner": "ADMIN01A4",
+      "contributors": {
+        "ADMIN01A1": "Early authenticated shell boundary",
+        "ADMIN01A2": "Usable neutral identity flows before domain activation",
+        "ADMIN01A3": "Complete immutable source-backed catalog",
+        "ADMIN01A5": "Shared read and real observed status interface",
+        "ADMIN01A6": "First safe mounted catalog projection and denied controls",
+        "ADMIN01A7": "Accessible evidence/history/receipt and job inspection before ADMIN01B"
+      },
+      "source_clauses": [
+        "/full_definition/new_duty",
+        "/required_acceptance_layers"
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 """Documentary packet views for reviewing the 115 split. Run from the repository root."""
+
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
@@ -38,7 +38,9 @@ def resolved_member(value, key, entries):
     if "$packet_value" in value:
         return resolved_member(entries[value["$packet_value"]], key, entries)
     if "$packet_object" in value:
-        return value["set"].get(key, resolved_member(entries[value["$packet_object"]], key, entries))
+        return value["set"].get(
+            key, resolved_member(entries[value["$packet_object"]], key, entries)
+        )
     return value[key]
 
 
@@ -63,13 +65,15 @@ def requirements_for_ids(ids, document):
     data = read(PACKET / document)
     used = set()
     if document == "requirements-owner.json":
-        selected = {i: row for i, row in enumerate(data["roots"])
-                    if row["id"] in ids}
+        selected = {i: row for i, row in enumerate(data["roots"]) if row["id"] in ids}
         for row in selected.values():
             closure(row, data["nodes"], used, "nodes")
-        return {"packaging": data["packaging"], "roots_by_index": selected,
-                "nodes_by_index": {i: v for i, v in enumerate(data["nodes"]) if i in used}}
-    root, = data["roots"]
+        return {
+            "packaging": data["packaging"],
+            "roots_by_index": selected,
+            "nodes_by_index": {i: v for i, v in enumerate(data["nodes"]) if i in used},
+        }
+    (root,) = data["roots"]
     entries = data["dictionary"]
     selected = {}
     bodies = {}
@@ -81,9 +85,14 @@ def requirements_for_ids(ids, document):
         digest = resolved_member(row, "definition_body_sha256", entries)
         bodies[digest] = root["definition_bodies"][digest]
     closure(list(selected.values()) + list(bodies.values()), entries, used, "dictionary")
-    return {"encoding": data["encoding"], "decode_rule": data["decode_rule"],
-            "dictionary": {k: v for k, v in entries.items() if k in used},
-            "roots_0_rows_by_index": selected, "roots_0_definition_bodies": bodies, "proof": data["proof"]}
+    return {
+        "encoding": data["encoding"],
+        "decode_rule": data["decode_rule"],
+        "dictionary": {k: v for k, v in entries.items() if k in used},
+        "roots_0_rows_by_index": selected,
+        "roots_0_definition_bodies": bodies,
+        "proof": data["proof"],
+    }
 
 
 def contribution_clauses(ticket):
@@ -93,14 +102,16 @@ def contribution_clauses(ticket):
     if set(bindings) != set(owners):
         raise ValueError("missing contributed requirement")
     data = read(PACKET / "requirements-owner.json")
+
     def unpack(v):
         if isinstance(v, list):
             return [unpack(w) for w in v]
         if isinstance(v, dict):
             if set(v) == {"$pack"}:
                 return unpack(data["nodes"][v["$pack"]])
-            return {k:unpack(w) for k,w in v.items()}
+            return {k: unpack(w) for k, w in v.items()}
         return v
+
     result = {}
     for r in map(unpack, data["roots"]):
         key = r["id"]
@@ -134,7 +145,8 @@ def check():
         owned_key = "roots_0_rows_by_index" if document == "requirements.json" else "roots_by_index"
         if set(left[owned_key]) & set(right[owned_key]):
             raise ValueError("overlapping requirement rows")
-        def restore(key, source):
+
+        def restore(key, source, left=left, right=right, document=document):
             actual = {**left[key], **right[key]}
             if set(actual) != set(source):
                 raise ValueError(f"{document} incomplete {key}")
@@ -142,24 +154,31 @@ def check():
                 if encoded(left[key][k]) != encoded(right[key][k]):
                     raise ValueError(f"{document} divergent shared {key} {k}")
             return {k: actual[k] for k in source}
+
         if document == "requirements.json":
-            root, = data["roots"]
+            (root,) = data["roots"]
             rows = restore("roots_0_rows_by_index", dict(enumerate(root["rows"])))
             bodies = restore("roots_0_definition_bodies", root["definition_bodies"])
-            rebuilt = {"encoding": left["encoding"], "decode_rule": left["decode_rule"],
-                       "dictionary": restore("dictionary", data["dictionary"]),
-                       "roots": [{"rows": list(rows.values()), "definition_bodies": bodies}],
-                       "proof": left["proof"]}
+            rebuilt = {
+                "encoding": left["encoding"],
+                "decode_rule": left["decode_rule"],
+                "dictionary": restore("dictionary", data["dictionary"]),
+                "roots": [{"rows": list(rows.values()), "definition_bodies": bodies}],
+                "proof": left["proof"],
+            }
         else:
-            rebuilt = {"packaging": left["packaging"],
-                       "roots": list(restore("roots_by_index", dict(enumerate(data["roots"]))).values()),
-                       "nodes": list(restore("nodes_by_index", dict(enumerate(data["nodes"]))).values())}
+            rebuilt = {
+                "packaging": left["packaging"],
+                "roots": list(restore("roots_by_index", dict(enumerate(data["roots"]))).values()),
+                "nodes": list(restore("nodes_by_index", dict(enumerate(data["nodes"]))).values()),
+            }
         if encoded(rebuilt) != encoded(data):
             raise ValueError(f"original packet member order or value changed in {document}")
 
 
 def registry():
     from registry_inputs import registry_view, verify_registry
+
     result = registry_view()
     verify_registry(result)
     return result
@@ -167,13 +186,20 @@ def registry():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ticket", choices=("A1", "A2", "check", "registry", "contribution-A1", "contribution-A2"))
-    parser.add_argument("document", nargs="?", choices=("requirements.json", "requirements-owner.json"))
+    parser.add_argument(
+        "ticket", choices=("A1", "A2", "check", "registry", "contribution-A1", "contribution-A2")
+    )
+    parser.add_argument(
+        "document", nargs="?", choices=("requirements.json", "requirements-owner.json")
+    )
     args = parser.parse_args()
     check()
     if args.ticket == "check":
         registry()
-        print("Both original requirements documents reconstruct exactly. Registration covers every owner.")
+        print(
+            "Both original requirements documents reconstruct exactly. Registration "
+            "covers every owner."
+        )
     elif args.ticket.startswith("contribution-"):
         print(encoded(contribution_clauses(args.ticket[-2:])))
     elif args.ticket == "registry":
