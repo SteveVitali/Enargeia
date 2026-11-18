@@ -18,5 +18,16 @@
     "main_tree_equals_reviewed_head": true,
     "followup_pr": "create at repair close against main",
     "updated_admission": 576295
+  },
+  "runtime_attestation": {
+    "at": "2026-11-18T20:21:49Z",
+    "thread_id": "01a1f051-322e-77f2-aed6-4b482a08111a",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "bef24c0998a18ed9bb5bb0304ec68cf74c3706b0",
+    "actual_server_effort_independently_verified": false,
+    "implementation_release_authorized": true,
+    "updated_admission": 576295
   }
 }
