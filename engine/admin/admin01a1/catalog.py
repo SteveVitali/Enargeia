@@ -115,6 +115,7 @@ class Catalog:
     _book: bytes = field(repr=False)
     _http_meta: bytes = field(repr=False)
     _guards: bytes = field(repr=False)
+    _study: bytes = field(repr=False)
     _kinds: bytes = field(repr=False)
     _bootstrap: bytes = field(repr=False)
 
@@ -147,6 +148,11 @@ class Catalog:
 
     def guard_definitions(self) -> dict[str, Any]:
         value: dict[str, Any] = json.loads(self._guards)
+        return value
+
+    def study_enforcement(self) -> list[dict[str, Any]]:
+        """The complete E201 x-study-enforcement array at this catalog's stage."""
+        value: list[dict[str, Any]] = json.loads(self._study)
         return value
 
     def kind_permissions(self) -> dict[str, Any]:
@@ -258,6 +264,7 @@ def catalog(stage: str = "O208", *, expected_version: str | None = None) -> Cata
         _body(book),
         _body({k: v for k, v in api.items() if k != "paths"}),
         _body({name: o["handler_guards"] for name, o in zip(names, overlays, strict=True)}),
+        _body(schema["x-study-enforcement"]),
         _body(schema["x-authoring-kind-permissions"]),
         _bootstrap(api, schema, bindings["arch_c01_4"]),
     )

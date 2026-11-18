@@ -1,0 +1,27 @@
+"""Trace an ordinary successful reset on an eligible account. Record method names only."""
+import os,secrets
+from pathlib import Path
+from datetime import datetime,timezone
+from unittest.mock import patch
+os.environ["DJANGO_SETTINGS_MODULE"]="engine.admin.admin01a1.settings"
+import engine
+from engine.foundation.fund03.identity import IdentityAuthority
+from engine.foundation.fund03.opaque import DigestKey
+assert Path(engine.__file__).resolve()==Path.cwd()/'engine/__init__.py'
+t=datetime.now(timezone.utc)
+a=IdentityAuthority(DigestKey.generate(),origin='http://localhost:8000')
+mail=secrets.token_hex(10)+'@example.invalid'
+key=lambda:secrets.token_hex(16)
+_,msg=a.request_signup(mail,key(),('privacy_terms','local','1','a'*64),key(),key(),t,'local')
+a.verify_mailbox_token(msg.code,key(),t)
+_,msg=a.request_ordinary_reset(mail,t,'local')
+calls=[]
+def record(fn):
+    def wrapper(*args,**kwargs):
+        calls.append(fn.__name__)
+        return fn(*args,**kwargs)
+    return wrapper
+with patch.object(a,'_consume',record(a._consume)), patch.object(a,'_sole_membership',record(a._sole_membership)), patch.object(a,'_advance',record(a._advance)):
+    result=a.reset_password_token(msg.code,key(),key(),t)
+assert result['state']=='active'
+print('Eligible account reset call order:',calls)

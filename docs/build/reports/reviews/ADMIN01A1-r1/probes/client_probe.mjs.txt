@@ -1,0 +1,14 @@
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+const source=pathToFileURL(process.cwd()+"/frontend/src/client.ts");
+const { WorkbenchClient }=await import(source);
+for (const [caseName,body] of Object.entries({
+    wrongVersion: {stage:"O208",version:"unrelated-version",policy_epoch:"synthetic-epoch",items:[]},
+    emptyEpoch: {stage:"O208",version:process.env.REVIEW_VERSION,policy_epoch:"",items:[]}
+})) {
+    const c=new WorkbenchClient("synthetic-view","synthetic-token",async()=>Response.json(body));
+    const page=await c.registration();
+    assert.deepEqual(page,body);
+    console.log(caseName,"accepted as a current registration",c.observation("registration").status);
+    c.close();
+}

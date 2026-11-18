@@ -1,0 +1,18 @@
+import os,secrets,subprocess as s,shutil,time
+from pathlib import Path
+p=Path.cwd()
+assert shutil.disk_usage(p).free >= 5000000000
+env=dict(os.environ, UV_PROJECT_ENVIRONMENT=str(p/'.venv'), npm_config_offline='true')
+image='postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4'
+password=secrets.token_hex(22)
+cid=s.check_output(['docker','run','--pull','never','--platform','linux/amd64','--rm','-d','--tmpfs','/var/lib/postgresql:rw,size=3g','-e','POSTGRES_PASSWORD','-p','127.0.0.1::5432',image],text=True,env=dict(env,POSTGRES_PASSWORD=password)).strip()
+try:
+    host=s.check_output(['docker','port',cid,'5432/tcp'],text=True).strip()
+    env['ENARGEIA_TEST_PG_DSN']=f'postgresql://postgres:{password}@{host}/postgres'
+    for _ in range(90):
+        if s.run(['docker','exec',cid,'pg_isready','-h','127.0.0.1'],stdout=s.DEVNULL,stderr=s.DEVNULL).returncode==0: break
+        time.sleep(1)
+    else: raise RuntimeError('owned PG failed readiness')
+    s.run(['make','test'],env=env,check=True)
+finally:
+    s.run(['docker','rm','--force','--volumes',cid],check=True)

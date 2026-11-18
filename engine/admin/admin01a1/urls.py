@@ -15,6 +15,7 @@ from engine.foundation.fund03.identity import SafeFailure
 from engine.foundation.fund03.opaque import new_identifier
 
 from . import accounts
+from .catalog import catalog
 from .reader import ReadFailure, read_registration
 from .routes import ACCOUNT, BINDINGS, MODULES
 from .runtime import runtime
@@ -174,6 +175,7 @@ def _view(route: str) -> Callable[[Any], Any]:
                 ).response()
             except ReadFailure as error:
                 return _problem(error.code, error.status)
+        registration = catalog()
         module = route.rsplit("/", 1)[-1]
         return render(
             request,
@@ -184,6 +186,8 @@ def _view(route: str) -> Callable[[Any], Any]:
                 "module": module,
                 "realm": rt.realm,
                 "scope": context.principal_scope_ref,
+                "catalog_stage": registration.stage,
+                "catalog_version": registration.version,
                 "control_missing": rt.provider is None,
             },
         )

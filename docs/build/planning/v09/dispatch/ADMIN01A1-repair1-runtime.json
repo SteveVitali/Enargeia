@@ -1,0 +1,33 @@
+{
+  "at_preparation": "2026-11-18T20:11:57Z",
+  "control_dir": "/tmp/enargeia-admin01a1-repair1-20261118T201157Z",
+  "workspace": "/Users/stevenvitali/Enargeia",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 fresh repair round1",
+  "base_at_preparation": "6de2be774192822b99f4e20dfe6f3c85e533203f",
+  "reviewed_defect_head": "2d182d4077d30f29fe1e131af970d7db4466af41",
+  "actual_runtime_attestation_pending_at_preparation": true,
+  "operator_merge_after_preparation": {
+    "recorded_at": "2026-11-18T20:19:27Z",
+    "merged_pr": 23,
+    "merged_by": "SteveVitali",
+    "merged_at": "2026-11-18T20:12:33Z",
+    "merge_commit": "688c065d4f357ee6a3b509706ede8cbd6387818d",
+    "main_tree_equals_reviewed_head": true,
+    "followup_pr": "create at repair close against main",
+    "updated_admission": 576295
+  },
+  "runtime_attestation": {
+    "at": "2026-11-18T20:21:49Z",
+    "thread_id": "01a1f051-322e-77f2-aed6-4b482a08111a",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "bef24c0998a18ed9bb5bb0304ec68cf74c3706b0",
+    "actual_server_effort_independently_verified": false,
+    "implementation_release_authorized": true,
+    "updated_admission": 576295
+  }
+}

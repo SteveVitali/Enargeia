@@ -32,18 +32,22 @@ function Shell({
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let live = true;
+    let epoch: string | undefined;
     const stop = poll(
       async () => {
         const page = await client.registration();
-        if (live) setItems(page.items);
         return {
+          page,
           state: page.policy_epoch,
           terminal: false,
           retryAfter: client.observation("registration")?.retryAfter ?? 0,
         };
       },
-      (_, at) => {
+      ({ page }, at) => {
         if (live) {
+          if (epoch !== undefined && epoch !== page.policy_epoch) setSearch("");
+          epoch = page.policy_epoch;
+          setItems(page.items);
           setObserved(at);
           setStatus("Current registration checked.");
         }
@@ -51,6 +55,7 @@ function Shell({
       (error) => {
         if (live) {
           setItems([]);
+          setSearch("");
           setObserved(undefined);
           setStatus(
             error instanceof ReadError && error.status === 401
@@ -237,6 +242,11 @@ if (root) {
   const client = new WorkbenchClient(
     [root.dataset.realm, root.dataset.scope].join("/"),
     csrf,
+    fetch,
+    {
+      stage: root.dataset.catalogStage ?? "",
+      version: root.dataset.catalogVersion ?? "",
+    },
   );
   createRoot(root).render(<Shell root={root} client={client} />);
 }

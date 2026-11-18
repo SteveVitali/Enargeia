@@ -413,3 +413,100 @@ def test_signup_requests_are_generic_for_active_suppressed_and_new(mount, client
     for mailbox in (MAILBOX, "new@example.invalid", "new@example.invalid", "new@example.invalid"):
         assert initiate(mailbox) == original
     assert len(mount.deliveries) == 3
+
+
+def test_reset_checks_live_membership_before_commit_and_again_at_replay(mount, client, monkeypatch):
+    from engine.foundation.fund03 import identity
+
+    authority = mount.identity
+    signup = authority.begin_signup(MAILBOX, T0, "fixture")
+    ids = authority.verify_mailbox(signup.code, PASSWORD, "signup", T0)
+    membership = authority._memberships[ids["membership_id"]]
+    principal = authority._principals[ids["principal_id"]]
+    session = authority.login(MAILBOX, PASSWORD, T0, "fixture").secret
+    assert (
+        post(client, "/recover", {**form(client, "/recover"), "email": MAILBOX}).status_code == 202
+    )
+    reset = mount.deliveries[-1]
+    challenge = next(ch for ch in authority._challenges.values() if ch.purpose == "reset_password")
+    fields = {**form(client, "/recover", 1), "token": reset.code, "new_password": NEW}
+
+    def snapshot():
+        return (
+            principal.password_hash,
+            principal.security_generation,
+            authority.tenant_generation(membership.tenant_id),
+            authority.recovery_request(challenge.request_id),
+            set(authority._effects),
+            tuple(c.state for c in authority._credentials.values()),
+        )
+
+    before = snapshot()
+    original_hash = identity._hash
+
+    def lose_eligibility(candidate):
+        result = original_hash(candidate)
+        with authority._lock:
+            membership.state = "revoked"
+        return result
+
+    checked_under_lock = []
+    sole_membership = authority._sole_membership
+
+    def check_membership(subject):
+        checked_under_lock.append(authority._lock._is_owned())
+        return sole_membership(subject)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(identity, "_hash", lose_eligibility)
+        patch.setattr(authority, "_sole_membership", check_membership)
+        patch.setattr(
+            authority, "_consume", lambda *_: pytest.fail("ineligible reset reached consumption")
+        )
+        denied = post(client, "/recover", fields)
+    assert checked_under_lock and all(checked_under_lock)
+    assert membership.state == "revoked"
+    assert denied.status_code == 403
+    unchanged = snapshot() == before
+    assert unchanged
+    assert not authority.request_password_reset(MAILBOX, T0, "fixture")
+    membership.state = "active"
+    authority.authenticate_session(session, T0)
+    accepted = post(client, "/recover", fields)
+    assert accepted.status_code == 200 and challenge.state == "consumed"
+    assert principal.security_generation == before[1] + 1
+    assert authority.tenant_generation(membership.tenant_id) == before[2] + 1
+    committed = snapshot()
+    assert post(client, "/recover", {**fields, "new_password": PASSWORD}).status_code == 200
+    membership.state = "revoked"
+    assert post(client, "/recover", fields).status_code == 403
+    unchanged = snapshot() == committed
+    assert unchanged
+
+
+def test_restricted_and_public_reset_share_a_single_effect(mount):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from engine.foundation.fund03.identity import SafeFailure
+
+    authority = mount.identity
+    signup = authority.begin_signup(MAILBOX, T0, "fixture")
+    authority.verify_mailbox_token(signup.code, "verify", T0)
+    reset = authority.request_password_reset(MAILBOX, T0, "fixture")
+    both = Barrier(2)
+
+    def redeem(method):
+        both.wait(timeout=5)
+        return method(reset.code, NEW, "same-effect", T0)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        public = pool.submit(redeem, authority.reset_password_token)
+        restricted = pool.submit(redeem, authority.complete_password_reset)
+        assert public.result()["generation"] == 2
+        assert restricted.result()["outcome"] == "password_reset"
+    assert len(authority._effects) == 2  # this signup plus one reset
+    assert not authority._credentials
+    with pytest.raises(SafeFailure):
+        authority.reset_password_token(reset.code, NEW, "different-effect", T0)
+    assert authority.login(MAILBOX, NEW, T0, "fixture").secret

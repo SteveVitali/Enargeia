@@ -1,0 +1,100 @@
+{
+  "at": "2026-11-18T21:51:33Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "close_head": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+  "code_head": "88c3ea0bcfa1f4062acd10dbb4f9d15758b1cf50",
+  "ci": "ci: pass #24@3f15f86 (check 44403872102)",
+  "root_ci_record": {
+    "schema": "ci-boundary/1",
+    "pr": 24,
+    "head_sha": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+    "state": "pass",
+    "read_at": "2026-11-18T21:49:16Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 24,
+        "head_sha": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 24,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44403872102",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44403872102/job/135153775063",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #24@3f15f86 (check 44403872102)",
+    "exit": 0
+  },
+  "tree": {
+    "exit": 0,
+    "violations": 0,
+    "warnings": 11,
+    "warning_scope": "preserved superseded parent115 requirement ownership"
+  },
+  "history": {
+    "range": "97cb4401..3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+    "exit": 0,
+    "violations": 0,
+    "warnings": 0
+  },
+  "frozen_manifest_sha256": "d296297b93dd31fe66dc883c50b791d52b150c03c636b4402e630e563c2ca360",
+  "all_13_committed_blobs_match": true,
+  "frozen_files": {
+    "engine/admin/admin01a1/catalog.py": "31d6fdae2781fc089b3c62964373d4c4706a7276b14c83fce8b07b0ee968e246",
+    "engine/admin/admin01a1/reader.py": "0bce6a1f1dd537464dbd92dd378e3b536583ef19f535733a53b2cc8f38ea24c5",
+    "engine/admin/admin01a1/templates/workbench.html": "00a2db3c761fcf5fcb4348041bbd14e48a0e5d16f0c78ada8194aa5bbf8fec3a",
+    "engine/admin/admin01a1/urls.py": "00e49a809bd08be8f627ba5e0594272badf7853875b795401a8bb0f87ef4b0b2",
+    "engine/foundation/fund03/identity.py": "76593bcbd625846211d6bafaa8e28eca40f601a8ccd5f9f2a7b601dfd7bc863a",
+    "frontend/src/client.ts": "61b4cab8398fac9a6ef6e7932e827cceeb69c6a295eca2a1c2c6f8dbcdeba677",
+    "frontend/src/index.tsx": "8e249327f28cd187d5996106111cfe6598d61b903f045afa36da0f153500957d",
+    "frontend/tests/client.test.ts": "34743e09e017b2d8a43d85f1a5ce91d4f824d1de129e5574876f432864192cc7",
+    "frontend/tests/shell.spec.ts": "7a3ed6893402ff7ee2304abd8eab8a4fe7fe05c23a30a4b7630da17e45ef13e3",
+    "tests/engine/admin/admin01a1/test_catalog.py": "c4123300ed379d92b2f91ba00fcaf7c8c6c5c12f4f20383d407a29228d0252a4",
+    "tests/engine/admin/admin01a1/test_mount.py": "493a223329e5a1ef1a0614e525589900919b777f15ef6166e25c77429a0bf49c",
+    "tests/engine/admin/admin01a1/test_reader.py": "5ff1a976aa81fd638a5aa3e4af37860b3023550d3775c3b567e2ac0c374693df",
+    "tests/engine/data/data00f0/test_e1_repairs.py": "c0b9bf2db6a4a084136d46d6a07cdce7e9330a240937109bed5665fa91da3c7b"
+  },
+  "original_editable_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "external": {
+    "at": "2026-11-18T21:49:16Z",
+    "harness": "codex-desktop/model-not-exposed/coordinator",
+    "head": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+    "remote": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+    "pr": {
+      "baseRefName": "main",
+      "headRefOid": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+      "mergeCommit": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "number": 24,
+      "state": "OPEN",
+      "url": "https://github.com/SteveVitali/Enargeia/pull/24"
+    },
+    "main": "688c065d4f357ee6a3b509706ede8cbd6387818d",
+    "main_ancestor": false,
+    "main_tree": "3e0daa56d4f4d2f5a787e5b9f6c2479e1cb5df6c",
+    "known_merged_head_tree": "3e0daa56d4f4d2f5a787e5b9f6c2479e1cb5df6c",
+    "tracked_status": "",
+    "all_13_frozen_hashes_match": true
+  },
+  "worker": {
+    "harness": "codex-cli/gpt-6.2-astra/headless",
+    "configured_effort": "high",
+    "actual_server_effort_independently_verified": false,
+    "effective_context": 828400,
+    "observed_peak": 532694,
+    "compaction_observed": false,
+    "exit_code": 0
+  },
+  "independent_review": "not complete; fresh complete recheck and separate blind audit required",
+  "disk_available_bytes": 2841587712,
+  "disk_minimum_bytes": 5000000000,
+  "dispatch": "paused before creating reviewer worktree; operator asked to restore disk readiness"
+}

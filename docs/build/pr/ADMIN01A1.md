@@ -51,3 +51,39 @@ Harness: codex-cli/gpt-6.2-astra/headless, high requested/configured. The coordi
 2026-11-18T19:35:48Z — ci: pass #23@dfde1bf (check 44381074030). The code-head SHA `dfde1bf9204d511370546fe69c547aff6f23e8da` matched the pushed branch; all open stack checks passed. The following close commit contains build records only. The worker checks its new pushed SHA separately before returning.
 
 Hosted Linux evidence read at 2026-11-18T19:35:30Z: 1,824 Python passes with PostgreSQL in 231.50 s, 13 Node tests, three Chromium journeys in 19.0 s. Tree 0 violations/11 superseded-parent warnings; history 0 violations/0 warnings.
+
+2026-11-18T21:31:31Z — Follow-up to merged #23. The following section is the body for this repair PR.
+
+## ADMIN01A1 independent-review corrections
+
+This follows merged PR #23. Round one found three major defects, an enlargement-test gap and a missing set of documentary guard bodies. This PR repairs those findings on the existing A1 branch. The coordinator's complete fresh recheck and separate original-first primitive audit are pending. ADMIN01A2 stays on hold.
+
+| Finding | Correction | Verification |
+|---|---|---|
+| R1 · ordinary reset | FUND03 verifies active membership after hashing and before challenge consumption or credential changes, under the commit lock. It independently checks historical acknowledgement release. | Mounted revocation during hashing leaves the verifier, challenge, prior session, effect keys and principal/tenant generations intact. Eligible reset succeeds once, including across restricted/public concurrent calls. |
+| R2 · metadata release | The reader retains every included operation and revalidates its deciding stored subject on the current scope at response construction and before each bounded chunk. | 21 mounted cases vary independent actor, stored kind, original operation permission and original subject scope while preserving grant and visible capability identities. |
+| R3 · stale registration | The server-rendered shell binds the sole client to its exact catalog stage and version. Pages require a nonempty epoch. Reset, invalidation and epoch changes discard stale client/display state. Overlapping polls share the validated outcome. | Empty and populated responses, unrelated versions, epoch loss/change, late completion, repeated reads and mounted removal of rows/search/observation time. |
+| R4 · enlargement | The offline browser suite measures actual 200% text enlargement, layout, hit testing and keyboard interaction. | The enlarged palette and dialog search remain reachable and unclipped. Tab, Enter and Escape preserve focus. The separate 320 CSS-pixel overflow test still runs. |
+| G1 · prior study rules | Catalog.study_enforcement() returns the complete original or stage-amended E201 guard bodies. O207 and O208 retain SP-LOCK's amended input projection. | Independent raw-source equality for five bodies in each stage. Documentary copying grants no operation authority. |
+
+The frozen final checkout passed make test with 1851 Python tests in 1602.76 seconds, including PostgreSQL 18.6, 20 Node tests and 3 mounted Chromium journeys in 52.3 seconds. No skips. The three mounted HTML/JS/CSS gzip totals were 87378, 87378, 87379 bytes against the 153,600-byte target. Clean detached make lint passed Ruff, formatting (177 files), strict mypy (81 modules), generated wire equality, TypeScript and ESLint. The loopback walkthrough measured text from 16 to 32 px and the focusable palette button from 44 to 66 px.
+
+An earlier run found a DATA00F0 test capture race (1,849 passes, one failure). A retry was interrupted after 255 passes when the coordinator directed a capture-only repair. A single text reader now preserves both exact refusal lines under the original five-second post-readiness bound. The deterministic completed-writer test failed before the correction and on restoring the old capture in an isolated copy.
+
+**Sensitivity and custody.** 30 distinct targeted mutants, including the coordinator-directed subprocess capture regression, failed the intended checks in an import-verified copy. Another 199 actual catalog accessor substitutions failed their source oracles, including 77 study-body substitutions. The real B35 default harness removed its own observed anonymous volume and container. The exact-command mutant failed independently of Docker automatic cleanup. The full suite used the pinned linux/amd64 PG18/PostGIS image on an owned 8 GiB tmpfs. Release pins, source/fixture digests, operation owners and existing no-preclaim coverage were preserved. ADR-037 records the two client test setup changes and the replaced pinch-scale assertion.
+
+| 115a acceptance | Required and achieved layer | Evidence or remaining duty |
+|---|---|---|
+| AC1 · bootstrap and registration | Engineered, verified in fixtures | Fixed account routes, declared catalog identity, full documentary port, same-origin read client, B35 and locked build. |
+| AC2 · ordinary and adverse evidence | Fixture-verified | Account/reader/browser/teardown, raw three-stage comparison of 84 capabilities, 70 resources, 772 memberships, 478 operations and 28 duties. D-FUND03-2 remains PARTIAL with durable identity at ADMIN02. |
+| AC3 · composed parity | Staging required, MET-ENGINEERED(D-ADMIN01A1-1) | Direct and mounted injected reads. Actual control, storage, budget, effect, job and receipt proof remains with the named owners and PROOF04. |
+| AC4 · evidence routing | Engineered routing, H105 actual-human leg open | Automated browser enlargement and focus. D-FUND03-1 and D-ADMIN01A1-2 retain the original runtime and human tasks. |
+| AC5 · verification and close | Local engineering verification complete | Exact-head hosted CI is read at the PR boundary. The independent recheck and primitive audit follow worker close under F-027. |
+
+Owned requirements are REQ-P2-EPI-0001, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008, REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0002, REQ-P2-ADMIN-0004 and REQ-P2-ADMIN-0021. Contributions are REQ-UX-0500, REQ-UX-0501 and REQ-P2-ADMIN-0020. The engineering/fixture evidence preserves the original source, human and deployment gates.
+
+[Ticket 115a](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md) · [Repair evidence and per-file hashes](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/build/runs/ADMIN01A1.md) · [ADR-037](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-admin01a-r2/docs/adr/ADR-037-admin01a1-review-corrections.md)
+
+### Hosted code boundary
+
+2026-11-18T21:39:55Z — PR [#24](https://github.com/SteveVitali/Enargeia/pull/24) targets main. Code SHA `88c3ea0bcfa1f4062acd10dbb4f9d15758b1cf50`. ci: pass #24@88c3ea0 (check 44402618654). [Hosted check](https://github.com/SteveVitali/Enargeia/actions/runs/44402618654/job/135149386938). The code, branch, provider-check and PR SHAs agree. This repair remains at the engineered/fixture layer. Root's full independent recheck and separate original-first primitive audit are pending. The record-only head is checked separately before worker handoff.

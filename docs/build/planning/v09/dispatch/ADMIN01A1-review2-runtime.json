@@ -1,0 +1,26 @@
+{
+  "control_dir": "/tmp/enargeia-admin01a1-review2-20261118T213341Z",
+  "workspace": "/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree",
+  "reviewed_head": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 complete independent review/recheck 2",
+  "phase": "fresh reviewer active; runtime attested; release after records pushed",
+  "at_preparation": "2026-11-18T21:33:41Z",
+  "actual_window_attestation_pending": false,
+  "readiness_observed_at": "2026-11-18T21:55:37Z",
+  "disk_available_bytes": 7647641600,
+  "docker_server_version": "29.1.3",
+  "runtime_attestation": {
+    "at": "2026-11-18T21:57:56Z",
+    "thread_id": "01a1f0a9-3ff6-7692-96e9-996632f7cbd1",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "3f15f864f819beaf3bb2ab1550e9f5165a8ac377",
+    "actual_server_effort_independently_verified": false,
+    "probe_release_authorized": true,
+    "disk_available_bytes": 6119890944
+  }
+}
