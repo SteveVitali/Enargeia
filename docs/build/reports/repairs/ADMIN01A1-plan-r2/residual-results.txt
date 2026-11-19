@@ -1,0 +1,13 @@
+author release-control 694568 margin 51450
+independent release-control 678156 margin 50234
+correction-account release-control 675145 margin 50011
+correction-registration release-control 670718 margin 49683
+recheck release-control 678159 margin 50234
+whole-repair release-control 678153 margin 50234
+blind-A1 release-control 660071 margin 48895
+Original Git bytes verified for 40 additions, seven edits and one reverse-range deletion. 1056 historical documentary paths classified.
+integration release-control 569506 margin 42186
+planning-recheck release-control 628869 margin 46583
+author with 2 full conditional rereads 700295
+author with 3 full conditional rereads 703679
+Verified actual wrapper and receipt, withholding/injection, original status corruption and directory/ref/phase controls.

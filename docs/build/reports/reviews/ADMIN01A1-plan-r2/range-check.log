@@ -1,0 +1,8 @@
+snapshot blind {'before': 355025, 'after': 26448, 'repeat': 0} 649726
+real historical product delta only 47 paths 40 added {'before': 462010, 'after': 25814, 'repeat': 0} 7586 766163
+delivered diff cost 120321
+frontend/package-lock.json whole 26914 plus diff 28991
+frontend/src/client.ts whole 4353 plus diff 5058
+40 added-file patch bodies reconstruct exactly from final Git blobs and retained metadata; payload-only tokens over metadata 103086
+Baseline verifier rejects the calculator’s legitimate actual release with one additional dispatch wrapper: phase listing
+Illustrative verified added-file representation at this product-only range; same work, listings and margin 361866 658008

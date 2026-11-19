@@ -1,0 +1,17 @@
+[
+  {
+    "path": "conservation.json",
+    "bytes": 1197,
+    "sha256": "9cd09a6bc3a60d5f9a7bdc432ab59f5b1e04858508d21f85fddb92dcfb3e94eb"
+  },
+  {
+    "path": "residual-results.txt",
+    "bytes": 794,
+    "sha256": "7e9932dbb60009a24e02ce0b37e42e8ede8f345b9a410a26ed6e5ee84ea6ffd8"
+  },
+  {
+    "path": "actual-injection.py",
+    "bytes": 1268,
+    "sha256": "907e8f367e8773bb3053b725c83c76153d1fed470bff87250e5720551ffcf91d"
+  }
+]

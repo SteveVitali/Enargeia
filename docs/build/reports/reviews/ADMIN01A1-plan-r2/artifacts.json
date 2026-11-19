@@ -1,0 +1,47 @@
+[
+  {
+    "path": "original-findings.md",
+    "bytes": 5633,
+    "sha256": "5d31a637c567e151ea9d743399d78d515154c8ed233dc5bb082d117d3bd80d03"
+  },
+  {
+    "path": "coverage.md",
+    "bytes": 11048,
+    "sha256": "98210ba48583ab9bfba4d02d95962a16fe1ee7c5eb7b318f43b4f7fcc0e6786b"
+  },
+  {
+    "path": "review.md",
+    "bytes": 10105,
+    "sha256": "62252d691a5e9e2b9aa4077be37cc9318e23ee8473a4dde673989d0e4a252be0"
+  },
+  {
+    "path": "freeze.json",
+    "bytes": 214,
+    "sha256": "20dfe24b203ab699c0530a12be88ac54a623ea463f33a4183ee0505650c8bead"
+  },
+  {
+    "path": "challenge.py",
+    "bytes": 3361,
+    "sha256": "1d355b78b85adf9f4840285965eeeac16c5c4f56aa39954fdbfb35d4d796b61f"
+  },
+  {
+    "path": "challenge.log",
+    "bytes": 1316,
+    "sha256": "27808eddff8813a4e23c689df6704e2ffdc0ccbc7014743de8ee9016d098f0f5"
+  },
+  {
+    "path": "range-check.py",
+    "bytes": 4110,
+    "sha256": "b82fa02265ba00d939e7e4333f4b738f5cdf565253a3b655e31c2d3317ccb711"
+  },
+  {
+    "path": "range-check.log",
+    "bytes": 690,
+    "sha256": "3a38d0d7f611c32b87d186ab4c976a7ea83dc81e14e61c6b32ef031da5e3a7b1"
+  },
+  {
+    "path": "candidate-before.tar.gz",
+    "bytes": 61722,
+    "sha256": "c8f4796a75d1aa7a97ce30bdfb85cca7938111023b990525edaefa0f81dc42bf"
+  }
+]

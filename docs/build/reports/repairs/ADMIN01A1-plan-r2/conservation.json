@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-19T08:53:18Z",
+  "matched_prior_role_phase_inputs": 1812,
+  "affected_selectors": [
+    "blind six ADRs reconciled in full",
+    "docs/build/LEDGER.md [current, findings, governing rulings, returns, last three events]",
+    "docs/build/LEDGER.md [deferred record]",
+    "docs/build/LEDGER.md [governing clauses]",
+    "docs/build/planning/v09/admin01a1-repair-plan/HANDOFF.md",
+    "docs/build/planning/v09/admin01a1-repair-plan/adoption.md",
+    "docs/build/planning/v09/admin01a1-repair-plan/candidate-115d.md",
+    "docs/build/planning/v09/admin01a1-repair-plan/check_plan.py",
+    "docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+    "docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+    "docs/build/planning/v09/admin01a1-repair-plan/screening.json",
+    "docs/build/planning/v09/admin01a1-repair-plan/verification.md"
+  ],
+  "contract": "AC1\u20134, AC6\u20137 and common clauses byte equal; AC5 table differs only in row 8 continuity relocation",
+  "ledger": "old and current screened governing bytes equal except state timestamp; both new outcome records late",
+  "reader": "static prepared guard/caller order verified; product witnesses unrun"
+}

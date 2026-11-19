@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-19T07:18:15Z",
+  "roles": {
+    "author": {
+      "raw": 633801,
+      "margin8": 50705,
+      "total": 684506
+    },
+    "independent": {
+      "raw": 634678,
+      "margin8": 50775,
+      "total": 685453
+    },
+    "repair": {
+      "raw": 622379,
+      "margin8": 49791,
+      "total": 672170
+    },
+    "recheck": {
+      "raw": 634678,
+      "margin8": 50775,
+      "total": 685453
+    },
+    "primitive-audit": {
+      "raw": 634678,
+      "margin8": 50775,
+      "total": 685453
+    },
+    "blind_whole": {
+      "total": 677557
+    },
+    "integration": {
+      "total": 583350
+    }
+  }
+}

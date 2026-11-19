@@ -1,0 +1,75 @@
+{
+  "SHARED_VALUE": {
+    "bytes": 757,
+    "charge": 186,
+    "included": {
+      "D-author": false,
+      "E-author": false,
+      "A1-blind-whole": false,
+      "integration": false
+    }
+  },
+  "SHARED_ROW": {
+    "bytes": 827,
+    "charge": 217,
+    "included": {
+      "D-author": false,
+      "E-author": false,
+      "A1-blind-whole": false,
+      "integration": false
+    }
+  },
+  "INVALID_LEAF": {
+    "bytes": 45,
+    "charge": 15,
+    "included": {
+      "D-author": false,
+      "E-author": false,
+      "A1-blind-whole": false,
+      "integration": false
+    }
+  },
+  "tests/engine/data/data00f0/test_e1_repairs.py": {
+    "bytes": 39871,
+    "charge": 9980,
+    "included": false
+  },
+  "tests/engine/data/data00f0/test_repair01c_second_audit.py": {
+    "bytes": 29135,
+    "charge": 7370,
+    "included": false
+  },
+  "missing_method_helpers": {
+    "SafeFailure": {
+      "tokens": 61,
+      "has": false
+    },
+    "_refuse": {
+      "tokens": 32,
+      "has": false
+    }
+  },
+  "ledger_gate_selector": {
+    "35": true,
+    "43": true,
+    "47": false,
+    "48": false
+  },
+  "http_status_paragraph": {
+    "D-author": false,
+    "D-independent": false,
+    "D-repair": false,
+    "D-recheck": false,
+    "D-primitive-audit": false,
+    "E-author": false,
+    "E-independent": false,
+    "E-repair": false,
+    "E-recheck": false,
+    "E-primitive-audit": false,
+    "A1-blind-whole": false,
+    "integration": false,
+    "phase4": false,
+    "planning-correction": false,
+    "planning-recheck": false
+  }
+}
