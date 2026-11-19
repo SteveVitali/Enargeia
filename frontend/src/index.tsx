@@ -77,7 +77,7 @@ function Shell({
       live = false;
       unsubscribe();
       stop();
-      client.close();
+      client.dispose();
       setItems([]);
       setObserved(undefined);
       setSearch("");

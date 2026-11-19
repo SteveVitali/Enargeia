@@ -784,3 +784,149 @@ def test_missing_policy_fact_refuses_before_lookup_or_release(reader, monkeypatc
         refused.headers["Content-Type"] == "application/problem+json"
         and "items" not in refused.json()
     )
+
+
+@pytest.mark.parametrize("field", tuple(GrantScope.__dataclass_fields__))
+def test_absent_grant_member_fails_before_metadata_or_bytes(reader, field):
+    provider, get = reader
+    good = provider.scope
+    assert get().status_code == 200
+    provider.scope = replace(good)
+    object.__delattr__(provider.scope, field)
+    provider.visits.clear()
+    reply = get()
+    assert (reply.status_code, reply.json()["code"]) == (503, "current_authority_unknown")
+    assert reply.json()["status"] == 503 and not provider.visits
+    assert "no-store" in reply.headers["Cache-Control"] and b'"items"' not in reply.content
+
+
+@pytest.mark.parametrize(
+    ("missing", "changed", "value", "status"),
+    [
+        ("operations", "realm", "different", 503),
+        ("permissions", "realm", "different", 503),
+        ("expires_at", "realm", "different", 503),
+        ("tenant_id", "realm", "different", 404),
+        ("purpose", "expires_at", T0, 404),
+        ("principal_scope_ref", "policy_epoch", None, 503),
+        ("policy_permits", "realm", "different", 404),
+    ],
+)
+def test_mixed_grant_evidence_preserves_classification_order(
+    reader, missing, changed, value, status
+):
+    p, get = reader
+    p.scope = replace(p.scope, **{changed: value})
+    object.__delattr__(p.scope, missing)
+    reply = get()
+    assert (reply.status_code, reply.json()["code"]) == (
+        status,
+        "absent" if status == 404 else "current_authority_unknown",
+    )
+    assert not p.visits and b'"items"' not in reply.content
+
+
+@pytest.mark.parametrize("side", ["prepared", "live"])
+@pytest.mark.parametrize("field", tuple(GrantScope.__dataclass_fields__))
+@pytest.mark.parametrize("release", ["buffer", "first", "next"])
+def test_incomplete_grant_stops_prepared_read_at_its_release_boundary(
+    reader, monkeypatch, side, field, release
+):
+    from engine.admin.admin01a1 import reader as production
+
+    provider, get = reader
+    provider.second = replace(provider.scope)
+    damaged = provider.scope if side == "prepared" else provider.second
+    if release == "buffer":
+        respond = production.RegistrationRead.response
+
+        def response(read):
+            object.__delattr__(damaged, field)
+            return respond(read)
+
+        monkeypatch.setattr(production.RegistrationRead, "response", response)
+        reply = get()
+        assert (reply.status_code, reply.json()["code"]) == (503, "current_authority_unknown")
+        assert b'"items"' not in reply.content
+    else:
+        monkeypatch.setattr(
+            production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64)
+        )
+        parts = iter(get().streaming_content)
+        if release == "next":
+            assert len(next(parts)) == 64
+        object.__delattr__(damaged, field)
+        assert list(parts) == []
+
+
+@pytest.mark.parametrize("replacement,expected", [(False, 401), (True, 503)])
+def test_installation_continuity_precedes_expired_identity(
+    reader, mount, monkeypatch, replacement, expected
+):
+    from engine.admin.admin01a1 import reader as production
+
+    p, get = reader
+    assert get().status_code == 200
+    respond = production.RegistrationRead.response
+    clock = T0
+    monkeypatch.setattr(mount, "now", lambda: clock)
+
+    def at_release(read):
+        nonlocal clock
+        clock += timedelta(days=2)
+        if replacement:
+            mount.provider = Scoped(replace(p.scope))
+        return respond(read)
+
+    monkeypatch.setattr(production.RegistrationRead, "response", at_release)
+    reply = get()
+    assert (
+        reply.status_code == reply.json()["status"] == expected and b'"items"' not in reply.content
+    )
+
+
+@pytest.mark.parametrize(
+    "op_id,field",
+    [
+        ("sem_c07_6", "actor"),
+        ("e201_ops_2", "selected_operation"),
+        ("e201_precondition_read", "selected_scope"),
+        ("e201_authoring_read", "kind"),
+        ("e201_authoring_create", "kind"),
+    ],
+)
+def test_only_required_stored_subject_members_decide(reader, op_id, field):
+    p, _ = reader
+    op = catalog().operation(op_id)
+    scope = replace(
+        p.scope,
+        operations=p.scope.operations | {op_id},
+        permissions=p.scope.permissions
+        | {
+            op.permission,
+            "engine.meaning.author",
+            "engine.meaning.read",
+        },
+    )
+    subject = Subject(
+        actor="independent",
+        selected_operation="arch_c01_4",
+        kind="KnowledgeDefinition",
+        selected_scope=(scope.principal_id, scope.tenant_id, scope.realm, scope.purpose),
+    )
+    require_operation(scope, op, subject)
+    object.__delattr__(subject, field)
+    with pytest.raises(ReadFailure) as refused:
+        require_operation(scope, op, subject)
+    assert refused.value.status == 403
+    require_operation(scope, catalog().operation("arch_c01_4"), subject)
+
+
+@pytest.mark.parametrize("field", tuple(Evidence.__dataclass_fields__))
+def test_supplied_incomplete_maturity_refuses_whole_result(reader, field):
+    p, get = reader
+    assert get().status_code == 200
+    object.__delattr__(p.proof, field)
+    reply = get()
+    assert reply.status_code == 503 and reply.json()["code"] == "current_authority_unknown"
+    assert b"ARCH-C01" not in reply.content

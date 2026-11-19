@@ -1248,3 +1248,69 @@ test("a subscriber reset supersedes even a typed diagnostic from invalid registr
   );
   assert.equal((await client.registration()).policy_epoch, "new");
 });
+
+test("diagnostic disposal owns unattached, attached and unused bodies", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  for (const when of [
+    "notification",
+    "later close",
+    "unexpected media",
+    "late fetch",
+  ]) {
+    let cancels = 0,
+      notices = 0;
+    let start!: () => void, deliver!: (response: Response) => void;
+    const started = new Promise<void>((resolve) => {
+      start = resolve;
+    });
+    const headers = new Promise<Response>((resolve) => {
+      deliver = resolve;
+    });
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        pull() {
+          start();
+        },
+        cancel() {
+          cancels++;
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const response = new Response(stream, {
+      status: 503,
+      headers: {
+        "Content-Type":
+          when === "unexpected media"
+            ? "text/plain"
+            : "application/problem+json",
+        "Retry-After": "5",
+      },
+    });
+    const c = new WorkbenchClient("scope", "token", () => headers, binding);
+    c.onAuthorityChange(() => {
+      notices++;
+      if (when === "notification") c.dispose();
+    });
+    const result = assert.rejects(
+      c.registration(),
+      (e: unknown) =>
+        e instanceof ReadError &&
+        (when === "unexpected media"
+          ? e.status === 503 && e.retryAfter === 5000 && e.problem === undefined
+          : e.status === 401),
+    );
+    if (when === "late fetch") c.reset("replacement", "new-token");
+    deliver(response);
+    if (when === "later close") {
+      await started;
+      assert.equal(stream.locked, true);
+      c.close();
+    }
+    await result;
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(cancels, 1, when);
+    assert.equal(stream.locked, false, when);
+    assert.equal(notices, 1, when);
+  }
+});

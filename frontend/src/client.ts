@@ -175,7 +175,7 @@ async function readJSON(
   response: Response,
   current: () => void,
   maximum: number,
-  authorityEvents?: EventTarget,
+  signal: AbortSignal,
 ): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) throw new ReadError(502, "Missing response body.");
@@ -185,7 +185,7 @@ async function readJSON(
   const cancel = () => {
     void reader.cancel().catch(() => undefined);
   };
-  authorityEvents?.addEventListener("change", cancel);
+  signal.addEventListener("abort", cancel);
   try {
     current();
     while (true) {
@@ -203,7 +203,7 @@ async function readJSON(
     await reader.cancel().catch(() => undefined);
     throw error;
   } finally {
-    authorityEvents?.removeEventListener("change", cancel);
+    signal.removeEventListener("abort", cancel);
     reader.releaseLock();
   }
 }
@@ -221,13 +221,13 @@ async function refusal(
   current: () => void,
   maximum: number,
   scopeLost: boolean,
-  authorityEvents?: EventTarget,
+  signal: AbortSignal,
 ): Promise<ReadError> {
   const after = retryDelay(response.headers.get("Retry-After"), Date.now());
   if (mediaType(response) === capabilityRead.problem) {
     let body: unknown;
     try {
-      body = await readJSON(response, current, maximum, authorityEvents);
+      body = await readJSON(response, current, maximum, signal);
     } catch (error) {
       current();
       if (!scopeLost) throw error;
@@ -236,6 +236,8 @@ async function refusal(
     if (isProblem(body) && body.status === response.status)
       return new ReadError(response.status, body.code, after, body);
   }
+  if (mediaType(response) !== capabilityRead.problem)
+    void response.body?.cancel().catch(() => undefined);
   return new ReadError(
     scopeLost ? response.status : 502,
     "Read refused.",
@@ -271,6 +273,8 @@ export class WorkbenchClient {
   private stopped = false;
   private session = 0;
   private readonly authorityEvents = new EventTarget();
+  private readonly reads = new Set<AbortController>();
+  private closingNotification = false;
 
   onAuthorityChange(clear: () => void): () => void {
     this.authorityEvents.addEventListener("change", clear);
@@ -295,16 +299,36 @@ export class WorkbenchClient {
     this.fetcher = fetcher.bind(globalThis);
   }
   reset(scope: string, csrf: string, binding = this.binding): void {
+    this.changeSession(scope, csrf, binding);
+  }
+  private changeSession(
+    scope: string,
+    csrf: string,
+    binding?: CatalogBinding,
+    diagnostic?: AbortController,
+  ): void {
     this.binding = binding && { ...binding };
     this.policyEpoch = undefined;
     this.scope = scope;
     this.token = csrf;
     this.stopped = !scope || !csrf;
     this.session++;
-    this.retireReads();
-    this.authorityEvents.dispatchEvent(new Event("change"));
+    this.retireReads(diagnostic);
+    const prior = this.closingNotification;
+    this.closingNotification = diagnostic !== undefined;
+    try {
+      this.authorityEvents.dispatchEvent(new Event("change"));
+    } finally {
+      this.closingNotification = prior;
+    }
   }
-  private retireReads(): void {
+  private cancelReads(keep?: AbortController): void {
+    for (const read of [...this.reads]) {
+      if (read !== keep) read.abort();
+    }
+  }
+  private retireReads(keep?: AbortController): void {
+    this.cancelReads(keep);
     this.version++;
     this.registrations.clear();
     this.pages.clear();
@@ -322,6 +346,12 @@ export class WorkbenchClient {
   }
   close(): void {
     if (!this.stopped) this.reset("", "");
+    else if (!this.closingNotification) this.cancelReads();
+  }
+
+  dispose(): void {
+    this.cancelReads();
+    this.close();
   }
 
   registration(fresh = false): Promise<Registration> {
@@ -399,6 +429,20 @@ export class WorkbenchClient {
   ): Promise<T> {
     if (this.stopped || !this.scope || !this.token)
       throw new ReadError(401, "Sign in again.");
+    const lifetime = new AbortController();
+    this.reads.add(lifetime);
+    try {
+      return await this.read(path, accepts, lifetime);
+    } finally {
+      this.reads.delete(lifetime);
+    }
+  }
+
+  private async read<T extends { policy_epoch: string }>(
+    path: string,
+    accepts: (v: unknown) => v is T,
+    lifetime: AbortController,
+  ): Promise<T> {
     let version = this.version;
     const session = this.session;
     const current = () => {
@@ -427,20 +471,45 @@ export class WorkbenchClient {
               Accept: "application/json, application/problem+json",
               [capabilityRead.csrf]: this.token,
             },
-            signal,
+            signal: AbortSignal.any([signal, lifetime.signal]),
           });
+          // A transport may finish after its query has been retired. It still owns a body.
+          if (lifetime.signal.aborted) {
+            void response.body?.cancel().catch(() => undefined);
+            current();
+            throw new ReadError(401, "Read disposed.");
+          }
           current();
           // Leave the query before retiring it, so cancellation cannot erase its Problem.
-          if (!response.ok && losesScope(response.status))
+          if (!response.ok && losesScope(response.status)) {
+            const discard = () => {
+              if (!response.body?.locked)
+                void response.body?.cancel().catch(() => undefined);
+            };
+            lifetime.signal.addEventListener("abort", discard, { once: true });
             return { refused: response };
+          }
           if (!response.ok)
-            throw await refusal(response, current, maximum, false);
+            throw await refusal(
+              response,
+              current,
+              maximum,
+              false,
+              lifetime.signal,
+            );
           if (
             mediaType(response) !== capabilityRead.response ||
             response.status !== 200
-          )
+          ) {
+            void response.body?.cancel().catch(() => undefined);
             throw new ReadError(502, "Unexpected read response.");
-          const body = await readJSON(response, current, maximum);
+          }
+          const body = await readJSON(
+            response,
+            current,
+            maximum,
+            lifetime.signal,
+          );
           current();
           if (!accepts(body))
             throw new ReadError(
@@ -474,17 +543,18 @@ export class WorkbenchClient {
     current();
     if ("refused" in result) {
       const closedSession = session + 1;
-      this.close();
+      this.changeSession("", "", this.binding, lifetime);
       const sameRefusal = () => {
-        if (this.session !== closedSession)
+        if (this.session !== closedSession || lifetime.signal.aborted)
           throw new ReadError(401, "Session or realm changed.");
       };
+      sameRefusal();
       const error = await refusal(
         result.refused,
         sameRefusal,
         maximum,
         true,
-        this.authorityEvents,
+        lifetime.signal,
       );
       sameRefusal();
       throw error;

@@ -1,0 +1,137 @@
+# REPAIR01D — Atomic account transitions and current registration reads
+
+Spec: docs/tickets/115d_REPAIR01D__atomic-account-transitions-and-current-registration-reads.md
+Base: aaeb149160661e0e815d1eaff1ccaa9a53fd5e8e, initial adoption 3a0ef1d9fad1dd3ac47021c44dc4565f3080f3aa, PR target main
+Branch: stevenvitali/enargeia-v09-repair01d
+Harness: codex-cli/gpt-6.2-astra/high (locally reported, server identity and effort independently unverified)
+Skills: implement-spec and self-review at e981ec57d487a2c41d416672483b5a4df15b1233
+Started: 2026-11-19T09:33:01Z (initial startup receipt)
+B51 continuation: 2026-11-19T21:23:25Z (same-thread startup receipt)
+Config: Same logical author, B51 permitted implementation, offline fixture environment. Full verification pending.
+
+## Deferrals read
+
+D-FUND03-1 remains open for H101/H105, -2 partial for ADMIN02 durable identity, -3 open for privileged/MFA admission. D-ADMIN01A1-1 retains composed control, storage, roots, jobs and receipt proof. D-ADMIN01A1-2 retains actual people and devices. This client handles digest strings only. No writer grants, ontology registry, deployment, source use or CODEORG intake in this change.
+
+## Requirements
+
+115a retains REQ-P2-EPI-0001/0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008 and REQ-P2-ADMIN-0001/0002/0004/0021. A2 owns REQ-UX-0500/0501 and REQ-P2-ADMIN-0020, with shell and transport contributions from A1. FUND03 retains REQ-SEC-0001/0002. Preserve the original 115 and 115a interfaces, six deliverables, five parent criteria, nine global invariants and downstream owners.
+
+## Acceptance criteria
+
+AC1–6 require both corrected behavior and the two forms of decisive evidence in verification.md. AC7 requires the integrated account/registration journey and independent final-head dispositions. B51 retains the verification hold and prohibits a provisional landing.
+
+## Plan
+
+Repair each owner in place, then exercise both the original callers and the integrated mounted flow. Verify against the frozen sources, run clean detached lint, the full local suite and the real default teardown, and submit one guarded draft against main.
+
+## Test matrix
+
+| AC | Owner and planned change | Corrected-tree observations |
+|---|---|---|
+| 1 · R6-01 | Resolve authoritative pending principal, mailbox and reverse index under the consuming lock, including after password preparation. | Both redemption forms refuse owner loss without account effects. The intact token and password flows keep distinct credential outcomes and share one activation. |
+| 2 · R6-02 | Share valid challenge event-time semantics across redemption and historical evidence. | Check both mailbox proof purposes, elapsed-code bookkeeping, exact lower/upper edges, invalid clocks and genuine retained evidence after expiry and generation changes. |
+| 3 · R6-05 | Prepare the restricted password replacement and action replay before changing shared identity state. | Fail a late preparation, compare before/after account and credential state, retry successfully and verify the old session, replacement, surviving key and same-action replay. |
+| 4 · R6-06 | Resolve exact purpose-keyed proof and validate deciding fields at their owner. | Check present/absent fields on normal public, restricted and historical paths. Preserve status precedence, genuine optional fields and restricted change-email replay. |
+| 5 · R6-03 | Classify grant and deciding subject facts during preparation and release. | Distinguish unknown authority, established inaccessibility and denied permission. Verify buffered failure, filtered rows, late stream termination and neighboring permitted reads. |
+| 6 · R6-04 | Keep ownership of the refused response from fetch completion through disposal. | Observe cancellation before attachment, while stalled and for unused media. Preserve typed refusal and retry interval during reentrant close. Check page teardown and recovery on a new session. |
+| 7 | Exercise the actual mounted and direct account/registration seam with the existing isolated owners and source projections. | Sign up, verify, set password, sign in, compare permitted reads, reset, observe old-session refusal and establish a new permitted read. Preserve unavailable-default proof and higher-layer debts. |
+
+## Progress
+
+B51 permits defensive implementation and corrected-tree tests. AC1–6 pre-fix demonstrations and copied-implementation guard-removal receipts are UNVERIFIED. These original obligations block full verification. No provisional landing, state advancement or independent verdict is authorized by this pass.
+
+## Evidence log
+
+Clean detached baseline at the adoption head. Initial offline sync reported a missing locked wheel. Normal locked dependency restoration in the original checkout followed by an offline sync into the detached worktree’s own environment succeeded. Clean make lint passed Ruff, format (181 files), strict mypy (81 sources), wire generation, TypeScript and ESLint. Original editable import resolved to /Users/stevenvitali/Enargeia/engine/__init__.py. The pinned linux/amd64 PostGIS image was restored by digest. The separate default teardown passed and confirmed absence of its owned container and anonymous volume.
+The complete adoption-head baseline passed 2,047 Python tests, 34 Node tests and four Chromium tests. All 334 PG-marked tests were selected in the full suite. No skips. The default harness separately verified absence of container d6436fa0… and its observed volume 162b902f….
+
+The first corrected-tree full run passed 2,245 Python tests in 259.14 s, 35 Node tests and four Chromium tests. The clean corrected product worktree passed make lint. An additional lint attempt in the original checkout picked up a pre-existing untracked research bundle and failed E501 there. Its files were left untouched. Two development checks caught a test clock captured before the intended change and a test-only Promise API outside the pinned TS lib. The fixes inject a mutable clock before preparation and use ordinary promise constructors. The original clock/status and settlement assertions were retained.
+
+F032 checks the two original child programs and terminal assertions against 97cb4401 and 3f15f864. A 5.32 s pre-readiness setup completed and a post-readiness stall was killed and reaped at 5.02 s (exit −9). The unchanged F034 depth-128 case passed standalone before and after the repair and in both full runs. The original five-second timer, leaf, chain, entry, assertion ASTs and validator bytes were compared to Git. The earlier R4 full/standalone timeouts remain unexplained.
+
+The original requirements partitions reconstruct. The three-era source oracle compared 1,434 HTTP associations, including order, type, owner, permission, binary representations, aliases and protocol rules. Each era retained 84 descriptors, 70 resources, 772 memberships, 478 operations and 28 manual duties. All 21 documentary account substitutions, 23 envelope substitutions and 44 product projection substitutions hit their intended comparison. The projection checks change documentary values in memory. They supply no account-guard removal receipts. The predecessor’s 842-row inventory matched its Git objects (833 unchanged pairs). Its saved helper initially resolved the root one directory too deep when invoked from the archived review directory. After fixing the local locator, the unmodified verification function checked every row. Working/Git checks preserved the canonical specification and packet pins and 1,355 tracked design, research, packet, SQL/JSON fixture and lock paths against the ticket fork.
+
+The mounted journey observed a 503 default, then a 200 injected registration with only permitted operations. A separate preauthentication browser performed ordinary reset at generation 3. The previous page lost its results and observation. A new sign-in produced matching mounted and direct responses on the same session. The fixture saw the stalled HTTP peer close during the actual Shell pagehide path before server completion or teardown. Headless Chromium checked keyboard, axe, 320 CSS px reflow, doubled computed text and layout, CSSOM readiness and 44 px targets. The largest measured aggregate in the first full corrected run was 88,044 compressed bytes (839 HTML + 86,063 JS + 1,142 CSS), below 153,600. A real loopback GET returned the 279,326-byte bundle with SHA-256 911f5a48071f68eb94fe7fe118f63efc7017213b906bcb4b26f286bceda1fc76, identical to the rebuilt asset.
+
+### Final verification and self-review
+
+The final test changes strengthened refusal-state comparisons to cover every account effect store and keep verifier values out of pytest diagnostics. Both changed test modules were reread. All 126 focused challenge and generation checks passed. A new clean detached worktree at 4813fa1317d372a8002f27baf5d660e46da82d4b held the same ten product/test files as the staged result. Its own locked offline environment passed make lint (182 formatted Python files, 81 mypy sources, generated wire, TypeScript and ESLint).
+
+The final make test passed 2,245 Python tests in 287.66 s with all 334 PostgreSQL selections, 35 Node tests and four Chromium tests in 19.4 s. Zero skips. The largest HTML/JS/CSS gzip total on this final run was 88,038 bytes. The served JavaScript digest and byte count matched the rebuilt asset. The standalone original depth-128 test passed in 0.45 s including pytest overhead. The final child controls allowed 5.33 s setup before readiness and killed/reaped the stalled child after 5.04 s. Final make test-pg-teardown separately confirmed absence of its actual container 3325ae48… and observed anonymous volume a2b311bf…. The three owned tmpfs full-suite containers were also confirmed absent. All owned detached worktrees were removed and the original editable import resolved to /Users/stevenvitali/Enargeia/engine/__init__.py.
+
+The mechanical pass checked new failure paths, typed call sites, staging boundaries and the generated ADR index. The design pass traced account preparation and replay through the lock, before-header and per-chunk classification, and read ownership across fetch, notification, disposal and subsequent sign-in. In addition to the strengthened snapshot, the mixed installation/expiry test was corrected to advance the clock actually captured by the prepared read. Both diagnostic status expectations stayed intact. All original test functions in the two extended Python test modules (21 and 4) have identical ASTs. The 131 client and 51 browser assertion statements in the predecessor remain in order. The other changed Python test file is the loopback fixture, whose extension is identified in ADR-041. Independent work is still pending.
+
+Tree validation reported zero violations and 18 existing ownership warnings. The unmodified staged history validator reported zero violations and zero warnings. Both tools are pinned to e981ec57d487a2c41d416672483b5a4df15b1233. Final external head and Actions evidence is recorded in the handback under F033.
+
+## Gap table
+
+| Local criterion | Required and achieved layer | Evidence on corrected code | Pre-fix receipt | Removal receipt |
+|---|---|---|---|---|
+| AC1 / R6-01 | Fixture behavior exercised, criterion partial | Both redemption forms, pending owner/index consistency, loss during hashing, unchanged effect stores, single-use and no-preclaim in test_challenge_transitions.py and test_account_effects.py | UNVERIFIED | UNVERIFIED |
+| AC2 / R6-02 | Fixture behavior exercised, criterion partial | Both mailbox proof purposes and ordinary reset, exact boundaries and purpose ceilings, commit-time refusal, retrospective validity and genuine later replay | UNVERIFIED | UNVERIFIED |
+| AC3 / R6-05 | Fixture behavior exercised, criterion partial | Replacement creation and metadata preparation failure, unchanged state, valid retry, old sessions revoked, one replacement, surviving key, actor-bound replay | UNVERIFIED | UNVERIFIED |
+| AC4 / R6-06 | Fixture behavior exercised, criterion partial | Typed or absent indexed fields, integer generation, post-hash public acknowledgement identity, purpose-specific optional fields, same-key replay and safe errors | UNVERIFIED | UNVERIFIED |
+| AC5 / R6-03 | Fixture behavior exercised, criterion partial | Twelve fields at initial, buffered and both chunk boundaries, damage to either prepared/live grant, mixed 401/403/404/503 precedence, deciding subject members and invalid maturity | UNVERIFIED | UNVERIFIED |
+| AC6 / R6-04 | Fixture behavior exercised, criterion partial | Unattached, attached and unused response bodies, late completion, genuine peer closure, typed reentrant diagnostic, status/Retry-After, replacement and byte-boundary controls | UNVERIFIED | UNVERIFIED |
+| AC7 | Mounted synthetic journey exercised. Injected positive authority is met-engineered only | Same-session direct/mounted bodies matched after a genuine reset and fresh sign-in. Independent final-head dispositions and real service transactions remain owed | D-REPAIR01D-1 | D-ADMIN01A1-1 |
+| Universal phase gate | Partial | Checks and decisions recorded in this draft. Root owns the independent review, corrections and rechecks, whole-repair audit, separate blind whole-A1 audit, integration, F036 and final readiness | F037 open | B51 prevents landing |
+
+### Original 115 and 115a
+
+| Deliverable or criterion | Disposition |
+|---|---|
+| 115 D1 / 115a D1 | Engineered. The existing single-process shell, six modules, fixed routes, safe bootstrap and disabled owners ran in Chromium and Django. |
+| 115 D2 / 115a D2 | Account forms and rotation fixture-exercised. Common evidence/history panels and their accessible interactions remain with A2. Durable identity remains D-FUND03-2. |
+| 115a D3 | All three catalog stages conserved. Actual registration filtered under an injected provider. FUND05 owns the operational GET. Three original denials reached the declared internal 403 guard with a permitted neighboring operation. |
+| 115a D4 | Read transport, observation lifetime, bounded decoding, 2/10/30-second polling, retry and revocation exercised. Real service/transaction and control proof remains D-ADMIN01A1-1. |
+| 115a D5 | Pinned Node, Chromium, generated bindings and accessibility seed suite exercised. Measured bytes and local layout remain fixture evidence. H105/G103/PROOF04 retain representative human, device and AT proof. |
+| 115a D6 | Real pinned PG ran. Separate real default teardown and command/external-DSN controls passed. H101 retains actual recovery proof. |
+| 115/115a AC1 | Engineered contribution exercised. All owner capabilities retain the declared unavailable/producer states. |
+| 115/115a AC2 | Partial fixture evidence. Original associations, testing and enforcement checks passed on the corrected tree. D-REPAIR01D-1 blocks the decisive-evidence conclusion. |
+| 115/115a AC3 | Met-engineered(D-ADMIN01A1-1). Actual current control, roots, budgets, jobs, receipts and composed API/browser service evidence remain gated. |
+| 115/115a AC4 | Original required gates preserved. D-ADMIN01A1-2 retains H105 tasks and representative evidence. D-FUND03-1/-3 retain runtime and privileged identity proof. |
+| 115/115a AC5 | Partial. The parent quality hold, independent sequence and full verification remain outstanding. B51 authorizes no index or state advance. |
+
+### Requirement contributions
+
+| Requirement | Evidence and remaining duty |
+|---|---|
+| REQ-P2-EPI-0001 | Six distinct evidence dimensions validated by the registration and client tests. Runtime and quality remain producer claims. |
+| REQ-P2-EPI-0005 | Safe access, unavailable reasons and transport failures exercised. A2 and actual domain handlers own further inspection/control/history. |
+| REQ-P2-ELE-0007 | All operation associations and declared handlers conserved across three eras. Full API/admin test and operational evidence stay with each producer. |
+| REQ-P2-ONT-0008 | Domain declarations retained. FUND05 owns operational registry and mounted ONT-REG evidence. |
+| REQ-P2-ADMIN-0001 | Matched direct/mounted read. Actual task-specific effects, services and all operation-level parity remain with producers. |
+| REQ-P2-ADMIN-0002 | Versioned denominators and historic readouts passed original source comparisons. No J01 readout asserted. |
+| REQ-P2-ADMIN-0004 | Django bootstrap, one React client and real isolated forms exercised. No ORM or writer grant added. |
+| REQ-P2-ADMIN-0021 | Shared shell and registry support later producer activation. Jobs, receipts and common panels retain their existing owners. |
+| REQ-UX-0500 | A1 contributes keyboard/reflow/enlargement and display retirement. A2 owns common components, H105 actual users. |
+| REQ-UX-0501 | Stream bounds and mounted shell bytes exercised. Representative network/device and live performance remain gated. |
+| REQ-P2-ADMIN-0020 | A1 contributes the mounted account/registration path. A2 and PROOF04 retain the broader three-workflow/43-step and independent obligations. |
+| REQ-SEC-0001 | FUND03 remains the sole identity owner. Fixture-level generation, proof and recovery evidence only. |
+| REQ-SEC-0002 | FUND03 owns isolation and release primitives. No grants or new data access. H101/OPS01 runtime evidence remains owed. |
+
+### Manifest operating clauses
+
+| Clause | Disposition |
+|---|---|
+| Clock | New timestamps use UTC clock readings. Historical event clocks retain their source. |
+| CI | Exact pushed/provider/Actions head must agree. Coordinator retains final readiness and stacking. |
+| Status | Local fixture results, engineered injected control, real runtime and human legs recorded separately. |
+| Gates | B51 permits defensive authoring. Original human and source gate decisions remain with the operator. |
+| Production | Isolated test accounts, loopback services and owned disposable PG only. |
+| Tests | Existing expectations retained. Added behavioral checks. D-REPAIR01D-1 records missing decisive evidence. |
+| Harness | Same logical author and cumulative occupancy, locally reported Astra/high. Coordinator harness unchanged. |
+| History | New ADR and generated index. Coordinator records batched with substantive work. No landing or historical rewrite. |
+| Deferrals | Full current ledger reviewed. D-REPAIR01D-1 appended. D-CODEORG01-1 and all later owners retain their duties. |
+| Reporting | Baseline, development failures, final checks and limits recorded at their actual layers. |
+| Read boundary | B24 permits engineering reads in this checkout. Held contents excluded. |
+| Context | B43 cumulative ceiling 700,000, effective window 828,400. Current B51 dispatch covers permitted work only. |
+| Full tail | CAP.1–3, GATE-ACCEPT, REC.1–3 and DOC.1–2 retain their original order and gates. |
+| Extension | Root prices additional material work. F037 stays open, with no silent reduction of its original criteria. |
+
+All nine cross-cutting invariants apply. Source versions and native semantics were conserved, current checks and single writers preserved, observations and effects kept distinct, and the mounted read exercised. No independent truth, expansion or economics inference follows from the fixture. CAP.2 retains the original scenarios. Source authority and evidence layers keep their separate gates, with scoped actual inputs consumed by the landed owners. Out-of-scope domains, writers and grants receive no implementation here.
+
+## Evidence report
+
+B51 partial author handback. The full-product draft is held on D-REPAIR01D-1 and F037. Exact-head hosted checks belong in the external handback to avoid a second evidence-only push.

@@ -2,8 +2,11 @@
 
 import json
 import os
+import select
+import socket
 import sys
 import threading
+import time
 from wsgiref.simple_server import make_server
 
 from django.core.wsgi import get_wsgi_application
@@ -64,12 +67,59 @@ class Provider:
         return Evidence(cap, "O208", catalog().version, True, False, False, True, None, None)
 
 
+class PeerHandler(PrivateRequestHandler):
+    def get_environ(self):
+        environ = super().get_environ()
+        environ["fixture.peer"] = self.connection
+        return environ
+
+
+class StalledRefusal:
+    """Delay only a genuine registration refusal. Observe the peer before fixture cleanup."""
+
+    def __init__(self, app):
+        self.app = app
+        self.armed = threading.Event()
+        self.closed = threading.Event()
+
+    def __call__(self, environ, start_response):
+        if not self.armed.is_set() or environ["PATH_INFO"] != "/workbench/registration":
+            return self.app(environ, start_response)
+        self.armed.clear()
+
+        def headers(status, fields, exc_info=None):
+            assert status.startswith("503 ")
+            fields = [(k, v) for k, v in fields if k.lower() != "content-length"]
+            write = start_response(status, fields, exc_info)
+            write(b" ")
+            return write
+
+        response = self.app(environ, headers)
+        try:
+            peer = environ["fixture.peer"]
+            deadline = time.monotonic() + 8
+            while time.monotonic() < deadline:
+                ready, _, _ = select.select([peer], [], [], 0.1)
+                if ready:
+                    try:
+                        closed = not peer.recv(1, socket.MSG_PEEK)
+                    except ConnectionResetError:
+                        closed = True
+                    if closed:
+                        self.closed.set()
+                    break
+        finally:
+            response.close()
+        return []
+
+
 def main():
     os.environ["DJANGO_SETTINGS_MODULE"] = "engine.admin.admin01a1.settings"
     # Keep the reserved loopback socket across Django setup and app installation.
-    with make_server("localhost", 0, None, handler_class=PrivateRequestHandler) as http:
+    with make_server("localhost", 0, None, handler_class=PeerHandler) as http:
         os.environ["ENARGEIA_WORKBENCH_PORT"] = str(http.server_port)
-        http.set_app(get_wsgi_application())
+        stall = StalledRefusal(get_wsgi_application())
+        http.set_app(stall)
         rt = runtime()
         worker = threading.Thread(target=http.serve_forever, daemon=True)
         worker.start()
@@ -93,6 +143,13 @@ def main():
                     rt.identity.control = Control()
                     rt.provider = Provider(ctx.metadata)
                     reply = {"ok": True}
+                elif req["op"] == "stall_refusal":
+                    rt.provider = None
+                    stall.closed.clear()
+                    stall.armed.set()
+                    reply = {"ok": True}
+                elif req["op"] == "peer_closed":
+                    reply = {"closed": stall.closed.is_set()}
                 elif req["op"] == "disable":
                     rt.provider = None
                     reply = {"ok": True}

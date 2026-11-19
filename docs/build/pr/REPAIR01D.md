@@ -1,0 +1,27 @@
+## Verification hold
+
+**Draft.** B51 permits the defensive repairs and corrected-tree checks in this PR. For each of AC1–6, the pre-fix demonstration and separate guard-removal demonstration remain **UNVERIFIED**. F037 and D-REPAIR01D-1 block completion, readiness and CODEORG01. Root owns the independent sequence and final integration.
+
+## Account transitions and registration reads
+
+FUND03 checks pending ownership under the lock before activation and after password preparation. Fresh redemption and retained mailbox evidence use the original purpose-bound validity interval. Restricted password changes prepare the replacement session, its generation bindings and metadata before changing account state. Public and restricted entry points retain their own error and replay contracts.
+
+The registration reader classifies incomplete authority before returning metadata and rechecks both grants, visibility and included operations at release. WorkbenchClient owns refusal bodies through cancellation or settlement. The shell disposes of stalled transport when it leaves the page.
+
+| Criterion | Corrected-tree evidence |
+|---|---|
+| AC1 / R6-01 | Missing or inconsistent pending ownership refused through both entry forms. A post-hash change leaves activation unapplied. |
+| AC2 / R6-02 | Verification, email-change and reset interval tests cover clock shape, duration, exact edges and historical use after expiry. |
+| AC3 / R6-05 | Session preparation and metadata failure preserve account state. Retry produces one replacement, preserves the API key and supports safe replay. |
+| AC4 / R6-06 | Missing proof members, invalid generation and missing acknowledgement identity produce safe refusals. Restricted change-email and legitimate optional fields remain usable. |
+| AC5 / R6-03 | Twelve grant members exercised separately at preparation, buffered release and first/later chunks on both grant operands. Mixed evidence preserves the 401/403/404/503 distinctions. |
+| AC6 / R6-04 | Unit checks observe actual body cancellation. The mounted pagehide test observes the peer close before fixture teardown while a real 503 response is stalled. |
+| AC7 | After genuine account setup, sign-in and permitted registration, ordinary reset retires the prior session’s view. New sign-in yields identical current mounted/direct registration. Independent dispositions remain pending. |
+
+The baseline passed 2,047 Python tests, 34 Node tests and four Chromium tests. The corrected suite passed 2,245 Python tests, 35 Node tests and four Chromium tests. The 334 PG tests ran against the pinned PostgreSQL 18/PostGIS image. Clean detached lint and separate real default container/volume teardown passed. Local keyboard, axe, 320 CSS px reflow, doubled text, 44 px targets and the 153,600-byte compressed budget were exercised. All 21 account, 23 envelope and 44 documentary projection controls rejected their intended substitution. F032 child programs and F034’s original five-second assertion were conserved. Higher-layer service, source and human evidence remains owed under its original owners.
+
+The source contract is [115d](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/tickets/115d_REPAIR01D__atomic-account-transitions-and-current-registration-reads.md). The [run ledger](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/build/runs/REPAIR01D.md) records the original 115/115a contributions, failures, gap dispositions and ongoing debts. [ADR-041](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/adr/ADR-041-account-proof-and-registration-read-lifetime.md) records the decisions and the extension to the existing browser journey.
+
+Requirement contributions are REQ-P2-EPI-0001, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008, REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0002, REQ-P2-ADMIN-0004 and REQ-P2-ADMIN-0021. A2 retains REQ-UX-0500, REQ-UX-0501 and REQ-P2-ADMIN-0020. FUND03 retains REQ-SEC-0001 and REQ-SEC-0002.
+
+<!-- build-ticket: REPAIR01D -->

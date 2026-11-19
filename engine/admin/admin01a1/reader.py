@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Callable, Iterator
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from functools import partial
 from typing import Any, Protocol
@@ -13,6 +13,8 @@ from engine.foundation.fund03.context import SecurityContext
 from engine.foundation.fund03.identity import IdentityAuthority
 
 from .catalog import Operation, catalog
+
+_MISSING = object()
 
 
 class ReadFailure(Exception):
@@ -89,15 +91,16 @@ def require_operation(
     if type(subject) is not Subject:
         raise ReadFailure("forbidden", 403, "missing_subject")
     if op.id == "sem_c07_6" and (
-        not _wire_id(subject.actor) or subject.actor == scope.principal_id
+        not _wire_id(getattr(subject, "actor", None)) or subject.actor == scope.principal_id
     ):
         raise ReadFailure("forbidden", 403, "independent_actor_required")
     if op.id in ("e201_ops_2", "e201_precondition_read"):
-        selected = subject.selected_operation
+        selected = getattr(subject, "selected_operation", None)
+        selected_scope = getattr(subject, "selected_scope", None)
         if (
-            type(subject.selected_scope) is not tuple
-            or not all(type(part) is str for part in subject.selected_scope)
-            or subject.selected_scope
+            type(selected_scope) is not tuple
+            or not all(type(part) is str for part in selected_scope)
+            or selected_scope
             != (
                 scope.principal_id,
                 scope.tenant_id,
@@ -115,20 +118,21 @@ def require_operation(
             raise ReadFailure("forbidden", 403, "original_operation_current_permission_denied")
     if op.id in ("e201_authoring_create", "e201_authoring_read"):
         action = "author" if op.id == "e201_authoring_create" else "read"
-        if type(subject.kind) is not str:
+        kind = getattr(subject, "kind", None)
+        if type(kind) is not str:
             raise ReadFailure("forbidden", 403, "kind_permission_denied")
         try:
-            required = authoring_permission(subject.kind, action)
+            required = authoring_permission(kind, action)
         except KeyError:
             raise ReadFailure("forbidden", 403, "kind_permission_denied") from None
-        documentary = catalog().kind_permissions().get(subject.kind, {}).get(action)
+        documentary = catalog().kind_permissions().get(kind, {}).get(action)
         if required == OWNING_COMMAND or required != documentary:
             raise ReadFailure("forbidden", 403, "kind_permission_denied")
-        wire_required = op.http()["operation"].get("x-kind-permissions", {}).get(subject.kind)
+        wire_required = op.http()["operation"].get("x-kind-permissions", {}).get(kind)
         # O207 adds its milestone kind to the owner contract and protocol binding;
         # the original HTTP x-kind map alone omits this additive kind.
         milestone = catalog().manifest()["milestone_protocol_binding"]
-        if required != wire_required and subject.kind != milestone["authorable_kind"]:
+        if required != wire_required and kind != milestone["authorable_kind"]:
             raise ReadFailure("forbidden", 403, "kind_permission_denied")
         if not required or required not in scope.permissions:
             raise ReadFailure("forbidden", 403, "kind_permission_denied")
@@ -143,37 +147,54 @@ def _current(
 ) -> GrantScope:
     if context_problem(context, identity.current_authority(context), now):
         raise ReadFailure("unauthenticated", 401, "identity")
-    if identity.control.available(context.tenant_id, now) is not True or provider is None:
+    available = getattr(identity.control, "available", None)
+    current = getattr(provider, "current", None)
+    if (
+        not callable(available)
+        or available(context.tenant_id, now) is not True
+        or not callable(current)
+    ):
         raise ReadFailure("current_authority_unknown", 503, "control")
-    scope = provider.current(context, realm, now)
+    scope = current(context, realm, now)
+    return _checked_scope(scope, context, realm, now)
+
+
+def _checked_scope(
+    scope: object, context: SecurityContext, realm: str, now: datetime
+) -> GrantScope:
     if (
         type(scope) is not GrantScope
-        or not _string_set(scope.operations)
-        or not _string_set(scope.permissions)
-        or type(scope.expires_at) is not datetime
-        or scope.expires_at.utcoffset() is None
+        or not _string_set(getattr(scope, "operations", None))
+        or not _string_set(getattr(scope, "permissions", None))
     ):
         raise ReadFailure("current_authority_unknown", 503, "scope")
-    binding = (
-        scope.principal_id,
-        scope.tenant_id,
-        scope.principal_scope_ref,
-        scope.realm,
-        scope.purpose,
-    )
-    if (
-        not all(type(part) is str for part in binding)
-        or binding
-        != (
-            context.principal_id,
-            context.tenant_id,
-            context.principal_scope_ref,
-            realm,
-            "workbench_registration",
-        )
-        or now >= scope.expires_at
-    ):
+    expiry = getattr(scope, "expires_at", None)
+    if type(expiry) is not datetime:
+        raise ReadFailure("current_authority_unknown", 503, "scope")
+    try:
+        if expiry.utcoffset() is None:
+            raise ValueError("missing timezone")
+        elapsed = now >= expiry
+    except (TypeError, ValueError, OverflowError):
+        raise ReadFailure("current_authority_unknown", 503, "scope") from None
+    expected = {
+        "principal_id": context.principal_id,
+        "tenant_id": context.tenant_id,
+        "principal_scope_ref": context.principal_scope_ref,
+        "realm": realm,
+        "purpose": "workbench_registration",
+    }
+    incomplete = False
+    for name, required in expected.items():
+        value = getattr(scope, name, _MISSING)
+        if value is _MISSING:
+            incomplete = True
+        elif type(value) is not str or value != required:
+            raise ReadFailure("absent", 404, "scope")
+    if elapsed:
         raise ReadFailure("absent", 404, "scope")
+    if incomplete:
+        raise ReadFailure("current_authority_unknown", 503, "scope")
     if not _wire_id(getattr(scope, "policy_epoch", None)) or any(
         getattr(scope, field_name, None) is not True
         for field_name in ("policy_permits", "lineage_complete", "retention_permits")
@@ -216,6 +237,7 @@ def read_registration(
 ) -> RegistrationRead:
     scope = _current(identity, context, realm, provider, clock())
     assert provider is not None
+    prepared = replace(scope)
     visible = provider.visible_capabilities(scope)
     if not _string_set(visible):
         raise ReadFailure("current_authority_unknown", 503, "visibility")
@@ -250,6 +272,10 @@ def read_registration(
                 )
             if (
                 type(proof) is not Evidence
+                or any(
+                    getattr(proof, name, _MISSING) is _MISSING
+                    for name in Evidence.__dataclass_fields__
+                )
                 or (proof.capability_id, proof.stage, proof.version)
                 != (cap, current.stage, current.version)
                 or type(proof.designed) is not bool
@@ -278,9 +304,13 @@ def read_registration(
         live_identity, live_realm, live_provider = installed()
         if live_identity is not identity or live_realm != realm or live_provider is not provider:
             raise ReadFailure("current_authority_unknown", 503, "installation")
-        live_scope = _current(identity, context, realm, provider, clock())
+        now = clock()
+        live_scope = _current(identity, context, realm, provider, now)
+        _checked_scope(scope, context, realm, now)
+        if scope != prepared or live_scope != prepared:
+            raise ReadFailure("current_authority_unknown", 503, "release")
         live_visible = provider.visible_capabilities(live_scope)
-        if live_scope != scope or not _string_set(live_visible) or live_visible != visible:
+        if not _string_set(live_visible) or live_visible != visible:
             raise ReadFailure("current_authority_unknown", 503, "release")
         for key, operation in included.items():
             require_operation(live_scope, operation, partial(provider.subject, live_scope, key))

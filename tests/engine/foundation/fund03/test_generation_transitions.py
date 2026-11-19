@@ -223,3 +223,49 @@ def test_valid_advancing_transition_commits_its_intended_effect(
     assert target.state == ("active" if retained else "revoked")
     if retained:
         assert a.authenticate_api_key(key.secret, T0).credential_id == target.credential_id
+
+
+@pytest.mark.parametrize("prepare", ["_prepare_credential", "_metadata"])
+def test_password_change_prepares_replacement_before_any_account_effect(
+    authority, owner, monkeypatch, prepare
+):
+    from .test_challenge_transitions import stores
+
+    a = authority
+    actor = a.authenticate_session(owner.reauth_session, T0)
+    key = a.issue_api_key(actor, frozenset({"data.read"}), T0)
+    change = dict(
+        expected_auth_generation=actor.auth_generation,
+        expected_principal_generation=actor.principal_generation,
+        idempotency_key="replace",
+        now=T0,
+        new_password="the new synthetic holder password",
+    )
+    before = stores(a)
+
+    def unavailable(*_):
+        raise RuntimeError("replacement preparation failed")
+
+    with monkeypatch.context() as blocked:
+        blocked.setattr(a, prepare, unavailable)
+        with pytest.raises(RuntimeError, match="replacement preparation failed"):
+            a.apply_account_action(actor, "change_password", **change)
+    unchanged = stores(a) == before
+    assert unchanged
+    record, rotated = a.apply_account_action(actor, "change_password", **change)
+    restored = a.authenticate_session(rotated.secret, T0)
+    survivor = a.authenticate_api_key(key.secret, T0)
+    assert restored.auth_generation == survivor.auth_generation == record["result_auth_generation"]
+    assert (
+        restored.principal_generation
+        == survivor.principal_generation
+        == record["result_principal_generation"]
+    )
+    for secret in (owner.session, owner.reauth_session):
+        with pytest.raises(identity.SafeFailure, match="unauthenticated"):
+            a.authenticate_session(secret, T0)
+    assert a.apply_account_action(actor, "change_password", **change) == (record, None)
+    assert (
+        sum(c.kind == identity.SESSION and c.state == "active" for c in a._credentials.values())
+        == 1
+    )

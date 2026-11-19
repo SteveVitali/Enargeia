@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, Final
+from typing import Any, Final, TypeGuard
 
 from . import passwords
 from .authorization import (
@@ -162,6 +162,32 @@ class _Challenge:
     accepted_terms: tuple[str, str, str, str] | None = None
     committed_generation: int | None = None
     public_request_id: str = field(default_factory=lambda: new_identifier("req"))
+
+
+def _generation(value: object) -> bool:
+    return type(value) is int and value >= 0
+
+
+def _utc_clock(value: object) -> TypeGuard[datetime]:
+    try:
+        return type(value) is datetime and value.utcoffset() == timedelta(0)
+    except (OverflowError, ValueError, TypeError):
+        return False
+
+
+def _proof_event(challenge: _Challenge, event: object) -> str:
+    """Classify the actual event against this purpose's original UTC validity interval."""
+    issued, expiry = vars(challenge).get("created_at"), vars(challenge).get("expires_at")
+    if not (_utc_clock(issued) and _utc_clock(expiry) and _utc_clock(event)):
+        return "invalid"
+    ceiling = (
+        LIMITS.reset_token_seconds
+        if challenge.purpose == "reset_password"
+        else LIMITS.verification_token_seconds
+    )
+    if not timedelta(0) < expiry - issued <= timedelta(seconds=ceiling) or event < issued:
+        return "invalid"
+    return "elapsed" if event >= expiry else "valid"
 
 
 @dataclass(frozen=True, slots=True)
@@ -341,12 +367,11 @@ class IdentityAuthority:
     def _verify_mailbox(
         self, code: str, password: str | None, request_key: str, now: datetime
     ) -> dict[str, str]:
-        now = _utc(now)
         with self._lock:  # cheap code check first: no hashing for garbage codes
             prior = self._prior_account_effect(code, "verify_email", request_key, now)
             if prior is not None:
                 return prior
-            self._redeemable(code, "verify_email", now)
+            self._pending_owner(self._redeemable(code, "verify_email", now))
         password_hash = _hash(password) if password is not None else None
         with self._lock:
             replay_key = self._effect_key(code, "verify_email", request_key)
@@ -354,12 +379,7 @@ class IdentityAuthority:
             if prior is not None:
                 return prior
             challenge = self._redeemable(code, "verify_email", now)
-            principal = self._principals[challenge.principal_id]
-            if (
-                principal.state != "pending_verification"
-                or principal.pending_mailbox_ref != challenge.mailbox_ref
-            ):
-                raise _refuse("invalid_code", 400)
+            principal = self._pending_owner(challenge)
             require_transition("principal", principal.state, "active")
             evidence_id = new_identifier("mbv")
             tenant_id = new_identifier("tnt")
@@ -391,24 +411,45 @@ class IdentityAuthority:
             self._effects[replay_key] = ("verify_email", result)
             return dict(result)
 
+    def _pending_owner(self, challenge: _Challenge) -> _Principal:
+        principal = self._principals.get(challenge.principal_id)
+        if (
+            type(principal) is not _Principal
+            or vars(principal).get("principal_id") != challenge.principal_id
+            or vars(principal).get("state") != "pending_verification"
+            or type(vars(principal).get("pending_mailbox_ref")) is not str
+            or principal.pending_mailbox_ref != challenge.mailbox_ref
+            or self._by_mailbox.get(challenge.mailbox_ref) != challenge.principal_id
+        ):
+            raise _refuse("invalid_code", 400)
+        return principal
+
     def _proof_row(self, code: str, purpose: str) -> _Challenge | None:
         """Resolve the index and verify the row, independent of freshness or receipt state."""
         digest = self._key.digest(f"challenge:{purpose}", code)
         request_id = self._challenge_by_verifier.get(digest)
-        challenge = self._challenges.get(request_id) if request_id is not None else None
+        if type(request_id) is not str or not request_id:
+            return None
+        challenge = self._challenges.get(request_id)
+        if type(challenge) is not _Challenge:
+            return None
+        facts = vars(challenge)
+        for name in ("request_id", "purpose", "principal_id", "mailbox_ref", "state"):
+            if type(facts.get(name)) is not str or not facts[name]:
+                return None
+        verifier = facts.get("verifier")
         if (
-            challenge is None
-            or challenge.request_id != request_id
+            challenge.request_id != request_id
             or challenge.purpose != purpose
-            or type(challenge.verifier) is not str
-            or not challenge.verifier.isascii()
-            or not digests_equal(challenge.verifier, digest)
+            or type(verifier) is not str
+            or not verifier.isascii()
+            or not digests_equal(verifier, digest)
         ):
             return None
         return challenge
 
     def _wire_challenge(
-        self, code: str, purpose: str, request_key: str, now: datetime
+        self, code: str, purpose: str, request_key: str, now: datetime, *, public: bool = True
     ) -> _Challenge:
         """Caller holds the authority lock. Preserve the safe wire diagnostics at this adapter."""
         if not well_formed_secret(code):
@@ -417,25 +458,47 @@ class IdentityAuthority:
         if challenge is None:
             raise _refuse("proof_required", 403)
         principal = self._principals.get(challenge.principal_id)
-        if principal is None:
+        if (
+            type(principal) is not _Principal
+            or vars(principal).get("principal_id") != challenge.principal_id
+        ):
+            raise _refuse("proof_required", 403)
+        if not _utc_clock(now):
             raise _refuse("proof_required", 403)
         if challenge.state == "consumed":
             if self._effect_key(code, purpose, request_key) not in self._effects:
                 raise _refuse("already_processed", 409)
             if (
-                principal.state != "active"
+                _proof_event(challenge, vars(challenge).get("consumed_at")) != "valid"
+                or vars(challenge).get("proof_ref") != challenge.request_id
+                or vars(challenge).get("proof_kind") != "existing_mailbox"
+                or vars(principal).get("state") != "active"
                 or self.verified_mailbox(principal.principal_id) != challenge.mailbox_ref
                 or self._eligible_owner(principal) is None
             ):
                 raise _refuse("proof_required", 403)
-        elif challenge.state == "expired" or (
-            challenge.state == "pending" and now >= challenge.expires_at
-        ):
-            raise _refuse("expired", 410)
-        elif principal.security_generation != challenge.expected_principal_generation:
-            raise _refuse("stale_generation", 409)
-        elif challenge.state != "pending":
-            raise _refuse("proof_required", 403)
+        else:
+            timing = _proof_event(challenge, now) if challenge.state == "pending" else None
+            if challenge.state == "expired" or timing == "elapsed":
+                raise _refuse("expired", 410)
+            if (
+                timing == "invalid"
+                or not _generation(vars(principal).get("security_generation"))
+                or not _generation(vars(challenge).get("expected_principal_generation"))
+            ):
+                raise _refuse("proof_required", 403)
+            if principal.security_generation != challenge.expected_principal_generation:
+                raise _refuse("stale_generation", 409)
+            if challenge.state != "pending":
+                raise _refuse("proof_required", 403)
+        if public:
+            public_id = vars(challenge).get("public_request_id")
+            if (
+                type(public_id) is not str
+                or not public_id.startswith("req_")
+                or len(public_id) > 256
+            ):
+                raise _refuse("proof_required", 403)
         return challenge
 
     def _prior_account_effect(
@@ -445,14 +508,18 @@ class IdentityAuthority:
         if prior is None:
             return None
         # A historical result still needs the current holder's disclosure authority.
-        self._committed_challenge(code, purpose, request_key, now)
+        if prior[0] != purpose:
+            raise _refuse("proof_required", 403)
+        self._committed_challenge(code, purpose, request_key, now, public=False)
         return dict(prior[1])
 
     def _committed_challenge(
-        self, code: str, purpose: str, request_key: str, now: datetime
+        self, code: str, purpose: str, request_key: str, now: datetime, *, public: bool = True
     ) -> _Challenge:
-        challenge = self._wire_challenge(code, purpose, request_key, now)
-        if challenge.state != "consumed" or challenge.committed_generation is None:
+        challenge = self._wire_challenge(code, purpose, request_key, now, public=public)
+        if challenge.state != "consumed" or not _generation(
+            vars(challenge).get("committed_generation")
+        ):
             raise _refuse("proof_required", 403)
         return challenge
 
@@ -473,7 +540,7 @@ class IdentityAuthority:
     ) -> dict[str, str | int]:
         """Public token-only redemption; its restricted effect is shared with verify_mailbox."""
         with self._lock:
-            self._wire_challenge(code, "verify_email", request_key, _utc(now))
+            self._wire_challenge(code, "verify_email", request_key, now)
             self._verify_mailbox(code, None, request_key, now)
             return self._acknowledge(code, "verify_email", request_key, now)
 
@@ -491,16 +558,18 @@ class IdentityAuthority:
     def reset_password_token(
         self, code: str, password: str, request_key: str, now: datetime
     ) -> dict[str, str | int]:
-        with self._lock:
-            self._wire_challenge(code, "reset_password", request_key, _utc(now))
-        self.complete_password_reset(code, password, request_key, now)
+        self._complete_password_reset(code, password, request_key, now, public=True)
         return self._acknowledge(code, "reset_password", request_key, now)
 
     def verified_mailbox(self, principal_id: str) -> str | None:
         """The mailbox an active principal's ``verified_email_ref`` actually resolves to."""
         with self._lock:
             p = self._principals.get(principal_id)
-            if p is None or type(p.verified_email_ref) is not str:
+            if (
+                type(p) is not _Principal
+                or vars(p).get("principal_id") != principal_id
+                or type(p.verified_email_ref) is not str
+            ):
                 return None
             ev = self._mailbox_evidence.get(p.verified_email_ref)
             if type(ev) is not dict or ev.get("principal_id") != principal_id:
@@ -526,7 +595,7 @@ class IdentityAuthority:
                 or facts.get("mailbox_ref") != mailbox
                 or facts.get("purpose") not in ("verify_email", "change_email")
                 or facts.get("state") != "consumed"
-                or not isinstance(facts.get("consumed_at"), datetime)
+                or _proof_event(proof, facts.get("consumed_at")) != "valid"
                 or facts.get("proof_kind") != "existing_mailbox"
                 or facts.get("proof_ref") != request_id
             ):
@@ -776,15 +845,16 @@ class IdentityAuthority:
                 or principal.security_generation != expected_principal_generation
             ):
                 return {**record, "state": "conflict"}, None
-            rotated = self._mutate(action, principal, membership, cred, now,
-                                   target_credential_id, new_password)  # fmt: skip
             record.update(
                 state="committed",
                 committed_at=now,
-                result_auth_generation=tenant.auth_generation,
-                result_principal_generation=principal.security_generation,
+                result_auth_generation=tenant.auth_generation + 1,
+                result_principal_generation=principal.security_generation + 1,
             )
-            self._actions[action_key] = {**record, "_actor": context.credential_id}
+            replay = {**record, "_actor": context.credential_id}
+            rotated = self._mutate(action, principal, membership, cred, now,
+                                   target_credential_id, new_password)  # fmt: skip
+            self._actions[action_key] = replay
             return record, rotated
 
     def suspend_principal(self, principal_id: str, now: datetime, *, basis: str = "policy") -> None:
@@ -830,8 +900,14 @@ class IdentityAuthority:
 
         No automatic login: the result carries no session; use normal login afterwards.
         """
-        now = _utc(now)
+        return self._complete_password_reset(code, new_password, request_key, now, public=False)
+
+    def _complete_password_reset(
+        self, code: str, new_password: str, request_key: str, now: datetime, *, public: bool
+    ) -> dict[str, str]:
         with self._lock:  # cheap code check first: no hashing for garbage codes
+            if public:
+                self._wire_challenge(code, "reset_password", request_key, now)
             prior = self._prior_account_effect(code, "reset_password", request_key, now)
             if prior is not None:
                 return prior
@@ -840,6 +916,8 @@ class IdentityAuthority:
         password_hash = _hash(new_password)  # policy check + hash outside the lock
         with self._lock:
             replay_key = self._effect_key(code, "reset_password", request_key)
+            if public:
+                self._wire_challenge(code, "reset_password", request_key, now)
             prior = self._prior_account_effect(code, "reset_password", request_key, now)
             if prior is not None:
                 return prior
@@ -1124,6 +1202,26 @@ class IdentityAuthority:
         reauthenticated_at: datetime | None = None,
         absolute_expiry: datetime | None = None,
     ) -> Grant:
+        secret, cred = self._prepare_session(
+            principal,
+            membership,
+            now,
+            authenticated_at=authenticated_at,
+            reauthenticated_at=reauthenticated_at,
+            absolute_expiry=absolute_expiry,
+        )
+        return self._store_credential(secret, cred)
+
+    def _prepare_session(
+        self,
+        principal: _Principal,
+        membership: _Membership,
+        now: datetime,
+        *,
+        authenticated_at: datetime,
+        reauthenticated_at: datetime | None = None,
+        absolute_expiry: datetime | None = None,
+    ) -> tuple[str, _Credential]:
         expires = absolute_expiry or now + timedelta(seconds=LIMITS.session_absolute_seconds)
         secret, cred = self._prepare_credential(
             SESSION, principal, membership, ROLE_PERMISSIONS[membership.role], now, expires
@@ -1132,7 +1230,7 @@ class IdentityAuthority:
         if reauthenticated_at is not None:
             cred.reauthenticated_at = reauthenticated_at
             cred.reauthentication_ref = new_identifier("rea")
-        return self._store_credential(secret, cred)
+        return secret, cred
 
     def _prepare_credential(
         self,
@@ -1292,11 +1390,32 @@ class IdentityAuthority:
         if action == "change_password":
             password_hash = _hash(new_password or "")
             assert acting.authenticated_at is not None
-            with self._advance(principal, tenant):
-                principal.password_hash = password_hash
-                self._revoke_everything(principal, now, sessions=True, keys=False)
-            return self._new_session(principal, membership, now,
-                                     authenticated_at=acting.authenticated_at)  # fmt: skip
+            advance = self._prepare_advance(principal, tenant)
+            secret, replacement = self._prepare_session(
+                principal, membership, now, authenticated_at=acting.authenticated_at
+            )
+            replacement.principal_generation = advance.principal_generation
+            replacement.tenant_generation = tenant.auth_generation + 1
+            grant = Grant(secret, self._metadata(replacement))
+            sessions = [
+                c
+                for c in self._credentials.values()
+                if c.principal_id == principal.principal_id and c.kind == SESSION
+            ]
+            pending = [
+                ch
+                for ch in self._challenges.values()
+                if ch.principal_id == principal.principal_id and ch.state == "pending"
+            ]
+            principal.password_hash = password_hash
+            for session in sessions:
+                self._revoke(session, now)
+            for challenge in pending:
+                challenge.state = "refused"
+            advance.apply()
+            self._credentials[replacement.credential_id] = replacement
+            self._by_verifier[replacement.verifier] = replacement.credential_id
+            return grant
         if action == "change_email":
             raise _refuse("invalid_request", 400)  # use request/complete_email_change
         with self._advance(principal, tenant):
@@ -1333,10 +1452,11 @@ class IdentityAuthority:
 
         Ownership never transfers by request email: the principal stays the same.
         """
-        now = _utc(now)
         with self._lock:
             replay_key = self._effect_key(code, "change_email", request_key)
             prior = self._effects.get(replay_key)
+            if not _utc_clock(now):
+                raise _refuse("invalid_code", 400)
             if prior is not None:
                 return dict(prior[1])
             challenge = self._redeemable(code, "change_email", now)
@@ -1344,6 +1464,8 @@ class IdentityAuthority:
             if principal.state != "active" or challenge.mailbox_ref in self._by_mailbox:
                 raise _refuse("invalid_code", 400)
             old_mailbox = self.verified_mailbox(principal.principal_id)
+            if old_mailbox is None or self._by_mailbox.get(old_mailbox) != principal.principal_id:
+                raise _refuse("invalid_code", 400)
             evidence_id = new_identifier("mbv")
             with self._advance(principal, None):
                 self._consume(challenge, now, "existing_mailbox", challenge.request_id)
@@ -1353,14 +1475,13 @@ class IdentityAuthority:
                     "method": "single_use_mailbox_challenge",
                     "challenge_id": challenge.request_id,
                 }
-                if old_mailbox is not None:
-                    self._by_mailbox.pop(old_mailbox, None)
+                del self._by_mailbox[old_mailbox]
                 self._by_mailbox[challenge.mailbox_ref] = principal.principal_id
                 principal.verified_email_ref = evidence_id
                 for ch in self._challenges.values():
                     if ch.principal_id == principal.principal_id and ch.state == "pending":
                         ch.state = "refused"
-            result = {"principal_id": principal.principal_id, "notice_to": old_mailbox or ""}
+            result = {"principal_id": principal.principal_id, "notice_to": old_mailbox}
             self._effects[replay_key] = ("change_email", result)
             return dict(result)
 
@@ -1409,12 +1530,16 @@ class IdentityAuthority:
         ch = self._proof_row(code, purpose)
         if ch is None:
             raise _refuse("invalid_code", 400)
-        if ch.state == "pending" and now >= ch.expires_at:
+        timing = _proof_event(ch, now) if ch.state == "pending" else None
+        if timing == "elapsed":
             ch.state = "expired"
         principal = self._principals.get(ch.principal_id)
         if (
-            ch.state != "pending"
-            or principal is None
+            timing != "valid"
+            or type(principal) is not _Principal
+            or vars(principal).get("principal_id") != ch.principal_id
+            or not _generation(vars(principal).get("security_generation"))
+            or not _generation(vars(ch).get("expected_principal_generation"))
             or principal.security_generation != ch.expected_principal_generation
         ):
             raise _refuse("invalid_code", 400)

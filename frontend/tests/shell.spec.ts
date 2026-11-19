@@ -93,8 +93,8 @@ for (const journey of [
     const start = await first.newPage(),
       holder = same ? start : await other.newPage();
     const mailbox = randomUUID() + "@example.invalid",
-      initial = randomUUID(),
-      chosen = randomUUID();
+      initial = randomUUID();
+    let chosen = randomUUID();
     let outside = 0;
     for (const context of new Set([first, other])) {
       await context.route("**/*", (route) =>
@@ -437,6 +437,100 @@ for (const journey of [
             .filter({ hasText: visible.operation_id }),
         ).toBeVisible();
         await holder.unroute(route);
+      }
+      if (same) {
+        // Reset from a separate preauthentication session while this permitted view is open.
+        const recovery = await browser.newContext();
+        try {
+          const form = await recovery.newPage();
+          await form.goto(fixture.origin + "/recover");
+          await form.getByLabel("Email").fill(mailbox);
+          await form
+            .getByRole("button", { name: "Request password-setting code" })
+            .click();
+          const reset = await fixture.command("delivery", {
+            mailbox,
+            path: "/recover",
+          });
+          await form
+            .getByRole("link", { name: "Enter password-setting code" })
+            .click();
+          chosen = randomUUID();
+          await form
+            .getByLabel("Password-setting code", { exact: true })
+            .fill(reset.code!);
+          await form.getByLabel("New password").fill(chosen);
+          await form
+            .getByRole("button", { name: "Set password", exact: true })
+            .click();
+          await expect(form.getByRole("status")).toHaveAttribute(
+            "data-generation",
+            "3",
+          );
+        } finally {
+          await recovery.close();
+        }
+        await holder.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(holder.getByRole("status")).toContainText("Sign in again");
+        await expect(holder.locator("time")).toHaveCount(0);
+        await expect(
+          holder.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        await holder.goto(fixture.origin + "/signin");
+        await holder.getByLabel("Email").fill(mailbox);
+        await holder.getByLabel("Password", { exact: true }).fill(chosen);
+        await holder
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
+        const checked = holder.waitForResponse(
+          (r) => r.url() === fixture.origin + "/workbench/registration",
+        );
+        await holder
+          .getByRole("link", { name: "Continue to workbench" })
+          .click();
+        const renewed = await checked;
+        const csrf = await holder
+          .locator('meta[name="csrf-token"]')
+          .getAttribute("content");
+        const direct = await other.request.get(
+          fixture.origin + "/workbench/registration",
+          {
+            headers: { Origin: fixture.origin, "X-CSRF-Token": csrf! },
+          },
+        );
+        expect(renewed.status()).toBe(200);
+        expect(direct.status()).toBe(200);
+        expect(await renewed.json()).toEqual(await direct.json());
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+
+        // Run the real Shell pagehide cleanup within the refusal notification.
+        await holder.evaluate(() => {
+          const original = EventTarget.prototype.dispatchEvent;
+          EventTarget.prototype.dispatchEvent = function (event) {
+            if (this.constructor === EventTarget && event.type === "change") {
+              EventTarget.prototype.dispatchEvent = original;
+              window.dispatchEvent(new PageTransitionEvent("pagehide"));
+            }
+            return original.call(this, event);
+          };
+        });
+        await fixture.command("stall_refusal");
+        await holder.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(holder.getByRole("status")).toContainText("Sign in again");
+        await expect
+          .poll(async () => (await fixture.command("peer_closed")).closed)
+          .toBe(true);
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
       }
       await fixture.command("disable");
       await expect(holder.getByRole("status")).toContainText("OPS01");
