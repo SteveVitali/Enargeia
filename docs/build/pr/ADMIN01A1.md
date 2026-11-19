@@ -135,3 +135,44 @@ PR [#25](https://github.com/SteveVitali/Enargeia/pull/25) targets main. The repa
 Closed: 2026-11-18T23:37:20Z
 Harness: codex-cli/gpt-6.2-astra/headless
 Runtime: gpt-6.2-astra and high effort configured/reported, effective window 828400. Server effort and billed usage remain independently unverified. The coordinator owns the fresh affected recheck and separate blind audit over the full A1 diff. ADMIN01A2 remains held.
+
+## ADMIN01A1 round-three repair · 2026-11-19T01:07:54Z
+
+The independent recheck of 2027ee24 found eight remaining defects. This follow-up repairs the existing 115a workbench ticket. Baseline Chromium failed the normal account journey at an unstyled 18px link and failed again on rerun.
+
+| Finding | Change and evidence |
+|---|---|
+| R3-01 | FUND03 prepares generation increments and surviving credential bindings under the lock before ordinary reset consumes proof. Missing former-tenant and credential dependencies fail in pure preparation. A mounted refusal precedes consumption. A valid reset advanced the current and former tenants once, rebound a neighbor's session and preserved exact-key replay. |
+| R3-02 | Fresh and historical account paths resolve the same indexed request ID, purpose and stored verifier. Pure lookup removals fail. Fixed-path tests cover verification/reset, public/restricted entry and fresh/historical proof, including a genuine acknowledgement after expiry. |
+| R3-03 | Missing redemption principals return the declared safe 403. Malformed mailbox evidence suppresses delivery while the public request returns 202. The old owner and removed checks failed the new tests. |
+| R3-04 | The authenticator and retained context both expire at the exact idle deadline. One second before, at, and one second after were checked. The old comparison reached the refresh sentinel. |
+| R3-05 | Inaccessible subjects receive 404. A missing, malformed or oversized policy epoch on an otherwise bound scope receives 503, before lookup and again at release. Removing the guard reached the metadata and release sentinels. |
+| R3-06 | Registration 404 closes the shared scope, notifies dependents once and stops the poll, including for untyped error bodies. An individual absent capability page preserves registration. The copy controls varied classification, notification, media and parsing. |
+| R3-07 | Both surfaces use the effective 256-scalar epoch limit. The list reader enforces 1 MiB while consuming bytes. Supplementary characters, split UTF-8, missing/incorrect Content-Length, the exact boundary and the first excess byte were exercised. The local bootstrap retains its separate limit. |
+| R3-08 | The account target check awaits the linked sheet before measuring rendered geometry. Deliberately delayed delivery passes. Restoring the old helper or removing the account target rule measured 18px against 44px. Removing identifier wrapping failed the 320px reflow assertion. Actual text growth, keyboard and axe coverage continue. |
+
+**Testing choices.** The coordinator accepted pure owner validation/preparation removals, fixed-path no-effect sentinels and valid positives for R3-01/02. The author did not execute full defective redemption or receipt-release demonstrations for those findings. The baseline lacked equivalent isolated preparation/common proof functions. The separate original-first review preserves its own evidence. ADR-039 identifies the existing empty/malformed-epoch status assertions and browser readiness setup that changed. Their no-disclosure, 44px, long-ID and reflow oracles remain. Source, fixture, dependency and digest pins are unchanged.
+
+**Requirements and acceptance.** REQ-P2-EPI-0001, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008, REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0002, REQ-P2-ADMIN-0004 and REQ-P2-ADMIN-0021. The REQ-UX-0500/-0501 and REQ-P2-ADMIN-0020 contributions retain their original owners and layers.
+
+| Criterion | Achieved evidence and remaining duty |
+|---|---|
+| AC1 engineered | Single FUND03 and workbench owners, existing six-module shell, original/O207/O208 registration, generated E201 reader and B35 harness. |
+| AC2 fixture-verified | Account and release controls, scoped client and pinned mounted browser. All 1,434 HTTP associations matched, retaining 84 capabilities, 70 resources, 772 memberships, 478 operations and 28 duties. All 44 source substitutions were detected. The real default B35 session confirmed both its owned container and anonymous volume absent. Removing --volumes failed the command-path control. |
+| AC3 staging | Injected positives are met-engineered(D-ADMIN01A1-1). OPS01/FUND06/OPS02 and PROOF04 retain actual current control, storage, budget, job and receipt proof. |
+| AC4 engineered routing | D-FUND03-1 keeps H101, D-FUND03-2 remains PARTIAL for ADMIN02, and D-ADMIN01A1-2 keeps the actual H105 observations. B22 grants remain with each first writer. |
+| AC5 verification | Local and hosted results are recorded below. The coordinator still owns the fresh affected recheck and separate blind audit from 97cb4401 through final HEAD. ADMIN01A2 remains held. |
+
+A separate local Chromium session drove signup, verification, ordinary reset, explicit sign-in and keyboard navigation. Default/injected/lost registration returned 503/200/503. HTTP and DOM agreed on arch_c01_4. The styled action measured 44×288 CSS pixels at a 320px viewport. The served JS and CSS matched the locally built assets.
+
+See [ticket 115a](../../tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md), [ADR-039](../../adr/ADR-039-admin01a1-reset-atomicity-and-registration-refusal.md) and the [run ledger](../runs/ADMIN01A1.md).
+
+### Final round-three local verification · 2026-11-19T01:24:38Z
+
+Full make test exited 0 on the final nine-file freeze 53ab4403eb1c8561ce5a2497f9c94d89620064fe32787015f7cbb5bb319f64ed. 1977 Python tests passed in 1352.51 seconds, including all 334 PostgreSQL tests. All 29 Node tests and all 4 pinned Chromium tests passed with zero skips. The three full mounted journeys measured 87602, 87604, 87604 compressed HTML/JS/CSS bytes against 153,600. The separate delayed-stylesheet test measured the same original target oracle.
+
+The isolated service used linux/amd64 postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4 with an 8 GiB tmpfs at /var/lib/postgresql, a random loopback port, no data volume and the supported ENARGEIA_TEST_PG_DSN. Credential provided: yes. The runner checked the 5 GB host floor throughout, removed its own container 83b7dc1e4e46e53a6b57abc53a8bf54155d0952ecd2718ace50029c66de5d4d2 and confirmed its absence. The separate default-harness container and its anonymous volume were also confirmed absent.
+
+Final clean detached make lint passed Ruff and formatting (179 files), strict mypy (81 sources), generated wire equality, TypeScript and ESLint. The removed worktree had its own locked offline environment. B35 teardown, session/realm behavior, valid concurrent replacement and exact source checks are recorded above.
+
+The earlier no-pull Docker attempt returned 125 before creating a container. The pinned image was then installed. The first full run on the earlier test freeze was intentionally interrupted (make process -15, wrapper 241) after a pure test gained the extra row-identity assertion. The runner confirmed its own container absent. Neither is counted green. The earlier 150-case Python and 29-case Node targeted passes, the exploratory delayed-CSS check and clean intermediate lint are separate from the final results.

@@ -171,11 +171,10 @@ def _current(
             realm,
             "workbench_registration",
         )
-        or not _wire_id(scope.policy_epoch)
         or now >= scope.expires_at
     ):
         raise ReadFailure("absent", 404, "scope")
-    if any(
+    if not _wire_id(getattr(scope, "policy_epoch", None)) or any(
         v is not True
         for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
     ):

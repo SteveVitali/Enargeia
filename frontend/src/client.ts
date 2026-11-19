@@ -139,7 +139,8 @@ function isRegistration(
     v.version === binding.version &&
     v.stage === binding.stage &&
     typeof v.policy_epoch === "string" &&
-    v.policy_epoch.length > 0 &&
+    v.policy_epoch.length >= capabilityRead.policyEpoch.minLength &&
+    [...v.policy_epoch].length <= capabilityRead.policyEpoch.maxLength &&
     Array.isArray(v.items) &&
     v.items.every(
       (row: unknown) =>
@@ -173,11 +174,10 @@ export function retryDelay(header: string | null, now: number): number {
 async function readJSON(
   response: Response,
   current: () => void,
+  maximum: number,
 ): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) throw new ReadError(502, "Missing response body.");
-  // One bounded bootstrap response. A producer with a larger representation must page it.
-  const maximum = 2 * 1024 * 1024;
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const parts: string[] = [];
   let bytes = 0;
@@ -349,6 +349,11 @@ export class WorkbenchClient {
       if (version !== this.version)
         throw new ReadError(409, "Read superseded. Refresh current access.");
     };
+    const registration = path === "/workbench/registration";
+    // The local bootstrap has its own bound. E201 §3 limits list responses to 1 MiB.
+    const maximum = registration ? 2 * 1024 * 1024 : 1024 * 1024;
+    const losesScope = (status: number) =>
+      [401, 403, 503].includes(status) || (registration && status === 404);
     let result: { body: T; info: ReadObservation };
     try {
       result = await this.cache.fetchQuery({
@@ -372,7 +377,7 @@ export class WorkbenchClient {
             ?.split(";")[0]
             ?.trim()
             .toLowerCase();
-          const stop = [401, 403, 503].includes(response.status);
+          const stop = losesScope(response.status);
           if (!response.ok) {
             const after = retryDelay(
               response.headers.get("Retry-After"),
@@ -381,7 +386,7 @@ export class WorkbenchClient {
             if (media === capabilityRead.problem) {
               let body: unknown;
               try {
-                body = await readJSON(response, current);
+                body = await readJSON(response, current, maximum);
               } catch (error) {
                 if (stop)
                   throw new ReadError(response.status, "Read refused.", after);
@@ -398,7 +403,7 @@ export class WorkbenchClient {
           }
           if (media !== capabilityRead.response || response.status !== 200)
             throw new ReadError(502, "Unexpected read response.");
-          const body = await readJSON(response, current);
+          const body = await readJSON(response, current, maximum);
           current();
           if (!accepts(body))
             throw new ReadError(
@@ -420,9 +425,8 @@ export class WorkbenchClient {
       });
     } catch (error) {
       current();
-      if (error instanceof ReadError && [401, 403, 503].includes(error.status))
-        this.close();
-      else if (path === "/workbench/registration") this.retireReads();
+      if (error instanceof ReadError && losesScope(error.status)) this.close();
+      else if (registration) this.retireReads();
       throw error;
     }
     current();
@@ -436,7 +440,7 @@ export class WorkbenchClient {
       current();
     }
     this.observations.set(
-      path === "/workbench/registration" ? "registration" : "arch_c01_4",
+      registration ? "registration" : "arch_c01_4",
       Object.freeze(result.info),
     );
     return result.body;

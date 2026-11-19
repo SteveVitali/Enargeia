@@ -94,6 +94,7 @@ def generated():
         "method": bootstrap["method"],
         "path": bootstrap["path"],
         "parameters": params,
+        "policyEpoch": bootstrap["definitions"]["Wire_arch_c01_4"]["properties"]["policy_epoch"],
         "security": api["security"],
         "response": next(iter(api["responses"]["200"]["content"])),
         "problem": next(iter(api["responses"]["default"]["content"])),
