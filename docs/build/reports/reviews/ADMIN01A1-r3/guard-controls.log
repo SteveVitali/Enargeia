@@ -1,0 +1,9 @@
+signin fixed status 0 sentinel False summary 1 passed in 4.65s
+signin before status 1 sentinel True summary 1 failed in 4.75s
+signin removed status 1 sentinel True summary 1 failed in 2.98s
+actor fixed status 0 sentinel False summary 1 passed in 8.56s
+actor before status 1 sentinel True summary 1 failed in 7.17s
+actor removed status 1 sentinel True summary 1 failed in 4.92s
+epoch fixed status 0 sentinel False summary 1 passed in 4.32s
+epoch before status 1 sentinel True summary 1 failed in 3.57s
+epoch removed status 1 sentinel True summary 1 failed in 1.45s

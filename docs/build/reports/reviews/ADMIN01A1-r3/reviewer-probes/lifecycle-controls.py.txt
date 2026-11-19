@@ -1,0 +1,24 @@
+from pathlib import Path
+import subprocess as sp,sys,os
+root=Path.cwd();p=root/'.venv/review3/copy';rel='engine/foundation/fund03/identity.py';f=p/rel;src=(root/rel).read_text();assert f.read_text()==src
+env={**os.environ,'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1'}
+old=sp.check_output(['git','show','3f15f864:'+rel]).decode()
+runs=[
+ ('reset initiation','test_ordinary_reset_request_suppresses_ineligible_delivery[role]','request_password_reset','or self._eligible_owner(principal) is None','or self._sole_membership(principal) is None'),
+ ('before hash','test_reset_requires_eligible_owner_before_hash_and_at_commit[False-role]','complete_password_reset','self._require_reset_owner(self._principals[challenge.principal_id], challenge)','pass'),
+ ('after hash','test_reset_requires_eligible_owner_before_hash_and_at_commit[True-role]','complete_password_reset','self._require_reset_owner(principal, challenge)','pass'),
+ ('both forms of replay','test_historical_account_effect_needs_a_current_owner','_wire_challenge','or self._eligible_owner(principal) is None','or self._sole_membership(principal) is None'),
+ ('session refresh','test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]','_live_credential','or self._eligible_owner(principal) is not membership','or membership.role != "tenant_owner"'),
+ ('context recheck','test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]','_current','self._eligible_owner(p) is not m','m is None'),
+ ('step-up current principal','test_step_up_cannot_rotate_with_a_replaced_verifier','reauthenticate','            principal = self._principals[cred.principal_id]\n            if not ok','            if not ok'),
+]
+for name,test,method,a,b in runs:
+ start=src.index('    def '+method+'(');end=src.index('\n    def ',start+9)
+ assert src[start:end].count(a)==1
+ mutant=src[:start]+src[start:end].replace(a,b)+src[end:]
+ for label,value in [('fixed',src),('before',old),('removed',mutant)]:
+  try:
+   f.write_text(value)
+   q=sp.run([sys.executable,'-c',"import sys,pathlib,pytest;from engine.foundation.fund03 import identity; assert pathlib.Path(identity.__file__).resolve().is_relative_to(pathlib.Path.cwd());sys.exit(pytest.main(sys.argv[1:]))",'-q','--tb=line','--show-capture=no','tests/engine/admin/admin01a1/test_owner_eligibility.py::'+test],env=env,cwd=p,text=True,capture_output=True)
+   print(name,label,q.returncode,'effect sentinel', 'ineligible owner reached forbidden effect' in q.stdout,q.stdout.splitlines()[-1],flush=True)
+  finally:f.write_text(src)

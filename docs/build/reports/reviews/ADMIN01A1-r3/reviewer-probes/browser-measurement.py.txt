@@ -1,0 +1,19 @@
+from pathlib import Path
+import subprocess as sp,os,sys
+r=Path.cwd();p=r/'.venv/review3/browser';f=p/'frontend';node=Path.home()/'.nvm/versions/node/v26.13.0/bin'
+env={**os.environ,'PATH':f'{node}:'+os.environ['PATH'],'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1'}
+css=f/'src/workbench.css'; assert css.read_bytes()==(r/'frontend/src/workbench.css').read_bytes()
+test=f/'tests/shell.spec.ts';t=test.read_text()
+for a,b in [
+ ('expect(bounds!.height)', 'console.log("account metric", name, scale, await fontSize(), bounds?.width, bounds?.height);\n    expect(bounds!.height)'),
+ ('expect(await font()).toBe(originalFont * 2);','console.log("shell 200%", originalFont, await font(), originalHeight, (await palette.boundingBox())!.height);\n      expect(await font()).toBe(originalFont * 2);'),
+ ('const longID =','console.log("320px layout", await holder.evaluate(() => [innerWidth, document.documentElement.scrollWidth]));\n      const longID =')]:
+ assert t.count(a)==1;t=t.replace(a,b)
+test.write_text(t)
+for label,source in [('pinned',(r/'frontend/src/workbench.css').read_bytes()),('baseline',sp.check_output(['git','show','3f15f864:frontend/src/workbench.css']))]:
+ try:
+  css.write_bytes(source);sp.run(['npm','run','build'],cwd=f,env=env,capture_output=True,check=True)
+  q=sp.run(['npx','--no-install','playwright','test','--grep','same browser account lifecycle'],cwd=f,env=env,text=True,stdout=sp.PIPE,stderr=sp.STDOUT)
+  print(label,q.returncode,*[l for l in q.stdout.splitlines() if any(v in l for v in ['account metric','320px layout','shell 200%','Received:', 'Mounted HTML','passed ('])],sep='\n',flush=True)
+ finally:css.write_bytes((r/'frontend/src/workbench.css').read_bytes())
+test.write_bytes((r/'frontend/tests/shell.spec.ts').read_bytes())

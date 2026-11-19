@@ -1,0 +1,11 @@
+import pathlib,sys,subprocess as sp,ast,os
+r=pathlib.Path.cwd();p=r/'.venv/review3/copy';f='tests/engine/data/data00f0/test_repair01c_second_audit.py';source=(r/f).read_text()
+def target(s):
+ return ast.get_source_segment(s,next(n for n in ast.parse(s).body if getattr(n,'name','')=='test_a_shared_container_row_is_refused_quickly_through_the_adapter'))
+old=target(sp.check_output(['git','show','3f15f864:'+f],text=True))
+try:
+ (p/f).write_text(source.replace(target(source),old))
+ cmd="import pathlib,sys,pytest;from tests.engine.data.data00f0 import test_repair01c_second_audit as m;assert pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path.cwd());sys.exit(pytest.main(sys.argv[1:]))"
+ q=sp.run([sys.executable,'-c',cmd,'-q','--tb=line','--show-capture=no',f+'::test_shared_row_writer_can_finish_before_parent_reads'],cwd=p,env={**os.environ,'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1'},capture_output=True,text=True)
+ print('actual baseline function',q.returncode,'JSONDecodeError', 'JSONDecodeError' in q.stdout,q.stdout.splitlines()[-1])
+finally:(p/f).write_text(source)

@@ -1,0 +1,22 @@
+{
+  "at_preparation": "2026-11-19T00:27:57Z",
+  "control_dir": "/tmp/enargeia-admin01a1-repair3-20261119T002757Z",
+  "workspace": "/Users/stevenvitali/Enargeia",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 repair3 R3-01\u201308",
+  "actual_window_attestation_pending": false,
+  "phase": "fresh worker active; attested; awaiting committed release",
+  "admission_total": 660059,
+  "runtime_attestation": {
+    "at": "2026-11-19T00:31:32Z",
+    "thread_id": "01a1f136-0763-7051-8069-d204157b978b",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "3333e1c56ee663833b0ee96586c121ac7fda90a5",
+    "actual_server_effort_independently_verified": false,
+    "disk_available_bytes": 31373475840
+  }
+}

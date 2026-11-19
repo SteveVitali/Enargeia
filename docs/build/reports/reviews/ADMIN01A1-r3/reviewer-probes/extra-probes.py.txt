@@ -1,0 +1,7 @@
+import os,subprocess as sp,pathlib,sys
+r=pathlib.Path.cwd();p=r/'.venv/review3/copy'
+env={**os.environ,'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1'}
+body="import pathlib,pytest,sys; from engine.foundation.fund03 import identity; assert pathlib.Path(identity.__file__).resolve().is_relative_to(pathlib.Path.cwd()); sys.exit(pytest.main(sys.argv[1:]))"
+for case in ['test_history_requires_existing_principal_and_exact_verifier[missing_principal]','test_history_requires_existing_principal_and_exact_verifier[changed_verifier]','test_generic_initiation_with_unresolvable_mailbox_evidence']:
+    proc=sp.run([sys.executable,'-c',body,'-q','--tb=line','--show-capture=no','tests/engine/admin/admin01a1/test_reviewer_r3.py::'+case],cwd=p,env=env,text=True,capture_output=True)
+    print(case,proc.returncode,'KeyError' in proc.stdout,'protected effect reached' in proc.stdout,'AttributeError' in proc.stdout,proc.stdout.splitlines()[-1],flush=True)

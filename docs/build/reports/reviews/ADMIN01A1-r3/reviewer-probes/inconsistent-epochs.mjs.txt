@@ -1,0 +1,9 @@
+import {WorkbenchClient} from '../../frontend/src/client.ts';
+const ref={kind:'fixture',id:'synthetic',schema_uri:'fixture'};
+const descriptor={capability_id:'ARCH-C01',schema_digest:'a'.repeat(64),operations:[],ui_route:'/workbench/operations',producer_contract_ref:ref,current_policy_epoch:'prior',feature_state:'disabled'};
+for(const epoch of ['prior','changed']){
+const page={items:[descriptor],next_cursor:null,snapshot_ref:ref,completeness:'complete_in_frame',omission_codes:[],policy_epoch:epoch};
+const c=new WorkbenchClient('local','local',async()=>Response.json(page));
+const {status}= (await Promise.allSettled([c.capabilities()]))[0];
+console.log('same epoch',epoch===descriptor.current_policy_epoch,'page',status,'observation',Boolean(c.observation('arch_c01_4')));
+}

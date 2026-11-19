@@ -1,0 +1,10 @@
+import {WorkbenchClient} from '../../frontend/src/client.ts';
+const page={items:[],next_cursor:null,snapshot_ref:{kind:'fixture',id:'synthetic',schema_uri:'fixture'},completeness:'complete_in_frame',omission_codes:[],policy_epoch:'one'};
+const problem={type:'urn:enargeia:engine:error',status:404,code:'absent',detail:'Absent',request_id:'fixture',operation_id:'arch_c01_4',retryable:false,next_operation_ids:[],field_errors:[]};
+for(const status of [403,404]){
+ let calls=0, invalidated=0;
+ const c=new WorkbenchClient('fixture','fixture',async()=>++calls===1?Response.json(page):new Response(JSON.stringify({...problem,status}),{status,headers:{'Content-Type':'application/problem+json'}}),{stage:'O208',version:'fixture'});
+ await c.capabilities();let displayed=true;c.onAuthorityChange(()=>{invalidated++;displayed=false});
+ try {await c.registration()}catch{}
+ console.log({status,invalidated,observationCleared:!c.observation('arch_c01_4'),displayed});
+}

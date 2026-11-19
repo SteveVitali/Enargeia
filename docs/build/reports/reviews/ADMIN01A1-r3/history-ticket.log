@@ -1,0 +1,3 @@
+check-history: range 97cb4401..HEAD (97cb4401fb99..2027ee24bc81) in /private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree
+  ✓ no violations (0 warning(s); 67 record date(s), 27706 changed protected line(s) judged)
+  JSON: /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T//build-memory-history.2MYPnIzD

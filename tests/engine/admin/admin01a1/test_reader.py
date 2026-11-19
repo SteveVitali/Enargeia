@@ -92,7 +92,7 @@ def reader(mount, client):
         ("purpose", "other", 404),
         ("operations", frozenset(), 403),
         ("permissions", frozenset({"engine.operations.lookup"}), 403),
-        ("policy_epoch", "", 404),
+        ("policy_epoch", "", 503),
         ("policy_permits", False, 503),
         ("retention_permits", False, 503),
         ("lineage_complete", False, 503),
@@ -475,7 +475,7 @@ class TextSubclass(str):
     pass
 
 
-@pytest.mark.parametrize("value", [True, 17, {}, TextSubclass("epoch"), "x" * 257])
+@pytest.mark.parametrize("value", [None, True, 17, {}, TextSubclass("epoch"), "x" * 257])
 def test_malformed_epoch_refuses_before_metadata_lookup(reader, monkeypatch, value):
     provider, get = reader
     provider.scope = replace(provider.scope, policy_epoch=value)
@@ -483,7 +483,7 @@ def test_malformed_epoch_refuses_before_metadata_lookup(reader, monkeypatch, val
         provider, "visible_capabilities", lambda *_: pytest.fail("metadata lookup reached")
     )
     reply = get()
-    assert reply.status_code in {404, 503}
+    assert reply.status_code == 503
     assert b'"items"' not in reply.content
 
 
@@ -641,7 +641,7 @@ def test_epoch_rechecked_before_releasing_prepared_bytes(reader, monkeypatch, bo
 
         monkeypatch.setattr(production.RegistrationRead, "response", changed)
         response = get()
-        assert response.status_code in {404, 503} and b'"items"' not in response.content
+        assert response.status_code == 503 and b'"items"' not in response.content
     else:
         monkeypatch.setattr(
             production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64)
@@ -716,3 +716,25 @@ def test_malformed_current_proof_is_unavailable_before_protected_serialization(
     monkeypatch.setattr(production.json, "dumps", before_bytes)
     response = get()
     assert response.status_code in {404, 503} and b'"items"' not in response.content
+
+
+def test_unknown_epoch_cannot_disclose_an_inaccessible_subject(reader, monkeypatch):
+    provider, get = reader
+    provider.scope = replace(provider.scope, realm="elsewhere", policy_epoch=None)
+    monkeypatch.setattr(
+        provider, "visible_capabilities", lambda *_: pytest.fail("metadata lookup reached")
+    )
+    response = get()
+    assert response.status_code == 404 and response.json()["code"] == "absent"
+
+
+def test_missing_policy_epoch_is_unavailable_after_exact_binding(reader, monkeypatch):
+    provider, get = reader
+    provider.scope = replace(provider.scope, policy_epoch="😀" * 256)
+    assert get().status_code == 200
+    object.__delattr__(provider.scope, "policy_epoch")
+    monkeypatch.setattr(
+        provider, "visible_capabilities", lambda *_: pytest.fail("metadata lookup reached")
+    )
+    response = get()
+    assert response.status_code == 503 and response.json()["code"] == "current_authority_unknown"

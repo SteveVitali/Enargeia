@@ -1,0 +1,35 @@
+import json,re
+from pathlib import Path
+import pytest
+from engine.foundation.fund03.identity import SafeFailure
+from engine.admin.admin01a1 import accounts
+from .test_mount import active,post,form,MAILBOX,PASSWORD
+from .conftest import T0
+
+def test_adapter_semantics_matrix(mount,client,monkeypatch):
+    source=Path(__file__).resolve().parents[4]/"docs/design/platform_v0_5/account.openapi.json"
+    schema=json.loads(source.read_bytes())["components"]["schemas"]["AccountError"]
+    expected={400:"invalid_request",401:"authentication_failed",403:"proof_required",409:"already_processed",410:"expired",429:"rate_limited",503:"current_authority_unavailable"}
+    assert set(expected.values())|{"stale_generation"}==set(schema["properties"]["code"]["enum"])
+    for path,idx,method,data,target in [
+        ("/signup",0,"request_signup",{"email":MAILBOX,"password":PASSWORD},"account-form"),
+        ("/verify",0,"verify_mailbox_token",{"token":"x"*43},"account-form"),
+        ("/signin",0,"login",{"email":MAILBOX,"password":PASSWORD},"account-form"),
+        ("/recover",0,"request_ordinary_reset",{"email":MAILBOX},"account-form"),
+        ("/recover",1,"reset_password_token",{"token":"x"*43,"new_password":PASSWORD},"password-form"),
+        ("/workbench/reauth",0,"reauthenticate",{"password":PASSWORD},"account-form"),
+        ("/workbench/logout",0,"logout",{},"account-form")]:
+        if path.endswith("reauth"): active(mount,client)
+        fields={**form(client,path,idx),**data}
+        for status,code in [*expected.items(),(409,"stale_generation")]:
+            with monkeypatch.context() as patch:
+                def refused(*args,**kw):raise SafeFailure(code,status)
+                patch.setattr(mount.identity,method,refused)
+                reply=post(client,path,fields)
+                assert reply.status_code==status
+                markup=reply.content.decode()
+                assert f'data-code="{code}"' in markup and re.search(r'Request ID: req_[a-f0-9]{32}',markup)
+                assert f'href="#{target}"' in markup and f'id="{target}" tabindex="-1"' in markup
+                assert 'no-store' in reply.headers['Cache-Control']
+        middleware=post(client,path,{**fields,"csrfmiddlewaretoken":""})
+        assert middleware.status_code==403 and middleware.json()=={"code":"csrf_rejected"}

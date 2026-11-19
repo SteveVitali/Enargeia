@@ -836,3 +836,190 @@ test("an authority subscriber can close the session before a replacement page is
   );
   assert.equal(client.observation("arch_c01_4"), undefined);
 });
+
+test("registration 404 retires the shared scope and stops the actual poll", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  for (const [media, body] of [
+    [
+      "application/problem+json",
+      JSON.stringify({
+        type: "urn:enargeia:engine:error",
+        status: 404,
+        code: "absent",
+        request_id: "fixture",
+        detail: "Absent",
+        operation_id: null,
+        retryable: false,
+        next_operation_ids: [],
+        field_errors: [],
+      }),
+    ],
+    ["application/problem+json", "{"],
+    ["application/problem+json", "{}"],
+    ["text/html", "untyped"],
+  ] as const) {
+    const doc = Object.assign(new EventTarget(), { hidden: false });
+    let requests = 0;
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async (path) => {
+        requests++;
+        return path === "/workbench/registration"
+          ? new Response(body, {
+              status: 404,
+              headers: { "Content-Type": media },
+            })
+          : json(wire);
+      },
+      { stage: "O208", version: "fixture" },
+    );
+    let displayed = !!(await client.capabilities());
+    let notices = 0;
+    client.onAuthorityChange(() => {
+      notices++;
+      displayed = false;
+      assert.equal(client.observation("arch_c01_4"), undefined);
+    });
+    let reportFailure!: (error: unknown) => void;
+    const failure = new Promise<unknown>((resolve) => {
+      reportFailure = resolve;
+    });
+    let polls = 0;
+    const stop = poll(
+      async () => {
+        polls++;
+        await client.registration();
+        return { state: "unexpected", terminal: false, retryAfter: 0 };
+      },
+      () => assert.fail("scope lost"),
+      reportFailure,
+      doc,
+    );
+    try {
+      const error = await failure;
+      assert.ok(error instanceof ReadError);
+      assert.equal(error.status, 404);
+      assert.equal(
+        error.problem?.code,
+        body.includes("request_id") ? "absent" : undefined,
+      );
+      assert.equal(notices, 1);
+      assert.equal(displayed, false);
+      doc.dispatchEvent(new Event("visibilitychange"));
+      t.mock.timers.tick(10000);
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(polls, 1);
+      await assert.rejects(client.capabilities(), ReadError);
+      assert.equal(requests, 2);
+    } finally {
+      stop();
+    }
+  }
+});
+
+test("an absent individual page preserves registration authority", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async (path) =>
+      path === "/workbench/registration"
+        ? json({ ...binding, items: [], policy_epoch: "epoch" })
+        : new Response(null, { status: 404 }),
+    binding,
+  );
+  await client.registration();
+  const initial = client.observation("registration");
+  let notices = 0;
+  client.onAuthorityChange(() => notices++);
+  await assert.rejects(client.capabilities(), ReadError);
+  assert.ok(initial);
+  assert.equal(client.observation("registration"), initial);
+  assert.equal(notices, 0);
+  assert.equal((await client.registration()).policy_epoch, "epoch");
+});
+
+test("registration and capability pages agree on the Unicode scalar epoch limit", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  for (const n of [256, 257]) {
+    const epoch = "😀".repeat(n);
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async (path) =>
+        json(
+          path === "/workbench/registration"
+            ? { ...binding, policy_epoch: epoch, items: [] }
+            : { ...wire, policy_epoch: epoch },
+        ),
+      binding,
+    );
+    for (const read of [
+      () => client.registration(),
+      () => client.capabilities(),
+    ]) {
+      if (n === 256) assert.equal((await read()).policy_epoch, epoch);
+      else await assert.rejects(read(), ReadError);
+    }
+  }
+});
+
+test("the list reader bounds actual streamed UTF-8 bytes and cancels an oversized body", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  const encoder = new TextEncoder();
+  const limit = 1024 * 1024;
+  for (const registration of [false, true]) {
+    const page = registration
+      ? { ...binding, items: [], policy_epoch: "😀" }
+      : { ...wire, policy_epoch: "😀" };
+    for (const length of [limit, limit + 1]) {
+      for (const declared of [undefined, "8"]) {
+        const text = JSON.stringify(page);
+        const encoded = encoder.encode(
+          text + " ".repeat(length - encoder.encode(text).length),
+        );
+        const emojiByte = encoded.indexOf(0xf0);
+        const chunks = [
+          encoded.slice(0, emojiByte + 1),
+          encoded.slice(emojiByte + 1, limit),
+          encoded.slice(limit),
+        ];
+        let cancelled = false;
+        const client = new WorkbenchClient(
+          "scope",
+          "csrf",
+          async () => {
+            const headers = new Headers({ "Content-Type": "application/json" });
+            if (declared !== undefined) headers.set("Content-Length", declared);
+            const stream = new ReadableStream<Uint8Array>(
+              {
+                pull(controller) {
+                  const chunk = chunks.shift();
+                  if (chunk) controller.enqueue(chunk);
+                  else controller.close();
+                },
+                cancel() {
+                  cancelled = true;
+                },
+              },
+              { highWaterMark: 0 },
+            );
+            return new Response(stream, { headers });
+          },
+          binding,
+        );
+        const result = registration
+          ? client.registration()
+          : client.capabilities();
+        if (length <= limit || registration) {
+          assert.equal((await result).policy_epoch, page.policy_epoch);
+          assert.equal(cancelled, false);
+        } else {
+          await assert.rejects(result, /response bound/);
+          assert.equal(cancelled, true);
+        }
+      }
+    }
+  }
+});

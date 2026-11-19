@@ -1,0 +1,23 @@
+/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh: line 435: printf: write error: Broken pipe
+perl: warning: Setting locale failed.
+perl: warning: Please check that your locale settings:
+	LC_ALL = "C.UTF-8",
+	LC_CTYPE = "C.UTF-8",
+	LC_TERMINAL = "iTerm2",
+	LANG = "en_US.UTF-8"
+    are supported and installed on your system.
+perl: warning: Falling back to a fallback locale ("en_US.UTF-8").
+check-build-memory: /private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree (guards marker: on)
+  ✓ no violations (11 warning(s))
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-ADMIN-0001 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-ADMIN-0002 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-ADMIN-0004 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-ADMIN-0020 but the manifest index assigns it to 'ADMIN01A2'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-ADMIN-0021 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-ELE-0007 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-EPI-0001 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-EPI-0005 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-P2-ONT-0008 but the manifest index assigns it to 'ADMIN01A1'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-UX-0500 but the manifest index assigns it to 'ADMIN01A2'
+    ~ reqindex: ticket 115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md stamps REQ-UX-0501 but the manifest index assigns it to 'ADMIN01A2'
+  JSON: /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T//build-memory-check.BEWG7s5W

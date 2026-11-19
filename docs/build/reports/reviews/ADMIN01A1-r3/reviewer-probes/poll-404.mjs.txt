@@ -1,0 +1,10 @@
+import {poll,WorkbenchClient} from '../../frontend/src/client.ts';
+async function observe(media){
+ const binding={stage:'O208',version:'fixture'};
+ let calls=0, failures=[];
+ const problem={type:'urn:enargeia:engine:error',status:404,code:'absent',detail:'Absent',request_id:'fixture',operation_id:'arch_c01_4',retryable:false,next_operation_ids:[],field_errors:[]};
+ const c=new WorkbenchClient('fixture','fixture',async()=>{calls++;return new Response(media==='text/html'?'Absent':JSON.stringify(problem),{status:404,headers:{'Content-Type':media}})},binding);
+ const stop=poll(async fresh=>{await c.registration(fresh);throw Error('unexpected fixture success')},()=>{},e=>failures.push(e.status),Object.assign(new EventTarget(),{hidden:false}));
+ await new Promise(r=>setTimeout(r,2300));stop();c.close();return {media,calls,failures};
+}
+console.log(await Promise.all(['text/html','application/problem+json'].map(observe)));

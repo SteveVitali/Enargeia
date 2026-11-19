@@ -499,3 +499,95 @@ PR [#25](https://github.com/SteveVitali/Enargeia/pull/25) targets main. The repa
 Closed: 2026-11-18T23:37:20Z
 Harness: codex-cli/gpt-6.2-astra/headless
 Runtime: gpt-6.2-astra and high effort configured/reported, effective window 828400. Server effort and billed usage remain independently unverified. The coordinator owns the fresh affected recheck and separate blind audit over the full A1 diff. ADMIN01A2 remains held.
+
+## Independent review round 3 repair · 2026-11-19T00:42:01Z
+
+Harness codex-cli/gpt-6.2-astra/headless, high configured, effective window 828400. Server effort independently unverified. Pinned implement-spec and self-review at e981ec57. Code baseline 2027ee24, resume HEAD 8df3d054. Operate on existing r2, follow-up to main. Coordinator owns the later recheck and blind audit (F-027).
+
+#### Repair plan and acceptance matrix
+
+| Findings | Change and decisive evidence planned |
+|---|---|
+| R3-01 | Prepare generation increments and surviving credential bindings under the FUND03 lock. Exercise a missing former tenant and missing credential dependencies in the preparation function, prove fixed-path preparation precedes consumption, and verify advancement on a valid reset including former tenants. |
+| R3-02/03 | Resolve verifier index and exact proof at one owner lookup. Exercise mismatched proof at that lookup, current fresh and historical positives (including after expiry), and closed HTTP outcomes for missing principal or malformed evidence. |
+| R3-04 | Compare authenticator and retained-context results immediately before, at and after idle expiry. Preserve absolute expiry and verify a refused use cannot refresh the clock. |
+| R3-05 | Preserve absent on a wrong subject and use unavailable for a missing policy epoch after binding. Drive before lookup, at buffered release and at chunk boundaries. |
+| R3-06/07 | Preserve shared-client notifications and physical polling stops on registration scope loss, including untyped refusals. Check that an individual absent resource keeps the shared scope. Compare both surfaces at 256/257 Unicode scalars, and streamed capability-list responses at 1 MiB and one byte over with multibyte text and inaccurate/absent length. |
+| R3-08 | Measure the actual linked and applied CSS, preserve the target and reflow assertions, and drive a deliberately delayed stylesheet on the mounted browser. |
+| A1 AC1–5 | Retain original exact sources, three catalog stages and all owned/contributing obligations from the preceding tables. Verify isolated positive/adverse cases, full frozen tree PG/Node/Chromium, default owned teardown, clean-tree lint, interactive observations, tree/history and exact PR/CI. Existing H101, H105, ADMIN02 and composed gates retain their assigned owners. |
+
+The coordinator accepted pure validation/preparation mutation tests plus fixed-path no-effect instrumentation for R3-01/02. Full vulnerable redemption and historical receipt-release baselines are excluded. The independent baseline is red on the pre-style Chromium measurement.
+
+### Round-three dispositions and gap analysis · 2026-11-19T01:07:06Z
+
+The original-first recheck failed on 2027ee24. Its full local suite passed Python and Node, then failed Chromium at an 18px unstyled link. Its unchanged browser rerun failed again. The following dispositions describe the author's isolated repair and evidence.
+
+| Finding | Disposition and evidence |
+|---|---|
+| R3-01 | Ordinary reset now prepares the complete generation update after hashing, under the same lock as consumption. Pure preparation refuses unresolved former tenants, missing credential dependencies, replaced or misbound owners, and malformed counters. An injected preparation refusal at the mounted reset leaves the challenge, verifier, receipt count and generation unchanged. A valid reset advances both distinct tenants, including a former tenant, once. The additional live owner check preserved the neighboring principal's generation and rebound its surviving credential, revoked the reset owner's old session, rejected both old contexts, acknowledged the exact post-expiry retry and allowed separate sign-in. The new preparation-before-consumption guarantee applies to ordinary password reset. |
+| R3-02 | Fresh and historical paths share the indexed request ID, purpose and constant-time stored-verifier check. Pure owner tests reject a mismatched verifier, wrong ID/purpose and invalid verifier shape. Fixed-path instrumentation checks all eight public/restricted, fresh/replay and verification/reset combinations. Historical positives still acknowledge the committed result after expiry. The consumed effect remains one-time. |
+| R3-03 | Missing principals produce the declared 403 proof error on mounted fresh and repeated verification/reset. A nonmapping evidence row or unresolvable evidence reference preserves ordinary initiation's 202, with zero fixture deliveries. Fail-before on the original owner and removal of the specific owner checks produced the expected test failures. The adapters keep their existing error mapping. |
+| R3-04 | Current authorization and the authenticator agree at idle deadline minus one second, exactly at the deadline, and one second after. The original and strict-greater-than variants reached the first-refresh sentinel at the exact boundary. The fixed owner refuses it before touch. |
+| R3-05 | An exact bound scope with absent, malformed or oversized epoch receives 503. Wrong realm plus unknown epoch receives 404. The 256-scalar positive is served. Existing pre-lookup, pre-buffer and chunk-stop tests retain their guards. Removing the epoch check reaches the metadata or release sentinel. Original 404 behavior fails the source status oracle. |
+| R3-06 | Registration 404 clears both observations, notifies the subscriber, closes the shared scope and stops the actual poll. A valid Problem, invalid JSON, wrong shape and HTML all exercise the refusal. An untyped refusal retains only a safe status. A missing individual page preserves registration and its consumer. Copied-client controls independently changed notification, terminal-status handling, parse failure, media refusal and resource/scope classification. Existing cross-surface ordering, visibility, coalescing, reentrancy and Retry-After cases remain. |
+| R3-07 | Registration takes the epoch bounds from the generated E201 capability-read schema. Both surfaces accept 256 supplementary Unicode scalars and refuse 257. The streaming list reader accepts 1,048,576 bytes and cancels at 1,048,577. The test splits a multibyte character over chunks and exercises absent and falsely small Content-Length. The local bootstrap retains its independent bound. Code-unit, missing-bound, list-size and bootstrap-size substitutions fail. |
+| R3-08 | The mounted helper now waits for the real linked stylesheet and flushes computed style before measuring. The new delayed-delivery case saw the unstyled link, then passed the original styled dimensions. Restoring the old measurement helper failed at 18px against 44px. Removing only the account target CSS also failed at 18px. Removing the long-ID wrapping rule failed the independent 320px reflow assertion. The real identifier, original 44px targets, actual doubled text, keyboard and axe journeys remain in the suite. |
+
+**Scope of the negative proofs.** Neither full defective ordinary redemption nor historical receipt release was executed on baseline or a disabled-guard implementation for R3-01/02. Static inspection of 2027ee24 found an effectful generation updater and no shared exact-proof lookup. Direct behavioral fail-before at the new pure functions does not exist on that baseline. The separately measured pure-owner removals and fixed-path wiring tests implement the accepted dispatch amendment. The independent original-first baseline remains separate evidence. Three temporary pure-lookup failure logs had synthetic proof strings withheld from pytest assertion diagnostics before archival. The comparisons, reached assertions and exits are retained.
+
+**Freeze and verification controls.** Nine final code/test/generator paths are identified by SHA-256 manifest 53ab4403eb1c8561ce5a2497f9c94d89620064fe32787015f7cbb5bb319f64ed. The copied modules resolved inside the validation worktree. The 43 selected control runs comprise four positive runs and 39 expected-negative runs, including baseline and restoration cases. Each change targeted the product predicate, transport, stylesheet or browser measurement described above. These are targeted controls, with overlap, rather than an aggregate mutation score. The separate catalog comparison reproduced all 1,434 HTTP associations in order with the original, O207 and O208 snapshots and 84 capabilities, 70 resources, 772 memberships, 478 operations and 28 inherited duties. All 44 separately varied source associations were detected. The documentary tools separately checked 23 envelope and 21 account substitutions. The original source, fixture and dependency bytes retain their previous identities.
+
+**Mechanical and design review.** Applied the pinned self-review checklist for diff hygiene, secret handling, generated code, failure boundaries, copy/resource teardown, caller compatibility and tests. The edits stay with FUND03, the registration reader and shared browser client. The generated wire projection matches the original schema. The supported browser, package pins, CSS and release tooling retain their original contracts. The design walk traced every current caller of the generation update, fresh versus historical proof eligibility, registration check ordering, the client notification/reset lifetime and streamed byte accounting. The CSS readiness check observes the actual sheet independently of target geometry. One overlapping assertion initially could pass via a second principal-identity check. The final test also exercises the map-key/row-ID predicate directly, and removal now fails there. An early TypeScript test-only use of Promise.withResolvers was replaced for the supported target. A transient Ruff line-length diagnostic was corrected by the formatter.
+
+**Interactive observations.** A fresh loopback fixture and Chromium 156.0.8078.4 performed signup (202), mailbox verification (200), separate ordinary password-setting request/completion (202/200, generation 2), explicit sign-in and keyboard continuation. The styled target measured 44×288 CSS pixels, with viewport/document widths 320/320. Served JS and CSS bytes matched the built files. Registration observed default refusal, injected positive parity for arch_c01_4 in HTTP and DOM, and renewed refusal without items (503/200/503). Actual H101/H105 and composed operational layers remain at the named successors.
+
+| Live 115a clause | Required and achieved layer, evidence and remaining duty |
+|---|---|
+| D1 and D3, AC1 | Engineered shell and catalog. Routes, six modules, original/effective source comparison and actual current-filtered read. The feature operation arch_c01_4 stays with FUND05. |
+| D2, AC1/2 | Engineered and fixture-verified ordinary account, cookie/CSRF and current identity through FUND03 and the mounted forms. D-FUND03-2 stays PARTIAL for ADMIN02. |
+| D4, AC1/2 | Engineered shared transport and fixture-level observer/poll/representation controls in client.test.ts and mounted shell. No second fetch authority or operational domain route. |
+| D5, AC2 | Engineered pins and fixture-level browser tests. The changed setup, original assertions and actual measurements are identified in ADR-039. |
+| D6, AC2 | Default PG teardown observed the owned container a28dbe3e66bf339777a74ac4599555adb64f61e10cfeef0862ad4a065e74948a and anonymous volume 959f0909ebe9918333a9952dee425c486ff0dc55e027504bc30e23867aac5a0b absent after the real pytest session. Removing only --volumes failed the command check, and the external-DSN isolation control passed. F-032's two subprocess readers retain their previous code. |
+| AC3 | Staging required. Injected positives remain met-engineered(D-ADMIN01A1-1). OPS01, FUND06, OPS02 then PROOF04 own actual control, storage, job, budget, effect and receipt proof. |
+| AC4 | Engineered routing. The eight A1 IDs and three contributions in this ledger's Requirement contributions table retain all their original layers. D-ADMIN01A1-2 retains actual H105 observation. D-FUND03-1 keeps H101, D-FUND03-3 and D-FUND02-1 keep their triggers. This client transports digests and does not trigger a second codec under D-FUND02-2. B22 keeps grants with the first actual writer. |
+| AC5 | The complete full-suite, tree/history and exact provider boundary results belong in the dated completion entries below. The fresh affected recheck and blind whole-diff audit belong to the coordinator. |
+
+The existing nine-invariant and per-operating-rule gap table continues to apply. In this round O203/O207/O208, single-owner control, installed projections and current release and generation checks were rechecked. The repaired code adds no writer or new producer, live data, external source action, hidden commercial activation or human gate. Clock, previous-PR reconciliation, status layer, F-027, B41/B43/B44, explicit staging, unchanged chain tip and full CAP/GATE/REC/DOC routing remain binding.
+
+### Final freeze, concurrency and test preservation · 2026-11-19T01:17:52Z
+
+The source-matched final manifest is reproduced below. Copied Python runs used PYTHONPATH set to the detached validation root and its own offline locked .venv. Both the import and the edited owner module resolved underneath that root. Node loaded the copied client by resolved module URL. Each browser fixture asserted its imported engine path in its own launched process. All nine files returned to the frozen hashes before worktree removal. The original editable import then resolved to /Users/stevenvitali/Enargeia/engine/__init__.py with UV_PROJECT_ENVIRONMENT unset.
+
+    a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955  engine/admin/admin01a1/reader.py
+    1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964  engine/foundation/fund03/identity.py
+    0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09  frontend/src/client.ts
+    986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb  frontend/src/wire.generated.ts
+    b0955b073d04e5363351cb83cc8666a55cf94df5037c650c0598996e1ac9e8b3  frontend/tests/client.test.ts
+    3d20fee959d20682708471d7da10338c4a4bd8f4cd9fb8612e1beac4f835c73e  frontend/tests/shell.spec.ts
+    53d50d353ded6ea008e6cab4bbb2ca68798500fd9f69efaa65047a5d6e8534fc  tests/engine/admin/admin01a1/test_owner_eligibility.py
+    0ded4659a344d3e3c4cb1de437c2998764061cbb408ca0ee564dd61259de1012  tests/engine/admin/admin01a1/test_reader.py
+    95b9979d2fb55621c5511150662e7e18759e090c9aab0e506c615ee499315e7e  tools/generate_workbench_wire.py
+
+The positive concurrency rerun observed two replacement-signup deliveries with one live redemption and no verifier or session, one winning password across public/restricted reset with different proposed passwords, and refusal of old sign-in proof when reset committed during verification. The last check guarded the first session-creation effect. The new credential worked afterward.
+
+AST comparison retained all 17 original owner-eligibility functions and all 19 original reader functions. Exactly the three reader tests listed in ADR-039 changed. The old client test file is a byte prefix of the final tests. The prior browser journeys and geometric assertions are byte-preserved after removing the stylesheet-readiness insertion and the appended delay case. The nine changed paths, four positive controls and 39 expected-negative controls are recorded in the worker evidence. Subject, policy, form and session tests use synthetic state only.
+
+### Final round-three local verification · 2026-11-19T01:24:38Z
+
+Full make test exited 0 on the final nine-file freeze 53ab4403eb1c8561ce5a2497f9c94d89620064fe32787015f7cbb5bb319f64ed. 1977 Python tests passed in 1352.51 seconds, including all 334 PostgreSQL tests. All 29 Node tests and all 4 pinned Chromium tests passed with zero skips. The three full mounted journeys measured 87602, 87604, 87604 compressed HTML/JS/CSS bytes against 153,600. The separate delayed-stylesheet test measured the same original target oracle.
+
+The isolated service used linux/amd64 postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4 with an 8 GiB tmpfs at /var/lib/postgresql, a random loopback port, no data volume and the supported ENARGEIA_TEST_PG_DSN. Credential provided: yes. The runner checked the 5 GB host floor throughout, removed its own container 83b7dc1e4e46e53a6b57abc53a8bf54155d0952ecd2718ace50029c66de5d4d2 and confirmed its absence. The separate default-harness container and its anonymous volume were also confirmed absent.
+
+Final clean detached make lint passed Ruff and formatting (179 files), strict mypy (81 sources), generated wire equality, TypeScript and ESLint. The removed worktree had its own locked offline environment. B35 teardown, session/realm behavior, valid concurrent replacement and exact source checks are recorded above.
+
+The earlier no-pull Docker attempt returned 125 before creating a container. The pinned image was then installed. The first full run on the earlier test freeze was intentionally interrupted (make process -15, wrapper 241) after a pure test gained the extra row-identity assertion. The runner confirmed its own container absent. Neither is counted green. The earlier 150-case Python and 29-case Node targeted passes, the exploratory delayed-CSS check and clean intermediate lint are separate from the final results.
+
+### Round-three worker close · 2026-11-19T01:31:53Z
+
+[PR #26](https://github.com/SteveVitali/Enargeia/pull/26) targets main with code commit e7e43d07c428ad219fa1acbb422be5413f36c127. The provider head and pushed branch matched the tested commit. The stack boundary read at 2026-11-19T01:31:36Z reported ci: pass #26@e7e43d0 (check 44436954520). The tree validator found zero violations and the 11 known superseded-parent 115 warnings. Both 7160dd7..e7e43d07 and 97cb4401..e7e43d07 passed with zero violations and zero warnings. PRs 23, 24 and 25 remain their original merged records.
+
+This records-only closeout receives its own pushed-head CI check. The coordinator retains the review hold for the fresh affected recheck and separate blind audit across the entire 97cb4401..final range. Layer fixture-verified for A1, injected composed positives engineered only.
+
+Closed: 2026-11-19T01:31:53Z
+Harness: codex-cli/gpt-6.2-astra/headless
+Runtime: same repair3 thread, high configured, effective window 828400, pre-close observed peak 453697 as of 2026-11-19T01:31:46Z. Revised complete-run estimate 662219 within the 700000 ceiling. Server-side effort and billed usage are independently unverified.

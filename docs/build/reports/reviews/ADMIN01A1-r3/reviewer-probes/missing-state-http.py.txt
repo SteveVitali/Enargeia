@@ -1,0 +1,19 @@
+import pathlib,pytest
+from tests.engine.admin.admin01a1.conftest import mount,client,T0
+from tests.engine.admin.admin01a1.test_mount import form,post,MAILBOX,PASSWORD
+from engine.foundation.fund03 import identity
+assert pathlib.Path(identity.__file__).resolve().is_relative_to(pathlib.Path.cwd())
+for condition in ('missing_principal','malformed_evidence'):
+ mp=pytest.MonkeyPatch();fx=mount.__wrapped__(mp);rt=next(fx);c=client.__wrapped__();c.raise_request_exception=False
+ try:
+  a=rt.identity;proof=a.begin_signup(MAILBOX,T0,'fixture')
+  key='ordinary-fixture-replay-key';ids=a.verify_mailbox(proof.code,PASSWORD,key,T0)
+  if condition=='missing_principal':
+   del a._principals[ids['principal_id']]
+   response=post(c,'/verify',{**form(c,'/verify'),'token':proof.code,'request_key':key})
+  else:
+   a._mailbox_evidence[a._principals[ids['principal_id']].verified_email_ref]=[]
+   mp.setattr(a,'_challenge',lambda *_:pytest.fail('delivery attempted'))
+   response=post(c,'/recover',{**form(c,'/recover'),'email':MAILBOX})
+  print(condition,'http',response.status_code,'adapter request ID',b'Request ID:' in response.content,'deliveries',len(rt.deliveries))
+ finally: fx.close();mp.undo()

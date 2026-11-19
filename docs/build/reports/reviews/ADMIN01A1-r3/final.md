@@ -1,0 +1,12 @@
+**FAIL — ADMIN01A1 repair2 at `2027ee24bc8181620d106de97370ee98964fe2c6`.** I rechecked all nine review2 items and froze eight findings before reading the author’s rationale. Two are major.
+
+- **Reset atomicity.** With a valid current owner and a revoked former membership whose tenant is missing, reset reached the challenge-consumption boundary before validating every tenant generation it would update. The probe stopped before mutation.
+- **Stale subscriber display.** A registration-scope 404 cleared the client’s cached observations but left another subscriber displaying its prior capability page. A malformed 404 also caused polling to retry.
+
+The six moderate findings cover replay-proof matching, account errors escaping as HTTP 500, disagreement at the exact idle deadline, unknown policy reported as absence, inconsistent client bounds, and browser-test timing. Visibility refresh, owned PostgreSQL teardown, adapter-produced diagnostics, and both subprocess readers passed their affected checks. [Per-item verdicts and bounded repairs](</private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/original-findings.md>)
+
+**Local verification was red.** Lint passed. All 1,940 Python tests, including 334 PostgreSQL cases, and all 25 Node tests passed. Chromium ran all three journeys with zero skips. Two passed and one measured an 18px account link against the 44px minimum. An unchanged browser rerun failed the same assertion in a different journey. Independent measurements showed all five account links reached 44px after stylesheet load and 64px at 200% text size. [Full report](</private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/review.md>)
+
+Hosted CI passed on the exact reviewed SHA and on the later coordinator-record head `7160dd7e`. All 19 reviewed product files matched. GitHub records the operator merging PR #25. The checkout remains clean, and the separate blind audit remains owed. [CI check](https://github.com/SteveVitali/Enargeia/actions/runs/44425623639/job/135229717994) · [Post-freeze reconciliation](</private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/reconciliation.md>)
+
+Original-findings SHA-256: `e25c2069ed7de896c57677f7fdda999956ad47c34258f3a5eb9da1827681b6ff`. Telemetry reported the requested `gpt-6.2-astra`, configured high effort, an effective window of 828,400 and no compaction. Server-side effort was independently unverifiable.

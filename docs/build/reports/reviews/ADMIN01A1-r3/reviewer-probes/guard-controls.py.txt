@@ -1,0 +1,35 @@
+import os,sys,pathlib,subprocess as sp
+r=pathlib.Path.cwd()
+p=r/'.venv/review3/copy'
+env=dict(os.environ,PYTHONPATH=str(p),PYTHONDONTWRITEBYTECODE='1')
+tests='tests/engine/admin/admin01a1/'
+owner='engine/foundation/fund03/identity.py'
+reader='engine/admin/admin01a1/reader.py'
+def run(path, node, tag, token):
+    data=(r/path).read_bytes()
+    probe="import pathlib,sys,pytest,engine; from engine.admin.admin01a1 import reader; from engine.foundation.fund03 import identity; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path.cwd()) for m in (engine,reader,identity)); sys.exit(pytest.main(sys.argv[1:]))"
+    for label in ['fixed','before','removed']:
+        if label=='fixed': code=data
+        elif label=='before': code=sp.check_output(['git','show','3f15f864:'+path])
+        else:
+            a,b=({'owner':('if enabled', ''),'signin':('if upgraded:', 'if upgraded:')}.get(tag,('','')))
+            if tag=='signin':
+                a='or membership is None\n                or principal.password_hash != encoded';b='or principal.password_hash != encoded'
+            elif tag=='actor':
+                a='not _wire_id(subject.actor) or subject.actor == scope.principal_id';b='subject.actor is None or subject.actor == scope.principal_id'
+            elif tag=='epoch':
+                a='or not _wire_id(scope.policy_epoch)';b='or not scope.policy_epoch'
+            assert data.count(a.encode())==1
+            code=data.replace(a.encode(),b.encode())
+        try:
+            (p/path).write_bytes(code)
+            result=sp.run([sys.executable,'-c',probe,'-q','--tb=line','--disable-warnings','--show-capture=no',tests+node],env=env,cwd=p,capture_output=True,text=True)
+            text=result.stdout+result.stderr
+            hit=token in text
+            print(tag,label,'status',result.returncode,'sentinel',hit,'summary',text.splitlines()[-1],flush=True)
+            if result.returncode!=(0 if label=='fixed' else 1) or (label!='fixed' and not hit):
+                print('diagnostic',text[-1200:],flush=True)
+        finally: (p/path).write_bytes(data)
+run(owner,'test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-role]','signin','ineligible owner reached forbidden effect')
+run(reader,'test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-initial]','actor','forbidden operation passed the release predicate')
+run(reader,'test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[17]','epoch','metadata lookup reached')

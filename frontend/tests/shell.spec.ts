@@ -61,6 +61,13 @@ async function checkAccountTarget(page: Page, name: string) {
   const link = page.getByRole("link", { name, exact: true });
   const fontSize = () =>
     link.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  await page.waitForFunction(() => {
+    const stylesheet = document.querySelector<HTMLLinkElement>(
+      'link[rel="stylesheet"][href="/workbench/assets/workbench.css"]',
+    )?.sheet;
+    return stylesheet && !stylesheet.disabled && stylesheet.cssRules.length > 0;
+  });
+  // Reading computed style flushes layout after the real linked sheet is installed.
   const initialFont = await fontSize();
   for (const scale of ["100%", "200%"]) {
     await page.evaluate((size) => {
@@ -456,3 +463,58 @@ for (const journey of [
     }
   });
 }
+
+test("account target is measured after a delayed linked stylesheet", async ({
+  page,
+  fixture,
+}) => {
+  await page.goto(fixture.origin + "/signup");
+  await page.getByLabel("Email").fill(randomUUID() + "@example.invalid");
+  await page.getByLabel("Password", { exact: true }).fill(randomUUID());
+  const cssPath = "/workbench/assets/workbench.css";
+  const requested = page.waitForRequest(
+    (r) => r.url() === fixture.origin + cssPath,
+  );
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    fixture.origin + cssPath,
+    async (route) => {
+      await held;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  try {
+    await page
+      .locator("form")
+      .evaluate((form: HTMLFormElement) => form.requestSubmit());
+    await requested;
+    await page.waitForFunction(
+      () => document.querySelector('[data-state="accepted"]'),
+      undefined,
+      { polling: 20 },
+    );
+    const link = page.getByRole("link", {
+      name: "Enter verification code",
+      exact: true,
+    });
+    expect(await link.evaluate((el) => getComputedStyle(el).display)).toBe(
+      "inline",
+    );
+    // Inject network latency only. The production journey measures when the CSSOM is ready.
+    const timer = setTimeout(release, 300);
+    try {
+      await checkAccountTarget(page, "Enter verification code");
+    } finally {
+      clearTimeout(timer);
+    }
+    expect(await link.evaluate((el) => getComputedStyle(el).display)).toBe(
+      "flex",
+    );
+  } finally {
+    release();
+  }
+});

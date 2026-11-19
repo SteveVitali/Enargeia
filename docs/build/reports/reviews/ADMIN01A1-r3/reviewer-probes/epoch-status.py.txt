@@ -1,0 +1,17 @@
+import pathlib,pytest
+from dataclasses import replace
+from engine.admin.admin01a1 import reader as product
+from tests.engine.admin.admin01a1.conftest import mount,client
+from tests.engine.admin.admin01a1.test_reader import reader
+assert pathlib.Path(product.__file__).resolve().is_relative_to(pathlib.Path.cwd())
+mp=pytest.MonkeyPatch(); fixture=mount.__wrapped__(mp);rt=next(fixture); c=client.__wrapped__();provider,get=reader.__wrapped__(rt,c);base=provider.scope
+try:
+ assert get().status_code==200
+ for changes in [{'realm':'elsewhere'},{'policy_epoch':None},{'policy_epoch':17},{'policy_permits':False}]:
+  provider.scope=replace(base,**changes)
+  def forbidden(*_):raise RuntimeError('before metadata access')
+  with mp.context() as ch:
+   ch.setattr(provider,'visible_capabilities',forbidden)
+   response=get()
+  print(tuple(changes),response.status_code,response.json()['code'],flush=True)
+finally: fixture.close();mp.undo()

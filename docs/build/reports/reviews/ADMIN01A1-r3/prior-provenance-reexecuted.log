@@ -1,0 +1,15 @@
+@tanstack/react-query 5.105.3 MIT 2026-11-02T20:39:13.878Z 16
+jsonc-parser 3.3.1 MIT 2024-06-24T21:12:45.445Z 877
+react 19.3.1 MIT 2026-10-14T16:47:15.290Z 35
+react-dom 19.3.1 MIT 2026-10-14T16:49:10.081Z 35
+@playwright/test 1.64.1 Apache-2.0 2026-10-14T11:58:13.696Z 35
+@types/node 24.19.2 MIT 2026-10-09T18:44:25.189Z 40
+@types/react 19.3.0 MIT 2026-09-09T18:08:49.750Z 70
+@types/react-dom 19.3.0 MIT 2026-09-09T18:07:51.886Z 70
+axe-core 4.14.0 MPL-2.0 2026-10-05T17:43:36.099Z 44
+esbuild 0.28.2 MIT 2026-08-08T20:00:55.454Z 102
+eslint 10.14.0 MIT 2026-10-30T14:12:27.179Z 19
+prettier 3.6.2 MIT 2025-06-27T02:53:53.185Z 509
+typescript 5.9.3 Apache-2.0 2025-09-30T21:19:38.784Z 414
+typescript-eslint 8.72.1 MIT 2026-10-26T17:09:43.677Z 23
+frozen lock roots and licenses checked 138 concrete nodes; every node has SHA512 True

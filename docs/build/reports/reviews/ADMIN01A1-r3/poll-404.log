@@ -1,0 +1,4 @@
+[
+  { media: 'text/html', calls: 2, failures: [ 502, 502 ] },
+  { media: 'application/problem+json', calls: 1, failures: [ 404 ] }
+]

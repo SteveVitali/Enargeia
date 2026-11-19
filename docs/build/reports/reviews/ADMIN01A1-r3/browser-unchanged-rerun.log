@@ -1,0 +1,52 @@
+npm --prefix frontend run build
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   271.1kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 71ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 3 tests using 1 worker
+
+(node:4026) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/shell.spec.ts:83:3 › same browser account lifecycle (4.4s)
+(node:23176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 830 ], [ 277648, 85585 ], [ 2690, 1142 ] ]
+  ✓  2 tests/shell.spec.ts:83:3 › holder changes browser (7.9s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 835 ], [ 277648, 85585 ], [ 2690, 1142 ] ]
+  ✓  3 tests/shell.spec.ts:83:3 › separate initiating person and mailbox holder (7.8s)
+
+
+  1) tests/shell.spec.ts:83:3 › same browser account lifecycle ─────────────────────────────────────
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 44
+    Received:    18
+
+      69 |     expect(await fontSize()).toBe(initialFont * (scale === "100%" ? 1 : 2));
+      70 |     const bounds = await link.boundingBox();
+    > 71 |     expect(bounds!.height).toBeGreaterThanOrEqual(44);
+         |                            ^
+      72 |     expect(bounds!.width).toBeGreaterThanOrEqual(44);
+      73 |   }
+      74 |   return link;
+        at checkAccountTarget (/private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree/frontend/tests/shell.spec.ts:71:28)
+        at /private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree/frontend/tests/shell.spec.ts:161:28
+
+    Error Context: test-results/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    tests/shell.spec.ts:83:3 › same browser account lifecycle ──────────────────────────────────────
+  2 passed (24.5s)
+make: *** [test-browser] Error 1

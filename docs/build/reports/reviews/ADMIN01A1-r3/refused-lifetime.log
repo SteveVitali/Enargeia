@@ -1,0 +1,12 @@
+{
+  status: 403,
+  invalidated: 1,
+  observationCleared: true,
+  displayed: false
+}
+{
+  status: 404,
+  invalidated: 0,
+  observationCleared: true,
+  displayed: true
+}
