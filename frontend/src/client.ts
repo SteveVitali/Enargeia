@@ -561,7 +561,7 @@ export class WorkbenchClient {
     }
     if (result.body.policy_epoch !== this.policyEpoch) {
       const previous = this.policyEpoch;
-      this.retireReads();
+      this.retireReads(lifetime);
       version = this.version;
       this.policyEpoch = result.body.policy_epoch;
       if (previous !== undefined)

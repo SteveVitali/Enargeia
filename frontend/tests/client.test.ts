@@ -539,22 +539,30 @@ test("a new current epoch discards earlier observations and in-flight reads", as
   const binding = { stage: "O208", version: "fixture-version" };
   let epoch = "first",
     hold = false;
+  let registrationSignal: AbortSignal | undefined;
+  let pendingSignal: AbortSignal | undefined;
   let finish!: (value: Response) => void;
   const client = new WorkbenchClient(
     "scope",
     "csrf",
-    async (url) => {
-      if (url === "/workbench/registration")
+    async (url, init) => {
+      assert.ok(init?.signal);
+      if (url === "/workbench/registration") {
+        registrationSignal = init.signal;
         return json({ ...binding, policy_epoch: epoch, items: [] });
-      if (hold)
+      }
+      if (hold) {
+        pendingSignal = init.signal;
         return new Promise<Response>((resolve) => {
           finish = resolve;
         });
+      }
       return json(wire);
     },
     binding,
   );
   await client.registration();
+  assert.equal(registrationSignal?.aborted, false);
   await client.capabilities();
   assert.equal(client.observation("arch_c01_4")?.status, 200);
   hold = true;
@@ -562,6 +570,8 @@ test("a new current epoch discards earlier observations and in-flight reads", as
   const refused = assert.rejects(pending, ReadError);
   epoch = "second";
   assert.equal((await client.registration()).policy_epoch, epoch);
+  assert.equal(registrationSignal?.aborted, false);
+  assert.equal(pendingSignal?.aborted, true);
   finish(json(wire));
   await refused;
   assert.equal(client.observation("arch_c01_4"), undefined);

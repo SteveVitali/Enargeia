@@ -47,3 +47,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-039](ADR-039-admin01a1-reset-atomicity-and-registration-refusal.md) | Atomic ordinary reset and registration scope loss | ADMIN01A1 | Accepted |
 | [ADR-040](ADR-040-admin01a1-generation-preflight-and-registration-invalidation.md) | Account generation changes and registration invalidation | ADMIN01A1 | Accepted |
 | [ADR-041](ADR-041-account-proof-and-registration-read-lifetime.md) | Account proof, replacement sessions and registration read lifetime | REPAIR01D | Proposed, B51 author work pending full verification and independent review |
+| [ADR-042](ADR-042-preserve-the-successful-epoch-read.md) | Preserve the successful fetch when establishing a policy epoch | REPAIR01D | Proposed, pending independent review |

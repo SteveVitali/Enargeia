@@ -25,3 +25,11 @@ The source contract is [115d](https://github.com/SteveVitali/Enargeia/blob/steve
 Requirement contributions are REQ-P2-EPI-0001, REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008, REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0002, REQ-P2-ADMIN-0004 and REQ-P2-ADMIN-0021. A2 retains REQ-UX-0500, REQ-UX-0501 and REQ-P2-ADMIN-0020. FUND03 retains REQ-SEC-0001 and REQ-SEC-0002.
 
 <!-- build-ticket: REPAIR01D -->
+
+## Registration fetch lifetime repair · 2026-11-19T22:31:11Z
+
+At `ea131ff3`, hosted run 44623213748 returned 200 for both registration requests, then Chromium could not retrieve the mounted body. A normal registration returned the expected JSON but aborted its own fetch signal. The client now keeps the controller for the read that establishes or changes the epoch and aborts obsolete reads. ADR-042 records the behavior and the added observations in the existing epoch-transition regression.
+
+The regression failed at the winning-signal assertion before the fix and passed afterward. It also observed the pending capability request being aborted before its late completion. The original same-browser journey passed 5/5 times at the base and 10/10 times after the fix with Playwright retries disabled. All checks at `shell.spec.ts:505`, including deep equality of the two response bodies after renewed sign-in, remain intact. A causal link between the old signal defect and the hosted CDP failure is plausible but unproven.
+
+On a separate exact copy, removing only the successful-read exemption made the same signal assertion fail. The intact copy passed. Fresh baseline and repaired full suites each passed 2,245 Python tests (334 PostgreSQL), 35 Node tests and 4 Chromium tests, with zero skips. Clean detached lint and both separate default-volume teardown checks passed. The earlier documentary checks cover the verified equal source, tool and oracle inputs only. F037, D-REPAIR01D-1 and the independent quality gates remain open. The coordinator retains the CODEORG01 hold.
