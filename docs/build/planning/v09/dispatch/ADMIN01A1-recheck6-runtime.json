@@ -7,7 +7,17 @@
   "context_window": 872000,
   "reviewed_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
   "role": "ADMIN01A1 fresh affected recheck6 ordinary retry",
-  "phase": "prepared; actual runtime pending",
-  "actual_window_attestation_pending": true,
-  "admission_total": 692631
+  "phase": "runtime attested; awaiting committed validation/push then release",
+  "actual_window_attestation_pending": false,
+  "admission_total": 692631,
+  "runtime_attestation": {
+    "at": "2026-11-19T04:30:56Z",
+    "thread": "01a1f210-a4ab-7521-b92a-c7d4a9c83403",
+    "reported_model": "gpt-6.2-astra",
+    "configured_reported_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+    "server_effort_independently_verified": false,
+    "disk_available_bytes": 14212931584
+  }
 }
