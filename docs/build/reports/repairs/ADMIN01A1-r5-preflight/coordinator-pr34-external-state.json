@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-19T05:31:47Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "pr": {
+    "headRefOid": "61fe40a1dde5364c1678049c159e6f507525054e",
+    "mergeCommit": {
+      "oid": "01896dce8595b8c7b0fc3f7db2c741da67577e1d"
+    },
+    "mergedAt": "2026-11-19T05:18:29Z",
+    "mergedBy": {
+      "id": "MDQ6VXNlcjQ5NTYzNTY=",
+      "is_bot": false,
+      "login": "SteveVitali",
+      "name": "Steven Vitali"
+    },
+    "state": "MERGED"
+  },
+  "main": "01896dce8595b8c7b0fc3f7db2c741da67577e1d",
+  "tree": "5be58e251769d2337a3a6c57534b711ee36f2ab5",
+  "trees_equal": true,
+  "main_is_chain_ancestor": false
+}

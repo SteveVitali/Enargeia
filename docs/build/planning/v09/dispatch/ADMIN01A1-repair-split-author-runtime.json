@@ -1,0 +1,13 @@
+{
+  "at_preparation": "2026-11-19T05:25:32Z",
+  "control_dir": "/tmp/enargeia-admin01a1-repair-split-author-20261119T052532Z",
+  "workspace": "/Users/stevenvitali/Enargeia",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 scoped repair split author",
+  "phase": "admitted; actual runtime attestation pending",
+  "actual_window_attestation_pending": true,
+  "coordinator_harness": "codex-desktop/model-not-exposed/coordinator",
+  "admission_total": 592048
+}

@@ -1,0 +1,149 @@
+"""Account exact delivered slices. Do not export session text, fixture values or credentials."""
+import hashlib,json,math,re,subprocess,sys
+from collections import defaultdict
+from pathlib import Path
+import tiktoken
+D=Path(__file__).parent
+root=Path.cwd()
+es=[tiktoken.get_encoding(n) for n in ('cl100k_base','o200k_base')]
+def tok(b):return max(len(e.encode(b.decode('utf-8','replace'),disallowed_special=())) for e in es)
+def sha(b):return hashlib.sha256(b).hexdigest()
+tele=json.loads((D/'telemetry.json').read_bytes())
+ad=json.loads((D/'admission.json').read_bytes())
+rendered=[]
+def addout(s):
+ if len(s)>39500:
+  # Some long single-item results are clipped again at presentation, including DEFERRALS.
+  # Retain conservative edge credit from the output; the displayed repair pages count in turn.
+  rendered.extend([s[:16500].encode(),s[-16500:].encode()])
+ else:rendered.append(s.encode())
+ try:j=json.loads(s)
+ except (ValueError, TypeError):return
+ def visit(v):
+  if isinstance(v,dict):
+   if isinstance(v.get('output'),str):addout(v['output'])
+   elif 'value' in v:visit(v['value'])
+  elif isinstance(v,list):
+   for a in v:visit(a)
+ visit(j)
+for line in Path(tele['session_path']).open():
+ rec=json.loads(line);x=rec.get('payload',{})
+ if rec['type']!='response_item':continue
+ if x.get('type')=='message' and x.get('role')=='user':
+  for a in x['content']:
+   if a.get('type')=='input_text': rendered.append(a['text'].encode())
+ if x.get('type') not in ('custom_tool_call_output','function_call_output'):continue
+ o=x.get('output',[])
+ if isinstance(o,str):addout(o);continue
+ if len(o)>3: o=o[:3]  # 16-page batch only the first two full data blocks were visibly delivered
+ for a in o:
+  if 'text' not in a:continue
+  t=a['text']
+  if rec['timestamp'][11:19]=='05:05:28' and 'No retention/cleanup' in t:
+   # Escaped shell output inside a truncated outer JSON array. Only observed
+   # exact text is creditable; the truncation marker breaks the substring match.
+   rendered.append(t.replace('\\n','\n').replace('\\"','"').encode())
+  if rec['timestamp'][11:19]=='05:06:49' and 'D-FUND03-4' in t and 'D-DATA00J0-2' in t:
+   # This displayed full first rows up to the start of FUND03-4 and the
+   # suffix from J0-2. The separate direct reads 75–76 and 77–91 bridge it.
+   rendered.append(t[:t.index('| D-FUND03-4 | Canonical gap')].encode())
+   rendered.append(t[t.index('| D-DATA00J0-2 | Standards-engine'):].encode())
+  addout(t)
+joined=b'\0'.join(rendered)
+items={}
+def add(name,b):
+ if isinstance(b,str):b=b.encode()
+ if name in items and items[name]!=b:raise ValueError(name)
+ items[name]=b
+def full(p):add(str(p),Path(p).read_bytes())
+for category in ('source','product','r6'):
+ body=''.join(p.read_text() for p in sorted((D/'read-pages').glob(category+'-*.txt')))
+ for entry in body.split('\nFILE ')[1:]:
+  name,txt=entry.split('\n',1);add(name,txt[:-1])
+# Source-text selections are in generated human-readable pages; exact bodies sourced from
+# the committed projection using existing section/symbol selectors.
+sys.path.insert(0,'docs/build/planning/v09/admin01a-split')
+import current_inputs as c
+for ident in ('008','009','014','015'):
+ p=next(Path('docs/adr').glob('ADR-'+ident+'-*'))
+ add(str(p)+' [Decision and Consequences]',c.select(p,('Decision','Consequences')))
+for ident in ('035','036','037','038','039','040'):
+ full(next(Path('docs/adr').glob('ADR-'+ident+'-*')))
+# F034 scoped ADR: timer/memoization decision and limits, independent of other repaired findings.
+p=next(Path('docs/adr').glob('ADR-028-*'));full(p)
+for name in ['AGENTS.md','docs/build/planning/v09/SETUP.md','docs/build/planning/v09/worker-context.md','docs/build/planning/v09/build-authorization-2026-11-16.md','docs/tickets/DEFERRALS.md','docs/build/BUILD_INDEX.md','docs/adr/README.md','Makefile','docs/build/planning/v09/admin01a-split/account-flow.md','docs/build/planning/v09/admin01a-split/reference-variants.md','docs/build/planning/v09/dispatch/ADMIN01A1-repair5.md','docs/build/planning/v09/dispatch/ADMIN01A1-repair5-runtime.json']:
+ full(name)
+for match in ('115_ADMIN01A__*','115a_ADMIN01A1__*'):full(next(Path('docs/tickets').glob(match)))
+for part in ['implement-spec/SKILL.md','self-review/SKILL.md','self-review/checklists/general.md']:full(Path('/Users/stevenvitali/agent-skills/skills')/part)
+for file,start,end in [('docs/planning/ACTIVE_WORK.md',1,83),('docs/planning/EXECUTION_PROTOCOL.md',54,140),('docs/planning/EXECUTION_PROTOCOL.md',235,None),('docs/tickets/00_MANIFEST.md',1,67),('docs/tickets/00_MANIFEST.md',177,232),('docs/tickets/00_MANIFEST.md',467,None),('docs/build/LEDGER.md',1,207),('docs/build/LEDGER.md',253,None)]:
+ ss=Path(file).read_bytes().splitlines(keepends=True);add(f'{file} lines {start}-{end or len(ss)}',b''.join(ss[start-1:end]))
+p=Path('docs/tickets/00_MANIFEST.md');add('manifest A1/A2 requirement rows',b''.join(b for b in p.read_bytes().splitlines(True) if b.startswith(b'- REQ-') and re.search(b'ADMIN01A[12]',b)))
+review=Path('docs/build/reports/reviews/ADMIN01A1-r6')
+for path in ('review.md','coverage.md','reconciliation.md','coordinator.md','final.md','verification-summary.json','original-findings.md'):
+ full(review/path)
+for r in ad['actual_additional_items']:
+ p=r['source']
+ if p.startswith('complete latest'):
+  diff=subprocess.check_output(['git','diff','4fa511c3','28c5fdad','--','engine','frontend','tests','tools','.github','.gitignore','.node-version','AGENTS.md','Makefile','pyproject.toml','uv.lock'])
+  assert sha(diff)==r['sha256']; add(p,diff);continue
+ if p.endswith('/artifacts.json'):continue # 143/143 byte/hash verified separately
+ if p not in items:full(p)
+rows=[];required=remaining=0
+for name,b in items.items():
+ # Prefer full-document matches, including terminal newline, and whole source lines or
+ # contiguous 256-byte segments for partial output. Uncertain edges are charged in full.
+ if b in joined: ranges=[[0,len(b)]] if b else []
+ else:
+  ranges=[];offset=0
+  # A matching anchor proves only a literal run. Extend to both ends so short lines
+  # and page boundaries receive credit. Never join noncontiguous tool outputs.
+  while offset<len(b):
+   width=min(96,len(b)-offset)
+   if width<40:break
+   anchor=b[offset:offset+width]
+   pos=joined.find(anchor)
+   if pos<0:
+    offset+=64;continue
+   best=(offset,offset+width)
+   while pos>=0:
+    ceiling=min(len(b)-offset,len(joined)-pos)
+    low,high=width,ceiling
+    while low<high:
+     mid=(low+high+1)//2
+     if b[offset:offset+mid]==joined[pos:pos+mid]:low=mid
+     else:high=mid-1
+    end=offset+low
+    low,high=0,min(offset,pos)
+    while low<high:
+     mid=(low+high+1)//2
+     if b[offset-mid:offset]==joined[pos-mid:pos]:low=mid
+     else:high=mid-1
+    beg=offset-low
+    if end-beg>best[1]-best[0]:best=(beg,end)
+    if beg==0 and end==len(b):break
+    pos=joined.find(anchor,pos+width)
+   if ranges and best[0]<=ranges[-1][1]:ranges[-1][1]=max(ranges[-1][1],best[1])
+   else:ranges.append(list(best))
+   offset=best[1]
+ miss=[];start=0
+ for a,z in ranges:
+  if a>start:miss.append([start,a])
+  start=z
+ if start<len(b):miss.append([start,len(b)])
+ # Merge near-adjacent missing spans to avoid charging duplicated slicing overhead.
+ due=sum(tok(b[a:z]) for a,z in miss)
+ rows.append(dict(path_or_view=name,length=len(b),sha256=sha(b),covered=ranges,owed=miss,owed_tokens=due))
+ required+=tok(b);remaining+=due
+costs={k:v for k,v in ad['base_allowances_retained'].items() if not k.startswith('headless system')}
+costs['six findings and timing']=ad['extra_six_finding_and_timing_reserve']
+# Full product re-read of these files is mandatory after edits. Credit the full original
+# self-review budget against that read; this is a lower bound, before added tests/gap work.
+rr=sum(tok(Path(p).read_bytes()) for p in ('engine/foundation/fund03/identity.py','engine/admin/admin01a1/reader.py','frontend/src/client.ts'))
+costs['minimum product re-read above existing self-review allowance']=max(0,rr-costs['self-review/gap/repairs'])
+# 115a original is explicitly read again for Phase 4. Include that separate priced read.
+costs['Phase 4 fresh ticket read']=tok(next(Path('docs/tickets').glob('115a_ADMIN01A1__*')).read_bytes())
+rec=dict(at=subprocess.check_output(['date','-u','+%FT%TZ'],text=True).strip(),head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),telemetry_at=tele['observed_at'],observed=tele['peak_last_total_tokens'],required_unique_tokens=required,owed_existing_tokens=remaining,full_files=sum(not r['owed'] for r in rows),items=len(rows),costs=costs,allowances=sum(costs.values()),minimum_three_product_reread=rr)
+subtotal=rec['observed']+remaining+rec['allowances'];rec['subtotal']=subtotal;rec['original_full_run_margin']=math.ceil(subtotal*.08);rec['forecast']=subtotal+rec['original_full_run_margin'];rec['future_only_margin_forecast']=subtotal+math.ceil(.08*(remaining+rec['allowances']))
+rec['coverage']=rows
+out=D/'read-accounting.json';out.write_text(json.dumps(rec,indent=1)+'\n')
+print({k:v for k,v in rec.items() if k not in ('coverage','costs')});print(costs)

@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      CODEORG01          # B45 insert; held until ADMIN01A1 quality closure
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: six recheck6 findings assigned fresh repair5; blind audit still owed
+blockedOn:       REVIEW ADMIN01A1: six findings; repair exceeds fit; reviewed split preparation
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T05:02:07Z
+updatedAt:       2026-11-19T05:23:28Z
 ```
 
 ## OPEN FINDINGS
@@ -411,3 +411,9 @@ updatedAt:       2026-11-19T05:02:07Z
 - 2026-11-19T05:03:54Z — ADMIN01A1 repair — review: fresh full implement-spec repair5 prepared forR6-01–06 and unchanged F034 verification. Complete-run estimate683669<700000 (494603 measured,138423 allowances,50643 margin). Initial735152 rejected; prior cumulative author run/PR histories replaced by complete latest repair4 append/body after recheck6 reconciled earlier prefix, with exact identity verification. Old raw PG collection listing replaced by fresh complete collection/run; no original source/current code/substantive probe/outcome/verification duty omitted. Extra1500 prefix/collection reserve retained. Actual828400 runtime must be attested before implementation; fresh affected recheck with bounded recovery and separate blind97cb..final audit remain owed. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T05:06:36Z — ADMIN01A1 repair — review: fresh repair5 runtime attested at e40269f5 on approved r2/original checkout; codex-cli/gpt-6.2-astra/headless high configured/reported, actual828400, thread01a1f231-efe8-7892-8706-7be0c462fd9d, no compaction, server effort independently unverified. Admission683669<700000; disk12250243072bytes and Docker29.1.3 ready. Root full784ead9f..e40269f5 history0/0, tree0/11known; PR34→main contains records only. Implementation releases after this runtime record validates/commits/pushes. Full six-findings repair, fresh recheck with F036 ordering guard and separate blind97cb..final audit remain before CODEORG01. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:23:28Z — ADMIN01A1 repair — review: repair5 stopped during pre-edit recovery, NOT IMPLEMENTED/NOT CLOSED. Delivered-byte accounting revised complete-run forecast730853>700000, even future-only-margin707267; no reserve/rigor waiver. Actual peak297942/effective828400, exit0/no compaction, server effort unverified. No tracked/product edit, commit/push/PR change or worker Docker/worktree resource. Partial baseline389Python/10PGdeselected,34Node; unchanged F0343.13s call, source21+23 controls; no full verification claim. Exact preflight custody reports/repairs/ADMIN01A1-r5-preflight. B43 authorizes scoped decompose-spec split/fresh Phase4 before new full implement-spec roles; no operator reapproval needed. Preserve all six findings, F036, fresh recheck and separate blind97cb..final audit; CODEORG01 remains held. ci: pass #34@61fe40a(check44462991835), actual workflow head verified. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:31:47Z — external-state: operator mergedPR34 at2026-11-19T05:18:29Z, head61fe40a1dde5364c1678049c159e6f507525054e, merge/main01896dce8595b8c7b0fc3f7db2c741da67577e1d; root fetched and verified equal tree5be58e251769d2337a3a6c57534b711ee36f2ab5. Known ancestry-only operator merge node, no off-stack content delta. Current product remains28c5fdad; stopped repair5 changed no product. New planning/evidence follow-up PR→main, merged34 untouched; no merge/rebase/reset/force-push. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:32:11Z — ADMIN01A1 split — B43 scoped decompose-spec phases0–3 planning author prepared, candidate seam identity R6-01/-02/-05/-06 then typed read/client R6-03/-04, subject to actual source/coupling analysis and separate fresh Phase4. Exact dependency-based planning closure initially589071 including120k work/harness reserve,20k discovery and8percent margin; final snapshot remeasurement before dispatch. Prior broad inherited698345/681349 estimates superseded, not used to justify dropped source. Applicable account/read/current-control views, full affected owners/tests, original parent/global obligations and all current six-defect evidence remain; opaque unrelated domain fields stay untouched and conserved by future code verification/full-A1 audit. Candidates only in planning/v09/admin01a1-repair-split, no live contract/chain adoption or product execution. Actual runtime attestation required before planning writes. · harness: codex-desktop/model-not-exposed/coordinator

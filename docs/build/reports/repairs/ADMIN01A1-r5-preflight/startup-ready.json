@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-19T05:05:48Z",
+  "cwd": "/Users/stevenvitali/Enargeia",
+  "branch": "stevenvitali/enargeia-v09-admin01a-r2",
+  "head": "e40269f5b53ff3a0eda088513319b10e847c0021",
+  "runtime": "codex-cli/gpt-6.2-astra/headless",
+  "model_reported": "gpt-6.2-astra",
+  "effort_configured": "high",
+  "server_effort_independently_verified": false,
+  "window_configured": 872000,
+  "observed_effective_window": 828400,
+  "auto_compact_configured": 800000,
+  "peak_observed": 40906,
+  "awaiting_release": true
+}

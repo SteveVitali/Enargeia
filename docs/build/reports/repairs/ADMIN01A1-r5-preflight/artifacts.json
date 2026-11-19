@@ -1,0 +1,117 @@
+{
+  "at": "2026-11-19T05:23:28Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "head": "61fe40a1dde5364c1678049c159e6f507525054e",
+  "status": "NOT IMPLEMENTED; NOT CLOSED",
+  "artifacts": [
+    {
+      "source": "exit.json",
+      "path": "exit.json",
+      "bytes": 92,
+      "sha256": "49d0318f818cc573f4501926c86af5b7c98de9c8f86399456374b7b4a1cf840c"
+    },
+    {
+      "source": "telemetry.json",
+      "path": "telemetry.json",
+      "bytes": 570,
+      "sha256": "cffbbefb0dcf232f773ff7a0f036d14d9c3eec95ca0f64f2c3f9dd81567acd2a"
+    },
+    {
+      "source": "startup-ready.json",
+      "path": "startup-ready.json",
+      "bytes": 510,
+      "sha256": "9facfaf0adc8868acd60f2fda4262105f81e7a41ff185b53d3a71a1adfdd3b52"
+    },
+    {
+      "source": "final.md",
+      "path": "final.md",
+      "bytes": 1819,
+      "sha256": "eb15801134f985ec0f7376eae36660a5b84eaee13f44481980d83dd352027f98"
+    },
+    {
+      "source": "progress.md",
+      "path": "progress.md",
+      "bytes": 8521,
+      "sha256": "49040f906d785f0058ce16cc0462fbb5c692d62f9c7334e95129fcce46445181"
+    },
+    {
+      "source": "read-accounting.py",
+      "path": "read-accounting.py.txt",
+      "bytes": 9066,
+      "sha256": "fdd9acde22907567d71dac5b09d3ecce633a2490ec101fc7abbdfd06fb6d41a9"
+    },
+    {
+      "source": "read-accounting.json",
+      "path": "read-accounting.json",
+      "bytes": 81755,
+      "sha256": "e180b5d53c0cfbb7ad64c5adbddb5161de1104361d2718eec603658feb84df74"
+    },
+    {
+      "source": "load_inputs.py",
+      "path": "load_inputs.py.txt",
+      "bytes": 3658,
+      "sha256": "1fa939576a52f5fb82edaa0a271544a3c4d2945b1b43ab4fe88dfd0b84c1d3ca"
+    },
+    {
+      "source": "pre-edit-custody.json",
+      "path": "pre-edit-custody.json",
+      "bytes": 2211,
+      "sha256": "a1b6ecced98d9315f42c393057f50382e628beb926d93f74412b195c899c6bd8"
+    },
+    {
+      "source": "baseline-affected.log",
+      "path": "baseline-affected.log",
+      "bytes": 516,
+      "sha256": "5dc6499050d85d26db7bbfc6c601035489ee3dfaa7057a8b957734ff6add2e1c"
+    },
+    {
+      "source": "baseline-affected.exit",
+      "path": "baseline-affected.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "baseline-deep128.log",
+      "path": "baseline-deep128.log",
+      "bytes": 431,
+      "sha256": "0347356665996cc2e6395184e14b4473d7c61d2fb7ddb3c40d25c26ffeec8824"
+    },
+    {
+      "source": "baseline-deep128.exit",
+      "path": "baseline-deep128.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "baseline-node.log",
+      "path": "baseline-node.log",
+      "bytes": 3275,
+      "sha256": "c631700e133c59482d1a1ea73d97c20cec1d5e3b2dd529bc4f53394aca973ef0"
+    },
+    {
+      "source": "baseline-node.exit",
+      "path": "baseline-node.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "baseline-account-sources.log",
+      "path": "baseline-account-sources.log",
+      "bytes": 229,
+      "sha256": "435a2d4afd87ae1481818852e7a391913f085352980ea7626fc8b090d789fc88"
+    },
+    {
+      "source": "baseline-envelope-sources.log",
+      "path": "baseline-envelope-sources.log",
+      "bytes": 811,
+      "sha256": "990459f9c643e687631119c9eb3a2f1f23fae597d3fd657db79a58c62a6e7b71"
+    },
+    {
+      "source": "coordinator-ci34.json",
+      "path": "coordinator-ci34.json",
+      "bytes": 500,
+      "sha256": "d7342fbf47e9352815c89243a5cfe6f4631b5e3e662cfff33bf0f108be844da7"
+    }
+  ],
+  "qualification": "Partial preflight only. No product edits or owned Docker/worktree resources. Baseline389Python with10PG explicitly deselected,34Node; no full-suite claim. Raw source pages and session transcripts excluded; exact read coverage is preserved."
+}

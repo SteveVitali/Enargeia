@@ -1,0 +1,1952 @@
+{
+  "at": "2026-11-19T05:27:36Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "input": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/read-accounting.json",
+  "input_sha256": "e180b5d53c0cfbb7ad64c5adbddb5161de1104361d2718eec603658feb84df74",
+  "all_coverage_rows_checked": 273,
+  "qualification": "Every recorded byte interval checked as a complete non-overlapping covered/owed partition. All file/view identities and owed costs retained; repeated digests and individual interval endpoints remain in exact original input, available for discrepancy checks. This validates bookkeeping, not cognitive reading or semantic source correctness. No original source/review obligation is replaced.",
+  "fit": {
+    "at": "2026-11-19T05:21:02Z",
+    "head": "61fe40a1dde5364c1678049c159e6f507525054e",
+    "telemetry_at": "2026-11-19T05:20:42Z",
+    "observed": 294821,
+    "required_unique_tokens": 465139,
+    "owed_existing_tokens": 272282,
+    "full_files": 75,
+    "items": 273,
+    "costs": {
+      "new and relevant source/ADR/checklist/CI inputs": 4000,
+      "implementation/reasoning": 18000,
+      "tests/debug": 18000,
+      "self-review/gap/repairs": 15000,
+      "independent review and second audit handback": 4000,
+      "PR/CI/closeout": 6000,
+      "prospective landed A1 ports": 0,
+      "remaining effective binding/version evidence": 3000,
+      "companion reread": 5423,
+      "token-only commit, independent reset proof, signed form intents and replay": 6500,
+      "six findings and timing": 20000,
+      "minimum product re-read above existing self-review allowance": 6232,
+      "Phase 4 fresh ticket read": 3457
+    },
+    "allowances": 109612,
+    "minimum_three_product_reread": 21232,
+    "subtotal": 676715,
+    "original_full_run_margin": 54138,
+    "forecast": 730853,
+    "future_only_margin_forecast": 707267
+  },
+  "coverage": [
+    {
+      "source": "docs/build/planning/v09/packets/ADMIN01A/normative.json",
+      "bytes": 12016,
+      "covered_bytes": 12016,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/packets/ADMIN01A/prose.md",
+      "bytes": 26544,
+      "covered_bytes": 26544,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "requirements.json",
+      "bytes": 21531,
+      "covered_bytes": 13815,
+      "owed_bytes": 7716,
+      "owed_tokens": 2507
+    },
+    {
+      "source": "requirements-owner.json",
+      "bytes": 14777,
+      "covered_bytes": 7312,
+      "owed_bytes": 7465,
+      "owed_tokens": 2129
+    },
+    {
+      "source": "contribution-A1",
+      "bytes": 7869,
+      "covered_bytes": 7869,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+      "bytes": 212,
+      "covered_bytes": 212,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+      "bytes": 803,
+      "covered_bytes": 803,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+      "bytes": 19904,
+      "covered_bytes": 19904,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+      "bytes": 2457,
+      "covered_bytes": 2457,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+      "bytes": 703,
+      "covered_bytes": 703,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+      "bytes": 13517,
+      "covered_bytes": 13517,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+      "bytes": 4356,
+      "covered_bytes": 4356,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+      "bytes": 2113,
+      "covered_bytes": 2113,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+      "bytes": 2511,
+      "covered_bytes": 2511,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "seven original forms",
+      "bytes": 20419,
+      "covered_bytes": 6318,
+      "owed_bytes": 14101,
+      "owed_tokens": 3101
+    },
+    {
+      "source": "http_source_associations_and_interpreted_rules",
+      "bytes": 39350,
+      "covered_bytes": 2410,
+      "owed_bytes": 36940,
+      "owed_tokens": 9456
+    },
+    {
+      "source": "bootstrap",
+      "bytes": 8428,
+      "covered_bytes": 2410,
+      "owed_bytes": 6018,
+      "owed_tokens": 1910
+    },
+    {
+      "source": "semantic_registration",
+      "bytes": 20632,
+      "covered_bytes": 0,
+      "owed_bytes": 20632,
+      "owed_tokens": 5137
+    },
+    {
+      "source": "H6",
+      "bytes": 17877,
+      "covered_bytes": 0,
+      "owed_bytes": 17877,
+      "owed_tokens": 3601
+    },
+    {
+      "source": "docs/design/engine-phase2/10_admin_api.md",
+      "bytes": 6774,
+      "covered_bytes": 0,
+      "owed_bytes": 6774,
+      "owed_tokens": 1234
+    },
+    {
+      "source": "docs/design/engine-phase2/E201-corrections.md",
+      "bytes": 1625,
+      "covered_bytes": 0,
+      "owed_bytes": 1625,
+      "owed_tokens": 297
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/coverage.md",
+      "bytes": 14297,
+      "covered_bytes": 852,
+      "owed_bytes": 13445,
+      "owed_tokens": 2945
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/check_accounts.py",
+      "bytes": 8240,
+      "covered_bytes": 0,
+      "owed_bytes": 8240,
+      "owed_tokens": 2031
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/check_envelopes.py",
+      "bytes": 6457,
+      "covered_bytes": 0,
+      "owed_bytes": 6457,
+      "owed_tokens": 1409
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+      "bytes": 33416,
+      "covered_bytes": 16998,
+      "owed_bytes": 16418,
+      "owed_tokens": 3884
+    },
+    {
+      "source": "pyproject.toml",
+      "bytes": 1430,
+      "covered_bytes": 0,
+      "owed_bytes": 1430,
+      "owed_tokens": 479
+    },
+    {
+      "source": "tests/test_harness_config.py",
+      "bytes": 1392,
+      "covered_bytes": 0,
+      "owed_bytes": 1392,
+      "owed_tokens": 393
+    },
+    {
+      "source": "engine/foundation/fund03/authorization.py",
+      "bytes": 15431,
+      "covered_bytes": 102,
+      "owed_bytes": 15329,
+      "owed_tokens": 3498
+    },
+    {
+      "source": "engine/foundation/fund03/browser.py",
+      "bytes": 18736,
+      "covered_bytes": 0,
+      "owed_bytes": 18736,
+      "owed_tokens": 4367
+    },
+    {
+      "source": "engine/foundation/fund03/catalog.py",
+      "bytes": 16443,
+      "covered_bytes": 0,
+      "owed_bytes": 16443,
+      "owed_tokens": 4195
+    },
+    {
+      "source": "engine/foundation/fund03/context.py",
+      "bytes": 4246,
+      "covered_bytes": 0,
+      "owed_bytes": 4246,
+      "owed_tokens": 956
+    },
+    {
+      "source": "engine/foundation/fund03/passwords.py",
+      "bytes": 2790,
+      "covered_bytes": 0,
+      "owed_bytes": 2790,
+      "owed_tokens": 584
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_identity.py",
+      "bytes": 30349,
+      "covered_bytes": 0,
+      "owed_bytes": 30349,
+      "owed_tokens": 7484
+    },
+    {
+      "source": "tests/engine/foundation/fund03/conftest.py",
+      "bytes": 7070,
+      "covered_bytes": 0,
+      "owed_bytes": 7070,
+      "owed_tokens": 1683
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_browser.py",
+      "bytes": 14142,
+      "covered_bytes": 0,
+      "owed_bytes": 14142,
+      "owed_tokens": 3742
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_authorization.py",
+      "bytes": 14014,
+      "covered_bytes": 0,
+      "owed_bytes": 14014,
+      "owed_tokens": 3426
+    },
+    {
+      "source": "FUND03 original independent review Major 2",
+      "bytes": 86,
+      "covered_bytes": 0,
+      "owed_bytes": 86,
+      "owed_tokens": 21
+    },
+    {
+      "source": "amend01 database precondition",
+      "bytes": 615,
+      "covered_bytes": 0,
+      "owed_bytes": 615,
+      "owed_tokens": 125
+    },
+    {
+      "source": "FUND04 ports",
+      "bytes": 2968,
+      "covered_bytes": 0,
+      "owed_bytes": 2968,
+      "owed_tokens": 658
+    },
+    {
+      "source": ".github/workflows/ci.yml",
+      "bytes": 3173,
+      "covered_bytes": 0,
+      "owed_bytes": 3173,
+      "owed_tokens": 942
+    },
+    {
+      "source": ".gitignore",
+      "bytes": 3441,
+      "covered_bytes": 0,
+      "owed_bytes": 3441,
+      "owed_tokens": 829
+    },
+    {
+      "source": ".node-version",
+      "bytes": 8,
+      "covered_bytes": 8,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "engine/admin/__init__.py",
+      "bytes": 0,
+      "covered_bytes": 0,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/__init__.py",
+      "bytes": 0,
+      "covered_bytes": 0,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/__main__.py",
+      "bytes": 788,
+      "covered_bytes": 0,
+      "owed_bytes": 788,
+      "owed_tokens": 184
+    },
+    {
+      "source": "engine/admin/admin01a1/account_contract.py",
+      "bytes": 2994,
+      "covered_bytes": 0,
+      "owed_bytes": 2994,
+      "owed_tokens": 762
+    },
+    {
+      "source": "engine/admin/admin01a1/accounts.py",
+      "bytes": 9690,
+      "covered_bytes": 0,
+      "owed_bytes": 9690,
+      "owed_tokens": 2178
+    },
+    {
+      "source": "engine/admin/admin01a1/catalog.py",
+      "bytes": 10042,
+      "covered_bytes": 178,
+      "owed_bytes": 9864,
+      "owed_tokens": 2356
+    },
+    {
+      "source": "engine/admin/admin01a1/reader.py",
+      "bytes": 11439,
+      "covered_bytes": 11439,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/routes.py",
+      "bytes": 1932,
+      "covered_bytes": 0,
+      "owed_bytes": 1932,
+      "owed_tokens": 461
+    },
+    {
+      "source": "engine/admin/admin01a1/runtime.py",
+      "bytes": 1164,
+      "covered_bytes": 0,
+      "owed_bytes": 1164,
+      "owed_tokens": 251
+    },
+    {
+      "source": "engine/admin/admin01a1/settings.py",
+      "bytes": 1719,
+      "covered_bytes": 0,
+      "owed_bytes": 1719,
+      "owed_tokens": 419
+    },
+    {
+      "source": "engine/admin/admin01a1/templates/account.html",
+      "bytes": 3653,
+      "covered_bytes": 0,
+      "owed_bytes": 3653,
+      "owed_tokens": 952
+    },
+    {
+      "source": "engine/admin/admin01a1/templates/workbench.html",
+      "bytes": 1152,
+      "covered_bytes": 0,
+      "owed_bytes": 1152,
+      "owed_tokens": 295
+    },
+    {
+      "source": "engine/admin/admin01a1/terms.py",
+      "bytes": 325,
+      "covered_bytes": 0,
+      "owed_bytes": 325,
+      "owed_tokens": 101
+    },
+    {
+      "source": "engine/admin/admin01a1/urls.py",
+      "bytes": 8215,
+      "covered_bytes": 0,
+      "owed_bytes": 8215,
+      "owed_tokens": 1775
+    },
+    {
+      "source": "engine/data/data00f0/validator.py",
+      "bytes": 39436,
+      "covered_bytes": 0,
+      "owed_bytes": 39436,
+      "owed_tokens": 9125
+    },
+    {
+      "source": "engine/foundation/fund03/identity.py",
+      "bytes": 67389,
+      "covered_bytes": 67389,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "frontend/.prettierignore",
+      "bytes": 71,
+      "covered_bytes": 0,
+      "owed_bytes": 71,
+      "owed_tokens": 18
+    },
+    {
+      "source": "frontend/eslint.config.js",
+      "bytes": 206,
+      "covered_bytes": 0,
+      "owed_bytes": 206,
+      "owed_tokens": 53
+    },
+    {
+      "source": "frontend/package-lock.json",
+      "bytes": 67974,
+      "covered_bytes": 0,
+      "owed_bytes": 67974,
+      "owed_tokens": 26914
+    },
+    {
+      "source": "frontend/package.json",
+      "bytes": 866,
+      "covered_bytes": 0,
+      "owed_bytes": 866,
+      "owed_tokens": 326
+    },
+    {
+      "source": "frontend/playwright.config.ts",
+      "bytes": 410,
+      "covered_bytes": 0,
+      "owed_bytes": 410,
+      "owed_tokens": 113
+    },
+    {
+      "source": "frontend/src/client.ts",
+      "bytes": 18733,
+      "covered_bytes": 18733,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "frontend/src/index.tsx",
+      "bytes": 7834,
+      "covered_bytes": 0,
+      "owed_bytes": 7834,
+      "owed_tokens": 1732
+    },
+    {
+      "source": "frontend/src/wire.generated.ts",
+      "bytes": 11284,
+      "covered_bytes": 0,
+      "owed_bytes": 11284,
+      "owed_tokens": 3489
+    },
+    {
+      "source": "frontend/src/workbench.css",
+      "bytes": 3361,
+      "covered_bytes": 0,
+      "owed_bytes": 3361,
+      "owed_tokens": 1157
+    },
+    {
+      "source": "frontend/tests/client.test.ts",
+      "bytes": 38719,
+      "covered_bytes": 0,
+      "owed_bytes": 38719,
+      "owed_tokens": 9564
+    },
+    {
+      "source": "frontend/tests/shell.spec.ts",
+      "bytes": 18726,
+      "covered_bytes": 0,
+      "owed_bytes": 18726,
+      "owed_tokens": 4204
+    },
+    {
+      "source": "frontend/tsconfig.json",
+      "bytes": 382,
+      "covered_bytes": 0,
+      "owed_bytes": 382,
+      "owed_tokens": 119
+    },
+    {
+      "source": "tests/conftest.py",
+      "bytes": 13673,
+      "covered_bytes": 0,
+      "owed_bytes": 13673,
+      "owed_tokens": 3371
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/browser_fixture.py",
+      "bytes": 3786,
+      "covered_bytes": 173,
+      "owed_bytes": 3613,
+      "owed_tokens": 728
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/conftest.py",
+      "bytes": 1836,
+      "covered_bytes": 0,
+      "owed_bytes": 1836,
+      "owed_tokens": 415
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_catalog.py",
+      "bytes": 8817,
+      "covered_bytes": 0,
+      "owed_bytes": 8817,
+      "owed_tokens": 2029
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_mount.py",
+      "bytes": 22484,
+      "covered_bytes": 0,
+      "owed_bytes": 22484,
+      "owed_tokens": 5346
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_owner_eligibility.py",
+      "bytes": 23384,
+      "covered_bytes": 0,
+      "owed_bytes": 23384,
+      "owed_tokens": 5428
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_reader.py",
+      "bytes": 28137,
+      "covered_bytes": 7719,
+      "owed_bytes": 20418,
+      "owed_tokens": 4541
+    },
+    {
+      "source": "tests/engine/data/data00f0/child_output.py",
+      "bytes": 737,
+      "covered_bytes": 0,
+      "owed_bytes": 737,
+      "owed_tokens": 154
+    },
+    {
+      "source": "tests/engine/data/data00f0/test_e1_repairs.py",
+      "bytes": 39871,
+      "covered_bytes": 0,
+      "owed_bytes": 39871,
+      "owed_tokens": 9980
+    },
+    {
+      "source": "tests/engine/data/data00f0/test_repair01c_second_audit.py",
+      "bytes": 29135,
+      "covered_bytes": 0,
+      "owed_bytes": 29135,
+      "owed_tokens": 7370
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_account_effects.py",
+      "bytes": 10720,
+      "covered_bytes": 0,
+      "owed_bytes": 10720,
+      "owed_tokens": 2533
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_generation_transitions.py",
+      "bytes": 8742,
+      "covered_bytes": 0,
+      "owed_bytes": 8742,
+      "owed_tokens": 1972
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_mailbox_evidence.py",
+      "bytes": 4068,
+      "covered_bytes": 0,
+      "owed_bytes": 4068,
+      "owed_tokens": 968
+    },
+    {
+      "source": "tests/harness/anonymous_volume.py",
+      "bytes": 3662,
+      "covered_bytes": 0,
+      "owed_bytes": 3662,
+      "owed_tokens": 851
+    },
+    {
+      "source": "tests/test_pg_teardown.py",
+      "bytes": 5436,
+      "covered_bytes": 0,
+      "owed_bytes": 5436,
+      "owed_tokens": 1280
+    },
+    {
+      "source": "tools/generate_workbench_wire.py",
+      "bytes": 4844,
+      "covered_bytes": 0,
+      "owed_bytes": 4844,
+      "owed_tokens": 1160
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/baseline-inventory.json",
+      "bytes": 1938,
+      "covered_bytes": 0,
+      "owed_bytes": 1938,
+      "owed_tokens": 788
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/before-bootstrap.log",
+      "bytes": 665,
+      "covered_bytes": 0,
+      "owed_bytes": 665,
+      "owed_tokens": 186
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/check-accounts.log",
+      "bytes": 229,
+      "covered_bytes": 229,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/check-envelopes.log",
+      "bytes": 811,
+      "covered_bytes": 243,
+      "owed_bytes": 568,
+      "owed_tokens": 164
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/child-controls.log",
+      "bytes": 242,
+      "covered_bytes": 0,
+      "owed_bytes": 242,
+      "owed_tokens": 58
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci30-final.log",
+      "bytes": 552,
+      "covered_bytes": 0,
+      "owed_bytes": 552,
+      "owed_tokens": 232
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci30.json",
+      "bytes": 502,
+      "covered_bytes": 0,
+      "owed_bytes": 502,
+      "owed_tokens": 192
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci30.log",
+      "bytes": 792,
+      "covered_bytes": 0,
+      "owed_bytes": 792,
+      "owed_tokens": 292
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci31-final.log",
+      "bytes": 552,
+      "covered_bytes": 0,
+      "owed_bytes": 552,
+      "owed_tokens": 230
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci31.json",
+      "bytes": 502,
+      "covered_bytes": 0,
+      "owed_bytes": 502,
+      "owed_tokens": 194
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci31.log",
+      "bytes": 792,
+      "covered_bytes": 0,
+      "owed_bytes": 792,
+      "owed_tokens": 289
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci32-final.log",
+      "bytes": 552,
+      "covered_bytes": 0,
+      "owed_bytes": 552,
+      "owed_tokens": 239
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci32.json",
+      "bytes": 502,
+      "covered_bytes": 0,
+      "owed_bytes": 502,
+      "owed_tokens": 200
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci32.log",
+      "bytes": 792,
+      "covered_bytes": 0,
+      "owed_bytes": 792,
+      "owed_tokens": 296
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci33-final.log",
+      "bytes": 512,
+      "covered_bytes": 0,
+      "owed_bytes": 512,
+      "owed_tokens": 195
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci33-latest.log",
+      "bytes": 552,
+      "covered_bytes": 0,
+      "owed_bytes": 552,
+      "owed_tokens": 225
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci33.json",
+      "bytes": 502,
+      "covered_bytes": 0,
+      "owed_bytes": 502,
+      "owed_tokens": 188
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/ci33.log",
+      "bytes": 512,
+      "covered_bytes": 0,
+      "owed_bytes": 512,
+      "owed_tokens": 195
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/client-controls-final.log",
+      "bytes": 2665,
+      "covered_bytes": 0,
+      "owed_bytes": 2665,
+      "owed_tokens": 659
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/client-controls.log",
+      "bytes": 1076,
+      "covered_bytes": 0,
+      "owed_bytes": 1076,
+      "owed_tokens": 309
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coordinator-ci33.json",
+      "bytes": 500,
+      "covered_bytes": 0,
+      "owed_bytes": 500,
+      "owed_tokens": 187
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coordinator-custody.json",
+      "bytes": 1566,
+      "covered_bytes": 417,
+      "owed_bytes": 1149,
+      "owed_tokens": 493
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coordinator-pr33-external-state.json",
+      "bytes": 924,
+      "covered_bytes": 0,
+      "owed_bytes": 924,
+      "owed_tokens": 377
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-diagnostic-lifetime.log",
+      "bytes": 293,
+      "covered_bytes": 198,
+      "owed_bytes": 95,
+      "owed_tokens": 31
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-fixed-reset-plan.log",
+      "bytes": 550,
+      "covered_bytes": 0,
+      "owed_bytes": 550,
+      "owed_tokens": 131
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-invalid-proof-shape.log",
+      "bytes": 283,
+      "covered_bytes": 191,
+      "owed_bytes": 92,
+      "owed_tokens": 32
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-late-scope.log",
+      "bytes": 319,
+      "covered_bytes": 227,
+      "owed_bytes": 92,
+      "owed_tokens": 32
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-owner-boundaries.log",
+      "bytes": 1406,
+      "covered_bytes": 1186,
+      "owed_bytes": 220,
+      "owed_tokens": 77
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-pending-preflight.log",
+      "bytes": 280,
+      "covered_bytes": 188,
+      "owed_bytes": 92,
+      "owed_tokens": 32
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-session-preparation.log",
+      "bytes": 238,
+      "covered_bytes": 146,
+      "owed_bytes": 92,
+      "owed_tokens": 32
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/copy-transport-disposal.log",
+      "bytes": 279,
+      "covered_bytes": 184,
+      "owed_bytes": 95,
+      "owed_tokens": 31
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/custody-verification-final.log",
+      "bytes": 243,
+      "covered_bytes": 0,
+      "owed_bytes": 243,
+      "owed_tokens": 49
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/custody-verification.log",
+      "bytes": 883,
+      "covered_bytes": 0,
+      "owed_bytes": 883,
+      "owed_tokens": 271
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/default-teardown.log",
+      "bytes": 357,
+      "covered_bytes": 0,
+      "owed_bytes": 357,
+      "owed_tokens": 123
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/depth-128.log",
+      "bytes": 431,
+      "covered_bytes": 431,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/depth-provenance.log",
+      "bytes": 1260,
+      "covered_bytes": 1260,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/diagnostic-lifetime.log",
+      "bytes": 271,
+      "covered_bytes": 271,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/exit.json",
+      "bytes": 92,
+      "covered_bytes": 0,
+      "owed_bytes": 92,
+      "owed_tokens": 42
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/extraction.log",
+      "bytes": 281,
+      "covered_bytes": 281,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/fixed-reset-plan.log",
+      "bytes": 531,
+      "covered_bytes": 111,
+      "owed_bytes": 420,
+      "owed_tokens": 88
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/full-test.log",
+      "bytes": 14384,
+      "covered_bytes": 0,
+      "owed_bytes": 14384,
+      "owed_tokens": 3159
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/invalid-proof-shape.log",
+      "bytes": 264,
+      "covered_bytes": 264,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/late-scope.log",
+      "bytes": 300,
+      "covered_bytes": 300,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/lint.log",
+      "bytes": 282,
+      "covered_bytes": 0,
+      "owed_bytes": 282,
+      "owed_tokens": 74
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/memory-close-history.log",
+      "bytes": 310,
+      "covered_bytes": 0,
+      "owed_bytes": 310,
+      "owed_tokens": 114
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/memory-history.log",
+      "bytes": 322,
+      "covered_bytes": 0,
+      "owed_bytes": 322,
+      "owed_tokens": 123
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/memory-repair-history.log",
+      "bytes": 317,
+      "covered_bytes": 0,
+      "owed_bytes": 317,
+      "owed_tokens": 122
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/memory-tree.log",
+      "bytes": 2608,
+      "covered_bytes": 298,
+      "owed_bytes": 2310,
+      "owed_tokens": 595
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/open-pr-final.json",
+      "bytes": 3,
+      "covered_bytes": 3,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/original-findings.sha256",
+      "bytes": 87,
+      "covered_bytes": 0,
+      "owed_bytes": 87,
+      "owed_tokens": 38
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/owner-boundaries.log",
+      "bytes": 1368,
+      "covered_bytes": 1368,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pending-preflight.log",
+      "bytes": 261,
+      "covered_bytes": 261,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pg-cleanup.log",
+      "bytes": 103,
+      "covered_bytes": 0,
+      "owed_bytes": 103,
+      "owed_tokens": 57
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pg-image.log",
+      "bytes": 2047,
+      "covered_bytes": 2047,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pg-runner-final.log",
+      "bytes": 156,
+      "covered_bytes": 0,
+      "owed_bytes": 156,
+      "owed_tokens": 86
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pg-runner.log",
+      "bytes": 2009,
+      "covered_bytes": 306,
+      "owed_bytes": 1703,
+      "owed_tokens": 545
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pg-version.log",
+      "bytes": 201,
+      "covered_bytes": 0,
+      "owed_bytes": 201,
+      "owed_tokens": 106
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pr30-body.json",
+      "bytes": 10526,
+      "covered_bytes": 5562,
+      "owed_bytes": 4964,
+      "owed_tokens": 1230
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/product-comparison.json",
+      "bytes": 1083,
+      "covered_bytes": 0,
+      "owed_bytes": 1083,
+      "owed_tokens": 468
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/progress.md",
+      "bytes": 1847,
+      "covered_bytes": 1847,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/projection-controls.log",
+      "bytes": 2253,
+      "covered_bytes": 0,
+      "owed_bytes": 2253,
+      "owed_tokens": 708
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/provenance.log",
+      "bytes": 1343,
+      "covered_bytes": 0,
+      "owed_bytes": 1343,
+      "owed_tokens": 526
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/python-controls.log",
+      "bytes": 21607,
+      "covered_bytes": 0,
+      "owed_bytes": 21607,
+      "owed_tokens": 6346
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-adjacent-generation.log",
+      "bytes": 183,
+      "covered_bytes": 113,
+      "owed_bytes": 70,
+      "owed_tokens": 13
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-bootstrap-bound.log",
+      "bytes": 142,
+      "covered_bytes": 97,
+      "owed_bytes": 45,
+      "owed_tokens": 12
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-dependency-preparation.log",
+      "bytes": 252,
+      "covered_bytes": 111,
+      "owed_bytes": 141,
+      "owed_tokens": 24
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-disabled-target-only.log",
+      "bytes": 407,
+      "covered_bytes": 0,
+      "owed_bytes": 407,
+      "owed_tokens": 142
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-headers-read-started.log",
+      "bytes": 345,
+      "covered_bytes": 0,
+      "owed_bytes": 345,
+      "owed_tokens": 102
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-invalid-epoch-observer.log",
+      "bytes": 162,
+      "covered_bytes": 97,
+      "owed_bytes": 65,
+      "owed_tokens": 13
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-mailbox-method.log",
+      "bytes": 267,
+      "covered_bytes": 112,
+      "owed_bytes": 155,
+      "owed_tokens": 26
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-other-controls.log",
+      "bytes": 512,
+      "covered_bytes": 0,
+      "owed_bytes": 512,
+      "owed_tokens": 161
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-owner-controls.log",
+      "bytes": 3905,
+      "covered_bytes": 0,
+      "owed_bytes": 3905,
+      "owed_tokens": 1300
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-policy-presence.log",
+      "bytes": 306,
+      "covered_bytes": 108,
+      "owed_bytes": 198,
+      "owed_tokens": 44
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-regression-matrix.log",
+      "bytes": 203,
+      "covered_bytes": 0,
+      "owed_bytes": 203,
+      "owed_tokens": 50
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-retained-browser-controls-isolated.log",
+      "bytes": 1983,
+      "covered_bytes": 0,
+      "owed_bytes": 1983,
+      "owed_tokens": 520
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-retained-identity-interleavings.log",
+      "bytes": 311,
+      "covered_bytes": 0,
+      "owed_bytes": 311,
+      "owed_tokens": 57
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-retained-mounted-authority-matrix.log",
+      "bytes": 350,
+      "covered_bytes": 0,
+      "owed_bytes": 350,
+      "owed_tokens": 67
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-source-negatives.log",
+      "bytes": 261,
+      "covered_bytes": 0,
+      "owed_bytes": 261,
+      "owed_tokens": 96
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-stylesheet-controls.log",
+      "bytes": 213,
+      "covered_bytes": 0,
+      "owed_bytes": 213,
+      "owed_tokens": 76
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/r6-valid-survivors.log",
+      "bytes": 301,
+      "covered_bytes": 111,
+      "owed_bytes": 190,
+      "owed_tokens": 34
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/remaining-controls.log",
+      "bytes": 1775,
+      "covered_bytes": 0,
+      "owed_bytes": 1775,
+      "owed_tokens": 324
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/repair4-append.txt",
+      "bytes": 18295,
+      "covered_bytes": 13379,
+      "owed_bytes": 4916,
+      "owed_tokens": 1215
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/restoration.log",
+      "bytes": 430,
+      "covered_bytes": 0,
+      "owed_bytes": 430,
+      "owed_tokens": 166
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/retained-probe-origins.json",
+      "bytes": 7807,
+      "covered_bytes": 0,
+      "owed_bytes": 7807,
+      "owed_tokens": 2876
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/before-bootstrap.py.txt",
+      "bytes": 1500,
+      "covered_bytes": 0,
+      "owed_bytes": 1500,
+      "owed_tokens": 378
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/ci.py.txt",
+      "bytes": 1205,
+      "covered_bytes": 0,
+      "owed_bytes": 1205,
+      "owed_tokens": 365
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/client-controls.py.txt",
+      "bytes": 1869,
+      "covered_bytes": 0,
+      "owed_bytes": 1869,
+      "owed_tokens": 520
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/diagnostic-lifetime.mjs.txt",
+      "bytes": 1248,
+      "covered_bytes": 1248,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/fixed-reset-plan.py.txt",
+      "bytes": 1775,
+      "covered_bytes": 166,
+      "owed_bytes": 1609,
+      "owed_tokens": 392
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/full-pg.py.txt",
+      "bytes": 1830,
+      "covered_bytes": 1830,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/invalid-proof-shape.py.txt",
+      "bytes": 921,
+      "covered_bytes": 921,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/late-scope.py.txt",
+      "bytes": 1003,
+      "covered_bytes": 1003,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/owner-boundaries.py.txt",
+      "bytes": 2169,
+      "covered_bytes": 2169,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/pending-preflight.py.txt",
+      "bytes": 1250,
+      "covered_bytes": 1250,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/provenance.py.txt",
+      "bytes": 1607,
+      "covered_bytes": 0,
+      "owed_bytes": 1607,
+      "owed_tokens": 455
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/python-controls.py.txt",
+      "bytes": 3854,
+      "covered_bytes": 1683,
+      "owed_bytes": 2171,
+      "owed_tokens": 559
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/remaining-controls.py.txt",
+      "bytes": 4898,
+      "covered_bytes": 0,
+      "owed_bytes": 4898,
+      "owed_tokens": 1190
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/resume-check.py.txt",
+      "bytes": 1333,
+      "covered_bytes": 0,
+      "owed_bytes": 1333,
+      "owed_tokens": 351
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-ADMIN01A1-repair4-inventory-check.py.txt",
+      "bytes": 2514,
+      "covered_bytes": 0,
+      "owed_bytes": 2514,
+      "owed_tokens": 619
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-adjacent-generation.py.txt",
+      "bytes": 1824,
+      "covered_bytes": 0,
+      "owed_bytes": 1824,
+      "owed_tokens": 409
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-bootstrap-bound.mjs.txt",
+      "bytes": 845,
+      "covered_bytes": 0,
+      "owed_bytes": 845,
+      "owed_tokens": 203
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-client-import.mjs.txt",
+      "bytes": 457,
+      "covered_bytes": 0,
+      "owed_bytes": 457,
+      "owed_tokens": 115
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-dependency-preparation.py.txt",
+      "bytes": 1758,
+      "covered_bytes": 0,
+      "owed_bytes": 1758,
+      "owed_tokens": 428
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-disabled-target-only.py.txt",
+      "bytes": 1623,
+      "covered_bytes": 0,
+      "owed_bytes": 1623,
+      "owed_tokens": 403
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-headers-read-started.mjs.txt",
+      "bytes": 1582,
+      "covered_bytes": 0,
+      "owed_bytes": 1582,
+      "owed_tokens": 392
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-invalid-epoch-observer.mjs.txt",
+      "bytes": 658,
+      "covered_bytes": 0,
+      "owed_bytes": 658,
+      "owed_tokens": 155
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-mailbox-method.py.txt",
+      "bytes": 1150,
+      "covered_bytes": 0,
+      "owed_bytes": 1150,
+      "owed_tokens": 280
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-owner-controls.py.txt",
+      "bytes": 2439,
+      "covered_bytes": 0,
+      "owed_bytes": 2439,
+      "owed_tokens": 633
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-policy-presence.py.txt",
+      "bytes": 1254,
+      "covered_bytes": 0,
+      "owed_bytes": 1254,
+      "owed_tokens": 262
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-prepare-browser-copy.py.txt",
+      "bytes": 589,
+      "covered_bytes": 0,
+      "owed_bytes": 589,
+      "owed_tokens": 178
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-projection-substitutions.py.txt",
+      "bytes": 3600,
+      "covered_bytes": 0,
+      "owed_bytes": 3600,
+      "owed_tokens": 926
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-browser-controls-isolated.py.txt",
+      "bytes": 1352,
+      "covered_bytes": 0,
+      "owed_bytes": 1352,
+      "owed_tokens": 386
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-child-proof.py.txt",
+      "bytes": 1824,
+      "covered_bytes": 0,
+      "owed_bytes": 1824,
+      "owed_tokens": 489
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-identity-interleavings.py.txt",
+      "bytes": 2723,
+      "covered_bytes": 0,
+      "owed_bytes": 2723,
+      "owed_tokens": 685
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-mounted-authority-matrix.py.txt",
+      "bytes": 3046,
+      "covered_bytes": 3046,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-other-controls.py.txt",
+      "bytes": 2742,
+      "covered_bytes": 0,
+      "owed_bytes": 2742,
+      "owed_tokens": 760
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-review-copy.py.txt",
+      "bytes": 573,
+      "covered_bytes": 0,
+      "owed_bytes": 573,
+      "owed_tokens": 160
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-source-compare.py.txt",
+      "bytes": 3684,
+      "covered_bytes": 0,
+      "owed_bytes": 3684,
+      "owed_tokens": 987
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-source-negative-controls.py.txt",
+      "bytes": 1223,
+      "covered_bytes": 1223,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-source-views.py.txt",
+      "bytes": 1301,
+      "covered_bytes": 1301,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-test_form_matrix_r3.py.txt",
+      "bytes": 2328,
+      "covered_bytes": 0,
+      "owed_bytes": 2328,
+      "owed_tokens": 553
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-test_idle_r3.py.txt",
+      "bytes": 1194,
+      "covered_bytes": 0,
+      "owed_bytes": 1194,
+      "owed_tokens": 278
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-test_reviewer_r3.py.txt",
+      "bytes": 2212,
+      "covered_bytes": 0,
+      "owed_bytes": 2212,
+      "owed_tokens": 560
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-test_source_negatives_r3.py.txt",
+      "bytes": 1950,
+      "covered_bytes": 1950,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-stylesheet-controls.py.txt",
+      "bytes": 1027,
+      "covered_bytes": 0,
+      "owed_bytes": 1027,
+      "owed_tokens": 295
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-toolchain.py.txt",
+      "bytes": 1231,
+      "covered_bytes": 0,
+      "owed_bytes": 1231,
+      "owed_tokens": 333
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-valid-survivors.py.txt",
+      "bytes": 1844,
+      "covered_bytes": 0,
+      "owed_bytes": 1844,
+      "owed_tokens": 441
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/session-preparation.py.txt",
+      "bytes": 1828,
+      "covered_bytes": 1828,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/transport-disposal.mjs.txt",
+      "bytes": 1559,
+      "covered_bytes": 1559,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/verify-custody.py.txt",
+      "bytes": 2121,
+      "covered_bytes": 0,
+      "owed_bytes": 2121,
+      "owed_tokens": 584
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-runtime.json",
+      "bytes": 638,
+      "covered_bytes": 638,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-uv.log",
+      "bytes": 946,
+      "covered_bytes": 0,
+      "owed_bytes": 946,
+      "owed_tokens": 390
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/session-preparation.log",
+      "bytes": 219,
+      "covered_bytes": 219,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/setup.log",
+      "bytes": 233,
+      "covered_bytes": 0,
+      "owed_bytes": 233,
+      "owed_tokens": 66
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/source-comparison.log",
+      "bytes": 234,
+      "covered_bytes": 0,
+      "owed_bytes": 234,
+      "owed_tokens": 76
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/startup-ready.json",
+      "bytes": 651,
+      "covered_bytes": 0,
+      "owed_bytes": 651,
+      "owed_tokens": 207
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/telemetry.json",
+      "bytes": 573,
+      "covered_bytes": 0,
+      "owed_bytes": 573,
+      "owed_tokens": 230
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/toolchain-entries.json",
+      "bytes": 14300,
+      "covered_bytes": 0,
+      "owed_bytes": 14300,
+      "owed_tokens": 5734
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/toolchain.log",
+      "bytes": 62,
+      "covered_bytes": 0,
+      "owed_bytes": 62,
+      "owed_tokens": 24
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/transport-disposal.log",
+      "bytes": 257,
+      "covered_bytes": 257,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/unchanged-source-ports.json",
+      "bytes": 5037,
+      "covered_bytes": 0,
+      "owed_bytes": 5037,
+      "owed_tokens": 2185
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/versions.log",
+      "bytes": 394,
+      "covered_bytes": 394,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md [Decision and Consequences]",
+      "bytes": 6521,
+      "covered_bytes": 0,
+      "owed_bytes": 6521,
+      "owed_tokens": 1496
+    },
+    {
+      "source": "docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md [Decision and Consequences]",
+      "bytes": 5499,
+      "covered_bytes": 0,
+      "owed_bytes": 5499,
+      "owed_tokens": 1206
+    },
+    {
+      "source": "docs/adr/ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md [Decision and Consequences]",
+      "bytes": 9260,
+      "covered_bytes": 0,
+      "owed_bytes": 9260,
+      "owed_tokens": 2512
+    },
+    {
+      "source": "docs/adr/ADR-015-amend01-review-corrections-amends-adr-014.md [Decision and Consequences]",
+      "bytes": 2515,
+      "covered_bytes": 0,
+      "owed_bytes": 2515,
+      "owed_tokens": 612
+    },
+    {
+      "source": "docs/adr/ADR-035-admin01a1-isolated-account-and-registration-boundary.md",
+      "bytes": 6924,
+      "covered_bytes": 250,
+      "owed_bytes": 6674,
+      "owed_tokens": 1274
+    },
+    {
+      "source": "docs/adr/ADR-036-admin01a1-workbench-toolchain-and-pg-teardown.md",
+      "bytes": 5612,
+      "covered_bytes": 0,
+      "owed_bytes": 5612,
+      "owed_tokens": 1505
+    },
+    {
+      "source": "docs/adr/ADR-037-admin01a1-review-corrections.md",
+      "bytes": 6304,
+      "covered_bytes": 254,
+      "owed_bytes": 6050,
+      "owed_tokens": 1113
+    },
+    {
+      "source": "docs/adr/ADR-038-admin01a1-current-owner-and-read-lifetime.md",
+      "bytes": 6058,
+      "covered_bytes": 6058,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/adr/ADR-039-admin01a1-reset-atomicity-and-registration-refusal.md",
+      "bytes": 6191,
+      "covered_bytes": 3742,
+      "owed_bytes": 2449,
+      "owed_tokens": 430
+    },
+    {
+      "source": "docs/adr/ADR-040-admin01a1-generation-preflight-and-registration-invalidation.md",
+      "bytes": 4850,
+      "covered_bytes": 3713,
+      "owed_bytes": 1137,
+      "owed_tokens": 248
+    },
+    {
+      "source": "docs/adr/ADR-028-repair01c-second-audit-corrections-amends-adr-026-adr-027.md",
+      "bytes": 13577,
+      "covered_bytes": 0,
+      "owed_bytes": 13577,
+      "owed_tokens": 3519
+    },
+    {
+      "source": "AGENTS.md",
+      "bytes": 31670,
+      "covered_bytes": 31670,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/SETUP.md",
+      "bytes": 5028,
+      "covered_bytes": 5028,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/worker-context.md",
+      "bytes": 4239,
+      "covered_bytes": 4239,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/build-authorization-2026-11-16.md",
+      "bytes": 7877,
+      "covered_bytes": 7877,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/tickets/DEFERRALS.md",
+      "bytes": 67940,
+      "covered_bytes": 67940,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/BUILD_INDEX.md",
+      "bytes": 7243,
+      "covered_bytes": 0,
+      "owed_bytes": 7243,
+      "owed_tokens": 2660
+    },
+    {
+      "source": "docs/adr/README.md",
+      "bytes": 6895,
+      "covered_bytes": 0,
+      "owed_bytes": 6895,
+      "owed_tokens": 2063
+    },
+    {
+      "source": "Makefile",
+      "bytes": 1478,
+      "covered_bytes": 1478,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/account-flow.md",
+      "bytes": 14385,
+      "covered_bytes": 14385,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/reference-variants.md",
+      "bytes": 4132,
+      "covered_bytes": 4132,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair5.md",
+      "bytes": 20751,
+      "covered_bytes": 20751,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair5-runtime.json",
+      "bytes": 1404,
+      "covered_bytes": 314,
+      "owed_bytes": 1090,
+      "owed_tokens": 364
+    },
+    {
+      "source": "docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+      "bytes": 14438,
+      "covered_bytes": 14438,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md",
+      "bytes": 16750,
+      "covered_bytes": 16750,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
+      "bytes": 38710,
+      "covered_bytes": 38710,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+      "bytes": 13643,
+      "covered_bytes": 13643,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+      "bytes": 2045,
+      "covered_bytes": 2045,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/planning/ACTIVE_WORK.md lines 1-83",
+      "bytes": 16989,
+      "covered_bytes": 16989,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/planning/EXECUTION_PROTOCOL.md lines 54-140",
+      "bytes": 7708,
+      "covered_bytes": 7708,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/planning/EXECUTION_PROTOCOL.md lines 235-259",
+      "bytes": 3774,
+      "covered_bytes": 3774,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/tickets/00_MANIFEST.md lines 1-67",
+      "bytes": 12479,
+      "covered_bytes": 12173,
+      "owed_bytes": 306,
+      "owed_tokens": 67
+    },
+    {
+      "source": "docs/tickets/00_MANIFEST.md lines 177-232",
+      "bytes": 9733,
+      "covered_bytes": 9733,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/tickets/00_MANIFEST.md lines 467-646",
+      "bytes": 30605,
+      "covered_bytes": 30605,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/LEDGER.md lines 1-207",
+      "bytes": 62229,
+      "covered_bytes": 62229,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/LEDGER.md lines 253-413",
+      "bytes": 78898,
+      "covered_bytes": 78898,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "manifest A1/A2 requirement rows",
+      "bytes": 354,
+      "covered_bytes": 354,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/review.md",
+      "bytes": 9992,
+      "covered_bytes": 9471,
+      "owed_bytes": 521,
+      "owed_tokens": 128
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coverage.md",
+      "bytes": 13433,
+      "covered_bytes": 13433,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reconciliation.md",
+      "bytes": 8462,
+      "covered_bytes": 8462,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coordinator.md",
+      "bytes": 3207,
+      "covered_bytes": 3207,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/final.md",
+      "bytes": 2756,
+      "covered_bytes": 2756,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/verification-summary.json",
+      "bytes": 670,
+      "covered_bytes": 670,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/original-findings.md",
+      "bytes": 9041,
+      "covered_bytes": 9041,
+      "owed_bytes": 0,
+      "owed_tokens": 0
+    },
+    {
+      "source": "complete latest repair product diff4fa511c3..28c5fdad",
+      "bytes": 50519,
+      "covered_bytes": 311,
+      "owed_bytes": 50208,
+      "owed_tokens": 11978
+    }
+  ]
+}
