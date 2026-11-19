@@ -1,0 +1,28 @@
+✖ a registration started by obsolete body cleanup owns its new lifetime (17.424792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.555583
+
+✖ failing tests:
+
+test at tests/client.test.ts:607:1
+✖ a registration started by obsolete body cleanup owns its new lifetime (17.424792ms)
+  AssertionError [ERR_ASSERTION]: epoch
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/late-query-set/tests/client.test.ts:665:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

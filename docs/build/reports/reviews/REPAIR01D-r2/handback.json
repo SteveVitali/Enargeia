@@ -1,0 +1,82 @@
+{
+  "utc": "2026-11-19T23:19:24Z",
+  "head": "5bbcd37bbe30a36ba80aae37969aa1d15fd89524",
+  "base": "76b7423ddf13a0faf2bce3322889965a4e1541e4",
+  "tree": "3fd8f8bf04e85a65169eced5249a528041050fc4",
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "major": 1,
+  "finding": "Visible-tab refresh during current-control refusal cancels the reserved diagnostic and falsely reports session ended.",
+  "commands": {
+    "UV_PROJECT_ENVIRONMENT=<wt>/.venv uv sync --locked --offline": 0,
+    "npm ci --offline --ignore-scripts --no-fund --no-audit (pinned Node/npm)": 0,
+    "make lint": 0,
+    "npm --prefix frontend run test:unit": "37/37, exit 0",
+    "make test-browser": "4/4, retries 0, skips 0, exit 0",
+    "node --test --test-name-pattern targeted tests/client.test.ts": "intact 3/3; cache snapshot and winner exemption isolated removals exit 1 at lines 665 and 565",
+    "node independent-notification.mjs uninterrupted|ordinary|fresh": "exit 0 / 0 / 1, 503 / 503 / 401, Retry-After 19000 / 19000 / 0",
+    "Playwright same-browser extension, INDEPENDENT_FRESH=no|yes": "exit 0 / 1; direct 503 in both, UI OPS01 / session ended",
+    "Playwright fixture policy difference": "both 200; unchanged equality exit 1 on policy_epoch, intact full suite exit 0"
+  },
+  "hosted_ci": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "5bbcd37bbe30a36ba80aae37969aa1d15fd89524",
+    "state": "pass",
+    "read_at": "2026-11-19T23:15:35Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "5bbcd37bbe30a36ba80aae37969aa1d15fd89524",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44634860000",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44634860000/job/135950635621",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@5bbcd37 (check 44634860000)",
+    "exit": 0
+  },
+  "reviewer_cleanup": {
+    "utc": "2026-11-19T23:17:48Z",
+    "owned_worktree_removed": true,
+    "own_browser_fixture_processes_closed": true,
+    "temporary_test_copies_removed": true,
+    "pg_containers_and_volumes_created": 0,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_uv_project_environment": null,
+    "disk_available": 15314194432
+  },
+  "runtime": {
+    "local_harness": "Codex CLI, headless",
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "effective_window": 828400,
+    "last_sampled_peak_occupancy": 252901,
+    "hard_ceiling": 700000,
+    "compaction_observed": false,
+    "server_model_effort_independently_verified": false
+  },
+  "original_authentication_receipts": "UNVERIFIED under B51",
+  "remaining": [
+    "same-ticket repair and fresh affected recheck",
+    "F037 and D-REPAIR01D-1",
+    "full-ticket independent review",
+    "whole-repair primitive audit",
+    "separate blind whole-A1 audit",
+    "F036 disposition, integration and final exact-head quality gates",
+    "PG/default teardown disposition with author/broader review"
+  ],
+  "freeze_sha256": "90bf98707c0b6de4b9facedeb93ecad99ee983eb513b018a18d38c76d84d7144",
+  "reconciliation_sha256": "1c63837cfef9919a6bd03828101d617c5ab9ee08ed3cdc941fbb90bb3411eb6a",
+  "full_patch_sha256": "7501b4490758cce80042d5d27ea36e84216f96fcf0bc1a5ae5a2c11bf9742af9",
+  "repository_writes_by_reviewer": false
+}

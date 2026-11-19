@@ -1,0 +1,35 @@
+--- a/frontend/tests/shell.spec.ts
++++ b/frontend/tests/shell.spec.ts
+@@ -28,7 +28,7 @@
+       resolve(project, ".venv/bin/python"),
+       [
+         "-u",
+-        resolve(project, "tests/engine/admin/admin01a1/browser_fixture.py"),
++        '/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/fixture.py',
+       ],
+       { cwd: project, stdio: ["pipe", "pipe", "inherit"] },
+     );
+@@ -275,6 +275,7 @@
+           ),
+         )),
+       ]);
++      console.info("Actual served JS SHA256", (await import("node:crypto")).createHash("sha256").update(bytes[1]!).digest("hex"));
+       const sizes = bytes.map((b) => [b.length, gzipSync(b).length]);
+       console.info("Mounted HTML/JS/CSS [raw,gzip]", sizes);
+       expect(sizes.reduce((n, b) => n + b[1]!, 0)).toBeLessThanOrEqual(153600);
+@@ -488,6 +489,7 @@
+         // Keep the first mounted GET's complete body in this document while
+         // Chromium still owns it. DevTools can discard its network buffer.
+         const registrationURL = fixture.origin + "/workbench/registration";
++        (await import("node:fs")).writeFileSync('/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/ordinary-epoch-transition', "select fixture epoch");
+         const observer = await holder.addInitScript((url) => {
+           const nativeFetch = window.fetch;
+           window.fetch = function observe(...args) {
+@@ -519,6 +521,7 @@
+           .click();
+         const renewed = await checked;
+         await observer.dispose();
++        (await import("node:fs")).unlinkSync('/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/ordinary-epoch-transition');
+         const csrf = await holder
+           .locator('meta[name="csrf-token"]')
+           .getAttribute("content");

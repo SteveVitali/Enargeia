@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+(node:43990) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 825 ], [ 279632, 86139 ], [ 2690, 1142 ] ]
+INDEPENDENT STALLED REFUSAL {
+  observedStatus: 'Session ended. Sign in again.',
+  registrationRequests: 1,
+  peerClosed: true,
+  direct: 503,
+  code: 'current_authority_unknown'
+}
+  ✘  1 ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/visibility/tests/shell.spec.ts:91:3 › same browser account lifecycle (4.4s)
+
+
+  1) ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/visibility/tests/shell.spec.ts:91:3 › same browser account lifecycle 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Current control unavailable · OPS01"
+    Received: "Session ended. Sign in again."
+
+      561 |         expect(registrationRequests).toBe(1);
+      562 |         expect(neighbor.status()).toBe(503);
+    > 563 |         expect(observedStatus).toBe("Current control unavailable · OPS01");
+          |                                ^
+      564 |         await fixture.command("enable", {mailbox,password:chosen});
+      565 |         await holder.reload();
+      566 |         await expect(holder.getByRole("status")).toHaveText("Current registration checked.");
+        at /private/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/visibility/tests/shell.spec.ts:563:32
+
+    Error Context: ../../../../tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/visibility/test-results/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/visibility/tests/shell.spec.ts:91:3 › same browser account lifecycle 

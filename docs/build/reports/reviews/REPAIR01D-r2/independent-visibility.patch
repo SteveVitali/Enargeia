@@ -1,0 +1,33 @@
+--- a/frontend/tests/shell.spec.ts
++++ b/frontend/tests/shell.spec.ts
+@@ -541,6 +541,30 @@
+           "Current registration checked.",
+         );
+ 
++        let registrationRequests=0;
++        holder.on("request", (r) => { if (r.url()===registrationURL) registrationRequests++; });
++        await fixture.command("stall_refusal");
++        await holder.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
++        await expect(holder.locator("time")).toHaveCount(0);
++        await expect(holder.getByRole("status")).toHaveText("Checking current access…");
++        if (process.env.INDEPENDENT_FRESH==="yes") {
++          await holder.evaluate(() => {
++            if (document.hidden) throw Error("Expected visible fixture");
++            document.dispatchEvent(new Event("visibilitychange"));
++          });
++        }
++        await expect(holder.getByRole("status")).not.toHaveText("Checking current access…", {timeout:12000});
++        const observedStatus=await holder.getByRole("status").innerText();
++        const neighbor=await other.request.get(registrationURL, {headers:{Origin:fixture.origin,"X-CSRF-Token":csrf!}});
++        const closed=(await fixture.command("peer_closed")).closed;
++        console.info("INDEPENDENT STALLED REFUSAL", {observedStatus, registrationRequests, peerClosed:closed, direct:neighbor.status(), code:(await neighbor.json()).code});
++        expect(registrationRequests).toBe(1);
++        expect(neighbor.status()).toBe(503);
++        expect(observedStatus).toBe("Current control unavailable · OPS01");
++        await fixture.command("enable", {mailbox,password:chosen});
++        await holder.reload();
++        await expect(holder.getByRole("status")).toHaveText("Current registration checked.");
++
+         // Run the real Shell pagehide cleanup within the refusal notification.
+         await holder.evaluate(() => {
+           const original = EventTarget.prototype.dispatchEvent;

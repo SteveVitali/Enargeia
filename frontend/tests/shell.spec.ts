@@ -1,7 +1,12 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type Page,
+  type Request,
+} from "@playwright/test";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
@@ -277,6 +282,10 @@ for (const journey of [
       ]);
       const sizes = bytes.map((b) => [b.length, gzipSync(b).length]);
       console.info("Mounted HTML/JS/CSS [raw,gzip]", sizes);
+      console.info(
+        "Served JavaScript SHA-256",
+        createHash("sha256").update(bytes[1]!).digest("hex"),
+      );
       expect(sizes.reduce((n, b) => n + b[1]!, 0)).toBeLessThanOrEqual(153600);
       await holder.setViewportSize({ width: 720, height: 900 });
       const palette = holder.getByRole("button", {
@@ -537,6 +546,51 @@ for (const journey of [
           return body;
         });
         expect(mountedBody).toEqual(await direct.json());
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+
+        // A visible refresh can occur after refusal headers, before the body settles.
+        let refusalRequests = 0;
+        const countRegistration = (request: Request) => {
+          if (request.url() === registrationURL) refusalRequests++;
+        };
+        holder.on("request", countRegistration);
+        await search.fill(visible.operation_id);
+        await fixture.command("stall_refusal");
+        const refresh = () =>
+          holder.evaluate(() => {
+            if (document.hidden) throw Error("Expected visible document.");
+            document.dispatchEvent(new Event("visibilitychange"));
+          });
+        await refresh();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Checking current access…",
+        );
+        await expect(holder.locator("time")).toHaveCount(0);
+        await expect(search).toHaveValue("");
+        await expect(
+          holder.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        await refresh();
+        await expect(holder.getByRole("status")).not.toHaveText(
+          "Checking current access…",
+          { timeout: 12000 },
+        );
+        const refusalMessage = await holder.getByRole("status").innerText();
+        holder.off("request", countRegistration);
+        const unavailable = await other.request.get(registrationURL, {
+          headers: { Origin: fixture.origin, "X-CSRF-Token": csrf! },
+        });
+        expect(unavailable.status()).toBe(503);
+        expect((await unavailable.json()).code).toBe(
+          "current_authority_unknown",
+        );
+        expect(refusalRequests).toBe(1);
+        expect(refusalMessage).toBe("Current control unavailable · OPS01");
+        expect((await fixture.command("peer_closed")).closed).toBe(false);
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
         await expect(holder.getByRole("status")).toHaveText(
           "Current registration checked.",
         );

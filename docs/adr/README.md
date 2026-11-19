@@ -49,3 +49,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-041](ADR-041-account-proof-and-registration-read-lifetime.md) | Account proof, replacement sessions and registration read lifetime | REPAIR01D | Proposed, B51 author work pending full verification and independent review |
 | [ADR-042](ADR-042-preserve-the-successful-epoch-read.md) | Preserve the successful fetch when establishing a policy epoch | REPAIR01D | Proposed, pending independent review |
 | [ADR-043](ADR-043-reentrant-read-retirement-and-mounted-response-observation.md) | Retire obsolete reads and observe the first mounted registration response | REPAIR01D | Proposed, pending independent review |
+| [ADR-044](ADR-044-registration-refusal-during-poll-refresh.md) | Preserve the registration refusal across poll refresh | REPAIR01D | Proposed, pending independent review |

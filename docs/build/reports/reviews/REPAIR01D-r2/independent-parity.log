@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+(node:26257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Actual served JS SHA256 3cbeaa09c5041fc2730139a286d6176f5adca67a542505b21cf8d56c3d28da11
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 831 ], [ 279632, 86139 ], [ 2690, 1142 ] ]
+  ✘  1 ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:91:3 › same browser account lifecycle (3.8s)
+
+
+  1) ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:91:3 › same browser account lifecycle 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 403
+
+      492 |         await holder.route(registrationURL, async (route) => {
+      493 |           const response = await route.fetch();
+    > 494 |           expect(response.status()).toBe(200);
+          |                                     ^
+      495 |           const permittedBody = await response.json();
+      496 |           await route.fulfill({ response, json: { ...permittedBody, policy_epoch: "independent-parity-control" } });
+      497 |         }, { times: 1 });
+        at holder.route.times (/private/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:494:37)
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+      595 |     } finally {
+      596 |       if (other !== first) await other.close();
+    > 597 |       await first.close();
+          |       ^
+      598 |     }
+      599 |   });
+      600 | }
+        at /private/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:597:7
+
+    Error Context: ../../../../tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/test-results/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:91:3 › same browser account lifecycle 

@@ -1,0 +1,28 @@
+file:///private/tmp/enargeia-r2-independent-01a1f610/frontend/src/client.ts
+{
+  variant: 'fresh',
+  calls: 2,
+  changes: 1,
+  cancels: 1,
+  status: 401,
+  code: undefined,
+  delay: 0
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+401 !== 503
+
+    at file:///private/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-notification.mjs:33:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 401,
+  expected: 503,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0

@@ -1,0 +1,11 @@
+--- a/frontend/src/client.ts
++++ b/frontend/src/client.ts
+@@ -577,7 +577,7 @@
+     if (result.body.policy_epoch !== this.policyEpoch) {
+       const previous = this.policyEpoch;
+       this.policyEpoch = result.body.policy_epoch;
+-      version = this.retireReads(lifetime);
++      version = this.retireReads();
+       if (
+         previous !== undefined &&
+         session === this.session &&

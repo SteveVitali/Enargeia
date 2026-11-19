@@ -1424,3 +1424,289 @@ test("diagnostic disposal owns unattached, attached and unused bodies", async ()
     assert.equal(notices, 1, when);
   }
 });
+
+function observeFailure(
+  read: (fresh: boolean) => Promise<unknown>,
+  doc: EventTarget & { hidden: boolean },
+) {
+  let report!: (value: unknown) => void;
+  const failure = new Promise<unknown>((resolve) => {
+    report = resolve;
+  });
+  const stop = poll(
+    async (fresh) => {
+      await read(fresh);
+      return { state: "unexpected success", terminal: true, retryAfter: 0 };
+    },
+    report,
+    report,
+    doc,
+  );
+  return { failure, stop };
+}
+
+function failureDetails(error: unknown) {
+  assert.ok(error instanceof ReadError);
+  return {
+    status: error.status,
+    retryAfter: error.retryAfter,
+    problem: error.problem,
+  };
+}
+
+test("refresh and later polls report the terminal response that retired the client", async () => {
+  const binding = { stage: "O208", version: "catalog" };
+  const page = { ...binding, policy_epoch: "current", items: [] };
+  for (const [status, code] of [
+    [503, "current_authority_unknown"],
+    [403, "forbidden"],
+    [404, "absent"],
+    [401, "unauthenticated"],
+  ] as const) {
+    let calls = 0,
+      cancels = 0,
+      notices = 0;
+    const problem = {
+      type: "urn:enargeia:engine:error",
+      status,
+      code,
+      detail: "Unavailable",
+      request_id: "fixture",
+      operation_id: "arch_c01_4",
+      retryable: false,
+      next_operation_ids: [],
+      field_errors: [],
+    };
+    let finish!: () => void, attach!: () => void;
+    const attached = new Promise<void>((resolve) => {
+      attach = resolve;
+    });
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async () => {
+        if (++calls !== 2) return json(page);
+        return new Response(
+          new ReadableStream<Uint8Array>(
+            {
+              pull(controller) {
+                finish = () => {
+                  controller.enqueue(
+                    new TextEncoder().encode(JSON.stringify(problem)),
+                  );
+                  controller.close();
+                };
+                attach();
+              },
+              cancel() {
+                cancels++;
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+          {
+            status,
+            headers: {
+              "Content-Type": "application/problem+json",
+              "Retry-After": "19",
+            },
+          },
+        );
+      },
+      binding,
+    );
+    assert.deepEqual(await client.registration(), page);
+    const unbind = client.onAuthorityChange(() => {
+      notices++;
+      client.close();
+    });
+    const doc = Object.assign(new EventTarget(), { hidden: false });
+    let polls = 0;
+    const read = (fresh: boolean) => {
+      polls++;
+      return client.registration(fresh);
+    };
+    const pending = observeFailure(read, doc);
+    try {
+      await attached;
+      assert.equal(client.observation("registration"), undefined);
+      doc.dispatchEvent(new Event("visibilitychange"));
+      await assert.rejects(
+        client.registration(true),
+        (e: unknown) => e instanceof ReadError && e.status === 401,
+      );
+      if (!cancels) finish();
+      const error = await pending.failure;
+      assert.ok(error instanceof ReadError);
+      assert.equal(error.status, status);
+      assert.deepEqual(error.problem, problem);
+      assert.equal(error.retryAfter, 19000);
+      const settled = await observeFailure(read, doc).failure;
+      assert.deepEqual(failureDetails(settled), failureDetails(error));
+      assert.equal(cancels, 0);
+      assert.equal(notices, 1);
+      const completedPolls = polls;
+      doc.dispatchEvent(new Event("visibilitychange"));
+      assert.equal(polls, completedPolls);
+      assert.equal(calls, 2);
+      // Queue a stopped read, then explicitly dispose before its poll consumes the error.
+      const disposed = observeFailure(read, doc);
+      client.dispose();
+      const cleared = await disposed.failure;
+      assert.deepEqual(failureDetails(cleared), {
+        status: 401,
+        retryAfter: 0,
+        problem: undefined,
+      });
+      unbind();
+      client.reset("new", "token", binding);
+      assert.deepEqual(await client.registration(true), page);
+      assert.equal(calls, 3);
+    } finally {
+      pending.stop();
+      unbind();
+      client.dispose();
+    }
+  }
+});
+
+test("closing during obsolete body retirement preserves the winning refusal", async () => {
+  const binding = { stage: "O208", version: "catalog" };
+  let attach!: () => void;
+  const attached = new Promise<void>((resolve) => {
+    attach = resolve;
+  });
+  let cancelled = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async (path) => {
+      if (path === "/workbench/registration")
+        return new Response(null, {
+          status: 503,
+          headers: { "Retry-After": "11" },
+        });
+      return new Response(
+        new ReadableStream(
+          {
+            pull: attach,
+            cancel() {
+              cancelled++;
+              client.close();
+            },
+          },
+          { highWaterMark: 0 },
+        ),
+        { headers: { "Content-Type": "application/json" } },
+      );
+    },
+    binding,
+  );
+  const obsolete = assert.rejects(client.capabilities(), ReadError);
+  await attached;
+  await assert.rejects(
+    client.registration(),
+    (e: unknown) =>
+      e instanceof ReadError && e.status === 503 && e.retryAfter === 11000,
+  );
+  await obsolete;
+  assert.equal(cancelled, 1);
+  client.dispose();
+});
+
+test("a capability poll learns why its sibling retired the shared read scope", async () => {
+  let attach!: () => void;
+  const attached = new Promise<void>((resolve) => {
+    attach = resolve;
+  });
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async (path) =>
+      path === "/workbench/registration"
+        ? new Response(null, { status: 403, headers: { "Retry-After": "7" } })
+        : new Response(
+            new ReadableStream({ pull: attach }, { highWaterMark: 0 }),
+            { headers: { "Content-Type": "application/json" } },
+          ),
+    { stage: "O208", version: "catalog" },
+  );
+  const doc = Object.assign(new EventTarget(), { hidden: false });
+  const observe = () =>
+    observeFailure(() => client.capabilities(), doc).failure;
+  try {
+    const inFlight = observe();
+    await attached;
+    const refusal = await client.registration().catch((e: unknown) => e);
+    assert.ok(
+      refusal instanceof ReadError &&
+        refusal.status === 403 &&
+        refusal.retryAfter === 7000,
+    );
+    assert.deepEqual(failureDetails(await inFlight), failureDetails(refusal));
+    assert.deepEqual(failureDetails(await observe()), failureDetails(refusal));
+    client.reset("", "");
+    const explicit = await observe();
+    assert.ok(
+      explicit instanceof ReadError &&
+        explicit.status === 401 &&
+        !explicit.problem,
+    );
+  } finally {
+    client.dispose();
+  }
+});
+
+for (const firstStatus of [200, 503]) {
+  test(`a poll callback for HTTP ${firstStatus} can refresh a replacement session`, async () => {
+    const binding = { stage: "O208", version: "catalog" };
+    const observed: string[] = [];
+    let reads = 0;
+    const client = new WorkbenchClient(
+      "scope",
+      "token",
+      async () => {
+        if (++reads === 1 && firstStatus === 503)
+          return new Response(null, { status: firstStatus });
+        return json({
+          ...binding,
+          policy_epoch: reads === 1 ? "old" : "replacement",
+          items: [],
+        });
+      },
+      binding,
+    );
+    const doc = Object.assign(new EventTarget(), { hidden: false });
+    const replace = () => {
+      client.reset("replacement", "new", binding);
+      doc.dispatchEvent(new Event("visibilitychange"));
+    };
+    const stop = poll(
+      async (fresh) => {
+        const page = await client.registration(fresh);
+        return { state: page.policy_epoch, terminal: true, retryAfter: 0 };
+      },
+      (value) => {
+        observed.push(value.state);
+        if (value.state === "old") replace();
+      },
+      (error) => {
+        assert.ok(error instanceof ReadError && error.status === 503);
+        replace();
+      },
+      doc,
+    );
+    try {
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(reads, 2);
+      assert.equal(client.observation("registration")?.status, 200);
+      assert.deepEqual(
+        observed,
+        firstStatus === 200 ? ["old", "replacement"] : ["replacement"],
+      );
+    } finally {
+      stop();
+      client.dispose();
+    }
+  });
+}

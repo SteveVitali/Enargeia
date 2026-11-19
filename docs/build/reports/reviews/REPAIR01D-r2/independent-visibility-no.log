@@ -1,0 +1,16 @@
+
+Running 1 test using 1 worker
+
+(node:41083) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 829 ], [ 279632, 86139 ], [ 2690, 1142 ] ]
+INDEPENDENT STALLED REFUSAL {
+  observedStatus: 'Current control unavailable · OPS01',
+  registrationRequests: 1,
+  peerClosed: false,
+  direct: 503,
+  code: 'current_authority_unknown'
+}
+  ✓  1 ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/visibility/tests/shell.spec.ts:91:3 › same browser account lifecycle (16.2s)
+
+  1 passed (18.4s)
