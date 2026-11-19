@@ -1,0 +1,47 @@
+import hashlib,json,subprocess as sp
+import controls as c
+c.checks=json.loads((c.logdir/'results.json').read_text())
+c.py('final-positive-bound-generation',c.owner,'bound_integer_generations or preparation_rejects_a_replaced',expected=0,needle='passed')
+c.py('principal-row-binding',c.owner,'bound_integer and wrong_id and principal',c.identity,'            or principal.principal_id != principal_id\n','',needle='DID NOT RAISE')
+# All substantive declaration/copy identities are checked inside the live browser fixture process.
+fixture=c.root/'tests/engine/admin/admin01a1/browser_fixture.py'
+oldfixture=fixture.read_bytes()
+inject=b"""
+from pathlib import Path
+import engine
+assert Path(engine.__file__).resolve() == Path.cwd() / 'engine/__init__.py'
+print('copy browser fixture', engine.__file__, file=sys.stderr, flush=True)
+"""
+needle=b'from django.core.wsgi import get_wsgi_application'
+assert oldfixture.count(needle)==1
+fixture.write_bytes(oldfixture.replace(needle,inject+needle))
+sheet=c.root/c.css
+sheet0=sheet.read_bytes()
+spec=c.root/c.shell
+spec0=spec.read_text()
+old=sp.check_output(['git','show','2027ee24:'+c.shell],cwd=c.root,text=True)
+def helper(src):
+    return src[src.index('async function checkAccountTarget'):src.index('for (const journey of')]
+def build(label):
+    with (c.logdir/(label+'-build.log')).open('w') as dest:
+        sp.run(['npm','run','build'],cwd=c.root/'frontend',env=c.env,stdout=dest,stderr=sp.STDOUT,check=True)
+    print(label,'CSS',hashlib.sha256((c.root/'frontend/dist/workbench.css').read_bytes()).hexdigest(),flush=True)
+def run(label,pattern,expected,assertion):
+    c.browser(label,pattern,expected=expected,needle=assertion)
+    result=(c.logdir/(label+'.log')).read_text()
+    assert 'copy browser fixture '+str(c.root)+'/engine/__init__.py' in result
+try:
+    build('final-browser')
+    run('final-css-positive','delayed linked stylesheet',0,'1 passed')
+    spec.write_text(spec0.replace(helper(spec0),helper(old)))
+    run('old-measurement','delayed linked stylesheet',1,'>= 44')
+    spec.write_text(spec0)
+    for lab,a,b,test,message in [('no-account-rule',b'.account > a,',b'','same browser account lifecycle','>= 44'),
+        ('no-identifier-wrap',b'p,\n.operations {',b'p {','same browser account lifecycle','Received: false')]:
+        assert sheet0.count(a)==1
+        sheet.write_bytes(sheet0.replace(a,b))
+        build(lab);run(lab,test,1,message)
+    print('Both original CSS geometric controls rejected',flush=True)
+finally:
+    sheet.write_bytes(sheet0);spec.write_text(spec0);fixture.write_bytes(oldfixture)
+    build('restored')

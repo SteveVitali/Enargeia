@@ -1,0 +1,13 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_exact_proof_row_is_independent_of_redemption[verifier-0000000000000000000000000000000000000000000000000000000000000000] _
+tests/engine/admin/admin01a1/test_owner_eligibility.py:445: in test_exact_proof_row_is_independent_of_redemption
+    assert a._proof_row(delivery.code, "verify_email") is None
+E   AssertionError: assert _Challenge(request_id='chl_30a143227bab84e8a0fde4bf4bc7de84', principal_id='prn_873c3259b66a16a21ad681e9d5102cf1', pur...oof_ref=None, accepted_terms=None, committed_generation=None, public_request_id='req_5ef07542bdbbd1c0d995928e8a183813') is None
+E    +  where _Challenge(request_id='chl_30a143227bab84e8a0fde4bf4bc7de84', principal_id='prn_873c3259b66a16a21ad681e9d5102cf1', pur...oof_ref=None, accepted_terms=None, committed_generation=None, public_request_id='req_5ef07542bdbbd1c0d995928e8a183813') = _proof_row('<synthetic proof redacted>', 'verify_email')
+E    +    where _proof_row = <engine.foundation.fund03.identity.IdentityAuthority object at 0x110bcaba0>._proof_row
+E    +    and   '<synthetic proof redacted>' = Delivery(mailbox_ref='owner@example.invalid', link='http://localhost:8000/verify').code
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_exact_proof_row_is_independent_of_redemption[verifier-0000000000000000000000000000000000000000000000000000000000000000]
+1 failed, 4 passed, 57 deselected in 1.60s

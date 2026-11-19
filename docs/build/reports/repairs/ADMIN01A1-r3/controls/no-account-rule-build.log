@@ -1,0 +1,9 @@
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   271.3kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 76ms

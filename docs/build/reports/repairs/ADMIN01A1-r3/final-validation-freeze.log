@@ -1,0 +1,9 @@
+engine/admin/admin01a1/reader.py: OK
+engine/foundation/fund03/identity.py: OK
+frontend/src/client.ts: OK
+frontend/src/wire.generated.ts: OK
+frontend/tests/client.test.ts: OK
+frontend/tests/shell.spec.ts: OK
+tests/engine/admin/admin01a1/test_owner_eligibility.py: OK
+tests/engine/admin/admin01a1/test_reader.py: OK
+tools/generate_workbench_wire.py: OK

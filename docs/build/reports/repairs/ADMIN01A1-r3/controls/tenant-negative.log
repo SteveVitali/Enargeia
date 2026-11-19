@@ -1,0 +1,11 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_generation_preparation_requires_bound_integer_generations[negative-tenant] _
+tests/engine/admin/admin01a1/test_owner_eligibility.py:596: in test_generation_preparation_requires_bound_integer_generations
+    with a._lock, pytest.raises(identity.SafeFailure):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SafeFailure
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_generation_preparation_requires_bound_integer_generations[negative-tenant]
+1 failed, 61 deselected in 4.01s

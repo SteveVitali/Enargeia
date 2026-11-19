@@ -1,0 +1,62 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/reader.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_missing_policy_epoch_is_unavailable_after_exact_binding _________
+tests/engine/admin/admin01a1/test_reader.py:739: in test_missing_policy_epoch_is_unavailable_after_exact_binding
+    response = get()
+               ^^^^^
+tests/engine/admin/admin01a1/test_reader.py:80: in get
+    return client.get("/workbench/registration", HTTP_ORIGIN=ORIGIN, HTTP_X_CSRF_TOKEN=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1127: in get
+    response = super().get(
+.venv/lib/python3.13/site-packages/django/test/client.py:475: in get
+    return self.generic(
+.venv/lib/python3.13/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+.venv/lib/python3.13/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:175: in bound
+    return read_registration(
+engine/admin/admin01a1/reader.py:217: in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/reader.py:177: in _current
+    if not _wire_id(scope.policy_epoch) or any(
+                    ^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_epoch'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/reader.py", line 217, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/reader.py", line 177, in _current
+    if not _wire_id(scope.policy_epoch) or any(
+                    ^^^^^^^^^^^^^^^^^^
+AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_epoch'
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_epoch_is_unavailable_after_exact_binding
+1 failed, 96 deselected in 3.35s

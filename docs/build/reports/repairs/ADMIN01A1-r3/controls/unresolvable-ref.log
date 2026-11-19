@@ -1,0 +1,76 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_unresolvable_evidence_suppresses_ordinary_reset[True] __________
+tests/engine/admin/admin01a1/test_owner_eligibility.py:548: in test_unresolvable_evidence_suppresses_ordinary_reset
+    response = post(client, "/recover", fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/engine/admin/admin01a1/test_mount.py:45: in post
+    return client.post(
+.venv/lib/python3.13/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+.venv/lib/python3.13/site-packages/django/test/client.py:499: in post
+    return self.generic(
+.venv/lib/python3.13/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+.venv/lib/python3.13/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:157: in bound
+    return _account(request)
+           ^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:99: in _account
+    op, result, status = accounts.act(request, rt)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/accounts.py:182: in act
+    request_id, delivery = identity.request_ordinary_reset(data["email"], now, client)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:485: in request_ordinary_reset
+    message = self.request_password_reset(mailbox_ref, now, client_key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:768: in request_password_reset
+    or self._eligible_owner(principal) is None
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:1054: in _eligible_owner
+    mailbox = self.verified_mailbox(principal.principal_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:504: in verified_mailbox
+    ev = self._mailbox_evidence.get(p.verified_email_ref)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'list'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /recover
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 157, in bound
+    return _account(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/accounts.py", line 182, in act
+    request_id, delivery = identity.request_ordinary_reset(data["email"], now, client)
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 485, in request_ordinary_reset
+    message = self.request_password_reset(mailbox_ref, now, client_key)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 768, in request_password_reset
+    or self._eligible_owner(principal) is None
+       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 1054, in _eligible_owner
+    mailbox = self.verified_mailbox(principal.principal_id)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 504, in verified_mailbox
+    ev = self._mailbox_evidence.get(p.verified_email_ref)
+TypeError: unhashable type: 'list'
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_unresolvable_evidence_suppresses_ordinary_reset[True]
+1 failed, 61 deselected in 4.25s

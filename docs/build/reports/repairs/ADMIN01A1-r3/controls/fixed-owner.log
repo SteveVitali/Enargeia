@@ -1,0 +1,3 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+..................................                                       [100%]
+34 passed, 28 deselected in 26.46s

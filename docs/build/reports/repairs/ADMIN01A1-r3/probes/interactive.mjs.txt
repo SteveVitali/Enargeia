@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {once} from "node:events";
+import {createInterface} from "node:readline";
+import {randomUUID,createHash} from "node:crypto";
+import {readFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+const root=process.cwd();
+const {chromium}=await import(pathToFileURL(resolve(root,"frontend/node_modules/playwright/index.mjs")));
+const proc=spawn(resolve(root,".venv/bin/python"),["-Bu",resolve(root,"tests/engine/admin/admin01a1/browser_fixture.py")],{cwd:root,stdio:["pipe","pipe","inherit"]});
+const done=once(proc,"close");
+const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
+const read=async()=>JSON.parse((await lines.next()).value);
+const command=async(op,data={})=>{proc.stdin.write(JSON.stringify({op,...data})+"\n");return read()};
+let browser;
+try {
+ const {origin}=await read(); browser=await chromium.launch();
+ const holder=await browser.newContext({viewport:{width:320,height:800}});
+ const page=await holder.newPage();
+ const mailbox=randomUUID()+"@example.invalid", chosen=randomUUID();
+ async function fill(label,value){await page.getByLabel(label,{exact:true}).fill(value)}
+ async function submit(name){const [resp]=await Promise.all([page.waitForResponse(r=>r.request().method()==="POST"),page.getByRole("button",{name,exact:true}).click()]);return resp.status()}
+ await page.goto(origin+"/signup");await fill("Email",mailbox);await fill("Password",randomUUID());assert.equal(await submit("Create your account"),202);
+ const verify=(await command("delivery",{mailbox,path:"/verify"})).code;
+ await page.goto(origin+"/verify");await fill("Verification code",verify);assert.equal(await submit("Verify your mailbox"),200);
+ await page.waitForFunction(()=>document.querySelector('link[rel="stylesheet"]')?.sheet?.cssRules.length>0);
+ const dimensions=await page.getByRole("link",{name:"Request password-setting code"}).evaluate(el=>[el.getBoundingClientRect().height,el.getBoundingClientRect().width,innerWidth,document.documentElement.scrollWidth]);
+ assert.ok(dimensions[0]>=44 && dimensions[1]>=44);assert.equal(dimensions[2],dimensions[3]);
+ const css="/workbench/assets/workbench.css";
+ const downloaded=await (await page.request.get(origin+css)).body();
+ assert.deepEqual(downloaded,await readFile(resolve(root,"frontend/dist/workbench.css")));
+ console.log("Signup 202; mailbox verified 200; rendered target [height,width,viewport,document]",dimensions,"served CSS SHA256",createHash("sha256").update(downloaded).digest("hex"));
+ await page.goto(origin+"/recover");await fill("Email",mailbox);assert.equal(await submit("Request password-setting code"),202);
+ const proof=(await command("delivery",{mailbox,path:"/recover"})).code;
+ await page.goto(origin+"/recover");await fill("Password-setting code",proof);await fill("New password",chosen);assert.equal(await submit("Set password"),200);
+ const generation=await page.getByRole("status").getAttribute("data-generation");assert.equal(generation,"2");
+ await page.goto(origin+"/signin");await fill("Email",mailbox);await fill("Password",chosen);assert.equal(await submit("Sign in"),200);
+ await page.getByRole("link",{name:"Continue to workbench"}).focus();await page.keyboard.press("Enter");await page.waitForURL("**/workbench**");
+ async function registration(){const token=await page.locator('meta[name="csrf-token"]').getAttribute("content");const resp=await page.request.get(origin+"/workbench/registration",{headers:{Origin:origin,"X-CSRF-Token":token}});assert.match(resp.headers()["cache-control"],/no-store/);return [resp.status(),await resp.json()]}
+ let [status,body]=await registration();assert.equal(status,503);assert.equal(body.code,"current_authority_unknown");
+ await command("enable",{mailbox,password:chosen});
+ [status,body]=await registration();assert.equal(status,200);
+ const ids=body.items.flatMap(row=>row.operations.map(op=>op.operation_id));assert.ok(ids.includes("arch_c01_4"));
+ const rendered=page.waitForResponse(r=>r.url()===origin+"/workbench/registration" && r.status()===200);
+ await page.reload();await rendered;
+ await page.getByText("arch_c01_4",{exact:true}).first().waitFor();
+ const received=await (await page.request.get(origin+"/workbench/assets/workbench.js")).body();assert.deepEqual(received,await readFile(resolve(root,"frontend/dist/workbench.js")));
+ await command("disable");
+ [status,body]=await registration();assert.equal(status,503);assert.equal(Object.hasOwn(body,"items"),false);
+ console.log("Ordinary reset 202/200, committed generation",generation,"separate sign-in and keyboard navigation. Registration default/injected/lost 503/200/503. Same arch_c01_4 observed over HTTP and DOM. Final no items. Served JS SHA256",createHash("sha256").update(received).digest("hex"),"Chromium",browser.version());
+} finally {
+ try {if(browser) await browser.close()} finally {proc.stdin.end();await done}
+}

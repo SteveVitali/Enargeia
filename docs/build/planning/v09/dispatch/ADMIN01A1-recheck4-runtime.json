@@ -1,0 +1,13 @@
+{
+  "at_preparation": "2026-11-19T01:42:06Z",
+  "control_dir": "/tmp/enargeia-admin01a1-recheck4-20261119T012633Z",
+  "workspace": "/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "reviewed_head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "role": "ADMIN01A1 fresh affected recheck4",
+  "phase": "prepared; not launched",
+  "actual_window_attestation_pending": true,
+  "admission_total": 688425
+}

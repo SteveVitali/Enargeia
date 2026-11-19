@@ -1,0 +1,1 @@
+Valid ordinary reset and exact post-expiry acknowledgement: both distinct tenants advanced once; reset principal +1; former tenant's other principal generation preserved, surviving session rebound; reset session revoked and prior minted contexts stale; separate credential sign-in succeeded.

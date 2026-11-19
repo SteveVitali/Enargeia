@@ -1,0 +1,14 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_exact_proof_row_is_independent_of_redemption[verifier-None] _______
+tests/engine/admin/admin01a1/test_owner_eligibility.py:445: in test_exact_proof_row_is_independent_of_redemption
+    assert a._proof_row(delivery.code, "verify_email") is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:402: in _proof_row
+    or not challenge.verifier.isascii()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'isascii'
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_exact_proof_row_is_independent_of_redemption[verifier-None]
+1 failed, 4 passed, 57 deselected in 0.78s

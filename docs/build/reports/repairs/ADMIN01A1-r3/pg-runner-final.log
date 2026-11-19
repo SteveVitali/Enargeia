@@ -1,0 +1,21 @@
+perl: warning: Setting locale failed.
+perl: warning: Please check that your locale settings:
+	LC_ALL = "C.UTF-8",
+	LC_CTYPE = "C.UTF-8",
+	LC_TERMINAL = "iTerm2",
+	LANG = "en_US.UTF-8"
+    are supported and installed on your system.
+perl: warning: Falling back to a fallback locale ("en_US.UTF-8").
+engine/admin/admin01a1/reader.py: OK
+engine/foundation/fund03/identity.py: OK
+frontend/src/client.ts: OK
+frontend/src/wire.generated.ts: OK
+frontend/tests/client.test.ts: OK
+frontend/tests/shell.spec.ts: OK
+tests/engine/admin/admin01a1/test_owner_eligibility.py: OK
+tests/engine/admin/admin01a1/test_reader.py: OK
+tools/generate_workbench_wire.py: OK
+2026-11-19T00:59:48Z owned 83b7dc1e4e46e53a6b57abc53a8bf54155d0952ecd2718ace50029c66de5d4d2 postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4 {'/var/lib/postgresql': 'rw,size=8g'} free 26074271744
+2026-11-19T01:24:23Z make test exit 0
+83b7dc1e4e46e53a6b57abc53a8bf54155d0952ecd2718ace50029c66de5d4d2
+2026-11-19T01:24:24Z owned container confirmed absent 83b7dc1e4e46e53a6b57abc53a8bf54155d0952ecd2718ace50029c66de5d4d2 free 23905894400

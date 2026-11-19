@@ -1,0 +1,29 @@
+copy module file:///private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/src/client.ts
+✖ registration 404 retires the shared scope and stops the actual poll (159.264083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 687.059916
+
+✖ failing tests:
+
+test at tests/client.test.ts:840:1
+✖ registration 404 retires the shared scope and stops the actual poll (159.264083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/tests/client.test.ts:907:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

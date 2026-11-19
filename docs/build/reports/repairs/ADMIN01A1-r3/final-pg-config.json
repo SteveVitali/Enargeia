@@ -1,0 +1,12 @@
+{
+  "read_at": "2026-11-19T01:20:06Z",
+  "owned_id": "83b7dc1e4e46e53a6b57abc53a8bf54155d0952ecd2718ace50029c66de5d4d2",
+  "image_id": "sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4",
+  "image": "postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4",
+  "platform": "linux/amd64",
+  "tmpfs": {
+    "/var/lib/postgresql": "rw,size=8g"
+  },
+  "mounts": [],
+  "bind": "127.0.0.1:65060"
+}

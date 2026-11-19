@@ -1,0 +1,47 @@
+
+Running 1 test using 1 worker
+
+
+
+[1/1] tests/shell.spec.ts:90:3 › same browser account lifecycle
+
+
+  1) tests/shell.spec.ts:90:3 › same browser account lifecycle ─────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      244 |       expect
+      245 |         .soft(await popup.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    > 246 |         .toBe(true);
+          |          ^
+      247 |       await holder.keyboard.press("Escape");
+      248 |       expect(
+      249 |         await holder.evaluate(
+        at /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/tests/shell.spec.ts:246:10
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      250 |           () => document.documentElement.scrollWidth <= innerWidth,
+      251 |         ),
+    > 252 |       ).toBe(true);
+          |         ^
+      253 |       await holder.evaluate(axe.source);
+      254 |       const violations = await holder.evaluate(async () =>
+      255 |         (
+        at /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/tests/shell.spec.ts:252:9
+
+    Error Context: test-results/shell-same-browser-account-lifecycle/error-context.md
+
+
+  1 failed
+    tests/shell.spec.ts:90:3 › same browser account lifecycle ──────────────────────────────────────
+(node:26531) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+tests/shell.spec.ts:90:3 › same browser account lifecycle
+copy browser fixture /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py

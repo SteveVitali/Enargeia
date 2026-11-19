@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+
+
+[1/1] tests/shell.spec.ts:90:3 › same browser account lifecycle
+
+
+  1) tests/shell.spec.ts:90:3 › same browser account lifecycle ─────────────────────────────────────
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 44
+    Received:    18
+
+      76 |     expect(await fontSize()).toBe(initialFont * (scale === "100%" ? 1 : 2));
+      77 |     const bounds = await link.boundingBox();
+    > 78 |     expect(bounds!.height).toBeGreaterThanOrEqual(44);
+         |                            ^
+      79 |     expect(bounds!.width).toBeGreaterThanOrEqual(44);
+      80 |   }
+      81 |   return link;
+        at checkAccountTarget (/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/tests/shell.spec.ts:78:28)
+        at /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/tests/shell.spec.ts:115:7
+
+    Error Context: test-results/shell-same-browser-account-lifecycle/error-context.md
+
+
+  1 failed
+    tests/shell.spec.ts:90:3 › same browser account lifecycle ──────────────────────────────────────
+(node:16398) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+tests/shell.spec.ts:90:3 › same browser account lifecycle
+copy browser fixture /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py

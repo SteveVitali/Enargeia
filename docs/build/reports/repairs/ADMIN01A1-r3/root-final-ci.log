@@ -1,0 +1,7 @@
+ci-boundary: #26 pending (check) — re-reading in 60s (waited 2s of 2700s)
+ci-boundary: #26 pending (check) — re-reading in 60s (waited 64s of 2700s)
+ci-boundary: #26 pending (check) — re-reading in 60s (waited 125s of 2700s)
+ci-boundary: #26 pending (check) — re-reading in 60s (waited 186s of 2700s)
+ci-boundary: #26 pending (check) — re-reading in 60s (waited 248s of 2700s)
+ci-boundary: record → /tmp/enargeia-admin01a1-repair3-20261119T002757Z/root-final-ci.json
+ci: pass #26@4fa511c (check 44437733990)

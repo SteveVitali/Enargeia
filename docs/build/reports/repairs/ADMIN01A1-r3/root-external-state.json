@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-19T01:39:53Z",
+  "head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "main": "f68261950320468be82a92e9da4083577fd7d505",
+  "main_ancestor": false,
+  "main_tree": "d7d23c4c012c5162996e88b71c058fbe59fdc87a",
+  "prior_passed_merge_head_tree": "d7d23c4c012c5162996e88b71c058fbe59fdc87a",
+  "pr": {
+    "baseRefName": "main",
+    "headRefOid": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+    "mergeCommit": null,
+    "mergedAt": null,
+    "number": 26,
+    "state": "OPEN",
+    "url": "https://github.com/SteveVitali/Enargeia/pull/26"
+  },
+  "open_prs": [
+    {
+      "baseRefName": "main",
+      "headRefName": "stevenvitali/enargeia-v09-admin01a-r2",
+      "headRefOid": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+      "number": 26
+    }
+  ],
+  "disk_free_bytes": 24676302848,
+  "docker": "29.1.3"
+}

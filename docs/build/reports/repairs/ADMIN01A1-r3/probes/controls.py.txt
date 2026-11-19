@@ -1,0 +1,94 @@
+"""Local copy-only checks. Never invoke defective full credential redemption/receipt paths."""
+import hashlib, json, os, re, subprocess as sp, sys
+from pathlib import Path
+here=Path(__file__).resolve().parent
+root=(here/'validation').resolve()
+assert root != Path.cwd().resolve()
+logdir=here/'controls'
+logdir.mkdir(exist_ok=True)
+identity='engine/foundation/fund03/identity.py'
+reader='engine/admin/admin01a1/reader.py'
+client='frontend/src/client.ts'
+shell='frontend/tests/shell.spec.ts'
+css='frontend/src/workbench.css'
+owner='tests/engine/admin/admin01a1/test_owner_eligibility.py'
+readtests='tests/engine/admin/admin01a1/test_reader.py'
+env=dict(os.environ,UV_PROJECT_ENVIRONMENT=str(root/'.venv'), PYTHONPATH=str(root),PYTHONDONTWRITEBYTECODE='1',UV_OFFLINE='1',npm_config_offline='true',PYTHONPYCACHEPREFIX=str(here/'isolated-pycache'))
+# Distinct cache prefix plus -B prevents a stale bytecode file on same-size substitutions.
+inspect="""import engine,sys,pathlib,pytest,importlib; root=pathlib.Path.cwd(); assert pathlib.Path(engine.__file__).resolve()==root/'engine/__init__.py'; mod=importlib.import_module(sys.argv.pop(1)); print('copy imports',engine.__file__,mod.__file__,flush=True); assert pathlib.Path(mod.__file__).resolve().is_relative_to(root); sys.exit(pytest.main(sys.argv[1:]))"""
+checks=[]
+def check(label,cmd,base,changed=None,old=None,new=None,before=False,expected=1,needle=None):
+    content=None
+    if changed:
+        path=root/changed
+        content=path.read_bytes()
+        if before:
+            variant=sp.check_output(['git','show','2027ee24:'+changed],cwd=root)
+        else:
+            assert content.count(old.encode())==1,(label,old)
+            variant=content.replace(old.encode(),new.encode(),1)
+        path.write_bytes(variant)
+    try:
+        result=sp.run(cmd,cwd=base,env=env,capture_output=True,text=True,timeout=200)
+        output=re.sub(r"""(['"])[a-zA-Z0-9_-]{43}\1""", "'<synthetic proof redacted>'", result.stdout+result.stderr)
+        (logdir/(label+'.log')).write_text(output)
+        if result.returncode!=expected or needle is not None and needle not in output:
+            print(label,'unexpected',result.returncode,'expected',expected,'expected text',needle,flush=True)
+            raise RuntimeError(label)
+        record={'label':label,'exit':result.returncode,'target':changed,'checked_output':needle,'test':cmd[-1],'copied_root':str(root)}
+        if changed:record.update(frozen=hashlib.sha256(content).hexdigest(),variant=hashlib.sha256(variant).hexdigest())
+        checks.append(record);(logdir/'results.json').write_text(json.dumps(checks,indent=2))
+        print(label,result.returncode,flush=True)
+    finally:
+        if changed:path.write_bytes(content)
+def py(label,test,select,changed=None,old=None,new=None,before=False,expected=1,needle='FAILED'):
+    module='engine.admin.admin01a1.reader' if changed==reader else 'engine.foundation.fund03.identity'
+    cmd=[str(root/'.venv/bin/python'),'-B','-c',inspect,module,'-q','--tb=short',test,'-k',select]
+    check(label,cmd,root,changed,old,new,before,expected,needle)
+def node(label,pattern,changed=None,old=None,new=None,before=False,expected=1):
+    command=['node','--import',str(here/'copy-front.mjs'),'--test','--test-name-pattern',pattern,'tests/client.test.ts']
+    check(label,command,root/'frontend',changed,old,new,before,expected,'copy module')
+def browser(label,pattern,changed=None,old=None,new=None,before=False,expected=1,needle=None):
+    cmd=[str(root/'frontend/node_modules/.bin/playwright'),'test','-g',pattern,'--reporter=line']
+    check(label,cmd,root/'frontend',changed,old,new,before,expected,needle)
+if __name__=='__main__':
+    py('fixed-owner',owner,'generation_preparation or reset_prepares or reset_advances or exact_proof_row or fresh_and_historical_entrypoints or missing_redemption or unresolvable_evidence or inclusive_idle',expected=0,needle='passed')
+    # Only pure, non-applying preparation/lookup tests run on R3-01/02 mutations.
+    py('former-membership',owner,'generation_preparation_resolves and former_tenant',identity,
+       'if m.principal_id == principal.principal_id\n        }','if m.principal_id == principal.principal_id and m.state == "active"\n        }',needle='DID NOT RAISE')
+    py('credential-dependencies',owner,'generation_preparation_resolves and credential',identity,
+       '            if own or affected_tenant:', '            if False:',needle='DID NOT RAISE')
+    py('tenant-row-binding',owner,'bound_integer and wrong_id and tenant',identity,
+       '            or tenant.tenant_id != tenant_id\n','',needle='DID NOT RAISE')
+    for name,obj,field in [('tenant','tenant','auth_generation'),('principal','principal','security_generation')]:
+        for fault,removed in [('boolean',f'            or type({obj}.{field}) is not int\n'),('negative',f'            or {obj}.{field} < 0\n')]:
+            py(name+'-'+fault,owner,f'bound_integer and {fault} and {name}',identity,removed,'',needle='DID NOT RAISE')
+    py('replaced-principal',owner,'preparation_rejects_a_replaced',identity,'if self._generation_principal(principal.principal_id) is not principal:', 'if False:',needle='DID NOT RAISE')
+    for label,clause in [('row-id','challenge.request_id != request_id'),('purpose','challenge.purpose != purpose'),('stored-type','type(challenge.verifier) is not str'),('stored-ascii','not challenge.verifier.isascii()'),('exact-verifier','not digests_equal(challenge.verifier, digest)')]:
+        py('proof-'+label,owner,'exact_proof_row_is_independent',identity,'            or '+clause+'\n','')
+    py('before-closed-state',owner,'missing_redemption_principal or unresolvable_evidence',identity,before=True)
+    py('missing-principal',owner,'missing_redemption_principal',identity,
+       '        principal = self._principals.get(challenge.principal_id)\n        if principal is None:\n            raise _refuse("proof_required", 403)','        principal = self._principals[challenge.principal_id]')
+    py('malformed-evidence',owner,'unresolvable_evidence and False',identity,'if type(ev) is not dict or ev.get','if ev is None or ev.get')
+    py('unresolvable-ref',owner,'unresolvable_evidence and True',identity,'if p is None or type(p.verified_email_ref) is not str:', 'if p is None or p.verified_email_ref is None:')
+    py('before-idle',owner,'inclusive_idle',identity,before=True,needle='ineligible owner reached forbidden effect')
+    py('idle-boundary',owner,'inclusive_idle',identity,'now - cred.last_seen_at >= timedelta','now - cred.last_seen_at > timedelta',needle='ineligible owner reached forbidden effect')
+    py('before-policy',readtests,'malformed_epoch_refuses_before_metadata_lookup or missing_policy_epoch_is_unavailable',reader,before=True)
+    py('epoch-lookup',readtests,'malformed_epoch_refuses_before_metadata_lookup',reader,'not _wire_id(getattr(scope, "policy_epoch", None)) or any(', 'any(',needle='metadata lookup reached')
+    py('epoch-release',readtests,'epoch_rechecked_before_releasing_prepared_bytes',reader,'not _wire_id(getattr(scope, "policy_epoch", None)) or any(', 'any(',needle='malformed epoch reached operation check')
+    py('missing-policy',readtests,'missing_policy_epoch_is_unavailable',reader,'getattr(scope, "policy_epoch", None)','scope.policy_epoch')
+    py('scope-before-policy',readtests,'unknown_epoch_cannot_disclose',reader,'    binding = (','    if not _wire_id(getattr(scope, "policy_epoch", None)):\n        raise ReadFailure("current_authority_unknown", 503, "policy")\n    binding = (')
+    front='registration 404|absent individual page|Unicode scalar epoch limit|actual streamed UTF-8'
+    node('fixed-client',front,expected=0)
+    node('before-client',front,client,before=True)
+    node('scope-notification','registration 404',client,'if (error instanceof ReadError && losesScope(error.status)) this.close();','if (error instanceof ReadError && losesScope(error.status)) this.retireReads();')
+    node('scope-404','registration 404',client,' || (registration && status === 404)','')
+    node('malformed-refusal','registration 404',client,'                if (stop)','                if (stop && response.status !== 404)')
+    node('wrong-media-refusal','registration 404',client,'stop ? response.status : 502','stop && response.status !== 404 ? response.status : 502')
+    node('resource-404','absent individual page',client,'(registration && status === 404)','(status === 404)')
+    node('epoch-bound','Unicode scalar epoch limit',client,'    [...v.policy_epoch].length <= capabilityRead.policyEpoch.maxLength &&\n','')
+    node('epoch-code-units','Unicode scalar epoch limit',client,'[...v.policy_epoch].length <=','v.policy_epoch.length <=')
+    node('list-bytes','actual streamed UTF-8',client,'registration ? 2 * 1024 * 1024 : 1024 * 1024','2 * 1024 * 1024')
+    node('bootstrap-size','actual streamed UTF-8',client,'registration ? 2 * 1024 * 1024 : 1024 * 1024','1024 * 1024')
+    py('teardown-command','tests/test_pg_teardown.py','test_session_removes_its_container_and_anonymous_volumes or test_external_server_never_touches_docker','tests/conftest.py',
+       '["docker", "rm", "--force", "--volumes", container]', '["docker", "rm", "--force", container]',needle='1 failed, 1 passed')

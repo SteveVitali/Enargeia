@@ -1,0 +1,106 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/reader.py
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_epoch_rechecked_before_releasing_prepared_bytes[buffered] ________
+tests/engine/admin/admin01a1/test_reader.py:643: in test_epoch_rechecked_before_releasing_prepared_bytes
+    response = get()
+               ^^^^^
+tests/engine/admin/admin01a1/test_reader.py:80: in get
+    return client.get("/workbench/registration", HTTP_ORIGIN=ORIGIN, HTTP_X_CSRF_TOKEN=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1127: in get
+    response = super().get(
+.venv/lib/python3.13/site-packages/django/test/client.py:475: in get
+    return self.generic(
+.venv/lib/python3.13/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1085: in request
+    response = self.handler(environ)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:186: in __call__
+    response = self.get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:140: in get_response
+    response = self._middleware_chain(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/utils/deprecation.py:120: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/utils/deprecation.py:120: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/browser.py:362: in __call__
+    response = self._dispatch(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/browser.py:409: in _dispatch
+    return self.get_response(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:182: in bound
+    ).response()
+      ^^^^^^^^^^
+tests/engine/admin/admin01a1/test_reader.py:640: in changed
+    return method(read)
+           ^^^^^^^^^^^^
+engine/admin/admin01a1/reader.py:194: in response
+    self._recheck()
+engine/admin/admin01a1/reader.py:281: in recheck
+    live_scope = _current(identity, context, realm, provider, clock())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/reader.py:182: in _current
+    require_operation(scope, catalog().operation("arch_c01_4"), Subject())
+tests/engine/admin/admin01a1/test_reader.py:625: in before_operation
+    pytest.fail("malformed epoch reached operation check")
+E   Failed: malformed epoch reached operation check
+______ test_epoch_rechecked_before_releasing_prepared_bytes[first_chunk] _______
+tests/engine/admin/admin01a1/test_reader.py:653: in test_epoch_rechecked_before_releasing_prepared_bytes
+    assert next(parts, None) is None
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:122: in closing_iterator_wrapper
+    yield from iterable
+engine/admin/admin01a1/reader.py:203: in _chunks
+    self._recheck()
+engine/admin/admin01a1/reader.py:281: in recheck
+    live_scope = _current(identity, context, realm, provider, clock())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/reader.py:182: in _current
+    require_operation(scope, catalog().operation("arch_c01_4"), Subject())
+tests/engine/admin/admin01a1/test_reader.py:625: in before_operation
+    pytest.fail("malformed epoch reached operation check")
+E   Failed: malformed epoch reached operation check
+______ test_epoch_rechecked_before_releasing_prepared_bytes[later_chunk] _______
+tests/engine/admin/admin01a1/test_reader.py:653: in test_epoch_rechecked_before_releasing_prepared_bytes
+    assert next(parts, None) is None
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:122: in closing_iterator_wrapper
+    yield from iterable
+engine/admin/admin01a1/reader.py:203: in _chunks
+    self._recheck()
+engine/admin/admin01a1/reader.py:281: in recheck
+    live_scope = _current(identity, context, realm, provider, clock())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/reader.py:182: in _current
+    require_operation(scope, catalog().operation("arch_c01_4"), Subject())
+tests/engine/admin/admin01a1/test_reader.py:625: in before_operation
+    pytest.fail("malformed epoch reached operation check")
+E   Failed: malformed epoch reached operation check
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[later_chunk]
+3 failed, 94 deselected in 6.39s

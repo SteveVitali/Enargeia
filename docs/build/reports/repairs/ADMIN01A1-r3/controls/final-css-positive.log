@@ -1,0 +1,13 @@
+
+Running 1 test using 1 worker
+
+
+
+[1/1] tests/shell.spec.ts:467:1 › account target is measured after a delayed linked stylesheet
+
+
+  1 passed (9.6s)
+(node:58546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+tests/shell.spec.ts:467:1 › account target is measured after a delayed linked stylesheet
+copy browser fixture /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py

@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      ADMIN01A2          # not admitted until ADMIN01A1 independent review/audit closes
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: recheck3 FAIL R3-01–08; fresh repair3 then recheck and blind audit
+blockedOn:       REVIEW ADMIN01A1: repair3 delivered; fresh recheck4 and blind primitive audit pending
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T01:31:53Z
+updatedAt:       2026-11-19T01:42:06Z
 ```
 
 ## OPEN FINDINGS
@@ -337,3 +337,7 @@ updatedAt:       2026-11-19T01:31:53Z
 - 2026-11-19T00:34:48Z — ADMIN01A1 repair — review: repair3 stopped during recovery at peak94124, before product edits/tests, because it declined full vulnerable/guard-disabled redemption proof for R3-01/02. Root accepts its proposed pure owner validation/preparation tests plus fixed-path no-effect sentinels and valid positives. Each new validation must remain removal-sensitive at a no-effects boundary; fixed-path instrumentation verifies production wiring. Any unexecuted baseline proof is explicitly limited, not claimed. No unsafe execution or waived guard-test obligation required. Same worker/thread resumes within700k, full eight-item scope and all implement-spec duties retained. Extra2000 clarification reserve makes estimate662219 including8percent margin. Separate independent recheck/audit still adjudicate evidence. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T01:31:53Z — ADMIN01A1 repair — review: round-three authored R3-01–08 repairs on PR #26 to main, code e7e43d07c428ad219fa1acbb422be5413f36c127, ADR-039. Ordinary reset preflights generation dependencies, proof lookup is shared, missing account state fails closed, idle expiry is inclusive, unknown policy returns 503, registration scope loss notifies and stops, list/epoch bounds and actual stylesheet readiness verified. **Verify:** 1977 Python including 334 PG, 29 Node, four Chromium, clean detached lint, real default B35 teardown, 43 copy controls, all three source stages. R3-01/02 use the accepted pure-removal/fixed-path method. Tree 0/11 known and both full history checks 0/0. ci: pass #26@e7e43d0 (check 44436954520). Existing debt and REVIEW hold retained. Fresh affected recheck and separate blind 97cb4401..final audit remain due before ADMIN01A2. Layer fixture-verified for A1, injected composed positives engineered only. · harness: codex-cli/gpt-6.2-astra/headless
+
+- 2026-11-19T01:42:06Z — ADMIN01A1 repair — review: repair3 close independently verified, codee7e43d07, close4fa511c3, PR26 OPEN→main; ci: pass #26@4fa511c(check44437733990), code check44436954520 pass. All9 frozen hashes match; close only four build records; root tree0/11 known and both full histories0/0. Author final1977 Python/334PG,29Node,4Chromium, lint/default teardown/43 controls/source1434 and44 substitutions qualified; R3-01/02 pure-removal/fixed-wiring method and unexecuted full bad-baseline legs explicit. Same-thread actualpeak469350/effective828400/high configured, no compaction/server effort unverified. Exact101-file custody in reports/repairs/ADMIN01A1-r3. Main unchangedf682, known merge-node-only difference/no off-stack PR; editable import correct, Docker29.1.3/24.68GB ready. Fresh affected recheck4 prepared on exact4fa, then separate BLIND whole97cb..final audit; all8 authored dispositions remain subject to independent recheck and ADMIN01A2 held. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T01:42:39Z — ADMIN01A1 repair — review: fresh affected recheck4 admitted at688425 <700000; exact original source/skill recovery, complete current product files, whole repair3 diff2027..4fa, complete review3 packet, selected raw author proofs after findings,112623 work/system reserve and8percent margin. Own detached4fa worktree prepared; actual runtime828400 remains to be attested before any setup/probes. Brief/admission/runtime in planning/v09/dispatch/ADMIN01A1-recheck4*. This is current-ticket review of passed product, not next-ticket stacking. Separate blind whole-diff audit still owed. · harness: codex-desktop/model-not-exposed/coordinator
