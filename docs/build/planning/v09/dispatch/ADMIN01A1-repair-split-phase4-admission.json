@@ -1,0 +1,1913 @@
+{
+  "at": "2026-11-19T06:17:26Z",
+  "role": "independent Phase4 planning review",
+  "head": "83ee75fe028e2ec61132603dc5488c0b1ba5a42f",
+  "candidate_sha256": {
+    "HANDOFF.md": "46f6c4348f87dc5d141dd577abef6998188ce2b7667e195f213defd156e53091",
+    "SHA256SUMS": "4b1112f0ab16a41315a61cd23c448751113c062b93faad58f1d17bea23d202a6",
+    "adoption.md": "bc2d9167e23fc558ff572ec617ba588889f8d916848752619e25d612e3519bc7",
+    "candidate-115d.md": "5ecfdb8381ffa566ca7f4c67e67a10761650ccb3a339bec5308e18a8979b482a",
+    "candidate-115e.md": "224f73707bccbeac6f20af5632a29fba050a9c5dbc0fb78da387926edc6f1229",
+    "check_plan.py": "546e51b7f45f5120d7c14033750cf211842b0e707d951464bd83d2315088a509",
+    "fit.json": "e24f99e5763c46b5244ced7e052b4f8cf51c60541d9b32efe6096b1c36d58db3",
+    "measure.py": "b83572c6117001192d19a05381822d6a101d8b2b520059e4fe2fecdb1b47232c",
+    "sizing.md": "260f70f8e893e1ef5e043da5c6b7d7b0d80a1904c5945f036a9d9e82be9389dd",
+    "verification.md": "3d68639557693692c1d08452846c1548fcf3f5d49e24b48b509dc5750623578e"
+  },
+  "inputs": [
+    {
+      "source": ".github/workflows/ci.yml",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b803fcb7f17ed923.txt",
+      "phase": "before_freeze",
+      "bytes": 3173,
+      "sha256": "eeb1fb936589d955a1a240f7bf4402658d94ac695656ba6ffafe7ff3256dd085",
+      "cl100k": 935,
+      "o200k": 942,
+      "charge": 942
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/build-memory/layout.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/357e268cff249743.txt",
+      "phase": "before_freeze",
+      "bytes": 53134,
+      "sha256": "c2bf2107b52f5091a36b56c7e88fdb56b80ed0ccec80c28f7ccbc73c42ad53b5",
+      "cl100k": 14343,
+      "o200k": 14425,
+      "charge": 14425
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/build-memory/templates/ticket.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/2de329f215bb9558.txt",
+      "phase": "before_freeze",
+      "bytes": 2773,
+      "sha256": "d3b95d8338b990653c7ba2470cfefacaf8fcd90acd6cd60461800d9248cf0a30",
+      "cl100k": 696,
+      "o200k": 695,
+      "charge": 696
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/decompose-spec/SKILL.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/5764de80e31d68be.txt",
+      "phase": "before_freeze",
+      "bytes": 24720,
+      "sha256": "d934116f8f502230b46b5ded2807433d5398afcfa9e8c88b4753b64ec325a84b",
+      "cl100k": 6054,
+      "o200k": 6064,
+      "charge": 6064
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/d481774279454434.txt",
+      "phase": "before_freeze",
+      "bytes": 38710,
+      "sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c",
+      "cl100k": 9428,
+      "o200k": 9430,
+      "charge": 9430
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/self-review/SKILL.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/4d4458c32cd20da9.txt",
+      "phase": "before_freeze",
+      "bytes": 13643,
+      "sha256": "be0cc797217f8fa78b25031bc1c84f4c31a60e6eb669f8961fc9ce1a16eb4a1e",
+      "cl100k": 3117,
+      "o200k": 3091,
+      "charge": 3117
+    },
+    {
+      "source": "/Users/stevenvitali/agent-skills/skills/self-review/checklists/general.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3b57f05fcc596868.txt",
+      "phase": "before_freeze",
+      "bytes": 2045,
+      "sha256": "83be5de3390ee5e4709e8083edfa8b1f2f6593f04c6a0ac2133015710bae0c64",
+      "cl100k": 450,
+      "o200k": 451,
+      "charge": 451
+    },
+    {
+      "source": "AGENTS.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/a54ff182c7e8acf5.txt",
+      "phase": "before_freeze",
+      "bytes": 31670,
+      "sha256": "ea27a6c3c378dcfa196ebf66e0365fa34aa85b4d43e3df4455a9aa3597f0efeb",
+      "cl100k": 7506,
+      "o200k": 7474,
+      "charge": 7506
+    },
+    {
+      "source": "Makefile",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/76ed074a9305c040.txt",
+      "phase": "before_freeze",
+      "bytes": 1478,
+      "sha256": "729d3d1022e4a58c9730c67e78216d1109d5e4005bc388e8fa893c950c428a58",
+      "cl100k": 376,
+      "o200k": 389,
+      "charge": 389
+    },
+    {
+      "source": "docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/d17a2e77d141dbec.txt",
+      "phase": "before_freeze",
+      "bytes": 9893,
+      "sha256": "e19731e9d7051bd0e465b5b2a1dac6cd3fcb9fa30f4800f93ecb34ec7680a03e",
+      "cl100k": 2329,
+      "o200k": 2331,
+      "charge": 2331
+    },
+    {
+      "source": "docs/adr/ADR-035-admin01a1-isolated-account-and-registration-boundary.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/1190faac7da73b78.txt",
+      "phase": "after_freeze",
+      "bytes": 6924,
+      "sha256": "b705201d2cd76f69028d2e89f472433bb6bd10f8bebdbe052d18c31f40dce41f",
+      "cl100k": 1383,
+      "o200k": 1386,
+      "charge": 1386
+    },
+    {
+      "source": "docs/adr/ADR-036-admin01a1-workbench-toolchain-and-pg-teardown.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/b15349021dc11570.txt",
+      "phase": "after_freeze",
+      "bytes": 5612,
+      "sha256": "723317b2d31e021a49ce0e8e4b4dc5d1db1261a491725eb158295b05126c4b1f",
+      "cl100k": 1500,
+      "o200k": 1505,
+      "charge": 1505
+    },
+    {
+      "source": "docs/adr/ADR-037-admin01a1-review-corrections.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/f526eae0d4bc30b2.txt",
+      "phase": "after_freeze",
+      "bytes": 6304,
+      "sha256": "c74d2759d1b19b903f3743b5ce638a58ae8a55af3249a7c0fa07568d3a6b3cf8",
+      "cl100k": 1225,
+      "o200k": 1227,
+      "charge": 1227
+    },
+    {
+      "source": "docs/adr/ADR-038-admin01a1-current-owner-and-read-lifetime.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/1953b498248a2e6a.txt",
+      "phase": "after_freeze",
+      "bytes": 6058,
+      "sha256": "1fc86ecc3c04594e7c7d5633fc45df2db98d122ce41b3cdff886a40fe82cfd77",
+      "cl100k": 1205,
+      "o200k": 1205,
+      "charge": 1205
+    },
+    {
+      "source": "docs/adr/ADR-039-admin01a1-reset-atomicity-and-registration-refusal.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/c3780282c16a27ce.txt",
+      "phase": "after_freeze",
+      "bytes": 6191,
+      "sha256": "179f1c2d4d20865a31aa219b628d697abcf978283b443b2728630a31d2028dc3",
+      "cl100k": 1130,
+      "o200k": 1120,
+      "charge": 1130
+    },
+    {
+      "source": "docs/adr/ADR-040-admin01a1-generation-preflight-and-registration-invalidation.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/9ad47b0513bca85f.txt",
+      "phase": "after_freeze",
+      "bytes": 4850,
+      "sha256": "01a5de1852b4726b02854b17eedab13928396a55671844b6a1314ec176561400",
+      "cl100k": 910,
+      "o200k": 901,
+      "charge": 910
+    },
+    {
+      "source": "docs/adr/README.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/5767cabc35c1548f.txt",
+      "phase": "before_freeze",
+      "bytes": 6895,
+      "sha256": "a2380497fe8ed4f8d1f07a115192dd3cf96de0b557ff52cc687123d7d66e9527",
+      "cl100k": 2063,
+      "o200k": 2034,
+      "charge": 2063
+    },
+    {
+      "source": "docs/adr/_TEMPLATE.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/476561bdfdd226cd.txt",
+      "phase": "before_freeze",
+      "bytes": 940,
+      "sha256": "630fcd4882d72c47dc67c248ec6d443581c404596106f055046f2eb9914c003c",
+      "cl100k": 249,
+      "o200k": 244,
+      "charge": 249
+    },
+    {
+      "source": "docs/build/planning/v09/SETUP.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f6bf8413299763c4.txt",
+      "phase": "before_freeze",
+      "bytes": 5028,
+      "sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d",
+      "cl100k": 1410,
+      "o200k": 1392,
+      "charge": 1410
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/account-flow.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0deaed6ff2f716d3.txt",
+      "phase": "before_freeze",
+      "bytes": 14385,
+      "sha256": "0535edfd28a82cc63bd147230d301def55dd8fee31bd9ad55a38b443f264808a",
+      "cl100k": 2589,
+      "o200k": 2583,
+      "charge": 2589
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/current_inputs.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/40687cc6704fd4d8.txt",
+      "phase": "before_freeze",
+      "bytes": 9772,
+      "sha256": "032bbe0f72d792fe70d44c252e71f68c84b4f1c222ef1833e556d0f8166f62cf",
+      "cl100k": 2283,
+      "o200k": 2314,
+      "charge": 2314
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/inputs.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/4d74b265f8f85330.txt",
+      "phase": "before_freeze",
+      "bytes": 8151,
+      "sha256": "08d7ecc4e25e9ef2cbb4ea7e701880e4682e55272e4bc7c29cc40fae581e7036",
+      "cl100k": 1817,
+      "o200k": 1839,
+      "charge": 1839
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/reference-variants.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/368c210ce16a4c18.txt",
+      "phase": "before_freeze",
+      "bytes": 4132,
+      "sha256": "abfdaa14d4b182cd3dd3a22fc0145bc30c77554f8684c15bdfa2243c61fad01d",
+      "cl100k": 758,
+      "o200k": 754,
+      "charge": 758
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/a90c0c2bb5b59786.txt",
+      "phase": "before_freeze",
+      "bytes": 33416,
+      "sha256": "f4382fd49799d7eae6c7175aaacdbdb03d838a905280a29634fe368ad0582fed",
+      "cl100k": 7410,
+      "o200k": 7514,
+      "charge": 7514
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a-split/smaller_inputs.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ee229b5ea5a970ec.txt",
+      "phase": "before_freeze",
+      "bytes": 15998,
+      "sha256": "a8d1415dd8736100cfc428c6f50fdeab7e228846eba1e3c502c8b371f69cc2fd",
+      "cl100k": 3947,
+      "o200k": 3974,
+      "charge": 3974
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a1-repair-split/adoption.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b97871219d0a97ae.txt",
+      "phase": "before_freeze",
+      "bytes": 18095,
+      "sha256": "bc2d9167e23fc558ff572ec617ba588889f8d916848752619e25d612e3519bc7",
+      "cl100k": 3722,
+      "o200k": 3708,
+      "charge": 3722
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a1-repair-split/candidate-115d.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3d2cd030e76ec49a.txt",
+      "phase": "before_freeze",
+      "bytes": 10864,
+      "sha256": "5ecfdb8381ffa566ca7f4c67e67a10761650ccb3a339bec5308e18a8979b482a",
+      "cl100k": 2210,
+      "o200k": 2208,
+      "charge": 2210
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a1-repair-split/candidate-115e.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/62839466722d9822.txt",
+      "phase": "before_freeze",
+      "bytes": 12072,
+      "sha256": "224f73707bccbeac6f20af5632a29fba050a9c5dbc0fb78da387926edc6f1229",
+      "cl100k": 2439,
+      "o200k": 2433,
+      "charge": 2439
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a1-repair-split/check_plan.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f432012373f612e8.txt",
+      "phase": "before_freeze",
+      "bytes": 6863,
+      "sha256": "546e51b7f45f5120d7c14033750cf211842b0e707d951464bd83d2315088a509",
+      "cl100k": 1810,
+      "o200k": 1822,
+      "charge": 1822
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a1-repair-split/measure.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0c7bb1ced9c3b2d3.txt",
+      "phase": "before_freeze",
+      "bytes": 32414,
+      "sha256": "b83572c6117001192d19a05381822d6a101d8b2b520059e4fe2fecdb1b47232c",
+      "cl100k": 7918,
+      "o200k": 7946,
+      "charge": 7946
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a1-repair-split/sizing.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9d9558f79ff67754.txt",
+      "phase": "before_freeze",
+      "bytes": 9223,
+      "sha256": "260f70f8e893e1ef5e043da5c6b7d7b0d80a1904c5945f036a9d9e82be9389dd",
+      "cl100k": 1837,
+      "o200k": 1844,
+      "charge": 1844
+    },
+    {
+      "source": "docs/build/planning/v09/admin01a1-repair-split/verification.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/1ecc6f4593dff6d6.txt",
+      "phase": "before_freeze",
+      "bytes": 11945,
+      "sha256": "3d68639557693692c1d08452846c1548fcf3f5d49e24b48b509dc5750623578e",
+      "cl100k": 2445,
+      "o200k": 2448,
+      "charge": 2448
+    },
+    {
+      "source": "docs/build/planning/v09/build-authorization-2026-11-16.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/45627a70d3d4ca82.txt",
+      "phase": "before_freeze",
+      "bytes": 7877,
+      "sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328",
+      "cl100k": 1728,
+      "o200k": 1720,
+      "charge": 1728
+    },
+    {
+      "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair-split-accounting-view.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/1c6281eef17622eb.txt",
+      "phase": "before_freeze",
+      "bytes": 53578,
+      "sha256": "edb6cce075ed8b85f4396267f431ca4abffbcd92b93611c060da0a35b26560d3",
+      "cl100k": 16896,
+      "o200k": 16950,
+      "charge": 16950
+    },
+    {
+      "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair-split-accounting-view.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ce3c52514851223e.txt",
+      "phase": "before_freeze",
+      "bytes": 1689,
+      "sha256": "02b5fb61f7d28dd7c8b4ed7ddff383452c26164cdcdb342e044ff910e3bf44f8",
+      "cl100k": 438,
+      "o200k": 444,
+      "charge": 444
+    },
+    {
+      "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair-split-author-measure.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/a7b4e3e5eaa9ffac.txt",
+      "phase": "before_freeze",
+      "bytes": 6724,
+      "sha256": "0871958ce98396cc2230f3f8761ea6689cd4c19f4d1ac46a80aa9a5a76c4a031",
+      "cl100k": 1752,
+      "o200k": 1765,
+      "charge": 1765
+    },
+    {
+      "source": "docs/build/planning/v09/packets/ADMIN01A/normative.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/047bff64996162ea.txt",
+      "phase": "before_freeze",
+      "bytes": 12016,
+      "sha256": "b037b965c946f4a1c7c2fcb110d253b697da4604f81fd49e69fe9e9752d58359",
+      "cl100k": 3204,
+      "o200k": 3316,
+      "charge": 3316
+    },
+    {
+      "source": "docs/build/planning/v09/packets/ADMIN01A/prose.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/be289773254796fb.txt",
+      "phase": "before_freeze",
+      "bytes": 26544,
+      "sha256": "6dcd2a93109ccf4f5115cd19ac6a359f5381fe8805b12646576da5a52798cf1a",
+      "cl100k": 5083,
+      "o200k": 5095,
+      "charge": 5095
+    },
+    {
+      "source": "docs/build/planning/v09/worker-context.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/96208b830980c441.txt",
+      "phase": "before_freeze",
+      "bytes": 4239,
+      "sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047",
+      "cl100k": 772,
+      "o200k": 770,
+      "charge": 772
+    },
+    {
+      "source": "docs/build/reports/digests/2026-11-19.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/113cd5bf028bbddd.txt",
+      "phase": "after_freeze",
+      "bytes": 3784,
+      "sha256": "61d9e50a0da9d5dd63cd6c3b4f821342d9c409200271886d393eb610fd469b62",
+      "cl100k": 1022,
+      "o200k": 1012,
+      "charge": 1022
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/artifacts.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/edf191b6ee73d677.txt",
+      "phase": "before_freeze",
+      "bytes": 3916,
+      "sha256": "afdf694100076a7b2c75093388bd4e4a0af0e6cb8a899b20beedd6bee1263b8d",
+      "cl100k": 1485,
+      "o200k": 1491,
+      "charge": 1491
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-account-sources.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b8245df281bece0f.txt",
+      "phase": "before_freeze",
+      "bytes": 229,
+      "sha256": "435a2d4afd87ae1481818852e7a391913f085352980ea7626fc8b090d789fc88",
+      "cl100k": 50,
+      "o200k": 51,
+      "charge": 51
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-affected.exit",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/6c555e735f50b6cb.txt",
+      "phase": "before_freeze",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "cl100k": 2,
+      "o200k": 2,
+      "charge": 2
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-affected.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/e531f6bf537537cf.txt",
+      "phase": "before_freeze",
+      "bytes": 516,
+      "sha256": "5dc6499050d85d26db7bbfc6c601035489ee3dfaa7057a8b957734ff6add2e1c",
+      "cl100k": 56,
+      "o200k": 56,
+      "charge": 56
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-deep128.exit",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/2722c9783a3f2a96.txt",
+      "phase": "before_freeze",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "cl100k": 2,
+      "o200k": 2,
+      "charge": 2
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-deep128.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/cecef42ac58dcac9.txt",
+      "phase": "before_freeze",
+      "bytes": 431,
+      "sha256": "0347356665996cc2e6395184e14b4473d7c61d2fb7ddb3c40d25c26ffeec8824",
+      "cl100k": 96,
+      "o200k": 105,
+      "charge": 105
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-envelope-sources.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3e3c35d5a3e16602.txt",
+      "phase": "before_freeze",
+      "bytes": 811,
+      "sha256": "990459f9c643e687631119c9eb3a2f1f23fae597d3fd657db79a58c62a6e7b71",
+      "cl100k": 223,
+      "o200k": 222,
+      "charge": 223
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-node.exit",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/da260e086aa9ade0.txt",
+      "phase": "before_freeze",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "cl100k": 2,
+      "o200k": 2,
+      "charge": 2
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/baseline-node.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/db34d89c1c316ebb.txt",
+      "phase": "before_freeze",
+      "bytes": 3275,
+      "sha256": "c631700e133c59482d1a1ea73d97c20cec1d5e3b2dd529bc4f53394aca973ef0",
+      "cl100k": 730,
+      "o200k": 731,
+      "charge": 731
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/coordinator-ci34.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3c886a5d6504b5c6.txt",
+      "phase": "before_freeze",
+      "bytes": 500,
+      "sha256": "d7342fbf47e9352815c89243a5cfe6f4631b5e3e662cfff33bf0f108be844da7",
+      "cl100k": 186,
+      "o200k": 188,
+      "charge": 188
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/coordinator-pr34-external-state.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/fd6b76489010f7f4.txt",
+      "phase": "before_freeze",
+      "bytes": 628,
+      "sha256": "2b94d33268bbc7c626a62a6b5323e4eea17b336604d2758d541f1d8d16472e4f",
+      "cl100k": 277,
+      "o200k": 275,
+      "charge": 277
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/exit.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/64e9b50d9ad0e7c0.txt",
+      "phase": "before_freeze",
+      "bytes": 92,
+      "sha256": "49d0318f818cc573f4501926c86af5b7c98de9c8f86399456374b7b4a1cf840c",
+      "cl100k": 42,
+      "o200k": 42,
+      "charge": 42
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/final.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f436b60d0b8dab49.txt",
+      "phase": "before_freeze",
+      "bytes": 1819,
+      "sha256": "eb15801134f985ec0f7376eae36660a5b84eaee13f44481980d83dd352027f98",
+      "cl100k": 448,
+      "o200k": 449,
+      "charge": 449
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/load_inputs.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/039563ed379ca9b9.txt",
+      "phase": "before_freeze",
+      "bytes": 3658,
+      "sha256": "1fa939576a52f5fb82edaa0a271544a3c4d2945b1b43ab4fe88dfd0b84c1d3ca",
+      "cl100k": 982,
+      "o200k": 989,
+      "charge": 989
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/pre-edit-custody.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/7a956ad9e18e6161.txt",
+      "phase": "before_freeze",
+      "bytes": 2211,
+      "sha256": "a1b6ecced98d9315f42c393057f50382e628beb926d93f74412b195c899c6bd8",
+      "cl100k": 831,
+      "o200k": 839,
+      "charge": 839
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/progress.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9fb2fda38658b485.txt",
+      "phase": "before_freeze",
+      "bytes": 8521,
+      "sha256": "49040f906d785f0058ce16cc0462fbb5c692d62f9c7334e95129fcce46445181",
+      "cl100k": 1905,
+      "o200k": 1899,
+      "charge": 1905
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/read-accounting.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/5848dc99da063491.txt",
+      "phase": "before_freeze",
+      "bytes": 9066,
+      "sha256": "fdd9acde22907567d71dac5b09d3ecce633a2490ec101fc7abbdfd06fb6d41a9",
+      "cl100k": 2523,
+      "o200k": 2535,
+      "charge": 2535
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/startup-ready.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0095ebb9c7eaaa2b.txt",
+      "phase": "before_freeze",
+      "bytes": 510,
+      "sha256": "9facfaf0adc8868acd60f2fda4262105f81e7a41ff185b53d3a71a1adfdd3b52",
+      "cl100k": 196,
+      "o200k": 194,
+      "charge": 196
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r5-preflight/telemetry.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/207d2b004a8f069e.txt",
+      "phase": "before_freeze",
+      "bytes": 570,
+      "sha256": "cffbbefb0dcf232f773ff7a0f036d14d9c3eec95ca0f64f2c3f9dd81567acd2a",
+      "cl100k": 229,
+      "o200k": 228,
+      "charge": 229
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/artifacts.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/66ed2b6e4ff2eb0a.txt",
+      "phase": "before_freeze",
+      "bytes": 23810,
+      "sha256": "72ae7959bcd5cfe0746dee9d5cf1bd542f9b95d72db70ebdf081634f20492af2",
+      "cl100k": 9919,
+      "o200k": 9928,
+      "charge": 9928
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coordinator-custody.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/dced58639d40c1ec.txt",
+      "phase": "before_freeze",
+      "bytes": 1566,
+      "sha256": "7f9bbfd286ea3d8436fecf70954131fc735827c6d2360d1a09b61cdb2f506df8",
+      "cl100k": 601,
+      "o200k": 605,
+      "charge": 605
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coordinator.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/1471769d0f4068ff.txt",
+      "phase": "after_freeze",
+      "bytes": 3207,
+      "sha256": "2b94e83ef101c438abf31627a4a98b2cd0600ee0c5b7d9f1bdaecbf9c74cd5ba",
+      "cl100k": 759,
+      "o200k": 762,
+      "charge": 762
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/coverage.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/eff8c5087f1961bb.txt",
+      "phase": "after_freeze",
+      "bytes": 13433,
+      "sha256": "999decd1ae3a3b40582a0dafcce5159b99e3f036e4eb40df37d2ec30714cb548",
+      "cl100k": 2872,
+      "o200k": 2877,
+      "charge": 2877
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/diagnostic-lifetime.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/e7833de9d510310f.txt",
+      "phase": "before_freeze",
+      "bytes": 271,
+      "sha256": "6d61be64c64361fd9a72cddaba19f8824ed611e49f55ffc348d7be21fc499264",
+      "cl100k": 75,
+      "o200k": 75,
+      "charge": 75
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/fixed-reset-plan.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/e11812b54258cbcb.txt",
+      "phase": "before_freeze",
+      "bytes": 531,
+      "sha256": "dfbe9f03e5696da2614c52c7bc9cef9425e5234c40e518a7e4f202f0e8cba5cb",
+      "cl100k": 122,
+      "o200k": 123,
+      "charge": 123
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/invalid-proof-shape.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9252f3842b9c6ed0.txt",
+      "phase": "before_freeze",
+      "bytes": 264,
+      "sha256": "014da3215d845939591e6f4a2727d7b0f8b3b4d23766453e83837ad05f1349b7",
+      "cl100k": 54,
+      "o200k": 59,
+      "charge": 59
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/late-scope.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9137017254e9c977.txt",
+      "phase": "before_freeze",
+      "bytes": 300,
+      "sha256": "ed7efa06282ba2c7dd62e287b507dbea01d4d8a5015483ae2252181a8caa914c",
+      "cl100k": 72,
+      "o200k": 75,
+      "charge": 75
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/original-findings.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/dd56ba76e90d1ff4.txt",
+      "phase": "before_freeze",
+      "bytes": 9041,
+      "sha256": "71bfda1125fcffdaafd16e92928d97d0a683829031e14178d34392ac12f203cb",
+      "cl100k": 1834,
+      "o200k": 1828,
+      "charge": 1834
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/owner-boundaries.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/16583a3fa9be53ce.txt",
+      "phase": "before_freeze",
+      "bytes": 1368,
+      "sha256": "4e8f3d913ce63e1f90b444348f8420e7481709daa8bed5a40a9de55affc8b492",
+      "cl100k": 302,
+      "o200k": 312,
+      "charge": 312
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/pending-preflight.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ca195af96355735e.txt",
+      "phase": "before_freeze",
+      "bytes": 261,
+      "sha256": "c1c9d7811769db875b64e1dd66500b7f4201bba084a10d74a0b809783e3a667b",
+      "cl100k": 56,
+      "o200k": 57,
+      "charge": 57
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reconciliation.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/90b289addbde6b53.txt",
+      "phase": "after_freeze",
+      "bytes": 8462,
+      "sha256": "d5937bc0f875c59a38ba7b193126eddf70220b1490c33e11a932219ae1d5fc0f",
+      "cl100k": 1746,
+      "o200k": 1739,
+      "charge": 1746
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/review.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/29aba2df42e158ae.txt",
+      "phase": "after_freeze",
+      "bytes": 9992,
+      "sha256": "f67643be17c183ec491c19e09513339aeee850740e1e0ca6c750fddd95477fa9",
+      "cl100k": 2186,
+      "o200k": 2182,
+      "charge": 2186
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/diagnostic-lifetime.mjs.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/18c5d7153b8831c4.txt",
+      "phase": "before_freeze",
+      "bytes": 1248,
+      "sha256": "4e091e144da5c801b4c3ae0a5e0469a6acf69e8ce54f6e7ef4c914ff3432f7a8",
+      "cl100k": 289,
+      "o200k": 296,
+      "charge": 296
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/fixed-reset-plan.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0af852f72fa5e8f0.txt",
+      "phase": "before_freeze",
+      "bytes": 1775,
+      "sha256": "850b15debc84bdfdae1404980b2efacc0bbbf9b95c289aa90d076c2ca0fd213d",
+      "cl100k": 425,
+      "o200k": 426,
+      "charge": 426
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/invalid-proof-shape.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3720064e81b1ce9a.txt",
+      "phase": "before_freeze",
+      "bytes": 921,
+      "sha256": "e00599c88d500463216c174762b007042a3a1f3162febafc1b50755d9acad9bd",
+      "cl100k": 232,
+      "o200k": 232,
+      "charge": 232
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/late-scope.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/8986bcf9f64be5d3.txt",
+      "phase": "before_freeze",
+      "bytes": 1003,
+      "sha256": "a7faa36c4fa23258c644c2530a2c21756c5940831b4bb6528d351ce4cfa58896",
+      "cl100k": 257,
+      "o200k": 260,
+      "charge": 260
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/owner-boundaries.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/a9b2920baf83768e.txt",
+      "phase": "before_freeze",
+      "bytes": 2169,
+      "sha256": "71728d62d8a180662c669e4736aa7b0aa3cce578cd61b98d9deede473a34fec8",
+      "cl100k": 549,
+      "o200k": 553,
+      "charge": 553
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/pending-preflight.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/c59cb918906ab2c5.txt",
+      "phase": "before_freeze",
+      "bytes": 1250,
+      "sha256": "d8999016813dbab4fbec38d3bf1d661b82c58510585eb9a64db97bcb9b160b72",
+      "cl100k": 280,
+      "o200k": 283,
+      "charge": 283
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/session-preparation.py.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/4f9ea81a023b43c8.txt",
+      "phase": "before_freeze",
+      "bytes": 1828,
+      "sha256": "5afde967507be7ce8d0be6b1ca5494f3921a38b6bac0486d3d8feaccd47afc55",
+      "cl100k": 409,
+      "o200k": 414,
+      "charge": 414
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/transport-disposal.mjs.txt",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/14b3d5bf546fbd14.txt",
+      "phase": "before_freeze",
+      "bytes": 1559,
+      "sha256": "36cd6ef879231a51e53a7d88487762c1e302a33478c5b6ca30c1288255c7d6e6",
+      "cl100k": 381,
+      "o200k": 386,
+      "charge": 386
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/session-preparation.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/fd2cb273e8a9d575.txt",
+      "phase": "before_freeze",
+      "bytes": 219,
+      "sha256": "df771550e0051a1058ec783fbdd1f9bda1841bff9c26a99bc2572515b384fb12",
+      "cl100k": 50,
+      "o200k": 51,
+      "charge": 51
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/transport-disposal.log",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/6cccabd6fd2481a8.txt",
+      "phase": "before_freeze",
+      "bytes": 257,
+      "sha256": "a2ff450769624c20542a099ea4393a6d678aaf8b7068b563c73467298ee64e29",
+      "cl100k": 59,
+      "o200k": 59,
+      "charge": 59
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r6/verification-summary.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/a58bc1cf81846ddf.txt",
+      "phase": "before_freeze",
+      "bytes": 670,
+      "sha256": "7c20e03ca8c5b95d8b461b5d4b3a84fcf34281925f26d17a10bf97b12bea1a31",
+      "cl100k": 270,
+      "o200k": 274,
+      "charge": 274
+    },
+    {
+      "source": "docs/tickets/115_ADMIN01A__authenticated-shell-capability-registration-and-accessible-common-inspection.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/828ec93bc67a2db5.txt",
+      "phase": "before_freeze",
+      "bytes": 14438,
+      "sha256": "969c564564b43588bd60c7c70a1a0c3ae26e96521748415e90f0f55224f9cb95",
+      "cl100k": 3368,
+      "o200k": 3345,
+      "charge": 3368
+    },
+    {
+      "source": "docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3804cb8a83be53c3.txt",
+      "phase": "before_freeze",
+      "bytes": 16750,
+      "sha256": "45fbd1da7abef76da72d6a021f7d48a5582c13ed483412ad42fb671908818b9d",
+      "cl100k": 3457,
+      "o200k": 3442,
+      "charge": 3457
+    },
+    {
+      "source": "docs/tickets/115b_ADMIN01A2__accessible-common-inspection-and-mounted-parity.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/1fcd6b08aded5c66.txt",
+      "phase": "before_freeze",
+      "bytes": 13838,
+      "sha256": "7bd364c9a2a890c7dde5f994539bdaae31ba6fdcf3159b7d70e2a55b3f6f8a55",
+      "cl100k": 2844,
+      "o200k": 2826,
+      "charge": 2844
+    },
+    {
+      "source": "docs/tickets/115c_CODEORG01__code-organization-readability-and-engineering-quality-review.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0881ce3b8d22ecd8.txt",
+      "phase": "before_freeze",
+      "bytes": 18391,
+      "sha256": "6ce9622e88081526568924f469730ca42bd407d26c6efdb84299c9a28bd3e413",
+      "cl100k": 3466,
+      "o200k": 3459,
+      "charge": 3466
+    },
+    {
+      "source": "docs/tickets/DEFERRALS.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ee1776494e1893c5.txt",
+      "phase": "before_freeze",
+      "bytes": 67940,
+      "sha256": "0bd585a27a63ee17d9116a7a878c7b11d55cb4019de43a0880b70abf8f1dcc5e",
+      "cl100k": 16420,
+      "o200k": 16339,
+      "charge": 16420
+    },
+    {
+      "source": "engine/admin/admin01a1/__init__.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/996078416dcda17f.txt",
+      "phase": "before_freeze",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cl100k": 0,
+      "o200k": 0,
+      "charge": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/__main__.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9518aad98a58c3ff.txt",
+      "phase": "before_freeze",
+      "bytes": 788,
+      "sha256": "3e6195e266b85dc52c7a283bf8885aabc280e67b4e5dd5585e07c77652aaf3dc",
+      "cl100k": 184,
+      "o200k": 182,
+      "charge": 184
+    },
+    {
+      "source": "engine/admin/admin01a1/account_contract.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/7196d01c95ba3ce5.txt",
+      "phase": "before_freeze",
+      "bytes": 2994,
+      "sha256": "28be759f7907c5a3e917394679d9f4cf325df7c6c5653885022912996c87cdfb",
+      "cl100k": 760,
+      "o200k": 762,
+      "charge": 762
+    },
+    {
+      "source": "engine/admin/admin01a1/accounts.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/6408ac5406946053.txt",
+      "phase": "before_freeze",
+      "bytes": 9690,
+      "sha256": "101e528714061eea519b497bcd2e22dcb569e6f3c01a3dda356db66728880112",
+      "cl100k": 2167,
+      "o200k": 2178,
+      "charge": 2178
+    },
+    {
+      "source": "engine/admin/admin01a1/catalog.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/99de7168227e1f94.txt",
+      "phase": "before_freeze",
+      "bytes": 10042,
+      "sha256": "31d6fdae2781fc089b3c62964373d4c4706a7276b14c83fce8b07b0ee968e246",
+      "cl100k": 2381,
+      "o200k": 2397,
+      "charge": 2397
+    },
+    {
+      "source": "engine/admin/admin01a1/reader.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9af3a0405b8454c0.txt",
+      "phase": "before_freeze",
+      "bytes": 11439,
+      "sha256": "6e214925aeccc16d993d5ea9474d33e6c163e83f0e04584ed89d93a2182a756c",
+      "cl100k": 2442,
+      "o200k": 2451,
+      "charge": 2451
+    },
+    {
+      "source": "engine/admin/admin01a1/routes.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/5e89b0156ac76725.txt",
+      "phase": "before_freeze",
+      "bytes": 1932,
+      "sha256": "4396ff5aaa49ab8d28f4a821f6d112964d300be1d947b5363d2588d8a61e9249",
+      "cl100k": 461,
+      "o200k": 459,
+      "charge": 461
+    },
+    {
+      "source": "engine/admin/admin01a1/runtime.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/dd25ab2b4de87f9c.txt",
+      "phase": "before_freeze",
+      "bytes": 1164,
+      "sha256": "6c1983ceb1724aa321a004f6c9ca3dd61f02668269194028875f6382c0121b11",
+      "cl100k": 251,
+      "o200k": 251,
+      "charge": 251
+    },
+    {
+      "source": "engine/admin/admin01a1/settings.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b263de6e38089a30.txt",
+      "phase": "before_freeze",
+      "bytes": 1719,
+      "sha256": "c2b5708f403ec9161793df378953e1a6b668885be99fc0651c22004d0b7d68a3",
+      "cl100k": 414,
+      "o200k": 419,
+      "charge": 419
+    },
+    {
+      "source": "engine/admin/admin01a1/terms.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9b916462922c8a00.txt",
+      "phase": "before_freeze",
+      "bytes": 325,
+      "sha256": "629770f3429cc5c8635711c22a7fdfd48a005bad63e7b25e118ff330897c1967",
+      "cl100k": 101,
+      "o200k": 100,
+      "charge": 101
+    },
+    {
+      "source": "engine/admin/admin01a1/urls.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b040aed49067d73c.txt",
+      "phase": "before_freeze",
+      "bytes": 8215,
+      "sha256": "5a23f791e1125f52d20c01ee4d43bad509de8b8d4ff4bd00dbd319e482a0b666",
+      "cl100k": 1763,
+      "o200k": 1775,
+      "charge": 1775
+    },
+    {
+      "source": "engine/foundation/amend01/installer.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0f0cf92b07fe977d.txt",
+      "phase": "before_freeze",
+      "bytes": 15242,
+      "sha256": "a3c2146297487c2c8701622f08de0c37c405c9311d7edf019b5759fb6758cc3f",
+      "cl100k": 3716,
+      "o200k": 3755,
+      "charge": 3755
+    },
+    {
+      "source": "engine/foundation/fund03/__init__.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/efc50450077a3edf.txt",
+      "phase": "before_freeze",
+      "bytes": 2418,
+      "sha256": "d68221c3c0707372a07c7ee5ac19982d7397ede3800524b06f34a0529051d537",
+      "cl100k": 536,
+      "o200k": 535,
+      "charge": 536
+    },
+    {
+      "source": "engine/foundation/fund03/authorization.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ed3613eb8aaeb80f.txt",
+      "phase": "before_freeze",
+      "bytes": 15431,
+      "sha256": "d9072d87771351eaed8bfcc7a34b27631f9e64770807355555476cce7373a7d4",
+      "cl100k": 3508,
+      "o200k": 3517,
+      "charge": 3517
+    },
+    {
+      "source": "engine/foundation/fund03/browser.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/2aa79dcb78f974c5.txt",
+      "phase": "before_freeze",
+      "bytes": 18736,
+      "sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42",
+      "cl100k": 4314,
+      "o200k": 4367,
+      "charge": 4367
+    },
+    {
+      "source": "engine/foundation/fund03/catalog.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/77b7080dea4505a0.txt",
+      "phase": "before_freeze",
+      "bytes": 16443,
+      "sha256": "aac458970aa064d51131ec813567b2100d3c19c1349b25103f8273a9533e546d",
+      "cl100k": 4182,
+      "o200k": 4195,
+      "charge": 4195
+    },
+    {
+      "source": "engine/foundation/fund03/context.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3504875b475ca925.txt",
+      "phase": "before_freeze",
+      "bytes": 4246,
+      "sha256": "39e750fbf4135f2909d560f1dd2ceb7ad20b1415ed93e1ff82fdcb59dcb4ef49",
+      "cl100k": 947,
+      "o200k": 956,
+      "charge": 956
+    },
+    {
+      "source": "engine/foundation/fund03/identity.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/50d7efe6e92e97da.txt",
+      "phase": "before_freeze",
+      "bytes": 67389,
+      "sha256": "14e90f572d0ec27bd4ffeda4b8de0e06a5fae92b83caae384e2dc7fa9b4ae971",
+      "cl100k": 14377,
+      "o200k": 14428,
+      "charge": 14428
+    },
+    {
+      "source": "engine/foundation/fund03/isolation.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/37851a478befca61.txt",
+      "phase": "before_freeze",
+      "bytes": 18485,
+      "sha256": "3cbc348c20e00a96e88845b7e44301df726347da0d33adf9e4133ce406a71bc3",
+      "cl100k": 4266,
+      "o200k": 4289,
+      "charge": 4289
+    },
+    {
+      "source": "engine/foundation/fund03/opaque.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/e9dd4a06c2b79b4b.txt",
+      "phase": "before_freeze",
+      "bytes": 2477,
+      "sha256": "8d6feeb12b41eae30768d4b345b5baba359ef5249d419933fc42b78fa179b447",
+      "cl100k": 606,
+      "o200k": 613,
+      "charge": 613
+    },
+    {
+      "source": "engine/foundation/fund03/passwords.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/df63a4e2173f8629.txt",
+      "phase": "before_freeze",
+      "bytes": 2790,
+      "sha256": "25eb6fe617214137f58bb0a4036c9f0afa4b0864b1ae8269b41e381e293178ca",
+      "cl100k": 577,
+      "o200k": 584,
+      "charge": 584
+    },
+    {
+      "source": "engine/foundation/fund03/services.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/aa88d2241422d0d4.txt",
+      "phase": "before_freeze",
+      "bytes": 7766,
+      "sha256": "290ea44cd7ec2cb50acca17336b1d9f3d0621b88bf45e6cda8f2e58925dfc78c",
+      "cl100k": 1765,
+      "o200k": 1783,
+      "charge": 1783
+    },
+    {
+      "source": "engine/foundation/fund04/evaluate.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/8c3ca46409081f7b.txt",
+      "phase": "before_freeze",
+      "bytes": 24856,
+      "sha256": "7f60c77dda4503851e4b82eca0ed3c3317e794bccfe983b12e1e34c110112737",
+      "cl100k": 5652,
+      "o200k": 5652,
+      "charge": 5652
+    },
+    {
+      "source": "frontend/package.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/da6498268e99511d.txt",
+      "phase": "before_freeze",
+      "bytes": 866,
+      "sha256": "5e26419577789629a2b37d77cfcb4bd7d46ec244be3f9822aa6e59ef874e1eb1",
+      "cl100k": 326,
+      "o200k": 324,
+      "charge": 326
+    },
+    {
+      "source": "frontend/src/client.ts",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/4ec7f1a83b5c4896.txt",
+      "phase": "before_freeze",
+      "bytes": 18733,
+      "sha256": "a5d034c1d2ac6a9a66aeec8c6f82291937269ab3f543bfc84a28a6cd72a95f53",
+      "cl100k": 4323,
+      "o200k": 4353,
+      "charge": 4353
+    },
+    {
+      "source": "frontend/src/index.tsx",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/5d954d9a2e243edf.txt",
+      "phase": "before_freeze",
+      "bytes": 7834,
+      "sha256": "d57971e79fcb917e8dcf0c135abe0b63e2ceb7247e2707fe8a2b31a576d03092",
+      "cl100k": 1673,
+      "o200k": 1732,
+      "charge": 1732
+    },
+    {
+      "source": "frontend/src/wire.generated.ts",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/fef1591967431812.txt",
+      "phase": "before_freeze",
+      "bytes": 11284,
+      "sha256": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb",
+      "cl100k": 3465,
+      "o200k": 3489,
+      "charge": 3489
+    },
+    {
+      "source": "frontend/src/workbench.css",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/d79784a32f68cc33.txt",
+      "phase": "before_freeze",
+      "bytes": 3361,
+      "sha256": "394f9643379696b14f3d452acf6fca031a17bf1ec698702ed900a9607e5c9bb2",
+      "cl100k": 1150,
+      "o200k": 1157,
+      "charge": 1157
+    },
+    {
+      "source": "frontend/tests/client.test.ts",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/7b33c4b734897318.txt",
+      "phase": "before_freeze",
+      "bytes": 38719,
+      "sha256": "214492fde8065e165388b0fe7305541a97a07b3d65ca64a4ef3e1222a139ca7a",
+      "cl100k": 9520,
+      "o200k": 9564,
+      "charge": 9564
+    },
+    {
+      "source": "frontend/tests/shell.spec.ts",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f0b688359bb9d5ee.txt",
+      "phase": "before_freeze",
+      "bytes": 18726,
+      "sha256": "3d20fee959d20682708471d7da10338c4a4bd8f4cd9fb8612e1beac4f835c73e",
+      "cl100k": 4052,
+      "o200k": 4204,
+      "charge": 4204
+    },
+    {
+      "source": "pyproject.toml",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/50c86b7ed8ac2cf9.txt",
+      "phase": "before_freeze",
+      "bytes": 1430,
+      "sha256": "7dda873c31caa798fdb7e7501ed0a4b659208359969a5f9b1751717e0e32f2bd",
+      "cl100k": 470,
+      "o200k": 479,
+      "charge": 479
+    },
+    {
+      "source": "scoped source view: account docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/07f90cac006008e1.txt",
+      "phase": "before_freeze",
+      "bytes": 803,
+      "sha256": "78c8db0f9978ff0726be8bea8d1359902bbc0d06b165dbe9db90206f724ea1fe",
+      "cl100k": 135,
+      "o200k": 133,
+      "charge": 135
+    },
+    {
+      "source": "scoped source view: account docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b13fd01aaab4813b.txt",
+      "phase": "before_freeze",
+      "bytes": 19904,
+      "sha256": "a66a7f470bcc95e1f9c9145395ac468cb0fbe28402bf4d4645b602c84b4f7c8f",
+      "cl100k": 3712,
+      "o200k": 3741,
+      "charge": 3741
+    },
+    {
+      "source": "scoped source view: account docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9ecaeb4bea805f62.txt",
+      "phase": "before_freeze",
+      "bytes": 2457,
+      "sha256": "bc19424511e225ba9fc935a214964eb27be906c000c32fb5f0ed3594d4829cac",
+      "cl100k": 491,
+      "o200k": 492,
+      "charge": 492
+    },
+    {
+      "source": "scoped source view: account docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/acf89616d092c3a4.txt",
+      "phase": "before_freeze",
+      "bytes": 703,
+      "sha256": "ff9ab203ff47e90a43fd2302f9da8fb87e8334974996fd0f88c3cdb5f7cc856e",
+      "cl100k": 122,
+      "o200k": 122,
+      "charge": 122
+    },
+    {
+      "source": "scoped source view: account docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/2d8834120170a271.txt",
+      "phase": "before_freeze",
+      "bytes": 212,
+      "sha256": "894fda3c33f828a9e5e0abe9b88ac045dc21f00a19858f5897f391824dd7f3df",
+      "cl100k": 45,
+      "o200k": 45,
+      "charge": 45
+    },
+    {
+      "source": "scoped source view: account docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f318ef5cb86be1cb.txt",
+      "phase": "before_freeze",
+      "bytes": 4356,
+      "sha256": "fb8cf1d31f35fd548085d5a07809aae8c37b78b69dae1124c712b6e378372594",
+      "cl100k": 810,
+      "o200k": 813,
+      "charge": 813
+    },
+    {
+      "source": "scoped source view: account docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0c7035ca6615db8d.txt",
+      "phase": "before_freeze",
+      "bytes": 2113,
+      "sha256": "c8fc495df927b93a5bd05e00a53fe4a10ce18f666c64812854478d903bb5c0be",
+      "cl100k": 364,
+      "o200k": 365,
+      "charge": 365
+    },
+    {
+      "source": "scoped source view: account docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/14fdf98d36072cbf.txt",
+      "phase": "before_freeze",
+      "bytes": 2511,
+      "sha256": "c55e1d96b88943af699f1d858caff1398f5597168bc6a5a97f283cb6853875c0",
+      "cl100k": 472,
+      "o200k": 466,
+      "charge": 472
+    },
+    {
+      "source": "scoped source view: account docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/20653a82ed0712cf.txt",
+      "phase": "before_freeze",
+      "bytes": 13517,
+      "sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+      "cl100k": 2590,
+      "o200k": 2620,
+      "charge": 2620
+    },
+    {
+      "source": "scoped source view: all seven account shapes",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b43b2882a579cfc0.txt",
+      "phase": "before_freeze",
+      "bytes": 20419,
+      "sha256": "ac133749de9d78e4e0140aa5d996fd7f1a93bb386ac8f1abe74f2be155ad332c",
+      "cl100k": 4439,
+      "o200k": 4511,
+      "charge": 4511
+    },
+    {
+      "source": "scoped source view: bootstrap",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/faa52b3863b10d5f.txt",
+      "phase": "before_freeze",
+      "bytes": 8428,
+      "sha256": "4983837dd69b90196dea1e2ca5292520a331e18ad374fe81c9f766f89f76fc45",
+      "cl100k": 2455,
+      "o200k": 2515,
+      "charge": 2515
+    },
+    {
+      "source": "scoped source view: contribution-A1",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/fdbc500193381b08.txt",
+      "phase": "before_freeze",
+      "bytes": 7869,
+      "sha256": "2d75c98d9ec2fe615d679a9f43218f6d7b74d87cbb4f59144ec37de2334282f2",
+      "cl100k": 1672,
+      "o200k": 1676,
+      "charge": 1676
+    },
+    {
+      "source": "scoped source view: docs/design/engine-phase2/10_admin_api.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0724226bc76cc2cf.txt",
+      "phase": "before_freeze",
+      "bytes": 6774,
+      "sha256": "4c00430c6dbebcc7e4b879f9e55fe1cf2659727f540bb51bbe8a312c33d718b4",
+      "cl100k": 1234,
+      "o200k": 1233,
+      "charge": 1234
+    },
+    {
+      "source": "scoped source view: docs/design/engine-phase2/E201-corrections.md",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f477579a0677274b.txt",
+      "phase": "before_freeze",
+      "bytes": 1625,
+      "sha256": "8926688c0e1fac316543f670c52d112f5e7988e0ff3c35351d1411708400135c",
+      "cl100k": 296,
+      "o200k": 297,
+      "charge": 297
+    },
+    {
+      "source": "scoped source view: http_source_associations_and_interpreted_rules",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/dde5b7845b208097.txt",
+      "phase": "before_freeze",
+      "bytes": 39350,
+      "sha256": "9f8d19c81799c0e10b467eaf45e159ec25ef9812a1d60a4d4512f919e8f9e948",
+      "cl100k": 9818,
+      "o200k": 10060,
+      "charge": 10060
+    },
+    {
+      "source": "scoped source view: requirements-owner.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/4737de43226e3e90.txt",
+      "phase": "before_freeze",
+      "bytes": 14777,
+      "sha256": "6a0ef6eff1f0b369eeb7db501cc1f79c1c4495e1a5354b3f6c361aa565035581",
+      "cl100k": 3883,
+      "o200k": 3928,
+      "charge": 3928
+    },
+    {
+      "source": "scoped source view: requirements.json",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/8666bfc62ad3d89b.txt",
+      "phase": "before_freeze",
+      "bytes": 21531,
+      "sha256": "888cd9d9631ab8987d520a47483fbc9d7590c6fcdba07b02edea6c055e543ee8",
+      "cl100k": 5840,
+      "o200k": 6007,
+      "charge": 6007
+    },
+    {
+      "source": "tests/conftest.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/e52e4ddd58b7ef88.txt",
+      "phase": "before_freeze",
+      "bytes": 13673,
+      "sha256": "172f9caf804dd80bde154efb0bf6293101b57d5cd49b5d0d86f3e0f340bdc4c1",
+      "cl100k": 3323,
+      "o200k": 3371,
+      "charge": 3371
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/browser_fixture.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/32d9abba27ec6138.txt",
+      "phase": "before_freeze",
+      "bytes": 3786,
+      "sha256": "307e43f620a63fadb0078caabdbda03a15715266d270932a2822dc5124f6c66e",
+      "cl100k": 752,
+      "o200k": 756,
+      "charge": 756
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/conftest.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/420baf09ed48ef73.txt",
+      "phase": "before_freeze",
+      "bytes": 1836,
+      "sha256": "60bc9b93451f9dd513959b7811d9b5ddcceb38f1248704c855074a9990e44ada",
+      "cl100k": 412,
+      "o200k": 415,
+      "charge": 415
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_catalog.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/dc90f1e2559ee1b7.txt",
+      "phase": "before_freeze",
+      "bytes": 8817,
+      "sha256": "c4123300ed379d92b2f91ba00fcaf7c8c6c5c12f4f20383d407a29228d0252a4",
+      "cl100k": 1994,
+      "o200k": 2029,
+      "charge": 2029
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_mount.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/8843f0bbdd5aa33e.txt",
+      "phase": "before_freeze",
+      "bytes": 22484,
+      "sha256": "7df3ffb4fd74ad8465001956e6c53c245089518762c9a1861346081629027fb2",
+      "cl100k": 5304,
+      "o200k": 5346,
+      "charge": 5346
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_owner_eligibility.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ca60de500c00744f.txt",
+      "phase": "before_freeze",
+      "bytes": 23384,
+      "sha256": "53d50d353ded6ea008e6cab4bbb2ca68798500fd9f69efaa65047a5d6e8534fc",
+      "cl100k": 5419,
+      "o200k": 5428,
+      "charge": 5428
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_reader.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/36fa457b3efa64f3.txt",
+      "phase": "before_freeze",
+      "bytes": 28137,
+      "sha256": "0df26bd2598484c8ab62ea1db14432f1ac4db1c5315668d45d72eb526676dda2",
+      "cl100k": 6300,
+      "o200k": 6304,
+      "charge": 6304
+    },
+    {
+      "source": "tests/engine/foundation/fund03/conftest.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b722f514f080f2f1.txt",
+      "phase": "before_freeze",
+      "bytes": 7070,
+      "sha256": "cd50a8a4c8523ff4769dfabdfa62471fe2206e5a89846455ac424fcafb921918",
+      "cl100k": 1665,
+      "o200k": 1683,
+      "charge": 1683
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_account_effects.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/430b82413eca4eed.txt",
+      "phase": "before_freeze",
+      "bytes": 10720,
+      "sha256": "2fca407248220932edea113112fe9ce14bcadedb99252f596dd91181550be8e0",
+      "cl100k": 2522,
+      "o200k": 2533,
+      "charge": 2533
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_authorization.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/259236058e20d80c.txt",
+      "phase": "before_freeze",
+      "bytes": 14014,
+      "sha256": "1d2e504113861d8f67802138f7cb992fee30b1fc83f0fa8a97d94edb46cbcbb4",
+      "cl100k": 3399,
+      "o200k": 3426,
+      "charge": 3426
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_browser.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/42e965527af02097.txt",
+      "phase": "before_freeze",
+      "bytes": 14142,
+      "sha256": "9e5465a11ffbd5a48e51e4233d99ad9d7930186d07c74c5698fd6176ccf7572c",
+      "cl100k": 3686,
+      "o200k": 3742,
+      "charge": 3742
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_catalog.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/18a3493bf2285733.txt",
+      "phase": "before_freeze",
+      "bytes": 5679,
+      "sha256": "7dfccb556245bea4070da64e859bb27f809a3e8a4b7130cdfd67f22ab7ae1e32",
+      "cl100k": 1339,
+      "o200k": 1351,
+      "charge": 1351
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_generation_transitions.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/b1cee25269159980.txt",
+      "phase": "before_freeze",
+      "bytes": 8742,
+      "sha256": "a0c7b8174dea222cfb281c701671b570113fb4e1a313327ba17827bf2024a27a",
+      "cl100k": 1953,
+      "o200k": 1972,
+      "charge": 1972
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_identity.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/7f275a188ee57d63.txt",
+      "phase": "before_freeze",
+      "bytes": 30349,
+      "sha256": "405e7be342190a5be8378536d7c5aaf46ef88a1a2062e81927f1871ede9642b0",
+      "cl100k": 7425,
+      "o200k": 7484,
+      "charge": 7484
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_isolation_pg.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9216e9190794c4f7.txt",
+      "phase": "before_freeze",
+      "bytes": 14337,
+      "sha256": "d81074b386ea1b8bef57540d7a8f9115c6f6c698eaea8a74d96fc20ff8341f38",
+      "cl100k": 3329,
+      "o200k": 3367,
+      "charge": 3367
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_mailbox_evidence.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/81cab8636491cbfd.txt",
+      "phase": "before_freeze",
+      "bytes": 4068,
+      "sha256": "9e8375b3ed2e5e5a8ac63980a76273af9cda6742e3d2347c7297932f190684b7",
+      "cl100k": 958,
+      "o200k": 968,
+      "charge": 968
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_services.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/28fb63d96f36eaff.txt",
+      "phase": "before_freeze",
+      "bytes": 5266,
+      "sha256": "17b6562cbe0c058f660b8c5c908920da264b0baeb9258440f4a005a5041e0b71",
+      "cl100k": 1220,
+      "o200k": 1222,
+      "charge": 1222
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_threat_coverage.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3bc25bd04538be8e.txt",
+      "phase": "before_freeze",
+      "bytes": 5383,
+      "sha256": "5789d201ef5a8615f69c359375d20fbd87af2e299b9d547dacd4a26d2148bbbf",
+      "cl100k": 1464,
+      "o200k": 1484,
+      "charge": 1484
+    },
+    {
+      "source": "tests/test_harness_config.py",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/4c107c6873bb7614.txt",
+      "phase": "before_freeze",
+      "bytes": 1392,
+      "sha256": "da9fdd747c13524f4d003a4cdcd7067adcf4dbf06d6ab71e2285f26ba5d3c2a6",
+      "cl100k": 392,
+      "o200k": 393,
+      "charge": 393
+    },
+    {
+      "source": "view: ACTIVE_WORK original current selections",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/e1f173a20fbef8b0.txt",
+      "phase": "before_freeze",
+      "bytes": 16989,
+      "sha256": "eac07826506a97a7e44a8e2deb8153f42c05c6171fca3119d5e52ce1b8cc9997",
+      "cl100k": 3660,
+      "o200k": 3656,
+      "charge": 3660
+    },
+    {
+      "source": "view: AMEND01 complete public installation precondition",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/2f01341475da2e2d.txt",
+      "phase": "before_freeze",
+      "bytes": 615,
+      "sha256": "fdcf3da91c89ad940def03811cdfb0fff5ef21091e286917c4a2d426d2d21130",
+      "cl100k": 124,
+      "o200k": 125,
+      "charge": 125
+    },
+    {
+      "source": "view: BUILD_INDEX header + exact A1 landing and annotations",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/a0aa54dce2887250.txt",
+      "phase": "after_freeze",
+      "bytes": 2895,
+      "sha256": "941846973df0180fb60417e26708422eac647a1bd609911a0ad8228ada144b39",
+      "cl100k": 921,
+      "o200k": 911,
+      "charge": 921
+    },
+    {
+      "source": "view: DEVIN_HANDOFF outstanding pre-dispatch duties",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/5a680c058a2fa78d.txt",
+      "phase": "before_freeze",
+      "bytes": 1958,
+      "sha256": "a113dc2ce7e20a7e4e32638c024f11b43d604a961cbceae517dc793e9eb4b2c8",
+      "cl100k": 474,
+      "o200k": 471,
+      "charge": 474
+    },
+    {
+      "source": "view: EXECUTION_PROTOCOL current source/use and boundaries",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f30e0373b2f1a854.txt",
+      "phase": "before_freeze",
+      "bytes": 11482,
+      "sha256": "06e9f7c5101dda470a269d6ceedb8904be70c1d81a60990e25dca6cd1abc97a0",
+      "cl100k": 2117,
+      "o200k": 2114,
+      "charge": 2117
+    },
+    {
+      "source": "view: FUND03 original independent review Major 2",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/648d6e5f4ca7517c.txt",
+      "phase": "before_freeze",
+      "bytes": 86,
+      "sha256": "51fa356c4a43cac78c829f203254e1a20cf567853d69dfc65e66f2aaecc013af",
+      "cl100k": 21,
+      "o200k": 21,
+      "charge": 21
+    },
+    {
+      "source": "view: FUND04 actual policy and release ports",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/c557d730e5cc1d87.txt",
+      "phase": "before_freeze",
+      "bytes": 2968,
+      "sha256": "13aadb1728240438d749e492e55deed0806fd2fc41624168b4c8f033a2b29430",
+      "cl100k": 655,
+      "o200k": 658,
+      "charge": 658
+    },
+    {
+      "source": "view: LEDGER CURRENT STATE, findings, relevant rulings, RETURN PASS, last three entries",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/after_freeze/2dc276febf28f251.txt",
+      "phase": "after_freeze",
+      "bytes": 43307,
+      "sha256": "f982995902e5b97df446050b86cfb103824a9e20e257f079c3606cd083190977",
+      "cl100k": 11297,
+      "o200k": 11265,
+      "charge": 11297
+    },
+    {
+      "source": "view: docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1129-1129",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/d0a89e69e12e2a87.txt",
+      "phase": "before_freeze",
+      "bytes": 803,
+      "sha256": "78c8db0f9978ff0726be8bea8d1359902bbc0d06b165dbe9db90206f724ea1fe",
+      "cl100k": 135,
+      "o200k": 133,
+      "charge": 135
+    },
+    {
+      "source": "view: docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1357-1434",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/7ac53c9bd63f6030.txt",
+      "phase": "before_freeze",
+      "bytes": 19904,
+      "sha256": "a66a7f470bcc95e1f9c9145395ac468cb0fbe28402bf4d4645b602c84b4f7c8f",
+      "cl100k": 3712,
+      "o200k": 3741,
+      "charge": 3741
+    },
+    {
+      "source": "view: docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1697-1709",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ae49725cc6cc1f50.txt",
+      "phase": "before_freeze",
+      "bytes": 2457,
+      "sha256": "bc19424511e225ba9fc935a214964eb27be906c000c32fb5f0ed3594d4829cac",
+      "cl100k": 491,
+      "o200k": 492,
+      "charge": 492
+    },
+    {
+      "source": "view: docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 1715-1715",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/c1ccc529ef480233.txt",
+      "phase": "before_freeze",
+      "bytes": 703,
+      "sha256": "ff9ab203ff47e90a43fd2302f9da8fb87e8334974996fd0f88c3cdb5f7cc856e",
+      "cl100k": 122,
+      "o200k": 122,
+      "charge": 122
+    },
+    {
+      "source": "view: docs/2_canonical_design_spec_v0.5_draft.md sha256 68169e73abd47900c9c959d68fb55a87bed9a1807e831ba1b3a688f5352f8b0e lines 984-984",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/001abb7fa662f6bd.txt",
+      "phase": "before_freeze",
+      "bytes": 212,
+      "sha256": "894fda3c33f828a9e5e0abe9b88ac045dc21f00a19858f5897f391824dd7f3df",
+      "cl100k": 45,
+      "o200k": 45,
+      "charge": 45
+    },
+    {
+      "source": "view: docs/design/G3_artifacts/P01_contract.json#/design_schema/$defs/AccountAction",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/472458b5807a45ab.txt",
+      "phase": "before_freeze",
+      "bytes": 1465,
+      "sha256": "9d008ea1198741a7247b6132611d52686bc7a407e23f80818c7b61e152a0afd8",
+      "cl100k": 333,
+      "o200k": 356,
+      "charge": 356
+    },
+    {
+      "source": "view: docs/design/G3_artifacts/P01_contract.json#/design_schema/$defs/RecoveryRequest",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/227663990cc123ce.txt",
+      "phase": "before_freeze",
+      "bytes": 1721,
+      "sha256": "467be86deb5b8d069975f62b718dc29de62b01a757f1c9d2c304602c988f0efe",
+      "cl100k": 396,
+      "o200k": 414,
+      "charge": 414
+    },
+    {
+      "source": "view: docs/design/G3_artifacts/P01_contract.json#/proposed_limits",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/840141fe6221ff51.txt",
+      "phase": "before_freeze",
+      "bytes": 1173,
+      "sha256": "1cea505a2550cdd13be2d74374519e9812c199d8c16874c1990ed9acc636ce1f",
+      "cl100k": 291,
+      "o200k": 292,
+      "charge": 292
+    },
+    {
+      "source": "view: docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 76-84",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/045e10ae9ee2d8c9.txt",
+      "phase": "before_freeze",
+      "bytes": 4356,
+      "sha256": "fb8cf1d31f35fd548085d5a07809aae8c37b78b69dae1124c712b6e378372594",
+      "cl100k": 810,
+      "o200k": 813,
+      "charge": 813
+    },
+    {
+      "source": "view: docs/design/G3_security-tenancy-accounts-and-access.md sha256 7ad262c0e2a74e5ea05c7a871c658ea380d62704a4acb363d27f2a2e22ff9687 lines 88-90",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/dac454396c7e63e2.txt",
+      "phase": "before_freeze",
+      "bytes": 2113,
+      "sha256": "c8fc495df927b93a5bd05e00a53fe4a10ce18f666c64812854478d903bb5c0be",
+      "cl100k": 364,
+      "o200k": 365,
+      "charge": 365
+    },
+    {
+      "source": "view: docs/design/H2_discovery-purchase-and-activation.md sha256 5d219c7f1b77d8aa4cdb7e11287dcec4774226ceaff0ad7448adbcf97b41a088 lines 128-146",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/7c414cf97f9a7855.txt",
+      "phase": "before_freeze",
+      "bytes": 2511,
+      "sha256": "c55e1d96b88943af699f1d858caff1398f5597168bc6a5a97f283cb6853875c0",
+      "cl100k": 472,
+      "o200k": 466,
+      "charge": 472
+    },
+    {
+      "source": "view: docs/design/H6_design-system-accessibility-and-prototypes.md \u00a7\u00a72,4,5",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/0e6854ff1b12ff30.txt",
+      "phase": "before_freeze",
+      "bytes": 17877,
+      "sha256": "ab0cb3850e2d122e5f08548f34572381d7bbf11f8b711132b1db8d5e4dee53c4",
+      "cl100k": 3601,
+      "o200k": 3595,
+      "charge": 3601
+    },
+    {
+      "source": "view: docs/design/engine-phase2/10_admin_api.md :: 4. Permission and current-state model / 17. Grouped review correction: actual editable and inspectable domains",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/fa3833fc1577bb42.txt",
+      "phase": "before_freeze",
+      "bytes": 6774,
+      "sha256": "4c00430c6dbebcc7e4b879f9e55fe1cf2659727f540bb51bbe8a312c33d718b4",
+      "cl100k": 1234,
+      "o200k": 1233,
+      "charge": 1234
+    },
+    {
+      "source": "view: docs/design/engine-phase2/E201-corrections.md :: R3 \u2014 capability discovery equality / R4 \u2014 exact permission and independence closure",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/c80a08c7fd67ca28.txt",
+      "phase": "before_freeze",
+      "bytes": 1625,
+      "sha256": "8926688c0e1fac316543f670c52d112f5e7988e0ff3c35351d1411708400135c",
+      "cl100k": 296,
+      "o200k": 297,
+      "charge": 297
+    },
+    {
+      "source": "view: docs/design/platform_v0_5/browser-security.md sha256 01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497 lines 1-58",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/6aae9cc1c86c0749.txt",
+      "phase": "before_freeze",
+      "bytes": 13517,
+      "sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497",
+      "cl100k": 2590,
+      "o200k": 2620,
+      "charge": 2620
+    },
+    {
+      "source": "view: docs/research/J1_artifacts/P01_contract.json#/design_schema/$defs/MailboxVerification",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/4f56a67cb5ff9dd0.txt",
+      "phase": "before_freeze",
+      "bytes": 544,
+      "sha256": "14ad0d48d6ccd67f0e3f4050f591c7f28020ebad5d79089001f3b3503c4dc086",
+      "cl100k": 124,
+      "o200k": 133,
+      "charge": 133
+    },
+    {
+      "source": "view: docs/research/J1_artifacts/P01_contract.json#/effective_security_schema/$defs/AccountAction",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/6e80e78567c3795f.txt",
+      "phase": "before_freeze",
+      "bytes": 1465,
+      "sha256": "9d008ea1198741a7247b6132611d52686bc7a407e23f80818c7b61e152a0afd8",
+      "cl100k": 333,
+      "o200k": 356,
+      "charge": 356
+    },
+    {
+      "source": "view: docs/research/J1_artifacts/P01_contract.json#/effective_security_schema/$defs/RecoveryRequest",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/12e67379bee0a3d1.txt",
+      "phase": "before_freeze",
+      "bytes": 1721,
+      "sha256": "467be86deb5b8d069975f62b718dc29de62b01a757f1c9d2c304602c988f0efe",
+      "cl100k": 396,
+      "o200k": 414,
+      "charge": 414
+    },
+    {
+      "source": "view: manifest intro + global sections + chain 113..124a/deps + literal owner rows",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/6a22c33d2d292473.txt",
+      "phase": "before_freeze",
+      "bytes": 51572,
+      "sha256": "99dcc9d9249f40bcdd4a735136eafda86d97e878dd20b18617eeecf95cb7a2d2",
+      "cl100k": 13003,
+      "o200k": 12965,
+      "charge": 13003
+    },
+    {
+      "source": "view: registry_inputs.semantic_registration()[bootstrap]",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/9571f2e2cfdf3ca9.txt",
+      "phase": "before_freeze",
+      "bytes": 8428,
+      "sha256": "4983837dd69b90196dea1e2ca5292520a331e18ad374fe81c9f766f89f76fc45",
+      "cl100k": 2455,
+      "o200k": 2515,
+      "charge": 2515
+    },
+    {
+      "source": "view: registry_inputs.semantic_registration()[http_source_associations_and_interpreted_rules]",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/ead3848939c932d3.txt",
+      "phase": "before_freeze",
+      "bytes": 39350,
+      "sha256": "9f8d19c81799c0e10b467eaf45e159ec25ef9812a1d60a4d4512f919e8f9e948",
+      "cl100k": 9818,
+      "o200k": 10060,
+      "charge": 10060
+    },
+    {
+      "source": "view: research-ledger \u00a7Q",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/3c241f662fbf3c7a.txt",
+      "phase": "before_freeze",
+      "bytes": 4798,
+      "sha256": "adf92e7311ba6219623f4e52f8abf4c8384b0f5561b48c678ff95a63a7786c4e",
+      "cl100k": 1033,
+      "o200k": 1037,
+      "charge": 1037
+    },
+    {
+      "source": "view: smaller_inputs.account_shapes(ACCOUNT_OPS)",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/1923aa394c28609a.txt",
+      "phase": "before_freeze",
+      "bytes": 20419,
+      "sha256": "ac133749de9d78e4e0140aa5d996fd7f1a93bb386ac8f1abe74f2be155ad332c",
+      "cl100k": 4439,
+      "o200k": 4511,
+      "charge": 4511
+    },
+    {
+      "source": "root neutral CURRENT STATE and gates",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/42c5791346e71f36.txt",
+      "phase": "before_freeze",
+      "bytes": 31419,
+      "sha256": "4b90c370f0059fb038b6927c553825e17b22ce37914e9c6b8497bc161bbad94b",
+      "cl100k": 8097,
+      "o200k": 8005,
+      "charge": 8097
+    },
+    {
+      "source": "actual phase4 dispatch",
+      "material": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z/materials/before_freeze/f4cdb6a89b53541f.txt",
+      "phase": "before_freeze",
+      "bytes": 8550,
+      "sha256": "7214b856bed7ef987138ad8a96efac6f404e6272f35cd2a264767c99f65c90b1",
+      "cl100k": 1744,
+      "o200k": 1733,
+      "charge": 1744
+    }
+  ],
+  "measured": 442094,
+  "delivery_list": 4830,
+  "allowances": {
+    "startup, paging and bookkeeping": 105000,
+    "actual added input selections and handbacks": 18000,
+    "independent remeasurement, plan challenge or revision": 25000,
+    "final checks and custody": 12000
+  },
+  "margin8": 48554,
+  "total": 655478,
+  "ceiling": 700000,
+  "admitted": true,
+  "runtime_attestation_pending": true,
+  "method": "Initial independent replay matched frozen fit exactly; later replay permits only coordinator current-ledger receipt drift and recharges it. Actual captured original material bytes all checked against receipts; extra neutral CURRENT/gates and actual new dispatch charged in addition, retained full work allowances. Prior author ADR and result-bearing report material delayed until findings freeze. Plan review, not blind product audit."
+}

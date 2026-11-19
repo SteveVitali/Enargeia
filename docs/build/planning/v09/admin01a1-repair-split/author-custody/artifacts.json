@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-19T06:16:56Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "artifacts": [
+    {
+      "path": "final.md",
+      "bytes": 2582,
+      "sha256": "ec88fda5b5b1a736899a1d22b763233ee11d7fc61b22d9e57caf568f84d580af"
+    },
+    {
+      "path": "progress.md",
+      "bytes": 3779,
+      "sha256": "4b8ad8cd21352e1afb62c2b712e462e1f61c27efbd5643ae3e02181eb3d49283"
+    },
+    {
+      "path": "runtime.json",
+      "bytes": 1364,
+      "sha256": "308a5ca14ee7f3d7d88c4c87b981b12dde3cb04a4954167b6e7cd3246f4c1009"
+    },
+    {
+      "path": "telemetry.json",
+      "bytes": 571,
+      "sha256": "892f2e15b2eba90d0981fb9fb2d7c9030941e4428cebf6673b62274fdb35289a"
+    },
+    {
+      "path": "exit.json",
+      "bytes": 92,
+      "sha256": "499e0283b3ee194edd673823a9f92a6741ca853689fb91b1351b741c9b2b5b5f"
+    },
+    {
+      "path": "coordinator-pr35-external-state.json",
+      "bytes": 626,
+      "sha256": "24ea0ddeae92f832e65f3b3cae69dd36d51cc9f3f9465f62bf1b67821394d9dc"
+    },
+    {
+      "path": "coordinator-ci35.json",
+      "bytes": 500,
+      "sha256": "de032218948757f9b7d8bb9090734496c0601a9ae8499e6d340022820cc22d25"
+    }
+  ]
+}

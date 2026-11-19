@@ -1,0 +1,43 @@
+{
+  "at_preparation": "2026-11-19T06:13:54Z",
+  "control_dir": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z",
+  "workspace": "/Users/stevenvitali/Enargeia",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "independent Phase4 scoped repair split review",
+  "actual_window_attestation_pending": false,
+  "coordinator_harness": "codex-desktop/model-not-exposed/coordinator",
+  "admission_total": 655478,
+  "runtime_attestation": {
+    "at": "2026-11-19T06:19:59Z",
+    "startup": {
+      "at": "2026-11-19T06:19:23Z",
+      "thread_id": "01a1f275-362c-7ed0-a7b8-7c292db96041",
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "model_context_window": 828400,
+      "last_token_usage": {
+        "input_tokens": 40739,
+        "cached_input_tokens": 27776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 40853
+      },
+      "compactions": 0,
+      "head": "91df21617f9f51ff60c31b58d5bfe8548a5bec5a",
+      "branch": "stevenvitali/enargeia-v09-admin01a-r2",
+      "admission_head": "83ee75fe028e2ec61132603dc5488c0b1ba5a42f",
+      "admission_total": 655478,
+      "admission_rows": 188,
+      "server_attestation": "Model identity and effort independently unverified",
+      "state": "Waiting for root allow-review marker",
+      "session_path": "/Users/stevenvitali/.codex/sessions/2026/11/19/rollout-2026-11-19T01-18-50-01a1f275-362c-7ed0-a7b8-7c292db96041.jsonl"
+    },
+    "effective_window": 828400,
+    "peak_observed": 46368,
+    "disk_available_bytes": 7950143488,
+    "server_model_effort_independently_verified": false
+  }
+}
