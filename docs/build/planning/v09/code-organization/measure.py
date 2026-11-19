@@ -2,12 +2,12 @@ from pathlib import Path
 import subprocess,json,hashlib,math,tiktoken
 r=Path(__file__).resolve().parents[5];out=r/'docs/build/planning/v09/code-organization/fit.json'
 e=[tiktoken.get_encoding(n) for n in ('cl100k_base','o200k_base')]
-paths=subprocess.check_output(['git','ls-files','engine','frontend','tests','tools','.github','pyproject.toml','Makefile','AGENTS.md','README.md','docs/build/planning/v09/worker-context.md','docs/build/planning/v09/SETUP.md','docs/build/planning/v09/build-authorization-2026-11-16.md','docs/tickets/DEFERRALS.md','docs/adr'],cwd=r,text=True).splitlines()
+paths=subprocess.check_output(['git','ls-files','engine','frontend','tests','tools','.github','pyproject.toml','.gitignore','.node-version','.python-version','uv.lock','Makefile','AGENTS.md','README.md','docs/build/planning/v09/worker-context.md','docs/build/planning/v09/SETUP.md','docs/build/planning/v09/build-authorization-2026-11-16.md','docs/tickets/DEFERRALS.md','docs/adr'],cwd=r,text=True).splitlines()
 paths+=['docs/build/planning/v09/code-organization/directive.md','docs/build/planning/v09/code-organization/contract-candidate.md']
 items=[];classified=[];test_items=[]
 for p in sorted(set(paths)):
  b=(r/p).read_bytes()
- if p.endswith('.sql') or p in ('engine/foundation/fund04/schemas.json','frontend/package-lock.json') or p.endswith('wire.generated.ts'):
+ if p.endswith('.sql') or p in ('engine/foundation/fund04/schemas.json','frontend/package-lock.json','uv.lock') or p.endswith('wire.generated.ts'):
   classified.append(dict(path=p,bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),read='inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code'))
   continue
  s=b.decode();counts=[len(x.encode(s,disallowed_special=())) for x in e]

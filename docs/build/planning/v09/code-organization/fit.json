@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-19T02:21:24Z",
-  "head": "319eb152708cdfe27e4164700a7da86ecc3ebe3b",
+  "at": "2026-11-19T02:24:44Z",
+  "head": "a6661031ddc7ce422ed142012eb27ea7f49b3e42",
   "method": "Main integration role: full handwritten production/frontend source and current instructions/ADRs; separate preceding test auditor reads all handwritten tests, with100k reserve for production context/recovery/analysis/report; main worker charges60k for its complete report and direct test reading, per-input maximum cl100k_base/o200k_base; generated/pinned data classified with owning integration paths still audited; additional source/skill/tool/work reserves and eight percent margin. Re-measure exact final A1 sources before dispatch. This is review execution sizing, not semantic assurance.",
   "items": [
     {
@@ -12,6 +12,36 @@
         942
       ],
       "charged": 942
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 3441,
+      "sha256": "6885c3e55731b697e81ed5088242ef214a69b1ccdd6c303b218e5df2397fd7ff",
+      "tokens": [
+        808,
+        829
+      ],
+      "charged": 829
+    },
+    {
+      "path": ".node-version",
+      "bytes": 8,
+      "sha256": "6e775beae185bb3f5837d2f6d3fbe910e6f60e18fa507e661e312e84d707a92f",
+      "tokens": [
+        6,
+        6
+      ],
+      "charged": 6
+    },
+    {
+      "path": ".python-version",
+      "bytes": 8,
+      "sha256": "57de572f10b591d6dcd9e25db9f59db260aa11f7afa3d6a4ddec4f00bb5f8838",
+      "tokens": [
+        6,
+        6
+      ],
+      "charged": 6
     },
     {
       "path": "AGENTS.md",
@@ -475,13 +505,13 @@
     },
     {
       "path": "docs/build/planning/v09/code-organization/contract-candidate.md",
-      "bytes": 13840,
-      "sha256": "016ec4253121a8470777f95a8f6c25502eb2d543fea56f7c493bfddd5b1cf341",
+      "bytes": 13852,
+      "sha256": "38f50f9047031327547a7482095cbb6f240dfe5b64c6bbfc1bde6b02b454fc6d",
       "tokens": [
-        2642,
-        2635
+        2643,
+        2637
       ],
-      "charged": 2642
+      "charged": 2643
     },
     {
       "path": "docs/build/planning/v09/code-organization/directive.md",
@@ -2486,9 +2516,15 @@
       "bytes": 11284,
       "sha256": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb",
       "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 54880,
+      "sha256": "2e70aa86568142c5097ebe3a6cae0f38a18fc5c3e1dfb03da68b1c07037c82a1",
+      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
     }
   ],
-  "measured": 341743,
+  "measured": 342585,
   "allowances": {
     "full_record_rules_and_referenced_skill_files": 25000,
     "source_section_and_resource_integration_analysis": 35000,
@@ -2500,8 +2536,8 @@
     "full_test_audit_report": 15000,
     "direct_tests_representatives_and_finding_contexts": 45000
   },
-  "margin8": 47740,
-  "total": 644483,
+  "margin8": 47807,
+  "total": 645392,
   "ceiling": 700000,
   "admitted": true,
   "independent_review": "Separate fresh role; never added to author context. Its actual closure requires its own preflight."
