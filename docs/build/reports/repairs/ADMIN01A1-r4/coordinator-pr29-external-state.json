@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-19T03:22:09Z",
+  "pr": 29,
+  "operator_merge_at": "2026-11-19T02:59:48Z",
+  "merged_head": "4c90026b3cdc2c07d472b380f5001b8c337ac11a",
+  "merge_commit": "3d78b4e62e3a02e50dc08812fd8fe0457241eba8",
+  "origin_main": "3d78b4e62e3a02e50dc08812fd8fe0457241eba8",
+  "merged_head_tree": "3446e8d94219bd067c00ce402d1a6b5e8132ce8a",
+  "merge_tree": "3446e8d94219bd067c00ce402d1a6b5e8132ce8a",
+  "main_is_chain_ancestor": false,
+  "trees_equal": true
+}

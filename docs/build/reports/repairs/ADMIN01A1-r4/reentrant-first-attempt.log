@@ -1,0 +1,37 @@
+node:fs:3455
+      const stats = binding.lstat(base, true, undefined, true /* throwIfNoEntry */);
+                            ^
+
+Error: ENOENT: no such file or directory, lstat '/private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/validation/src'
+    at realpathSync (node:fs:3455:29)
+    at load (file:///private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/client-import.mjs:8:13)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at loadWithHooks (node:internal/modules/customization_hooks:374:18)
+    at #loadSync (node:internal/modules/esm/loader:832:16)
+    at ModuleLoader.load (node:internal/modules/esm/loader:790:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:501:31)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)
+    at afterResolve (node:internal/modules/esm/loader:614:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:620:12) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'lstat',
+  path: '/private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/validation/src'
+}
+
+Node.js v26.13.0
+✖ frontend/tests/client.test.ts (72.621375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.051875
+
+✖ failing tests:
+
+test at frontend/tests/client.test.ts:1:1
+✖ frontend/tests/client.test.ts (72.621375ms)
+  'test failed'

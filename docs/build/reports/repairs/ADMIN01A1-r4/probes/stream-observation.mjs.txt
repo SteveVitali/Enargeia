@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+
+const { WorkbenchClient, ReadError } = await import(pathToFileURL(resolve("frontend/src/client.ts")));
+const binding = {stage: "O208", version: "fixture"};
+let held, restored = false;
+const server = createServer((req,res) => {
+  if (req.url === "/workbench/registration" && !restored) {
+    held = res;
+    res.writeHead(503, {"Content-Type":"application/problem+json", "Retry-After":"4"});
+    res.flushHeaders();
+  } else {
+    const page = req.url === "/workbench/registration" ? {...binding,items:[],policy_epoch:"new"} :
+      {items:[],next_cursor:null,snapshot_ref:{kind:"fixture",id:"sample",schema_uri:"fixture"},completeness:"complete_in_frame",omission_codes:[],policy_epoch:"one"};
+    res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(page));
+  }
+});
+server.listen(0,"127.0.0.1");
+await once(server,"listening");
+const origin = "http://127.0.0.1:"+server.address().port;
+let timeout;
+try {
+  const client = new WorkbenchClient("fixture", "fixture", (path,init)=> fetch(new URL(path,origin), init), binding);
+  await client.capabilities();
+  assert.ok(client.observation("arch_c01_4"));
+  let cleared;
+  const notice = new Promise(r=>{cleared=r});
+  const dispose = client.onAuthorityChange(cleared);
+  const rejected = client.registration().then(()=>assert.fail("unexpected success"),e=>e);
+  await Promise.race([notice, new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error("missing notification")),5000)})]);
+  assert.ok(held && !held.writableEnded);
+  assert.equal(client.observation("arch_c01_4"),undefined);
+  console.log("After loopback refusal headers, before first body byte: prior observation absent, subscriber notified.");
+  held.end(JSON.stringify({type:"urn:enargeia:engine:error", status:503,code:"current_authority_unknown",detail:"Fixture unavailable", request_id:"fixture",operation_id:null,retryable:false,next_operation_ids:[],field_errors:[]}));
+  const e=await rejected; assert.ok(e instanceof ReadError && e.problem.code==="current_authority_unknown" && e.retryAfter===4000);
+  dispose();restored=true;client.reset("new","fixture",binding);
+  assert.equal((await client.registration()).policy_epoch,"new");
+  console.log("Typed 503 received after completing body, Retry-After 4000 ms; replacement scope registration returned new epoch.");
+} finally {
+  clearTimeout(timeout);held?.end();server.closeAllConnections();server.close();
+}

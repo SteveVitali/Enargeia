@@ -1,0 +1,4 @@
+
+added 113 packages in 2s
+original tests 0 ['Verified client import /private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/bootstrap-control/frontend/src/client.ts', 'ℹ pass 29', 'ℹ fail 0']
+final tests 1 ['Verified client import /private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/bootstrap-control/frontend/src/client.ts', '✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (546.018041ms)', 'ℹ pass 0', 'ℹ fail 1', '✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (546.018041ms)']

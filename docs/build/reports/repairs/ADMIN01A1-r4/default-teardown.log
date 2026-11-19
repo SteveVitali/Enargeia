@@ -1,0 +1,5 @@
+uv run python tests/harness/anonymous_volume.py
+.                                                                        [100%]
+1 passed in 6.38s
+confirmed absent after session: container 9ffda9fd4c8c41ea7752fd809f5d469978ce20d794619d517fe4550912551485
+confirmed absent after session: volume 11a148017ef88361458819c04784eb8181833f59f8c7f3f62dd6e73271b780d1

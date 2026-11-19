@@ -1,0 +1,35 @@
+2026-11-19T03:13:12Z B41 19455901696
+perl: warning: Setting locale failed.
+perl: warning: Please check that your locale settings:
+	LC_ALL = "C.UTF-8",
+	LC_CTYPE = "C.UTF-8",
+	LC_TERMINAL = "iTerm2",
+	LANG = "en_US.UTF-8"
+    are supported and installed on your system.
+perl: warning: Falling back to a fallback locale ("en_US.UTF-8").
+engine/admin/admin01a1/reader.py: OK
+engine/foundation/fund03/identity.py: OK
+frontend/src/client.ts: OK
+frontend/tests/client.test.ts: OK
+tests/engine/admin/admin01a1/test_reader.py: OK
+tests/engine/foundation/fund03/test_generation_transitions.py: OK
+tests/engine/foundation/fund03/test_mailbox_evidence.py: OK
+2026-11-19T03:13:13Z postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4 linux/amd64 5dca7c024c7c8107829ddf7b1e3d13317d6785202818acef7784a0b3d07c1d09 127.0.0.1:57425 {"/var/lib/postgresql":"rw,size=8g"} [] max_wal_size=256MB min_wal_size=80MB wal_keep_size=0 fsync=off
+2026-11-19T03:18:46Z make test exit 0
+perl: warning: Setting locale failed.
+perl: warning: Please check that your locale settings:
+	LC_ALL = "C.UTF-8",
+	LC_CTYPE = "C.UTF-8",
+	LC_TERMINAL = "iTerm2",
+	LANG = "en_US.UTF-8"
+    are supported and installed on your system.
+perl: warning: Falling back to a fallback locale ("en_US.UTF-8").
+engine/admin/admin01a1/reader.py: OK
+engine/foundation/fund03/identity.py: OK
+frontend/src/client.ts: OK
+frontend/tests/client.test.ts: OK
+tests/engine/admin/admin01a1/test_reader.py: OK
+tests/engine/foundation/fund03/test_generation_transitions.py: OK
+tests/engine/foundation/fund03/test_mailbox_evidence.py: OK
+5dca7c024c7c8107829ddf7b1e3d13317d6785202818acef7784a0b3d07c1d09
+2026-11-19T03:18:46Z absence 1 Error response from daemon: No such container: 5dca7c024c7c8107829ddf7b1e3d13317d6785202818acef7784a0b3d07c1d09

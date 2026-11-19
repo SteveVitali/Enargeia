@@ -1,0 +1,7 @@
+engine/admin/admin01a1/reader.py
+engine/foundation/fund03/identity.py
+frontend/src/client.ts
+frontend/tests/client.test.ts
+tests/engine/admin/admin01a1/test_reader.py
+tests/engine/foundation/fund03/test_generation_transitions.py
+tests/engine/foundation/fund03/test_mailbox_evidence.py

@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-19T03:29:47Z",
+  "code": "c48558857009d4339e5e374c25422996d45cf986",
+  "manifest_sha256": "8caafc9ac6193c575dd34341b707d89a8bbeb0ac3d1ca7df30195ee9fdc1a773",
+  "python_passed": 2047,
+  "pg_passed": 334,
+  "node_passed": 34,
+  "chromium_passed": 4,
+  "skipped": 0,
+  "full_make_test_exit": 0,
+  "clean_lint_exit": 0,
+  "default_teardown_exit": 0,
+  "control_runs": 44,
+  "expected_negative": 39,
+  "source_guard_runs": 6,
+  "associated_operations": 1434,
+  "source_substitutions": 44
+}

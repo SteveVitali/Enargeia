@@ -1,0 +1,7 @@
+engine/admin/admin01a1/reader.py: OK
+engine/foundation/fund03/identity.py: OK
+frontend/src/client.ts: OK
+frontend/tests/client.test.ts: OK
+tests/engine/admin/admin01a1/test_reader.py: OK
+tests/engine/foundation/fund03/test_generation_transitions.py: OK
+tests/engine/foundation/fund03/test_mailbox_evidence.py: OK

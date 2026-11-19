@@ -1,0 +1,23 @@
+from pathlib import Path
+import os,shutil,subprocess as sp
+d=Path(__file__).parent.resolve(); root=Path.cwd().resolve(); probe=d/'bootstrap-control'
+assert not probe.exists() and shutil.disk_usage('/System/Volumes/Data').free>=5_000_000_000
+try:
+ for name in ('frontend/package.json','frontend/package-lock.json','frontend/src/client.ts','frontend/src/wire.generated.ts','frontend/tests/client.test.ts','docs/design/engine-phase2/E201-journeys.json'):
+  f=probe/name;f.parent.mkdir(parents=True,exist_ok=True)
+  f.write_bytes(sp.check_output(['git','show','4fa511c3:'+name],cwd=root))
+ client=probe/'frontend/src/client.ts';s=client.read_text();old='registration ? 2 * 1024';assert s.count(old)==1
+ client.write_text(s.replace(old,'registration ? 3 * 1024'))
+ env={**os.environ,'PATH':str(Path.home()/'.nvm/versions/node/v26.13.0/bin')+':'+os.environ['PATH'],'npm_config_offline':'true'}
+ cwd=probe/'frontend';sp.run(['npm','ci','--offline','--ignore-scripts','--no-audit','--no-fund'],env=env,cwd=cwd,check=True)
+ for updated in (False,True):
+  if updated:shutil.copyfile(root/'frontend/tests/client.test.ts',cwd/'tests/client.test.ts')
+  cmd=['node','--import',str(d/'client-import.mjs'),'--test']
+  if updated:cmd+=['--test-name-pattern','list and bootstrap enforce']
+  q=sp.run(cmd+['tests/client.test.ts'],cwd=cwd,env=env,text=True,capture_output=True)
+  lines=q.stdout.splitlines()
+  print('final tests' if updated else 'original tests',q.returncode,[x for x in lines if x.startswith(('Verified client import','ℹ pass','ℹ fail','✖ list'))],flush=True)
+  assert 'Verified client import '+str(client) in q.stdout
+  assert (q.returncode,'ℹ pass 29' in q.stdout,'✖ list and bootstrap enforce' in q.stdout)==((1,False,True) if updated else (0,True,False))
+finally:
+ if probe.exists():shutil.rmtree(probe)

@@ -1,0 +1,90 @@
+"""Run one bounded production change at a time on the validation copy, then restore its bytes."""
+import json, os, pathlib, re, subprocess as sp, sys
+d=pathlib.Path(__file__).parent.resolve(); w=d/'validation'; repo=pathlib.Path.cwd().resolve()
+assert w!=repo and (w/'.git').is_file()
+env={**os.environ,'UV_PROJECT_ENVIRONMENT':str(w/'.venv'),'PYTHONPATH':str(w),'PYTHONDONTWRITEBYTECODE':'1','PYTHONPYCACHEPREFIX':str(d/'empty-byte-cache'),'npm_config_offline':'true','PATH':str(pathlib.Path.home()/'.nvm/versions/node/v26.13.0/bin')+':'+os.environ['PATH']}
+ident='engine/foundation/fund03/identity.py'; reader='engine/admin/admin01a1/reader.py'; cli='frontend/src/client.ts'
+tgen='tests/engine/foundation/fund03/test_generation_transitions.py'
+tmail='tests/engine/foundation/fund03/test_mailbox_evidence.py'
+tread='tests/engine/admin/admin01a1/test_reader.py'
+origin="""import pathlib,sys,pytest;from engine.foundation.fund03 import identity;from engine.admin.admin01a1 import reader;import engine;from tests import conftest
+for m in (engine,identity,reader,conftest):
+ assert pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path.cwd());print('copy import',m.__file__)
+sys.exit(pytest.main(sys.argv[1:]))"""
+hook=d/'client-import.mjs'
+hook.write_bytes((repo/'docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/client-import.mjs.txt').read_bytes())
+def one(src,old,new):
+ assert src.count(old)==1,old
+ return src.replace(old,new)
+def line(src,fragment):
+ hits=[x for x in src.splitlines(True) if fragment in x]; assert len(hits)==1,(fragment,hits)
+ return src.replace(hits[0],'')
+def before(path):
+ return sp.check_output(['git','show','4fa511c3:'+path],cwd=repo,text=True)
+def run(label,path,transform,target,negative=True,required=None):
+ owner=w/path; fixed=(repo/path).read_bytes(); assert owner.read_bytes()==fixed
+ changed=transform(fixed.decode())
+ if negative and label!='before-bootstrap': assert changed.encode()!=fixed,label
+ try:
+  owner.write_text(changed)
+  if path==cli:
+   cmd=['node','--import',str(hook),'--test','--test-name-pattern',target,'tests/client.test.ts']; cwd=w/'frontend'
+   marker='Verified client import '+str(owner); reason='✖'
+  else:
+   cmd=[str(w/'.venv/bin/python'),'-c',origin,'--tb=line','--show-capture=no','-q',*target];cwd=w
+   marker='copy import '+str(w/'engine/foundation/fund03/identity.py');reason='FAILED '
+  p=sp.run(cmd,cwd=cwd,env=env,stdout=sp.PIPE,stderr=sp.STDOUT,text=True,timeout=100)
+  # Keep the case names, reached diagnostic class, first-write sentinel and status; omit fixture values.
+  lines=p.stdout.splitlines()
+  evidence=[x.strip()[:270] for x in lines if x.startswith(('copy import','Verified client import','FAILED ','✖ ','ℹ pass','ℹ fail','ℹ cancelled')) or 'first shared write reached before generation refusal' in x or x.startswith('E   Failed: DID NOT RAISE')]
+  summary=next((x for x in reversed(lines) if re.search(r'\d+ (failed|passed)[, ]',x)),None)
+  good=marker in p.stdout and (p.returncode==1 and reason in p.stdout if negative else p.returncode==0)
+  if required:good=good and required in p.stdout
+  result={'label':label,'copy':str(owner),'exit':p.returncode,'expected_negative':negative,'matched':good,'evidence':evidence,'summary':summary}
+  with (d/'controls.jsonl').open('a') as f:f.write(json.dumps(result)+'\n')
+  print(label,p.returncode,summary or 'node',good,flush=True)
+  if not good:raise RuntimeError(label)
+ finally:owner.write_bytes(fixed)
+same=lambda s:s
+run('fixed-generations-and-mailbox',ident,same,[tgen,tmail],False)
+run('fixed-policy',reader,same,[tread,'-k','missing_policy_fact'],False)
+run('fixed-client',cli,same,'.',False)
+run('before-preflight',ident,lambda _:before(ident),[tgen,'-k','precedes_first_write'],required='9 failed')
+run('before-survivors',ident,lambda _:before(ident),[tgen,'-k','own_pretransition'],required='16 failed')
+run('before-mailbox',ident,lambda _:before(ident),[tmail,'-k','resolver_checks'],required='18 failed')
+run('before-policy',reader,lambda _:before(reader),[tread,'-k','missing_policy_fact'],required='12 failed')
+run('before-subscribers',cli,lambda _:before(cli),'registration retires subscribed|invalid registration clears subscribed')
+run('before-bootstrap',cli,lambda _:before(cli),'list and bootstrap enforce',False)
+run('late-preparation',ident,lambda s:one(s,'advance = self._prepare_advance(principal, tenant)\n        yield','yield\n        advance = self._prepare_advance(principal, tenant)'),[tgen,'-k','precedes_first_write'],required='9 failed')
+for field in ('principal','tenant'):
+ for condition in ('type','equality'):
+  def weaken(s,f=field,c=condition):
+   expression=f'type(cred.{f}_generation) is not int' if c=='type' else f'cred.{f}_generation != '+('owner_generation' if f=='principal' else 'tenant_generation')
+   return one(s,expression,'False')
+  run('survivor-'+field+'-'+condition,ident,weaken,[tgen,'-k','own_pretransition'])
+for name,fragment in [('method','ev.get("method") != "single_use_mailbox_challenge"'),('ref-type','type(request_id) is not str'),('proof-type','type(proof) is not _Challenge'),('proof-id','facts.get("request_id") != request_id'),('principal','facts.get("principal_id") != principal_id'),('mailbox','facts.get("mailbox_ref") != mailbox'),('purpose','facts.get("purpose") not in ("verify_email", "change_email")'),('state','facts.get("state") != "consumed"'),('consumed','not isinstance(facts.get("consumed_at"), datetime)'),('kind','facts.get("proof_kind") != "existing_mailbox"'),('reference','facts.get("proof_ref") != request_id'),('verifier-type','type(verifier) is not str'),('index','self._challenge_by_verifier.get(verifier) != request_id')]:
+ run('mailbox-'+name,ident,lambda s,frag=fragment:one(s,frag,'False'),[tmail,'-k','resolver_checks'])
+for flag in ('policy_permits','lineage_complete','retention_permits'):
+ trio=('policy_permits','lineage_complete','retention_permits')
+ def skip(s,f=flag):
+  return one(s,', '.join('"'+x+'"' for x in trio),', '.join('"'+x+'"' for x in trio if x!=f))
+ run('missing-'+flag,reader,skip,[tread,'-k','missing_policy_fact and initial and '+flag],required='lookup reached')
+for tag,old,new,pattern in [
+ ('bootstrap-3MiB','registration ? 2 * 1024','registration ? 3 * 1024','list and bootstrap enforce'),
+ ('bootstrap-1MiB','registration ? 2 * 1024','registration ? 1 * 1024','list and bootstrap enforce'),
+ ('list-2MiB',': 1024 * 1024;',': 2 * 1024 * 1024;','list and bootstrap enforce'),
+ ('header-first','if (!response.ok && losesScope(response.status))','if (false && !response.ok && losesScope(response.status))','registration retires subscribed'),
+ ('invalid-notify','if (hasDependents) this.authorityEvents.dispatchEvent','if (false && hasDependents) this.authorityEvents.dispatchEvent','invalid registration clears subscribed'),
+ ('missing-binding','      this.invalidateRegistration();\n      return Promise.reject','      return Promise.reject','missing bootstrap binding retires'),
+ ('diagnostic-cancel','authorityEvents?.addEventListener("change", cancel);','/* removed subscription */','reset during a refusal'),
+ ('diagnostic-generation','this.session !== closedSession','false','reset during a refusal'),
+ ('idempotent-close','if (!this.stopped) this.reset("", "");','this.reset("", "");','registration retires subscribed')]:
+ run(tag,cli,lambda s,a=old,b=new:one(s,a,b),pattern)
+for tag,old,new,pattern in [
+ ('reentrant-post-notice', 'this.invalidateRegistration();\n        current();','this.invalidateRegistration();','subscriber reset supersedes'),
+ ('stage-type', 'typeof binding?.stage !== "string"','!binding','missing server declaration'),
+ ('version-type','typeof binding.version !== "string"','false','missing server declaration'),
+]:
+ run(tag,cli,lambda s,a=old,b=new:one(s,a,b),pattern)
+run('default-command-fixed','tests/conftest.py',same,['tests/test_pg_teardown.py','-k','session_removes or external_server'],False)
+run('default-command-removed','tests/conftest.py',lambda s:one(s,'"rm", "--force", "--volumes", container','"rm", "--force", container'),['tests/test_pg_teardown.py','-k','session_removes or external_server'],required='1 failed, 1 passed')

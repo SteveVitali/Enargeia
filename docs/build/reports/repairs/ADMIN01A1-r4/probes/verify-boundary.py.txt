@@ -1,0 +1,20 @@
+"""Check the immutable boundary against the real PR, remote branch and actual action run."""
+from pathlib import Path
+import json, subprocess as sp, sys
+d=Path(__file__).parent
+which=sys.argv[1]; n=int(sys.argv[2]);expected=(d/f'{which}.sha').read_text().strip()
+boundary=json.loads((d/f'{which}-ci.json').read_text())
+def run(*cmd):return sp.check_output(cmd,text=True).strip()
+p=json.loads(run('gh','pr','view',str(n),'--json','state,headRefOid,headRefName,baseRefName,url,mergeCommit'))
+remote=run('git','ls-remote','origin','refs/heads/'+p['headRefName']).split()[0]
+runs=[]
+for c in boundary['checks']:
+ assert c['pr']==n
+ r=json.loads(run('gh','run','view',str(c['run_id']),'--json','event,headSha,databaseId,status,conclusion,url,workflowName'))
+ runs.append(r)
+out={'at':run('date','-u','+%FT%TZ'),'expected':expected,'pushed_head':remote,'pr':p,'boundary':boundary,'workflows':runs}
+(d/f'{which}-provider.json').write_text(json.dumps(out,indent=2)+'\n')
+assert p['headRefOid']==expected==remote==boundary['head_sha'] and boundary['pr']==n
+assert p['baseRefName']=='main' and runs and all(r['headSha']==expected and r['conclusion']=='success' and r['status']=='completed' and r['event']=='pull_request' for r in runs)
+assert boundary['state']=='pass' and boundary['line'].startswith(f'ci: pass #{n}@'+expected[:7])
+print(out['at'],boundary['line'],expected,runs[0]['url'])

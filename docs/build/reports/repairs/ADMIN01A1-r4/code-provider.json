@@ -1,0 +1,52 @@
+{
+  "at": "2026-11-19T03:33:29Z",
+  "expected": "c48558857009d4339e5e374c25422996d45cf986",
+  "pushed_head": "c48558857009d4339e5e374c25422996d45cf986",
+  "pr": {
+    "baseRefName": "main",
+    "headRefName": "stevenvitali/enargeia-v09-admin01a-r2",
+    "headRefOid": "c48558857009d4339e5e374c25422996d45cf986",
+    "mergeCommit": null,
+    "state": "OPEN",
+    "url": "https://github.com/SteveVitali/Enargeia/pull/30"
+  },
+  "boundary": {
+    "schema": "ci-boundary/1",
+    "pr": 30,
+    "head_sha": "c48558857009d4339e5e374c25422996d45cf986",
+    "state": "pass",
+    "read_at": "2026-11-19T03:33:27Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 30,
+        "head_sha": "c48558857009d4339e5e374c25422996d45cf986",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 30,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44451669304",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44451669304/job/135316867595",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #30@c485588 (check 44451669304)",
+    "exit": 0
+  },
+  "workflows": [
+    {
+      "conclusion": "success",
+      "databaseId": 44451669304,
+      "event": "pull_request",
+      "headSha": "c48558857009d4339e5e374c25422996d45cf986",
+      "status": "completed",
+      "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44451669304",
+      "workflowName": "ci"
+    }
+  ]
+}

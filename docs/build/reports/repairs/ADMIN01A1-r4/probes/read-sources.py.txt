@@ -1,0 +1,68 @@
+from pathlib import Path
+import hashlib,json,subprocess,sys
+p=Path(__file__).parent
+sys.path.insert(0,'docs/build/planning/v09/admin01a-split')
+import current_inputs as c, inputs as i, smaller_inputs as s, registry_inputs as r
+r4=Path('docs/build/reports/reviews/ADMIN01A1-r4')
+inventory=json.loads((r4/'artifacts.json').read_text())
+print({k:(type(v).__name__,len(v)) if isinstance(v,(dict,list)) else v for k,v in inventory.items()})
+for k,v in inventory.items():
+ if isinstance(v,list): print(k,v[:1])
+src={}
+def section(label,body): src[label]=body
+def file(name):
+ f=Path(name);section(str(f),f.read_text())
+def subset(name,n,m):
+ f=Path(name);section(str(f)+f' {n}..{m}',''.join(f.read_text().splitlines(True)[n-1:m]))
+for name,body in zip([str(c.ACTIVE),str(c.PROTOCOL)],c.authority()): section(name,body)
+subset(c.MANIFEST,467,634)
+subset(c.MANIFEST,36,45)
+section('live requirement assignments',''.join(x for x in c.MANIFEST.read_text().splitlines(True) if x.startswith('- REQ-') and ('ADMIN01A' in x)))
+section('contribution-A1',i.encoded(i.contribution_clauses('A1')))
+for name,body in s.account_clauses().items():section(name,body)
+section('account wire rows',r.raw(s.account_shapes(s.ACCOUNT_OPS)))
+section('selected H6',c.select(s.H6,s.H6_HEADINGS))
+sem=r.semantic_registration()
+# semantic_registration also contains the complete consumer_bindings and typed GET adapter.
+section('typed bootstrap',r.raw(sem.pop('bootstrap')))
+rules=sem.pop('http_source_associations_and_interpreted_rules')
+section('interpreted registration',''.join(r.raw({k:v})+'\n' for k,v in rules.items() if k!='typed_bootstrap'))
+section('generic source association',r.raw(sem))
+section('E201 original §3,4,17',c.select(r.DESIGN/'10_admin_api.md',[n for n in c.sections((r.DESIGN/'10_admin_api.md').read_text()) if n.startswith(('3. ','4. ','17. '))]))
+section('E201 amended R3/R4',c.select(r.DESIGN/'E201-corrections.md',('R3 — capability discovery equality','R4 — exact permission and independence closure')))
+for label,body in c.identity_inputs().items():
+ if label not in ('FUND03 current challenge, effect, authority and generation mechanisms','identity.py mounted methods'):
+  section(label,body)
+for x in ('context.py','catalog.py','authorization.py'):file('engine/foundation/fund03/'+x)
+section('FUND04 owner ports',c.symbols('engine/foundation/fund04/evaluate.py','PolicySource UseRequest gate release_policy'))
+for n in ('009','014','015'):
+ path=next(Path('docs/adr').glob('ADR-'+n+'-*'))
+ section(str(path),c.select(path,('Decision','Consequences')))
+for n in ('check_accounts.py','registry_inputs.py','check_envelopes.py'):file(s.HERE/n)
+for name in ('pyproject.toml','tests/test_harness_config.py'):file(name)
+a=json.loads(Path('docs/build/planning/v09/dispatch/ADMIN01A1-repair4-admission.json').read_bytes())
+already={'AGENTS.md','engine/foundation/fund03/identity.py','engine/admin/admin01a1/reader.py','frontend/src/client.ts','frontend/package.json'}
+for row in a['actual_additional_items']:
+ name=row['source']
+ if name.startswith(('docs/','complete latest')) or name in already:continue
+ if name=='frontend/tests/client.test.ts':subset(name,1,779)
+ else:file(name)
+for f in sorted(r4.iterdir()):
+ if f.is_dir():
+  skip={'adjacent-generation.py','dependency-preparation.py','prepared-bindings.py','valid-survivors.py','mailbox-method.py','policy-presence.py','header-refusal.mjs','headers-read-started.mjs','invalid-epoch-observer.mjs','bootstrap-bound.mjs','client-import.mjs','client-variants.py','verified-client-variants.py','owner-controls.py','full-pg.py','retained-source-negative-controls.py','retained-source-views.py'}
+  for g in sorted(f.glob('*.txt')):
+   if g.stem not in skip:file(g)
+ elif f.name not in {'artifacts.json','product-source-inventory.json','coordinator-custody.json','coverage.md','reconciliation.md','review.md','original-findings.md','adjacent-generation.log','prepared-bindings.log','mailbox-method.log','policy-presence.log','header-refusal.log','invalid-epoch-observer.log','bootstrap-bound.log','headers-read-started.log','dependency-preparation.log','verified-client-variants.log','valid-survivors.log','client-variants.log','deep-chain-isolated.log','deep-chain-provenance.log'}:
+  file(f)
+section('full repair3 product diff',subprocess.check_output(['git','diff','2027ee24','4fa511c3','--','engine','frontend','tools','tests'],text=True))
+for name in ('docs/build/runs/ADMIN01A1.md','docs/build/pr/ADMIN01A1.md'):
+ f=Path(name); lines=f.read_text().splitlines(True)
+ idx=[i for i,t in enumerate(lines) if t.startswith('#') and any(s in t.lower() for s in ('round three','repair round 3','round-three','repair3','round three','round 3'))]
+ section(name+' affected evidence',''.join(lines[min(idx):] if idx else lines))
+for f in [s.HERE/'coverage.md',s.PARENT]:
+ if f==s.PARENT:subset(f,107,119)
+ else:subset(f,1,18)
+data=''.join('\n'+name+'\n'+body+'\n' for name,body in src.items())
+out=p/'read-pages';out.mkdir(exist_ok=True)
+for j in range(0,len(data),16000):(out/('%03d'% (j//16000))).write_text(data[j:j+16000])
+print('pages',(len(data)+15999)//16000,'bytes',len(data.encode()),'sources',len(src))

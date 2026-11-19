@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      CODEORG01          # B45 insert; held until ADMIN01A1 quality closure
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: recheck4 FAIL; six repairs, validator timeout and blind audit owed
+blockedOn:       REVIEW ADMIN01A1: repair4 authored; fresh recheck5 and blind audit owed
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T03:33:57Z
+updatedAt:       2026-11-19T03:45:16Z
 ```
 
 ## OPEN FINDINGS
@@ -371,3 +371,7 @@ updatedAt:       2026-11-19T03:33:57Z
 - 2026-11-19T02:48:51Z — ADMIN01A1 repair — review: repair4 fresh runtime attested before implementation release: codex-cli/gpt-6.2-astra/headless high configured/reported, actual effective828400, thread01a1f1b3-a15c-7141-933a-fe65a6525458, startup4f043696 on approved r2/original checkout, peak67347, no compaction. Server effort independently unverified. Admission681742, disk25785053184bytes and Docker29.1.3 ready. Root releases after record validation/push; current product remains4fa, coordinator-only PR29 check pending separately. Full six-findings repair and F034 triage, then fresh recheck and separate blind whole-diff audit remain before CODEORG01. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T03:33:57Z — ADMIN01A1 repair — review: authored R4-01–06 on [PR #30](https://github.com/SteveVitali/Enargeia/pull/30) to main at c48558857009d4339e5e374c25422996d45cf986, ADR-040. All advancing paths prepare before shared effects, generation survivors require current counters, and the current mailbox resolves its consumed proof. Missing policy evidence gives typed refusal. Client invalidation precedes diagnostic-body completion. Both streamed byte bounds are removal-sensitive. **Verify:** 2047 Python including 334 PG, 34 Node, four Chromium, clean detached lint, default teardown, 44 targeted copy controls and three complete source stages. F-034 unchanged depth128 passed alone and in both full runs. Earlier red evidence retained, cause undetermined. ci: pass #30@c485588 (check 44451669304). Existing debt owners and REVIEW hold retained for the fresh recheck and separate blind audit before CODEORG01. · layer: fixture-verified · harness: codex-cli/gpt-6.2-astra/headless
+
+- 2026-11-19T03:45:16Z — external-state: operator mergedPR29 at2026-11-19T02:59:48Z, merge/main3d78b4e62e3a02e50dc08812fd8fe0457241eba8, exact head4c90026b. Trees equal3446e8d94219bd067c00ce402d1a6b5e8132ce8a; main ancestry false on preserved feature history, no off-stack content difference. New repair PR30→main, no merge/rebase/reset/force push. Evidence reports/repairs/ADMIN01A1-r4/coordinator-pr29-external-state.json. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T03:45:16Z — ADMIN01A1 repair — review: repair4 author returned codec48558857009d4339e5e374c25422996d45cf986, records-only close28c5fdad1b9e39c798ced8efe8aa692602dc7166, PR30→main. Root verified111 artifacts398794bytes and seven product pins, tree0/11known and full784ead9f history0/0; independently read ci: pass #30@28c5fda (check44452437984), actual workflow head matches. Author2047Python/334PG,34Node,4Chromium, lint/default-volume cleanup and44 controls pass. F034 unchanged test passed in both full runs and isolated0.24s/untouched4fa0.30s; prior failures retained, cause undetermined, finding remains open pending independent recheck. Exact custody reports/repairs/ADMIN01A1-r4; effective828400, peak661835, no compaction, server effort unverified. Own worktrees removed; root original editable import correct. REVIEW hold continues for fresh affected recheck5 then separate blind97cb..final audit; CODEORG01 remains next. · harness: codex-desktop/model-not-exposed/coordinator
