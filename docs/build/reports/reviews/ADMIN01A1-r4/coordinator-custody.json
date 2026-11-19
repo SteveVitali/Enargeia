@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-19T02:32:38Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "reviewed_head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "entries_verified": 122,
+  "bytes_verified": 327067,
+  "original_findings_sha256": "fc98ea958540bb8b0e9f8e40cfee1c8aac4dd26073a16d69a8e1d965c1875dc9",
+  "source_control": "/tmp/enargeia-admin01a1-recheck4-20261119T012633Z",
+  "extras": [
+    {
+      "path": "artifacts.json",
+      "sha256": "0d3fe571eb8c70cda619f1eeb0dd8048e247d7f1beddc39c7c693eb0eb449003"
+    },
+    {
+      "path": "telemetry.json",
+      "sha256": "ed1a1c0716cab2d8322b26a60b4ce9b8e42bfc5284306112ad147c95eb77d6df"
+    },
+    {
+      "path": "exit.json",
+      "sha256": "a85d03553f794ed84096a291d56b131958c5706237e509ef64a0830972f8dc0c"
+    },
+    {
+      "path": "final.md",
+      "sha256": "2d83470fd754860b307c982dfbede2e18ca1c249796a230e2113913175fc0d1b"
+    }
+  ]
+}

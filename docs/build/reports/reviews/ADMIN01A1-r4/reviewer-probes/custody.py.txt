@@ -1,0 +1,22 @@
+from pathlib import Path
+import hashlib,json
+a=Path('/Users/stevenvitali/Enargeia/docs/build/reports/repairs/ADMIN01A1-r3')
+policy=json.loads(Path('../admission.json').read_text())
+manifest=json.loads((a/'artifacts.json').read_text())
+lookup={e['source_path']:e for e in manifest['artifacts']}
+prefix='author evidence after findings: '
+stored=[]
+for item in policy['actual_additional_items']:
+ if not item['source'].startswith(prefix):continue
+ name=item['source'][len(prefix):]
+ entry=lookup[name];data=(a/entry['path']).read_bytes()
+ actual=hashlib.sha256(data).hexdigest()
+ assert (len(data),actual)==(entry['bytes'],entry['sha256'])==(item['bytes'],item['sha256'])
+ stored.append((name,entry['path'],len(data),actual))
+print('custody records',len(lookup),'selected',len(stored),'bytes',sum(x[2] for x in stored))
+for f in ['artifacts.json','coordinator.md']:
+ d=(a/f).read_bytes();print(f,len(d),hashlib.sha256(d).hexdigest())
+for row in stored:print(*row)
+for line in (a/'product-freeze.sha256').read_text().splitlines():
+ h,n=line.split(maxsplit=1);assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h
+print('all nine frozen product paths equal reviewed bytes')

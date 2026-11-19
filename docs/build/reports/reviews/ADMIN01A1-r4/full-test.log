@@ -1,0 +1,177 @@
+uv run pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree
+configfile: pyproject.toml
+testpaths: tests
+collected 1977 items
+
+tests/engine/admin/admin01a1/test_catalog.py .................           [  0%]
+tests/engine/admin/admin01a1/test_mount.py ............................. [  2%]
+...................                                                      [  3%]
+tests/engine/admin/admin01a1/test_owner_eligibility.py ................. [  4%]
+.............................................                            [  6%]
+tests/engine/admin/admin01a1/test_reader.py ............................ [  7%]
+.....................................................................    [ 11%]
+tests/engine/data/data00f0/test_adapter.py ............................. [ 12%]
+..                                                                       [ 12%]
+tests/engine/data/data00f0/test_companion.py .............               [ 13%]
+tests/engine/data/data00f0/test_consumers.py ........................... [ 14%]
+.............                                                            [ 15%]
+tests/engine/data/data00f0/test_e1_repairs.py .......................... [ 16%]
+............                                                             [ 17%]
+tests/engine/data/data00f0/test_registry.py ...............              [ 18%]
+tests/engine/data/data00f0/test_repair01c_final_recheck.py ............. [ 18%]
+....                                                                     [ 19%]
+tests/engine/data/data00f0/test_repair01c_recheck.py ................... [ 20%]
+.......                                                                  [ 20%]
+tests/engine/data/data00f0/test_repair01c_second_audit.py .............. [ 21%]
+...F............                                                         [ 21%]
+tests/engine/data/data00f0/test_validator.py ........................... [ 23%]
+........                                                                 [ 23%]
+tests/engine/data/data00f1/test_a3.py .............................      [ 25%]
+tests/engine/data/data00f1/test_adverse.py ............................  [ 26%]
+tests/engine/data/data00f1/test_corpus.py ..............                 [ 27%]
+tests/engine/data/data00f1/test_ownership.py ..                          [ 27%]
+tests/engine/data/data00f1/test_recheck.py ......                        [ 27%]
+tests/engine/data/data00f1/test_review.py ..................             [ 28%]
+tests/engine/data/data00f1/test_second_audit.py ........................ [ 29%]
+........                                                                 [ 30%]
+tests/engine/data/data00j0/test_adverse.py ..........................    [ 31%]
+tests/engine/data/data00j0/test_catalog_pg.py .                          [ 31%]
+tests/engine/data/data00j0/test_companion.py ......                      [ 31%]
+tests/engine/data/data00j0/test_consumers.py ........................... [ 33%]
+.....                                                                    [ 33%]
+tests/engine/data/data00j0/test_e1_repairs.py .......................... [ 34%]
+...                                                                      [ 35%]
+tests/engine/data/data00j0/test_registry.py ....................         [ 36%]
+tests/engine/data/data00j0/test_second_audit.py ...............          [ 36%]
+tests/engine/data/data00j0/test_shape.py ..............................  [ 38%]
+tests/engine/data/data00j0/test_sources.py ...................           [ 39%]
+tests/engine/data/data00j0/test_strictness.py ................           [ 40%]
+tests/engine/foundation/amend01/test_apply_pg.py ....................... [ 41%]
+..........                                                               [ 41%]
+tests/engine/foundation/amend01/test_policies.py .......                 [ 42%]
+tests/engine/foundation/amend01/test_rls_pg.py ......................... [ 43%]
+............................                                             [ 44%]
+tests/engine/foundation/fund01_1/test_apply_guards.py ......             [ 45%]
+tests/engine/foundation/fund01_1/test_artifact.py ................       [ 45%]
+tests/engine/foundation/fund01_1/test_base_behavior_pg.py .............. [ 46%]
+......................                                                   [ 47%]
+tests/engine/foundation/fund01_1/test_base_pg.py .................       [ 48%]
+tests/engine/foundation/fund01_1/test_sqlsplit.py ..................     [ 49%]
+tests/engine/foundation/fund01_2/test_detection_pg.py .................. [ 50%]
+..........                                                               [ 50%]
+tests/engine/foundation/fund01_2/test_install_offline.py ............... [ 51%]
+..                                                                       [ 51%]
+tests/engine/foundation/fund01_2/test_install_pg.py .................... [ 52%]
+........                                                                 [ 53%]
+tests/engine/foundation/fund01_2/test_integrated_guards_pg.py .......... [ 53%]
+.................                                                        [ 54%]
+tests/engine/foundation/fund01_2/test_manifest.py ..................     [ 55%]
+tests/engine/foundation/fund02/test_cjson.py ........................... [ 56%]
+.........................................                                [ 58%]
+tests/engine/foundation/fund02/test_e1_repairs.py ...................... [ 59%]
+...........                                                              [ 60%]
+tests/engine/foundation/fund02/test_ownership.py .....                   [ 60%]
+tests/engine/foundation/fund02/test_producers.py ....                    [ 61%]
+tests/engine/foundation/fund02/test_profiles.py ........................ [ 62%]
+.............                                                            [ 62%]
+tests/engine/foundation/fund02/test_recheck.py ................          [ 63%]
+tests/engine/foundation/fund02/test_refs.py ..................           [ 64%]
+tests/engine/foundation/fund02/test_review_corrections.py .............. [ 65%]
+.............................                                            [ 66%]
+tests/engine/foundation/fund02/test_second_audit.py .................... [ 67%]
+..............................                                           [ 69%]
+tests/engine/foundation/fund02/test_storage_seam_pg.py ..                [ 69%]
+tests/engine/foundation/fund02/test_values.py .......................... [ 70%]
+                                                                         [ 70%]
+tests/engine/foundation/fund02/test_vectors.py ........................  [ 71%]
+tests/engine/foundation/fund02_1/test_artifacts.py ..................... [ 72%]
+...                                                                      [ 73%]
+tests/engine/foundation/fund02_1/test_install_pg.py .................... [ 74%]
+...................................................                      [ 76%]
+tests/engine/foundation/fund02_1/test_preflight_offline.py ............. [ 77%]
+......                                                                   [ 77%]
+tests/engine/foundation/fund02_1/test_schema_pg.py ..................... [ 78%]
+.....                                                                    [ 79%]
+tests/engine/foundation/fund03/test_account_effects.py ............      [ 79%]
+tests/engine/foundation/fund03/test_authorization.py ................... [ 80%]
+..                                                                       [ 80%]
+tests/engine/foundation/fund03/test_browser.py .............             [ 81%]
+tests/engine/foundation/fund03/test_catalog.py .............             [ 81%]
+tests/engine/foundation/fund03/test_identity.py ........................ [ 83%]
+......                                                                   [ 83%]
+tests/engine/foundation/fund03/test_isolation_pg.py ..........           [ 84%]
+tests/engine/foundation/fund03/test_services.py .....                    [ 84%]
+tests/engine/foundation/fund03/test_threat_coverage.py .                 [ 84%]
+tests/engine/foundation/fund04/test_codec_bounds.py .....                [ 84%]
+tests/engine/foundation/fund04/test_evaluate.py ........................ [ 85%]
+................................................                         [ 88%]
+tests/engine/foundation/fund04/test_gate.py ................             [ 89%]
+tests/engine/foundation/fund04/test_registry.py ........................ [ 90%]
+...................................                                      [ 92%]
+tests/engine/foundation/fund04/test_schemas.py ...........               [ 92%]
+tests/engine/foundation/fund04/test_storage_seam_pg.py ..                [ 92%]
+tests/engine/semantics/sem00f/test_closure.py .......                    [ 93%]
+tests/engine/semantics/sem00f/test_journey.py .......................... [ 94%]
+.............................................................            [ 97%]
+tests/engine/semantics/sem00f/test_registry.py ..............            [ 98%]
+tests/engine/semantics/sem00f/test_source.py .......................     [ 99%]
+tests/test_harness_config.py ....                                        [ 99%]
+tests/test_pg_teardown.py ..........                                     [100%]
+
+=================================== FAILURES ===================================
+_____________ test_a_deep_invalid_ir_chain_completes_quickly[128] ______________
+
+validator = <engine.data.data00f0.validator.SchemaValidator object at 0x113373fb0>
+levels = 128
+
+    @pytest.mark.parametrize("levels", [8, 128])
+    def test_a_deep_invalid_ir_chain_completes_quickly(validator: SchemaValidator, levels: int) -> None:
+        """Finding 2 (b). On ce8082ba 8 levels did not finish (each level re-evaluates its input
+        under every ``oneOf`` alternative; 6 levels took 20 s). The issue tree is exponential in
+        the depth, so it is read only along the ``preserve_native`` spine: every issue there names
+        the expected instance location, and its leaf issue equals the unmemoized 1-level result
+        there (with the spine's paths)."""
+        instance = _chain(levels, INVALID_LEAF)
+        entry = _entry(validator, IR)
+        with time_limit(5):
+            result = validator.validate_entry(instance, entry)
+            assert not result.valid and len(result.issues) == 1
+            issue = result.issues[0]
+            for depth in range(levels - 1):
+                assert issue.instance_path == "/input" * depth and issue.keyword == "oneOf"
+                # the preserve_native alternative's failure is its input's oneOf failure
+>               nested = [a for a in issue.alternatives if a.instance_path == "/input" * (depth + 1)]
+                                     ^^^^^^^^^^^^^^^^^^
+
+tests/engine/data/data00f0/test_repair01c_second_audit.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+engine/data/data00f0/validator.py:465: in alternatives
+    converted = tuple(
+engine/data/data00f0/validator.py:466: in <genexpr>
+    _issue(
+engine/data/data00f0/validator.py:532: in _issue
+    instance_path=_pointer(path),
+                  ^^^^^^^^^^^^^^
+engine/data/data00f0/validator.py:370: in _pointer
+    return "".join(f"/{escape(str(part))}" for part in parts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/data/data00f0/validator.py:370: in <genexpr>
+    return "".join(f"/{escape(str(part))}" for part in parts)
+                              ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+signum = 14
+frame = <frame at 0x120e133e0, file '/private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/engine/data/data00f0/validator.py', line 370, code <genexpr>>
+
+    def expire(signum: int, frame: object) -> None:
+>       raise TimeoutError(f"did not terminate within {seconds} s")
+E       TimeoutError: did not terminate within 5 s
+
+tests/engine/data/data00f0/test_e1_repairs.py:69: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+================= 1 failed, 1976 passed in 2302.52s (0:38:22) ==================
+make: *** [test] Error 1

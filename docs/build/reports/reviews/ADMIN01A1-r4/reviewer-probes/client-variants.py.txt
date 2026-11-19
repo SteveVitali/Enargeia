@@ -1,0 +1,26 @@
+from pathlib import Path
+import subprocess as sp,os,shutil
+r=Path.cwd(); p=r/'.venv/review3/client-variants'
+p.mkdir()
+for n in ('src/client.ts','src/wire.generated.ts','tests/client.test.ts','package.json'):
+ d=p/'frontend'/n;d.parent.mkdir(exist_ok=True,parents=True);d.write_bytes((r/'frontend'/n).read_bytes())
+(p/'docs').symlink_to(r/'docs')
+(p/'frontend/node_modules').symlink_to(r/'frontend/node_modules')
+file=p/'frontend/src/client.ts'
+src=file.read_text()
+variants={
+'fixed':src,
+'baseline':sp.check_output(['git','show','2027ee24:frontend/src/client.ts'],text=True),
+'no_registration_scope_close':src.replace(' || (registration && status === 404)',''),
+'no_epoch_upper_bound':src.replace('[...v.policy_epoch].length <= capabilityRead.policyEpoch.maxLength','true'),
+'list_2MiB':src.replace(': 1024 * 1024;',': 2 * 1024 * 1024;'),
+'bootstrap_3MiB':src.replace('registration ? 2 * 1024','registration ? 3 * 1024'),
+}
+for variant,body in variants.items():
+ assert variant=='fixed' or body!=src
+ file.write_text(body)
+ try:
+  result=sp.run(['node','--test','tests/client.test.ts'],cwd=p/'frontend',capture_output=True,text=True)
+  lines=[s for s in result.stdout.splitlines() if s.startswith(('✖','ℹ pass','ℹ fail'))]
+  print(variant,result.returncode,lines[:7],flush=True)
+ finally:file.write_text(src)

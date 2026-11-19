@@ -1,0 +1,33 @@
+from pathlib import Path
+from unittest.mock import patch
+import pytest
+from engine.foundation.fund03 import identity
+from tests.engine.admin.admin01a1.conftest import mount,T0
+from tests.engine.admin.admin01a1.test_mount import MAILBOX,PASSWORD
+from dataclasses import replace
+assert Path(identity.__file__).resolve().is_relative_to(Path.cwd())
+print("import",identity.__file__)
+class WouldChangeState(Exception): pass
+with pytest.MonkeyPatch.context() as mp:
+    fixture=mount.__wrapped__(mp);a=next(fixture).identity
+    try:
+        start=a.begin_signup(MAILBOX,T0,"fixture")
+        ids=a.verify_mailbox(start.code,PASSWORD,"fixture-setup",T0)
+        principal=a._principals[ids["principal_id"]]
+        member=a._memberships[ids["membership_id"]]
+        old_tenant=replace(a._tenants[member.tenant_id],tenant_id="former",auth_generation=-1)
+        a._tenants[old_tenant.tenant_id]=old_tenant
+        a._memberships["former"]=replace(member,membership_id="former",tenant_id="former",state="revoked")
+        with a._lock,pytest.raises(identity.SafeFailure) as denied:
+            a._prepare_advance(principal,None)
+        print("pure preparation refused",denied.value.status)
+        setter=type(principal).__setattr__
+        def intercept(obj,key,value):
+            if obj is principal and key=="state": raise WouldChangeState
+            return setter(obj,key,value)
+        with patch.object(type(principal),"__setattr__",intercept):
+            try: a.suspend_principal(principal.principal_id,T0)
+            except WouldChangeState: print("first principal-state write reached before known preparation refusal")
+            except identity.SafeFailure: print("preparation refused before attempted write")
+        assert principal.state=="active" and old_tenant.auth_generation==-1
+    finally: fixture.close()

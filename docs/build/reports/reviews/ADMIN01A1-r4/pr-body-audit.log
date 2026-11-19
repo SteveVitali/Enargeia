@@ -1,0 +1,8 @@
+provider 8778 b4d47840e94a2dbf370c4855ee8411fbaa3cb7ecd0c62b01a43044827e31c7e0 owned IDs missing []
+committed 32257 60c0795ccf083d91a6961dab6ce2826bb1a8a3fbd7d951df69553f1fe5042caa owned IDs missing []
+same bytes False same without final line ending False round3 section on provider True
+provider begins with exact dated r3 section False
+additional provider text see actual comparison
+CRLF counts 0 provider lines 52 round3 committed 50
+replace committed 30 30 provider 30 30 sample See [ticket 115a](https://github.com/SteveVitali/Enargeia/blob/4fa511c31c504f6ebbecacd1e18a6bc725daf16a/docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md), [ADR-039](http
+insert committed 51 50 provider 51 52 sample 

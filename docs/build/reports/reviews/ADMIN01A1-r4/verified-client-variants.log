@@ -1,0 +1,12 @@
+Verified client import /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/.venv/review3/client-variants/frontend/src/client.ts
+fixed 0 ['ℹ pass 29', 'ℹ fail 0']
+Verified client import /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/.venv/review3/client-variants/frontend/src/client.ts
+baseline 1 ['✖ registration 404 retires the shared scope and stops the actual poll (13.006042ms)', '✖ registration and capability pages agree on the Unicode scalar epoch limit (14.337208ms)', '✖ the list reader bounds actual streamed UTF-8 bytes and cancels an oversized body (1845.838041ms)', 'ℹ pass 26', 'ℹ fail 3', '✖ failing tests:', '✖ registration 404 retires the shared scope and stops the actual poll (13.006042ms)']
+Verified client import /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/.venv/review3/client-variants/frontend/src/client.ts
+no_registration_scope_close 1 ['✖ registration 404 retires the shared scope and stops the actual poll (0.882875ms)', 'ℹ pass 28', 'ℹ fail 1', '✖ failing tests:', '✖ registration 404 retires the shared scope and stops the actual poll (0.882875ms)']
+Verified client import /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/.venv/review3/client-variants/frontend/src/client.ts
+no_epoch_upper_bound 1 ['✖ registration and capability pages agree on the Unicode scalar epoch limit (0.880833ms)', 'ℹ pass 28', 'ℹ fail 1', '✖ failing tests:', '✖ registration and capability pages agree on the Unicode scalar epoch limit (0.880833ms)']
+Verified client import /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/.venv/review3/client-variants/frontend/src/client.ts
+list_2MiB 1 ['✖ the list reader bounds actual streamed UTF-8 bytes and cancels an oversized body (1674.627583ms)', 'ℹ pass 28', 'ℹ fail 1', '✖ failing tests:', '✖ the list reader bounds actual streamed UTF-8 bytes and cancels an oversized body (1674.627583ms)']
+Verified client import /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/.venv/review3/client-variants/frontend/src/client.ts
+bootstrap_3MiB 0 ['ℹ pass 29', 'ℹ fail 0']

@@ -19,9 +19,9 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
-nextTicket:      ADMIN01A2          # not admitted until ADMIN01A1 independent review/audit closes
+nextTicket:      CODEORG01          # B45 insert; held until ADMIN01A1 quality closure
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: repair3 delivered; fresh recheck4 and blind primitive audit pending
+blockedOn:       REVIEW ADMIN01A1: recheck4 FAIL; six repairs, validator timeout and blind audit owed
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T01:42:06Z
+updatedAt:       2026-11-19T02:41:50Z
 ```
 
 ## OPEN FINDINGS
@@ -107,6 +107,8 @@ updatedAt:       2026-11-19T01:42:06Z
 - 2026-11-19T00:28:37Z · F-032 · resolution · Complete independent recheck3 confirms both original and sibling readers preserve exact child programs and semantic/path assertions versus97cb4401 and3f15f864. Actual baseline sibling loses buffered JSON; both precise reader removals fail, pre-ready5.3s succeeds, post-ready stall killed/reaped5.02s. Capture-only obligation resolved, no product validator defect. Exact sources/logs in reports/reviews/ADMIN01A1-r3; other R3 findings remain separate. · RESOLVED · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T02:21:48Z · F-033 · coordinator CI provenance · Immutable ci-boundary long poll labeled initial8e5afbcd with check44440208992 after the PR changed to319eb152. Fresh boundary and provider run headSha prove that check belongs only to319eb152. Evidence reports/ci-head-race-F033.json. Upstream tool issue; do not edit the skill install. Mitigation at every boundary: match printed SHA, pushed/provider head and actual workflow run headSha; restart boundary after a head change. No green evidence transfers across commits. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T02:33:08Z · F-034 · independent ADMIN01A1 recheck4 verification · Unchanged DATA00F0 test_a_deep_invalid_ir_chain_completes_quickly[128] exceeded its original5s bound in the full run and an unchanged standalone rerun. Validator/test/time-limit ASTs match97cb4401 and2027ee24; not the F-032 capture cases. Full result1976 passed/1 failed,334PG passed, no skips; hosted product CI passes. Concurrent host work observed, causal contribution unproven. Owner: current repair verification triage, diagnose/re-run under recorded conditions before next-ticket admission; never relax bound or claim full green. Exact evidence reports/reviews/ADMIN01A1-r4. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
 
 ## GATE DECISIONS
 
@@ -357,3 +359,13 @@ updatedAt:       2026-11-19T01:42:06Z
 - 2026-11-19T02:20:00Z — CODEORG01 planning — B45 exact operator instruction preserved in planning/v09/code-organization/directive.md. Scoped decompose-spec candidate places115c after active115a ADMIN01A1 and before115b ADMIN01A2, preserving historical filenames; full Phase4 independent plan review still pending. Root is preparing build-memory planning only while A1 recheck4 finishes; no product change or next-ticket dispatch. All accepted major organization corrections will receive reviewed executable landings before A2. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T02:20:00Z — ADMIN01A1 external-state — Operator merged PR27 at2026-11-19T02:04:35Z, head319eb152708cdfe27e4164700a7da86ecc3ebe3b, merge/mainf41f380d724d02a7bb44d459db843ce9c9878c54. Root fetched and confirmed main/chain tree67922e3238cbb38789f5f171a2b831ca760a8ee1 equal; no open PR or off-stack product change. Exact workflow44440208992 reports319eb152 and success, matching fresh ci-boundary pass. Future records/fixes use new follow-up PR to main; merged27 stays unchanged. Current review remains exact4fa product. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T02:33:08Z — ADMIN01A1 repair — review: fresh independent recheck4 FAIL at4fa511c3, four majorR4-01/-02/-03/-05 and two moderateR4-04/-06. Original findings fc98ea958540bb8b0e9f8e40cfee1c8aac4dd26073a16d69a8e1d965c1875dc9 frozen before rationale; exact122 artifacts327067bytes verified/preserved in reports/reviews/ADMIN01A1-r4. Remaining adjacent atomicity/survivor-generation/mailbox proof, typed policy refusal, immediate observer invalidation and bootstrap-limit regression gaps assigned next fresh repair. Full1977Python run RED:1976pass/1 timeout (F-034),334PGpass/zero skips;29Node/4Chromium, lint/default teardown/source1434 checks pass. Reviewer-owned PG used tmpfs/fsync off, no crash-durability claim; container absent, owned worktree removed after custody, original editable import correct. Runtime Astra/high configured,effective828400,peak505725,no compaction,exit0; server effort unverified. CODEORG01 Phase4 planning review now runs serially, then current A1 repairs/fresh recheck and separate blind97cb..final audit before any CODEORG or A2 execution. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T02:41:50Z — CODEORG01 inserted — B45 scoped decompose-spec extension adopted after fresh Phase4 review and fresh corrected recheck PASS. Contract115c exact reviewed hash6ce9622e88081526568924f469730ca42bd407d26c6efdb84299c9a28bd3e413; source/plan/reviews/sizing/adoption in planning/v09/code-organization. Effective115a→115c→accepted reviewed corrections→115b, preserving historical filenames and all canonical owners. A2 dated dependency/base/load note appended; nextTicketCODEORG01, A1 REVIEW hold retained. Two sequential evidence roles, one target-layout owner, exact future runtime admission pending; no product changes or waived test/source/human/merge duties. Both fresh plan roles requested Astra/high; self-reported serving model/effort/window unavailable, independently unverified. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T02:41:50Z — ADMIN01A1 external-state — Operator merged PR28 at2026-11-19T02:37:22Z, head0fb611d182ab765f80a01505411cc1c3c753f6bf, merge/mainb6a52b8b864d42b7eb27675dfda4bf01770de634. Root fetched and confirmed equal tree4e6ec67059f3ee72cf3144911e4438be252960bc. No off-stack product change; remaining recheck4 custody and reviewed CODEORG insertion require a new follow-up PR→main. Merged28 remains untouched; no merge/rebase/reset/force-push. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T02:47:09Z — ADMIN01A1 repair — review: fresh full implement-spec repair4 prepared forR4-01–06 plus F-034 unchanged timing triage. Complete-run estimate681742 <700000 (494319 measured,136923 allowances,50500 margin); initial raw-hash dump728788 rejected. Only data-only842-row source inventory is replaced by complete per-field Git/hash verification against2027/4fa, all833 unchanged and9 changed verified, every changed entry printed; script/result and extra5000 tool reserve charged. All substantive reports/probes, original source/skill closure, full current code, original tests, self-review, gap and full verification/close retained. Fresh actual runtime828400 must be attested before implementation release. Brief/admission/runtime and inventory check under planning/v09/dispatch/ADMIN01A1-repair4*. Root then fresh recheck and separate blind97cb..final audit; nextTicketCODEORG01 remains held, no A2 or organization implementation now. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T02:48:51Z — ADMIN01A1 repair — review: repair4 fresh runtime attested before implementation release: codex-cli/gpt-6.2-astra/headless high configured/reported, actual effective828400, thread01a1f1b3-a15c-7141-933a-fe65a6525458, startup4f043696 on approved r2/original checkout, peak67347, no compaction. Server effort independently unverified. Admission681742, disk25785053184bytes and Docker29.1.3 ready. Root releases after record validation/push; current product remains4fa, coordinator-only PR29 check pending separately. Full six-findings repair and F034 triage, then fresh recheck and separate blind whole-diff audit remain before CODEORG01. · harness: codex-desktop/model-not-exposed/coordinator

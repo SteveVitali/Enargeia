@@ -1,0 +1,12 @@
+from pathlib import Path
+import os,sys,subprocess as sp
+r=Path.cwd();p=r/'.venv/review3/browser';f=p/'frontend';file=f/'tests/shell.spec.ts';base=file.read_text()
+env={**os.environ,'PYTHONPATH':str(p),'UV_PROJECT_ENVIRONMENT':str(r/'.venv'),'npm_config_offline':'true'}
+sp.run([sys.executable,'-c','from engine.admin.admin01a1 import urls;from pathlib import Path;print(urls.__file__);assert Path(urls.__file__).resolve().is_relative_to(Path.cwd())'],cwd=p,env=env,check=True)
+a=base.index('  await page.waitForFunction('); b=base.index('  // Reading computed style',a)
+for key,source in [('fixed',base),('no_css_wait',base[:a]+base[b:])]:
+ try:
+  file.write_text(source)
+  q=sp.run(['npm','exec','--no','--','playwright','test','--grep','after a delayed linked stylesheet','--reporter=list'],cwd=f,env=env,text=True,capture_output=True)
+  print(key,q.returncode,[s.strip() for s in q.stdout.splitlines() if 'Expected:' in s or 'Received:' in s or ' passed (' in s or ' failed' in s],flush=True)
+ finally:file.write_text(base)

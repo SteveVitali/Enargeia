@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-19T02:30:10Z",
+  "ready": "2026-11-19T01:44:38Z",
+  "head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "requested_model": "gpt-6.2-astra",
+  "observed_model": "gpt-6.2-astra",
+  "requested_effort": "high",
+  "configured_effort": "high",
+  "server_effort_verified": false,
+  "configured_window": 872000,
+  "effective_window": 828400,
+  "full_run_ceiling": 700000,
+  "revised_admission": 697841,
+  "observed_peak_last_total": 499451,
+  "observation_utc": "2026-11-19T02:29:16Z",
+  "billing_unknown": true,
+  "compaction_events": 0,
+  "elapsed_seconds_since_startup_ready": 2732
+}

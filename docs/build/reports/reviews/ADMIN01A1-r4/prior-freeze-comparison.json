@@ -1,0 +1,97 @@
+{
+  "engine/admin/admin01a1/accounts.py": {
+    "prior": "101e528714061eea519b497bcd2e22dcb569e6f3c01a3dda356db66728880112",
+    "current": "101e528714061eea519b497bcd2e22dcb569e6f3c01a3dda356db66728880112",
+    "equal": true
+  },
+  "engine/admin/admin01a1/reader.py": {
+    "prior": "df1991a8300dd1a2e3adf5d2b3474acb2cd1b6cec9f4565bfc3497aa44862bb6",
+    "current": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955",
+    "equal": false
+  },
+  "engine/admin/admin01a1/templates/account.html": {
+    "prior": "6cb53c2444cb96288f324c06e6a8fe6dc74ddbd46abcea74c5ca9d3a9daaa056",
+    "current": "6cb53c2444cb96288f324c06e6a8fe6dc74ddbd46abcea74c5ca9d3a9daaa056",
+    "equal": true
+  },
+  "engine/admin/admin01a1/urls.py": {
+    "prior": "5a23f791e1125f52d20c01ee4d43bad509de8b8d4ff4bd00dbd319e482a0b666",
+    "current": "5a23f791e1125f52d20c01ee4d43bad509de8b8d4ff4bd00dbd319e482a0b666",
+    "equal": true
+  },
+  "engine/foundation/fund03/identity.py": {
+    "prior": "d606367f53e7c8296921cf9e84641eac761172bd96955a20f2755011e2ede555",
+    "current": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "equal": false
+  },
+  "frontend/src/client.ts": {
+    "prior": "b96355075800c7525cdefe4fbeab8ab3961e6f6771b7c0826ad9c861a9fd45eb",
+    "current": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "equal": false
+  },
+  "frontend/src/index.tsx": {
+    "prior": "d57971e79fcb917e8dcf0c135abe0b63e2ceb7247e2707fe8a2b31a576d03092",
+    "current": "d57971e79fcb917e8dcf0c135abe0b63e2ceb7247e2707fe8a2b31a576d03092",
+    "equal": true
+  },
+  "frontend/src/workbench.css": {
+    "prior": "394f9643379696b14f3d452acf6fca031a17bf1ec698702ed900a9607e5c9bb2",
+    "current": "394f9643379696b14f3d452acf6fca031a17bf1ec698702ed900a9607e5c9bb2",
+    "equal": true
+  },
+  "frontend/tests/client.test.ts": {
+    "prior": "486ecd36d6d3ddf0e8fbd781391199d065b3366bd6f1a82c033f2c3c3867b151",
+    "current": "b0955b073d04e5363351cb83cc8666a55cf94df5037c650c0598996e1ac9e8b3",
+    "equal": false
+  },
+  "frontend/tests/shell.spec.ts": {
+    "prior": "7de2c5529dac77c6b87e217ab69a0efc9a8f9a7b0226a78962ca825e743f676c",
+    "current": "3d20fee959d20682708471d7da10338c4a4bd8f4cd9fb8612e1beac4f835c73e",
+    "equal": false
+  },
+  "tests/engine/admin/admin01a1/browser_fixture.py": {
+    "prior": "307e43f620a63fadb0078caabdbda03a15715266d270932a2822dc5124f6c66e",
+    "current": "307e43f620a63fadb0078caabdbda03a15715266d270932a2822dc5124f6c66e",
+    "equal": true
+  },
+  "tests/engine/admin/admin01a1/test_mount.py": {
+    "prior": "7df3ffb4fd74ad8465001956e6c53c245089518762c9a1861346081629027fb2",
+    "current": "7df3ffb4fd74ad8465001956e6c53c245089518762c9a1861346081629027fb2",
+    "equal": true
+  },
+  "tests/engine/admin/admin01a1/test_owner_eligibility.py": {
+    "prior": "9e21f0e85a26005aa4a24cf52a7fd3e307bcbcd7018c05024539ca0994ab2396",
+    "current": "53d50d353ded6ea008e6cab4bbb2ca68798500fd9f69efaa65047a5d6e8534fc",
+    "equal": false
+  },
+  "tests/engine/admin/admin01a1/test_reader.py": {
+    "prior": "cb783129b3f123771a7ba31d97b0664ad80a450322610850c595170d07af32b1",
+    "current": "0ded4659a344d3e3c4cb1de437c2998764061cbb408ca0ee564dd61259de1012",
+    "equal": false
+  },
+  "tests/engine/data/data00f0/child_output.py": {
+    "prior": "f6eed501a9d408d187ae67d111bdc4bac156cb0f95686bd666f0c82a5c26665e",
+    "current": "f6eed501a9d408d187ae67d111bdc4bac156cb0f95686bd666f0c82a5c26665e",
+    "equal": true
+  },
+  "tests/engine/data/data00f0/test_e1_repairs.py": {
+    "prior": "128795bf03623a42b0df287a0e69e071b03c0954f8a1ce85d6d4045c31b78c33",
+    "current": "128795bf03623a42b0df287a0e69e071b03c0954f8a1ce85d6d4045c31b78c33",
+    "equal": true
+  },
+  "tests/engine/data/data00f0/test_repair01c_second_audit.py": {
+    "prior": "3d7f244fa31189569fef3eb14486705154120057945b1f74a7bce6ad5fb1da00",
+    "current": "3d7f244fa31189569fef3eb14486705154120057945b1f74a7bce6ad5fb1da00",
+    "equal": true
+  },
+  "tests/harness/anonymous_volume.py": {
+    "prior": "03fdb6c00745a5616f770200e08e93c1522d9f137ccbb0dd890dd95f5321ed87",
+    "current": "03fdb6c00745a5616f770200e08e93c1522d9f137ccbb0dd890dd95f5321ed87",
+    "equal": true
+  },
+  "tests/test_pg_teardown.py": {
+    "prior": "aef99a9798d32b96b38a7ed834520156e3bf1f8d710a4429c4dc8cec379d3ae1",
+    "current": "aef99a9798d32b96b38a7ed834520156e3bf1f8d710a4429c4dc8cec379d3ae1",
+    "equal": true
+  }
+}

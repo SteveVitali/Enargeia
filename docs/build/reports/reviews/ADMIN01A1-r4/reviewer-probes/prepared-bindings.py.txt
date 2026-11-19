@@ -1,0 +1,29 @@
+from pathlib import Path
+from dataclasses import replace
+import pytest
+from engine.foundation.fund03 import identity
+from tests.engine.admin.admin01a1.conftest import mount,T0
+from tests.engine.admin.admin01a1.test_mount import MAILBOX,PASSWORD
+assert Path(identity.__file__).resolve().is_relative_to(Path.cwd())
+print("import",identity.__file__)
+with pytest.MonkeyPatch.context() as mp:
+    fx=mount.__wrapped__(mp); a=next(fx).identity
+    try:
+        initial=a.begin_signup(MAILBOX,T0,"fixture")
+        ids=a.verify_mailbox(initial.code,PASSWORD,"fixture-setup",T0)
+        p=a._principals[ids["principal_id"]];m=a._memberships[ids["membership_id"]]
+        # Standalone planning comparison. These fixture records have no lookup entry or usable secret.
+        seed=identity._Credential("placeholder",p.principal_id,m.tenant_id,m.membership_id,
+            identity.API_KEY,"active",frozenset(),p.security_generation,a.tenant_generation(m.tenant_id),T0,T0,"unused")
+        from datetime import timedelta
+        seed.expires_at=T0+timedelta(minutes=1)
+        for kind,delta in [('current',0),('stale',-1)]:
+            record=replace(seed,principal_generation=seed.principal_generation+delta)
+            with mp.context() as inject,a._lock:
+                inject.setitem(a._credentials,"placeholder",record)
+                plan=a._prepare_advance(p,None)
+                rows=[(pg,tg) for cred,pg,tg in plan.credentials if cred is record]
+                print(kind,'input generation current?', record.principal_generation==p.security_generation,
+                      'planned bindings',rows, 'planned current generations',plan.principal_generation,plan.tenants[0][1])
+                assert record.principal_generation==seed.principal_generation+delta
+    finally: fx.close()

@@ -1,0 +1,16 @@
+{
+  "date_utc": "2026-11-19T01:44:38Z",
+  "cwd": "/private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree",
+  "HEAD": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "requested_model": "gpt-6.2-astra",
+  "observed_model": "gpt-6.2-astra",
+  "requested_effort": "high",
+  "configured_effort": "high",
+  "server_effort_independently_verified": false,
+  "configured_window": 872000,
+  "observed_effective_window": 828400,
+  "full_run_ceiling": 700000,
+  "at_observation_tokens": 30532,
+  "telemetry_at": "2026-11-19T01:44:30Z",
+  "status": "startup ready; awaiting coordinator release; no environment setup or probes"
+}

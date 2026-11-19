@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-19T02:22:49Z",
+  "head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "code": "e7e43d07c428ad219fa1acbb422be5413f36c127",
+  "baseline": "2027ee24bc8181620d106de97370ee98964fe2c6",
+  "clean": true,
+  "restored_copy_files": [
+    "engine/foundation/fund03/identity.py",
+    "engine/admin/admin01a1/reader.py",
+    "tests/conftest.py",
+    "tests/harness/anonymous_volume.py",
+    "tests/engine/data/data00f0/child_output.py",
+    "engine/admin/admin01a1/templates/account.html",
+    "frontend/tests/shell.spec.ts",
+    "frontend/src/workbench.css",
+    "frontend/src/client.ts",
+    "frontend/src/wire.generated.ts"
+  ],
+  "skills_head": "e981ec57d487a2c41d416672483b5a4df15b1233"
+}

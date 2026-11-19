@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+import {realpathSync} from "node:fs";
+import {resolve} from "node:path";
+const location = realpathSync(resolve("frontend/src/client.ts"));
+assert.ok(location.startsWith(realpathSync(process.cwd()) + "/"));
+const {WorkbenchClient,ReadError} = await import(pathToFileURL(location));
+console.log("Imported", location);
+const page = {items: [],next_cursor:null,snapshot_ref:{kind:"fixture",id:"sample",schema_uri:"fixture"},completeness:"complete_in_frame",omission_codes:[],policy_epoch:"one"};
+for (const status of [404,503]) {
+  let closeBody, started;
+  const bodyRead = new Promise(done => {started = done});
+  const client = new WorkbenchClient("sample","sample", async path => {
+    if (path !== "/workbench/registration") return Response.json(page);
+    return new Response(new ReadableStream({pull(c) {closeBody = () => c.close(); started();}},{highWaterMark:0}),
+      {status,headers:{"Content-Type":"application/problem+json"}});
+  },{stage:"O208",version:"sample"});
+  await client.capabilities();
+  let events=0;
+  client.onAuthorityChange(()=>{events++});
+  const pending = client.registration().catch(e => e);
+  await bodyRead;
+  await new Promise(done=>setTimeout(done,125));
+  const before={events,hasObservation:!!client.observation("arch_c01_4")};
+  closeBody();
+  const error=await pending;
+  assert.ok(error instanceof ReadError && error.status===status);
+  console.log(status,{whileResponseBodyPending:before,afterEnd:{events,hasObservation:!!client.observation("arch_c01_4")}});
+}
