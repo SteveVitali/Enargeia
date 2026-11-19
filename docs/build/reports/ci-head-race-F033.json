@@ -1,0 +1,71 @@
+{
+  "at": "2026-11-19T02:04:08Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "proposed_finding": "F-033",
+  "ledger_integration": "2026-11-19T02:21:48Z",
+  "initial_wait_result": {
+    "schema": "ci-boundary/1",
+    "pr": 27,
+    "head_sha": "8e5afbcd8c6f3941d01753d7f4ba72eb47431cad",
+    "state": "pass",
+    "read_at": "2026-11-19T02:00:24Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 27,
+        "head_sha": "8e5afbcd8c6f3941d01753d7f4ba72eb47431cad",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 27,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44440208992",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44440208992/job/135278972082",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #27@8e5afbc (check 44440208992)",
+    "exit": 0
+  },
+  "fresh_read_result": {
+    "schema": "ci-boundary/1",
+    "pr": 27,
+    "head_sha": "319eb152708cdfe27e4164700a7da86ecc3ebe3b",
+    "state": "pass",
+    "read_at": "2026-11-19T02:01:22Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 27,
+        "head_sha": "319eb152708cdfe27e4164700a7da86ecc3ebe3b",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 27,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44440208992",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44440208992/job/135278972082",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #27@319eb15 (check 44440208992)",
+    "exit": 0
+  },
+  "hosted_run": {
+    "conclusion": "success",
+    "databaseId": 44440208992,
+    "event": "pull_request",
+    "headSha": "319eb152708cdfe27e4164700a7da86ecc3ebe3b",
+    "status": "completed",
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44440208992"
+  },
+  "finding": "Long-running ci-boundary captured initial8e5 head but later reported current319 check as pass under stale8e5 SHA. Fresh read and hosted run both prove319. Never transfer a result across heads; compare printed/provider/pushed AND hosted run headSha; rerun boundary after a head change. Immutable skills unchanged; upstream tool issue."
+}
