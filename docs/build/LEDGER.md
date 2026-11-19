@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
+projectStatus:   PAUSED             # B47 operator pause for workflow review
 nextTicket:      CODEORG01          # B45 insert; held until ADMIN01A1 quality closure
 lastCompleted:   ADMIN01A1
 blockedOn:       REVIEW ADMIN01A1: six findings; repair exceeds fit; fresh split Phase4 review pending
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T06:16:56Z
+updatedAt:       2026-11-19T06:42:52Z
 ```
 
 ## OPEN FINDINGS
@@ -180,6 +180,8 @@ updatedAt:       2026-11-19T06:16:56Z
 | 2026-11-19T02:20:00Z | CODEORG01 | engineering-quality / immediate insert | B45 | "I've been reviewing the Enargeia codebase so far, and I'm a bit concerned by the codebase file/directory organization, in particular the cryptic naming of the directories, for example the subdirectories of engine/foundation but also many others. These are not human-readable or in accordance with the standards of a serious technology company with high standards for the beauty/elegance of their codebases. I want you to insert a ticket to come directly after whatever ticket is currently in progress to do a strict codebase review, specifically focusing on the elegance of the code organization, with the aim of bringing the Enargeia codebase up to par with leading engineering orgs in terms of readability, code style, and all the rest" (Codex user message; clock read at integration) | Recorder's reading: scoped decompose-spec review ticket immediately after currently active ADMIN01A1 and before ADMIN01A2; strict organization, naming, readability, style and maintainability review with concrete target layout and reviewed corrective landings before further feature work. Current A1 quality hold continues. No functional/source/human/merge waiver. | decision |
 
 | 2026-11-19T04:26:48Z | ADMIN01A1 | independent review retry / F-035 | B46 | "okay, let's just do the review again and continue" (Codex user message; clock read at integration) | Recorder's reading: one ordinary fresh retry of the authorized local defensive review under the same harness/model and normal safeguards; preserve prior interruption and all quality duties, stop on a repeated rejection, no bypass or review waiver. Continue the autonomous build after required reviews pass. | decision |
+
+| 2026-11-19T06:42:52Z | BUILD / ADMIN01A1 | operator-pause / PR-granularity | B47 | "Why are the last 7 PR's from #30 to #36 just a bunch of requirement thrashing on a single ticket, or so it appears? I want you to pause for a moment and reflect on the last 7 PR's and critically evaluate if you're being inefficient or wasteful. We should only ever have one PR per ticket" (Codex user message; first receipt clock2026-11-19T06:39:25Z, recorded now) | Recorder's reading: pause the autonomous drive and critically audit PR30–36. One PR per actual ticket going forward; authoring, review, fixes, evidence and closeout share that PR. Keep it draft until all required independent review and final checks pass. No coordinator-checkpoint PRs or ticket renaming to evade the rule. This corrects prior workflow, without waiving verification, immutable history or operator-only merge. Resume requires operator direction. | correction |
 
 ## RETURN PASS
 
@@ -427,3 +429,7 @@ updatedAt:       2026-11-19T06:16:56Z
 - 2026-11-19T06:17:50Z — ADMIN01A1 repair — review: fresh scoped Phase4 prepared with complete-run655478 (442094 original-material tokens,4830 delivery,160000 work/startup/discovery/custody and48554 margin). Root first independently replayed author fit byte-identically; after coordinator ledger update only exact current-ledger receipt changed and was recharged. Captured original bodies each match length/hash; author ADR035–040 and result-bearing rationale delayed until independent findings freeze. Planning-only, no product execution or live adoption. Exact brief/admission under planning/v09/dispatch/ADMIN01A1-repair-split-phase4; actual runtime attestation and current CI precede release. Six defects, F036 and parent quality hold remain. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T06:19:59Z — ADMIN01A1 repair — review: fresh Phase4 runtime attested before substantive review: codex-cli/gpt-6.2-astra/headless, high configured/reported, effective828400, thread01a1f275-362c-7ed0-a7b8-7c292db96041, startup91df2161 on approved r2; server model/effort independently unverified. Admission655478, peak46368, no compaction, disk7950143488bytes. Candidate material hashed independently; product remains28c5fdad. Root releases after these records validate/commit/push and current PR36 head CI passes. Candidate review only; no live chain adoption, product execution, or CODEORG release. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T06:42:52Z — external-state: SteveVitali merged PR36 at2026-11-19T06:31:43Z, head e4f5f001c71759d4901cd62d492429172a29eb5f, merge/main f12d6708f3a9ebfd2687c170a65b692803aff02d. Root fetched and verified equal tree3015b1924121826a68d136523bc6e51d89ce6ff6; boundary/provider/workflow44471543347 all confirm exact-head pass. Fresh Phase4 released06:32:30Z, no content change or repair adoption. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T06:42:52Z — BUILD pause — B47 stops the drive for PR30–36 efficiency review. Active read-only Phase4 process terminated on operator instruction at06:39:25Z; exit1 interrupted=true, effective828400, observed peak182432, no completed verdict or adoption. All other owned roles had ended. Six technical findings and parent quality hold remain. Root audit: onlyPR30 changed product;31–36 added38595 build-record/planning lines and triggered10CI runs,4cancelled by later pushes. Coordinator checkpoint PRs and premature merge-ready publication created avoidable churn. See reports/PR30-36-retrospective.md and dated worker-context correction. Pause/correction retained locally; no new PR or push for this retrospective. · harness: codex-desktop/model-not-exposed/coordinator

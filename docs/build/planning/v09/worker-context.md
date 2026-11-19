@@ -19,3 +19,7 @@ The complete selected-section bytes, latest relevant amendments and their source
 
 > 2026-11-17T22:41:57Z — operator decision: the scan and read-boundary restrictions on held-file **metadata** are lifted, so ordinary reads, `git status` and validators are allowed in any checkout. The held C11 and D2-P31 file **contents** stay off-limits and must never be committed.
 
+
+## 2026-11-19T06:42:52Z — B47: one PR per ticket; operator pause
+
+The operator paused the build to audit PR30–36 and requires one PR per ticket. This is a user-directed override of the prior coordinator checkpoint workflow, not a verification waiver. Keep the ticket PR draft through authoring, independent review, repairs, audits and closeout; all updates and required evidence stay on that branch/PR. Worker close is provisional and retains the successor review block. Root marks the same PR ready only after the final required review/verification and exact-head CI pass; the operator alone merges. Batch build-memory updates into that PR. Do not open follow-up PRs for dispatch, runtime attestation, evidence, retry, split preparation or coordinator bookkeeping. Keep transient controls local and commit the concise durable record with the substantive ticket. Read-only same-ticket review may run while CI runs; final readiness and stacking still require exact-head CI pass. Never create or rename tickets just to obtain another PR. Existing merged history stays intact. The unadopted repair split requires efficiency reassessment before any adoption; no build work resumes until operator direction.
