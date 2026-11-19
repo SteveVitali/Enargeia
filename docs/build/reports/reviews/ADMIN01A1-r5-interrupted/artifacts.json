@@ -1,0 +1,406 @@
+{
+  "at": "2026-11-19T04:05:13Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "status": "INTERRUPTED \u2014 no verdict or findings freeze",
+  "reviewed_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+  "count": 66,
+  "total_bytes": 140598,
+  "artifacts": [
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/browser.log",
+      "artifact_path": "reviewer-probes/browser.log",
+      "bytes": 1105,
+      "sha256": "47c30f7175880dd525b8ab1a980c8961f40c77f9c9126f30846a3e0cef2cc955"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/ci.json",
+      "artifact_path": "reviewer-probes/ci.json",
+      "bytes": 502,
+      "sha256": "d255b5a3c49c024556ac5d1ffcb310ce31f5b35e8b6b45800dfe7eeefcdebd3f"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/ci.log",
+      "artifact_path": "reviewer-probes/ci.log",
+      "bytes": 159,
+      "sha256": "330effe6537e04fd0610c0b166eff38377e63206a70ed80767f7a47cbb3d7fce"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/client-controls.log",
+      "artifact_path": "reviewer-probes/client-controls.log",
+      "bytes": 7973,
+      "sha256": "9f0c85c5cd73d69c4dea305b347c244b80deec563b070b6e84288f164c37c07c"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/client-controls.py.txt",
+      "artifact_path": "reviewer-probes/client-controls.py.txt",
+      "bytes": 2073,
+      "sha256": "99344cf8ee6a8472434135276026f44b7894e58f1c97d2ecd6d47ca5e9f85605"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/client-import.mjs.txt",
+      "artifact_path": "reviewer-probes/client-import.mjs.txt",
+      "bytes": 457,
+      "sha256": "f90c7337610b082d20f79222b32cdc8dbfd0b3d9e1e2a1c1fda281f0fe94d3bb"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/closed-grant.log",
+      "artifact_path": "reviewer-probes/closed-grant.log",
+      "bytes": 522,
+      "sha256": "db4f316a19cd9ab2d1a40d5ad274a6dbf88dfb8c3a1ab356fe1d8b3dcc0373cb"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/closed-grant.py.txt",
+      "artifact_path": "reviewer-probes/closed-grant.py.txt",
+      "bytes": 1302,
+      "sha256": "a1ef061f8c39b7642c31c7e3a6b331ca411177b8b73289b3bff0f29f8b5dba5d"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/custody-r4.log",
+      "artifact_path": "reviewer-probes/custody-r4.log",
+      "bytes": 1938,
+      "sha256": "5d035250e7e160db2c0436f472a7a44dcd9e8f4b3197725d97bf76c348b36079"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/deep128.log",
+      "artifact_path": "reviewer-probes/deep128.log",
+      "bytes": 497,
+      "sha256": "5b6da960b6c6510164065910bdb4d335873fad7c8aea5b27af133f05854048d1"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/dispose-stream.log",
+      "artifact_path": "reviewer-probes/dispose-stream.log",
+      "bytes": 156,
+      "sha256": "9a993810f1d9cdfff413eca3aabaf150a1bc18bc4a72ab69a5b7b07144ee36fc"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/dispose-stream.mjs.txt",
+      "artifact_path": "reviewer-probes/dispose-stream.mjs.txt",
+      "bytes": 1016,
+      "sha256": "9bd55dc25f20ee49df0868541c92fc6b092c60380826c82dde402bf26d998e08"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/final-inventory.log",
+      "artifact_path": "reviewer-probes/final-inventory.log",
+      "bytes": 1347,
+      "sha256": "7791623d5b9d29c0a9f199fcf99dfa58dcb03dec8e5ec13bef610732b9fa19d9"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/final-inventory.py.txt",
+      "artifact_path": "reviewer-probes/final-inventory.py.txt",
+      "bytes": 1460,
+      "sha256": "f01a374fd24cac57ea070d52d9468680942a972abbc5bfa51981bad6a44492a3"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/full-pg-retry.log",
+      "artifact_path": "reviewer-probes/full-pg-retry.log",
+      "bytes": 91,
+      "sha256": "86b7218434304f60feb947c570a32bf1986ffdc5a6af87327766d2b836932259"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/full-pg.log",
+      "artifact_path": "reviewer-probes/full-pg.log",
+      "bytes": 2009,
+      "sha256": "83ff033d9244e81e1d46794a6723df61c116188771ec0706b77fe3c4932dc52c"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/full-pg.py.txt",
+      "artifact_path": "reviewer-probes/full-pg.py.txt",
+      "bytes": 1830,
+      "sha256": "256b70a0223dc1dab9296e1ea6a89cb1d2ac9f8f273fec27d7a9a740e7e1dc91"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/guard-tests.log",
+      "artifact_path": "reviewer-probes/guard-tests.log",
+      "bytes": 11711,
+      "sha256": "80ca7d45ec72ef87119721fc78bce5da33e249909af28e7415d05ea5e851d077"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/guard-tests.py.txt",
+      "artifact_path": "reviewer-probes/guard-tests.py.txt",
+      "bytes": 2768,
+      "sha256": "b628bc55b3259eb1ee20b184892601dc56e26b2bbacd3176d5c0072d32d6eb4c"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/historical-time.log",
+      "artifact_path": "reviewer-probes/historical-time.log",
+      "bytes": 257,
+      "sha256": "06b056689e7ca2bccd2a160b24dd0778ace473f55ca7e30440da7ac13cf9419c"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/historical-time.py.txt",
+      "artifact_path": "reviewer-probes/historical-time.py.txt",
+      "bytes": 1316,
+      "sha256": "18205f16de32dea5abba20c4a8cd1948b45732ed50eaf82bd82868756d1f9a58"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/history.log",
+      "artifact_path": "reviewer-probes/history.log",
+      "bytes": 317,
+      "sha256": "8919a6f61eb4eae4695e328ab591ac4837a889e12ea666435812e08e5cef5144"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/lint.log",
+      "artifact_path": "reviewer-probes/lint.log",
+      "bytes": 282,
+      "sha256": "730db8526679bf0e1bd52ba1417d78647ae89421941f906822ad69aed02c2c29"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/pg-image.log",
+      "artifact_path": "reviewer-probes/pg-image.log",
+      "bytes": 2047,
+      "sha256": "1271f2b3eded16629ec85693522fbfa788da84875ef36a02b7b034597a36c152"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/pg-selection.log",
+      "artifact_path": "reviewer-probes/pg-selection.log",
+      "bytes": 42089,
+      "sha256": "52e46afccbd83cea59d6ac354b1a5a08e6bbcdeff9c8ea6f0f61c10d6b734174"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/prepare-browser-copy.log",
+      "artifact_path": "reviewer-probes/prepare-browser-copy.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/prepare-browser-copy.py.txt",
+      "artifact_path": "reviewer-probes/prepare-browser-copy.py.txt",
+      "bytes": 589,
+      "sha256": "d71fda39f2516e8032ec99443f1c21df14f199c0d722dc1b7ac894ee57015cd3"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/prepare-copy.py.txt",
+      "artifact_path": "reviewer-probes/prepare-copy.py.txt",
+      "bytes": 573,
+      "sha256": "857df79877dd085f2185ea844be177ab89508506aeed5e830144524438bbb95a"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/provider.json",
+      "artifact_path": "reviewer-probes/provider.json",
+      "bytes": 231,
+      "sha256": "b4f5634ace136973f75ac8ec5888c4e121f05362c121091d01587ec45c444466"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-browser-controls-isolated.log",
+      "artifact_path": "reviewer-probes/retained-browser-controls-isolated.log",
+      "bytes": 1982,
+      "sha256": "60cbcd0dfe7b78ac2624bccc41e3132aee51411643e43f1cb53c2564b94457bb"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-browser-controls-isolated.py.txt",
+      "artifact_path": "reviewer-probes/retained-browser-controls-isolated.py.txt",
+      "bytes": 1352,
+      "sha256": "d89a4107613cf76fd44f82e7566780435125fc10fa1250a441f9ea1fc194bbee"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-child-proof.log",
+      "artifact_path": "reviewer-probes/retained-child-proof.log",
+      "bytes": 242,
+      "sha256": "d04f15f093e8b07bd50bc4a4cb7ee81f1ecb8ac59257d79955d2dcd463228696"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-child-proof.py.txt",
+      "artifact_path": "reviewer-probes/retained-child-proof.py.txt",
+      "bytes": 1824,
+      "sha256": "f81b775c4c36d4d93ec200d47ea792832956f4160510ff160a32c6e8b06efcd4"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-identity-interleavings.log",
+      "artifact_path": "reviewer-probes/retained-identity-interleavings.log",
+      "bytes": 311,
+      "sha256": "6372606879c0d59f657473b96f8c31c61471c65573a9a71361bfd8eb361dd1aa"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-identity-interleavings.py.txt",
+      "artifact_path": "reviewer-probes/retained-identity-interleavings.py.txt",
+      "bytes": 2723,
+      "sha256": "fdf895ca55887cab86ce0c2ef2edf059ac8c695bad1212e8b11c5adb475b0768"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-mounted-authority-matrix.log",
+      "artifact_path": "reviewer-probes/retained-mounted-authority-matrix.log",
+      "bytes": 350,
+      "sha256": "d7bc7f8d2799964eb01de81383598b5279b97e83f25073826aefe1451334606a"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-mounted-authority-matrix.py.txt",
+      "artifact_path": "reviewer-probes/retained-mounted-authority-matrix.py.txt",
+      "bytes": 3046,
+      "sha256": "52331c6b2afae4da72bc2b2b2c9011a5c1e4b2b2332caa00f70d74b4ed048571"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-other-controls.log",
+      "artifact_path": "reviewer-probes/retained-other-controls.log",
+      "bytes": 512,
+      "sha256": "5e6cf77a906c82f019c95545228c168a7223b6e0038774ae064a4ba7fb306d44"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-other-controls.py.txt",
+      "artifact_path": "reviewer-probes/retained-other-controls.py.txt",
+      "bytes": 2742,
+      "sha256": "153de7bcd98cc715c64c4968030509aaf778e6c5adaad358ad147cf1f31b3901"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-source-compare.log",
+      "artifact_path": "reviewer-probes/retained-source-compare.log",
+      "bytes": 234,
+      "sha256": "5ea95af00ed0774536e0a5f2fa15cb9430f2917de1be3fcf37dbfc3325dc0e04"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/retained-source-compare.py.txt",
+      "artifact_path": "reviewer-probes/retained-source-compare.py.txt",
+      "bytes": 3684,
+      "sha256": "74c559e7ca72efef37e00ac6dec205ff9c633262df18d37ce07017531ef37107"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/setup.log",
+      "artifact_path": "reviewer-probes/setup.log",
+      "bytes": 234,
+      "sha256": "633a32c2bb8f8b486021dc4bc40b46f1c868a1dfad7a85b72b834fe94c352e71"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/source-negative-matrix.py.txt",
+      "artifact_path": "reviewer-probes/source-negative-matrix.py.txt",
+      "bytes": 1950,
+      "sha256": "af8fc44c72943384764c7e57b73b9ba4855774b8b6ef0ce9cc22633d6c99e5e8"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/source-negatives.log",
+      "artifact_path": "reviewer-probes/source-negatives.log",
+      "bytes": 261,
+      "sha256": "dd9f24793191003b9145b9f412a2279d579d35436e2728d0f42289276f4efafa"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/source-negatives.py.txt",
+      "artifact_path": "reviewer-probes/source-negatives.py.txt",
+      "bytes": 1223,
+      "sha256": "30f18a513517773282476559e11e4fbb4074f782dc3c023e9622f9222378b996"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/source-views.log",
+      "artifact_path": "reviewer-probes/source-views.log",
+      "bytes": 281,
+      "sha256": "1aa4f61791ea3da657ead2a24ee86a4e2040552126ea1d1bf669be0755be95c2"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/source-views.py.txt",
+      "artifact_path": "reviewer-probes/source-views.py.txt",
+      "bytes": 1301,
+      "sha256": "ac481011381def93b727b37f68b92558f7cf3a8e238143b7d67ba4353c618358"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/stylesheet-controls.log",
+      "artifact_path": "reviewer-probes/stylesheet-controls.log",
+      "bytes": 214,
+      "sha256": "522096ef5da17289c4d6422a1bde20e5aa817d6255dc098b65cdba5660311f26"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/stylesheet-controls.py.txt",
+      "artifact_path": "reviewer-probes/stylesheet-controls.py.txt",
+      "bytes": 1027,
+      "sha256": "cdddf0deb1561114dd9a8ecb88c3652a831c504491a3f1c7a2ffe3a2c20b16f0"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/teardown.log",
+      "artifact_path": "reviewer-probes/teardown.log",
+      "bytes": 357,
+      "sha256": "378c450ae7fa3d5e620239b0a92888391da19df26d0e7a927d07344469852c67"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/toolchain.log",
+      "artifact_path": "reviewer-probes/toolchain.log",
+      "bytes": 62,
+      "sha256": "fdb9568cde3b2acaf28db4deded8052df1024b19837eec49fa15494134758ac1"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/toolchain.py.txt",
+      "artifact_path": "reviewer-probes/toolchain.py.txt",
+      "bytes": 1231,
+      "sha256": "6c3c31d01ca7e3309b4cd08fd3b2b381e3447512e510b1b848b4e9c931d7c2ba"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/tree.log",
+      "artifact_path": "reviewer-probes/tree.log",
+      "bytes": 2608,
+      "sha256": "4584b0be15b9d3273e4e75fe8efd4f71115429830aafbf3db2e1f6696a70e719"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/unit.log",
+      "artifact_path": "reviewer-probes/unit.log",
+      "bytes": 3267,
+      "sha256": "834cad3a595a9df1866ac6541aa8072f3ef49a66e8b5b66de816d22ab454d16e"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/uv-sync.log",
+      "artifact_path": "reviewer-probes/uv-sync.log",
+      "bytes": 946,
+      "sha256": "12c38dae07d5ff9ec67c6d1e38d8fce19c3cf563889423bc3fca085db59d01e7"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/valid-survivors.log",
+      "artifact_path": "reviewer-probes/valid-survivors.log",
+      "bytes": 301,
+      "sha256": "0b77bb6cc2ae5872387a20826ba89511149cc724a5a5428caadf7c5b6b2544aa"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/valid-survivors.py.txt",
+      "artifact_path": "reviewer-probes/valid-survivors.py.txt",
+      "bytes": 1844,
+      "sha256": "0672db09c6c4b583755677ce6126454d3e95625eeb6f94a70d543456ac5c91bf"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/reviewer-probes/workflow.json",
+      "artifact_path": "reviewer-probes/workflow.json",
+      "bytes": 147,
+      "sha256": "5c3cfa08677e92848db9134775fef93da94fc0cbc660f07560d1ce40f1548e15"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/telemetry.json",
+      "artifact_path": "telemetry.json",
+      "bytes": 572,
+      "sha256": "c9d13703db197c078ecc9bdb287546f2ac6917d717b7305024669d8de0df8a4a"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/exit.json",
+      "artifact_path": "exit.json",
+      "bytes": 92,
+      "sha256": "cedd1d63fa187f315aa8849fb165c318113e491648e2938faf9c0191c6ab059b"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/startup-ready.json",
+      "artifact_path": "startup-ready.json",
+      "bytes": 699,
+      "sha256": "f2089000d79c2388d889d382d2fddbb9192686b9eea6790de4464c82624ad594"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/progress.md",
+      "artifact_path": "progress.md",
+      "bytes": 736,
+      "sha256": "d71193065e79557b3726050dddceea8d5388164db8f8638822d77553c6e6c878"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/full-test.log",
+      "artifact_path": "full-test.log",
+      "bytes": 14370,
+      "sha256": "4d4b07c58f2c52de9b052101e076375cb8d99c6837e69a0cf1c1318c0c2f34e9"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/pr30-external-state.json",
+      "artifact_path": "pr30-external-state.json",
+      "bytes": 363,
+      "sha256": "1a5e07ffb1fcb66044cbb7f5bcd0f5b7ee2cf88a04a30aabf092b3bd94e4677b"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/coordinator-pr31-ci.json",
+      "artifact_path": "coordinator-pr31-ci.json",
+      "bytes": 500,
+      "sha256": "07effacbababd11b6ddfa03faa89efa74800da4982f97abb194afc3bcf7a0cf5"
+    },
+    {
+      "source": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/coordinator-pr31-provider.json",
+      "artifact_path": "coordinator-pr31-provider.json",
+      "bytes": 393,
+      "sha256": "d20ada219b30295c0840e462aace15fae67b06a58175da98b67a06dc138e8342"
+    }
+  ]
+}

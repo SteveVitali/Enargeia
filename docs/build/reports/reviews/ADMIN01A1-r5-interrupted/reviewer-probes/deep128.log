@@ -1,0 +1,7 @@
+.                                                                        [100%]
+============================= slowest 3 durations ==============================
+0.97s call     tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+0.40s setup    tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+1 passed in 1.39s

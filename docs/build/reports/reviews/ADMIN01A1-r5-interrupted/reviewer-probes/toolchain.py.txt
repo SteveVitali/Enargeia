@@ -1,0 +1,22 @@
+from pathlib import Path
+from datetime import datetime,timezone
+import json,subprocess as sp
+from concurrent.futures import ThreadPoolExecutor
+r=Path.cwd()
+lock=json.loads((r/'frontend/package-lock.json').read_bytes())['packages']
+checked_at=sp.check_output(['date','-u','+%Y-%m-%dT%H:%M:%SZ'],text=True).strip()
+def date(t):return datetime.fromisoformat(t.replace('Z','+00:00'))
+def check(entry):
+ path,meta=entry
+ name=path.rsplit('node_modules/',1)[-1]
+ dates=json.loads(sp.check_output(['npm','view','--offline',name,'time','--json'],text=True))
+ ver=meta['version'];released=dates[ver]
+ installed=r/'frontend'/path/'package.json'
+ actual=json.loads(installed.read_bytes()) if installed.is_file() else None
+ assert not actual or actual['version']==ver
+ assert meta.get('license')
+ return [path,name,ver,meta['license'],released,(date(checked_at)-date(released)).days,actual is not None]
+with ThreadPoolExecutor(3) as pool:rows=list(pool.map(check,[(p,m) for p,m in lock.items() if p]))
+print(checked_at,'checked',len(rows),'installed',sum(int(x[-1]) for x in rows),'minimum age',min(x[-2] for x in rows))
+assert min(x[-2] for x in rows)>=14
+(r.parent/'toolchain-entries.json').write_text(json.dumps(rows,separators=(',',':')))

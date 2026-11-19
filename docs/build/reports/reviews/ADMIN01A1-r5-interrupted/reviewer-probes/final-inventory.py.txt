@@ -1,0 +1,24 @@
+import hashlib,json,pathlib,subprocess as sp
+root=pathlib.Path.cwd()
+rows=json.loads((root/'docs/build/reports/reviews/ADMIN01A1-r4/product-source-inventory.json').read_bytes())
+old='4fa511c31c504f6ebbecacd1e18a6bc725daf16a'
+head=sp.check_output(['git','rev-parse','HEAD'],text=True).strip()
+names=[]
+for name in sp.check_output(['git','diff','--name-only',old,head,'--','engine','frontend','tests','Makefile','pyproject.toml','.github','tools','docs/design','.node-version']).decode().splitlines():
+    names.append(name)
+changes=set(sp.check_output(['git','diff','--name-only',old,head],text=True).splitlines())
+seen=set()
+for path,_,size,digest in rows:
+    assert path not in seen and '/private/' not in path and not path.startswith('/')
+    seen.add(path)
+    body=(root/path).read_bytes()
+    if path in changes: assert hashlib.sha256(body).hexdigest()!=digest
+    else: assert len(body)==size and hashlib.sha256(body).hexdigest()==digest,path
+print('original inventory',len(rows),'matches',len(seen-changes),'changed existing',sorted(seen&changes))
+print('all product changes (name,bytes,SHA256)')
+for name in names:
+    b=(root/name).read_bytes()
+    print(name,len(b),hashlib.sha256(b).hexdigest())
+patch=sp.check_output(['git','diff','--full-index',old,head,'--',*names])
+print('product diff',len(patch),hashlib.sha256(patch).hexdigest())
+print('code/close difference',sp.check_output(['git','diff','--name-only','c4855885',head],text=True).strip())

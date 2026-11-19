@@ -1,0 +1,16 @@
+import os,pathlib,sys,subprocess as sp,shutil
+r=pathlib.Path.cwd(); p=r/'.venv/review3/browser'; f=p/'frontend'
+node=pathlib.Path.home()/'.nvm/versions/node/v26.13.0/bin'
+env={**os.environ,'PATH':f'{node}:'+os.environ['PATH'],'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1','PLAYWRIGHT_NO_COPY_PROMPT':'1'}
+probe=sp.check_output([sys.executable,'-c','import engine;from engine.admin.admin01a1 import urls;import pathlib; assert pathlib.Path(urls.__file__).resolve().is_relative_to(pathlib.Path.cwd());print(engine.__file__)'],cwd=p,env=env,text=True)
+print('Python fixture import',probe.strip(),flush=True)
+def run(cmd):
+ return sp.run(cmd,env=env,cwd=f,stdout=sp.PIPE,stderr=sp.STDOUT,text=True)
+css=f/'src/workbench.css';orig=css.read_text()
+for label,value in [('fixed',orig),('no-account-target',orig.replace('.account > a,','')),('no-id-wrap',orig.replace('p,\n.operations {','p {'))]:
+ try:
+  css.write_text(value)
+  build=run(['npm','run','build']);assert build.returncode==0,build.stdout
+  q=run(['npx','--no-install','playwright','test','--grep','same browser account lifecycle','--max-failures=1','--reporter=list'])
+  print(label,q.returncode,[line for line in q.stdout.splitlines() if any(s in line for s in ['Expected:','Received:','shell.spec.ts:', 'Mounted HTML','passed (','failed'])][-10:],flush=True)
+ finally: css.write_text(orig)

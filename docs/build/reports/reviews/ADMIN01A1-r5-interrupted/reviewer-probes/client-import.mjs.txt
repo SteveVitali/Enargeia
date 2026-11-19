@@ -1,0 +1,12 @@
+import {registerHooks} from 'node:module';
+import {resolve} from 'node:path';
+import {realpathSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+registerHooks({load(url,context,next){
+ if(url.endsWith('/src/client.ts')) {
+  const name=realpathSync(fileURLToPath(url));
+  if(name!==realpathSync(resolve('src/client.ts')))throw new Error('unexpected client import');
+  console.log('Verified client import',name);
+ }
+ return next(url,context);
+}});

@@ -1,0 +1,104 @@
+R4-01 all preflight entries final exit 0
+9 passed in 0.09s
+R4-01 all preflight entries comparison exit 1
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+E   Failed: first shared write reached before generation refusal
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:41: Failed: first shared write reached before generation refusal
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[rotate_key]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[suspend_principal]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[recover_compromise]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[email_change]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[revoke_key]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[change_password]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[suspend]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[request_erasure]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write[close]
+9 failed in 0.20s
+R4-02 pure planner final exit 0
+16 passed in 0.13s
+R4-02 pure planner comparison exit 1
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+E   Failed: DID NOT RAISE SafeFailure
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_generation_transitions.py:125: Failed: DID NOT RAISE SafeFailure
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False--1-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False--1-tenant_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False-1-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False-1-tenant_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False-bool-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False-bool-tenant_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False-float-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[False-float-tenant_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True--1-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True--1-tenant_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True-1-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True-1-tenant_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True-bool-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True-bool-tenant_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True-float-principal_generation]
+FAILED tests/engine/foundation/fund03/test_generation_transitions.py::test_plan_requires_each_credentials_own_pretransition_generation[True-float-tenant_generation]
+16 failed in 0.20s
+R4-03 pure verifier final exit 0
+1 passed in 0.02s
+R4-03 pure verifier comparison exit 1
+E   AssertionError: assert 'mbx_65426092' is None
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/engine/foundation/fund03/test_mailbox_evidence.py:73: AssertionError: assert 'mbx_65426092' is None
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[method_wrong]
+1 failed in 0.04s
+R4-04 late missing policy final exit 0
+1 passed in 0.61s
+R4-04 late missing policy comparison exit 1
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-lineage_complete]
+1 failed in 0.63s
+B35 cleanup argv final exit 0
+1 passed in 0.02s
+B35 cleanup argv comparison exit 1
+E   AssertionError: assert ['docker', 'r...ed-container'] == ['docker', 'r...ed-container']
+/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review3/copy/tests/test_pg_teardown.py:27: AssertionError: assert ['docker', 'r...ed-container'] == ['docker', 'r...ed-container']
+FAILED tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes
+1 failed in 0.04s

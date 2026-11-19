@@ -1,0 +1,49 @@
+import os, pathlib, subprocess as sp, sys
+root=pathlib.Path.cwd()
+copy=root/'.venv/review3/copy'
+env={**os.environ, 'PYTHONPATH':str(copy), 'PYTHONDONTWRITEBYTECODE':'1'}
+I='engine/foundation/fund03/identity.py'
+R='engine/admin/admin01a1/reader.py'
+H='tests/conftest.py'
+GT='tests/engine/foundation/fund03/test_generation_transitions.py::'
+MB='tests/engine/foundation/fund03/test_mailbox_evidence.py::'
+RD='tests/engine/admin/admin01a1/test_reader.py::'
+checker="""
+import pathlib, pytest, sys
+from engine.foundation.fund03 import identity
+from engine.admin.admin01a1 import reader
+from tests import conftest
+for mod in (reader, identity, conftest):
+    assert pathlib.Path(mod.__file__).resolve().is_relative_to(pathlib.Path.cwd())
+print('verified imports in', pathlib.Path.cwd())
+raise SystemExit(pytest.main(sys.argv[1:]))
+"""
+def case(name, path, test, change, reason):
+    target=copy/path
+    fixed=(root/path).read_text()
+    assert target.read_text()==fixed
+    if change is None:
+        changed=sp.check_output(['git','show','4fa511c3:'+path],text=True)
+    else:
+        before,after=change
+        assert fixed.count(before)==1
+        changed=fixed.replace(before,after)
+    assert changed!=fixed
+    try:
+        for label,code in [('final',fixed),('comparison',changed)]:
+            target.write_text(code)
+            p=sp.run([sys.executable,'-B','-c',checker,'-q','--tb=line','--show-capture=no',test],cwd=copy,env=env, text=True,capture_output=True)
+            out=p.stdout+p.stderr
+            assert 'verified imports in '+str(copy) in out
+            print(name,label,'exit',p.returncode,flush=True)
+            for line in out.splitlines():
+                if 'FAILED ' in line or reason in line or ' passed' in line or ' failed' in line:
+                    print(line[:450],flush=True)
+            assert p.returncode==(0 if label=='final' else 1),(name,p.returncode,out[-1000:])
+            if label=='comparison': assert reason in out,(name,out[-1300:])
+    finally:target.write_text(fixed)
+case('R4-01 all preflight entries',I,GT+'test_generation_preflight_precedes_first_write',None,'first shared write reached before generation refusal')
+case('R4-02 pure planner',I,GT+'test_plan_requires_each_credentials_own_pretransition_generation',None,'DID NOT RAISE')
+case('R4-03 pure verifier',I,MB+'test_mailbox_resolver_checks_proof_without_redeeming[method_wrong]',None,'AssertionError')
+case('R4-04 late missing policy',R,RD+'test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-lineage_complete]',None,'AttributeError')
+case('B35 cleanup argv',H,'tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes',('"rm", "--force", "--volumes", container','"rm", "--force", container'),'AssertionError')

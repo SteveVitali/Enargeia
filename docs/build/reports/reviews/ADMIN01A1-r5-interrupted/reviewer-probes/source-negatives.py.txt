@@ -1,0 +1,13 @@
+from pathlib import Path
+import os,sys,subprocess as sp
+r=Path.cwd();p=r/'.venv/review3/copy';f=p/'engine/admin/admin01a1/reader.py';original=(r/'engine/admin/admin01a1/reader.py').read_text()
+assert f.read_text()==original
+env=dict(os.environ,PYTHONPATH=str(p),PYTHONDONTWRITEBYTECODE='1')
+for i,(a,b) in enumerate([('or op.permission not in scope.permissions',''),('or subject.actor == scope.principal_id',''),('or catalog().operation(selected).permission not in scope.permissions','')]):
+ assert original.count(a)==1
+ for k,s in [('fixed',original),('removed',original.replace(a,b))]:
+  try:
+   f.write_text(s)
+   q=sp.run([sys.executable,'-c',"import pathlib,sys,pytest;from engine.admin.admin01a1 import reader;assert pathlib.Path(reader.__file__).resolve().is_relative_to(pathlib.Path.cwd());sys.exit(pytest.main(sys.argv[1:]))",'-q','--tb=line','--show-capture=no',f'tests/engine/admin/admin01a1/test_source_negatives_r3.py::test_authorization_case_has_exact_source_refusal_and_permitted_neighbor[{i}]'],cwd=p,env=env,text=True,capture_output=True)
+   print(i,k,q.returncode,'sentinel', 'forbidden registration before serialization' in q.stdout,q.stdout.splitlines()[-1],flush=True)
+  finally:f.write_text(original)

@@ -1,0 +1,225 @@
+before-header fixed exit 0 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✔ registration retires subscribed display before reading a stalled refusal (60.847125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 439.561792
+
+before-header comparison exit 1 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✖ registration retires subscribed display before reading a stalled refusal (19.784667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.507584
+
+✖ failing tests:
+
+test at tests/client.test.ts:1033:1
+✖ registration retires subscribed display before reading a stalled refusal (19.784667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   true,
+  +   0,
+  +   {
+  +     observedAt: 1795060575518,
+  +     retryAfter: 0,
+  +     status: 200
+  +   }
+  -   false,
+  -   1,
+  -   undefined
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/tests/client.test.ts:1100:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ true, 0, { observedAt: 1795060575518, status: 200, retryAfter: 0 } ],
+    expected: [ false, 1, undefined ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+before-invalid fixed exit 0 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✔ invalid registration clears subscribed state and admits a subsequent valid read (21.34425ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.499
+
+before-invalid comparison exit 1 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✖ invalid registration clears subscribed state and admits a subsequent valid read (19.443625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.471625
+
+✖ failing tests:
+
+test at tests/client.test.ts:1112:1
+✖ invalid registration clears subscribed state and admits a subsequent valid read (19.443625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   items: [],
+  +   policy_epoch: 'current',
+  +   stage: 'O208',
+  +   version: 'fixture'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/tests/client.test.ts:1140:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { stage: 'O208', version: 'fixture', policy_epoch: 'current', items: [] },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+remove-notice fixed exit 0 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✔ invalid registration clears subscribed state and admits a subsequent valid read (24.099084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.033625
+
+remove-notice comparison exit 1 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✖ invalid registration clears subscribed state and admits a subsequent valid read (19.707917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.132875
+
+✖ failing tests:
+
+test at tests/client.test.ts:1112:1
+✖ invalid registration clears subscribed state and admits a subsequent valid read (19.707917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   items: [],
+  +   policy_epoch: 'current',
+  +   stage: 'O208',
+  +   version: 'fixture'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/tests/client.test.ts:1140:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { stage: 'O208', version: 'fixture', policy_epoch: 'current', items: [] },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+bootstrap-3MiB fixed exit 0 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✔ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (505.071209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 654.095916
+
+bootstrap-3MiB comparison exit 1 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (433.784083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 571.35325
+
+✖ failing tests:
+
+test at tests/client.test.ts:970:1
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (433.784083ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/tests/client.test.ts:1025:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /response bound/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+list-2MiB fixed exit 0 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✔ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (365.906708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 479.66025
+
+list-2MiB comparison exit 1 Verified client import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/src/client.ts
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (171.714458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315.346417
+
+✖ failing tests:
+
+test at tests/client.test.ts:970:1
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (171.714458ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/.venv/review5-node/frontend/tests/client.test.ts:1025:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /response bound/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+

@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-19T03:48:48Z",
+  "cwd": "/private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree",
+  "HEAD": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+  "requested_model": "gpt-6.2-astra",
+  "requested_effort": "high",
+  "configured_model": "gpt-6.2-astra (coordinator runtime.json)",
+  "configured_effort": "high (launcher argv and session telemetry)",
+  "observed_model": "gpt-6.2-astra (session telemetry)",
+  "actual_server_effort": "unverified",
+  "actual_context_window": 828400,
+  "prepared_context_window": 872000,
+  "full_run_ceiling": 700000,
+  "state": "startup-ready; awaiting allow-review",
+  "context_evidence": "telemetry.json; launcher model_context_window=872000"
+}

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+const path=resolve('frontend/src/client.ts');
+const {WorkbenchClient}=await import(pathToFileURL(path));
+console.log('client',path);
+let started,cancelled=false,finished=false,stream;
+const firstPull=new Promise(ack=>{started=ack});
+const client=new WorkbenchClient('fixture','fixture',async()=>new Response(new ReadableStream({
+  pull(controller){stream=controller;started()},
+  cancel(){cancelled=true}
+},{highWaterMark:0}),{status:503,headers:{'Content-Type':'application/problem+json'}}),{stage:'O208',version:'fixture'});
+const unsubscribe=client.onAuthorityChange(()=>{});
+const read=client.registration().catch(e=>e.status).finally(()=>{finished=true});
+await firstPull;
+unsubscribe();
+client.close();
+await new Promise(resolve=>setTimeout(resolve,30));
+console.log('after owner disposal',{cancelled,finished});
+if(!cancelled)stream.close();
+const status=await read;
+assert.equal(status,503);

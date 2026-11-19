@@ -1,0 +1,9 @@
+import /private/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree/engine/admin/admin01a1/reader.py
+policy_epoch 503 application/problem+json None
+policy_permits 503 application/problem+json None
+lineage_complete 503 application/problem+json None
+retention_permits 503 application/problem+json None
+operations 500 text/html; charset=utf-8 AttributeError
+permissions 500 text/html; charset=utf-8 AttributeError
+expires_at 500 text/html; charset=utf-8 AttributeError
+realm 500 text/html; charset=utf-8 AttributeError

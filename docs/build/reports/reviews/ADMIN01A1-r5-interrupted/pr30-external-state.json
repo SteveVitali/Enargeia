@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-19T03:48:14Z",
+  "operator_merge_at": "2026-11-19T03:46:29Z",
+  "pr": 30,
+  "head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+  "origin_main": "52d0bfc54057c1b5c532aaeec1a8937d3ca8c0f6",
+  "head_tree": "d0e25ee3bdce1e7120e6899ebdb243dfc50db0ee",
+  "merge_tree": "d0e25ee3bdce1e7120e6899ebdb243dfc50db0ee",
+  "main_is_chain_ancestor": false
+}
