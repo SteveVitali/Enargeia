@@ -1,0 +1,94 @@
+FFFFFFFFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_861a08ee9f1c7d7c4d22be20ecd10d8b')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x10447a510>.verified_mailbox
+     +    and   'prn_861a08ee9f1c7d7c4d22be20ecd10d8b' = _Principal(principal_id='prn_861a08ee9f1c7d7c4d22be20ecd10d8b', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_16feecceaff23452630ca955eb5ea91d', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_3d454a3cf6d02f5febf721af5f9bbcd6')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104495f90>.verified_mailbox
+     +    and   'prn_3d454a3cf6d02f5febf721af5f9bbcd6' = _Principal(principal_id='prn_3d454a3cf6d02f5febf721af5f9bbcd6', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_79639540c07750b077245e68b21f58a4', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_bc1da5460767492745310bd476121791')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104496990>.verified_mailbox
+     +    and   'prn_bc1da5460767492745310bd476121791' = _Principal(principal_id='prn_bc1da5460767492745310bd476121791', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_5ec0e2638092b57d172544a4a608af37', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_4b5e3aea71c98d1dfe3378895298e194')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x10435f5c0>.verified_mailbox
+     +    and   'prn_4b5e3aea71c98d1dfe3378895298e194' = _Principal(principal_id='prn_4b5e3aea71c98d1dfe3378895298e194', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_ecef5a9f533eb16bcace1d331484f15c', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_67e06a2a683674004a07aa4cf33000c0')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x10454c640>.verified_mailbox
+     +    and   'prn_67e06a2a683674004a07aa4cf33000c0' = _Principal(principal_id='prn_67e06a2a683674004a07aa4cf33000c0', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_c7475e3b476019021a377bdf9d4d165f', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_2c01009570864e91555129273a359939')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x1044cb650>.verified_mailbox
+     +    and   'prn_2c01009570864e91555129273a359939' = _Principal(principal_id='prn_2c01009570864e91555129273a359939', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_b57272d09afa74722e6d2ef376014d96', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_09ab203c7633cd1371c0636d372f2df9')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x1044a59d0>.verified_mailbox
+     +    and   'prn_09ab203c7633cd1371c0636d372f2df9' = _Principal(principal_id='prn_09ab203c7633cd1371c0636d372f2df9', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_0c24c76b9b556b0ab23ced18171df533', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_ba19d9577bafb32c196716c26adefeca')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x1044a6250>.verified_mailbox
+     +    and   'prn_ba19d9577bafb32c196716c26adefeca' = _Principal(principal_id='prn_ba19d9577bafb32c196716c26adefeca', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_cca6df8e615167933cb8fbdc7f603a8b', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_eadee06442e7de823b7a22ce8cff64f4')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104483a50>.verified_mailbox
+     +    and   'prn_eadee06442e7de823b7a22ce8cff64f4' = _Principal(principal_id='prn_eadee06442e7de823b7a22ce8cff64f4', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_bef37cd3ca1b3d43f43dd98e29076cb7', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_ed0bfa14b60a500b01aaa44665ec18ce')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104482050>.verified_mailbox
+     +    and   'prn_ed0bfa14b60a500b01aaa44665ec18ce' = _Principal(principal_id='prn_ed0bfa14b60a500b01aaa44665ec18ce', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_73334f8cb6befbb1aedf631fa2594b5a', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_6a7af90f347b09ef0db5fa21df8544c7')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104578950>.verified_mailbox
+     +    and   'prn_6a7af90f347b09ef0db5fa21df8544c7' = _Principal(principal_id='prn_6a7af90f347b09ef0db5fa21df8544c7', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_a87eac00d6f1893a497bb5756701e5b6', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_38a5c46c03c509d3290a9df47bfb20ad')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104578c50>.verified_mailbox
+     +    and   'prn_38a5c46c03c509d3290a9df47bfb20ad' = _Principal(principal_id='prn_38a5c46c03c509d3290a9df47bfb20ad', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_3553647675950f46a2ef91f1eccc8297', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_0f35ae6c9545f6c23c22685fd5df3624')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104578f50>.verified_mailbox
+     +    and   'prn_0f35ae6c9545f6c23c22685fd5df3624' = _Principal(principal_id='prn_0f35ae6c9545f6c23c22685fd5df3624', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_2d4458ded9e0f63c1c2b1e87e4bdc24c', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_d1b0f31c909118d575abaafd2f26c09c')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104579350>.verified_mailbox
+     +    and   'prn_d1b0f31c909118d575abaafd2f26c09c' = _Principal(principal_id='prn_d1b0f31c909118d575abaafd2f26c09c', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_6630caa3b76682e583969b30e7e20963', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+E   AssertionError: assert '[synthetic mailbox withheld]' is None
+     +  where '[synthetic mailbox withheld]' = verified_mailbox('prn_8a6f0615caf7fc0b77f41650eb965bda')
+     +    where verified_mailbox = <engine.foundation.fund03.identity.IdentityAuthority object at 0x104579650>.verified_mailbox
+     +    and   'prn_8a6f0615caf7fc0b77f41650eb965bda' = _Principal(principal_id='prn_8a6f0615caf7fc0b77f41650eb965bda', state='active', security_generation=1, created_at=date...me.timezone.utc), pending_mailbox_ref=None, verified_email_ref='mbv_9e807e01757c10b015981f6d40953166', suspension=None).principal_id
+/Users/stevenvitali/Enargeia/tests/engine/foundation/fund03/test_mailbox_evidence.py:47: AssertionError: assert '[synthetic mailbox withheld]' is None
+=========================== short test summary info ============================
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[method_absent]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[method_wrong]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[challenge_ref_absent]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[challenge_ref_type]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[challenge_unresolved]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[request_id]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[purpose]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[state]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[principal_id]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[mailbox_ref]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[proof_kind]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[proof_ref]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[consumed_at]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[verifier_index]
+FAILED tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming[proof_record_type]
+15 failed, 2 deselected in 0.06s

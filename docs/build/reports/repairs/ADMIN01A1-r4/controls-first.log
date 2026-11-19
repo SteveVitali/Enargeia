@@ -1,0 +1,58 @@
+fixed-generations-and-mailbox 0 55 passed in 0.30s True
+fixed-policy 0 15 passed, 97 deselected in 3.60s True
+fixed-client 0 node True
+before-preflight 1 9 failed, 26 deselected in 0.06s True
+before-survivors 1 16 failed, 19 deselected in 0.11s True
+before-mailbox 1 18 failed, 2 deselected in 0.09s True
+before-policy 1 12 failed, 3 passed, 97 deselected in 3.31s True
+before-subscribers 1 node True
+before-bootstrap 0 node True
+late-preparation 1 9 failed, 26 deselected in 0.06s True
+survivor-principal-type 1 4 failed, 12 passed, 19 deselected in 0.11s True
+survivor-principal-equality 1 4 failed, 12 passed, 19 deselected in 0.11s True
+survivor-tenant-type 1 4 failed, 12 passed, 19 deselected in 0.12s True
+survivor-tenant-equality 1 4 failed, 12 passed, 19 deselected in 0.17s True
+mailbox-method 1 2 failed, 16 passed, 2 deselected in 0.09s True
+mailbox-ref-type 1 1 failed, 17 passed, 2 deselected in 0.11s True
+mailbox-proof-type 1 2 failed, 16 passed, 2 deselected in 0.12s True
+mailbox-proof-id 1 1 failed, 17 passed, 2 deselected in 0.12s True
+mailbox-principal 1 1 failed, 17 passed, 2 deselected in 0.11s True
+mailbox-mailbox 1 1 failed, 17 passed, 2 deselected in 0.16s True
+mailbox-purpose 1 2 failed, 16 passed, 2 deselected in 0.09s True
+mailbox-state 1 1 failed, 17 passed, 2 deselected in 0.11s True
+mailbox-consumed 1 2 failed, 16 passed, 2 deselected in 0.10s True
+mailbox-kind 1 1 failed, 17 passed, 2 deselected in 0.09s True
+mailbox-reference 1 1 failed, 17 passed, 2 deselected in 0.12s True
+mailbox-verifier-type 1 1 failed, 17 passed, 2 deselected in 0.09s True
+mailbox-index 1 1 failed, 17 passed, 2 deselected in 0.15s True
+missing-policy_permits 1 1 failed, 111 deselected in 0.61s True
+missing-lineage_complete 1 1 failed, 111 deselected in 0.58s True
+missing-retention_permits 1 1 failed, 111 deselected in 0.54s True
+bootstrap-3MiB 1 node True
+bootstrap-1MiB 1 node True
+list-2MiB 1 node True
+header-first 1 node True
+invalid-notify 1 node True
+missing-binding 1 node True
+diagnostic-cancel 1 node True
+diagnostic-generation 1 node True
+Traceback (most recent call last):
+  File "/tmp/enargeia-admin01a1-repair4-20261119T024433Z/removal-controls.py", line 82, in <module>
+    run(tag,cli,lambda s,a=old,b=new:one(s,a,b),pattern)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/enargeia-admin01a1-repair4-20261119T024433Z/removal-controls.py", line 36, in run
+    p=sp.run(cmd,cwd=cwd,env=env,stdout=sp.PIPE,stderr=sp.STDOUT,text=True,timeout=100)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['node', '--import', '/private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/client-import.mjs', '--test', '--test-name-pattern', 'registration retires subscribed', 'tests/client.test.ts']' timed out after 100 seconds

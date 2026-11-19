@@ -1,0 +1,19 @@
+from pathlib import Path
+import subprocess as sp,os,sys,shutil
+d=Path(__file__).parent.resolve(); w=d/'validation'; src=Path.cwd().resolve()
+p='engine/admin/admin01a1/reader.py'; node='tests/engine/admin/admin01a1/test_r4_source_controls.py'
+source=src/'docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_source_negatives_r3.py.txt'
+test=w/node;assert not test.exists()
+shutil.copyfile(source,test);f=w/p;original=(src/p).read_bytes();assert f.read_bytes()==original
+env={**os.environ,'UV_PROJECT_ENVIRONMENT':str(w/'.venv'),'PYTHONPATH':str(w),'PYTHONDONTWRITEBYTECODE':'1','PYTHONPYCACHEPREFIX':str(d/'empty-byte-cache')}
+cmd="""from engine.admin.admin01a1 import reader;import pytest,pathlib,sys;print(reader.__file__,flush=True);assert pathlib.Path(reader.__file__).resolve().is_relative_to(pathlib.Path.cwd());sys.exit(pytest.main(sys.argv[1:]))"""
+try:
+ for i,pattern in enumerate(['or op.permission not in scope.permissions','or subject.actor == scope.principal_id','or catalog().operation(selected).permission not in scope.permissions']):
+  assert original.count(pattern.encode())==1
+  for variant,body in [('fixed',original),('removed',original.replace(pattern.encode(),b''))]:
+   f.write_bytes(body)
+   out=sp.run([str(w/'.venv/bin/python'),'-c',cmd,'-q','--tb=line','--show-capture=no',node+f'::test_authorization_case_has_exact_source_refusal_and_permitted_neighbor[{i}]'],cwd=w,env=env,text=True,capture_output=True)
+   reached='forbidden registration before serialization' in out.stdout
+   print(i,variant,out.returncode,'pre-serialization sentinel',reached,out.stdout.splitlines()[0],out.stdout.splitlines()[-1],flush=True)
+   assert out.returncode==(variant=='removed') and reached==(variant=='removed')
+finally:f.write_bytes(original);test.unlink()

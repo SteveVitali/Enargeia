@@ -1,0 +1,44 @@
+fixed-generations-and-mailbox 0 55 passed in 0.28s True
+fixed-policy 0 15 passed, 97 deselected in 3.24s True
+fixed-client 0 node True
+before-preflight 1 9 failed, 26 deselected in 0.06s True
+before-survivors 1 16 failed, 19 deselected in 0.12s True
+before-mailbox 1 18 failed, 2 deselected in 0.10s True
+before-policy 1 12 failed, 3 passed, 97 deselected in 3.32s True
+before-subscribers 1 node True
+before-bootstrap 0 node True
+late-preparation 1 9 failed, 26 deselected in 0.07s True
+survivor-principal-type 1 4 failed, 12 passed, 19 deselected in 0.12s True
+survivor-principal-equality 1 4 failed, 12 passed, 19 deselected in 0.12s True
+survivor-tenant-type 1 4 failed, 12 passed, 19 deselected in 0.13s True
+survivor-tenant-equality 1 4 failed, 12 passed, 19 deselected in 0.13s True
+mailbox-method 1 2 failed, 16 passed, 2 deselected in 0.10s True
+mailbox-ref-type 1 1 failed, 17 passed, 2 deselected in 0.09s True
+mailbox-proof-type 1 2 failed, 16 passed, 2 deselected in 0.09s True
+mailbox-proof-id 1 1 failed, 17 passed, 2 deselected in 0.10s True
+mailbox-principal 1 1 failed, 17 passed, 2 deselected in 0.10s True
+mailbox-mailbox 1 1 failed, 17 passed, 2 deselected in 0.16s True
+mailbox-purpose 1 2 failed, 16 passed, 2 deselected in 0.14s True
+mailbox-state 1 1 failed, 17 passed, 2 deselected in 0.13s True
+mailbox-consumed 1 2 failed, 16 passed, 2 deselected in 0.14s True
+mailbox-kind 1 1 failed, 17 passed, 2 deselected in 0.12s True
+mailbox-reference 1 1 failed, 17 passed, 2 deselected in 0.15s True
+mailbox-verifier-type 1 1 failed, 17 passed, 2 deselected in 0.11s True
+mailbox-index 1 1 failed, 17 passed, 2 deselected in 0.08s True
+missing-policy_permits 1 1 failed, 111 deselected in 0.92s True
+missing-lineage_complete 1 1 failed, 111 deselected in 0.53s True
+missing-retention_permits 1 1 failed, 111 deselected in 0.53s True
+bootstrap-3MiB 1 node True
+bootstrap-1MiB 1 node True
+list-2MiB 1 node True
+header-first 1 node True
+invalid-notify 1 node True
+missing-binding 1 node True
+diagnostic-cancel 1 node True
+diagnostic-generation 1 node True
+idempotent-close 1 node True
+reentrant-post-notice 1 node True
+stage-type 1 node True
+version-type 1 node True
+default-command-fixed 0 2 passed, 8 deselected in 0.02s True
+default-command-removed 1 1 failed, 1 passed, 8 deselected in 0.02s True

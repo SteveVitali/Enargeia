@@ -1,0 +1,3 @@
+check-history: first-parent HEAD (c48558857009..28c5fdad1b9e) in /Users/stevenvitali/Enargeia
+  ✓ no violations (0 warning(s); 3 record date(s), 25 changed protected line(s) judged)
+  JSON: /var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T//build-memory-history.8ZAUNHt5

@@ -1,0 +1,2 @@
+import /Users/stevenvitali/Enargeia/engine/foundation/fund03/identity.py
+former tenant deduplicated; resetting owner's API key and neighbor session rebound as expected; all three earlier contexts stale; genuine expired-proof retry stable; explicit sign-in passed

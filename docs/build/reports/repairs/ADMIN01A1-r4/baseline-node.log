@@ -1,0 +1,41 @@
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (31.511292ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (1.314917ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.383458ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.098875ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (1.051958ms)
+✔ typed refusal stops polling and preserves the safe Problem (0.489959ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (1.045708ms)
+✔ registration requires the exact associated maturity fields and records actual wait (1.222958ms)
+✔ a real state transition resets the one-minute backoff (0.190917ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (0.332792ms)
+✔ HTTP status must agree before a Problem is exposed (0.194667ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (13.690292ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.519167ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (1.073125ms)
+✔ changing only the registration version drops a late page (0.204208ms)
+✔ a missing server declaration never starts a registration read (0.083708ms)
+✔ a new current epoch discards earlier observations and in-flight reads (0.351584ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (0.269292ms)
+✔ a retired read cannot detach a new pending registration or change its failure (0.191375ms)
+✔ registration keeps its declared binding until explicit reset (0.191416ms)
+✔ capability and registration reads share one current opaque epoch (1.211417ms)
+✔ visible generation makes a second physical registration read (4.057334ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (0.767334ms)
+✔ a capability epoch transition invalidates dependent views and allows the next registration (0.407583ms)
+✔ an authority subscriber can close the session before a replacement page is published (0.189ms)
+✔ registration 404 retires the shared scope and stops the actual poll (1.187875ms)
+✔ an absent individual page preserves registration authority (0.259542ms)
+✔ registration and capability pages agree on the Unicode scalar epoch limit (0.413334ms)
+✔ the list reader bounds actual streamed UTF-8 bytes and cancels an oversized body (159.988875ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 378.134792

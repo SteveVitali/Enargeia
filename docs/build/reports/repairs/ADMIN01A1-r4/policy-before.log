@@ -1,0 +1,172 @@
+FFF...FFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 217, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 179, in _current
+    for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
+              ^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 217, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 179, in _current
+    for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
+                                    ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 217, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 179, in _current
+    for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 182, in bound
+    ).response()
+      ~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py", line 769, in before_response
+    return response(read)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 194, in response
+    self._recheck()
+    ~~~~~~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 281, in recheck
+    live_scope = _current(identity, context, realm, provider, clock())
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 179, in _current
+    for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
+              ^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 182, in bound
+    ).response()
+      ~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py", line 769, in before_response
+    return response(read)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 194, in response
+    self._recheck()
+    ~~~~~~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 281, in recheck
+    live_scope = _current(identity, context, realm, provider, clock())
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 179, in _current
+    for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
+                                    ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 182, in bound
+    ).response()
+      ~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py", line 769, in before_response
+    return response(read)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 194, in response
+    self._recheck()
+    ~~~~~~~~~~~~~^^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 281, in recheck
+    live_scope = _current(identity, context, realm, provider, clock())
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py", line 179, in _current
+    for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'policy_permits'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'lineage_complete'
+E   AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+/Users/stevenvitali/Enargeia/engine/admin/admin01a1/reader.py:179: AttributeError: 'engine.admin.admin01a1.reader.GrantScope' object has no attribute 'retention_permits'
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-policy_permits]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-lineage_complete]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-retention_permits]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-policy_permits]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-lineage_complete]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-retention_permits]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-policy_permits]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-lineage_complete]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-retention_permits]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-policy_permits]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-lineage_complete]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-retention_permits]
+12 failed, 3 passed, 97 deselected in 3.03s

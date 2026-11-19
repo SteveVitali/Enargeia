@@ -1,0 +1,2 @@
+After loopback refusal headers, before first body byte: prior observation absent, subscriber notified.
+Typed 503 received after completing body, Retry-After 4000 ms; replacement scope registration returned new epoch.

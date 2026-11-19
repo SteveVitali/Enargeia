@@ -1,0 +1,31 @@
+Verified client import /private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/validation/frontend/src/client.ts
+✖ a subscriber reset supersedes even a typed diagnostic from invalid registration (17.511209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.015167
+
+✖ failing tests:
+
+test at tests/client.test.ts:1205:1
+✖ a subscriber reset supersedes even a typed diagnostic from invalid registration (17.511209ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: conflict
+      at async TestContext.<anonymous> (file:///private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/validation/frontend/tests/client.test.ts:1222:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: conflict
+        at refusal (file:///private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/validation/frontend/src/client.ts:237:14)
+        at async queryFn (file:///private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/validation/frontend/src/client.ts:437:19),
+    operator: 'rejects',
+    diff: 'simple'
+  }

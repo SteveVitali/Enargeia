@@ -1,0 +1,24 @@
+{
+  "at_preparation": "2026-11-19T03:46:25Z",
+  "control_dir": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z",
+  "workspace": "/tmp/enargeia-admin01a1-recheck5-20261119T034625Z/worktree",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "reviewed_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+  "role": "ADMIN01A1 fresh affected recheck5",
+  "phase": "runtime attested; awaiting committed validation/push then release",
+  "actual_window_attestation_pending": false,
+  "admission_total": 686166,
+  "runtime_attestation": {
+    "at": "2026-11-19T03:49:21Z",
+    "thread": "01a1f1eb-7f61-7e33-8e80-bb0239a4e33a",
+    "reported_model": "gpt-6.2-astra",
+    "configured_reported_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+    "server_effort_independently_verified": false,
+    "disk_available_bytes": 13575950336,
+    "pr30_operator_merged": true
+  }
+}

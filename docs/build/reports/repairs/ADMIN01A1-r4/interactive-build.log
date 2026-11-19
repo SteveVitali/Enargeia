@@ -1,0 +1,10 @@
+npm --prefix frontend run build
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   271.9kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 52ms

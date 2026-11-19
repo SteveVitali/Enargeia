@@ -1,0 +1,5 @@
+[stevenvitali/enargeia-v09-admin01a-r2 c4855885] Preflight account generations and invalidate refused workbench reads
+ 12 files changed, 997 insertions(+), 126 deletions(-)
+ create mode 100644 docs/adr/ADR-040-admin01a1-generation-preflight-and-registration-invalidation.md
+ create mode 100644 tests/engine/foundation/fund03/test_generation_transitions.py
+ create mode 100644 tests/engine/foundation/fund03/test_mailbox_evidence.py

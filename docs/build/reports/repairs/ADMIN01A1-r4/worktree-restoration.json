@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-19T03:25:26Z",
+  "validated_checkout": "/private/tmp/enargeia-admin01a1-repair4-20261119T024433Z/validation",
+  "head": "4c90026b3cdc2c07d472b380f5001b8c337ac11a",
+  "restored_to_final_product": [
+    "engine/admin/admin01a1/reader.py",
+    "engine/foundation/fund03/identity.py",
+    "frontend/src/client.ts",
+    "frontend/tests/client.test.ts",
+    "tests/engine/admin/admin01a1/test_reader.py",
+    "tests/engine/foundation/fund03/test_generation_transitions.py",
+    "tests/engine/foundation/fund03/test_mailbox_evidence.py"
+  ],
+  "other_changes": []
+}
