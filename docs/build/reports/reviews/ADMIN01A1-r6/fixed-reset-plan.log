@@ -1,0 +1,9 @@
+import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/engine/foundation/fund03/identity.py
+own principal_generation -1 403 before first effect
+own principal_generation 1 403 before first effect
+own tenant_generation -1 403 before first effect
+own tenant_generation 1 403 before first effect
+neighbor principal_generation -1 403 before first effect
+neighbor principal_generation 1 403 before first effect
+neighbor tenant_generation -1 403 before first effect
+neighbor tenant_generation 1 403 before first effect

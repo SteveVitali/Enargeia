@@ -1,0 +1,9 @@
+teardown observer fixed 0 specific True 2 passed in 0.04s
+teardown observer before 1 specific True 2 failed in 0.10s
+teardown command fixed 0 specific True 2 passed in 0.05s
+teardown command removed 1 specific True 1 failed, 1 passed in 0.03s
+shared reader fixed 0 specific True 2 passed in 4.14s
+shared reader removed 1 specific True 2 failed in 5.13s
+form errors fixed 0 specific True 8 passed in 5.37s
+form errors before 1 specific True 8 failed in 5.58s
+form errors removed 1 specific True 8 failed in 5.81s

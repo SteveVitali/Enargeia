@@ -1,0 +1,50 @@
+from collections.abc import Mapping
+from dataclasses import replace
+from unittest.mock import patch
+import pytest
+from engine.foundation.fund03.identity import SafeFailure
+from .conftest import T0
+from .test_mount import MAILBOX, PASSWORD, NEW, form, post
+
+def stop(*args, **kwargs):
+    pytest.fail("protected effect reached; interrupted")
+
+class Unreadable(Mapping):
+    __iter__=__getitem__=stop
+    def __len__(self): return 1
+
+@pytest.mark.parametrize("fault",["missing_principal","changed_verifier"])
+def test_history_requires_existing_principal_and_exact_verifier(mount, monkeypatch, fault):
+    a=mount.identity
+    proof=a.begin_signup(MAILBOX,T0,"fixture")
+    key="fixture-first-receipt"
+    ids=a.verify_mailbox(proof.code,PASSWORD,key,T0)
+    entry=next(iter(a._challenges.values()))
+    if fault=="missing_principal":
+        del a._principals[ids["principal_id"]]
+    else:
+        entry.verifier="nonmatching-fixture"
+    monkeypatch.setitem(a._effects,a._effect_key(proof.code,"verify_email",key),("verify_email",Unreadable()))
+    with pytest.raises(SafeFailure):
+        a.verify_mailbox(proof.code,NEW,key,T0)
+
+def test_generic_initiation_with_unresolvable_mailbox_evidence(mount,client,monkeypatch):
+    a=mount.identity
+    proof=a.begin_signup(MAILBOX,T0,"fixture")
+    ids=a.verify_mailbox(proof.code,PASSWORD,"fixture-key",T0)
+    p=a._principals[ids["principal_id"]]
+    a._mailbox_evidence[p.verified_email_ref]=[]
+    monkeypatch.setattr(a,"_challenge",stop)
+    result=post(client,"/recover",{**form(client,"/recover"),"email":MAILBOX})
+    assert result.status_code==202 and not mount.deliveries
+
+def test_reset_preflights_all_generation_targets(mount, monkeypatch):
+    a=mount.identity
+    proof=a.begin_signup(MAILBOX,T0,"fixture")
+    ids=a.verify_mailbox(proof.code,PASSWORD,"fixture-safe-setup",T0)
+    reset=a.request_password_reset(MAILBOX,T0,"fixture")
+    membership=a._memberships[ids["membership_id"]]
+    a._memberships["former"]=replace(membership,membership_id="former",tenant_id="retired",state="revoked")
+    monkeypatch.setattr(a,"_consume",stop)
+    with pytest.raises(SafeFailure):
+        a.complete_password_reset(reset.code,NEW,"reset-only-for-this-test",T0)

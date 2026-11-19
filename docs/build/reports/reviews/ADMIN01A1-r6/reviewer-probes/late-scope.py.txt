@@ -1,0 +1,23 @@
+from pathlib import Path
+from dataclasses import replace
+import pytest
+from tests.engine.admin.admin01a1.conftest import mount,client
+from tests.engine.admin.admin01a1.test_reader import reader
+from engine.admin.admin01a1 import reader as prod
+assert Path(prod.__file__).resolve()==Path.cwd()/'engine/admin/admin01a1/reader.py'
+print('import',prod.__file__)
+with pytest.MonkeyPatch.context() as mp:
+ fx=mount.__wrapped__(mp);r=next(fx)
+ try:
+  c=client.__wrapped__();g,get=reader.__wrapped__(r,c)
+  mp.setattr(prod,'LIMITS',replace(prod.LIMITS,release_chunk_bytes=32))
+  for field in ['permissions','realm','policy_epoch','policy_permits','lineage_complete','retention_permits']:
+   scope=g.scope
+   stream=iter(get().streaming_content)
+   assert len(next(stream))==32
+   g.scope=replace(scope)
+   object.__delattr__(g.scope,field)
+   try:print(field,'stopped',next(stream,None) is None)
+   except AttributeError:print(field,'AttributeError; no next chunk')
+   finally:g.scope=scope
+ finally:fx.close()

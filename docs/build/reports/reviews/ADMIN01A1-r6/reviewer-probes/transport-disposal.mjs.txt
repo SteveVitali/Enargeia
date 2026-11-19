@@ -1,0 +1,32 @@
+import {createServer} from 'node:http';
+import {setTimeout as delay} from 'node:timers/promises';
+import {once} from 'node:events';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {realpathSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const file=realpathSync(resolve('frontend/src/client.ts'));
+assert.ok(file.startsWith(realpathSync(process.cwd())+'/'));
+console.log('import',file);
+const {WorkbenchClient}=await import(pathToFileURL(file));
+for(const mode of ['close','reset']){
+ let response,closed=false,settled=false,wake;
+ const notified=new Promise(r=>wake=r);
+ const server=createServer((req,res)=>{
+  response=res;res.once('close',()=>closed=true);
+  res.writeHead(503,{'Content-Type':'application/problem+json'});res.flushHeaders();
+ });
+ server.listen(0,'127.0.0.1');await once(server,'listening');
+ const origin='http://127.0.0.1:'+server.address().port;
+ try{
+  const client=new WorkbenchClient('fixture','fixture',(path,init)=>fetch(new URL(path,origin),init),{stage:'O208',version:'fixture'});
+  client.onAuthorityChange(()=>wake());
+  const result=client.registration().then(()=>assert.fail(),e=>{settled=true;return e.status});
+  await notified;await delay(40);
+  if(mode==='close')client.close();else client.reset('next','next');
+  await delay(150);
+  console.log(mode,'socket closed',closed,'promise settled',settled);
+  response.end();
+  console.log('status after fixture cleanup',await result);
+ }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
+}

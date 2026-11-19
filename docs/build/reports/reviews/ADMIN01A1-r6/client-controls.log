@@ -1,0 +1,12 @@
+final 0 
+Verified client import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/frontend/src/client.ts
+raise bootstrap only 0 
+Verified client import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/frontend/src/client.ts
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/../reviewer-probes/client-controls.py.txt", line 29, in <module>
+    run('raise bootstrap only',change('registration ? 2 * 1024 * 1024','registration ? 3 * 1024 * 1024'),cap,True)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/../reviewer-probes/client-controls.py.txt", line 20, in run
+    assert p.returncode==int(failed) and (not failed or ('AssertionError' in out or 'ERR_ASSERTION' in out))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,26 @@
+"""Fixed entry uses the refusing plan on an inconsistent unindexed fixture row."""
+from dataclasses import replace
+from pathlib import Path
+from unittest.mock import patch
+from engine.foundation.fund03 import identity
+from tests.engine.foundation.fund03.conftest import authority,make_owner,T0
+assert Path(identity.__file__).resolve()==Path.cwd()/'engine/foundation/fund03/identity.py'
+a=authority.__wrapped__();one=make_owner(a);other=make_owner(a)
+m=a._memberships[one.membership_id]
+a._memberships['former']=replace(m,membership_id='former',tenant_id=other.tenant_id,state='revoked')
+message=a.request_password_reset(one.mailbox,T0,'fixture'); proof=a._redeemable(message.code,'reset_password',T0)
+p=a._principals[one.principal_id]
+def stop(*_):raise AssertionError('unexpected consumption')
+print('import',identity.__file__)
+for tag,o in [('own',one),('neighbor',other)]:
+ good=a._credentials[a.authenticate_session(o.session,T0).credential_id]
+ for field in ['principal_generation','tenant_generation']:
+  for offset in [-1,1]:
+   row=replace(good,credential_id='synthetic-unindexed',verifier='',**{field:getattr(good,field)+offset})
+   before=(p.security_generation,p.password_hash,len(a._effects),proof.state,tuple(t.auth_generation for t in a._tenants.values()))
+   with patch.dict(a._credentials,{row.credential_id:row}),patch.object(a,'_consume',side_effect=stop):
+    try:a.reset_password_token(message.code,one.password,'fixture',T0)
+    except identity.SafeFailure as err:assert (err.status,err.code)==(403,'proof_required')
+    else:raise AssertionError('no refusal')
+   assert before==(p.security_generation,p.password_hash,len(a._effects),proof.state,tuple(t.auth_generation for t in a._tenants.values()))
+   print(tag,field,offset,'403 before first effect')

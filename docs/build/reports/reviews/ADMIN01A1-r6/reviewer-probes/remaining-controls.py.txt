@@ -1,0 +1,50 @@
+from pathlib import Path
+import os,sys,subprocess as sp
+r=Path.cwd()
+copy=r/'.venv/review3/copy'
+front=r/'.venv/review3/browser/frontend'
+def edit(s,x,y):
+ assert s.count(x)==1,x
+ return s.replace(x,y)
+def run(label,path,old,new,node,python,needle):
+ original=(r/path).read_bytes()
+ dest=(copy/path) if python else (front/Path(path).relative_to('frontend'))
+ assert dest.read_bytes()==original
+ script="""import pathlib,sys,pytest
+from engine.foundation.fund03 import identity
+from engine.admin.admin01a1 import reader
+for m in (identity,reader):assert pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path.cwd())
+print('imports verified',pathlib.Path.cwd(),flush=True)
+sys.exit(pytest.main(sys.argv[1:]))"""
+ cwd=copy if python else front
+ cmd=[sys.executable,'-B','-c',script,'-q','--tb=line','--show-capture=no',node] if python else ['node','--import',str(r/'.venv/review3/check-import.mjs'),'--test','--test-name-pattern',node,'tests/client.test.ts']
+ try:
+  dest.write_text(edit(original.decode(),old,new))
+  pr=sp.run(cmd,cwd=cwd,env=dict(os.environ,PYTHONPATH=str(copy),PYTHONDONTWRITEBYTECODE='1',npm_config_offline='true'),text=True,capture_output=True,timeout=55)
+  out=pr.stdout+pr.stderr
+  marker='imports verified '+str(copy) if python else 'Verified client import '+str(dest)
+  # Print only named assertion outcomes, never an expanded credential/fixture row.
+  print(label,'exit',pr.returncode,'import',marker in out,'expected observation',needle,needle in out,flush=True)
+  if not (pr.returncode==1 and needle in out and marker in out):print('unexpected', [x[:220] for x in out.splitlines() if x.startswith(('✖','FAILED','Error:','Traceback'))][:3],flush=True)
+ finally:dest.write_bytes(original)
+p='engine/foundation/fund03/identity.py'
+t='tests/engine/foundation/fund03/test_mailbox_evidence.py::test_mailbox_resolver_checks_proof_without_redeeming'
+for case,cond,expect in [
+ ('challenge_ref_type','type(request_id) is not str','TypeError'),('proof_record_type','type(proof) is not _Challenge','TypeError'),('request_id','facts.get("request_id") != request_id','AssertionError'),('principal_id','facts.get("principal_id") != principal_id','AssertionError'),('mailbox_ref','facts.get("mailbox_ref") != mailbox','AssertionError'),('missing_proof_purpose','facts.get("purpose") not in ("verify_email", "change_email")','AssertionError'),('state','facts.get("state") != "consumed"','AssertionError'),('consumed_at','not isinstance(facts.get("consumed_at"), datetime)','AssertionError'),('proof_kind','facts.get("proof_kind") != "existing_mailbox"','AssertionError'),('proof_ref','facts.get("proof_ref") != request_id','AssertionError'),('verifier_type','type(verifier) is not str','TypeError')]:
+ run(case,p,cond,'False',t+'['+case+']',True,expect)
+run('preflight after first write',p,'advance = self._prepare_advance(principal, tenant)\n        yield','yield\n        advance = self._prepare_advance(principal, tenant)','tests/engine/foundation/fund03/test_generation_transitions.py::test_generation_preflight_precedes_first_write',True,'first shared write reached before generation refusal')
+for field in ['policy_permits','retention_permits']:
+ flags=['policy_permits','lineage_complete','retention_permits']
+ run(field,'engine/admin/admin01a1/reader.py',str(tuple(flags)).replace("'",'"'),str(tuple(n for n in flags if n!=field)).replace("'",'"'),'tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-'+field+']',True,'lookup reached')
+p='frontend/src/client.ts'
+for label,before,after,name,expected in [
+ ('bootstrap reduced','registration ? 2 * 1024','registration ? 1 * 1024','list and bootstrap enforce','Read exceeds'),
+ ('notification at body end','if (!response.ok && losesScope(response.status))','if (false && !response.ok && losesScope(response.status))','registration retires subscribed','Expected values'),
+ ('missing binding','this.invalidateRegistration();\n      return Promise.reject','return Promise.reject','missing bootstrap binding retires','Expected values'),
+ ('diagnostic cancel','authorityEvents?.addEventListener("change", cancel);','/* subscription removed */','reset during a refusal','Expected values'),
+ ('diagnostic generation','this.session !== closedSession','false','reset during a refusal','falsy'),
+ ('idempotent close','if (!this.stopped) this.reset("", "");','this.reset("", "");','registration retires subscribed','Expected values'),
+ ('reentrant notification','this.invalidateRegistration();\n        current();','this.invalidateRegistration();','subscriber reset supersedes','validation function'),
+ ('stage type','typeof binding?.stage !== "string"','!binding','missing server declaration','Expected values'),
+ ('version type','typeof binding.version !== "string"','false','missing server declaration','Expected values')]:
+ run(label,p,before,after,name,False,expected)

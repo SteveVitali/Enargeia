@@ -1,0 +1,157 @@
+[
+  {
+    "path": "engine/admin/admin01a1/catalog.py",
+    "bytes": 10042,
+    "sha256": "31d6fdae2781fc089b3c62964373d4c4706a7276b14c83fce8b07b0ee968e246"
+  },
+  {
+    "path": "engine/admin/admin01a1/account_contract.py",
+    "bytes": 2994,
+    "sha256": "28be759f7907c5a3e917394679d9f4cf325df7c6c5653885022912996c87cdfb"
+  },
+  {
+    "path": "engine/admin/admin01a1/accounts.py",
+    "bytes": 9690,
+    "sha256": "101e528714061eea519b497bcd2e22dcb569e6f3c01a3dda356db66728880112"
+  },
+  {
+    "path": "engine/admin/admin01a1/urls.py",
+    "bytes": 8215,
+    "sha256": "5a23f791e1125f52d20c01ee4d43bad509de8b8d4ff4bd00dbd319e482a0b666"
+  },
+  {
+    "path": "frontend/src/index.tsx",
+    "bytes": 7834,
+    "sha256": "d57971e79fcb917e8dcf0c135abe0b63e2ceb7247e2707fe8a2b31a576d03092"
+  },
+  {
+    "path": "frontend/src/wire.generated.ts",
+    "bytes": 11284,
+    "sha256": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb"
+  },
+  {
+    "path": "frontend/src/workbench.css",
+    "bytes": 3361,
+    "sha256": "394f9643379696b14f3d452acf6fca031a17bf1ec698702ed900a9607e5c9bb2"
+  },
+  {
+    "path": "tools/generate_workbench_wire.py",
+    "bytes": 4844,
+    "sha256": "95b9979d2fb55621c5511150662e7e18759e090c9aab0e506c615ee499315e7e"
+  },
+  {
+    "path": "frontend/tests/shell.spec.ts",
+    "bytes": 18726,
+    "sha256": "3d20fee959d20682708471d7da10338c4a4bd8f4cd9fb8612e1beac4f835c73e"
+  },
+  {
+    "path": "tests/conftest.py",
+    "bytes": 13673,
+    "sha256": "172f9caf804dd80bde154efb0bf6293101b57d5cd49b5d0d86f3e0f340bdc4c1"
+  },
+  {
+    "path": "tests/test_pg_teardown.py",
+    "bytes": 5436,
+    "sha256": "aef99a9798d32b96b38a7ed834520156e3bf1f8d710a4429c4dc8cec379d3ae1"
+  },
+  {
+    "path": "tests/harness/anonymous_volume.py",
+    "bytes": 3662,
+    "sha256": "03fdb6c00745a5616f770200e08e93c1522d9f137ccbb0dd890dd95f5321ed87"
+  },
+  {
+    "path": ".node-version",
+    "bytes": 8,
+    "sha256": "6e775beae185bb3f5837d2f6d3fbe910e6f60e18fa507e661e312e84d707a92f"
+  },
+  {
+    "path": "frontend/package-lock.json",
+    "bytes": 67974,
+    "sha256": "91ca017a2613bf6bc95a5f0188e1eaef80267a9395c35f9b1056b64e122c2195"
+  },
+  {
+    "path": ".github/workflows/ci.yml",
+    "bytes": 3173,
+    "sha256": "eeb1fb936589d955a1a240f7bf4402658d94ac695656ba6ffafe7ff3256dd085"
+  },
+  {
+    "path": "Makefile",
+    "bytes": 1478,
+    "sha256": "729d3d1022e4a58c9730c67e78216d1109d5e4005bc388e8fa893c950c428a58"
+  },
+  {
+    "path": "docs/build/planning/v09/operation-owners.json",
+    "bytes": 13289,
+    "sha256": "5925651b77e397a9e10131ebfbff71441d4eddfd995707cc7fe81b3221224472"
+  },
+  {
+    "path": "docs/build/planning/v09/effective-index.json",
+    "bytes": 106469,
+    "sha256": "2053f08d757e47afb2b857797d2c390bf0428167ad6e0aea1ebef5a42f9cc7c5"
+  },
+  {
+    "path": "docs/2_canonical_design_spec_v0.9.1.md",
+    "bytes": 394991,
+    "sha256": "9d8fa00277f173fce8c932d139186621389322c80ba4451ea633bd8c3f1bf4f9"
+  },
+  {
+    "path": "docs/design/engine-phase2/packet-index-v0.9.1-canonical.json",
+    "bytes": 5535,
+    "sha256": "4f0627b217831959a007f9f55f02cc97fbf19429c2375535c94ac0dbdd5e90d8"
+  },
+  {
+    "path": "docs/design/engine-phase2/E201-capabilities.json",
+    "bytes": 558653,
+    "sha256": "e905a74714e54d9823a496b396f30a81bbd01fd0bc240a399ad886f8b23ca453"
+  },
+  {
+    "path": "docs/design/engine-phase2/E201-contracts.json",
+    "bytes": 1267888,
+    "sha256": "2ec338fc52a1c8d26093b1026a884a9a8f4c0bcb6beb6b0225ec6c026ccd8ba0"
+  },
+  {
+    "path": "docs/design/engine-phase2/E201-openapi.json",
+    "bytes": 1478221,
+    "sha256": "d4a6a467ac342d6c31527424fe9d715565db4ef26edff15dae72d801eb9e9ac5"
+  },
+  {
+    "path": "docs/design/engine-phase2/E201-journeys.json",
+    "bytes": 1331342,
+    "sha256": "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942"
+  },
+  {
+    "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+    "bytes": 112531,
+    "sha256": "dec47655a6a3b5ee632e26c77110f3a94a56031585fb44d71ebca196eef7561c"
+  },
+  {
+    "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+    "bytes": 57888,
+    "sha256": "9c91fe887283c6dbae3c7b165e4cd8ba4846095b36abc6394271f43e9cf4d32d"
+  },
+  {
+    "path": "docs/design/platform_v0_5/account-operations.json",
+    "bytes": 3351,
+    "sha256": "334dae65f32731de598159234ee710039f206025a19020d637c0f050b87d1f44"
+  },
+  {
+    "path": "docs/design/platform_v0_5/account.openapi.json",
+    "bytes": 70039,
+    "sha256": "a2805b84ccaf455d3ab96194441b306a559a16d96e3d28b39f7827b9f2e314d1"
+  },
+  {
+    "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+    "bytes": 30943,
+    "sha256": "2d8977bb73d49e1cf09bb285dedd248c4606ca870ab986e6a081af4ef9914f68"
+  },
+  {
+    "path": "docs/design/platform_v0_5/activation.schema.json",
+    "bytes": 50732,
+    "sha256": "37aefb39eda8beb6bcb956d41fc69f83e312255f1a0f81f6a8e0558a88b11737"
+  },
+  {
+    "path": "docs/design/platform_v0_5/browser-security.md",
+    "bytes": 13517,
+    "sha256": "01b2fabfb26559c3d74d24cb1af99d721c7ebd5855dff7631a59130b3bf3b497"
+  }
+]

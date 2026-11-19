@@ -1,0 +1,42 @@
+{
+  "at": "2026-11-19T05:00:52Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "reviewed_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+  "entries_verified": 143,
+  "bytes_verified": 314413,
+  "original_findings_sha256": "71bfda1125fcffdaafd16e92928d97d0a683829031e14178d34392ac12f203cb",
+  "source_control": "/tmp/enargeia-admin01a1-recheck6-20261119T042648Z",
+  "extras": [
+    {
+      "path": "artifacts.json",
+      "bytes": 23810,
+      "sha256": "72ae7959bcd5cfe0746dee9d5cf1bd542f9b95d72db70ebdf081634f20492af2"
+    },
+    {
+      "path": "telemetry.json",
+      "bytes": 573,
+      "sha256": "cef8afc21ae0596b5c8b5a8a80f472fe4aa7f807308ca01cdc81677cf0a5a9f7"
+    },
+    {
+      "path": "exit.json",
+      "bytes": 92,
+      "sha256": "8667e62064abc25c62ea009c06aab6b45cdde19dbf9d1b2a5e9d2d7a84009a78"
+    },
+    {
+      "path": "final.md",
+      "bytes": 2756,
+      "sha256": "900a15a53fda0b19a5afd3e6ac247c5034f891eaea7f062d8bc9e53e46f1ab5f"
+    },
+    {
+      "path": "coordinator-pr33-external-state.json",
+      "bytes": 924,
+      "sha256": "4248c3d0cca6d83370b1221e32ee3e59dc2231649e8ac7e7fa8abbdd33b24030"
+    },
+    {
+      "path": "coordinator-ci33.json",
+      "bytes": 500,
+      "sha256": "37a6c7bb76eaec424f3861003cac6de08d49aa31b1fc96308fda7efbe4bbacfa"
+    }
+  ],
+  "qualification": "Original findings record preserves disclosed pre-freeze author closeout excerpt. No pristine original-first written freeze claimed; substantive adverse findings retained. Separate fresh recheck and blind whole-diff audit remain owed."
+}

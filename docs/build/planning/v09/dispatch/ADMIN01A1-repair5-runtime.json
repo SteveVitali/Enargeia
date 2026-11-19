@@ -1,0 +1,12 @@
+{
+  "at_preparation": "2026-11-19T05:02:33Z",
+  "control_dir": "/tmp/enargeia-admin01a1-repair5-20261119T044642Z",
+  "workspace": "/Users/stevenvitali/Enargeia",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 full implement-spec repair5",
+  "phase": "admitted; actual runtime attestation pending",
+  "actual_window_attestation_pending": true,
+  "admission_total": 683669
+}

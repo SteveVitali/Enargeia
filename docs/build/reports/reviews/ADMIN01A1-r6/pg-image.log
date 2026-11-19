@@ -1,0 +1,57 @@
+docker.io/postgis/postgis@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4: Pulling from postgis/postgis
+19f779d0bd48: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+8ed0c854313a: Pulling fs layer
+651da43c3743: Pulling fs layer
+40ebd398ec37: Pulling fs layer
+f2be67225471: Pulling fs layer
+00490e632b75: Pulling fs layer
+af1084bcb355: Pulling fs layer
+9dd4c9ed21b9: Pulling fs layer
+36f05ca1a259: Pulling fs layer
+33e59af3458c: Pulling fs layer
+92accee5624e: Pulling fs layer
+bea9e19f5a74: Pulling fs layer
+cf9efa127f85: Pulling fs layer
+fc259989795e: Pulling fs layer
+5bf0df4dfeec: Pulling fs layer
+4c262099acfb: Pulling fs layer
+44136fa355b3: Download complete
+00490e632b75: Download complete
+9dd4c9ed21b9: Download complete
+8ed0c854313a: Download complete
+bea9e19f5a74: Download complete
+651da43c3743: Download complete
+1598581f4493: Download complete
+40ebd398ec37: Download complete
+af1084bcb355: Download complete
+4f4fb700ef54: Download complete
+36f05ca1a259: Download complete
+19f779d0bd48: Download complete
+5bf0df4dfeec: Download complete
+33e59af3458c: Download complete
+92accee5624e: Download complete
+fc259989795e: Download complete
+cf9efa127f85: Download complete
+f2be67225471: Download complete
+36f05ca1a259: Pull complete
+f2be67225471: Pull complete
+92accee5624e: Pull complete
+5bf0df4dfeec: Pull complete
+bea9e19f5a74: Pull complete
+19f779d0bd48: Pull complete
+33e59af3458c: Pull complete
+fc259989795e: Pull complete
+00490e632b75: Pull complete
+8ed0c854313a: Pull complete
+40ebd398ec37: Pull complete
+af1084bcb355: Pull complete
+cf9efa127f85: Pull complete
+4c262099acfb: Download complete
+9dd4c9ed21b9: Pull complete
+651da43c3743: Pull complete
+4f4fb700ef54: Pull complete
+4c262099acfb: Pull complete
+Digest: sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+Status: Downloaded newer image for postgis/postgis@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+docker.io/postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4

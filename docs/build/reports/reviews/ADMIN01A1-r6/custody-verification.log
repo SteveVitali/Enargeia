@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/../reviewer-probes/verify-custody.py.txt", line 25, in <module>
+    d=p.read_bytes();h=sha(d)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/stevenvitali/Enargeia/docs/build/reports/repairs/ADMIN01A1-r4/bootstrap-before-after.py'

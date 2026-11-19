@@ -1,0 +1,8 @@
+ci-boundary: record → /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/ci32.json
+ci: pass #32@ce4c5fd (check 44456451041)
+32 {'headRefName': 'stevenvitali/enargeia-v09-admin01a-r2', 'headRefOid': 'ce4c5fd9779cf4ca73c97d8dd4e71452b60f7d22', 'mergeCommit': {'oid': '953ef5838f03b05f6d4713641184edebc5a3822f'}, 'state': 'MERGED'} {'conclusion': 'success', 'databaseId': 44456451041, 'headSha': 'ce4c5fd9779cf4ca73c97d8dd4e71452b60f7d22', 'status': 'completed'}
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/../reviewer-probes/ci.py.txt", line 21, in <module>
+    assert ref and all(line.split()[0]==p['headRefOid'] for line in ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

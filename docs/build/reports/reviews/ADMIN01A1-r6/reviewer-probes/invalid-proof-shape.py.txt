@@ -1,0 +1,20 @@
+"""Only classify the indexed proof. No redemption, protected reply or account state change."""
+from pathlib import Path
+from engine.foundation.fund03 import identity
+from tests.engine.foundation.fund03.conftest import authority,T0
+a=authority.__wrapped__()
+assert Path(identity.__file__).resolve()==Path.cwd()/'engine/foundation/fund03/identity.py'
+print('import',identity.__file__)
+d=a.begin_signup('test-only',T0,'test')
+row=a._proof_row(d.code,'verify_email')
+for name in ('request_id','purpose','verifier'):
+ old=vars(row).pop(name)
+ try:
+  try:value=a._proof_row(d.code,'verify_email')
+  except Exception as e:print('missing',name,'exception',type(e).__name__)
+  else:print('missing',name,'refused',value is None)
+ finally:vars(row)[name]=old
+a._challenges[row.request_id]={}
+try:a._proof_row(d.code,'verify_email')
+except Exception as e:print('non-record',type(e).__name__)
+assert not a._tenants and not a._effects

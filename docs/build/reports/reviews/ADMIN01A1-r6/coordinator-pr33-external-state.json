@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-19T04:50:29Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "pr": {
+    "headRefOid": "562059a3672ab55783fab491c1369a6f4f79ff68",
+    "mergeCommit": {
+      "oid": "2c6d77478ad8dbb24cec7dd599976c3b19cf6d7b"
+    },
+    "mergedAt": "2026-11-19T04:43:54Z",
+    "mergedBy": {
+      "id": "MDQ6VXNlcjQ5NTYzNTY=",
+      "is_bot": false,
+      "login": "SteveVitali",
+      "name": "Steven Vitali"
+    },
+    "state": "MERGED"
+  },
+  "origin_main": "2c6d77478ad8dbb24cec7dd599976c3b19cf6d7b",
+  "chain_head": "562059a3672ab55783fab491c1369a6f4f79ff68",
+  "main_tree": "0d5c4ae28f0545e2c46e7aea4eecf887db0d5e3c",
+  "merged_pr_head_tree": "0d5c4ae28f0545e2c46e7aea4eecf887db0d5e3c",
+  "trees_equal": true,
+  "main_is_chain_ancestor": false,
+  "qualification": "Known operator merge node outside preserved feature history; no off-stack content delta. No merge/rebase/reset/force-push performed."
+}

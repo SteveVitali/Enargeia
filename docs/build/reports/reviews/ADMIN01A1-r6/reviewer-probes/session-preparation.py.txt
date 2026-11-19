@@ -1,0 +1,30 @@
+"""Compare the order of replacement preparation and the first shared write. No failed change is applied."""
+from pathlib import Path
+from unittest.mock import patch
+from engine.foundation.fund03 import identity
+from tests.engine.foundation.fund03.conftest import make_owner,authority,T0
+assert Path(identity.__file__).resolve()==Path.cwd()/'engine/foundation/fund03/identity.py'
+print('import',identity.__file__)
+a=authority.__wrapped__()
+o=make_owner(a)
+ctx=a.authenticate_session(o.reauth_session,T0)
+key=a.issue_api_key(ctx,frozenset({'data.read'}),T0)
+p=a._principals[o.principal_id]
+class FirstEvent(Exception):pass
+def unavailable(*args,**kwargs):
+ raise FirstEvent('replacement credential preparation')
+setter=identity._Principal.__setattr__
+def protect(obj,name,value):
+ if obj is p:raise FirstEvent('first shared principal write: '+name)
+ setter(obj,name,value)
+def protect_revocation(*args):
+ raise FirstEvent('first shared revocation')
+for label,invoke in [
+ ('key rotation',lambda:a.rotate_api_key(ctx,key.metadata['credential_id'],0,T0)),
+ ('password change',lambda:a.apply_account_action(ctx,'change_password',expected_auth_generation=ctx.auth_generation,expected_principal_generation=ctx.principal_generation,idempotency_key='fixture',now=T0,new_password=o.password))]:
+ before=(p.password_hash,p.security_generation,a.tenant_generation(o.tenant_id),len(a._actions),len(a._credentials))
+ with patch.object(a,'_prepare_credential',side_effect=unavailable),patch.object(a,'_revoke',side_effect=protect_revocation),patch.object(identity._Principal,'__setattr__',protect):
+  try:invoke()
+  except FirstEvent as first: print(label,str(first))
+  else:raise AssertionError('guards not reached')
+ assert before==(p.password_hash,p.security_generation,a.tenant_generation(o.tenant_id),len(a._actions),len(a._credentials))

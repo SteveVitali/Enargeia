@@ -1,0 +1,19 @@
+import: /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/copy/engine/admin/admin01a1/reader.py
+import: /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/copy/engine/foundation/fund03/identity.py
+absent principal_id 500 text/html; charset=utf-8 AttributeError
+absent tenant_id 500 text/html; charset=utf-8 AttributeError
+absent principal_scope_ref 500 text/html; charset=utf-8 AttributeError
+absent realm 500 text/html; charset=utf-8 AttributeError
+absent purpose 500 text/html; charset=utf-8 AttributeError
+absent operations 500 text/html; charset=utf-8 AttributeError
+absent permissions 500 text/html; charset=utf-8 AttributeError
+absent policy_epoch 503 application/problem+json typed current_authority_unknown
+absent expires_at 500 text/html; charset=utf-8 AttributeError
+absent policy_permits 503 application/problem+json typed current_authority_unknown
+absent lineage_complete 503 application/problem+json typed current_authority_unknown
+absent retention_permits 503 application/problem+json typed current_authority_unknown
+before issue historical mailbox resolves True owner eligible True
+at expiry historical mailbox resolves True owner eligible True
+after expiry historical mailbox resolves True owner eligible True
+timezone absent historical mailbox resolves True owner eligible True
+pure evidence resolution for wrong proof row None

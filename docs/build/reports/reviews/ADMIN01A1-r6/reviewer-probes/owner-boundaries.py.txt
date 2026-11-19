@@ -1,0 +1,48 @@
+"""Inspect pure owner facts and the fixed reader's refusal shape using synthetic records."""
+from pathlib import Path
+from datetime import timedelta
+from dataclasses import fields, replace
+import pytest
+from engine.foundation.fund03 import identity
+from engine.admin.admin01a1 import reader as product
+from tests.engine.admin.admin01a1.conftest import mount,client,T0
+from tests.engine.admin.admin01a1.test_reader import reader
+from tests.engine.admin.admin01a1.test_mount import MAILBOX,PASSWORD
+root=Path.cwd()
+for mod in [product,identity]:
+ assert Path(mod.__file__).resolve().is_relative_to(root)
+ print('import:',mod.__file__)
+with pytest.MonkeyPatch.context() as mp:
+ fx=mount.__wrapped__(mp)
+ try:
+  rt=next(fx)
+  c=client.__wrapped__(); c.raise_request_exception=False
+  grant,get=reader.__wrapped__(rt,c)
+  assert get().status_code==200
+  denied=[]
+  def stop(*a):
+   denied.append(True)
+   raise AssertionError('metadata lookup reached')
+  mp.setattr(grant,'visible_capabilities',stop)
+  for f in fields(grant.scope):
+   original=grant.scope
+   grant.scope=replace(original)
+   object.__delattr__(grant.scope,f.name)
+   resp=get()
+   print('absent',f.name,resp.status_code,resp.headers['Content-Type'],type(resp.exc_info[1]).__name__ if resp.exc_info else 'typed '+resp.json()['code'])
+   assert not denied
+   grant.scope=original
+  a=rt.identity
+  pid=a._by_mailbox[MAILBOX]
+  principal=a._principals[pid]
+  ev=a._mailbox_evidence[principal.verified_email_ref]
+  ch=a._challenges[ev['challenge_id']]
+  assert a.verified_mailbox(pid)==MAILBOX
+  for label,when in [('before issue',ch.created_at-timedelta(microseconds=1)),('at expiry',ch.expires_at),('after expiry',ch.expires_at+timedelta(days=1)),('timezone absent',ch.created_at.replace(tzinfo=None))]:
+   with mp.context() as probe:
+    probe.setattr(ch,'consumed_at',when)
+    with a._lock:print(label,'historical mailbox resolves',a.verified_mailbox(pid)==MAILBOX,'owner eligible',a._eligible_owner(principal) is not None)
+  with mp.context() as probe:
+   probe.setitem(a._challenges,ch.request_id,{})
+   print('pure evidence resolution for wrong proof row',a.verified_mailbox(pid))
+ finally:fx.close()

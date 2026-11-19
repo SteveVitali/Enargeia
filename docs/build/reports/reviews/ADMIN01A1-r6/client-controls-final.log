@@ -1,0 +1,39 @@
+final 0 
+Verified client import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/frontend/src/client.ts
+raise bootstrap only 1 
+Verified client import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/frontend/src/client.ts
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (2742.701917ms)
+✖ failing tests:
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (2742.701917ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    actual: undefined,
+    expected: /response bound/,
+raise list only 1 
+Verified client import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/frontend/src/client.ts
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (1013.817ms)
+✖ failing tests:
+✖ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (1013.817ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    actual: undefined,
+    expected: /response bound/,
+omit observer 1 
+Verified client import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/frontend/src/client.ts
+✖ invalid registration clears subscribed state and admits a subsequent valid read (235.885083ms)
+✖ failing tests:
+✖ invalid registration clears subscribed state and admits a subsequent valid read (235.885083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: { stage: 'O208', version: 'fixture', policy_epoch: 'current', items: [] },
+    expected: undefined,
+pre-repair refusal and invalidation 1 
+Verified client import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/frontend/src/client.ts
+✖ registration retires subscribed display before reading a stalled refusal (65.721125ms)
+✖ invalid registration clears subscribed state and admits a subsequent valid read (1.901667ms)
+✖ failing tests:
+✖ registration retires subscribed display before reading a stalled refusal (65.721125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    actual: [ true, 0, { observedAt: 1795063087851, status: 200, retryAfter: 0 } ],
+    expected: [ false, 1, undefined ],
+✖ invalid registration clears subscribed state and admits a subsequent valid read (1.901667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: { stage: 'O208', version: 'fixture', policy_epoch: 'current', items: [] },
+    expected: undefined,

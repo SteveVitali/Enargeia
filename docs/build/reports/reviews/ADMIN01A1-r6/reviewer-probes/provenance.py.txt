@@ -1,0 +1,22 @@
+from pathlib import Path
+import ast,json,hashlib,subprocess as sp
+r=Path.cwd();h=lambda x:hashlib.sha256(x).hexdigest()
+def git(*args):return sp.check_output(['git',*args])
+p='engine/foundation/fund03/identity.py'
+for name in ['_verify_mailbox','verify_mailbox_token','_proof_row','_eligible_owner','_mutate','verified_mailbox']:
+ def body(rev):
+  mod=ast.parse(git('show',rev+':'+p))
+  cls=next(n for n in mod.body if getattr(n,'name',None)=='IdentityAuthority')
+  return ast.dump(next(n for n in cls.body if getattr(n,'name',None)==name),include_attributes=False).encode()
+ old,new=body('4fa511c3'),body('HEAD')
+ print(name,'AST matches recheck4',old==new,h(new))
+for base in ('4fa511c3','c4855885'):
+ print(base,'to HEAD changed product',git('diff','--name-only',base,'HEAD','--','engine','frontend','tests','tools','Makefile','.github').decode().splitlines())
+p='tests/engine/foundation/fund03/test_identity.py';assert git('show','97cb4401:'+p)==(r/p).read_bytes()
+print('entire original test_identity.py unchanged since 97cb4401',h((r/p).read_bytes()))
+for prefix in ('tests','engine'):
+ assert not git('diff','--name-only','4fa511c3','HEAD','--',prefix+'/**/*.sql',prefix+'/**/*.json')
+assert not git('diff','--name-only','4fa511c3','HEAD','--','docs/design','docs/research','docs/build/planning/v09/packets','uv.lock','frontend/package-lock.json')
+print('fixed design/research/packet, SQL/JSON fixtures and both dependency locks unchanged')
+print('current CI merged #33 tree',git('rev-parse','2c6d7747^{tree}').decode().strip())
+print('reviewed tree',git('rev-parse','HEAD^{tree}').decode().strip())

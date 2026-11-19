@@ -1,0 +1,64 @@
+from pathlib import Path
+import json,os,sys,runpy,contextlib,io
+from unittest.mock import patch
+from engine.admin.admin01a1 import catalog as prod
+w=Path.cwd()
+assert Path(prod.__file__).resolve()==w/'engine/admin/admin01a1/catalog.py'
+print('verified mutated target',prod.__file__)
+script=os.environ['SOURCE_ORACLE']
+cases=[
+ ('manifest','resource-to-capability',lambda b:b['resource_registry'][0].update(capability_id=b['resource_registry'][1]['capability_id'])),
+ ('manifest','manual duty title',lambda b:b['inherited_manual_duties'][0].update(title=b['inherited_manual_duties'][1]['title'])),
+ ('manifest','alias destination',lambda b:b['operation_aliases'].update(sem_c10_1='sem_c09_2')),
+ ('manifest','membership ordering',lambda b:b['capabilities'][0]['operation_ids'].reverse()),
+ ('study_enforcement','same SG id; before',lambda b:b[0].update(before='different')),
+ ('guard_definitions','milestone requirement',lambda b:b['O207'][0].update(must='different') if 'O207' in b else None),
+ ('kind_permissions','kind permission',lambda b:b['KnowledgeDefinition'].update(read='engine.artifact.read')),
+ ('bootstrap','Problem required field',lambda b:b['definitions']['Problem']['required'].__setitem__(0,'other')),
+]
+for stage in ('original','O207','O208'):
+ for k,f in [
+   ('method',lambda b:b.update(method='post')),
+   ('path',lambda b:b.update(path='/fixture-different')),
+   ('param',lambda b:b['operation']['parameters'][0]['schema'].update(maxLength=255)),
+   ('security',lambda b:b['operation']['security'][0].update(csrfHeader=['different'])),
+   ('content',lambda b:b['operation']['responses']['200'].update(content={'application/octet-stream':{'schema':{'type':'string','format':'binary'}}})),
+   ('current checks',lambda b:b['operation']['x-effect-contract'].update(current_checks='different')),
+ ]:
+  cases.append((('http',stage,'arch_c01_4'),k,f))
+ for key,field,edit in [('sem_c07_4','protocol','x-study-protocol-binding'),('sem_c07_4','queued schema','x-result-schema'),('sem_c07_4','request','requestBody'),('e201_result_part_bytes','binary','responses')]:
+  def opedit(b,edit=edit):
+   x=b['operation']
+   if edit=='x-study-protocol-binding':x[edit]='different'
+   elif edit=='x-result-schema':x[edit]['$ref']='different'
+   elif edit=='requestBody':x[edit]['content']['application/json']['schema']['$ref']='different'
+   else:x[edit]['200']['content']={'application/json':{'schema':{'type':'string'}}}
+  cases.append((('http',stage,key),field,opedit))
+ for prop in ['handler','permission']:
+  cases.append((('field',stage,'arch_c01_4'),prop,None))
+for port,label,mutate in cases:
+ touched=[]
+ if isinstance(port,str):
+  original=getattr(prod.Catalog,port)
+  def patched(self):
+   body=original(self);before=json.dumps(body);mutate(body)
+   if json.dumps(body)!=before:touched.append(self.stage)
+   return body
+  owner=patch.object(prod.Catalog,port,patched)
+ else:
+  mode,stage,key=port;original=prod.Catalog.operation
+  def patched(self,ident):
+   from dataclasses import replace
+   op=original(self,ident)
+   if self.stage!=stage or ident!=key:return op
+   touched.append(ident)
+   if mode=='field':return replace(op,**{label:'fixture-substitute'})
+   body=op.http();mutate(body);return replace(op,_http=json.dumps(body).encode())
+  owner=patch.object(prod.Catalog,'operation',patched)
+ try:
+  with owner,contextlib.redirect_stdout(io.StringIO()):runpy.run_path(script,run_name='__main__')
+ except AssertionError:
+  assert touched
+  print(str(port),label,'killed',flush=True)
+ else:raise AssertionError(f'survived {port} {label}')
+print('all',len(cases),'separately killed')

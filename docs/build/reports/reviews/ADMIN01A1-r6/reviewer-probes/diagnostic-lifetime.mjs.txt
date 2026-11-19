@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import {resolve} from "node:path";
+import {realpathSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+const path=realpathSync(resolve("frontend/src/client.ts"));
+assert.ok(path.startsWith(realpathSync(process.cwd())+"/"));
+const {WorkbenchClient}=await import(pathToFileURL(path));
+console.log("import",path);
+for(const disposition of ["close","reset"]){
+ let started,controller,settled=false,cancelled=false,notices=0;
+ const entered=new Promise(r=>started=r);
+ const c=new WorkbenchClient("synthetic","synthetic",async()=>new Response(new ReadableStream({
+  pull(stream){controller=stream;started()},
+  cancel(){cancelled=true}
+ },{highWaterMark:0}),{status:503,headers:{"Content-Type":"application/problem+json"}}),{stage:"O208",version:"fixture"});
+ c.onAuthorityChange(()=>notices++);
+ const completion=c.registration().then(()=>assert.fail("unexpected success"),e=>{settled=true;return e.status});
+ await entered;
+ if(disposition==="close")c.close();
+ else c.reset("replacement","replacement");
+ await new Promise(r=>setImmediate(r));
+ console.log(disposition,{cancelled,settled,notices});
+ if(!cancelled)controller.close();
+ console.log("settled status after cleanup",await completion);
+}

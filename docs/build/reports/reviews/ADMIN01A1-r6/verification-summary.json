@@ -1,0 +1,25 @@
+{
+  "reviewed_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+  "make_test_exit": 0,
+  "full_runner_exit": 0,
+  "make_lint_exit": 0,
+  "default_teardown_exit": 0,
+  "python_passed": 2047,
+  "python_time_s": 940.6,
+  "pg_selected_and_executed": 334,
+  "node_passed": 34,
+  "chromium_passed": 4,
+  "full_suites_skipped": 0,
+  "compressed_shell_bytes": [
+    87765,
+    87766,
+    87767
+  ],
+  "depth_128_call_s": 2.65,
+  "depth_128_total_s": 4.05,
+  "source_associations": 1434,
+  "projector_mutations_detected": 44,
+  "original_findings_sha256": "71bfda1125fcffdaafd16e92928d97d0a683829031e14178d34392ac12f203cb",
+  "verdict": "FAIL",
+  "at": "2026-11-19T05:00:20Z"
+}

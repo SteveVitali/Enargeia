@@ -1,0 +1,42 @@
+import hashlib,json,subprocess as sp
+from pathlib import Path
+r=Path('/Users/stevenvitali/Enargeia')
+root=Path.cwd()
+base=Path('docs/build/reports/repairs/ADMIN01A1-r4')
+a=r/base
+load=lambda p:json.loads(p.read_bytes())
+sha=lambda d:hashlib.sha256(d).hexdigest()
+m=load(a/'artifacts.json');orig=load(a/'author-artifacts.json')
+handoff=load(a/'repair4-handoff.json')
+assert sha((a/'author-artifacts.json').read_bytes())==handoff['artifact_inventory_sha256']
+assert m['archive_sha256']==handoff['archive_sha256']
+look={x['path']:x for x in orig['artifacts']}
+assert len(look)==len(orig['artifacts'])==len(m['artifacts'])==m['count']==111
+checked=set(); total=0
+def candidate(n):
+ p=Path(n)
+ assert not p.is_absolute() and '..' not in p.parts and 'private' not in p.parts
+ return a/p
+for e in m['artifacts']:
+ path=e['path'];record=e['artifact_path'];assert path not in checked
+ checked.add(path)
+ # Root retains original path and maps it to the stored artifact_path.
+ p=candidate(record)
+ d=p.read_bytes();h=sha(d)
+ entry=look[path]
+ assert (len(d),h)==(e['bytes'],e['sha256'])==(entry['bytes'],entry['sha256'])
+ total+=len(d)
+assert total==m['total_bytes']
+ad=load(root.parent/'admission.json');named=[]
+for e in ad['actual_additional_items']:
+ if '(root custody;' in e['source'] or '(after original findings only)' in e['source']:
+  path=e['source'].split(' (')[0];d=(r/path).read_bytes()
+  assert (len(d),sha(d))==(e['bytes'],e['sha256'])
+  named.append(path)
+pinfile=(a/'product-freeze.sha256').read_bytes();assert sha(pinfile)==handoff['product_manifest_sha256']
+for line in pinfile.decode().splitlines():
+ h,path=line.split(maxsplit=1)
+ assert sha((root/path).read_bytes())==sha(sp.check_output(['git','show','HEAD:'+path]))==h
+prior=root/'docs/build/reports/reviews/ADMIN01A1-r4';meta=load(prior/'artifacts.json')
+print('PR30 archive entries verified',len(checked),'bytes',total,'original manifest verified, seven final product hashes verified, scheduled author/interrupted files verified',len(named))
+print('prior manifest structure',type(meta).__name__,list(meta)[:10] if isinstance(meta,dict) else list(meta[0]))

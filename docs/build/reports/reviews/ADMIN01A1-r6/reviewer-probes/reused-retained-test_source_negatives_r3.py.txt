@@ -1,0 +1,36 @@
+import json
+from pathlib import Path
+from dataclasses import replace
+import pytest
+from engine.admin.admin01a1 import reader as prod
+from .test_reader import reader
+
+@pytest.mark.parametrize("index",[0,1,2])
+def test_authorization_case_has_exact_source_refusal_and_permitted_neighbor(index,reader,monkeypatch):
+    p,fetch=reader
+    doc=Path(__file__).resolve().parents[4]/"docs/design/engine-phase2/E201-journeys.json"
+    row=json.loads(doc.read_bytes())["authorization_negative_cases"][index]
+    key=row["operation_id"] if index<2 else "e201_ops_2"
+    target=row["operation_id"] if index==2 else None
+    book=prod.catalog()
+    operations={key,"arch_c01_4"}|({target} if target else set())
+    grant=p.scope=replace(p.scope,operations=frozenset(operations),permissions=frozenset(book.operation(i).permission for i in operations))
+    p.visible_capabilities=lambda _:frozenset(r["id"] for r in book.manifest()["capabilities"] if any(x in r["operation_ids"] for x in operations))
+    p.proof=None
+    subject=prod.Subject(actor="independent-reviewer",selected_operation=target,selected_scope=(grant.principal_id,grant.tenant_id,grant.realm,grant.purpose))
+    p.subjects[key]=subject
+    assert key.encode() in fetch().content
+    if index==1:p.subjects[key]=replace(subject,actor=grant.principal_id)
+    else:p.scope=replace(grant,permissions=grant.permissions-{book.operation(target or key).permission})
+    orig=prod.require_operation
+    seen=[]
+    def guarded(scope,op,stored):
+        try: orig(scope,op,stored)
+        except prod.ReadFailure as err:
+            if op.id==key:seen.append((err.guard,err.status))
+            raise
+        if op.id==key:pytest.fail("forbidden registration before serialization")
+    monkeypatch.setattr(prod,"require_operation",guarded)
+    reply=fetch()
+    assert reply.status_code==200 and b"arch_c01_4" in reply.content
+    assert seen and set(seen)=={(row["expected_guard"],row["expected_status"])}

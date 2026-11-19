@@ -1,0 +1,62 @@
+from pathlib import Path
+import subprocess as sp, os, sys
+root=Path.cwd()
+copy=root/'.venv/review3/copy'
+assert copy.is_relative_to(root)
+identity='engine/foundation/fund03/identity.py'
+reader='engine/admin/admin01a1/reader.py'
+generation='tests/engine/foundation/fund03/test_generation_transitions.py::'
+mailbox='tests/engine/foundation/fund03/test_mailbox_evidence.py::'
+read='tests/engine/admin/admin01a1/test_reader.py::'
+harness='tests/conftest.py'
+pg='tests/test_pg_teardown.py::'
+program="""from pathlib import Path
+import sys,importlib,pytest
+p=Path.cwd()
+for name in ('engine','engine.foundation.fund03.identity','engine.admin.admin01a1.reader','tests.conftest'):
+ m=importlib.import_module(name)
+ assert Path(m.__file__).resolve().is_relative_to(p),(name,m.__file__)
+print('verified imports under',p,flush=True)
+sys.exit(pytest.main(sys.argv[1:]))
+"""
+env=dict(os.environ,PYTHONPATH=str(copy),PYTHONDONTWRITEBYTECODE='1',UV_OFFLINE='1')
+def check(label,path,transform,tests,needle=None):
+ original=(root/path).read_text()
+ new=transform(original)
+ f=copy/path
+ try:
+  assert f.read_text()==original
+  f.write_text(new)
+  pr=sp.run([sys.executable,'-B','-c',program,'-q','--tb=line','--show-capture=no',*tests],env=env,cwd=copy,text=True,stdout=sp.PIPE,stderr=sp.STDOUT)
+  lines=pr.stdout.splitlines()
+  print(label,pr.returncode,lines[0],lines[-1],flush=True)
+  for line in lines:
+   line=__import__("re").sub(r"mbx_[A-Za-z0-9_-]+", "[fixture mailbox omitted]", line)
+   if ('Failed:' in line or 'Error:' in line or 'assert ' in line) and len(line)<650:print(line,flush=True)
+  assert pr.returncode==(0 if needle is None else 1) and (needle is None or needle in pr.stdout)
+ finally: f.write_text(original)
+def old(p):return lambda _:sp.check_output(['git','show','4fa511c3:'+p],text=True)
+def replace(a,b):
+ def edit(s):
+  assert s.count(a)==1,a
+  return s.replace(a,b)
+ return edit
+first=generation+'test_generation_preflight_precedes_first_write'
+before=generation+'test_plan_requires_each_credentials_own_pretransition_generation'
+pure=mailbox+'test_mailbox_resolver_checks_proof_without_redeeming'
+policy=read+'test_missing_policy_fact_refuses_before_lookup_or_release'
+for label,path,name in [('first',identity,first),('survivors',identity,before),('proof',identity,pure),('policy',reader,policy)]:
+ check(label+' final',path,lambda s:s,[name])
+for label,path,name,needle in [('first',identity,first,'first shared write'),('survivors',identity,before,'DID NOT RAISE'),('proof',identity,pure,'AssertionError'),('policy',reader,policy,'AttributeError')]:
+ check(label+' before',path,old(path),[name],needle)
+for f in ['principal_generation','tenant_generation']:
+ # Individual comparison and exact-type guards are distinct. Planner-only tests use an unindexed row.
+ other='owner_generation' if f.startswith('principal') else 'tenant_generation'
+ for label,expr,repl in [('value','or cred.'+f+' != '+other,'or False'),('type','type(cred.'+f+') is not int','False')]:
+  check(f+' '+label,identity,replace(expr,repl),[before],'DID NOT RAISE')
+check('unindexed evidence',identity,replace(' or self._challenge_by_verifier.get(verifier) != request_id',''),[pure+'[verifier_index]'],'AssertionError')
+check('missing method',identity,replace('ev.get("method") != "single_use_mailbox_challenge"','False'),[pure+'[method_absent]'],'AssertionError')
+check('missing lineage',reader,replace('("policy_permits", "lineage_complete", "retention_permits")','("policy_permits", "retention_permits")'),[policy+'[initial-lineage_complete]'],'lookup reached')
+nodes=[pg+'test_session_removes_its_container_and_anonymous_volumes',pg+'test_external_server_never_touches_docker']
+check('B35 final',harness,lambda s:s,nodes)
+check('B35 remove --volumes',harness,replace('"rm", "--force", "--volumes", container','"rm", "--force", container'),nodes,'AssertionError')
