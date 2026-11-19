@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T00:28:37Z
+updatedAt:       2026-11-19T01:31:53Z
 ```
 
 ## OPEN FINDINGS
@@ -335,3 +335,5 @@ updatedAt:       2026-11-19T00:28:37Z
 - 2026-11-19T00:31:32Z — ADMIN01A1 repair — review: fresh repair3 runtime attested before implementation release: codex-cli/gpt-6.2-astra/headless, high configured, effective828400, thread01a1f136-0763-7051-8069-d204157b978b; server effort unverified. Startup approved r2 at3333e1c5, admission660059 <700000, no compaction. Disk31373475840 bytes and Docker29.1.3 ready. Root releases after these records validate/push; full implement-spec R3-01–08, fresh recheck and separate blind full97cb..final audit remain before ADMIN01A2. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T00:34:48Z — ADMIN01A1 repair — review: repair3 stopped during recovery at peak94124, before product edits/tests, because it declined full vulnerable/guard-disabled redemption proof for R3-01/02. Root accepts its proposed pure owner validation/preparation tests plus fixed-path no-effect sentinels and valid positives. Each new validation must remain removal-sensitive at a no-effects boundary; fixed-path instrumentation verifies production wiring. Any unexecuted baseline proof is explicitly limited, not claimed. No unsafe execution or waived guard-test obligation required. Same worker/thread resumes within700k, full eight-item scope and all implement-spec duties retained. Extra2000 clarification reserve makes estimate662219 including8percent margin. Separate independent recheck/audit still adjudicate evidence. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T01:31:53Z — ADMIN01A1 repair — review: round-three authored R3-01–08 repairs on PR #26 to main, code e7e43d07c428ad219fa1acbb422be5413f36c127, ADR-039. Ordinary reset preflights generation dependencies, proof lookup is shared, missing account state fails closed, idle expiry is inclusive, unknown policy returns 503, registration scope loss notifies and stops, list/epoch bounds and actual stylesheet readiness verified. **Verify:** 1977 Python including 334 PG, 29 Node, four Chromium, clean detached lint, real default B35 teardown, 43 copy controls, all three source stages. R3-01/02 use the accepted pure-removal/fixed-path method. Tree 0/11 known and both full history checks 0/0. ci: pass #26@e7e43d0 (check 44436954520). Existing debt and REVIEW hold retained. Fresh affected recheck and separate blind 97cb4401..final audit remain due before ADMIN01A2. Layer fixture-verified for A1, injected composed positives engineered only. · harness: codex-cli/gpt-6.2-astra/headless

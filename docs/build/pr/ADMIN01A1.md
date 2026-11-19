@@ -176,3 +176,13 @@ The isolated service used linux/amd64 postgis/postgis:18-3.6@sha256:4a43e3c3e5d5
 Final clean detached make lint passed Ruff and formatting (179 files), strict mypy (81 sources), generated wire equality, TypeScript and ESLint. The removed worktree had its own locked offline environment. B35 teardown, session/realm behavior, valid concurrent replacement and exact source checks are recorded above.
 
 The earlier no-pull Docker attempt returned 125 before creating a container. The pinned image was then installed. The first full run on the earlier test freeze was intentionally interrupted (make process -15, wrapper 241) after a pure test gained the extra row-identity assertion. The runner confirmed its own container absent. Neither is counted green. The earlier 150-case Python and 29-case Node targeted passes, the exploratory delayed-CSS check and clean intermediate lint are separate from the final results.
+
+### Round-three worker close · 2026-11-19T01:31:53Z
+
+[PR #26](https://github.com/SteveVitali/Enargeia/pull/26) targets main with code commit e7e43d07c428ad219fa1acbb422be5413f36c127. The provider head and pushed branch matched the tested commit. The stack boundary read at 2026-11-19T01:31:36Z reported ci: pass #26@e7e43d0 (check 44436954520). The tree validator found zero violations and the 11 known superseded-parent 115 warnings. Both 7160dd7..e7e43d07 and 97cb4401..e7e43d07 passed with zero violations and zero warnings. PRs 23, 24 and 25 remain their original merged records.
+
+This records-only closeout receives its own pushed-head CI check. The coordinator retains the review hold for the fresh affected recheck and separate blind audit across the entire 97cb4401..final range. Layer fixture-verified for A1, injected composed positives engineered only.
+
+Closed: 2026-11-19T01:31:53Z
+Harness: codex-cli/gpt-6.2-astra/headless
+Runtime: same repair3 thread, high configured, effective window 828400, pre-close observed peak 453697 as of 2026-11-19T01:31:46Z. Revised complete-run estimate 662219 within the 700000 ceiling. Server-side effort and billed usage are independently unverified.
