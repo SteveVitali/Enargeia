@@ -6,7 +6,32 @@
   "full_run_stop_limit": 700000,
   "context_window": 872000,
   "role": "ADMIN01A1 full implement-spec repair5",
-  "phase": "admitted; actual runtime attestation pending",
-  "actual_window_attestation_pending": true,
-  "admission_total": 683669
+  "phase": "runtime attested; release after committed validation/push",
+  "actual_window_attestation_pending": false,
+  "admission_total": 683669,
+  "coordinator_harness": "codex-desktop/model-not-exposed/coordinator",
+  "runtime_attestation": {
+    "at": "2026-11-19T05:06:36Z",
+    "startup": {
+      "at": "2026-11-19T05:05:48Z",
+      "cwd": "/Users/stevenvitali/Enargeia",
+      "branch": "stevenvitali/enargeia-v09-admin01a-r2",
+      "head": "e40269f5b53ff3a0eda088513319b10e847c0021",
+      "runtime": "codex-cli/gpt-6.2-astra/headless",
+      "model_reported": "gpt-6.2-astra",
+      "effort_configured": "high",
+      "server_effort_independently_verified": false,
+      "window_configured": 872000,
+      "observed_effective_window": 828400,
+      "auto_compact_configured": 800000,
+      "peak_observed": 40906,
+      "awaiting_release": true
+    },
+    "thread": "01a1f231-efe8-7892-8706-7be0c462fd9d",
+    "observed_window": 828400,
+    "peak_at_observation": 57156,
+    "disk_available_bytes": 12250243072,
+    "docker": "29.1.3",
+    "server_effort_independently_verified": false
+  }
 }
