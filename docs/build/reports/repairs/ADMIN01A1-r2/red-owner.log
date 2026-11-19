@@ -1,0 +1,73 @@
+FFFFF.FFF..F                                                             [100%]
+=================================== FAILURES ===================================
+E   AssertionError: ineligible owner reached real verifier
+    assert 'pbkdf2_sha256$1000000$VKfk0ANYb4DcBfuOjESfhG$aHpkRqJvGYuXpMTxqGew0rxYXpD8mLeGutQ4bCmVYDw=' is None
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /signin
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 150, in bound
+    return _account(request)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/accounts.py", line 216, in act
+    grant = identity.login(data["email"], data["password"], now, client)
+  File "/Users/stevenvitali/Enargeia/engine/foundation/fund03/identity.py", line 474, in login
+    ok = passwords.verify_password(password, encoded, upgraded.append)  # outside the lock
+  File "/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py", line 49, in checked
+    assert encoded is None, "ineligible owner reached real verifier"
+AssertionError: ineligible owner reached real verifier
+assert 'pbkdf2_sha256$1000000$VKfk0ANYb4DcBfuOjESfhG$aHpkRqJvGYuXpMTxqGew0rxYXpD8mLeGutQ4bCmVYDw=' is None
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:49: AssertionError: ineligible owner reached real verifier
+E   AssertionError: ineligible owner reached real verifier
+    assert 'pbkdf2_sha256$1000000$lD08vtcGP7NjCz4W4plLto$DnFnqjlEJjddqvSMZs3is8mILggYXC+XKAD+In+YQL4=' is None
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /signin
+Traceback (most recent call last):
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/Users/stevenvitali/Enargeia/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 150, in bound
+    return _account(request)
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/stevenvitali/Enargeia/engine/admin/admin01a1/accounts.py", line 216, in act
+    grant = identity.login(data["email"], data["password"], now, client)
+  File "/Users/stevenvitali/Enargeia/engine/foundation/fund03/identity.py", line 474, in login
+    ok = passwords.verify_password(password, encoded, upgraded.append)  # outside the lock
+  File "/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py", line 49, in checked
+    assert encoded is None, "ineligible owner reached real verifier"
+AssertionError: ineligible owner reached real verifier
+assert 'pbkdf2_sha256$1000000$lD08vtcGP7NjCz4W4plLto$DnFnqjlEJjddqvSMZs3is8mILggYXC+XKAD+In+YQL4=' is None
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:49: AssertionError: ineligible owner reached real verifier
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-mailbox]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-mailbox]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_ordinary_reset_request_suppresses_ineligible_delivery[role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-mailbox]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[True-role]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]
+9 failed, 3 passed in 2.21s

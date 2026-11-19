@@ -1,0 +1,38 @@
+import {resolve} from "node:path";
+import {fileURLToPath,pathToFileURL} from "node:url";
+import {readFileSync,writeFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import assert from "node:assert/strict";
+const dir=fileURLToPath(new URL(".",import.meta.url)), w=resolve(dir,"verification"), path=resolve(w,"frontend/src/client.ts"), data=readFileSync(path,"utf8");
+const current="capability and registration reads share one current opaque epoch",visible="visible generation makes a second physical registration read",notify="a capability epoch transition invalidates dependent views",reentrant="an authority subscriber can close",media="only declared Problem media",overlap="overlapping registration polls share",older="a retired read cannot detach";
+const flag=(expr)=>'(console.info("REACHED",import.meta.url), ('+expr+'))';
+const cases=[
+ ["capability epoch","result.body.policy_epoch !== this.policyEpoch",flag('path === "/workbench/registration" && result.body.policy_epoch !== this.policyEpoch'),current],
+ ["retire other reads","const previous = this.policyEpoch;\n      this.retireReads();","const previous = this.policyEpoch;\n      "+flag("false")+";",current],
+ ["retire observations","this.observations.clear();",flag("false")+";",current],
+ ["detach registration","this.registrations.clear();",flag("false")+";",older],
+ ["shared result","if (pending) return pending;","if ("+flag("false && pending")+") return pending;",overlap],
+ ["old completion","if (pool.get(path) === read) pool.delete(path);","if ("+flag("true")+") pool.delete(path);",older],
+ ["visibility transport","if (fresh) this.retireReads();","if ("+flag("false && fresh")+") this.retireReads();",visible],
+ ["visibility notification","fresh = true;","fresh = "+flag("false")+";",visible],
+ ["poll forwarding","read(fresh)","read("+flag("false")+")",visible],
+ ["error media","media === capabilityRead.problem",flag("media === capabilityRead.problem || media === capabilityRead.response"),media],
+ ["stale-read status",'throw new ReadError(409, "Read superseded. Refresh current access.");','throw new ReadError('+flag("401")+', "retired");',notify],
+ ["invalidate subscriptions",'if (previous !== undefined)','if ('+flag("false")+')',notify],
+ ["unsubscribe",'() => this.authorityEvents.removeEventListener("change", clear)','() => '+flag('false'),notify],
+ ["session after notification",'this.authorityEvents.dispatchEvent(new Event("change"));\n      current();','this.authorityEvents.dispatchEvent(new Event("change"));\n      '+flag("false")+";",reentrant],
+];
+let failed=0;
+for(const [name,old,replacement,test] of cases){
+ assert.equal(data.split(old).length,2,name);
+ try {
+   writeFileSync(path,data.replace(old,replacement));
+   const probe=spawnSync(process.execPath,["--test","--test-name-pattern",test,"tests/client.test.ts"],{cwd:resolve(w,"frontend"),encoding:"utf8",timeout:20000});
+   const out=probe.stdout+probe.stderr;
+   const reached=out.includes("REACHED "+pathToFileURL(path).href) || out.includes("REACHED "+pathToFileURL(path.replace("/tmp/","/private/tmp/")).href);
+   const killed=probe.status===1 && out.includes("✖") && !out.includes("SyntaxError") && reached;
+   console.log(name,"module",pathToFileURL(path).href,"reached",reached,"exit",probe.status,"verified",killed);
+   if(!killed){failed++;writeFileSync(resolve(dir,"client-control-"+name.replaceAll(" ","-")+".log"),out);}
+ }finally{writeFileSync(path,data);}
+}
+process.exitCode=failed?1:0;

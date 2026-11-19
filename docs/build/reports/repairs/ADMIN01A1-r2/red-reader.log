@@ -1,0 +1,64 @@
+FF.FFFFFFFFFF....FFFFFFFF                                                [100%]
+=================================== FAILURES ===================================
+E   Failed: metadata lookup reached
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:482: Failed: metadata lookup reached
+E   Failed: metadata lookup reached
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:482: Failed: metadata lookup reached
+E   Failed: metadata lookup reached
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:482: Failed: metadata lookup reached
+E   Failed: metadata lookup reached
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:482: Failed: metadata lookup reached
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:506: Failed: forbidden operation passed the release predicate
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[True]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[17]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[epoch]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[value4]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-later_chunk]
+20 failed, 5 passed, 46 deselected in 6.32s

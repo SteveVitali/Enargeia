@@ -1,0 +1,30 @@
+from pathlib import Path
+import subprocess,os,hashlib,json
+d=Path(__file__).resolve().parent;w=(d/'verification').resolve();py=w/'.venv/bin/python'
+env={**os.environ,'PYTHONPATH':str(w),'UV_PROJECT_ENVIRONMENT':str(w/'.venv'),'PYTHONDONTWRITEBYTECODE':'1'}
+files=['engine/foundation/fund03/identity.py','engine/admin/admin01a1/reader.py']
+contents={p:(w/p).read_bytes() for p in files}
+try:
+ for f in files:
+  (w/f).write_bytes(subprocess.check_output(['git','show','3f15f864:'+f],cwd=w))
+  for cache in (w/f).parent.glob('__pycache__/'+Path(f).stem+'.*.pyc'):cache.unlink()
+ script="""
+import pytest,sys
+from pathlib import Path
+from engine.admin.admin01a1 import reader
+from engine.foundation.fund03 import identity
+root=Path.cwd()
+for module in (identity,reader):
+ print('verified baseline import',module.__file__)
+ assert Path(module.__file__).resolve().is_relative_to(root)
+sys.exit(pytest.main(['-q','--tb=line','--show-capture=no',*sys.argv[1:]]))
+"""
+ for name,args in [('owner',['tests/engine/admin/admin01a1/test_owner_eligibility.py']),('reader',['tests/engine/admin/admin01a1/test_reader.py','-k','malformed_epoch_refuses or malformed_actor_at or grant_fact_types or stored_deciding_fact or epoch_rechecked or malformed_current_proof'])]:
+  p=subprocess.run([str(py),'-c',script,*args],cwd=w,env=env,capture_output=True,text=True)
+  assert p.returncode==1 and 'failed' in p.stdout
+  (d/('baseline-final-'+name+'.log')).write_text(p.stdout+p.stderr)
+  print(name,p.stdout.splitlines()[-1])
+finally:
+ for f,v in contents.items():
+  (w/f).write_bytes(v)
+  for cache in (w/f).parent.glob('__pycache__/'+Path(f).stem+'.*.pyc'):cache.unlink()

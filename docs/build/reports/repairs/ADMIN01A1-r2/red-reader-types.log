@@ -1,0 +1,37 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+E   Failed: malformed grant reached lookup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:537: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:537: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:537: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:537: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:537: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:537: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:537: Failed: malformed grant reached lookup
+E   Failed: DID NOT RAISE ReadFailure
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:560: Failed: DID NOT RAISE ReadFailure
+E   Failed: DID NOT RAISE ReadFailure
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:560: Failed: DID NOT RAISE ReadFailure
+E   Failed: DID NOT RAISE ReadFailure
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:560: Failed: DID NOT RAISE ReadFailure
+E   Failed: DID NOT RAISE ReadFailure
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_reader.py:560: Failed: DID NOT RAISE ReadFailure
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_id]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[tenant_id]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_scope_ref]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[purpose]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[realm]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[operations]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[permissions]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_ops_2-operation]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_precondition_read-scope]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_authoring_read-kind]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[sem_c07_6-subject]
+11 failed, 71 deselected in 2.64s

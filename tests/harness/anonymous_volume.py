@@ -26,19 +26,23 @@ def test_observe_owned_mount(request, monkeypatch):
     plugin = request.config.pluginmanager.get_plugin("conftest")
     assert Path(plugin.__file__).resolve() == Path(os.environ["PROBE_HARNESS"])
     original = plugin._docker
+    created = []
     def observed(*args):
-        result = original(*args)
         if args[0] == "run":
             assert "--mount" not in args and "--volume" not in args and "-v" not in args
-            mounts = json.loads(original("inspect", "--format", "{{json .Mounts}}", result))
-            data, = mounts
-            assert data["Type"] == "volume" and data["Destination"] == "/var/lib/postgresql"
-            name = data["Name"]
-            assert original("volume", "inspect", "--format", "{{.Name}}", name) == name
-            Path(os.environ["PROBE_RECORD"]).write_text(json.dumps([result, data["Name"]]))
-        return result
+        elif args[0] == "port":
+            created.append(args[1])  # The fixture has entered its owning finally block.
+        return original(*args)
     monkeypatch.setattr(plugin, "_docker", observed)
     assert request.getfixturevalue("pg_dsn")
+    # The fixture now owns cleanup even if mount inspection or the evidence write fails.
+    container, = created
+    mounts = json.loads(original("inspect", "--format", "{{json .Mounts}}", container))
+    data, = mounts
+    assert data["Type"] == "volume" and data["Destination"] == "/var/lib/postgresql"
+    name = data["Name"]
+    assert original("volume", "inspect", "--format", "{{.Name}}", name) == name
+    Path(os.environ["PROBE_RECORD"]).write_text(json.dumps([container, name]))
 """
 
 

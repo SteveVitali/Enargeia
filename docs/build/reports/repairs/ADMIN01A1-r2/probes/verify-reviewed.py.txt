@@ -1,0 +1,17 @@
+from pathlib import Path
+import subprocess,sys,time,hashlib,json
+d=Path(__file__).resolve().parent
+def equal():
+ m=json.loads((d/'freeze.json').read_text())
+ for p,h in m.items():assert hashlib.sha256(Path(p).read_bytes()).hexdigest()==h,p
+equal()
+# Wait for the earlier owned tmpfs suite's finalizer before allocating another PG server.
+previous='Confirmed removed b640365e1e479e21e29587a1277b77b049d5a1acada1c507e1154dd694ac9dd3'
+end=time.monotonic()+3600
+while previous not in (d/'pg-status.log').read_text():
+ if time.monotonic()>end:raise RuntimeError('previous teardown not confirmed')
+ time.sleep(3)
+equal()
+r=subprocess.run([sys.executable,str(d/'run-pg.py'),'reviewed-full-test.log'])
+equal()
+sys.exit(r.returncode)

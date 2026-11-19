@@ -1,0 +1,74 @@
+import json,sys,os,hashlib,contextlib,copy,runpy,io
+from pathlib import Path
+from unittest.mock import patch
+from engine.admin.admin01a1 import catalog as mod
+root=Path.cwd();assert Path(mod.__file__).resolve()==root/'engine/admin/admin01a1/catalog.py'
+doc={};swaps=0
+def raw(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'))
+def collect(stage,d):
+ doc[stage]=copy.deepcopy(d)
+script=Path(os.environ['SOURCE_ORACLE']).read_text()
+exec(compile(script.replace(' c=product.catalog(stage)',' collect(stage,d)\n c=product.catalog(stage)'),'<raw-stage-oracle>','exec'))
+def substitute_at(path,x):
+ node=x
+ for k in path[:-1]:node=node[k]
+ key=path[-1];old=node[key]
+ if type(old) is str:node[key]=old+'-different'
+ elif type(old) is bool:node[key]=not old
+ elif type(old) is int:node[key]=old+1
+ elif old is None:node[key]='different'
+ else:raise ValueError((path,type(old)))
+def leaves(v,p=()):
+ if isinstance(v,dict):
+  for k,x in v.items():yield from leaves(x,(*p,k))
+ elif isinstance(v,list):
+  for i,x in enumerate(v):yield from leaves(x,(*p,i))
+ else:yield p
+def exercise(obj,method,get,expected,paths):
+ global swaps
+ original=getattr(type(obj),method)
+ assert raw(get())==raw(expected)
+ for ptr in paths:
+  hit=[]
+  def mutated(self,*a):
+   v=original(self,*a);substitute_at(ptr,v);hit.append(1);return v
+  with patch.object(type(obj),method,mutated):
+   actual=getattr(obj,method)()
+   assert hit==[1] and raw(actual)!=raw(expected)
+  swaps+=1
+for stage,d in doc.items():
+ start=swaps
+ c=mod.catalog(stage);book,api,schema=[d[k] for k in ['E201-capabilities','E201-openapi','E201-contracts']]
+ # Reconcile exact byte hashes independently, including the source catalog's non-operation keys.
+ index=json.loads((root/'docs/build/planning/v09/effective-index.json').read_bytes())['files']
+ ids={}
+ for e in index:
+  n=Path(e['path']).stem
+  if n in [*d,'O207-owner-overlay','O208-owner-overlay']:
+   assert hashlib.sha256((root/e['path']).read_bytes()).hexdigest()==e['original_sha256']
+   ids[n]={k:e[k] for k in ('path','original_sha256','effective_file_sha256')}
+   if stage=='O208' and n in d:assert hashlib.sha256((json.dumps(d[n],ensure_ascii=False,indent=2)+'\n').encode()).hexdigest()==e['effective_file_sha256']
+ assert raw(c.source_identities())==raw({k:ids[k] for k in c.source_identities()}) and set(ids)==set(c.source_identities())
+ b=c.bootstrap();assert b['method']=='GET' and b['path']=='/v1/engine/capabilities' and b['owner']=='FUND05'
+ assert b['identities']==ids and b['registry']==api['x-contract-registry'] and b['authentication']==api['x-authentication'] and b['wire_schema_uri']==schema['$id']
+ exercise(c,'study_enforcement',c.study_enforcement,schema['x-study-enforcement'],list(leaves(schema['x-study-enforcement'])))
+ defs={k:schema['$defs'][k] for k in b['definitions']}
+ exercise(c,'bootstrap',c.bootstrap,b,[('definitions',k,'required',0) if 'required' in v else ('definitions',k,'oneOf',0,'$ref') for k,v in defs.items()])
+ ops={body['operationId']:(path,met,body) for path,methods in api['paths'].items() for met,body in methods.items()}
+ tests={
+ 'e201_ops_2':[('x-read-only',),('x-effect-contract','current_checks'),('responses','403','content','application/json','schema','$ref')],
+ 'e201_precondition_read':[('x-read-only',),('x-effect-contract','current_checks')],
+ 'e201_artifact_content':[('x-current-projection',)],
+ 'e201_authoring_read':[('x-kind-permissions','KnowledgeDefinition')],
+ 'e201_authoring_create':[('x-kind-permissions','StudyProtocolV1')],
+ 'e201_delivery_content':[('responses','200','headers','Content-Encoding','schema','const')],
+ 'sem_c07_4':[('x-mandatory-handler-guards',0),('responses','202','content','application/json','schema','$ref')],
+ }
+ if stage!='original':tests['sem_c07_4'].append(('x-milestone-binding',))
+ for key,pointers in tests.items():
+  path,met,body=ops[key];op=c.operation(key);expected={'method':met,'path':path,'operation':body}
+  exercise(op,'http',op.http,expected,[('operation',*p) for p in pointers])
+ manifest_paths=[('capabilities',0,k,0) for k in ('operation_ids','acceptance_tests')]+[('capabilities',0,k) for k in ('history_contract','failure_contract','source_row_selector','ui_route')]+[('resource_registry',0,k,0) for k in ('operations','resource_families','renderers')]+[('inherited_manual_duties',0,'required_columns',0),('study_protocol_binding','operations',0)]
+ exercise(c,'manifest',c.manifest,book,manifest_paths)
+ print(stage,'extra accessor substitutions detected',swaps-start)
+print('total additional controls',swaps)

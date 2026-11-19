@@ -1,0 +1,29 @@
+import os,pathlib,sys,subprocess,json,importlib
+w=pathlib.Path.cwd();sys.path.insert(0,str(w))
+from unittest.mock import patch
+import tests.conftest as fixtures
+from tests.harness.anonymous_volume import PROBE
+from types import SimpleNamespace
+import pytest,contextlib
+ns={};exec(PROBE,ns)
+# Fault only the post-create observation. No real Docker command in this control.
+created=[];rem=[]
+def docker(*args):
+ if args[0]=='run':
+  created.append('owned-double')
+  return created[-1]
+ raise RuntimeError('fixture inspect unavailable')
+m=pytest.MonkeyPatch()
+m.delenv('ENARGEIA_TEST_PG_DSN',raising=False)
+m.setenv('PROBE_HARNESS',fixtures.__file__)
+m.setattr(fixtures,'_docker',docker);m.setattr(fixtures.shutil,'which',lambda _:'/fixture/docker')
+m.setattr(fixtures.subprocess,'run',lambda args,**kw:rem.append(args))
+def obtain(_):
+ with contextlib.contextmanager(fixtures.pg_dsn.__wrapped__)():pass
+req=SimpleNamespace(config=SimpleNamespace(pluginmanager=SimpleNamespace(get_plugin=lambda _:fixtures)),getfixturevalue=obtain)
+try:ns['test_observe_owned_mount'](req,m)
+except BaseException as exc:
+ assert 'fixture inspect unavailable' in str(exc)
+else:raise AssertionError('observation fault was unreachable')
+finally:m.undo()
+print('post-create observation fault: containers started',len(created),'cleanup calls',len(rem))

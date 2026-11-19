@@ -469,3 +469,250 @@ def test_subject_eligibility_at_each_release(reader, key, change, guard, boundar
         provider.subjects[key] = revoked
         released = next(parts, None) is not None
         assert not released
+
+
+class TextSubclass(str):
+    pass
+
+
+@pytest.mark.parametrize("value", [True, 17, {}, TextSubclass("epoch"), "x" * 257])
+def test_malformed_epoch_refuses_before_metadata_lookup(reader, monkeypatch, value):
+    provider, get = reader
+    provider.scope = replace(provider.scope, policy_epoch=value)
+    monkeypatch.setattr(
+        provider, "visible_capabilities", lambda *_: pytest.fail("metadata lookup reached")
+    )
+    reply = get()
+    assert reply.status_code in {404, 503}
+    assert b'"items"' not in reply.content
+
+
+@pytest.mark.parametrize("boundary", ["initial", "buffered", "first_chunk", "later_chunk"])
+@pytest.mark.parametrize("value", [True, 17, {}, TextSubclass("independent"), "x" * 257])
+def test_malformed_actor_at_each_metadata_boundary(reader, monkeypatch, boundary, value):
+    from engine.admin.admin01a1 import reader as production
+
+    provider, get = reader
+    key = "sem_c07_6"
+    op = catalog().operation(key)
+    provider.scope = replace(
+        provider.scope,
+        operations=provider.scope.operations | {key},
+        permissions=provider.scope.permissions | {op.permission},
+    )
+    provider.visible_capabilities = lambda _: frozenset({"SEM-C07", "ARCH-C01"})
+    provider.proof = None
+    provider.subjects[key] = Subject(actor="independent")
+    assert key.encode() in get().content
+    predicate = production.require_operation
+
+    def checked(scope, operation, stored):
+        predicate(scope, operation, stored)
+        if operation.id == key and provider.subjects[key].actor is value:
+            pytest.fail("forbidden operation passed the release predicate")
+
+    monkeypatch.setattr(production, "require_operation", checked)
+
+    def invalidate():
+        provider.subjects[key] = Subject(actor=value)
+
+    if boundary == "initial":
+        invalidate()
+        response = get()
+        assert response.status_code == 200 and key.encode() not in response.content
+    elif boundary == "buffered":
+        response_method = production.RegistrationRead.response
+
+        def at_response(read):
+            invalidate()
+            return response_method(read)
+
+        monkeypatch.setattr(production.RegistrationRead, "response", at_response)
+        response = get()
+        assert response.status_code == 403 and key.encode() not in response.content
+    else:
+        monkeypatch.setattr(
+            production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64)
+        )
+        chunks = iter(get().streaming_content)
+        if boundary == "later_chunk":
+            assert len(next(chunks)) == 64
+        invalidate()
+        assert next(chunks, None) is None
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "principal_id",
+        "tenant_id",
+        "principal_scope_ref",
+        "purpose",
+        "realm",
+        "operations",
+        "permissions",
+    ],
+)
+def test_grant_fact_types_are_checked_before_metadata_lookup(reader, monkeypatch, field):
+    provider, get = reader
+    previous = getattr(provider.scope, field)
+    bad = (
+        frozenset(TextSubclass(v) for v in previous)
+        if isinstance(previous, frozenset)
+        else TextSubclass(previous)
+    )
+    provider.scope = replace(provider.scope, **{field: bad})
+    monkeypatch.setattr(
+        provider, "visible_capabilities", lambda *_: pytest.fail("malformed grant reached lookup")
+    )
+    assert get().status_code in {403, 404, 503}
+
+
+@pytest.mark.parametrize(
+    ("key", "member"),
+    [
+        ("e201_ops_2", "operation"),
+        ("e201_precondition_read", "scope"),
+        ("e201_precondition_read", "scope_tuple"),
+        ("e201_authoring_read", "kind"),
+        ("sem_c07_6", "subject"),
+    ],
+)
+def test_stored_deciding_fact_must_have_its_declared_type(reader, key, member):
+    from types import SimpleNamespace
+
+    provider, _ = reader
+    op = catalog().operation(key)
+    scope = replace(
+        provider.scope,
+        operations=provider.scope.operations | {key},
+        permissions=provider.scope.permissions | {op.permission, "engine.meaning.read"},
+    )
+    target_scope = (scope.principal_id, scope.tenant_id, scope.realm, scope.purpose)
+    positive = Subject(
+        actor="independent",
+        selected_scope=target_scope,
+        selected_operation="arch_c01_4",
+        kind="KnowledgeDefinition",
+    )
+    require_operation(scope, op, positive)
+
+    class ScopeTuple(tuple):
+        pass
+
+    invalid = {
+        "scope_tuple": replace(positive, selected_scope=ScopeTuple(target_scope)),
+        "operation": replace(positive, selected_operation=TextSubclass("arch_c01_4")),
+        "scope": replace(
+            positive, selected_scope=(TextSubclass(scope.principal_id), *target_scope[1:])
+        ),
+        "kind": replace(positive, kind=TextSubclass("KnowledgeDefinition")),
+        "subject": SimpleNamespace(actor="independent"),
+    }[member]
+    with pytest.raises(ReadFailure):
+        require_operation(scope, op, invalid)
+
+
+@pytest.mark.parametrize("boundary", ["buffered", "first_chunk", "later_chunk"])
+def test_epoch_rechecked_before_releasing_prepared_bytes(reader, monkeypatch, boundary):
+    from engine.admin.admin01a1 import reader as production
+
+    provider, get = reader
+    check = production.require_operation
+
+    def before_operation(scope, op, subject):
+        if type(scope.policy_epoch) is not str:
+            pytest.fail("malformed epoch reached operation check")
+        return check(scope, op, subject)
+
+    monkeypatch.setattr(production, "require_operation", before_operation)
+
+    def invalidate():
+        provider.scope = replace(
+            provider.scope, policy_epoch=TextSubclass(provider.scope.policy_epoch)
+        )
+
+    if boundary == "buffered":
+        method = production.RegistrationRead.response
+
+        def changed(read):
+            invalidate()
+            return method(read)
+
+        monkeypatch.setattr(production.RegistrationRead, "response", changed)
+        response = get()
+        assert response.status_code in {404, 503} and b'"items"' not in response.content
+    else:
+        monkeypatch.setattr(
+            production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64)
+        )
+        parts = iter(get().streaming_content)
+        if boundary == "later_chunk":
+            assert len(next(parts)) == 64
+        invalidate()
+        assert next(parts, None) is None
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "control",
+        "expiry_type",
+        "expiry_zone",
+        "visibility",
+        "late_visibility",
+        "scope_type",
+        "epoch_scalar",
+        "empty_permission",
+    ],
+)
+def test_malformed_current_proof_is_unavailable_before_protected_serialization(
+    reader, mount, monkeypatch, field
+):
+    from engine.admin.admin01a1 import reader as production
+
+    provider, get = reader
+    if field == "control":
+        mount.identity.control = Witness(1)
+    elif field.startswith("expiry"):
+        provider.scope = replace(
+            provider.scope,
+            expires_at=("tomorrow" if field == "expiry_type" else T0.replace(tzinfo=None)),
+        )
+    elif field == "scope_type":
+
+        class DerivedScope(GrantScope):
+            pass
+
+        from dataclasses import fields
+
+        provider.scope = DerivedScope(
+            **{f.name: getattr(provider.scope, f.name) for f in fields(GrantScope)}
+        )
+    elif field == "epoch_scalar":
+        provider.scope = replace(provider.scope, policy_epoch=chr(0xD800))
+    elif field == "empty_permission":
+        provider.scope = replace(provider.scope, permissions=provider.scope.permissions | {""})
+    else:
+        good = frozenset({"ARCH-C01"})
+        bad = frozenset({TextSubclass("ARCH-C01")})
+        provider.visible_capabilities = lambda _: (
+            bad if field == "visibility" or provider.calls > 1 else good
+        )
+
+    if field == "visibility":
+
+        def no_row_lookup(*_):
+            pytest.fail("malformed visibility reached row lookup")
+
+        monkeypatch.setattr(provider, "subject", no_row_lookup)
+    dumps = production.json.dumps
+
+    def before_bytes(value, *args, **kwargs):
+        if isinstance(value, dict) and "items" in value and "policy_epoch" in value:
+            pytest.fail("malformed proof reached protected serialization")
+        return dumps(value, *args, **kwargs)
+
+    monkeypatch.setattr(production.json, "dumps", before_bytes)
+    response = get()
+    assert response.status_code in {404, 503} and b'"items"' not in response.content

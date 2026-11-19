@@ -1,0 +1,59 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+E   assert None
+     +  where None = <function search at 0x103885800>('Request ID: req_[A-Za-z0-9_-]+', '<div role="alert" tabindex="-1" autofocus class="error" data-code="invalid_request"><a href="#account-form">Check the form fields and try again.</a></div>')
+     +    where <function search at 0x103885800> = <module 're' from '/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/re/__init__.py'>.search
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /signup
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:535: assert None
+E   assert None
+     +  where None = <function search at 0x103885800>('Request ID: req_[A-Za-z0-9_-]+', '<div role="alert" tabindex="-1" autofocus class="error" data-code="invalid_request"><a href="#account-form">Check the form fields and try again.</a></div>')
+     +    where <function search at 0x103885800> = <module 're' from '/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/re/__init__.py'>.search
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /verify
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:535: assert None
+E   assert None
+     +  where None = <function search at 0x103885800>('Request ID: req_[A-Za-z0-9_-]+', '<div role="alert" tabindex="-1" autofocus class="error" data-code="invalid_request"><a href="#account-form">Check the form fields and try again.</a></div>')
+     +    where <function search at 0x103885800> = <module 're' from '/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/re/__init__.py'>.search
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /signin
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:535: assert None
+E   assert None
+     +  where None = <function search at 0x103885800>('Request ID: req_[A-Za-z0-9_-]+', '<div role="alert" tabindex="-1" autofocus class="error" data-code="invalid_request"><a href="#account-form">Check the form fields and try again.</a></div>')
+     +    where <function search at 0x103885800> = <module 're' from '/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/re/__init__.py'>.search
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /recover
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:535: assert None
+E   assert None
+     +  where None = <function search at 0x103885800>('Request ID: req_[A-Za-z0-9_-]+', '<div role="alert" tabindex="-1" autofocus class="error" data-code="invalid_request"><a href="#account-form">Check the form fields and try again.</a></div>')
+     +    where <function search at 0x103885800> = <module 're' from '/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/re/__init__.py'>.search
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /recover
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:535: assert None
+E   assert None
+     +  where None = <function search at 0x103885800>('Request ID: req_[A-Za-z0-9_-]+', '<div role="alert" tabindex="-1" autofocus class="error" data-code="invalid_request"><a href="#account-form">Check the form fields and try again.</a></div>')
+     +    where <function search at 0x103885800> = <module 're' from '/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/re/__init__.py'>.search
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /workbench/reauth
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:535: assert None
+E   assert None
+     +  where None = <function search at 0x103885800>('Request ID: req_[A-Za-z0-9_-]+', '<div role="alert" tabindex="-1" autofocus class="error" data-code="invalid_request"><a href="#account-form">Check the form fields and try again.</a></div>')
+     +    where <function search at 0x103885800> = <module 're' from '/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/re/__init__.py'>.search
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /workbench/logout
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:535: assert None
+E   assert b'href="#sign-in-again"' in b'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initi... in. Check your details or use account recovery.</a></div>\n<a href="/signin">Sign in again</a></main></body></html>\n'
+     +  where b'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initi... in. Check your details or use account recovery.</a></div>\n<a href="/signin">Sign in again</a></main></body></html>\n' = <HttpResponse status_code=401, "text/html; charset=utf-8">.content
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Unauthorized: /workbench/reauth
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_mount.py:548: assert b'href="#sign-in-again"' in b'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initi... in. Check your details or use account recovery.</a></div>\n<a href="/signin">Sign in again</a></main></body></html>\n'
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[requestSignup-/signup-0-account-form]
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[verifyMailbox-/verify-0-account-form]
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[createSession-/signin-0-account-form]
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[requestRecovery-/recover-0-account-form]
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[completeRecovery-/recover-1-password-form]
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[reauthenticate-/workbench/reauth-0-account-form]
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[endSession-/workbench/logout-0-account-form]
+FAILED tests/engine/admin/admin01a1/test_mount.py::test_lost_session_error_links_to_the_present_signin_control
+8 failed, 40 deselected in 0.97s

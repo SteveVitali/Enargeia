@@ -1,0 +1,37 @@
+import json,os,subprocess,sys,hashlib,time
+from pathlib import Path
+d=Path(__file__).resolve().parent; w=(d/'verification').resolve()
+env={**os.environ,'PYTHONPATH':str(w),'UV_PROJECT_ENVIRONMENT':str(w/'.venv'),'npm_config_offline':'true','FORCE_COLOR':'0'}
+end=time.monotonic()+600
+while not (d/'reviewed-mutants-python.log').exists() or 'stepup-live-verifier' not in (d/'reviewed-mutants-python.log').read_text():
+ if time.monotonic()>end:raise RuntimeError('Python control run unfinished')
+ time.sleep(1)
+frontend=w/'frontend';shell=frontend/'tests/shell.spec.ts';base=shell.read_bytes()
+mod='from pathlib import Path; import engine; from engine.admin.admin01a1 import urls; assert all(Path(m.__file__).resolve().is_relative_to(Path.cwd()) for m in (engine,urls));print(urls.__file__)'
+print(subprocess.check_output([str(w/'.venv/bin/python'),'-c',mod],cwd=w,env=env,text=True).strip(),flush=True)
+def repl(s,old,new):
+ assert s.count(old)==1,(old,s.count(old))
+ return s.replace(old,new)
+cases=[
+ ('result-wrap','src/workbench.css','p,\n.operations {','p {', '      const popup = holder.getByRole("dialog");','      console.info("REACHED result-wrap",await holder.locator("ul.operations").first().evaluate(e=>getComputedStyle(e).overflowWrap));\n', 'Received: false'),
+ ('account-target','src/workbench.css','.account > a,\n','', '    expect(bounds!.height).toBeGreaterThanOrEqual(44);','    console.info("REACHED account-target",name,bounds!.height);\n','44'),
+ ('visible-wiring','src/index.tsx','const page = await client.registration(fresh);','document.documentElement.dataset.r2Visit = String(fresh); const page = await client.registration();','          await expect.poll(() => requests).toBeGreaterThanOrEqual(2);','          console.info("REACHED visible-wiring",await holder.evaluate(()=>document.documentElement.dataset.r2Visit));\n','2'),
+ ('clear-selection','src/index.tsx','client.onAuthorityChange(() => {\n      setItems([]);\n      setSearch("");','client.onAuthorityChange(() => {\n      document.documentElement.dataset.r2Epoch = "reached";\n      setItems([]);','        await expect(search).toHaveValue("");\n        await expect(', '        console.info("REACHED clear-selection",await holder.evaluate(()=>document.documentElement.dataset.r2Epoch));\n','previous epoch selection'),
+]
+for name,rel,old,new,anchor,addition,diagnostic in cases:
+ p=frontend/rel;orig=p.read_bytes()
+ try:
+  p.write_text(repl(orig.decode(),old,new))
+  shell.write_text(repl(base.decode(),anchor,addition+anchor))
+  subprocess.run(['npm','run','build'],cwd=frontend,env=env,capture_output=True,check=True)
+  r=subprocess.run(['npx','--no-install','playwright','test','--grep','same browser account lifecycle','--reporter=line'],cwd=frontend,env=env,capture_output=True,text=True,timeout=180)
+  contents=r.stdout+r.stderr
+  import re
+  clean=re.sub(r'\x1b\[[0-9;]*[A-Za-z]','',contents)
+  markers=[line.strip() for line in clean.splitlines() if 'REACHED '+name in line and 'console.info' not in line]
+  verdict=r.returncode==1 and markers and diagnostic in clean
+  print(name,p,'reached',markers[:2],'exit',r.returncode,'verified',bool(verdict),flush=True)
+  if not verdict:(d/('browser-control-'+name+'.log')).write_text(clean)
+ finally:
+  p.write_bytes(orig);shell.write_bytes(base)
+subprocess.run(['npm','run','build'],cwd=frontend,env=env,capture_output=True,check=True)

@@ -1,0 +1,135 @@
+verified baseline import /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py
+verified baseline import /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py
+FF.FFFFFFFFFF....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                         [100%]
+=================================== FAILURES ===================================
+E   Failed: metadata lookup reached
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:483: Failed: metadata lookup reached
+E   Failed: metadata lookup reached
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:483: Failed: metadata lookup reached
+E   Failed: metadata lookup reached
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:483: Failed: metadata lookup reached
+E   Failed: metadata lookup reached
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:483: Failed: metadata lookup reached
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: forbidden operation passed the release predicate
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:512: Failed: forbidden operation passed the release predicate
+E   Failed: malformed grant reached lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:566: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:566: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:566: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:566: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:566: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:566: Failed: malformed grant reached lookup
+E   Failed: malformed grant reached lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:566: Failed: malformed grant reached lookup
+E   Failed: DID NOT RAISE ReadFailure
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:612: Failed: DID NOT RAISE ReadFailure
+E   Failed: DID NOT RAISE ReadFailure
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:612: Failed: DID NOT RAISE ReadFailure
+E   Failed: DID NOT RAISE ReadFailure
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:612: Failed: DID NOT RAISE ReadFailure
+E   Failed: DID NOT RAISE ReadFailure
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:612: Failed: DID NOT RAISE ReadFailure
+E   Failed: DID NOT RAISE ReadFailure
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:612: Failed: DID NOT RAISE ReadFailure
+E   Failed: malformed epoch reached operation check
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:625: Failed: malformed epoch reached operation check
+E   Failed: malformed epoch reached operation check
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:625: Failed: malformed epoch reached operation check
+E   Failed: malformed epoch reached operation check
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:625: Failed: malformed epoch reached operation check
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:713: Failed: malformed proof reached protected serialization
+E   TypeError: '>=' not supported between instances of 'datetime.datetime' and 'str'
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py:141: TypeError: '>=' not supported between instances of 'datetime.datetime' and 'str'
+E   TypeError: can't compare offset-naive and offset-aware datetimes
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py:141: TypeError: can't compare offset-naive and offset-aware datetimes
+E   Failed: malformed visibility reached row lookup
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:706: Failed: malformed visibility reached row lookup
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:713: Failed: malformed proof reached protected serialization
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:713: Failed: malformed proof reached protected serialization
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:713: Failed: malformed proof reached protected serialization
+E   Failed: malformed proof reached protected serialization
+/private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/tests/engine/admin/admin01a1/test_reader.py:713: Failed: malformed proof reached protected serialization
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[True]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[17]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[epoch]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[value4]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-initial]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_id]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[tenant_id]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_scope_ref]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[purpose]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[realm]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[operations]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[permissions]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_ops_2-operation]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_precondition_read-scope]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_precondition_read-scope_tuple]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_authoring_read-kind]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[sem_c07_6-subject]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[buffered]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[first_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[later_chunk]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[control]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_type]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_zone]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[visibility]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[late_visibility]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[scope_type]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[epoch_scalar]
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[empty_permission]
+43 failed, 5 passed, 46 deselected in 14.97s

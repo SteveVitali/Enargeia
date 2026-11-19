@@ -1,0 +1,21 @@
+reset-issuance /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/foundation/fund03/identity.py
+reset-issuance normal exit 0 1 passed in 0.54s
+reset-issuance changed exit 1 1 failed in 0.40s
+reset-replay /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/foundation/fund03/identity.py
+reset-replay normal exit 0 1 passed in 0.49s
+reset-replay changed exit 1 1 failed in 0.54s
+cycle /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/accounts.py
+cycle normal exit 0 1 passed in 0.28s
+cycle changed exit 1 1 failed in 0.28s
+login-csrf /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/accounts.py
+login-csrf normal exit 0 1 passed in 0.28s
+login-csrf changed exit 1 1 failed in 0.27s
+logout /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/accounts.py
+logout normal exit 0 1 passed in 0.70s
+logout changed exit 1 1 failed in 0.71s
+terms /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/accounts.py
+terms normal exit 0 1 passed in 0.17s
+terms changed exit 1 1 failed in 0.14s
+intent-session /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/accounts.py
+intent-session normal exit 0 1 passed in 0.07s
+intent-session changed exit 1 1 failed in 0.09s

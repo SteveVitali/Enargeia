@@ -1,0 +1,52 @@
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (18.713375ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (2.606084ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.529708ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.123375ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (0.707209ms)
+✔ typed refusal stops polling and preserves the safe Problem (0.748084ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (2.471833ms)
+✔ registration requires the exact associated maturity fields and records actual wait (6.158916ms)
+✔ a real state transition resets the one-minute backoff (0.49725ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (0.573375ms)
+✔ HTTP status must agree before a Problem is exposed (0.25125ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (43.497833ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.911584ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (10.70975ms)
+✔ changing only the registration version drops a late page (6.5735ms)
+✔ a missing server declaration never starts a registration read (1.703667ms)
+✔ a new current epoch discards earlier observations and in-flight reads (1.043292ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (0.425125ms)
+✔ a retired read cannot detach a new pending registration or change its failure (0.226084ms)
+✔ registration keeps its declared binding until explicit reset (0.23275ms)
+✔ capability and registration reads share one current opaque epoch (1.00225ms)
+✔ visible generation makes a second physical registration read (6.828125ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (1.528292ms)
+✔ a capability epoch transition invalidates dependent views and allows the next registration (6.210625ms)
+✖ an authority subscriber can close the session before a replacement page is published (2.556ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 548.632875
+
+✖ failing tests:
+
+test at tests/client.test.ts:805:1
+✖ an authority subscriber can close the session before a replacement page is published (2.556ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia/frontend/tests/client.test.ts:811:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

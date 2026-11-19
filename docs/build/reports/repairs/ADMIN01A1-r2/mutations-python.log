@@ -1,0 +1,34 @@
+login-before-password COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   AssertionError: ineligible owner reached real verifier verified
+login-locked-after-password COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   Failed: ineligible owner reached forbidden effect verified
+eligible-owner-role COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   AssertionError: ineligible owner reached real verifier verified
+current-mailbox-index COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 3 1 E   Failed: ineligible owner reached forbidden effect verified
+session-live-eligibility COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 2 1 E   Failed: ineligible owner reached forbidden effect verified
+minted-context-eligibility COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   AssertionError: assert None is not None verified
+reset-issuance COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   Failed: ineligible owner reached forbidden effect verified
+reset-entry COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   Failed: ineligible owner reached forbidden effect verified
+reset-commit COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   Failed: ineligible owner reached forbidden effect verified
+historical-owner COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   Failed: ineligible owner reached forbidden effect verified
+restricted-replay COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 1 1 E   Failed: ineligible owner reached forbidden effect verified
+sole-active-owner COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 3 1 E   Failed: ineligible owner reached forbidden effect verified
+absent-tenant COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 3 1 E   AttributeError: 'NoneType' object has no attribute 'state' verified
+nonclosed-tenant COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/foundation/fund03/identity.py 4 1 E   assert 401 == 200 verified
+epoch-shape COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   Failed: metadata lookup reached verified
+actor-shape COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 6 1 E   Failed: forbidden operation passed the release predicate verified
+exact-text COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 5 1 E   Failed: malformed epoch reached operation check verified
+text-length COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   Failed: metadata lookup reached verified
+unicode-scalar COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: malformed proof reached protected serialization verified
+control-bool COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: malformed proof reached protected serialization verified
+scope-type COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: malformed proof reached protected serialization verified
+grant-bindings COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   Failed: malformed grant reached lookup verified
+operation-set COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   Failed: malformed grant reached lookup verified
+permission-set COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   Failed: malformed grant reached lookup verified
+set-member-type COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: malformed grant reached lookup verified
+set-member-empty COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 8 1 E   Failed: malformed proof reached protected serialization verified
+expiry-type COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   AttributeError: 'str' object has no attribute 'utcoffset' verified
+expiry-zone COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   TypeError: can't compare offset-naive and offset-aware datetimes verified
+selected-id-type COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: DID NOT RAISE ReadFailure verified
+subject-shape COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: DID NOT RAISE ReadFailure verified
+selected-scope-members COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: DID NOT RAISE ReadFailure verified
+stored-kind COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 2 1 E   Failed: DID NOT RAISE ReadFailure verified
+visible-ids COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 0 no expected assertion RECHECK
+visible-ids-recheck COPY_SITE /private/tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/reader.py 1 1 E   Failed: malformed proof reached protected serialization verified

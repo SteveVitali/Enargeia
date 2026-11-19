@@ -1,0 +1,5 @@
+**ADMIN01A1 repair stopped during recovery. All nine findings remain open.** The coordinator released implementation at `97f98daaafb5cf416c2fb19f51d179b27da107a0`. I confirmed the frozen findings hash and the reported 828,400-token window. High effort was configured. Server-side effort was independently unverified.
+
+The blocker is the required proof for R2-01 and R2-02. I can repair the eligibility and disclosure checks, test denial through the mounted application, and instrument the first forbidden side effect so a regression fails before credential issuance or metadata release. I can’t produce runnable bypass reproductions that obtain an ineligible credential or disclose protected metadata on the vulnerable or deliberately weakened build. The assignment requires stopping if a mandatory proof would be omitted.
+
+I recorded the blocker in [progress.md](/tmp/enargeia-admin01a1-repair2-20261118T223450Z/progress.md). I made no repository changes, ran no product tests, and created no commit or PR.

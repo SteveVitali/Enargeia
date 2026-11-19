@@ -1,0 +1,46 @@
+verified mutated target /tmp/enargeia-admin01a1-repair2-20261118T223450Z/verification/engine/admin/admin01a1/catalog.py
+manifest resource-to-capability killed
+manifest manual duty title killed
+manifest alias destination killed
+manifest membership ordering killed
+study_enforcement same SG id; before killed
+guard_definitions milestone requirement killed
+kind_permissions kind permission killed
+bootstrap Problem required field killed
+('http', 'original', 'arch_c01_4') method killed
+('http', 'original', 'arch_c01_4') path killed
+('http', 'original', 'arch_c01_4') param killed
+('http', 'original', 'arch_c01_4') security killed
+('http', 'original', 'arch_c01_4') content killed
+('http', 'original', 'arch_c01_4') current checks killed
+('http', 'original', 'sem_c07_4') protocol killed
+('http', 'original', 'sem_c07_4') queued schema killed
+('http', 'original', 'sem_c07_4') request killed
+('http', 'original', 'e201_result_part_bytes') binary killed
+('field', 'original', 'arch_c01_4') handler killed
+('field', 'original', 'arch_c01_4') permission killed
+('http', 'O207', 'arch_c01_4') method killed
+('http', 'O207', 'arch_c01_4') path killed
+('http', 'O207', 'arch_c01_4') param killed
+('http', 'O207', 'arch_c01_4') security killed
+('http', 'O207', 'arch_c01_4') content killed
+('http', 'O207', 'arch_c01_4') current checks killed
+('http', 'O207', 'sem_c07_4') protocol killed
+('http', 'O207', 'sem_c07_4') queued schema killed
+('http', 'O207', 'sem_c07_4') request killed
+('http', 'O207', 'e201_result_part_bytes') binary killed
+('field', 'O207', 'arch_c01_4') handler killed
+('field', 'O207', 'arch_c01_4') permission killed
+('http', 'O208', 'arch_c01_4') method killed
+('http', 'O208', 'arch_c01_4') path killed
+('http', 'O208', 'arch_c01_4') param killed
+('http', 'O208', 'arch_c01_4') security killed
+('http', 'O208', 'arch_c01_4') content killed
+('http', 'O208', 'arch_c01_4') current checks killed
+('http', 'O208', 'sem_c07_4') protocol killed
+('http', 'O208', 'sem_c07_4') queued schema killed
+('http', 'O208', 'sem_c07_4') request killed
+('http', 'O208', 'e201_result_part_bytes') binary killed
+('field', 'O208', 'arch_c01_4') handler killed
+('field', 'O208', 'arch_c01_4') permission killed
+all 44 separately killed

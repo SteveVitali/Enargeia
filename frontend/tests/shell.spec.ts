@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { randomUUID } from "node:crypto";
@@ -57,6 +57,23 @@ const test = base.extend<{ fixture: Fixture }>({
   },
 });
 
+async function checkAccountTarget(page: Page, name: string) {
+  const link = page.getByRole("link", { name, exact: true });
+  const fontSize = () =>
+    link.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const initialFont = await fontSize();
+  for (const scale of ["100%", "200%"]) {
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size;
+    }, scale);
+    expect(await fontSize()).toBe(initialFont * (scale === "100%" ? 1 : 2));
+    const bounds = await link.boundingBox();
+    expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    expect(bounds!.width).toBeGreaterThanOrEqual(44);
+  }
+  return link;
+}
+
 for (const journey of [
   "same browser account lifecycle",
   "holder changes browser",
@@ -88,6 +105,7 @@ for (const journey of [
         "data-state",
         "accepted",
       );
+      await checkAccountTarget(start, "Enter verification code");
       const proof = await fixture.command("delivery", {
         mailbox,
         path: "/verify",
@@ -99,6 +117,7 @@ for (const journey of [
         "data-generation",
         "1",
       );
+      await checkAccountTarget(holder, "Request password-setting code");
       await holder.goto(fixture.origin + "/workbench/knowledge");
       await expect(holder).toHaveURL(/\/signin\?next=/);
       await start.goto(fixture.origin + "/signin");
@@ -113,6 +132,7 @@ for (const journey of [
       await holder
         .getByRole("button", { name: "Request password-setting code" })
         .click();
+      await checkAccountTarget(holder, "Enter password-setting code");
       const reset = await fixture.command("delivery", {
         mailbox,
         path: "/recover",
@@ -131,13 +151,19 @@ for (const journey of [
         "data-generation",
         "2",
       );
+      await checkAccountTarget(holder, "Continue");
       await holder.goto(fixture.origin + "/signin");
       await holder.getByLabel("Email").fill(mailbox);
       await holder.getByLabel("Password", { exact: true }).fill(chosen);
       await holder
         .getByRole("button", { name: "Sign in", exact: true })
         .click();
-      await holder.getByRole("link", { name: "Continue to workbench" }).click();
+      const continuation = await checkAccountTarget(
+        holder,
+        "Continue to workbench",
+      );
+      await continuation.focus();
+      await holder.keyboard.press("Enter");
       await expect(holder.getByRole("status")).toContainText("OPS01");
       const session = (await other.cookies()).find(
         (c) => c.name === "__Host-enargeia_session",
@@ -161,7 +187,15 @@ for (const journey of [
       );
       expect(api.status()).toBe(200);
       const permitted = await api.json();
-      const visible = permitted.items[0].operations[0];
+      const visible = permitted.items
+        .flatMap(
+          (item: {
+            operations: { operation_id: string; handler_owner: string }[];
+          }) => item.operations,
+        )
+        .find(
+          (op: { operation_id: string }) => op.operation_id === "arch_c01_4",
+        );
       const [shell, registration] = await Promise.all([
         holder.reload(),
         holder.waitForResponse(
@@ -189,6 +223,21 @@ for (const journey of [
         holder.getByRole("button", { name: "Open command palette" }),
       ).toBeFocused();
       await holder.setViewportSize({ width: 320, height: 800 });
+      const longID = "e201_semantic_operator_registries_post";
+      await expect(
+        holder.getByRole("listitem").filter({ hasText: longID }).first(),
+      ).toBeVisible();
+      await holder
+        .getByRole("button", { name: "Open command palette" })
+        .click();
+      const popup = holder.getByRole("dialog");
+      await expect(
+        popup.getByRole("listitem").filter({ hasText: longID }),
+      ).toBeVisible();
+      expect
+        .soft(await popup.evaluate((el) => el.scrollWidth <= el.clientWidth))
+        .toBe(true);
+      await holder.keyboard.press("Escape");
       expect(
         await holder.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -307,6 +356,40 @@ for (const journey of [
           holder.evaluate(() =>
             document.dispatchEvent(new Event("visibilitychange")),
           );
+        // Hold one transport completion across a visibility notification. Only the
+        // later physical fetch can publish the resumed observation.
+        let started!: () => void, release!: () => void;
+        const firstStarted = new Promise<void>((ok) => {
+          started = ok;
+        });
+        const held = new Promise<void>((ok) => {
+          release = ok;
+        });
+        let requests = 0;
+        await holder.route(route, async (request) => {
+          requests++;
+          if (requests === 1) {
+            started();
+            await held;
+            await request.abort().catch(() => undefined);
+          } else {
+            await request.fulfill({
+              json: { ...permitted, policy_epoch: "resumed" },
+            });
+          }
+        });
+        try {
+          await pollNow();
+          await firstStarted;
+          await pollNow();
+          await expect.poll(() => requests).toBeGreaterThanOrEqual(2);
+          await expect(holder.getByRole("status")).toHaveText(
+            "Current registration checked.",
+          );
+        } finally {
+          release();
+          await holder.unroute(route);
+        }
         for (const change of [
           { version: "different-same-stage" },
           { policy_epoch: "" },

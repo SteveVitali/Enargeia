@@ -1,0 +1,36 @@
+from pathlib import Path
+import os,sys,subprocess,json,re,ast,shutil
+w=Path.cwd();control=w.parent;copy=w/'.venv'/'r2-mutations';copy.mkdir()
+for name in ('docs','frontend','pyproject.toml'):
+ (copy/name).symlink_to(w/name)
+for f in subprocess.check_output(['git','ls-files','engine','tests'],text=True).splitlines():
+ p=copy/f;p.parent.mkdir(exist_ok=True,parents=True)
+ if f.endswith('.py'):p.write_bytes((w/f).read_bytes())
+ else:p.symlink_to(w/f)
+env=dict(os.environ,PYTHONPATH=str(copy),PYTHONDONTWRITEBYTECODE='1',UV_OFFLINE='1',UV_PROJECT_ENVIRONMENT=str(w/'.venv'))
+env.pop('ENARGEIA_TEST_PG_DSN',None)
+py=str(w/'.venv/bin/python')
+def run(args):return subprocess.run(args,cwd=copy,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+def sub(src,old,new):
+ text=src.read_text();assert text.count(old)==1;src.write_text(text.replace(old,new))
+def check(label,module,fn,path,old,new,tids,expected):
+ src=copy/path;assert src.is_file() and not src.is_symlink()
+ contents=src.read_bytes()
+ script=f'import engine,importlib,pathlib; m=importlib.import_module("{module}"); root=pathlib.Path.cwd(); assert pathlib.Path(engine.__file__).resolve()==root/"engine/__init__.py"; assert pathlib.Path(m.__file__).resolve()==root/"{path}"; print(m.__file__)'
+ idr=run([py,'-c',script]);assert idr.returncode==0,idr.stdout
+ print(label,idr.stdout.strip(),flush=True)
+ try:
+  for mutate in (False,True):
+   if mutate:sub(src,old,new)
+   result=run([py,'-m','pytest','-q','--tb=line','--show-capture=no',*tids])
+   line=' '.join(result.stdout.splitlines()[-2:]);print(label,('changed' if mutate else 'normal'),'exit',result.returncode, line[-320:],flush=True)
+   if mutate:assert result.returncode==1 and expected in result.stdout, line
+   else:assert result.returncode==0,line
+ finally:src.write_bytes(contents)
+f='tests/engine/data/data00f0/test_e1_repairs.py'
+check('delayed-parent','tests.engine.data.data00f0.test_e1_repairs','_output_after_ready',f,'process.wait(timeout=5)','output, _ = process.communicate(timeout=5)\n        return output',[f+'::test_ready_child_output_is_preserved_when_the_writer_finishes_first'],'AssertionError')
+check('teardown','tests.conftest','pg_dsn','tests/conftest.py','"rm", "--force", "--volumes", container','"rm", "--force", container',['tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes'],'AssertionError')
+f='engine/foundation/fund03/identity.py'
+check('eligible-reset','engine.foundation.fund03.identity','complete_password_reset',f,'            if self._sole_membership(principal) is None:\n                raise _refuse("proof_required", 403)\n            self._consume','            self._consume',['tests/engine/admin/admin01a1/test_mount.py::test_reset_checks_live_membership_before_commit_and_again_at_replay'],'ineligible reset reached consumption')
+f='engine/admin/admin01a1/reader.py'
+check('subject-release','engine.admin.admin01a1.reader','read_registration',f,'        for key, operation in included.items():\n            require_operation(live_scope, operation, partial(provider.subject, live_scope, key))','        # Review control: omit subject reread here.',['tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release'],'failed')

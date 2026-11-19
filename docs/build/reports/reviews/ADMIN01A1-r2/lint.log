@@ -1,0 +1,12 @@
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+177 files already formatted
+uv run mypy
+Success: no issues found in 81 source files
+uv run python tools/generate_workbench_wire.py --check
+npm --prefix frontend run lint
+
+> lint
+> tsc --noEmit && eslint src tests
+

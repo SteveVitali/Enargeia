@@ -1,0 +1,6 @@
+subject-release /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/reader.py
+subject-release normal exit 0 21 passed in 12.12s
+subject-release changed exit 1 21 failed in 11.66s
+study-stage /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/catalog.py
+study-stage normal exit 0 3 passed in 1.07s
+study-stage changed exit 1 2 failed, 1 passed in 0.87s

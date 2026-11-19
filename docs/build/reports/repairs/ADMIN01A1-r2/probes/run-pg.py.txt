@@ -1,0 +1,47 @@
+import ast, hashlib, json, os, secrets, shutil, signal, subprocess, sys, time
+from pathlib import Path
+control = Path(__file__).resolve().parent
+root = Path.cwd()
+assert root == Path('/Users/stevenvitali/Enargeia')
+def available(): return shutil.disk_usage('/System/Volumes/Data').free
+def check():
+    if available() < 5_000_000_000: raise RuntimeError('B41 free space below floor')
+def log(message):
+    at=subprocess.check_output(['date','-u','+%FT%TZ'],text=True).strip()
+    with (control/'pg-status.log').open('a') as f: print(at,message,file=f,flush=True)
+def docker(*args,env=None): return subprocess.check_output(['docker',*args],text=True,env=env).strip()
+config=ast.parse((root/'tests/conftest.py').read_bytes())
+image=next(ast.literal_eval(x.value) for x in config.body if isinstance(x,ast.Assign) and getattr(x.targets[0],'id',None)=='PG_IMAGE')
+env=os.environ.copy();env.pop('UV_PROJECT_ENVIRONMENT',None)
+env.update(UV_OFFLINE='1',npm_config_offline='true',PYTEST_ADDOPTS='--tb=line --show-capture=no')
+check()
+pw=secrets.token_hex(24)
+cid=docker('run','--pull=never','--detach','--rm','--platform','linux/amd64','--env','POSTGRES_PASSWORD','--mount','type=tmpfs,destination=/var/lib/postgresql,tmpfs-size=8589934592','-p','127.0.0.1::5432',image,env={**env,'POSTGRES_PASSWORD':pw})
+try:
+    import re
+    assert re.fullmatch('[0-9a-f]{64}',cid)
+    mounts=json.loads(docker('inspect','--format','{{json .Mounts}}',cid))
+    assert [(m['Type'],m['Destination']) for m in mounts]==[('tmpfs','/var/lib/postgresql')]
+    host,port=docker('port',cid,'5432/tcp').split(':')
+    assert host=='127.0.0.1' and port.isdecimal()
+    env['ENARGEIA_TEST_PG_DSN']=f'postgresql://postgres:{pw}@127.0.0.1:{port}/postgres'
+    log(f'Start make test. Free bytes {available()}, image {image}, owned {cid}, verified single tmpfs, configured 8589934592 bytes. Credential provided: yes')
+    with (control/(sys.argv[1] if len(sys.argv)>1 else 'full-test.log')).open('x') as f:
+        p=subprocess.Popen(['make','test'],env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+        try:
+            while p.poll() is None:
+                check();time.sleep(1)
+            ret=p.returncode
+        finally:
+            if p.poll() is None:
+                os.killpg(p.pid,signal.SIGINT)
+                try:p.wait(timeout=15)
+                except subprocess.TimeoutExpired:os.killpg(p.pid,signal.SIGKILL);p.wait()
+    log(f'make test exit {ret}, free bytes {available()}')
+finally:
+    docker('rm','--force','--volumes',cid)
+    sys.path.insert(0,str(root))
+    from tests.harness.anonymous_volume import absent
+    absent('container',cid)
+    log(f'Confirmed removed {cid}')
+sys.exit(ret)

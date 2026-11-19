@@ -1,0 +1,36 @@
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (19.930958ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (2.384666ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.452125ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.122ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (0.647792ms)
+✔ typed refusal stops polling and preserves the safe Problem (0.612166ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (0.998041ms)
+✔ registration requires the exact associated maturity fields and records actual wait (1.333917ms)
+✔ a real state transition resets the one-minute backoff (0.194167ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (0.318042ms)
+✔ HTTP status must agree before a Problem is exposed (0.238125ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (22.87025ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.18075ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (3.718375ms)
+✔ changing only the registration version drops a late page (1.211541ms)
+✔ a missing server declaration never starts a registration read (0.367916ms)
+✔ a new current epoch discards earlier observations and in-flight reads (1.279208ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (0.410416ms)
+✔ a retired read cannot detach a new pending registration or change its failure (0.215708ms)
+✔ registration keeps its declared binding until explicit reset (0.2145ms)
+✔ capability and registration reads share one current opaque epoch (0.973083ms)
+✔ visible generation makes a second physical registration read (5.851125ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (2.687625ms)
+✔ a capability epoch transition invalidates dependent views and allows the next registration (1.55825ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.890125

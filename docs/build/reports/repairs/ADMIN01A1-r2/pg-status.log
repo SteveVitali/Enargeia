@@ -1,0 +1,8 @@
+2026-11-18T23:03:06Z Start make test. Free bytes 34363678720, image postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4, owned befccf34d6f3561be115f1acad001c7f52ddebc52c3841a06a5f98cb8ab1b726, verified single tmpfs, configured 8589934592 bytes. Credential provided: yes
+2026-11-18T23:08:07Z Confirmed removed befccf34d6f3561be115f1acad001c7f52ddebc52c3841a06a5f98cb8ab1b726
+2026-11-18T23:08:40Z Start make test. Free bytes 31958966272, image postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4, owned b640365e1e479e21e29587a1277b77b049d5a1acada1c507e1154dd694ac9dd3, verified single tmpfs, configured 8589934592 bytes. Credential provided: yes
+2026-11-18T23:18:03Z make test exit 0, free bytes 33950900224
+2026-11-18T23:18:03Z Confirmed removed b640365e1e479e21e29587a1277b77b049d5a1acada1c507e1154dd694ac9dd3
+2026-11-18T23:18:04Z Start make test. Free bytes 33953771520, image postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4, owned acafa1967801b62f31bb99c341d8ea02cdc4186beb8349336d62821a65ad2e91, verified single tmpfs, configured 8589934592 bytes. Credential provided: yes
+2026-11-18T23:29:03Z make test exit 0, free bytes 33191071744
+2026-11-18T23:29:03Z Confirmed removed acafa1967801b62f31bb99c341d8ea02cdc4186beb8349336d62821a65ad2e91

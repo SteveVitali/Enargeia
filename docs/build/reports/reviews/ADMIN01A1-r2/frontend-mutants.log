@@ -1,0 +1,10 @@
+mounted python /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/urls.py
+frontend /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/frontend
+src/client.ts v.version === binding.version && baseline exit 0 ℹ pass 1 ℹ fail 0
+src/client.ts v.version === binding.version && removed exit 1 ℹ pass 0 ℹ fail 1
+src/client.ts v.policy_epoch.length > 0 && baseline exit 0 ℹ pass 1 ℹ fail 0
+src/client.ts v.policy_epoch.length > 0 && removed exit 1 ℹ pass 0 ℹ fail 1
+src/client.ts epoch !== this.policyEpoch baseline exit 0 ℹ pass 1 ℹ fail 0
+src/client.ts epoch !== this.policyEpoch removed exit 1 ℹ pass 0 ℹ fail 1
+tests/shell.spec.ts document.documentElement.style.fontSize =  baseline exit 0   1 passed (7.4s)
+tests/shell.spec.ts document.documentElement.style.fontSize =  removed exit 1   1 failed

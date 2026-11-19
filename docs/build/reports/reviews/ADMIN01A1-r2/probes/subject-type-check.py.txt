@@ -1,0 +1,90 @@
+"""Independent release and error-contract assertions on synthetic fixtures only."""
+import json,sys,pathlib,secrets
+from dataclasses import replace
+root=pathlib.Path.cwd();sys.path.insert(0,str(root))
+import pytest
+from django.test import Client
+from tests.engine.admin.admin01a1.conftest import mount,T0,ORIGIN,client
+from tests.engine.admin.admin01a1.test_mount import form,post
+from engine.admin.admin01a1 import reader,urls
+from engine.admin.admin01a1.reader import Subject,GrantScope,ReadFailure
+assert pathlib.Path(reader.__file__).resolve()==root/'engine/admin/admin01a1/reader.py'
+api=json.loads((root/'docs/design/engine-phase2/E201-openapi.json').read_bytes())
+grants={op['operationId']:op['x-current-permission'] for methods in api['paths'].values() for op in methods.values()}
+cases=json.loads((root/'docs/design/engine-phase2/E201-journeys.json').read_bytes())['authorization_negative_cases']
+def verify():
+ mp=pytest.MonkeyPatch()
+ mounted=mount.__wrapped__(mp)
+ authority=next(mounted)
+ c=client.__wrapped__()
+ p=authority.identity
+ address='reviewer-fixture@example.invalid'
+ pw=secrets.token_urlsafe(32)
+ pw2=secrets.token_urlsafe(32)
+ f=lambda c,path,n=0:form(c,path,n)
+ def auth(c,password):return post(c,'/signin',{**f(c,'/signin'),'email':address,'password':password})
+ accepted=post(c,'/signup',{**f(c,'/signup'),'email':address,'password':pw})
+ assert accepted.status_code==202 and len(authority.deliveries)==1
+ denied=auth(c,pw)
+ print('account failure status',denied.status_code,'rendered request ID',b'req_' in denied.content)
+ holder=client.__wrapped__()
+ token=authority.deliveries[-1].code
+ body={**f(holder,'/verify'),'token':token}
+ result=post(holder,'/verify',body)
+ assert result.status_code==200 and not p._credentials and not next(iter(p._principals.values())).password_hash
+ assert post(holder,'/verify',body).status_code==200
+ assert auth(c,pw).status_code==401
+ assert len(p._memberships)==len(p._tenants)==len(p._mailbox_evidence)==1
+ assert post(holder,'/recover',{**f(holder,'/recover'),'email':address}).status_code==202
+ reset=authority.deliveries[-1].code
+ rf={**f(holder,'/recover',1),'token':reset,'new_password':pw2}
+ st=post(holder,'/recover',rf)
+ assert st.status_code==200 and not p._credentials and len(p._memberships)==1
+ assert auth(holder,pw2).status_code==200
+ from tests.engine.admin.admin01a1.test_mount import Fields
+ masked=Fields(holder.get('/workbench').content).csrf
+ ctx=p.authenticate_session(holder.session['workbench_credential'],T0)
+ def get():return holder.get('/workbench/registration',HTTP_ORIGIN=ORIGIN,HTTP_X_CSRF_TOKEN=masked)
+ class Witness:
+  def available(self,*args):return True
+ class Provider:
+  visited=0
+  def current(self,*args):return self.scope
+  def visible_capabilities(self,*args):self.visited+=1;return frozenset({'ARCH-C01','SEM-C07','E201-OPS'})
+  def subject(self,sc,key):return Subject(self.actor,'sem_c10_5',None,(sc.principal_id,sc.tenant_id,sc.realm,sc.purpose))
+  def evidence(self,*args):return None
+ provider=Provider();authority.provider=provider;p.control=Witness()
+ keys=['arch_c01_4','sem_c07_6','sem_c10_5','e201_ops_2']
+ baseline=GrantScope(ctx.principal_id,ctx.tenant_id,ctx.principal_scope_ref,authority.realm,'workbench_registration',frozenset(keys),frozenset(grants[k] for k in keys),'e',ctx.expires_at,True,True,True)
+ provider.scope=baseline;provider.actor='independent-reviewer'
+ def shown(resp):
+  return {op['operation_id'] for item in resp.json()['items'] for op in item['operations']}
+ assert set(['arch_c01_4','sem_c07_6','e201_ops_2'])<=shown(get())
+ raw=reader.require_operation;reached=[]
+ def record(scope,operation,sub):
+  try:return raw(scope,operation,sub)
+  except ReadFailure as exc:
+   reached.append((operation.id,exc.guard,exc.status));raise
+ mp.setattr(reader,'require_operation',record)
+ for case in cases:
+  key=case['operation_id'];provider.actor='independent-reviewer';provider.scope=baseline
+  if case['id']=='evaluator-self-review':provider.actor=ctx.principal_id
+  else:provider.scope=replace(baseline,permissions=baseline.permissions-{grants[key]})
+  reached.clear();result=get();expected='e201_ops_2' if case['id']=='revoked-suspend' else key
+  assert (expected,case['expected_guard'],case['expected_status']) in reached
+  assert expected not in shown(result) and 'arch_c01_4' in shown(result)
+  print(case['id'],'positive and denial reached',case['expected_guard'])
+ for val in (True,17,{'bad':'fixture'}):
+  provider.visited=0;provider.scope=replace(baseline,policy_epoch=val)
+  resp=get()
+  print('malformed epoch',type(val).__name__,'status',resp.status_code,'metadata released','items' in resp.json(),'provider visits',provider.visited)
+ provider.scope=baseline
+ for actor in (True,17):
+  provider.actor=actor
+  res=get()
+  print('invalid stored actor',type(actor).__name__,'lock row released','sem_c07_6' in shown(res))
+ assert post(holder,'/workbench/logout',f(holder,'/workbench/logout')).status_code==200
+ assert get().status_code in (401,403)
+ mounted.close();mp.undo()
+ print('ordinary lifecycle, historical verify, real logout passed')
+verify()

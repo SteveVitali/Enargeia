@@ -111,7 +111,14 @@ def _account(request: Any) -> Any:
         ):
             values["access_lost"] = True
         code = error.code if error.code in ERRORS else SAFE_ERRORS.get(status, "invalid_request")
-        values.update(error=ERRORS[code], code=code, request_id=new_identifier("req"))
+        target = "account-form"
+        if values.get("access_lost"):
+            target = "sign-in-again"
+        elif getattr(request, "workbench_account_operation", None) == "completeRecovery":
+            target = "password-form"
+        values.update(
+            error=ERRORS[code], code=code, request_id=new_identifier("req"), error_target=target
+        )
     if not values.get("done"):
         values.update(accounts.form_data(request, rt))
     if (

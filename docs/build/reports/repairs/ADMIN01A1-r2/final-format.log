@@ -1,0 +1,7 @@
+All checks passed!
+2 files reformatted, 11 files left unchanged
+src/client.ts 80ms (unchanged)
+src/index.tsx 24ms (unchanged)
+src/workbench.css 21ms (unchanged)
+tests/client.test.ts 42ms (unchanged)
+tests/shell.spec.ts 29ms (unchanged)

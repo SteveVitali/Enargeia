@@ -1,0 +1,10 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+E   Failed: ineligible owner reached forbidden effect
+/Users/stevenvitali/Enargeia/tests/engine/admin/admin01a1/test_owner_eligibility.py:30: Failed: ineligible owner reached forbidden effect
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_step_up_cannot_rotate_with_a_replaced_verifier
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_replay_needs_the_matching_consumed_challenge
+2 failed, 26 deselected in 1.48s

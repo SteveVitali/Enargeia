@@ -93,6 +93,8 @@ def _operation(request: Any, rt: Runtime) -> tuple[str, dict[str, str]]:
         ):
             raise SafeFailure("invalid_request", 400)
         operation = saved[2]
+    # The error summary returns to the same fixed recovery form even on field validation failure.
+    request.workbench_account_operation = operation
     binding = account_operations()[operation]
     controls = {"csrfmiddlewaretoken"} | ({"intent"} if len(allowed) > 1 else set())
     if set(fields) != binding.form_fields | controls:

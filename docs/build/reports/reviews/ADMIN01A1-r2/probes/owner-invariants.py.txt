@@ -1,0 +1,25 @@
+from pathlib import Path
+import sys,secrets
+root=Path.cwd();sys.path.insert(0,str(root))
+import pytest
+from tests.engine.admin.admin01a1.conftest import mount,T0,client
+from tests.engine.admin.admin01a1.test_mount import form,post
+from engine.foundation.fund03 import identity
+assert Path(identity.__file__).resolve()==root/'engine/foundation/fund03/identity.py'
+for condition in ('unresolved_mailbox','disabled_role'):
+ mp=pytest.MonkeyPatch();fixture=mount.__wrapped__(mp);rt=next(fixture)
+ try:
+  a=rt.identity;c=client.__wrapped__();mail='owner@example.invalid';pw=secrets.token_urlsafe(24)
+  d=a.begin_signup(mail,T0,'test');ids=a.verify_mailbox(d.code,pw,'check',T0);p=a._principals[ids['principal_id']]
+  mem=a._memberships[ids['membership_id']]
+  if condition=='unresolved_mailbox':p.verified_email_ref=None
+  else:mem.role='tenant_reader'
+  login=post(c,'/signin',{**form(c,'/signin'),'email':mail,'password':pw})
+  print(condition,'signin HTTP',login.status_code,'authority credentials',len(a._credentials),'shell HTTP',c.get('/workbench').status_code)
+  r=client.__wrapped__();generation=p.security_generation
+  post(r,'/recover',{**form(r,'/recover'),'email':mail})
+  if rt.deliveries:
+   reset=post(r,'/recover',{**form(r,'/recover',1),'token':rt.deliveries[-1].code,'new_password':secrets.token_urlsafe(24)})
+   print(condition,'reset HTTP',reset.status_code,'generation advanced',p.security_generation!=generation)
+  else:print(condition,'reset was suppressed')
+ finally:fixture.close();mp.undo()

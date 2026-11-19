@@ -1,0 +1,16 @@
+import datetime,json,subprocess,pathlib,concurrent.futures
+r=pathlib.Path('frontend');d=json.loads((r/'package-lock.json').read_bytes())['packages'];now=datetime.datetime.fromisoformat(subprocess.check_output(['date','-u','+%Y-%m-%dT%H:%M:%S+00:00'],text=True).strip())
+def check(item):
+ path,v=item
+ if not path:return None
+ name=path.rsplit('node_modules/',1)[1];ver=v['version']
+ res=subprocess.run(['npm','view','--offline',name,'time','--json'],cwd=r,capture_output=True,text=True)
+ pub=json.loads(res.stdout).get(ver) if res.returncode==0 else None
+ days=(now-datetime.datetime.fromisoformat(pub.replace('Z','+00:00'))).days if pub else None
+ return (name,ver,days)
+with concurrent.futures.ThreadPoolExecutor(4) as pool:rows=[row for row in pool.map(check,d.items()) if row]
+valid=[row for row in rows if row[2] is not None]
+print('lock entries',len(rows),'cached release dates',len(valid),'missing',len(rows)-len(valid),'under fourteen days',sum(row[2]<14 for row in valid))
+if valid:print('youngest',min(valid,key=lambda row:row[2]))
+for row in rows:
+ if row[2] is None or row[2]<14:print(row)

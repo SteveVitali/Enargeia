@@ -43,3 +43,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-035](ADR-035-admin01a1-isolated-account-and-registration-boundary.md) | Workbench account and capability registration boundaries | ADMIN01A1 | Accepted |
 | [ADR-036](ADR-036-admin01a1-workbench-toolchain-and-pg-teardown.md) | Pinned workbench toolchain and PostgreSQL fixture teardown | ADMIN01A1 | Accepted |
 | [ADR-037](ADR-037-admin01a1-review-corrections.md) | Workbench reset eligibility, registration release and catalog binding | ADMIN01A1 | Accepted |
+| [ADR-038](ADR-038-admin01a1-current-owner-and-read-lifetime.md) | Current owner eligibility and workbench read lifetime | ADMIN01A1 | Accepted |

@@ -1,0 +1,36 @@
+E501 Line too long (106 > 100)
+   --> engine/admin/admin01a1/reader.py:157:101
+    |
+155 |     ):
+156 |         raise ReadFailure("current_authority_unknown", 503, "scope")
+157 |     binding = (scope.principal_id, scope.tenant_id, scope.principal_scope_ref, scope.realm, scope.purpose)
+    |                                                                                                     ^^^^^^
+158 |     if (
+159 |         not all(type(part) is str for part in binding)
+    |
+
+E501 Line too long (102 > 100)
+   --> tests/engine/admin/admin01a1/test_owner_eligibility.py:206:101
+    |
+205 | @pytest.mark.parametrize("field", ["principal_id","mailbox_ref"])
+206 | def test_missing_mailbox_evidence_field_suppresses_delivery(mount, client, owner, monkeypatch, field):
+    |                                                                                                     ^^
+207 |     principal,_ = owner
+208 |     del mount.identity._mailbox_evidence[principal.verified_email_ref][field]
+    |
+
+E501 Line too long (110 > 100)
+   --> tests/engine/admin/admin01a1/test_owner_eligibility.py:223:101
+    |
+221 |     result=post(client,"/signin",{**form(client,"/signin"),"email":MAILBOX,"password":PASSWORD})
+222 |     assert result.status_code==200
+223 |     assert a.authenticate_session(client.session[accounts.SESSION],T0).membership_id==membership.membership_id
+    |                                                                                                     ^^^^^^^^^^
+
+Found 3 errors.
+2 files reformatted, 11 files left unchanged
+src/client.ts 234ms (unchanged)
+src/index.tsx 45ms (unchanged)
+src/workbench.css 23ms (unchanged)
+tests/client.test.ts 57ms (unchanged)
+tests/shell.spec.ts 37ms (unchanged)

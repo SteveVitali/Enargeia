@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {resolve} from 'node:path';import {spawn} from 'node:child_process';import {createInterface} from 'node:readline';import{once}from'node:events';
+const req=createRequire(resolve('frontend/package.json'));
+const proc=spawn(resolve('.venv/bin/python'),['-IBu',resolve('../mounted-probe.py')],{stdio:['pipe','pipe','inherit']});const end=once(proc,'exit');
+const line=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
+let b;try{
+const [port,email,pw,key]=JSON.parse((await line.next()).value);const origin='http://localhost:'+port;
+b=await req('playwright').chromium.launch();const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:320,height:800}});const page=await ctx.newPage();let outside=0;await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(outside++,r.abort()));
+await page.goto(origin+'/signin');await page.getByLabel('Email').fill(email);await page.getByLabel('Password',{exact:true}).fill(pw);await page.getByRole('button',{name:'Sign in'}).click();const response=await Promise.all([page.waitForResponse(r=>r.url()===origin+'/workbench/registration'),page.getByRole('link',{name:'Continue to workbench'}).click()]);assert.equal(response[0].status(),200);await page.getByRole('listitem').filter({hasText:key}).waitFor();const width=()=>page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);console.log('longest registered ID shown',key,'viewport/document widths',await width());
+await page.setViewportSize({width:720,height:900});const button=page.getByRole('button',{name:'Open command palette'});const geom=()=>button.evaluate(el=>[parseFloat(getComputedStyle(el).fontSize),el.getBoundingClientRect().height]);const before=await geom();await page.evaluate(()=>document.documentElement.style.fontSize='200%');const after=await geom();
+await page.getByRole('searchbox',{name:'Search permitted operations'}).focus();await page.keyboard.press('Tab');assert(await button.evaluate(e=>document.activeElement===e));await page.keyboard.press('Enter');await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');assert(await button.evaluate(e=>document.activeElement===e));console.log('actual font/height before and after',before,after,'zoomed viewport/document widths',await width(),'keyboard returned true');
+console.log('browser version',b.version(),'nonloopback requests',outside);assert.equal(outside,0);
+}finally{if(b)await b.close();proc.stdin.end();await end;}

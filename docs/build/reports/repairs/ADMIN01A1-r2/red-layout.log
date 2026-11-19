@@ -1,0 +1,73 @@
+
+Running 1 test using 1 worker
+
+(node:35373) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] tests/shell.spec.ts:66:3 › same browser account lifecycle
+  1) tests/shell.spec.ts:66:3 › same browser account lifecycle ─────────────────────────────────────
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 44
+    Received:    18
+
+      142 |         const bounds = await continuation.boundingBox();
+      143 |         expect(bounds!.width).toBeGreaterThanOrEqual(44);
+    > 144 |         expect.soft(bounds!.height).toBeGreaterThanOrEqual(44);
+          |                                     ^
+      145 |       };
+      146 |       await checkLinkTarget();
+      147 |       const beforeFont = await continuation.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+        at checkLinkTarget (/Users/stevenvitali/Enargeia/frontend/tests/shell.spec.ts:144:37)
+        at /Users/stevenvitali/Enargeia/frontend/tests/shell.spec.ts:146:7
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 44
+    Received:    38
+
+      142 |         const bounds = await continuation.boundingBox();
+      143 |         expect(bounds!.width).toBeGreaterThanOrEqual(44);
+    > 144 |         expect.soft(bounds!.height).toBeGreaterThanOrEqual(44);
+          |                                     ^
+      145 |       };
+      146 |       await checkLinkTarget();
+      147 |       const beforeFont = await continuation.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+        at checkLinkTarget (/Users/stevenvitali/Enargeia/frontend/tests/shell.spec.ts:144:37)
+        at /Users/stevenvitali/Enargeia/frontend/tests/shell.spec.ts:150:7
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      207 |       const popup = holder.getByRole("dialog");
+      208 |       await expect(popup.getByRole("listitem").filter({hasText:longID})).toBeVisible();
+    > 209 |       expect.soft(await popup.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+          |                                                                                 ^
+      210 |       await holder.keyboard.press("Escape");
+      211 |       expect(
+      212 |         await holder.evaluate(
+        at /Users/stevenvitali/Enargeia/frontend/tests/shell.spec.ts:209:81
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      213 |           () => document.documentElement.scrollWidth <= innerWidth,
+      214 |         ),
+    > 215 |       ).toBe(true);
+          |         ^
+      216 |       await holder.evaluate(axe.source);
+      217 |       const violations = await holder.evaluate(async () =>
+      218 |         (
+        at /Users/stevenvitali/Enargeia/frontend/tests/shell.spec.ts:215:9
+
+    Error Context: test-results/shell-same-browser-account-lifecycle/error-context.md
+
+
+  1 failed
+    tests/shell.spec.ts:66:3 › same browser account lifecycle ──────────────────────────────────────

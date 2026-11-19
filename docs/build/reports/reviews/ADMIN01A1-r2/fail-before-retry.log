@@ -1,0 +1,5 @@
+prior 2d182d4077d30f29fe1e131af970d7db4466af41 verified import /private/tmp/enargeia-admin01a1-review2-20261118T213341Z/worktree/.venv/r2-mutations/engine/admin/admin01a1/reader.py
+test_mount.py::test_reset_checks_live_membership_before_commit_and_again_at_replay exit 1 expected diagnostic True []
+test_reader.py::test_subject_eligibility_at_each_release exit 1 expected diagnostic True []
+test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract exit 1 expected diagnostic True []
+prior client, final validation test 1 missing rejection True

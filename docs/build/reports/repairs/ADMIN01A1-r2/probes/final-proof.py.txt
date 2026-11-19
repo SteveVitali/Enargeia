@@ -1,0 +1,36 @@
+import hashlib,json,subprocess
+from pathlib import Path
+d=Path(__file__).resolve().parent
+def call(args): return subprocess.check_output(args,text=True).strip()
+def gh(*args): return json.loads(call(['gh',*args]))
+ci=json.loads((d/'final-ci.json').read_text())
+root=Path.cwd(); head=call(['git','rev-parse','HEAD'])
+assert head=='2027ee24bc8181620d106de97370ee98964fe2c6'
+assert ci['state']=='pass' and ci['pr']==25 and ci['head_sha']==head and ci['exit']==0
+assert all(p['state']=='pass' for p in ci['stack']) and all(c['bucket']=='pass' and not c['waived'] for c in ci['checks'])
+branch=call(['git','branch','--show-current'])
+assert call(['git','ls-remote','origin','refs/heads/'+branch]).split()[0]==head
+pr=gh('pr','view','25','--json','url,state,baseRefName,headRefOid,mergedAt,mergeCommit')
+assert pr['baseRefName']=='main' and pr['headRefOid']==head
+assert not call(['git','status','--porcelain','--untracked-files=no'])
+code=json.loads((d/'code-ci.json').read_text())['head_sha']
+assert sorted(call(['git','diff','--name-only',code+'..HEAD']).splitlines())==sorted(['docs/build/BUILD_INDEX.md','docs/build/LEDGER.md','docs/build/pr/ADMIN01A1.md','docs/build/runs/ADMIN01A1.md'])
+pins=json.loads((d/'freeze.json').read_text())
+for f,h in pins.items():assert hashlib.sha256(subprocess.check_output(['git','show','HEAD:'+f])).hexdigest()==h
+run=ci['checks'][0]['run_id']; job=gh('run','view',run,'--json','headSha,conclusion,event,url')
+assert job['headSha']==head and job['conclusion']=='success' and job['event']=='pull_request'
+raw=call(['gh','run','view',run,'--log'])
+selected=[x.split('\t')[-1] for x in raw.splitlines() if any(y in x for y in ('1940 passed','ℹ pass 25','3 passed (','no violations (11 warning','no violations (0 warning'))]
+assert len(selected)>=5,selected
+at=call(['date','-u','+%FT%TZ'])
+new=f"\n### Final pushed-head verification\n\n{at} — {ci['line']}. The pushed closeout SHA {head} matches the successful hosted check and contains four build-record changes relative to the verified repair code {code}. Hosted Linux reported 1,940 Python passes with PostgreSQL, 25 Node passes and three pinned Chromium journeys. Tree validation reported zero violations with the eleven known parent-115 warnings. Both required local history ranges passed without violations or warnings. The dated closeout records codex-cli/gpt-6.2-astra/headless for ADR-038 in {code}. The fresh affected recheck and separate blind full-diff audit remain pending. [Final check]({ci['checks'][0]['link']})\n"
+body=Path('docs/build/pr/ADMIN01A1.md').read_text().partition('## ADMIN01A1 round-two repairs\n')
+assert body[1]
+file=d/'submitted-final-body.md';file.write_text(body[1]+body[2]+new)
+if pr['state']=='OPEN':
+ subprocess.run(['gh','pr','edit','25','--body-file',str(file)],check=True)
+ assert gh('pr','view','25','--json','body')['body'].rstrip()==file.read_text().rstrip()
+main=gh('api','repos/SteveVitali/Enargeia/branches/main')['commit']['sha']
+result=dict(at=at,pr=pr,main=main,verified_code=code,verified_head=head,source_sha256=hashlib.sha256((d/'freeze.json').read_bytes()).hexdigest(),ci=ci,hosted=selected)
+(d/'final-head-verification.json').write_text(json.dumps(result,indent=2)+'\n')
+print(at,ci['line'],head,pr['state'],'main',main)

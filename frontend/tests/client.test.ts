@@ -633,3 +633,206 @@ test("registration keeps its declared binding until explicit reset", async () =>
   replacement.version = "mutated";
   assert.deepEqual(await client.registration(), page);
 });
+
+test("capability and registration reads share one current opaque epoch", async () => {
+  const binding = { stage: "O208", version: "bound" };
+  const oldEpoch = "z",
+    newEpoch = "a";
+  for (const [oldSurface, newSurface] of [
+    ["capability", "capability"],
+    ["registration", "capability"],
+    ["capability", "registration"],
+  ]) {
+    for (const freshFirst of [false, true]) {
+      const replies: ((r: Response) => void)[] = [];
+      const c = new WorkbenchClient(
+        "scope",
+        "csrf",
+        () => new Promise<Response>((resolve) => replies.push(resolve)),
+        binding,
+      );
+      const reg = (epoch: string) =>
+        json({ ...binding, policy_epoch: epoch, items: [] });
+      const cap = (epoch: string) => json({ ...wire, policy_epoch: epoch });
+      const seed = c.registration();
+      replies.shift()!(reg(oldEpoch));
+      await seed;
+      const old =
+        oldSurface === "registration"
+          ? c.registration()
+          : c.capabilities({ cursor: "previous" });
+      const oldResult = Promise.allSettled([old]);
+      const latest = () =>
+        newSurface === "registration"
+          ? c.registration()
+          : c.capabilities({ cursor: "latest" });
+      const fresh = latest();
+      const coalesced = latest();
+      assert.equal(replies.length, 2);
+      const [finishOld, finishFresh] = replies;
+      if (!freshFirst) {
+        finishOld!(
+          oldSurface === "registration" ? reg(oldEpoch) : cap(oldEpoch),
+        );
+        assert.equal((await oldResult)[0].status, "fulfilled");
+      }
+      finishFresh!(
+        newSurface === "registration" ? reg(newEpoch) : cap(newEpoch),
+      );
+      assert.deepEqual(
+        (await Promise.all([fresh, coalesced])).map(
+          (page) => page.policy_epoch,
+        ),
+        [newEpoch, newEpoch],
+      );
+      if (freshFirst) {
+        finishOld!(
+          oldSurface === "registration" ? reg(oldEpoch) : cap(oldEpoch),
+        );
+        assert.equal((await oldResult)[0].status, "rejected");
+      }
+      const registrationWon = newSurface === "registration";
+      assert.equal(
+        c.observation(registrationWon ? "arch_c01_4" : "registration"),
+        undefined,
+      );
+      assert.equal(
+        c.observation(registrationWon ? "registration" : "arch_c01_4")?.status,
+        200,
+      );
+      c.close();
+    }
+  }
+});
+
+test("visible generation makes a second physical registration read", async () => {
+  const binding = { stage: "O208", version: "pinned" };
+  const replies: ((r: Response) => void)[] = [];
+  const c = new WorkbenchClient(
+    "scope",
+    "csrf",
+    () => new Promise<Response>((resolve) => replies.push(resolve)),
+    binding,
+  );
+  const visible = Object.assign(new EventTarget(), { hidden: true });
+  const seen: string[] = [];
+  const stop = poll(
+    async (fresh) => {
+      const page = await c.registration(fresh);
+      return { state: page.policy_epoch, terminal: false, retryAfter: 0 };
+    },
+    (value) => seen.push(value.state),
+    () => seen.push("failed"),
+    visible,
+  );
+  try {
+    assert.equal(replies.length, 1);
+    visible.hidden = false;
+    visible.dispatchEvent(new Event("visibilitychange"));
+    assert.equal(replies.length, 2);
+    replies[0]!(json({ ...binding, items: [], policy_epoch: "before" }));
+    replies[1]!(json({ ...binding, items: [], policy_epoch: "visible" }));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(seen, ["visible"]);
+  } finally {
+    stop();
+    c.close();
+  }
+});
+
+test("only declared Problem media exposes an error body, preserving refusal status", async () => {
+  for (const status of [409, 401, 403, 503]) {
+    for (const media of ["application/json", "application/problem+json"]) {
+      let calls = 0;
+      const problem = {
+        type: "urn:enargeia:engine:error",
+        status,
+        code: "conflict",
+        detail: "safe",
+        request_id: "fixture",
+        operation_id: "arch_c01_4",
+        retryable: false,
+        next_operation_ids: [],
+        field_errors: [],
+      };
+      const c = new WorkbenchClient("scope", "csrf", async () => {
+        calls++;
+        return new Response(JSON.stringify(problem), {
+          status,
+          headers: { "Content-Type": media },
+        });
+      });
+      const typed = media === "application/problem+json";
+      const expected = typed || status !== 409 ? status : 502;
+      await assert.rejects(
+        c.capabilities(),
+        (e: unknown) =>
+          e instanceof ReadError &&
+          e.status === expected &&
+          (typed
+            ? e.problem?.request_id === "fixture"
+            : e.problem === undefined),
+      );
+      if (status !== 409) {
+        await assert.rejects(c.capabilities());
+        assert.equal(calls, 1);
+      }
+    }
+  }
+});
+
+test("a capability epoch transition invalidates dependent views and allows the next registration", async () => {
+  let epoch = "a";
+  const binding = { stage: "O208", version: "fixed" };
+  let delayed: ((value: Response) => void) | undefined;
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async (path) => {
+      if (String(path).includes("capabilities"))
+        return json({ ...wire, policy_epoch: epoch });
+      if (!delayed && epoch === "waiting")
+        return new Promise<Response>((resolve) => {
+          delayed = resolve;
+        });
+      return json({ ...binding, policy_epoch: epoch, items: [] });
+    },
+    binding,
+  );
+  await client.registration();
+  let changes = 0;
+  const unbind = client.onAuthorityChange(() => changes++);
+  epoch = "waiting";
+  const retired = assert.rejects(
+    client.registration(),
+    (e: unknown) => e instanceof ReadError && e.status === 409,
+  );
+  epoch = "b";
+  await client.capabilities();
+  delayed!(json({ ...binding, items: [], policy_epoch: "a" }));
+  await retired;
+  assert.equal(changes, 1);
+  assert.equal((await client.registration()).policy_epoch, "b");
+  unbind();
+  epoch = "c";
+  await client.capabilities();
+  assert.equal(changes, 1);
+});
+
+test("an authority subscriber can close the session before a replacement page is published", async () => {
+  let epoch = "initial";
+  const client = new WorkbenchClient("scope", "csrf", async () =>
+    json({ ...wire, policy_epoch: epoch }),
+  );
+  await client.capabilities();
+  const unsubscribe = client.onAuthorityChange(() => {
+    unsubscribe();
+    client.close();
+  });
+  epoch = "changed";
+  await assert.rejects(
+    client.capabilities(),
+    (error: unknown) => error instanceof ReadError && error.status === 401,
+  );
+  assert.equal(client.observation("arch_c01_4"), undefined);
+});

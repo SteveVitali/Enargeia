@@ -32,10 +32,15 @@ function Shell({
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let live = true;
-    let epoch: string | undefined;
+    const unsubscribe = client.onAuthorityChange(() => {
+      setItems([]);
+      setSearch("");
+      setObserved(undefined);
+      setStatus("Checking current access…");
+    });
     const stop = poll(
-      async () => {
-        const page = await client.registration();
+      async (fresh) => {
+        const page = await client.registration(fresh);
         return {
           page,
           state: page.policy_epoch,
@@ -45,8 +50,6 @@ function Shell({
       },
       ({ page }, at) => {
         if (live) {
-          if (epoch !== undefined && epoch !== page.policy_epoch) setSearch("");
-          epoch = page.policy_epoch;
           setItems(page.items);
           setObserved(at);
           setStatus("Current registration checked.");
@@ -72,6 +75,7 @@ function Shell({
     );
     const clear = () => {
       live = false;
+      unsubscribe();
       stop();
       client.close();
       setItems([]);
@@ -112,10 +116,10 @@ function Shell({
   const results = (
     <>
       {found.length ? (
-        <ul>
+        <ul className="operations">
           {found.map((op) => (
             <li key={op.operation_id}>
-              {op.operation_id} · Unavailable · {op.handler_owner}
+              <code>{op.operation_id}</code> · Unavailable · {op.handler_owner}
             </li>
           ))}
         </ul>
