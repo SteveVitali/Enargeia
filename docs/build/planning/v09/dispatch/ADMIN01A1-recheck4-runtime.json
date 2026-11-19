@@ -9,7 +9,7 @@
   "role": "ADMIN01A1 fresh affected recheck4",
   "phase": "runtime attested; awaiting committed release",
   "actual_window_attestation_pending": false,
-  "admission_total": 688425,
+  "admission_total": 697841,
   "runtime_attestation": {
     "at": "2026-11-19T01:45:16Z",
     "thread": "01a1f179-c045-7cb1-9aa2-1169e1e4600f",

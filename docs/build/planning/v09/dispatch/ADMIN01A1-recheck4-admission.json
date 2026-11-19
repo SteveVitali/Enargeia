@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-19T01:42:23Z",
+  "at": "2026-11-19T01:51:44Z",
   "reviewed_head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
   "original_measured": 204673,
   "actual_additional_items": [
@@ -1884,16 +1884,38 @@
       ],
       "charged": 98,
       "read_after_original_findings": true
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r3/artifacts.json",
+      "bytes": 21516,
+      "sha256": "212427cf86a4bb89f8ef125fa7c9062d58462ad76c41db25241662b3ab9cc30d",
+      "token_counts": [
+        8025,
+        8051
+      ],
+      "charged": 8051,
+      "read_after_original_findings": true
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r3/coordinator.md",
+      "bytes": 2789,
+      "sha256": "d321ffc6f1d71fd1b58e5fa47bdbf36938e07c3bbd3be436daf755aad95ea899",
+      "token_counts": [
+        668,
+        666
+      ],
+      "charged": 668,
+      "read_after_original_findings": true
     }
   ],
-  "measured_input": 524807,
+  "measured_input": 533526,
   "allowances": 112623,
-  "margin8": 50995,
-  "total": 688425,
+  "margin8": 51692,
+  "total": 697841,
   "ceiling": 700000,
   "runtime_effective_context": 828400,
   "admitted": true,
-  "method": "Fresh affected recheck after completed whole recheck3: preserve all original source/skill recovery closure and complete current product file reads, replace redundant full97cb..diff with complete repair3 diff2027..HEAD, charge the entire prior recheck3 evidence packet including later reconciliation material, retain full107623 review/test/system allowance plus5000 final-close/prompt growth and8% margin. Separate blind whole-diff primitive audit remains mandatory. Max of two tokenizers; no required affected-source/guard/verification duty omitted. Selected exact repair3 raw test/control/probe/interactive/freeze/preservation records charged for post-findings reconciliation; coordinator custody/final-close metadata uses retained5k reserve. Full raw transcript/env never required.",
+  "method": "Fresh affected recheck after completed whole recheck3: preserve all original source/skill recovery closure and complete current product file reads, replace redundant full97cb..diff with complete repair3 diff2027..HEAD, charge the entire prior recheck3 evidence packet including later reconciliation material, retain full107623 review/test/system allowance plus5000 final-close/prompt growth and8% margin. Separate blind whole-diff primitive audit remains mandatory. Max of two tokenizers; no required affected-source/guard/verification duty omitted. Selected exact repair3 raw test/control/probe/interactive/freeze/preservation records charged for post-findings reconciliation; coordinator custody/final-close metadata uses retained5k reserve. Full raw transcript/env never required. Final custody metadata now measured exactly as8719 additional tokens, retaining rather than consuming the5k future-close/prompt reserve; scope unchanged.",
   "actual_runtime_attestation_pending": true,
   "extra_final_close_and_prompt_reserve": 5000
 }
