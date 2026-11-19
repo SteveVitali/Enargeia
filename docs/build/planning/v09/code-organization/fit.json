@@ -1,7 +1,7 @@
 {
-  "at": "2026-11-19T02:24:44Z",
-  "head": "a6661031ddc7ce422ed142012eb27ea7f49b3e42",
-  "method": "Main integration role: full handwritten production/frontend source and current instructions/ADRs; separate preceding test auditor reads all handwritten tests, with100k reserve for production context/recovery/analysis/report; main worker charges60k for its complete report and direct test reading, per-input maximum cl100k_base/o200k_base; generated/pinned data classified with owning integration paths still audited; additional source/skill/tool/work reserves and eight percent margin. Re-measure exact final A1 sources before dispatch. This is review execution sizing, not semantic assurance.",
+  "at": "2026-11-19T02:38:35Z",
+  "head": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+  "method": "Provisional main-role primary handwritten production/frontend inputs, instructions and ADRs, with per-input maximum of two tokenizers. Test auditor has a separate full-test-body projection and provisional100k overlap/recovery/work reserve. Main report/direct-test reserve is60k. Pinned assets retain integration audit duties. Eight percent margin is added. Exact source/skill/edge/handback closures remain pending.",
   "items": [
     {
       "path": ".github/workflows/ci.yml",
@@ -11,7 +11,12 @@
         935,
         942
       ],
-      "charged": 942
+      "charged": 942,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "eeb1fb936589d955a1a240f7bf4402658d94ac695656ba6ffafe7ff3256dd085"
+      }
     },
     {
       "path": ".gitignore",
@@ -21,7 +26,12 @@
         808,
         829
       ],
-      "charged": 829
+      "charged": 829,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6885c3e55731b697e81ed5088242ef214a69b1ccdd6c303b218e5df2397fd7ff"
+      }
     },
     {
       "path": ".node-version",
@@ -31,7 +41,12 @@
         6,
         6
       ],
-      "charged": 6
+      "charged": 6,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6e775beae185bb3f5837d2f6d3fbe910e6f60e18fa507e661e312e84d707a92f"
+      }
     },
     {
       "path": ".python-version",
@@ -41,7 +56,12 @@
         6,
         6
       ],
-      "charged": 6
+      "charged": 6,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "57de572f10b591d6dcd9e25db9f59db260aa11f7afa3d6a4ddec4f00bb5f8838"
+      }
     },
     {
       "path": "AGENTS.md",
@@ -51,7 +71,12 @@
         7506,
         7474
       ],
-      "charged": 7506
+      "charged": 7506,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "ea27a6c3c378dcfa196ebf66e0365fa34aa85b4d43e3df4455a9aa3597f0efeb"
+      }
     },
     {
       "path": "Makefile",
@@ -61,7 +86,12 @@
         376,
         389
       ],
-      "charged": 389
+      "charged": 389,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "729d3d1022e4a58c9730c67e78216d1109d5e4005bc388e8fa893c950c428a58"
+      }
     },
     {
       "path": "README.md",
@@ -71,7 +101,27 @@
         96,
         96
       ],
-      "charged": 96
+      "charged": 96,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "07b7f0685837f4ba1d464d3bed1bffe9543a9736f2c577d79789474acda4dea7"
+      }
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 5177,
+      "sha256": "2d70113e008f5019e9946afa57158009e985dde64b0e8d20b35b6a1cdb2ee14e",
+      "tokens": [
+        1140,
+        1132
+      ],
+      "charged": 1140,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "2d70113e008f5019e9946afa57158009e985dde64b0e8d20b35b6a1cdb2ee14e"
+      }
     },
     {
       "path": "docs/adr/ADR-001-python-uv-pg18-harness-and-ci.md",
@@ -81,7 +131,12 @@
         1203,
         1215
       ],
-      "charged": 1215
+      "charged": 1215,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b80af781bfb43fc1d1e583a39a63e87bbfa5166d7c575d3172071fc766ae0cea"
+      }
     },
     {
       "path": "docs/adr/ADR-002-fund01-1-base-artifact-interface.md",
@@ -91,7 +146,12 @@
         974,
         964
       ],
-      "charged": 974
+      "charged": 974,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "16c85a5cc49a5e765a451ab8cdd76322d25821898efff6d79731bb45a42c625f"
+      }
     },
     {
       "path": "docs/adr/ADR-003-fund01-2-integrated-installation.md",
@@ -101,7 +161,12 @@
         1625,
         1627
       ],
-      "charged": 1627
+      "charged": 1627,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "47e58951d22908e5474a5da3689f83ccaf8bc7f9e62e91ca25659abfb0629ffd"
+      }
     },
     {
       "path": "docs/adr/ADR-004-ci-push-trigger-main-only.md",
@@ -111,7 +176,12 @@
         411,
         403
       ],
-      "charged": 411
+      "charged": 411,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "88d51828e76426c1a63acccb41ea153be1be0c54722d0bb9707ef09540513bcb"
+      }
     },
     {
       "path": "docs/adr/ADR-005-fund02-1-additive-storage-schema-installation.md",
@@ -121,7 +191,12 @@
         2223,
         2219
       ],
-      "charged": 2223
+      "charged": 2223,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e1e1ca689e17b77f4dfd407beb7dfe5f31575f22574d747a86fe83da60d54f55"
+      }
     },
     {
       "path": "docs/adr/ADR-006-fund02-1-review-hardening-amends-adr-005.md",
@@ -131,7 +206,12 @@
         977,
         957
       ],
-      "charged": 977
+      "charged": 977,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f7509ff1b145acccc102092b1c2998ecd265cacda3d632de82c77939ad2a0b15"
+      }
     },
     {
       "path": "docs/adr/ADR-007-fund02-canonical-codec-digest-subjects-and-typed-refs.md",
@@ -141,7 +221,12 @@
         1607,
         1600
       ],
-      "charged": 1607
+      "charged": 1607,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "ebcdcc91fdf439833980a520fa17cf733626744a8738e75a7a626b42295b55aa"
+      }
     },
     {
       "path": "docs/adr/ADR-008-fund03-security-primitives-browser-transport-and-database-isolation.md",
@@ -151,7 +236,12 @@
         2329,
         2331
       ],
-      "charged": 2331
+      "charged": 2331,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e19731e9d7051bd0e465b5b2a1dac6cd3fcb9fa30f4800f93ecb34ec7680a03e"
+      }
     },
     {
       "path": "docs/adr/ADR-009-fund04-sole-use-evaluator-registry-and-policy-composition.md",
@@ -161,7 +251,12 @@
         1758,
         1752
       ],
-      "charged": 1758
+      "charged": 1758,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "569a885a12f12d5886143012062c5a8ce980d019165179d3ff19ec695f66d13b"
+      }
     },
     {
       "path": "docs/adr/ADR-010-fund04-review-hardening-amends-adr-009.md",
@@ -171,7 +266,12 @@
         1119,
         1113
       ],
-      "charged": 1119
+      "charged": 1119,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a11a7d6d77ee21381fa32b09315b95c2450b65c79b77a1e0669b10b0f91ea6db"
+      }
     },
     {
       "path": "docs/adr/ADR-011-fund04-review-recheck-corrections-amends-adr-010.md",
@@ -181,7 +281,12 @@
         849,
         840
       ],
-      "charged": 849
+      "charged": 849,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c8a4f92d8547c6eb2de31173396333be0adbe9eaf5342de96cab01cd2131817c"
+      }
     },
     {
       "path": "docs/adr/ADR-012-fund04-delegated-suspension-and-adr-011-wording.md",
@@ -191,7 +296,12 @@
         479,
         470
       ],
-      "charged": 479
+      "charged": 479,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "206f9eaeae41ea793e6b4f15c488d46ed97eff2ff0dd675f766474b7e566d99f"
+      }
     },
     {
       "path": "docs/adr/ADR-013-operator-rulings-2026-11-17.md",
@@ -201,7 +311,12 @@
         597,
         585
       ],
-      "charged": 597
+      "charged": 597,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "99c34b5cb2458944caa1505bbc130de8f984a4ab339f40ac71011fc25752faa1"
+      }
     },
     {
       "path": "docs/adr/ADR-014-amend01-page-token-guard-shared-writer-path-and-engine-tenant-rls.md",
@@ -211,7 +326,12 @@
         3187,
         3191
       ],
-      "charged": 3191
+      "charged": 3191,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b1f1582f190b5e68daf9c6caa635f6f1895c373dae87f5a08d7460712dad75e2"
+      }
     },
     {
       "path": "docs/adr/ADR-015-amend01-review-corrections-amends-adr-014.md",
@@ -221,7 +341,12 @@
         906,
         887
       ],
-      "charged": 906
+      "charged": 906,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "aa592e0df4bcd0d007cfe68d0d5bf6025a70e40e3237470b679708817144bb46"
+      }
     },
     {
       "path": "docs/adr/ADR-016-sem00f-populated-c202-fixture-library-and-static-integrity.md",
@@ -231,7 +356,12 @@
         1862,
         1864
       ],
-      "charged": 1864
+      "charged": 1864,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "2e3810fdd8c8c961fecc3f7a9ff1d005ed0a126c67ad1edd69cd4a53e4b3da21"
+      }
     },
     {
       "path": "docs/adr/ADR-017-data00j0-sole-d203-schema-registrar-and-extendable-registry.md",
@@ -241,7 +371,12 @@
         2199,
         2187
       ],
-      "charged": 2199
+      "charged": 2199,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d480949940f262a9158703a14f262fc89f865a56fb2a491f8e1d1b2e14c55179"
+      }
     },
     {
       "path": "docs/adr/ADR-018-data00j0-review-corrections-amends-adr-017.md",
@@ -251,7 +386,12 @@
         997,
         986
       ],
-      "charged": 997
+      "charged": 997,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4b7be43d2dacd7265eb6815f3606fa1a67eaa4ad96b229abe4c68a1445ed9321"
+      }
     },
     {
       "path": "docs/adr/ADR-019-data00f0-composed-registry-standards-validator-and-c202-adapter.md",
@@ -261,7 +401,12 @@
         2302,
         2311
       ],
-      "charged": 2311
+      "charged": 2311,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "ad8557cfabce71b2b029f3b56454bdbf6444c890760d62431f63e708d4d661fe"
+      }
     },
     {
       "path": "docs/adr/ADR-020-data00f0-review-corrections-amends-adr-019.md",
@@ -271,7 +416,12 @@
         1114,
         1107
       ],
-      "charged": 1114
+      "charged": 1114,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a7c9a0c50acbe6701d1f473b27f77f3ff3f6888fbab5b950640c5f77ebbef35f"
+      }
     },
     {
       "path": "docs/adr/ADR-021-data00f0-replacement-review-corrections-amends-adr-019-020.md",
@@ -281,7 +431,12 @@
         1595,
         1591
       ],
-      "charged": 1595
+      "charged": 1595,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "857af17ce07aab39b7dd2a10574c95ce1977418f291741981db22174c03650be"
+      }
     },
     {
       "path": "docs/adr/ADR-022-e1-repairs-for-fund02-and-data00j0-amends-adr-007-017-018.md",
@@ -291,7 +446,12 @@
         3298,
         3283
       ],
-      "charged": 3298
+      "charged": 3298,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "8ae6ed1ba0e396b0d156f73243fbbf3e2a6c2828fd2b69915f21e2571383bbe2"
+      }
     },
     {
       "path": "docs/adr/ADR-023-repair01b-independent-review-corrections-amends-adr-022.md",
@@ -301,7 +461,12 @@
         2002,
         1972
       ],
-      "charged": 2002
+      "charged": 2002,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f2e040d7be63558ccec0b74b964872863aa5fbbd7dc1429c6a76f96c99337abe"
+      }
     },
     {
       "path": "docs/adr/ADR-024-repair01b-second-audit-corrections-amends-adr-022-adr-023.md",
@@ -311,7 +476,12 @@
         3604,
         3595
       ],
-      "charged": 3604
+      "charged": 3604,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d24504932558f8ec01fc0d9be2e009ef372d82a9d40acc1699863d4ca4acbc9f"
+      }
     },
     {
       "path": "docs/adr/ADR-025-repair01b-recheck-corrections-amends-adr-024.md",
@@ -321,7 +491,12 @@
         1767,
         1759
       ],
-      "charged": 1767
+      "charged": 1767,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "aecb5763929d0de57c01c2ebfcff0b679ea37071056625d5be6163739e09307e"
+      }
     },
     {
       "path": "docs/adr/ADR-026-e1-repairs-for-data00f0-amends-adr-019-adr-021.md",
@@ -331,7 +506,12 @@
         2470,
         2453
       ],
-      "charged": 2470
+      "charged": 2470,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "2e0acdf4283f11060a71c9fedd60a9b972b624438a0e40fad6b2319186add286"
+      }
     },
     {
       "path": "docs/adr/ADR-027-repair01c-independent-review-corrections-amends-adr-026.md",
@@ -341,7 +521,12 @@
         1761,
         1744
       ],
-      "charged": 1761
+      "charged": 1761,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "dafe3e6beeb26368e05cb7ef12946c3240a3089861359f83ceb2f82cec9d40bf"
+      }
     },
     {
       "path": "docs/adr/ADR-028-repair01c-second-audit-corrections-amends-adr-026-adr-027.md",
@@ -351,7 +536,12 @@
         3519,
         3504
       ],
-      "charged": 3519
+      "charged": 3519,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4b7b73c882def1e2c7a6796c039945c6798cdd48ba552b798cb99af968cf5eef"
+      }
     },
     {
       "path": "docs/adr/ADR-029-repair01c-recheck-corrections-amends-adr-028.md",
@@ -361,7 +551,12 @@
         2533,
         2527
       ],
-      "charged": 2533
+      "charged": 2533,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e9f51fa277632df9b03194bdb6cb77f5f7f3e78cb183f35a20cfa296d37f2a83"
+      }
     },
     {
       "path": "docs/adr/ADR-030-repair01c-final-recheck-corrections-amends-adr-029.md",
@@ -371,7 +566,12 @@
         2022,
         2017
       ],
-      "charged": 2022
+      "charged": 2022,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "591707fa7f17ca209197387adbcfb74ebc1a7d4675b02e92cbf5837eb3dd164f"
+      }
     },
     {
       "path": "docs/adr/ADR-031-data00f1-exact-shared-immutable-data-fixture-factory.md",
@@ -381,7 +581,12 @@
         1900,
         1894
       ],
-      "charged": 1900
+      "charged": 1900,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a8699541340b75dab347efaff2400c0c6bb580a5930629f9bf2fe5d5b6f0f1dd"
+      }
     },
     {
       "path": "docs/adr/ADR-032-data00f1-independent-review-corrections-amends-adr-031.md",
@@ -391,7 +596,12 @@
         2136,
         2118
       ],
-      "charged": 2136
+      "charged": 2136,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "ac11fe2e30c6236ca39c3cc2ec673cf898436fbe2bfbb145c4eb65f7f144f17b"
+      }
     },
     {
       "path": "docs/adr/ADR-033-data00f1-second-audit-corrections-amends-adr-031-adr-032.md",
@@ -401,7 +611,12 @@
         2693,
         2681
       ],
-      "charged": 2693
+      "charged": 2693,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6fc816864659795a93ed164899c094e80faef1b86fd587c19771b3c343079e85"
+      }
     },
     {
       "path": "docs/adr/ADR-034-data00f1-recheck-corrections-amends-adr-033.md",
@@ -411,7 +626,12 @@
         1217,
         1207
       ],
-      "charged": 1217
+      "charged": 1217,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "ca06f9d614358cb75639e7fa57fd3a00cd71bec7b0b95371ba36e571b130d00c"
+      }
     },
     {
       "path": "docs/adr/ADR-035-admin01a1-isolated-account-and-registration-boundary.md",
@@ -421,7 +641,12 @@
         1383,
         1386
       ],
-      "charged": 1386
+      "charged": 1386,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b705201d2cd76f69028d2e89f472433bb6bd10f8bebdbe052d18c31f40dce41f"
+      }
     },
     {
       "path": "docs/adr/ADR-036-admin01a1-workbench-toolchain-and-pg-teardown.md",
@@ -431,7 +656,12 @@
         1500,
         1505
       ],
-      "charged": 1505
+      "charged": 1505,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "723317b2d31e021a49ce0e8e4b4dc5d1db1261a491725eb158295b05126c4b1f"
+      }
     },
     {
       "path": "docs/adr/ADR-037-admin01a1-review-corrections.md",
@@ -441,7 +671,12 @@
         1225,
         1227
       ],
-      "charged": 1227
+      "charged": 1227,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c74d2759d1b19b903f3743b5ce638a58ae8a55af3249a7c0fa07568d3a6b3cf8"
+      }
     },
     {
       "path": "docs/adr/ADR-038-admin01a1-current-owner-and-read-lifetime.md",
@@ -451,7 +686,12 @@
         1205,
         1205
       ],
-      "charged": 1205
+      "charged": 1205,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "1fc86ecc3c04594e7c7d5633fc45df2db98d122ce41b3cdff886a40fe82cfd77"
+      }
     },
     {
       "path": "docs/adr/ADR-039-admin01a1-reset-atomicity-and-registration-refusal.md",
@@ -461,7 +701,12 @@
         1130,
         1120
       ],
-      "charged": 1130
+      "charged": 1130,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "179f1c2d4d20865a31aa219b628d697abcf978283b443b2728630a31d2028dc3"
+      }
     },
     {
       "path": "docs/adr/README.md",
@@ -471,7 +716,12 @@
         2024,
         1996
       ],
-      "charged": 2024
+      "charged": 2024,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d3fc08b924da4ea27b7995b48f1dd745f51689bf7875e4d6cc0b80daebe9e7db"
+      }
     },
     {
       "path": "docs/adr/_TEMPLATE.md",
@@ -481,7 +731,27 @@
         249,
         244
       ],
-      "charged": 249
+      "charged": 249,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "630fcd4882d72c47dc67c248ec6d443581c404596106f055046f2eb9914c003c"
+      }
+    },
+    {
+      "path": "docs/build/README.md",
+      "bytes": 1626,
+      "sha256": "53c0e7925c0a75a677bd1938e1507176dcfecf31f942e08ea2a171ce4411836d",
+      "tokens": [
+        387,
+        387
+      ],
+      "charged": 387,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "53c0e7925c0a75a677bd1938e1507176dcfecf31f942e08ea2a171ce4411836d"
+      }
     },
     {
       "path": "docs/build/planning/v09/SETUP.md",
@@ -491,7 +761,12 @@
         1410,
         1392
       ],
-      "charged": 1410
+      "charged": 1410,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d"
+      }
     },
     {
       "path": "docs/build/planning/v09/build-authorization-2026-11-16.md",
@@ -501,17 +776,27 @@
         1728,
         1720
       ],
-      "charged": 1728
+      "charged": 1728,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "57fc028ec5613ab8d29c6db4f55c9c486ce60ac539a1267813cedfee19d74328"
+      }
     },
     {
       "path": "docs/build/planning/v09/code-organization/contract-candidate.md",
-      "bytes": 13852,
-      "sha256": "38f50f9047031327547a7482095cbb6f240dfe5b64c6bbfc1bde6b02b454fc6d",
+      "bytes": 18391,
+      "sha256": "6ce9622e88081526568924f469730ca42bd407d26c6efdb84299c9a28bd3e413",
       "tokens": [
-        2643,
-        2637
+        3466,
+        3459
       ],
-      "charged": 2643
+      "charged": 3466,
+      "identity": {
+        "kind": "working-tree-overlay",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6ce9622e88081526568924f469730ca42bd407d26c6efdb84299c9a28bd3e413"
+      }
     },
     {
       "path": "docs/build/planning/v09/code-organization/directive.md",
@@ -521,7 +806,42 @@
         968,
         965
       ],
-      "charged": 968
+      "charged": 968,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e38220a52a5eb78640b26df9e7c1afe8e4c77cf4d1a92ba452f0ab257210db25"
+      }
+    },
+    {
+      "path": "docs/build/planning/v09/code-organization/measure.py",
+      "bytes": 6035,
+      "sha256": "8cc369692c9bbefac787826625e73d288e6daec051f9b6f65820ced9b025153c",
+      "tokens": [
+        1458,
+        1465
+      ],
+      "charged": 1465,
+      "identity": {
+        "kind": "working-tree-overlay",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "8cc369692c9bbefac787826625e73d288e6daec051f9b6f65820ced9b025153c"
+      }
+    },
+    {
+      "path": "docs/build/planning/v09/code-organization/plan.md",
+      "bytes": 12158,
+      "sha256": "7baea67951547d2c4350643170a581f55a522ab8ee439f669520e11c29a7ddb1",
+      "tokens": [
+        2303,
+        2303
+      ],
+      "charged": 2303,
+      "identity": {
+        "kind": "working-tree-overlay",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "7baea67951547d2c4350643170a581f55a522ab8ee439f669520e11c29a7ddb1"
+      }
     },
     {
       "path": "docs/build/planning/v09/worker-context.md",
@@ -531,7 +851,12 @@
         772,
         770
       ],
-      "charged": 772
+      "charged": 772,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047"
+      }
     },
     {
       "path": "docs/tickets/DEFERRALS.md",
@@ -541,7 +866,12 @@
         16292,
         16212
       ],
-      "charged": 16292
+      "charged": 16292,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "8fcb7eb4dfc090fb2db2fd304d86e72bc161270eed337a5f52df4a09740f2c68"
+      }
     },
     {
       "path": "engine/__init__.py",
@@ -551,7 +881,12 @@
         7,
         7
       ],
-      "charged": 7
+      "charged": 7,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0a2592a96b9356ac6bbfeb5265d7a1a6370ffaeeda08954bdc375149ed94ea78"
+      }
     },
     {
       "path": "engine/admin/__init__.py",
@@ -561,7 +896,12 @@
         0,
         0
       ],
-      "charged": 0
+      "charged": 0,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     },
     {
       "path": "engine/admin/admin01a1/__init__.py",
@@ -571,7 +911,12 @@
         0,
         0
       ],
-      "charged": 0
+      "charged": 0,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     },
     {
       "path": "engine/admin/admin01a1/__main__.py",
@@ -581,7 +926,12 @@
         184,
         182
       ],
-      "charged": 184
+      "charged": 184,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3e6195e266b85dc52c7a283bf8885aabc280e67b4e5dd5585e07c77652aaf3dc"
+      }
     },
     {
       "path": "engine/admin/admin01a1/account_contract.py",
@@ -591,7 +941,12 @@
         760,
         762
       ],
-      "charged": 762
+      "charged": 762,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "28be759f7907c5a3e917394679d9f4cf325df7c6c5653885022912996c87cdfb"
+      }
     },
     {
       "path": "engine/admin/admin01a1/accounts.py",
@@ -601,7 +956,12 @@
         2167,
         2178
       ],
-      "charged": 2178
+      "charged": 2178,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "101e528714061eea519b497bcd2e22dcb569e6f3c01a3dda356db66728880112"
+      }
     },
     {
       "path": "engine/admin/admin01a1/catalog.py",
@@ -611,7 +971,12 @@
         2381,
         2397
       ],
-      "charged": 2397
+      "charged": 2397,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "31d6fdae2781fc089b3c62964373d4c4706a7276b14c83fce8b07b0ee968e246"
+      }
     },
     {
       "path": "engine/admin/admin01a1/reader.py",
@@ -621,7 +986,12 @@
         2435,
         2444
       ],
-      "charged": 2444
+      "charged": 2444,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955"
+      }
     },
     {
       "path": "engine/admin/admin01a1/routes.py",
@@ -631,7 +1001,12 @@
         461,
         459
       ],
-      "charged": 461
+      "charged": 461,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4396ff5aaa49ab8d28f4a821f6d112964d300be1d947b5363d2588d8a61e9249"
+      }
     },
     {
       "path": "engine/admin/admin01a1/runtime.py",
@@ -641,7 +1016,12 @@
         251,
         251
       ],
-      "charged": 251
+      "charged": 251,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6c1983ceb1724aa321a004f6c9ca3dd61f02668269194028875f6382c0121b11"
+      }
     },
     {
       "path": "engine/admin/admin01a1/settings.py",
@@ -651,7 +1031,12 @@
         414,
         419
       ],
-      "charged": 419
+      "charged": 419,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c2b5708f403ec9161793df378953e1a6b668885be99fc0651c22004d0b7d68a3"
+      }
     },
     {
       "path": "engine/admin/admin01a1/templates/account.html",
@@ -661,7 +1046,12 @@
         945,
         952
       ],
-      "charged": 952
+      "charged": 952,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6cb53c2444cb96288f324c06e6a8fe6dc74ddbd46abcea74c5ca9d3a9daaa056"
+      }
     },
     {
       "path": "engine/admin/admin01a1/templates/workbench.html",
@@ -671,7 +1061,12 @@
         294,
         295
       ],
-      "charged": 295
+      "charged": 295,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "00a2db3c761fcf5fcb4348041bbd14e48a0e5d16f0c78ada8194aa5bbf8fec3a"
+      }
     },
     {
       "path": "engine/admin/admin01a1/terms.py",
@@ -681,7 +1076,12 @@
         101,
         100
       ],
-      "charged": 101
+      "charged": 101,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "629770f3429cc5c8635711c22a7fdfd48a005bad63e7b25e118ff330897c1967"
+      }
     },
     {
       "path": "engine/admin/admin01a1/urls.py",
@@ -691,7 +1091,12 @@
         1763,
         1775
       ],
-      "charged": 1775
+      "charged": 1775,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5a23f791e1125f52d20c01ee4d43bad509de8b8d4ff4bd00dbd319e482a0b666"
+      }
     },
     {
       "path": "engine/data/__init__.py",
@@ -701,7 +1106,12 @@
         25,
         25
       ],
-      "charged": 25
+      "charged": 25,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f830af17bbccdd4f1aab7f07c4e66e5c74b7445a8c0f2e41d9b24e6b3b40913c"
+      }
     },
     {
       "path": "engine/data/data00f0/__init__.py",
@@ -711,7 +1121,12 @@
         787,
         792
       ],
-      "charged": 792
+      "charged": 792,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a23c73b539dce1178ed21363f7428573f61de034c9e8d868a2e21a9c4a21c978"
+      }
     },
     {
       "path": "engine/data/data00f0/adapter.py",
@@ -721,7 +1136,12 @@
         6583,
         6597
       ],
-      "charged": 6597
+      "charged": 6597,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "da7f1f4d2987a3fe01690a37486bd9bae7afa55950adde5b3999ef75d650d7c5"
+      }
     },
     {
       "path": "engine/data/data00f0/assignments.py",
@@ -731,7 +1151,12 @@
         9137,
         9162
       ],
-      "charged": 9162
+      "charged": 9162,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e7e160c25cf21ba3433e1f1329c60a71c1f5da4b60ce707e3253f1953a475305"
+      }
     },
     {
       "path": "engine/data/data00f0/member_order.py",
@@ -741,7 +1166,12 @@
         4573,
         4576
       ],
-      "charged": 4576
+      "charged": 4576,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c4e9aa578ed1e914dd0de35b5675fe995af2fd8f0e296ace2c9fdc17f1dd65db"
+      }
     },
     {
       "path": "engine/data/data00f0/registry.py",
@@ -751,7 +1181,12 @@
         1577,
         1581
       ],
-      "charged": 1581
+      "charged": 1581,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "9aef79ab3702f756f22f9e0653a5c96cda2f53fb21d4ac71057bf621732861c8"
+      }
     },
     {
       "path": "engine/data/data00f0/selections.py",
@@ -761,7 +1196,12 @@
         3417,
         3416
       ],
-      "charged": 3417
+      "charged": 3417,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "75f4b928399678825e80b4773edcabdc2dad9048f0130c50c02098614d140d68"
+      }
     },
     {
       "path": "engine/data/data00f0/sources.py",
@@ -771,7 +1211,12 @@
         401,
         401
       ],
-      "charged": 401
+      "charged": 401,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "686068f422512a64a8b45d7e921b9775515fd277f9585d7c9b8de21b1ef130b3"
+      }
     },
     {
       "path": "engine/data/data00f0/validator.py",
@@ -781,7 +1226,12 @@
         9077,
         9125
       ],
-      "charged": 9125
+      "charged": 9125,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0b1f0dc2634d3c58add7687247211d82cb1f730101bcf85aa5c6b1bdf4082e3d"
+      }
     },
     {
       "path": "engine/data/data00f1/__init__.py",
@@ -791,7 +1241,12 @@
         663,
         657
       ],
-      "charged": 663
+      "charged": 663,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "715acf8a4af97ca71a3057288e5404ddeb8322ae345286e32cfab81a025ddd6c"
+      }
     },
     {
       "path": "engine/data/data00f1/a3.py",
@@ -801,7 +1256,12 @@
         4146,
         4138
       ],
-      "charged": 4146
+      "charged": 4146,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5f6fe611b2eef4fc2463da181e7e7826687010a100dedb2bd0b42945f87e96da"
+      }
     },
     {
       "path": "engine/data/data00f1/corpus.py",
@@ -811,7 +1271,12 @@
         4319,
         4325
       ],
-      "charged": 4325
+      "charged": 4325,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "17f0219dc505674a7024586daa80e48f218dd80d32cda1ee245bf01e71edf038"
+      }
     },
     {
       "path": "engine/data/data00f1/factory.py",
@@ -821,7 +1286,12 @@
         5866,
         5889
       ],
-      "charged": 5889
+      "charged": 5889,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0dd68f7847c666225b30838c1cd800f013a86af2d278b675029801bf2880e72e"
+      }
     },
     {
       "path": "engine/data/data00f1/resolution.py",
@@ -831,7 +1301,12 @@
         4877,
         4886
       ],
-      "charged": 4886
+      "charged": 4886,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "25fda23b7623b056627ba083fe67c3650f6cadcd8e431ada6e5c90b25412998e"
+      }
     },
     {
       "path": "engine/data/data00f1/sources.py",
@@ -841,7 +1316,12 @@
         2531,
         2549
       ],
-      "charged": 2549
+      "charged": 2549,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e30e6259c23ee91336bc82db7c1001fab3faba1dd1065f3457a8014bcdf166f0"
+      }
     },
     {
       "path": "engine/data/data00j0/__init__.py",
@@ -851,7 +1331,12 @@
         483,
         484
       ],
-      "charged": 484
+      "charged": 484,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5296a0a0f6a561d90d881bd9b407b06a28a1fcbf18a97ef423bf4a5ee4d5b3de"
+      }
     },
     {
       "path": "engine/data/data00j0/pointer.py",
@@ -861,7 +1346,12 @@
         865,
         868
       ],
-      "charged": 868
+      "charged": 868,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b8b3f660c98cab153880f971ad42621a9d0c3a43e93679f25d405f3ec7baa4db"
+      }
     },
     {
       "path": "engine/data/data00j0/registry.py",
@@ -871,7 +1361,12 @@
         4959,
         4991
       ],
-      "charged": 4991
+      "charged": 4991,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "175e031fc30d9525a1864ddf1f1172dbd35cf7b6b5c74953ebeb1414291258dd"
+      }
     },
     {
       "path": "engine/data/data00j0/selections.py",
@@ -881,7 +1376,12 @@
         1701,
         1703
       ],
-      "charged": 1703
+      "charged": 1703,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "1b6dfa6cb5c4bd78fb05f04dd31882a4c0db34f817b4a335d14da895d6556b08"
+      }
     },
     {
       "path": "engine/data/data00j0/shape.py",
@@ -891,7 +1391,12 @@
         2195,
         2207
       ],
-      "charged": 2207
+      "charged": 2207,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3062b3121956a8bef5e4a81702983544abb140da194534f977c37ea2a154ef4e"
+      }
     },
     {
       "path": "engine/data/data00j0/sources.py",
@@ -901,7 +1406,12 @@
         2074,
         2076
       ],
-      "charged": 2076
+      "charged": 2076,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5d019abadabbaa0a51340d517635a7f2b758e5e87fe9b714e29c412f69a5dd13"
+      }
     },
     {
       "path": "engine/foundation/__init__.py",
@@ -911,7 +1421,12 @@
         12,
         12
       ],
-      "charged": 12
+      "charged": 12,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "fc8fe06327f8a6a38d2f853d7bbb5d8f611d8d8c6d676f2dcff1a9d6fc7cb6d2"
+      }
     },
     {
       "path": "engine/foundation/amend01/__init__.py",
@@ -921,7 +1436,12 @@
         582,
         591
       ],
-      "charged": 591
+      "charged": 591,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b5885d99d63927a7001383b009a5abf746f0278a546909be367c35bcf9cf7a32"
+      }
     },
     {
       "path": "engine/foundation/amend01/installer.py",
@@ -931,7 +1451,12 @@
         3716,
         3755
       ],
-      "charged": 3755
+      "charged": 3755,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a3c2146297487c2c8701622f08de0c37c405c9311d7edf019b5759fb6758cc3f"
+      }
     },
     {
       "path": "engine/foundation/amend01/policies.py",
@@ -941,7 +1466,12 @@
         2660,
         2648
       ],
-      "charged": 2660
+      "charged": 2660,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "86686918211ea59d0e1b6ead03225af1c3facbb08f73e40a385c2c8f996b2196"
+      }
     },
     {
       "path": "engine/foundation/fund01_1/__init__.py",
@@ -951,7 +1481,12 @@
         365,
         369
       ],
-      "charged": 369
+      "charged": 369,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "666ddc1082d7d7d2f157addbe34225a3a05e5bbb0ad9a50c865599584d572e68"
+      }
     },
     {
       "path": "engine/foundation/fund01_1/apply.py",
@@ -961,7 +1496,12 @@
         448,
         459
       ],
-      "charged": 459
+      "charged": 459,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d94b541a40afabf94616209d9e1ada263bd04abe039a7cdf3111a4de9f1b4a58"
+      }
     },
     {
       "path": "engine/foundation/fund01_1/artifact.py",
@@ -971,7 +1511,12 @@
         1315,
         1306
       ],
-      "charged": 1315
+      "charged": 1315,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "295db32a631487bc94dff93445dc3a0cba7dfa2a31586d5fbd35b314f5f4b2f0"
+      }
     },
     {
       "path": "engine/foundation/fund01_1/inventory.py",
@@ -981,7 +1526,12 @@
         2664,
         2675
       ],
-      "charged": 2675
+      "charged": 2675,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "77f3078781343e253030982a7c3e2f0eefe06203f8ee1f4c0566fb1ae436ab97"
+      }
     },
     {
       "path": "engine/foundation/fund01_1/sqlsplit.py",
@@ -991,7 +1541,12 @@
         1457,
         1468
       ],
-      "charged": 1468
+      "charged": 1468,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a472aa62e5449a39e3965bec10b473b3574daf2a9c2cc5d98ee47cc98727fc4a"
+      }
     },
     {
       "path": "engine/foundation/fund01_2/__init__.py",
@@ -1001,7 +1556,12 @@
         533,
         529
       ],
-      "charged": 533
+      "charged": 533,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f122266d5f34b4ec1f897d18868ad1b39bf9378213d51ddc6659e3e308fe4826"
+      }
     },
     {
       "path": "engine/foundation/fund01_2/definition.py",
@@ -1011,7 +1571,12 @@
         3700,
         3734
       ],
-      "charged": 3734
+      "charged": 3734,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "ae0907fe62f166470fb5e29066a10ad1bde33997bc6c2b816e126f6868106cbc"
+      }
     },
     {
       "path": "engine/foundation/fund01_2/installer.py",
@@ -1021,7 +1586,12 @@
         4976,
         5021
       ],
-      "charged": 5021
+      "charged": 5021,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4005d0edc79b27f95bc1e85abd928630d233e5ea4d3786a561611de52f2d1963"
+      }
     },
     {
       "path": "engine/foundation/fund01_2/manifest.py",
@@ -1031,7 +1601,12 @@
         2039,
         2016
       ],
-      "charged": 2039
+      "charged": 2039,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a77d0652644d719cfeade2d7e481d060d45ca85786f06ec8e4eee890fd9d5e09"
+      }
     },
     {
       "path": "engine/foundation/fund02/__init__.py",
@@ -1041,7 +1616,12 @@
         824,
         831
       ],
-      "charged": 831
+      "charged": 831,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b889c45f3881d905da4cebfd8d8445a1081997475225ebf95f251f9763daabab"
+      }
     },
     {
       "path": "engine/foundation/fund02/cjson.py",
@@ -1051,7 +1631,12 @@
         4251,
         4262
       ],
-      "charged": 4262
+      "charged": 4262,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "8688f02e968cf033c03a9fb48d311ddfc3e54f6dbfa963382c454d7598707cba"
+      }
     },
     {
       "path": "engine/foundation/fund02/conformance.py",
@@ -1061,7 +1646,12 @@
         1744,
         1749
       ],
-      "charged": 1749
+      "charged": 1749,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "79fd5006043f2b6b76056c1e358cab8cd15e40ebafc6fad35c2503c62f2625a2"
+      }
     },
     {
       "path": "engine/foundation/fund02/producers.py",
@@ -1071,7 +1661,12 @@
         2163,
         2194
       ],
-      "charged": 2194
+      "charged": 2194,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0789632b56876e035e84f23032aeceb064173f3789a17fa4c9dad55d21b6f13d"
+      }
     },
     {
       "path": "engine/foundation/fund02/profiles.py",
@@ -1081,7 +1676,12 @@
         5146,
         5165
       ],
-      "charged": 5165
+      "charged": 5165,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b9afa118a55935d2c76021d6e8f6ce3b0550d63dc957ac21d5a4e5751a7ddc04"
+      }
     },
     {
       "path": "engine/foundation/fund02/refs.py",
@@ -1091,7 +1691,12 @@
         3330,
         3349
       ],
-      "charged": 3349
+      "charged": 3349,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "7d22fe8d726b17b2e3a5442a8b41ec0aac598b039f7e31d1427bd591eb7d09a1"
+      }
     },
     {
       "path": "engine/foundation/fund02/values.py",
@@ -1101,7 +1706,12 @@
         679,
         688
       ],
-      "charged": 688
+      "charged": 688,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "33ac6e8ddf9f667cf092f30095963d7c9fc6a7332c91463c4ad7125b232246c9"
+      }
     },
     {
       "path": "engine/foundation/fund02_1/__init__.py",
@@ -1111,7 +1721,12 @@
         698,
         701
       ],
-      "charged": 701
+      "charged": 701,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "cc83327174b99005b7d693cdc0f153ea5d2cce9f311c53dfac41ca70bc3d0a55"
+      }
     },
     {
       "path": "engine/foundation/fund02_1/artifacts.py",
@@ -1121,7 +1736,12 @@
         3092,
         3101
       ],
-      "charged": 3101
+      "charged": 3101,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "be0379143903f38a43da4083b2bd15a12cffa84334074bd31dcf14aca8c2f208"
+      }
     },
     {
       "path": "engine/foundation/fund02_1/definition.py",
@@ -1131,7 +1751,12 @@
         1374,
         1383
       ],
-      "charged": 1383
+      "charged": 1383,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "49580e37f52491c6f5ce83ee29fccabbdd3da0dcfb63667a303dcfafaeb7f6c4"
+      }
     },
     {
       "path": "engine/foundation/fund02_1/installer.py",
@@ -1141,7 +1766,12 @@
         8054,
         8082
       ],
-      "charged": 8082
+      "charged": 8082,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d1f119438622bcc0e8c92876c884e697ab112e94b7794207edeae077809d6ea9"
+      }
     },
     {
       "path": "engine/foundation/fund03/__init__.py",
@@ -1151,7 +1781,12 @@
         536,
         535
       ],
-      "charged": 536
+      "charged": 536,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d68221c3c0707372a07c7ee5ac19982d7397ede3800524b06f34a0529051d537"
+      }
     },
     {
       "path": "engine/foundation/fund03/authorization.py",
@@ -1161,7 +1796,12 @@
         3508,
         3517
       ],
-      "charged": 3517
+      "charged": 3517,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d9072d87771351eaed8bfcc7a34b27631f9e64770807355555476cce7373a7d4"
+      }
     },
     {
       "path": "engine/foundation/fund03/browser.py",
@@ -1171,7 +1811,12 @@
         4314,
         4367
       ],
-      "charged": 4367
+      "charged": 4367,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0ac28c4a616b5b27f6f547c709790ae29237537b0c0749eadadc253086129f42"
+      }
     },
     {
       "path": "engine/foundation/fund03/catalog.py",
@@ -1181,7 +1826,12 @@
         4182,
         4195
       ],
-      "charged": 4195
+      "charged": 4195,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "aac458970aa064d51131ec813567b2100d3c19c1349b25103f8273a9533e546d"
+      }
     },
     {
       "path": "engine/foundation/fund03/context.py",
@@ -1191,7 +1841,12 @@
         947,
         956
       ],
-      "charged": 956
+      "charged": 956,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "39e750fbf4135f2909d560f1dd2ceb7ad20b1415ed93e1ff82fdcb59dcb4ef49"
+      }
     },
     {
       "path": "engine/foundation/fund03/identity.py",
@@ -1201,7 +1856,12 @@
         13867,
         13918
       ],
-      "charged": 13918
+      "charged": 13918,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964"
+      }
     },
     {
       "path": "engine/foundation/fund03/isolation.py",
@@ -1211,7 +1871,12 @@
         4266,
         4289
       ],
-      "charged": 4289
+      "charged": 4289,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3cbc348c20e00a96e88845b7e44301df726347da0d33adf9e4133ce406a71bc3"
+      }
     },
     {
       "path": "engine/foundation/fund03/opaque.py",
@@ -1221,7 +1886,12 @@
         606,
         613
       ],
-      "charged": 613
+      "charged": 613,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "8d6feeb12b41eae30768d4b345b5baba359ef5249d419933fc42b78fa179b447"
+      }
     },
     {
       "path": "engine/foundation/fund03/passwords.py",
@@ -1231,7 +1901,12 @@
         577,
         584
       ],
-      "charged": 584
+      "charged": 584,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "25eb6fe617214137f58bb0a4036c9f0afa4b0864b1ae8269b41e381e293178ca"
+      }
     },
     {
       "path": "engine/foundation/fund03/services.py",
@@ -1241,7 +1916,12 @@
         1765,
         1783
       ],
-      "charged": 1783
+      "charged": 1783,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "290ea44cd7ec2cb50acca17336b1d9f3d0621b88bf45e6cda8f2e58925dfc78c"
+      }
     },
     {
       "path": "engine/foundation/fund04/__init__.py",
@@ -1251,7 +1931,12 @@
         590,
         583
       ],
-      "charged": 590
+      "charged": 590,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3c18b2a46e1c8fd63b088219213ff4d2d57aa113175c7817577ac1c6f90ecb45"
+      }
     },
     {
       "path": "engine/foundation/fund04/catalog.py",
@@ -1261,7 +1946,12 @@
         3142,
         3166
       ],
-      "charged": 3166
+      "charged": 3166,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5a40b3962da5afbf79191febed7f30339a3e7a0998a6fa7cfc06ca74eeab97a6"
+      }
     },
     {
       "path": "engine/foundation/fund04/entitlement.py",
@@ -1271,7 +1961,12 @@
         613,
         615
       ],
-      "charged": 615
+      "charged": 615,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "81cde30d9bfb32e6aef2985881cbe52a1d57f8831cd9e4655bd7c2ce76dc2444"
+      }
     },
     {
       "path": "engine/foundation/fund04/evaluate.py",
@@ -1281,7 +1976,12 @@
         5652,
         5652
       ],
-      "charged": 5652
+      "charged": 5652,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "7f60c77dda4503851e4b82eca0ed3c3317e794bccfe983b12e1e34c110112737"
+      }
     },
     {
       "path": "engine/foundation/fund04/records.py",
@@ -1291,7 +1991,12 @@
         2957,
         2939
       ],
-      "charged": 2957
+      "charged": 2957,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4fb76b3d356df2ce7cf64769107785994982cc533b07f19adeba89692c1eecb9"
+      }
     },
     {
       "path": "engine/foundation/fund04/registry.py",
@@ -1301,7 +2006,12 @@
         5908,
         5906
       ],
-      "charged": 5908
+      "charged": 5908,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a60cb6da5cc44f2e7e86951ab8251253850343e7e04fa45570e94529efab1782"
+      }
     },
     {
       "path": "engine/foundation/fund04/rules.py",
@@ -1311,7 +2021,12 @@
         1165,
         1173
       ],
-      "charged": 1173
+      "charged": 1173,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3e037f98eb1421939a8eb24e6b2bdb2b1b5e6f305298ef73d5e76f38c8dbd0f4"
+      }
     },
     {
       "path": "engine/foundation/fund04/schemas.py",
@@ -1321,7 +2036,12 @@
         2491,
         2504
       ],
-      "charged": 2504
+      "charged": 2504,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a6e0c57370a7d2f1e037e8993c9b242d28876ffd72fd952c7c1f9dc94cc4bf3a"
+      }
     },
     {
       "path": "engine/semantics/__init__.py",
@@ -1331,7 +2051,12 @@
         21,
         21
       ],
-      "charged": 21
+      "charged": 21,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0943fd471c2ade547f8d74bf9451591ff0f0b28b8fdf0d0bb1cbccbd9ecc5855"
+      }
     },
     {
       "path": "engine/semantics/sem00f/__init__.py",
@@ -1341,7 +2066,12 @@
         1052,
         1042
       ],
-      "charged": 1052
+      "charged": 1052,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "28e22f5dad2bf5e727fd2c0b1fbd21aeb27b8891dba3c1dbc848e72ec6d27ebc"
+      }
     },
     {
       "path": "engine/semantics/sem00f/journey.py",
@@ -1351,7 +2081,12 @@
         9846,
         9925
       ],
-      "charged": 9925
+      "charged": 9925,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f5344891a95e8ec0e85ff82763ce3db088f6917c16964a4f1d5b5fb58fc89313"
+      }
     },
     {
       "path": "engine/semantics/sem00f/registry.py",
@@ -1361,7 +2096,12 @@
         2339,
         2337
       ],
-      "charged": 2339
+      "charged": 2339,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "21e111b69cb38e6ba0add0c34f0dcb8d5a83e5f0fc73fb72059fbd7e531e474e"
+      }
     },
     {
       "path": "engine/semantics/sem00f/source.py",
@@ -1371,7 +2111,12 @@
         1988,
         1993
       ],
-      "charged": 1993
+      "charged": 1993,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "df894bb747bdc4216bd05dbf8b9cc195677fbc37f97e40a04937b4fa511d45c1"
+      }
     },
     {
       "path": "frontend/.prettierignore",
@@ -1381,7 +2126,12 @@
         18,
         18
       ],
-      "charged": 18
+      "charged": 18,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f45e9f0c62a673a3956c17c57428dbc0610b14e7023acd7a161583b819cb71e3"
+      }
     },
     {
       "path": "frontend/eslint.config.js",
@@ -1391,7 +2141,12 @@
         53,
         51
       ],
-      "charged": 53
+      "charged": 53,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "cabd163ff8bfca2eb0316f427e73227c41ebd695cabe1c0c5053c977372b828b"
+      }
     },
     {
       "path": "frontend/package.json",
@@ -1401,7 +2156,12 @@
         326,
         324
       ],
-      "charged": 326
+      "charged": 326,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5e26419577789629a2b37d77cfcb4bd7d46ec244be3f9822aa6e59ef874e1eb1"
+      }
     },
     {
       "path": "frontend/playwright.config.ts",
@@ -1411,7 +2171,12 @@
         113,
         112
       ],
-      "charged": 113
+      "charged": 113,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "75ea5713fa91f0b6882414b97efeb1dda3fa6af95299ef525b5c3e29f591a61e"
+      }
     },
     {
       "path": "frontend/src/client.ts",
@@ -1421,7 +2186,12 @@
         3949,
         3977
       ],
-      "charged": 3977
+      "charged": 3977,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09"
+      }
     },
     {
       "path": "frontend/src/index.tsx",
@@ -1431,7 +2201,12 @@
         1673,
         1732
       ],
-      "charged": 1732
+      "charged": 1732,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d57971e79fcb917e8dcf0c135abe0b63e2ceb7247e2707fe8a2b31a576d03092"
+      }
     },
     {
       "path": "frontend/src/workbench.css",
@@ -1441,7 +2216,12 @@
         1150,
         1157
       ],
-      "charged": 1157
+      "charged": 1157,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "394f9643379696b14f3d452acf6fca031a17bf1ec698702ed900a9607e5c9bb2"
+      }
     },
     {
       "path": "frontend/tsconfig.json",
@@ -1451,7 +2231,12 @@
         119,
         118
       ],
-      "charged": 119
+      "charged": 119,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "1b0b5309cadf8121c085ae8d7a4eccce457947f285b5adc6e292d09d6e7ae8a9"
+      }
     },
     {
       "path": "pyproject.toml",
@@ -1461,7 +2246,12 @@
         470,
         479
       ],
-      "charged": 479
+      "charged": 479,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "7dda873c31caa798fdb7e7501ed0a4b659208359969a5f9b1751717e0e32f2bd"
+      }
     },
     {
       "path": "tools/generate_workbench_wire.py",
@@ -1471,34 +2261,57 @@
         1145,
         1160
       ],
-      "charged": 1160
+      "charged": 1160,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "95b9979d2fb55621c5511150662e7e18759e090c9aab0e506c615ee499315e7e"
+      }
     },
     {
       "path": "/Users/stevenvitali/agent-skills/skills/implement-spec/SKILL.md",
       "bytes": 38710,
+      "sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c",
       "tokens": [
         9428,
         9430
       ],
-      "charged": 9430
+      "charged": 9430,
+      "identity": {
+        "kind": "immutable-installed-skill",
+        "install_commit": "e981ec57d487a2c41d416672483b5a4df15b1233",
+        "content_sha256": "157edc7a37a2b7b0692285aa321033e73c8f55b367261b0ae735b49933d66a9c"
+      }
     },
     {
       "path": "/Users/stevenvitali/agent-skills/skills/build-memory/SKILL.md",
       "bytes": 11046,
+      "sha256": "d0b802a6e7c2557aaa5e4f2742db03826cc5fe852c935f2dd018216507cd10a6",
       "tokens": [
         2889,
         2900
       ],
-      "charged": 2900
+      "charged": 2900,
+      "identity": {
+        "kind": "immutable-installed-skill",
+        "install_commit": "e981ec57d487a2c41d416672483b5a4df15b1233",
+        "content_sha256": "d0b802a6e7c2557aaa5e4f2742db03826cc5fe852c935f2dd018216507cd10a6"
+      }
     },
     {
       "path": "/Users/stevenvitali/agent-skills/skills/decompose-spec/SKILL.md",
       "bytes": 24720,
+      "sha256": "d934116f8f502230b46b5ded2807433d5398afcfa9e8c88b4753b64ec325a84b",
       "tokens": [
         6054,
         6064
       ],
-      "charged": 6064
+      "charged": 6064,
+      "identity": {
+        "kind": "immutable-installed-skill",
+        "install_commit": "e981ec57d487a2c41d416672483b5a4df15b1233",
+        "content_sha256": "d934116f8f502230b46b5ded2807433d5398afcfa9e8c88b4753b64ec325a84b"
+      }
     }
   ],
   "test_auditor_items": [
@@ -1510,7 +2323,12 @@
         7900,
         7940
       ],
-      "charged": 7940
+      "charged": 7940,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b0955b073d04e5363351cb83cc8666a55cf94df5037c650c0598996e1ac9e8b3"
+      }
     },
     {
       "path": "frontend/tests/shell.spec.ts",
@@ -1520,7 +2338,12 @@
         4052,
         4204
       ],
-      "charged": 4204
+      "charged": 4204,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3d20fee959d20682708471d7da10338c4a4bd8f4cd9fb8612e1beac4f835c73e"
+      }
     },
     {
       "path": "tests/conftest.py",
@@ -1530,7 +2353,12 @@
         3323,
         3371
       ],
-      "charged": 3371
+      "charged": 3371,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "172f9caf804dd80bde154efb0bf6293101b57d5cd49b5d0d86f3e0f340bdc4c1"
+      }
     },
     {
       "path": "tests/engine/admin/admin01a1/browser_fixture.py",
@@ -1540,7 +2368,12 @@
         752,
         756
       ],
-      "charged": 756
+      "charged": 756,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "307e43f620a63fadb0078caabdbda03a15715266d270932a2822dc5124f6c66e"
+      }
     },
     {
       "path": "tests/engine/admin/admin01a1/conftest.py",
@@ -1550,7 +2383,12 @@
         412,
         415
       ],
-      "charged": 415
+      "charged": 415,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "60bc9b93451f9dd513959b7811d9b5ddcceb38f1248704c855074a9990e44ada"
+      }
     },
     {
       "path": "tests/engine/admin/admin01a1/test_catalog.py",
@@ -1560,7 +2398,12 @@
         1994,
         2029
       ],
-      "charged": 2029
+      "charged": 2029,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c4123300ed379d92b2f91ba00fcaf7c8c6c5c12f4f20383d407a29228d0252a4"
+      }
     },
     {
       "path": "tests/engine/admin/admin01a1/test_mount.py",
@@ -1570,7 +2413,12 @@
         5304,
         5346
       ],
-      "charged": 5346
+      "charged": 5346,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "7df3ffb4fd74ad8465001956e6c53c245089518762c9a1861346081629027fb2"
+      }
     },
     {
       "path": "tests/engine/admin/admin01a1/test_owner_eligibility.py",
@@ -1580,7 +2428,12 @@
         5419,
         5428
       ],
-      "charged": 5428
+      "charged": 5428,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "53d50d353ded6ea008e6cab4bbb2ca68798500fd9f69efaa65047a5d6e8534fc"
+      }
     },
     {
       "path": "tests/engine/admin/admin01a1/test_reader.py",
@@ -1590,7 +2443,12 @@
         5926,
         5929
       ],
-      "charged": 5929
+      "charged": 5929,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0ded4659a344d3e3c4cb1de437c2998764061cbb408ca0ee564dd61259de1012"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/child_output.py",
@@ -1600,7 +2458,12 @@
         154,
         154
       ],
-      "charged": 154
+      "charged": 154,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f6eed501a9d408d187ae67d111bdc4bac156cb0f95686bd666f0c82a5c26665e"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/conftest.py",
@@ -1610,7 +2473,12 @@
         732,
         744
       ],
-      "charged": 744
+      "charged": 744,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "080f6441dfee22c7fba048afd28aedd486b099fa7d512cfe3aabb10be6a4dda5"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_adapter.py",
@@ -1620,7 +2488,12 @@
         4685,
         4747
       ],
-      "charged": 4747
+      "charged": 4747,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "064337bb838e187b758f9cd97e58c48be8015347ce29b78ef491ba420ed8be80"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_companion.py",
@@ -1630,7 +2503,12 @@
         2337,
         2357
       ],
-      "charged": 2357
+      "charged": 2357,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b31c93c8383326c4943bcff109ef241262c5ebe84114ac3aa5241bcd00101515"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_consumers.py",
@@ -1640,7 +2518,12 @@
         328,
         329
       ],
-      "charged": 329
+      "charged": 329,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "87e71b4ba795453a52bc2246064e22d359fd619ab6a3c913bb9d3498442414ec"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_e1_repairs.py",
@@ -1650,7 +2533,12 @@
         9927,
         9980
       ],
-      "charged": 9980
+      "charged": 9980,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "128795bf03623a42b0df287a0e69e071b03c0954f8a1ce85d6d4045c31b78c33"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_registry.py",
@@ -1660,7 +2548,12 @@
         2804,
         2822
       ],
-      "charged": 2822
+      "charged": 2822,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "bde730acf5ba0ccf0d5b31d520d63fe8822f258bd325dd92c0d8481626eefe5e"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_repair01c_final_recheck.py",
@@ -1670,7 +2563,12 @@
         3493,
         3528
       ],
-      "charged": 3528
+      "charged": 3528,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "076f0ffbcdcd49f5154b53e2ffcb71d59b84e557d061bd546ddfcc2ebb88d229"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_repair01c_recheck.py",
@@ -1680,7 +2578,12 @@
         7273,
         7318
       ],
-      "charged": 7318
+      "charged": 7318,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "34a899fd65dcb6fbebfb807c4cb5d2642bf5927f33cf4ceaff94086aa02d523b"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_repair01c_second_audit.py",
@@ -1690,7 +2593,12 @@
         7322,
         7370
       ],
-      "charged": 7370
+      "charged": 7370,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3d7f244fa31189569fef3eb14486705154120057945b1f74a7bce6ad5fb1da00"
+      }
     },
     {
       "path": "tests/engine/data/data00f0/test_validator.py",
@@ -1700,7 +2608,12 @@
         3811,
         3822
       ],
-      "charged": 3822
+      "charged": 3822,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "7edc37a49434407c22df9644644d957c2848a3d43a347ad51a4558f1633f8c01"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/conftest.py",
@@ -1710,7 +2623,12 @@
         908,
         917
       ],
-      "charged": 917
+      "charged": 917,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f470bb21078e868ba06b6379f3fe46e51441650183948b894c617f741c1ee0f4"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/test_a3.py",
@@ -1720,7 +2638,12 @@
         3715,
         3707
       ],
-      "charged": 3715
+      "charged": 3715,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "9cb037c84b39837596b20d5e450d46ac4f7ed9d5c9c09cd077aa0122ca2ce94c"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/test_adverse.py",
@@ -1730,7 +2653,12 @@
         4940,
         4976
       ],
-      "charged": 4976
+      "charged": 4976,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "06cad74dadb33350d6ca46c432cbbbab3f8cb28afb04f00e4dd3465384a6c853"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/test_corpus.py",
@@ -1740,7 +2668,12 @@
         3537,
         3561
       ],
-      "charged": 3561
+      "charged": 3561,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "53d10c21d3966dac638633addfb33f881fc02043433e5da12843131822f73d1d"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/test_ownership.py",
@@ -1750,7 +2683,12 @@
         406,
         407
       ],
-      "charged": 407
+      "charged": 407,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "15d9f932e0a592fa591d9d5b872feb88d0a6feafdf8e0c34587a04c546ee9296"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/test_recheck.py",
@@ -1760,7 +2698,12 @@
         1611,
         1615
       ],
-      "charged": 1615
+      "charged": 1615,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6e3ab12cab5c333791315048dc98c6cc78c107a67335545e0e5b703fdbd2cffd"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/test_review.py",
@@ -1770,7 +2713,12 @@
         3355,
         3370
       ],
-      "charged": 3370
+      "charged": 3370,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "79dd03b29c433b2ab67b1a1a992e84d72859ffe87bb87d4a661c4661502cced8"
+      }
     },
     {
       "path": "tests/engine/data/data00f1/test_second_audit.py",
@@ -1780,7 +2728,12 @@
         5579,
         5607
       ],
-      "charged": 5607
+      "charged": 5607,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "402ec367976bf7baf5468adbff571204f84d000c7535fff7dd8800de32f2663b"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/conftest.py",
@@ -1790,7 +2743,12 @@
         751,
         761
       ],
-      "charged": 761
+      "charged": 761,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e4b2f0fb69cec6e4f91132e6afc3a265ee650c9890629b862a4c97223194474d"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_adverse.py",
@@ -1800,7 +2758,12 @@
         3111,
         3121
       ],
-      "charged": 3121
+      "charged": 3121,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f6063ddedc88ef2073f6d10720c7c6da2d6c5e97ae1e3b5b1292f54b93850b6e"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_catalog_pg.py",
@@ -1810,7 +2773,12 @@
         319,
         324
       ],
-      "charged": 324
+      "charged": 324,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a71fd92d0015fdb5ef7a2868c778c166f1c675f4806cc03460613c8598b9f488"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_companion.py",
@@ -1820,7 +2788,12 @@
         1142,
         1146
       ],
-      "charged": 1146
+      "charged": 1146,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c1c65a445accffc9af08b0a3e4b7aaf11317bbe469ab1b1944786fd9f6e7acaa"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_consumers.py",
@@ -1830,7 +2803,12 @@
         710,
         717
       ],
-      "charged": 717
+      "charged": 717,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e0b88cf16429c071cd80aea783cd4f8249cbe0d663a32429e9499435449a7206"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_e1_repairs.py",
@@ -1840,7 +2818,12 @@
         4319,
         4352
       ],
-      "charged": 4352
+      "charged": 4352,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b2e4f808f99b96fbfb0d8ec95a475b722f3c708f5a86d0ce18e662604ff0c7bc"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_registry.py",
@@ -1850,7 +2833,12 @@
         2210,
         2210
       ],
-      "charged": 2210
+      "charged": 2210,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "043536f28febefce1b8b4d18ae5be9ca1e6d20660dd5ccbdac9acb7259a88972"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_second_audit.py",
@@ -1860,7 +2848,12 @@
         1937,
         1954
       ],
-      "charged": 1954
+      "charged": 1954,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6abe601a1c34d6610617a905c6587c1ad72d6fac400ff5d0e66a18c6289ce729"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_shape.py",
@@ -1870,7 +2863,12 @@
         791,
         794
       ],
-      "charged": 794
+      "charged": 794,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "fe0aeef5fa9ae39691a42705659189c2e6028bd6461e35a772efc11772f9ce55"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_sources.py",
@@ -1880,7 +2878,12 @@
         1227,
         1234
       ],
-      "charged": 1234
+      "charged": 1234,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d7f6fe3781e1584149caa085cb78e899bf7ed25789a342ae1e9e23fd0f551784"
+      }
     },
     {
       "path": "tests/engine/data/data00j0/test_strictness.py",
@@ -1890,7 +2893,12 @@
         2114,
         2125
       ],
-      "charged": 2125
+      "charged": 2125,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f16f26d15a21bd295f0a210bbc8bab6137da34891ca8fa11da400ff86d5bd070"
+      }
     },
     {
       "path": "tests/engine/foundation/amend01/conftest.py",
@@ -1900,7 +2908,12 @@
         2515,
         2532
       ],
-      "charged": 2532
+      "charged": 2532,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4ab3dc23b09f4f71fb1297fc391fe4ae52e8a518580867ef9ca5bff6ac09893a"
+      }
     },
     {
       "path": "tests/engine/foundation/amend01/test_apply_pg.py",
@@ -1910,7 +2923,12 @@
         3887,
         3919
       ],
-      "charged": 3919
+      "charged": 3919,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "fe35e3172a2f55b1a61548861b8983cfd82866995ad55b20638c83c96975666f"
+      }
     },
     {
       "path": "tests/engine/foundation/amend01/test_policies.py",
@@ -1920,7 +2938,12 @@
         1906,
         1902
       ],
-      "charged": 1906
+      "charged": 1906,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e9083f5c5b7c43003f38b3cb3b7870922f3c83f2c174fa32399e1dfcf09822e2"
+      }
     },
     {
       "path": "tests/engine/foundation/amend01/test_rls_pg.py",
@@ -1930,7 +2953,12 @@
         4232,
         4240
       ],
-      "charged": 4240
+      "charged": 4240,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "708376a1a38809e98abb0743e8a9f18ce7ce504c5c7827fa81e8e0a16f33c0d3"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_1/conftest.py",
@@ -1940,7 +2968,12 @@
         2592,
         2602
       ],
-      "charged": 2602
+      "charged": 2602,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4c93e03c9f1befc88def6520bb8ca74d1afb37432f521a73add93993e3c66684"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_1/test_apply_guards.py",
@@ -1950,7 +2983,12 @@
         355,
         358
       ],
-      "charged": 358
+      "charged": 358,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "56cf32c8d35d2c9aef517034c5dba7f8b75094f5eaa7e804672cd99bd902d5e2"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_1/test_artifact.py",
@@ -1960,7 +2998,12 @@
         1766,
         1779
       ],
-      "charged": 1779
+      "charged": 1779,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "8daeeaee1f46ea92767799c1bf4a6ba7f7d1bc0ebc84389642ec88fc7c860346"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_1/test_base_behavior_pg.py",
@@ -1970,7 +3013,12 @@
         3668,
         3729
       ],
-      "charged": 3729
+      "charged": 3729,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "9782e2cb75ddb4305d65f64ea792eb43e886e61bb102abcfb6876e5256115c51"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_1/test_base_pg.py",
@@ -1980,7 +3028,12 @@
         2872,
         2914
       ],
-      "charged": 2914
+      "charged": 2914,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0f14b4d5418d7fa76b607a9a15a658495df9fb0d745451a8288b3cd65b95f66d"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_1/test_sqlsplit.py",
@@ -1990,7 +3043,12 @@
         649,
         649
       ],
-      "charged": 649
+      "charged": 649,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "9dc83acc707c12289d09f3d3034fac6aedf2f4dfd97a88cb152e7c982ffc231d"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_2/conftest.py",
@@ -2000,7 +3058,12 @@
         3390,
         3387
       ],
-      "charged": 3390
+      "charged": 3390,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5a846397d832b46c3a77881d50577e36d8b782287d835ecf7439017473d6af41"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_2/test_detection_pg.py",
@@ -2010,7 +3073,12 @@
         1379,
         1395
       ],
-      "charged": 1395
+      "charged": 1395,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "8fba1f300fb04dc1f08f1698a35445f0f117592c9b4f9ca000e55e3f4c549996"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_2/test_install_offline.py",
@@ -2020,7 +3088,12 @@
         736,
         740
       ],
-      "charged": 740
+      "charged": 740,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "19ca8498e8c1de1a971ed1b658fd47e348925773117103ea3644caaf684e6371"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_2/test_install_pg.py",
@@ -2030,7 +3103,12 @@
         3250,
         3276
       ],
-      "charged": 3276
+      "charged": 3276,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c0ba16c4e5df2f6b3ac3fdd95abf9cbcabb46420cb6ff7b8bf2f4c4cfff8c07b"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_2/test_integrated_guards_pg.py",
@@ -2040,7 +3118,12 @@
         5172,
         5224
       ],
-      "charged": 5224
+      "charged": 5224,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "3696825045b264e65549b24f5a7d5073d20fb18d8dc77023664b08080a88ea19"
+      }
     },
     {
       "path": "tests/engine/foundation/fund01_2/test_manifest.py",
@@ -2050,7 +3133,12 @@
         2342,
         2348
       ],
-      "charged": 2348
+      "charged": 2348,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a2d22cfc5e5c1ea722880f612118b9c82c87ee26a620d6be250722ec63b38886"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/conftest.py",
@@ -2060,7 +3148,12 @@
         717,
         727
       ],
-      "charged": 727
+      "charged": 727,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "2c3177a2a5a4d7767fd1bfa53784abf8d9c64c73185b3f9f0ed63abe53167e2b"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_cjson.py",
@@ -2070,7 +3163,12 @@
         2652,
         2664
       ],
-      "charged": 2664
+      "charged": 2664,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "36906cf462a96cff9eb0e6aec8befcb550322b802845423542e3ede1798ef433"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_e1_repairs.py",
@@ -2080,7 +3178,12 @@
         5052,
         5103
       ],
-      "charged": 5103
+      "charged": 5103,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f7c215582b87d1e507182fb0068855654ab7dc92a349a5bd17018d1f9449c684"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_ownership.py",
@@ -2090,7 +3193,12 @@
         8096,
         8154
       ],
-      "charged": 8154
+      "charged": 8154,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "fb58c85b6713732b97d5a5fd9dae04f0832196e894335741e68a8431ce470002"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_producers.py",
@@ -2100,7 +3208,12 @@
         1094,
         1115
       ],
-      "charged": 1115
+      "charged": 1115,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4a536537487846a461f26747a5b824d9a4b49f5e7b0e1a42f22fbc51c2b59698"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_profiles.py",
@@ -2110,7 +3223,12 @@
         5653,
         5700
       ],
-      "charged": 5700
+      "charged": 5700,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "dd1320eee29d2054a07806787b02fddf6fa2edbef64d15627a42b21d4f04cab0"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_recheck.py",
@@ -2120,7 +3238,12 @@
         1615,
         1636
       ],
-      "charged": 1636
+      "charged": 1636,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "11b8ea7bca5fa5960fe6962728fd8df206509118e0d6234e42b93ea0a0f9287a"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_refs.py",
@@ -2130,7 +3253,12 @@
         2149,
         2179
       ],
-      "charged": 2179
+      "charged": 2179,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4680e043f3a1a1ed0cc6f2be882f4d3b84a8f6d90076871c5c72d7ed8bb1bf51"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_review_corrections.py",
@@ -2140,7 +3268,12 @@
         2327,
         2357
       ],
-      "charged": 2357
+      "charged": 2357,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "0e73240c5da5cf3fc822ba91c138be5d26056ed4dd53c468e05c861685ca0d34"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_second_audit.py",
@@ -2150,7 +3283,12 @@
         3609,
         3676
       ],
-      "charged": 3676
+      "charged": 3676,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "91e3dc0866b760a999bd6de1b19c98f352fe16375e54072c2ed7564965cb8395"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_storage_seam_pg.py",
@@ -2160,7 +3298,12 @@
         570,
         582
       ],
-      "charged": 582
+      "charged": 582,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5253b5b0240cd831e56a5b974c152c27e50142524a51c4fa5a2b5cde93dc4a67"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_values.py",
@@ -2170,7 +3313,12 @@
         556,
         557
       ],
-      "charged": 557
+      "charged": 557,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "80d52228b696f059061c6d0c74609713190a3ab9d74fb802a360e47c77f7c4f1"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02/test_vectors.py",
@@ -2180,7 +3328,12 @@
         1826,
         1848
       ],
-      "charged": 1848
+      "charged": 1848,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "bd954f870959d016e11972046b191ca26d8bb8ff7715c488b8ea8f836cad0999"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02_1/conftest.py",
@@ -2190,7 +3343,12 @@
         352,
         357
       ],
-      "charged": 357
+      "charged": 357,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "bdf82e923bf28fffe2b0cda4c1a2946bc3337711c57777e91d6b9b984a962ef8"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02_1/test_artifacts.py",
@@ -2200,7 +3358,12 @@
         2889,
         2911
       ],
-      "charged": 2911
+      "charged": 2911,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "642301db6fffe439e7e2d5d7c234448f3e6c71fa46ffdd6c5c7ad866e8590011"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02_1/test_install_pg.py",
@@ -2210,7 +3373,12 @@
         5990,
         6038
       ],
-      "charged": 6038
+      "charged": 6038,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f86bc2afdfcb8c6669cc32fae197903414237729a86673f5a27f63d4c2b67b74"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02_1/test_preflight_offline.py",
@@ -2220,7 +3388,12 @@
         761,
         760
       ],
-      "charged": 761
+      "charged": 761,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "a594d1358d77f0c87b3369eef16245120baf0163f0b333669b5c4ccbc6b26eeb"
+      }
     },
     {
       "path": "tests/engine/foundation/fund02_1/test_schema_pg.py",
@@ -2230,7 +3403,12 @@
         6585,
         6633
       ],
-      "charged": 6633
+      "charged": 6633,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "4e8cef0ff7046484bee453543100bd2cf84865002204eb67d2286e6797d55cf9"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/conftest.py",
@@ -2240,7 +3418,12 @@
         1665,
         1683
       ],
-      "charged": 1683
+      "charged": 1683,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "cd50a8a4c8523ff4769dfabdfa62471fe2206e5a89846455ac424fcafb921918"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_account_effects.py",
@@ -2250,7 +3433,12 @@
         2522,
         2533
       ],
-      "charged": 2533
+      "charged": 2533,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "2fca407248220932edea113112fe9ce14bcadedb99252f596dd91181550be8e0"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_authorization.py",
@@ -2260,7 +3448,12 @@
         3399,
         3426
       ],
-      "charged": 3426
+      "charged": 3426,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "1d2e504113861d8f67802138f7cb992fee30b1fc83f0fa8a97d94edb46cbcbb4"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_browser.py",
@@ -2270,7 +3463,12 @@
         3686,
         3742
       ],
-      "charged": 3742
+      "charged": 3742,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "9e5465a11ffbd5a48e51e4233d99ad9d7930186d07c74c5698fd6176ccf7572c"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_catalog.py",
@@ -2280,7 +3478,12 @@
         1339,
         1351
       ],
-      "charged": 1351
+      "charged": 1351,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "7dfccb556245bea4070da64e859bb27f809a3e8a4b7130cdfd67f22ab7ae1e32"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_identity.py",
@@ -2290,7 +3493,12 @@
         7425,
         7484
       ],
-      "charged": 7484
+      "charged": 7484,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "405e7be342190a5be8378536d7c5aaf46ef88a1a2062e81927f1871ede9642b0"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_isolation_pg.py",
@@ -2300,7 +3508,12 @@
         3329,
         3367
       ],
-      "charged": 3367
+      "charged": 3367,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d81074b386ea1b8bef57540d7a8f9115c6f6c698eaea8a74d96fc20ff8341f38"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_services.py",
@@ -2310,7 +3523,12 @@
         1220,
         1222
       ],
-      "charged": 1222
+      "charged": 1222,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "17b6562cbe0c058f660b8c5c908920da264b0baeb9258440f4a005a5041e0b71"
+      }
     },
     {
       "path": "tests/engine/foundation/fund03/test_threat_coverage.py",
@@ -2320,7 +3538,12 @@
         1464,
         1484
       ],
-      "charged": 1484
+      "charged": 1484,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "5789d201ef5a8615f69c359375d20fbd87af2e299b9d547dacd4a26d2148bbbf"
+      }
     },
     {
       "path": "tests/engine/foundation/fund04/conftest.py",
@@ -2330,7 +3553,12 @@
         3571,
         3555
       ],
-      "charged": 3571
+      "charged": 3571,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "81cc23bd5bb7cc5e4985664f68c65043c175136a7bb9a373a7e3c8277bd58457"
+      }
     },
     {
       "path": "tests/engine/foundation/fund04/test_codec_bounds.py",
@@ -2340,7 +3568,12 @@
         1137,
         1141
       ],
-      "charged": 1141
+      "charged": 1141,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "f1e8114be31878bbcf598bac8018f7b5c553861fca47f7a5c06c52c03d05dc3e"
+      }
     },
     {
       "path": "tests/engine/foundation/fund04/test_evaluate.py",
@@ -2350,7 +3583,12 @@
         6760,
         6835
       ],
-      "charged": 6835
+      "charged": 6835,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "15e4420e9b7431e8ad7a705687cd36eb105219e1d0a594bb19bf4df649e60ee8"
+      }
     },
     {
       "path": "tests/engine/foundation/fund04/test_gate.py",
@@ -2360,7 +3598,12 @@
         2265,
         2294
       ],
-      "charged": 2294
+      "charged": 2294,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "c1dc89572b31b7d991ef1d003f7b3e328fafeb038bd77df1075af49b13a0fea4"
+      }
     },
     {
       "path": "tests/engine/foundation/fund04/test_registry.py",
@@ -2370,7 +3613,12 @@
         5501,
         5502
       ],
-      "charged": 5502
+      "charged": 5502,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "59babe7c8c5b6399b508aada0a49af6b784021b528e0b8a7ede3b8509d686f58"
+      }
     },
     {
       "path": "tests/engine/foundation/fund04/test_schemas.py",
@@ -2380,7 +3628,12 @@
         1472,
         1477
       ],
-      "charged": 1477
+      "charged": 1477,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b23703555d727c8f4a54716194c6305d25631980ce911165c078858cb4d8263f"
+      }
     },
     {
       "path": "tests/engine/foundation/fund04/test_storage_seam_pg.py",
@@ -2390,7 +3643,12 @@
         875,
         887
       ],
-      "charged": 887
+      "charged": 887,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6a2e174a824693f255f67ecda8b7f062b59df67d6d6ba2345614880c4c892669"
+      }
     },
     {
       "path": "tests/engine/semantics/sem00f/conftest.py",
@@ -2400,7 +3658,12 @@
         886,
         893
       ],
-      "charged": 893
+      "charged": 893,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "1e70d4b694384ca6452ba7ce585ccca24088065a470a3a5df563a14f803c0414"
+      }
     },
     {
       "path": "tests/engine/semantics/sem00f/test_closure.py",
@@ -2410,7 +3673,12 @@
         957,
         976
       ],
-      "charged": 976
+      "charged": 976,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "d380ed2b412f3409aebb097b72f2db6f01ed276e6d6be5c57ced5f8fe6b7c2e1"
+      }
     },
     {
       "path": "tests/engine/semantics/sem00f/test_journey.py",
@@ -2420,7 +3688,12 @@
         5424,
         5449
       ],
-      "charged": 5449
+      "charged": 5449,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6f18b2ea79e69dd3d2195da4248b7b97ee7926cc022bc12c3ace5851aaac92b9"
+      }
     },
     {
       "path": "tests/engine/semantics/sem00f/test_registry.py",
@@ -2430,7 +3703,12 @@
         1658,
         1669
       ],
-      "charged": 1669
+      "charged": 1669,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "e3882e9b35da28de02438bb380412ffba3ccf3d0e911e469cdb790dd46f81f1d"
+      }
     },
     {
       "path": "tests/engine/semantics/sem00f/test_source.py",
@@ -2440,7 +3718,12 @@
         1545,
         1558
       ],
-      "charged": 1558
+      "charged": 1558,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "b9a59a80050aaa632cf6891eb7017f03488e449a0f0f6185e9547b7536c91bbc"
+      }
     },
     {
       "path": "tests/harness/anonymous_volume.py",
@@ -2450,7 +3733,12 @@
         845,
         851
       ],
-      "charged": 851
+      "charged": 851,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "03fdb6c00745a5616f770200e08e93c1522d9f137ccbb0dd890dd95f5321ed87"
+      }
     },
     {
       "path": "tests/test_harness_config.py",
@@ -2460,7 +3748,12 @@
         392,
         393
       ],
-      "charged": 393
+      "charged": 393,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "da9fdd747c13524f4d003a4cdcd7067adcf4dbf06d6ab71e2285f26ba5d3c2a6"
+      }
     },
     {
       "path": "tests/test_pg_teardown.py",
@@ -2470,7 +3763,12 @@
         1260,
         1280
       ],
-      "charged": 1280
+      "charged": 1280,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "aef99a9798d32b96b38a7ed834520156e3bf1f8d710a4429c4dc8cec379d3ae1"
+      }
     }
   ],
   "test_auditor_full_run_estimate": 406687,
@@ -2478,53 +3776,93 @@
     {
       "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
       "bytes": 87374,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "88bc676df6ea0d7500c289fb4c42d667b752464bba459f42e9a32a6af2af1edf"
+      },
       "sha256": "88bc676df6ea0d7500c289fb4c42d667b752464bba459f42e9a32a6af2af1edf",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     },
     {
       "path": "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
       "bytes": 86744,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "6d8c5bc508a34e9d41a89c924d38472528b62ce7c4ab6a5fc127c2438f9970fd"
+      },
       "sha256": "6d8c5bc508a34e9d41a89c924d38472528b62ce7c4ab6a5fc127c2438f9970fd",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     },
     {
       "path": "engine/foundation/fund02_1/sql/d201_schema.sql",
       "bytes": 64866,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480"
+      },
       "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     },
     {
       "path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
       "bytes": 84757,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "cdffa6b49eba5449556cfcf79296c62f49f297f656a781de68a2fa12ff1fad19"
+      },
       "sha256": "cdffa6b49eba5449556cfcf79296c62f49f297f656a781de68a2fa12ff1fad19",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     },
     {
       "path": "engine/foundation/fund04/schemas.json",
       "bytes": 57057,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "cccb4fbb2db5f72af8a40bd83d0297f2a116f14d1be44671f4320757e8835c47"
+      },
       "sha256": "cccb4fbb2db5f72af8a40bd83d0297f2a116f14d1be44671f4320757e8835c47",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     },
     {
       "path": "frontend/package-lock.json",
       "bytes": 67974,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "91ca017a2613bf6bc95a5f0188e1eaef80267a9395c35f9b1056b64e122c2195"
+      },
       "sha256": "91ca017a2613bf6bc95a5f0188e1eaef80267a9395c35f9b1056b64e122c2195",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     },
     {
       "path": "frontend/src/wire.generated.ts",
       "bytes": 11284,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb"
+      },
       "sha256": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     },
     {
       "path": "uv.lock",
       "bytes": 54880,
+      "identity": {
+        "kind": "git-blob",
+        "base_revision": "6fb57a17245f5230152a49ca7c9e1f3a5a269930",
+        "content_sha256": "2e70aa86568142c5097ebe3a6cae0f38a18fc5c3e1dfb03da68b1c07037c82a1"
+      },
       "sha256": "2e70aa86568142c5097ebe3a6cae0f38a18fc5c3e1dfb03da68b1c07037c82a1",
-      "read": "inventory and loader/generator/packaging audit; pinned/generated content, not handwritten code"
+      "read": "Inventory and loader/generator/packaging audit; pinned or generated body."
     }
   ],
-  "measured": 342585,
+  "measured": 348703,
   "allowances": {
     "full_record_rules_and_referenced_skill_files": 25000,
     "source_section_and_resource_integration_analysis": 35000,
@@ -2536,9 +3874,11 @@
     "full_test_audit_report": 15000,
     "direct_tests_representatives_and_finding_contexts": 45000
   },
-  "margin8": 47807,
-  "total": 645392,
+  "margin8": 48297,
+  "total": 652000,
   "ceiling": 700000,
-  "admitted": true,
-  "independent_review": "Separate fresh role; never added to author context. Its actual closure requires its own preflight."
+  "provisional_within_ceiling": true,
+  "dispatch_admitted": false,
+  "pending": "Exact final per-role closures, overlap/source/skill inputs, actual handbacks, independent review and cumulative resumed author budgets; see plan.md. Base head plus identified working overlays is not an immutable final input set.",
+  "independent_review": "Separate fresh role requiring its own exact preflight."
 }
