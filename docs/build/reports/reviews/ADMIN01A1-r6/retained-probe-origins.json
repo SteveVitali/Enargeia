@@ -1,0 +1,147 @@
+[
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-review-copy.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-review-copy.py.txt",
+    "sha256": "857df79877dd085f2185ea844be177ab89508506aeed5e830144524438bbb95a"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/prepare-browser-copy.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-prepare-browser-copy.py.txt",
+    "sha256": "d71fda39f2516e8032ec99443f1c21df14f199c0d722dc1b7ac894ee57015cd3"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-source-views.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-source-views.py.txt",
+    "sha256": "ac481011381def93b727b37f68b92558f7cf3a8e238143b7d67ba4353c618358"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-source-compare.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-source-compare.py.txt",
+    "sha256": "74c559e7ca72efef37e00ac6dec205ff9c633262df18d37ce07017531ef37107"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/toolchain.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-toolchain.py.txt",
+    "sha256": "6c3c31d01ca7e3309b4cd08fd3b2b381e3447512e510b1b848b4e9c931d7c2ba"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-child-proof.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-child-proof.py.txt",
+    "sha256": "f81b775c4c36d4d93ec200d47ea792832956f4160510ff160a32c6e8b06efcd4"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/adjacent-generation.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-adjacent-generation.py.txt",
+    "sha256": "8e0fa8be593158676a8f1436199e11a9645d2c18265b792d13f6e9942b5f05c8"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/mailbox-method.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-mailbox-method.py.txt",
+    "sha256": "2e43835c0ca872cc14ce9351cf4c3995f5f05f33e64f41f7383de97c6676f02d"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/policy-presence.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-policy-presence.py.txt",
+    "sha256": "1262f3bb41c956997ac7c46d934de1cc3f402e6a776a2b7a978bb0216a0164e1"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/valid-survivors.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-valid-survivors.py.txt",
+    "sha256": "0672db09c6c4b583755677ce6126454d3e95625eeb6f94a70d543456ac5c91bf"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/dependency-preparation.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-dependency-preparation.py.txt",
+    "sha256": "87309181ef39ed4ceb3d8cba5bdc32746f0dbce225cf2fcfd43b7285fd732a18"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-identity-interleavings.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-identity-interleavings.py.txt",
+    "sha256": "fdf895ca55887cab86ce0c2ef2edf059ac8c695bad1212e8b11c5adb475b0768"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-mounted-authority-matrix.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-mounted-authority-matrix.py.txt",
+    "sha256": "52331c6b2afae4da72bc2b2b2c9011a5c1e4b2b2332caa00f70d74b4ed048571"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/bootstrap-bound.mjs.txt",
+    "reviewer_copy": "reviewer-probes/reused-bootstrap-bound.mjs.txt",
+    "sha256": "2f2e2afe382bea428e9c8000b28ee99b7ac48fe9b8c93d7559ec7a51b13467f2"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/headers-read-started.mjs.txt",
+    "reviewer_copy": "reviewer-probes/reused-headers-read-started.mjs.txt",
+    "sha256": "27121d95bfa5256c86ba3da1ced34eab31ab1718ba03c198b24b11815ddb1ac5"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/invalid-epoch-observer.mjs.txt",
+    "reviewer_copy": "reviewer-probes/reused-invalid-epoch-observer.mjs.txt",
+    "sha256": "8029c35cde60511dfdfd325c746d89a52e054dc2a42a158079dec91a741363f3"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/client-import.mjs.txt",
+    "reviewer_copy": "reviewer-probes/reused-client-import.mjs.txt",
+    "sha256": "f90c7337610b082d20f79222b32cdc8dbfd0b3d9e1e2a1c1fda281f0fe94d3bb"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_form_matrix_r3.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-test_form_matrix_r3.py.txt",
+    "sha256": "17d51ae3977f4dc05c6f07e242443acca0f30e1bfb49f47e8e862c33794fa37c"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_idle_r3.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-test_idle_r3.py.txt",
+    "sha256": "c0893a6045be7e298cf5cc7f8834f238003606e7320be64d03d0cc3cb8bc8711"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_reviewer_r3.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-test_reviewer_r3.py.txt",
+    "sha256": "d860ca05cb7a5b354b7ced12fc979184c9683d6337cb5b60c3cff9b4dd0d7826"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_source_negatives_r3.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-test_source_negatives_r3.py.txt",
+    "sha256": "af8fc44c72943384764c7e57b73b9ba4855774b8b6ef0ce9cc22633d6c99e5e8"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-source-negative-controls.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-source-negative-controls.py.txt",
+    "sha256": "30f18a513517773282476559e11e4fbb4074f782dc3c023e9622f9222378b996"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-other-controls.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-other-controls.py.txt",
+    "sha256": "153de7bcd98cc715c64c4968030509aaf778e6c5adaad358ad147cf1f31b3901"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-browser-controls-isolated.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-retained-browser-controls-isolated.py.txt",
+    "sha256": "d89a4107613cf76fd44f82e7566780435125fc10fa1250a441f9ea1fc194bbee"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/stylesheet-controls.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-stylesheet-controls.py.txt",
+    "sha256": "cdddf0deb1561114dd9a8ecb88c3652a831c504491a3f1c7a2ffe3a2c20b16f0"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/disabled-target-only.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-disabled-target-only.py.txt",
+    "sha256": "c74c671ec69f39daf9a5b0db7d2c4ad3396b6fa26c34dff999c322a43c8ee415"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/owner-controls.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-owner-controls.py.txt",
+    "sha256": "5daf69c47385fc599e8c9027a0ad878a517c71f74be09f578e7732c92abb4a8f"
+  },
+  {
+    "source": "docs/build/reports/reviews/ADMIN01A1-r2/probes/projection-substitutions.py.txt",
+    "reviewer_copy": "reviewer-probes/reused-projection-substitutions.py.txt",
+    "sha256": "055342ff09f4f4344a7538ebf3cb4d75eb903fc96fbc92a295e0b5046c6e8bb0"
+  },
+  {
+    "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair4-inventory-check.py",
+    "reviewer_copy": "reviewer-probes/reused-ADMIN01A1-repair4-inventory-check.py.txt",
+    "sha256": "e4833a3d94f4cb405b73136e4eec91d58a1b65ccc187984b0f8bc5049a9610fc"
+  }
+]

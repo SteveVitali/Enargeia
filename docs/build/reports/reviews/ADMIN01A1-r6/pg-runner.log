@@ -1,0 +1,16 @@
+docker: Error response from daemon: No such image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+
+Run 'docker run --help' for more information
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/../reviewer-probes/full-pg.py.txt", line 10, in <module>
+    cid=sp.check_output(['docker','run','--pull=never','--rm','-d','--platform','linux/amd64','--tmpfs','/var/lib/postgresql:rw,size=8g','-p','127.0.0.1::5432','-e','POSTGRES_PASSWORD',image,'-c','max_wal_size=256MB','-c','min_wal_size=80MB','-c','wal_keep_size=0','-c','fsync=off'],env=env,text=True).strip()
+        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['docker', 'run', '--pull=never', '--rm', '-d', '--platform', 'linux/amd64', '--tmpfs', '/var/lib/postgresql:rw,size=8g', '-p', '127.0.0.1::5432', '-e', 'POSTGRES_PASSWORD', 'postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4', '-c', 'max_wal_size=256MB', '-c', 'min_wal_size=80MB', '-c', 'wal_keep_size=0', '-c', 'fsync=off']' returned non-zero exit status 125.

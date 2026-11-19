@@ -1,0 +1,22 @@
+from pathlib import Path
+import pytest
+from engine.foundation.fund03 import identity
+from tests.engine.admin.admin01a1.conftest import mount,T0
+from tests.engine.admin.admin01a1.test_mount import MAILBOX,PASSWORD
+assert Path(identity.__file__).resolve().is_relative_to(Path.cwd())
+print("import",identity.__file__)
+with pytest.MonkeyPatch.context() as mp:
+    fx=mount.__wrapped__(mp);a=next(fx).identity
+    try:
+        setup=a.begin_signup(MAILBOX,T0,"fixture")
+        ids=a.verify_mailbox(setup.code,PASSWORD,"valid-setup",T0)
+        p=a._principals[ids["principal_id"]]
+        ev=a._mailbox_evidence[p.verified_email_ref]
+        assert a.verified_mailbox(p.principal_id)==MAILBOX
+        for key,value in [('method','unverified'),('method',None),('challenge_id','missing-owner-evidence')]:
+            with mp.context() as changed:
+                if value is None: changed.delitem(ev,key)
+                else: changed.setitem(ev,key,value)
+                with a._lock:
+                    print(key,value, 'resolves',a.verified_mailbox(p.principal_id)==MAILBOX,'eligible',a._eligible_owner(p,MAILBOX) is not None)
+    finally: fx.close()

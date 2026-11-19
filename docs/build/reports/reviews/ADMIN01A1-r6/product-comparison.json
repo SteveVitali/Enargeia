@@ -1,0 +1,37 @@
+{
+  "unchanged": 836,
+  "changed": [
+    [
+      "docs/tickets/115b_ADMIN01A2__accessible-common-inspection-and-mounted-parity.md",
+      13838,
+      "7bd364c9a2a890c7dde5f994539bdaae31ba6fdcf3159b7d70e2a55b3f6f8a55"
+    ],
+    [
+      "engine/admin/admin01a1/reader.py",
+      11439,
+      "6e214925aeccc16d993d5ea9474d33e6c163e83f0e04584ed89d93a2182a756c"
+    ],
+    [
+      "engine/foundation/fund03/identity.py",
+      67389,
+      "14e90f572d0ec27bd4ffeda4b8de0e06a5fae92b83caae384e2dc7fa9b4ae971"
+    ],
+    [
+      "frontend/src/client.ts",
+      18733,
+      "a5d034c1d2ac6a9a66aeec8c6f82291937269ab3f543bfc84a28a6cd72a95f53"
+    ],
+    [
+      "frontend/tests/client.test.ts",
+      38719,
+      "214492fde8065e165388b0fe7305541a97a07b3d65ca64a4ef3e1222a139ca7a"
+    ],
+    [
+      "tests/engine/admin/admin01a1/test_reader.py",
+      28137,
+      "0df26bd2598484c8ab62ea1db14432f1ac4db1c5315668d45d72eb526676dda2"
+    ]
+  ],
+  "inventory_hash": "e3dd6e536324ae80c5af7c621a6eb04bbb49a470ab92020e3f443cd73dd94f42",
+  "reviewed": "28c5fdad1b9e39c798ced8efe8aa692602dc7166"
+}

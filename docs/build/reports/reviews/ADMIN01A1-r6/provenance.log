@@ -1,0 +1,12 @@
+_verify_mailbox AST matches recheck4 True 81b615d3ff8fa39e62869b7d9df522b1f43760ed59d8225281910d3b792f43c3
+verify_mailbox_token AST matches recheck4 True 34fb420d4531e2a224e7bc685aa8e189418e7f9e03d5473500d7b7cf54fbc703
+_proof_row AST matches recheck4 True 7abdd78d734ddd82fa4541c058433f7acb95141782aae343f86a8a03a1b0e88e
+_eligible_owner AST matches recheck4 True 667fae3f6a773cfc9c9a4d9b4f8536078d0407111786c33f8cfc99b7a7774494
+_mutate AST matches recheck4 False f572519427d3c5fa86ac6106ef7feec1fde46ff4a60e5a02ea8c07ebf79e75c2
+verified_mailbox AST matches recheck4 False 937d6693af01bc18090ce01da780c8b39e7945ee362c8d5ee5b06c43d6dac5b6
+4fa511c3 to HEAD changed product ['engine/admin/admin01a1/reader.py', 'engine/foundation/fund03/identity.py', 'frontend/src/client.ts', 'frontend/tests/client.test.ts', 'tests/engine/admin/admin01a1/test_reader.py', 'tests/engine/foundation/fund03/test_generation_transitions.py', 'tests/engine/foundation/fund03/test_mailbox_evidence.py']
+c4855885 to HEAD changed product []
+entire original test_identity.py unchanged since 97cb4401 405e7be342190a5be8378536d7c5aaf46ef88a1a2062e81927f1871ede9642b0
+fixed design/research/packet, SQL/JSON fixtures and both dependency locks unchanged
+current CI merged #33 tree 0d5c4ae28f0545e2c46e7aea4eecf887db0d5e3c
+reviewed tree d0e25ee3bdce1e7120e6899ebdb243dfc50db0ee

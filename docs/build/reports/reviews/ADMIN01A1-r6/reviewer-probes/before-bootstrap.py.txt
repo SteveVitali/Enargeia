@@ -1,0 +1,20 @@
+from pathlib import Path
+import subprocess as sp
+r=Path.cwd();root=r/'.venv/review3/r4-bootstrap';f=root/'frontend'
+for relative in ['frontend/src/client.ts','frontend/src/wire.generated.ts','frontend/tests/client.test.ts','frontend/package.json']:
+ p=root/relative;p.parent.mkdir(parents=True,exist_ok=True)
+ p.write_bytes(sp.check_output(['git','show','4fa511c3:'+relative]))
+(f/'node_modules').symlink_to(r/'frontend/node_modules')
+(root/'docs').symlink_to(r/'docs')
+client=f/'src/client.ts'
+original=client.read_text()
+test=f/'tests/client.test.ts';oldtest=test.read_bytes()
+try:
+ assert original.count('registration ? 2 * 1024')==1
+ client.write_text(original.replace('registration ? 2 * 1024','registration ? 3 * 1024'))
+ for updated in [False,True]:
+  if updated:test.write_bytes((r/'frontend/tests/client.test.ts').read_bytes())
+  run=sp.run(['node','--import',str(r/'.venv/review3/check-import.mjs'),'--test',*(['--test-name-pattern','list and bootstrap enforce'] if updated else []),'tests/client.test.ts'],cwd=f,capture_output=True,text=True)
+  print('final tests' if updated else 'previous tests',run.returncode, [s for s in run.stdout.splitlines() if s.startswith(('Verified client import','ℹ pass','ℹ fail','✖ list')) or 'Missing expected rejection' in s])
+  assert str(client) in run.stdout and run.returncode==int(updated) and ('Missing expected rejection' in run.stdout if updated else 'ℹ pass 29' in run.stdout)
+finally:client.write_text(original);test.write_bytes(oldtest)

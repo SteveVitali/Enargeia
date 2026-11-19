@@ -1,0 +1,12 @@
+/private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/engine/admin/admin01a1/urls.py
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   271.9kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 71ms
+fixed 0 ['1 passed (6.9s)']
+no_disabled_guard 1 ['Expected: >= 44', 'Received:    18', '1 failed']

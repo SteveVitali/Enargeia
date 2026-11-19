@@ -1,0 +1,3 @@
+/private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/browser/engine/admin/admin01a1/urls.py
+fixed 0 ['1 passed (9.0s)']
+no_css_wait 1 ['Expected: >= 44', 'Received:    18', '1 failed']

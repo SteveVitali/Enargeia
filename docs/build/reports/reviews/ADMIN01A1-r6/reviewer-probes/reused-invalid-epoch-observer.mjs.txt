@@ -1,0 +1,11 @@
+import {pathToFileURL} from "node:url";
+import {resolve} from "node:path";
+const url=pathToFileURL(resolve("frontend/src/client.ts"));
+const {WorkbenchClient}=await import(url);console.log("import",url.pathname);
+const binding={stage:"O208",version:"fixture"};
+let epoch="current",notice=0;
+const c=new WorkbenchClient("scope","csrf",async()=>Response.json({...binding,policy_epoch:epoch,items:[]}),binding);
+await c.registration();
+c.onAuthorityChange(()=>notice++);
+epoch="😀".repeat(257);
+try{await c.registration()}catch(e){console.log("rejected",e.status,"observer notifications",notice,"current observation?",Boolean(c.observation("registration")))}

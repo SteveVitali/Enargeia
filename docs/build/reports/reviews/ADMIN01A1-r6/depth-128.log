@@ -1,0 +1,5 @@
+.                                                                        [100%]
+============================= slowest 2 durations ==============================
+2.65s call     tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+1.38s setup    tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+1 passed in 4.05s

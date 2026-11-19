@@ -1,0 +1,15 @@
+from pathlib import Path
+import subprocess,os,json,hashlib
+r=Path.cwd()
+assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()=='28c5fdad1b9e39c798ced8efe8aa692602dc7166'
+assert not subprocess.check_output(['git','status','--porcelain'])
+expected=Path('/Users/stevenvitali/Enargeia/engine/__init__.py')
+env=dict(os.environ);env.pop('UV_PROJECT_ENVIRONMENT',None)
+actual=subprocess.check_output([str(expected.parents[1]/'.venv/bin/python'),'-IB','-c','import engine;print(engine.__file__)'],text=True,env=env).strip()
+assert Path(actual).resolve()==expected
+print('original import',actual,'review tree clean')
+for d,files in {'copy':['engine/foundation/fund03/identity.py','engine/admin/admin01a1/reader.py','tests/conftest.py','tests/harness/anonymous_volume.py','tests/engine/data/data00f0/child_output.py','engine/admin/admin01a1/templates/account.html'],'browser':['frontend/src/client.ts','frontend/src/wire.generated.ts','frontend/src/workbench.css','frontend/tests/shell.spec.ts','frontend/tests/client.test.ts']}.items():
+ for f in files:
+  assert (r/'.venv/review3'/d/f).read_bytes()==(r/f).read_bytes()
+ print(d,len(files),'restored targets verified')
+print('record hashes', {k:hashlib.sha256((r.parent/k).read_bytes()).hexdigest() for k in ['original-findings.md','coverage.md','reconciliation.md']})

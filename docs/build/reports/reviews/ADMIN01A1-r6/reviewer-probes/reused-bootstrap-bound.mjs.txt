@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const url=pathToFileURL(resolve('frontend/src/client.ts'));
+const {WorkbenchClient}=await import(url);
+console.log('import',url.pathname);
+const binding={stage:'O208',version:'fixture'};
+const text=JSON.stringify({...binding,items:[],policy_epoch:'😀'});
+const base=Buffer.from(text);
+for (const size of [2**21,2**21+1]){
+ const client=new WorkbenchClient('fixture','fixture',async()=>new Response(Buffer.concat([base,Buffer.alloc(size-base.length,32)]),{headers:{'content-type':'application/json','content-length':'12'}}),binding);
+ let accepted;
+ try{await client.registration();accepted=true}catch(e){assert.equal(e.status,502);accepted=false}
+ console.log(size,'accepted',accepted);
+ assert.equal(accepted,size===2**21);
+}

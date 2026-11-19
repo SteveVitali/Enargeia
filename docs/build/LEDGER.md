@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      CODEORG01          # B45 insert; held until ADMIN01A1 quality closure
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW ADMIN01A1: B46 fresh retry in progress; verdict and blind audit still owed
+blockedOn:       REVIEW ADMIN01A1: six recheck6 findings assigned fresh repair5; blind audit still owed
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T04:26:48Z
+updatedAt:       2026-11-19T05:02:07Z
 ```
 
 ## OPEN FINDINGS
@@ -111,6 +111,12 @@ updatedAt:       2026-11-19T04:26:48Z
 - 2026-11-19T02:33:08Z · F-034 · independent ADMIN01A1 recheck4 verification · Unchanged DATA00F0 test_a_deep_invalid_ir_chain_completes_quickly[128] exceeded its original5s bound in the full run and an unchanged standalone rerun. Validator/test/time-limit ASTs match97cb4401 and2027ee24; not the F-032 capture cases. Full result1976 passed/1 failed,334PG passed, no skips; hosted product CI passes. Concurrent host work observed, causal contribution unproven. Owner: current repair verification triage, diagnose/re-run under recorded conditions before next-ticket admission; never relax bound or claim full green. Exact evidence reports/reviews/ADMIN01A1-r4. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T04:06:15Z · F-035 · independent-review runtime restriction · Fresh ADMIN01A1 recheck5 exited1 after provider cybersecurity safeguard rejected continuation as possible cybersecurity risk. Peak232885/effective828400, no compaction; no final findings/coverage/reconciliation or verdict. Partial artifacts preserved in reports/reviews/ADMIN01A1-r5-interrupted; author rationale unopened, candidate observations unadjudicated. No retry/bypass attempted. Required affected recheck and separate blind audit remain owed; CODEORG01 held. Owner: coordinator, supported reviewer-access/method resolution before continuation. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:02:07Z · F-034 · current independent verification · Recheck6 on unchanged28c5fdad passes full2047Python/334PG suite and standalone deep128 in2.65s under recorded isolated conditions. Original five-second bound, validator bytes and test/timer ASTs preserved. Earlier recheck4 full/standalone timeouts remain unexplained and retained; no causal fix claimed. Future final suites still must pass. Evidence reports/reviews/ADMIN01A1-r6. · OPEN for timing provenance · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:02:07Z · F-035 · resolution · B46 ordinary fresh recheck6 completed exit0 on same codex-cli/gpt-6.2-astra/high with normal safeguards unchanged; no new provider rejection or compaction, effective828400/peak598754. Prior interruption/candidates retained. Runtime continuation resolved, not product acceptance: six technical findings and separate blind audit remain. · RESOLVED · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:02:07Z · F-036 · review ordering · Recheck6 broad current-ledger search exposed part of author repair4 closeout at04:41:31Z before written findings freeze04:46:02Z. Three independent adverse observations preceded exposure; three followed. Exact scope/timestamps qualified in reports/reviews/ADMIN01A1-r6. No pristine pre-rationale written freeze claimed. Root directs narrowly bounded current-state recovery for next fresh affected reviewer; author/prior-review claims remain withheld from the separate blind whole-diff audit. Owner: coordinator recheck/audit closure. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
 
 ## GATE DECISIONS
 
@@ -397,3 +403,11 @@ updatedAt:       2026-11-19T04:26:48Z
 - 2026-11-19T04:28:51Z — ADMIN01A1 repair — review: recheck6 complete-run admission692631 (519702 measured,121623 allowance,51306 margin) below700000. All recheck5 source/guard/verification duties retained; charge three interrupted candidate probes and logs plus qualification for post-findings assessment and4000 extra work reserve. Same codex-cli/Astra high, actual startup window still must be attested before probes. Root re-read exact immutable skill, current recovery/full DEFERRALS and unchanged source/contract identities; ci: pass #32@ce4c5fd(check44456451041), actual workflow head matches. Brief/admission/runtime under planning/v09/dispatch/ADMIN01A1-recheck6*. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T04:30:56Z — ADMIN01A1 repair — review: recheck6 ordinary-retry startup attested at28c5fdad in its fresh detached worktree. Telemetry reports codex-cli/gpt-6.2-astra/headless high, effective828400; complete-run692631<700000; thread01a1f210-a4ab-7521-b92a-c7d4a9c83403; actual server effort unverified. Disk14212931584bytes, Docker responds. Root tree0/11known and full784ead9f..434d0723 history0/0; no probes before committed/validated/pushed runtime record. Normal provider safeguards remain enabled and scope unchanged. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:02:07Z — external-state: operator mergedPR33 at2026-11-19T04:43:54Z, head562059a3672ab55783fab491c1369a6f4f79ff68, merge/main2c6d77478ad8dbb24cec7dd599976c3b19cf6d7b. Root fetched/verified equal tree0d5c4ae28f0545e2c46e7aea4eecf887db0d5e3c; known ancestry-only merge-node difference, no off-stack content delta. ci: pass #33@562059a(check44458949458), actual workflow head exact. New follow-up PR→main, merged33 untouched. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:02:07Z — ADMIN01A1 repair — review: recheck6 FAIL,2major/4moderate R6-01–06 assigned fresh repair5. Root verified143artifacts314413bytes and original findings71bfda1125fcffdaafd16e92928d97d0a683829031e14178d34392ac12f203cb; seven code pins match. Qualified independence due disclosed early author closeout excerpt(F036), no pristine written freeze. Independent2047Python/all334PG,34Node,4Chromium, lint/default teardown/source1434/44substitutions pass; unchanged deep1282.65s, earlier F034 failures preserved. Same-model ordinary B46 retry exit0, no provider interruption/compaction; effective828400/peak598754, server effort unverified. Exact reports/reviews/ADMIN01A1-r6 custody; own recheck5/6 worktrees removed, original editable import correct, Docker29.1.3/12.31GB ready. Fresh full implement-spec repair then fresh recheck and separate blind97cb..final audit before CODEORG01. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:03:54Z — ADMIN01A1 repair — review: fresh full implement-spec repair5 prepared forR6-01–06 and unchanged F034 verification. Complete-run estimate683669<700000 (494603 measured,138423 allowances,50643 margin). Initial735152 rejected; prior cumulative author run/PR histories replaced by complete latest repair4 append/body after recheck6 reconciled earlier prefix, with exact identity verification. Old raw PG collection listing replaced by fresh complete collection/run; no original source/current code/substantive probe/outcome/verification duty omitted. Extra1500 prefix/collection reserve retained. Actual828400 runtime must be attested before implementation; fresh affected recheck with bounded recovery and separate blind97cb..final audit remain owed. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T05:06:36Z — ADMIN01A1 repair — review: fresh repair5 runtime attested at e40269f5 on approved r2/original checkout; codex-cli/gpt-6.2-astra/headless high configured/reported, actual828400, thread01a1f231-efe8-7892-8706-7be0c462fd9d, no compaction, server effort independently unverified. Admission683669<700000; disk12250243072bytes and Docker29.1.3 ready. Root full784ead9f..e40269f5 history0/0, tree0/11known; PR34→main contains records only. Implementation releases after this runtime record validates/commits/pushes. Full six-findings repair, fresh recheck with F036 ordering guard and separate blind97cb..final audit remain before CODEORG01. · harness: codex-desktop/model-not-exposed/coordinator

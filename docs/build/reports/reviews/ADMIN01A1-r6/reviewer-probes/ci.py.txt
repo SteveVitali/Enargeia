@@ -1,0 +1,26 @@
+from pathlib import Path
+import subprocess as sp, json, sys
+def cmd(*args):
+    return sp.check_output(args,text=True).strip()
+n=sys.argv[1]
+root=Path.cwd()
+dst=root.parent
+head=lambda:json.loads(cmd('gh','pr','view',n,'--json','headRefOid,headRefName,state,mergeCommit'))
+p=head()
+out=dst/('ci'+n+'.json')
+call=sp.run(['bash','/Users/stevenvitali/agent-skills/skills/orchestrate-build/scripts/ci-boundary.sh','--pr',n,'--stack','--no-wait','--worktree',str(root),'--json',str(out)],text=True,capture_output=True)
+b=json.loads(out.read_bytes())
+assert b['head_sha']==p['headRefOid']
+print(call.stdout.strip(),flush=True)
+assert p['headRefOid'][:7] in b['line'] or call.returncode!=0
+for r in b['checks']:
+    h=json.loads(cmd('gh','run','view',r['run_id'],'--json','headSha,status,conclusion,databaseId'))
+    print(n,p,h)
+    assert h['headSha']==p['headRefOid']
+refs=['refs/pull/'+n+'/head']
+if p['state']=='OPEN': refs.append('refs/heads/'+p['headRefName'])
+ref=cmd('git','ls-remote','origin',*refs).splitlines()
+assert ref and all(line.split()[0]==p['headRefOid'] for line in ref)
+assert head()==p
+print('pushed ref, provider head, run head',p['headRefOid'],'match')
+raise SystemExit(call.returncode)

@@ -1,0 +1,32 @@
+from pathlib import Path
+import os,subprocess as sp,shutil
+r=Path.cwd()
+copy=r/'.venv/review3/browser/frontend'
+f='frontend/src/client.ts'
+original=(r/f).read_text()
+target=copy/'src/client.ts'
+hook=r/'.venv/review3/check-import.mjs'
+hook.write_bytes((r/'docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/client-import.mjs.txt').read_bytes())
+def run(label,body,pattern,failed):
+ assert target.read_text()==original
+ try:
+  target.write_text(body)
+  cmd=['node','--import',str(hook),'--test','--test-name-pattern',pattern,'tests/client.test.ts']
+  p=sp.run(cmd,cwd=copy,text=True,capture_output=True,timeout=35,env=dict(os.environ,npm_config_offline='true'))
+  out=p.stdout+p.stderr
+  matches=[l for l in out.splitlines() if any(k in l for k in ('Verified client import','✖','error:','AssertionError','Missing expected rejection','Expected values','expected:','actual:'))]
+  print(label,p.returncode,'\n'+'\n'.join(matches),flush=True)
+  assert str(target.resolve()) in out
+  assert p.returncode==int(failed) and (not failed or ('AssertionError' in out or 'ERR_ASSERTION' in out))
+ finally:target.write_text(original)
+def change(a,b):
+ assert original.count(a)==1
+ return original.replace(a,b)
+cap='list and bootstrap enforce their own'
+early='registration retires subscribed display'
+epoch='invalid registration clears subscribed state'
+run('final',original,cap+'|'+early+'|'+epoch,False)
+run('raise bootstrap only',change('registration ? 2 * 1024 * 1024','registration ? 3 * 1024 * 1024'),cap,True)
+run('raise list only',change('1024 * 1024 : 1024 * 1024','1024 * 1024 : 2 * 1024 * 1024'),cap,True)
+run('omit observer',change('if (hasDependents) this.authorityEvents.dispatchEvent(new Event("change"));','void hasDependents;'),epoch,True)
+run('pre-repair refusal and invalidation',sp.check_output(['git','show','4fa511c3:'+f],text=True),early+'|'+epoch,True)

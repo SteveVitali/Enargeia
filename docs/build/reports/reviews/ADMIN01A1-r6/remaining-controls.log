@@ -1,0 +1,23 @@
+challenge_ref_type exit 1 import True expected observation TypeError True
+proof_record_type exit 1 import True expected observation TypeError True
+request_id exit 1 import True expected observation AssertionError True
+principal_id exit 1 import True expected observation AssertionError True
+mailbox_ref exit 1 import True expected observation AssertionError True
+missing_proof_purpose exit 1 import True expected observation AssertionError True
+state exit 1 import True expected observation AssertionError True
+consumed_at exit 1 import True expected observation AssertionError True
+proof_kind exit 1 import True expected observation AssertionError True
+proof_ref exit 1 import True expected observation AssertionError True
+verifier_type exit 1 import True expected observation TypeError True
+preflight after first write exit 1 import True expected observation first shared write reached before generation refusal True
+policy_permits exit 1 import True expected observation lookup reached True
+retention_permits exit 1 import True expected observation lookup reached True
+bootstrap reduced exit 1 import True expected observation Read exceeds True
+notification at body end exit 1 import True expected observation Expected values True
+missing binding exit 1 import True expected observation Expected values True
+diagnostic cancel exit 1 import True expected observation Expected values True
+diagnostic generation exit 1 import True expected observation falsy True
+idempotent close exit 1 import True expected observation Expected values True
+reentrant notification exit 1 import True expected observation validation function True
+stage type exit 1 import True expected observation Expected values True
+version type exit 1 import True expected observation Expected values True

@@ -1,0 +1,28 @@
+from pathlib import Path
+from dataclasses import replace
+from unittest.mock import patch
+import pytest
+from engine.foundation.fund03 import identity
+from tests.engine.foundation.fund03.conftest import authority,make_owner,T0
+assert Path(identity.__file__).resolve().is_relative_to(Path.cwd())
+print('import',identity.__file__)
+a=authority.__wrapped__();one=make_owner(a,tag='r4')
+ctx=a.authenticate_session(one.reauth_session,T0)
+grant=a.issue_api_key(ctx,frozenset({'data.read'}),T0)
+record=a._credentials[grant.metadata['credential_id']]
+other=make_owner(a,tag='r4neighbor')
+member=a._memberships[one.membership_id];p=a._principals[one.principal_id]
+a._memberships['former']=replace(member,membership_id='former',tenant_id=other.tenant_id,state='revoked')
+proof=a.request_password_reset(one.mailbox,T0,'fixture');ch=a._redeemable(proof.code,'reset_password',T0)
+def stop(*a,**k):raise AssertionError('consume reached')
+for field in ['credential owner','credential tenant']:
+ with pytest.MonkeyPatch.context() as mp:
+  row=a._credentials[a.authenticate_session(other.session,T0).credential_id] if field=='credential owner' else record
+  if field=='credential owner':mp.setattr(row,'principal_id','absent')
+  else:mp.setattr(row,'tenant_id','absent')
+  before=(p.security_generation,p.password_hash,a.tenant_generation(member.tenant_id),len(a._effects),ch.state)
+  with patch.object(a,'_consume',side_effect=stop),pytest.raises(identity.SafeFailure) as e:
+   a.reset_password_token(proof.code,one.password,'bounded-check',T0)
+  assert e.value.status==403
+  assert before==(p.security_generation,p.password_hash,a.tenant_generation(member.tenant_id),len(a._effects),ch.state)
+  print(field,'fixed ordinary entry refused',e.value.status,'before first effect')

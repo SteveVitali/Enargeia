@@ -1,0 +1,7 @@
+import /private/tmp/enargeia-admin01a1-recheck6-20261119T042648Z/worktree/.venv/review3/copy/engine/admin/admin01a1/reader.py
+permissions AttributeError; no next chunk
+realm AttributeError; no next chunk
+policy_epoch stopped True
+policy_permits stopped True
+lineage_complete stopped True
+retention_permits stopped True

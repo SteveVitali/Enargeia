@@ -1,0 +1,21 @@
+"""Sentinel at verification's first write on an inconsistent, isolated pending owner."""
+from pathlib import Path
+from unittest.mock import patch
+from engine.foundation.fund03 import identity
+from tests.engine.foundation.fund03.conftest import authority,T0
+assert Path(identity.__file__).resolve()==Path.cwd()/'engine/foundation/fund03/identity.py'
+print('import',identity.__file__)
+class FirstWrite(Exception):pass
+for public in (True,False):
+ a=authority.__wrapped__()
+ mailbox="synthetic-pending"
+ delivery=a.begin_signup(mailbox,T0,"test")
+ principal=a._principals[a._by_mailbox.pop(mailbox)]
+ with patch.object(a,"_consume",side_effect=FirstWrite):
+  try:
+   if public:a.verify_mailbox_token(delivery.code,"fixture-action-key",T0)
+   else:a.verify_mailbox(delivery.code,"test fixture value for verification","fixture-action-key",T0)
+  except FirstWrite:print('public' if public else 'restricted','missing authoritative mailbox index: first-write sentinel reached')
+  except identity.SafeFailure as err:print('refused before effect',err.status)
+  else:raise AssertionError('first-write guard must intercept')
+ assert principal.state=="pending_verification" and not a._tenants and not a._mailbox_evidence and not a._effects and not a._memberships
