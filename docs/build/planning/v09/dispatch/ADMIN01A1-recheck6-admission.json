@@ -1,0 +1,2193 @@
+{
+  "at": "2026-11-19T04:27:26Z",
+  "reviewed_head": "28c5fdad1b9e39c798ced8efe8aa692602dc7166",
+  "original_measured": 204673,
+  "actual_additional_items": [
+    {
+      "source": ".github/workflows/ci.yml",
+      "bytes": 3173,
+      "sha256": "eeb1fb936589d955a1a240f7bf4402658d94ac695656ba6ffafe7ff3256dd085",
+      "token_counts": [
+        935,
+        942
+      ],
+      "charged": 942
+    },
+    {
+      "source": ".gitignore",
+      "bytes": 3441,
+      "sha256": "6885c3e55731b697e81ed5088242ef214a69b1ccdd6c303b218e5df2397fd7ff",
+      "token_counts": [
+        808,
+        829
+      ],
+      "charged": 829
+    },
+    {
+      "source": ".node-version",
+      "bytes": 8,
+      "sha256": "6e775beae185bb3f5837d2f6d3fbe910e6f60e18fa507e661e312e84d707a92f",
+      "token_counts": [
+        6,
+        6
+      ],
+      "charged": 6
+    },
+    {
+      "source": "AGENTS.md",
+      "bytes": 31670,
+      "sha256": "ea27a6c3c378dcfa196ebf66e0365fa34aa85b4d43e3df4455a9aa3597f0efeb",
+      "token_counts": [
+        7506,
+        7474
+      ],
+      "charged": 7506
+    },
+    {
+      "source": "Makefile",
+      "bytes": 1478,
+      "sha256": "729d3d1022e4a58c9730c67e78216d1109d5e4005bc388e8fa893c950c428a58",
+      "token_counts": [
+        376,
+        389
+      ],
+      "charged": 389
+    },
+    {
+      "source": "docs/adr/ADR-035-admin01a1-isolated-account-and-registration-boundary.md",
+      "bytes": 6924,
+      "sha256": "b705201d2cd76f69028d2e89f472433bb6bd10f8bebdbe052d18c31f40dce41f",
+      "token_counts": [
+        1383,
+        1386
+      ],
+      "charged": 1386
+    },
+    {
+      "source": "docs/adr/ADR-036-admin01a1-workbench-toolchain-and-pg-teardown.md",
+      "bytes": 5612,
+      "sha256": "723317b2d31e021a49ce0e8e4b4dc5d1db1261a491725eb158295b05126c4b1f",
+      "token_counts": [
+        1500,
+        1505
+      ],
+      "charged": 1505
+    },
+    {
+      "source": "docs/adr/ADR-037-admin01a1-review-corrections.md",
+      "bytes": 6304,
+      "sha256": "c74d2759d1b19b903f3743b5ce638a58ae8a55af3249a7c0fa07568d3a6b3cf8",
+      "token_counts": [
+        1225,
+        1227
+      ],
+      "charged": 1227
+    },
+    {
+      "source": "docs/adr/ADR-038-admin01a1-current-owner-and-read-lifetime.md",
+      "bytes": 6058,
+      "sha256": "1fc86ecc3c04594e7c7d5633fc45df2db98d122ce41b3cdff886a40fe82cfd77",
+      "token_counts": [
+        1205,
+        1205
+      ],
+      "charged": 1205
+    },
+    {
+      "source": "docs/adr/ADR-039-admin01a1-reset-atomicity-and-registration-refusal.md",
+      "bytes": 6191,
+      "sha256": "179f1c2d4d20865a31aa219b628d697abcf978283b443b2728630a31d2028dc3",
+      "token_counts": [
+        1130,
+        1120
+      ],
+      "charged": 1130
+    },
+    {
+      "source": "docs/adr/ADR-040-admin01a1-generation-preflight-and-registration-invalidation.md",
+      "bytes": 4850,
+      "sha256": "01a5de1852b4726b02854b17eedab13928396a55671844b6a1314ec176561400",
+      "token_counts": [
+        910,
+        901
+      ],
+      "charged": 910
+    },
+    {
+      "source": "docs/adr/README.md",
+      "bytes": 6895,
+      "sha256": "a2380497fe8ed4f8d1f07a115192dd3cf96de0b557ff52cc687123d7d66e9527",
+      "token_counts": [
+        2063,
+        2034
+      ],
+      "charged": 2063
+    },
+    {
+      "source": "docs/build/BUILD_INDEX.md",
+      "bytes": 7243,
+      "sha256": "a9e500f15cdddeae64b7094dda916824f7c0640cee4fd0f8d5643cf423de240e",
+      "token_counts": [
+        2660,
+        2598
+      ],
+      "charged": 2660
+    },
+    {
+      "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair4-inventory-check.py",
+      "bytes": 2514,
+      "sha256": "e4833a3d94f4cb405b73136e4eec91d58a1b65ccc187984b0f8bc5049a9610fc",
+      "token_counts": [
+        614,
+        619
+      ],
+      "charged": 619
+    },
+    {
+      "source": "docs/build/planning/v09/dispatch/ADMIN01A1-repair4-inventory-result.json",
+      "bytes": 1938,
+      "sha256": "6c14981c72fd0e052554590a90447625ee23a5f55f3f76f6f292f4c5ee476be3",
+      "token_counts": [
+        784,
+        788
+      ],
+      "charged": 788
+    },
+    {
+      "source": "docs/build/pr/ADMIN01A1.md",
+      "bytes": 42440,
+      "sha256": "e3893fc2c4ba9d972447fb6af5f13c8e6bc03bdabaa4f65aca07035686f03c05",
+      "token_counts": [
+        10076,
+        10096
+      ],
+      "charged": 10096
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/adjacent-generation.log",
+      "bytes": 228,
+      "sha256": "0818392512a12263a538ab1b5817fc57095b4521f5017607c11c54463de2269d",
+      "token_counts": [
+        58,
+        59
+      ],
+      "charged": 59
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/artifacts.json",
+      "bytes": 19782,
+      "sha256": "0d3fe571eb8c70cda619f1eeb0dd8048e247d7f1beddc39c7c693eb0eb449003",
+      "token_counts": [
+        8274,
+        8295
+      ],
+      "charged": 8295
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/bootstrap-bound.log",
+      "bytes": 142,
+      "sha256": "eb5379f0fb4bb7949e630afe0ef51fa1709907b6220828e6931bdeac6af93482",
+      "token_counts": [
+        41,
+        41
+      ],
+      "charged": 41
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/browser-direct.log",
+      "bytes": 1108,
+      "sha256": "2c3dc39256d700cdddfbc40bd7493003ad8811af9dbd3f528a083d6f9b635c73",
+      "token_counts": [
+        378,
+        377
+      ],
+      "charged": 378
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/browser-mutations.log",
+      "bytes": 1984,
+      "sha256": "62e6be8a8ed053d27bf0dfa0a0aeae7feae8d55f521f4a40f345fd467b392727",
+      "token_counts": [
+        520,
+        513
+      ],
+      "charged": 520
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/child-preservation.log",
+      "bytes": 242,
+      "sha256": "ced66e6bbda3b2291840f19113533686c0791570d8d948d6eb3df2adaa117e4f",
+      "token_counts": [
+        57,
+        58
+      ],
+      "charged": 58
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci26-final.json",
+      "bytes": 502,
+      "sha256": "edd45e552949bcff572aec5a7c1414b5f70fba3479394960d7757e1f7ad5e44b",
+      "token_counts": [
+        189,
+        191
+      ],
+      "charged": 191
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci26-final.log",
+      "bytes": 151,
+      "sha256": "d139bd61da9fc69e8f8b684f17c4dc9ec2fb1ec44d081823af2dbb46962192c6",
+      "token_counts": [
+        53,
+        54
+      ],
+      "charged": 54
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci26.json",
+      "bytes": 502,
+      "sha256": "21366f64cb508665bec1f972dbd8d9d58bfeb7d3cbf0323bb0082d65042842d0",
+      "token_counts": [
+        189,
+        191
+      ],
+      "charged": 191
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci26.log",
+      "bytes": 145,
+      "sha256": "35a40cc59e3e25cfbd7aa6c0060c8b7e80c621f2d5198d2d2506be75937bb955",
+      "token_counts": [
+        52,
+        53
+      ],
+      "charged": 53
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci27-final.json",
+      "bytes": 502,
+      "sha256": "ef91798a8804bb49ec5965c2d64ddd4633a93eb6906048e42df3d58f786a96e7",
+      "token_counts": [
+        186,
+        186
+      ],
+      "charged": 186
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci27-final.log",
+      "bytes": 151,
+      "sha256": "d5c410b13f6c35f3e9ef6489941cc8cd7bdbb2399756702b78ca1c9b17de8b57",
+      "token_counts": [
+        52,
+        53
+      ],
+      "charged": 53
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci27-latest.json",
+      "bytes": 500,
+      "sha256": "a35be4ca2e6c06d48e8c09a803a4a2b40fd2f07f4f10bc6ed9a7c5c8247a6ee1",
+      "token_counts": [
+        185,
+        185
+      ],
+      "charged": 185
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci27-latest.log",
+      "bytes": 152,
+      "sha256": "f5f78598475db6a2102279c41b052095d135dbe4564e4561192397ead620f129",
+      "token_counts": [
+        53,
+        54
+      ],
+      "charged": 54
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci27.json",
+      "bytes": 523,
+      "sha256": "b49c26baff6cc304ffe8798c98c4ccd7d2f64a0f34d40be533b60561730ecfa2",
+      "token_counts": [
+        191,
+        192
+      ],
+      "charged": 192
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci27.log",
+      "bytes": 159,
+      "sha256": "b83dcb7d301ed6d156264d882b0222f29f985b2079fb9f363005141f298f727d",
+      "token_counts": [
+        51,
+        52
+      ],
+      "charged": 52
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci28-final.json",
+      "bytes": 523,
+      "sha256": "e29e6faae9b2d11c51204ab2923a898140a0183f88760281039a7709dd0a4da7",
+      "token_counts": [
+        187,
+        188
+      ],
+      "charged": 188
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci28-final.log",
+      "bytes": 165,
+      "sha256": "69a2a125a5b28779d38dffd265d5ea1789c9221e6ee69596c5ac6d3b6b33c957",
+      "token_counts": [
+        52,
+        53
+      ],
+      "charged": 53
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci28.json",
+      "bytes": 523,
+      "sha256": "ae40d9d67b6f01e5ece721e49d07c9e7df24bf825885f6b591be03718350c5f1",
+      "token_counts": [
+        187,
+        188
+      ],
+      "charged": 188
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/ci28.log",
+      "bytes": 159,
+      "sha256": "da1da07f8c3760440d30cdd8eb09d4d7d0e344bd3d826bf6fea6d4b409e3adfb",
+      "token_counts": [
+        51,
+        52
+      ],
+      "charged": 52
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/client-variants.log",
+      "bytes": 1317,
+      "sha256": "fcc159682bd4a6137e4f752c18bc2588bf973b31d6c15e94d9e5664ac032f724",
+      "token_counts": [
+        380,
+        380
+      ],
+      "charged": 380
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/coordinator-custody.json",
+      "bytes": 903,
+      "sha256": "0f7c4b94287000431850b5ebacbab5920301aabf3d3c6fe6329fce1d4249c9cd",
+      "token_counts": [
+        390,
+        392
+      ],
+      "charged": 392
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/coverage.md",
+      "bytes": 12428,
+      "sha256": "2b28f21afe24d88c13769ffc3fc7961c4361c493b9b60fcab98377b783390dcb",
+      "token_counts": [
+        2577,
+        2577
+      ],
+      "charged": 2577
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/custody.log",
+      "bytes": 2628,
+      "sha256": "a31bbf513c6538916f15c4cb9d24f182ab279a1f75f3475b15799a71a84cfa24",
+      "token_counts": [
+        1154,
+        1159
+      ],
+      "charged": 1159
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/deep-chain-isolated.log",
+      "bytes": 1935,
+      "sha256": "6df5581adb01e8e468a5878f8c81f1d835ebdc484c3fbb67a854fe78f093ec70",
+      "token_counts": [
+        473,
+        482
+      ],
+      "charged": 482
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/deep-chain-provenance.log",
+      "bytes": 608,
+      "sha256": "b317a1df2d87217ae83e56731854d2eca311c88504e61747cd717f2b0ceb428a",
+      "token_counts": [
+        387,
+        387
+      ],
+      "charged": 387
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/default-teardown.log",
+      "bytes": 358,
+      "sha256": "82c09166a4818e5e713a2ff13635f62195f5cb4d6cc5e368d80e5c38f1235d5b",
+      "token_counts": [
+        118,
+        118
+      ],
+      "charged": 118
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/dependency-preparation.log",
+      "bytes": 271,
+      "sha256": "064be39cfefd6733813a1e32113803d7c82371c30bcfedc66737d3fbef776f4f",
+      "token_counts": [
+        66,
+        67
+      ],
+      "charged": 67
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/disabled-stylesheet.log",
+      "bytes": 458,
+      "sha256": "a86bfdeeb69da03b45db1e7848cddeb09e67c893e72fd268840a482dbb3bacf6",
+      "token_counts": [
+        149,
+        148
+      ],
+      "charged": 149
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/disabled-target-only.log",
+      "bytes": 408,
+      "sha256": "730d327c9b54b012c573e14d7157f807f423047e92247076579e47c7692f2815",
+      "token_counts": [
+        142,
+        141
+      ],
+      "charged": 142
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/documentary-check.log",
+      "bytes": 91,
+      "sha256": "dbe3b0ef98acab8b045c9672b96b49f6eb4569dae33af77e45d8b4ead2c230e4",
+      "token_counts": [
+        12,
+        12
+      ],
+      "charged": 12
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/exact-owner-inputs.log",
+      "bytes": 375,
+      "sha256": "483a0ae670323780b483e6132bd6c7d2b4b6ee89ba3821851e6114157982db53",
+      "token_counts": [
+        158,
+        160
+      ],
+      "charged": 160
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/exit.json",
+      "bytes": 92,
+      "sha256": "a85d03553f794ed84096a291d56b131958c5706237e509ef64a0830972f8dc0c",
+      "token_counts": [
+        43,
+        43
+      ],
+      "charged": 43
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/final.md",
+      "bytes": 2683,
+      "sha256": "2d83470fd754860b307c982dfbede2e18ca1c249796a230e2113913175fc0d1b",
+      "token_counts": [
+        632,
+        634
+      ],
+      "charged": 634
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/full-test.log",
+      "bytes": 12461,
+      "sha256": "efbe5723c7a0eefc09764ee940a0537b8ec5a5ea9c60e706028e2d0ad994ff24",
+      "token_counts": [
+        2662,
+        2753
+      ],
+      "charged": 2753
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/header-refusal.log",
+      "bytes": 343,
+      "sha256": "b3cb97fb881d1572d7a41acb2b00dbc3f4e1ed467291c9abcb874934178e0d02",
+      "token_counts": [
+        102,
+        99
+      ],
+      "charged": 102
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/headers-read-started.log",
+      "bytes": 343,
+      "sha256": "b3cb97fb881d1572d7a41acb2b00dbc3f4e1ed467291c9abcb874934178e0d02",
+      "token_counts": [
+        102,
+        99
+      ],
+      "charged": 102
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/history-2027ee24.log",
+      "bytes": 317,
+      "sha256": "7446d69efa491c0389a53a131c294e5655e6becbb26e92e414b843a1ae2d24b1",
+      "token_counts": [
+        117,
+        117
+      ],
+      "charged": 117
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/history-7a935643.log",
+      "bytes": 317,
+      "sha256": "fcb5026114899ebbc4124693e509f4799f926104c06da8cd7acb2fa9102f242d",
+      "token_counts": [
+        118,
+        118
+      ],
+      "charged": 118
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/history-97cb4401.log",
+      "bytes": 317,
+      "sha256": "7d88fb0689628c364aebef1092a3334bfc4d421799f73a322085548032af598c",
+      "token_counts": [
+        119,
+        119
+      ],
+      "charged": 119
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/identity-interleavings.log",
+      "bytes": 311,
+      "sha256": "6372606879c0d59f657473b96f8c31c61471c65573a9a71361bfd8eb361dd1aa",
+      "token_counts": [
+        57,
+        57
+      ],
+      "charged": 57
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/invalid-epoch-observer.log",
+      "bytes": 162,
+      "sha256": "5c52912a48e24be47f0310840db30441a53d4b1bb7de7d053797c77aadfa648a",
+      "token_counts": [
+        41,
+        42
+      ],
+      "charged": 42
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/lint.log",
+      "bytes": 282,
+      "sha256": "43567d354c597140608cb3127a109e5d7e24229e2a09da0f21444ad829bbd34a",
+      "token_counts": [
+        74,
+        73
+      ],
+      "charged": 74
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/mailbox-method.log",
+      "bytes": 280,
+      "sha256": "ffb2c50a093b5c421c3705f12a508cb86685e0d1126e30405ab93c67e1a63468",
+      "token_counts": [
+        68,
+        69
+      ],
+      "charged": 69
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/memory-history.log",
+      "bytes": 310,
+      "sha256": "19403e0ee6b2a59a11e85df38d118c183b717299f8d7933cb0de6c7a0b62b8ce",
+      "token_counts": [
+        114,
+        114
+      ],
+      "charged": 114
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/memory-tree.log",
+      "bytes": 2608,
+      "sha256": "c097c7445cc751bf5f34ddf51d8b7916a26bd989665768e719782b3ffbf9773d",
+      "token_counts": [
+        672,
+        684
+      ],
+      "charged": 684
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/mounted-matrix.log",
+      "bytes": 350,
+      "sha256": "d7bc7f8d2799964eb01de81383598b5279b97e83f25073826aefe1451334606a",
+      "token_counts": [
+        67,
+        65
+      ],
+      "charged": 67
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/offline-versions.log",
+      "bytes": 401,
+      "sha256": "98c05c91a180ef0e8580a58a48a5be51be325b00aeacfe422f8f7d1f43e91f8b",
+      "token_counts": [
+        185,
+        185
+      ],
+      "charged": 185
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/open-pr-final.json",
+      "bytes": 93,
+      "sha256": "10547d507bbeddd13edfb0687a62e341c552d8306c83494f8a3cba2e6a0ef8dd",
+      "token_counts": [
+        40,
+        39
+      ],
+      "charged": 40
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/original-findings.md",
+      "bytes": 7216,
+      "sha256": "fc98ea958540bb8b0e9f8e40cfee1c8aac4dd26073a16d69a8e1d965c1875dc9",
+      "token_counts": [
+        1453,
+        1452
+      ],
+      "charged": 1453
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/original-findings.sha256",
+      "bytes": 87,
+      "sha256": "b641588d9be09cbae24f23700a4ee07d8154ec875bf4efbcea3362591b71432f",
+      "token_counts": [
+        46,
+        46
+      ],
+      "charged": 46
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/original-import-final.log",
+      "bytes": 48,
+      "sha256": "6485d84ff227c0cf54600ac3d042df7893f513c08d6659b4b939a9fd6fee2203",
+      "token_counts": [
+        17,
+        18
+      ],
+      "charged": 18
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/owner-controls.log",
+      "bytes": 3956,
+      "sha256": "500a4bda935e0ef361a8a6f999196ead2552c390ddbba0b5fa2178e23967bf6a",
+      "token_counts": [
+        1329,
+        1357
+      ],
+      "charged": 1357
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pg-cleanup.log",
+      "bytes": 133,
+      "sha256": "cb19bf7dbf7ea102354d78da7392f77f1625dda2e6d60ac3ad213b59624ae031",
+      "token_counts": [
+        61,
+        61
+      ],
+      "charged": 61
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pg-runner.log",
+      "bytes": 156,
+      "sha256": "5e18a66afe1520d2de9674500ddf8869cbf5e49ba7f8aa2d380d55ada9a5c089",
+      "token_counts": [
+        79,
+        79
+      ],
+      "charged": 79
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/policy-presence.log",
+      "bytes": 355,
+      "sha256": "967dad3c7020156c0c7f2fcdd99b31d8c52265f60ca149420eff695aea191029",
+      "token_counts": [
+        95,
+        99
+      ],
+      "charged": 99
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pr-body-audit.log",
+      "bytes": 730,
+      "sha256": "90442eaba11ac125b78acbb1c40d5ac517c117c2275340e8d21d10bfdc73f5ee",
+      "token_counts": [
+        238,
+        237
+      ],
+      "charged": 238
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pr26-head.json",
+      "bytes": 161,
+      "sha256": "343318407ec7fcc4ff5fa1770152f9b94f32465da4ca9992a902d65d708bdf7c",
+      "token_counts": [
+        69,
+        70
+      ],
+      "charged": 70
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pr27-head.json",
+      "bytes": 148,
+      "sha256": "1b8be5c45db9f5ac1cad7029aa5001a27c9c206acaba1fe47c2be6be5bc85adc",
+      "token_counts": [
+        58,
+        55
+      ],
+      "charged": 58
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pr27-merged.json",
+      "bytes": 224,
+      "sha256": "9c0c96d21db134a9b4b701e4e9683aff92f67bab94eb4f1930425ce346ce80a5",
+      "token_counts": [
+        106,
+        104
+      ],
+      "charged": 106
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pr28-head.json",
+      "bytes": 94,
+      "sha256": "79e691592a376b58c847cb846578533c9fd95c5be751385e2ee3d61ce55aaaf7",
+      "token_counts": [
+        39,
+        38
+      ],
+      "charged": 39
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pr28-observed.json",
+      "bytes": 1216,
+      "sha256": "f8be3e8f1a3262f97808092bb250b0960969d482e0017183004a20bc290a5ad8",
+      "token_counts": [
+        378,
+        376
+      ],
+      "charged": 378
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/prepared-bindings.log",
+      "bytes": 323,
+      "sha256": "a792fb07a5deddc4662bea1a9c3e362513ca385a08194851fdd881448f9f1eab",
+      "token_counts": [
+        87,
+        88
+      ],
+      "charged": 88
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/prior-cases-fixed.log",
+      "bytes": 205,
+      "sha256": "81023d549154a12e7fdeb66af2ae07d524d2effdc0dfa7f22513e001146cc95a",
+      "token_counts": [
+        52,
+        53
+      ],
+      "charged": 53
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/prior-freeze-comparison.json",
+      "bytes": 4406,
+      "sha256": "c7fb832587bdf6ccaf6531d956621776f4f1057b5b6ccb9ffc56614b0062dc1d",
+      "token_counts": [
+        1997,
+        2019
+      ],
+      "charged": 2019
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/progress.md",
+      "bytes": 2708,
+      "sha256": "ef463d27002c8d30db044cba1492c00a60e55880ca479ef2f5b7250136b8cdb6",
+      "token_counts": [
+        589,
+        588
+      ],
+      "charged": 589
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/provider26.json",
+      "bytes": 199,
+      "sha256": "14af92d0a1beb62e3f90c45f209d142570d569353e81a85b73d8806c6bf7737a",
+      "token_counts": [
+        69,
+        68
+      ],
+      "charged": 69
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/provider27.json",
+      "bytes": 199,
+      "sha256": "7aee002a51bbade9bf44b693b84b429c66c8874dc05b1a9a4ffbd94bbcf2133b",
+      "token_counts": [
+        68,
+        66
+      ],
+      "charged": 68
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/provider28.json",
+      "bytes": 142,
+      "sha256": "826aa3006f4b900bbbbe5557647d9ddcd99b0b09adfd59f0c439ae9aba49e7b5",
+      "token_counts": [
+        48,
+        48
+      ],
+      "charged": 48
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pushed-final.log",
+      "bytes": 147,
+      "sha256": "a328ff18d777f7d45d0de039859684475c48400deaa89c7bade6c1b3b82ab680",
+      "token_counts": [
+        72,
+        71
+      ],
+      "charged": 72
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/pushed-review-branch.log",
+      "bytes": 90,
+      "sha256": "e5efe2fdc78f6152d2d4d624f6e204024e426b4946f64c7a283bfd5d676f0f27",
+      "token_counts": [
+        42,
+        40
+      ],
+      "charged": 42
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/recheck-case-order.log",
+      "bytes": 3567,
+      "sha256": "2a5fbcfd7d40efd0e3e304c2bdc0e3a3243de219ca0987966f483aa45c9741e4",
+      "token_counts": [
+        932,
+        1001
+      ],
+      "charged": 1001
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reconciliation.md",
+      "bytes": 6029,
+      "sha256": "70319114b08a7cdb3f7320bf2b41223f562220a0d89b6233888584fde1c1a813",
+      "token_counts": [
+        1344,
+        1333
+      ],
+      "charged": 1344
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/restoration.json",
+      "bytes": 700,
+      "sha256": "1e5362be9ae85cbf204e7153725882ec9c53063c61cde08aefdd44b7acb50b7a",
+      "token_counts": [
+        250,
+        251
+      ],
+      "charged": 251
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/review.md",
+      "bytes": 6155,
+      "sha256": "6d96756c795c9c7bb29d1055ce61a82fa880b35eb4ca99d0451c85695b3d7d46",
+      "token_counts": [
+        1448,
+        1451
+      ],
+      "charged": 1451
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-pg.json",
+      "bytes": 366,
+      "sha256": "60df92557ad793fb376ab9c46808b9028200494797d4ddb47376e4775a30477f",
+      "token_counts": [
+        189,
+        189
+      ],
+      "charged": 189
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/adjacent-generation.py.txt",
+      "bytes": 1824,
+      "sha256": "8e0fa8be593158676a8f1436199e11a9645d2c18265b792d13f6e9942b5f05c8",
+      "token_counts": [
+        404,
+        409
+      ],
+      "charged": 409
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/bootstrap-bound.mjs.txt",
+      "bytes": 845,
+      "sha256": "2f2e2afe382bea428e9c8000b28ee99b7ac48fe9b8c93d7559ec7a51b13467f2",
+      "token_counts": [
+        202,
+        203
+      ],
+      "charged": 203
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/client-import.mjs.txt",
+      "bytes": 457,
+      "sha256": "f90c7337610b082d20f79222b32cdc8dbfd0b3d9e1e2a1c1fda281f0fe94d3bb",
+      "token_counts": [
+        114,
+        115
+      ],
+      "charged": 115
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/client-variants.py.txt",
+      "bytes": 1317,
+      "sha256": "43bd04259c37c8fecb69cf0faf1e6ae706bf70f1600ad6abc415e7a30afa16f6",
+      "token_counts": [
+        361,
+        363
+      ],
+      "charged": 363
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/custody.py.txt",
+      "bytes": 1174,
+      "sha256": "7001dfaabca9d823e1c0a542a312221b3fc87bc6578b38a75c960bacde243253",
+      "token_counts": [
+        308,
+        311
+      ],
+      "charged": 311
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/dependency-preparation.py.txt",
+      "bytes": 1758,
+      "sha256": "87309181ef39ed4ceb3d8cba5bdc32746f0dbce225cf2fcfd43b7285fd732a18",
+      "token_counts": [
+        428,
+        428
+      ],
+      "charged": 428
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/disabled-stylesheet.py.txt",
+      "bytes": 1526,
+      "sha256": "8efd85e2e32a6317a06e7ce332638116345dd31efc1a8041aac995bc413dd615",
+      "token_counts": [
+        378,
+        385
+      ],
+      "charged": 385
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/disabled-target-only.py.txt",
+      "bytes": 1623,
+      "sha256": "c74c671ec69f39daf9a5b0db7d2c4ad3396b6fa26c34dff999c322a43c8ee415",
+      "token_counts": [
+        397,
+        403
+      ],
+      "charged": 403
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/full-pg.py.txt",
+      "bytes": 1830,
+      "sha256": "256b70a0223dc1dab9296e1ea6a89cb1d2ac9f8f273fec27d7a9a740e7e1dc91",
+      "token_counts": [
+        526,
+        541
+      ],
+      "charged": 541
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/header-refusal.mjs.txt",
+      "bytes": 1564,
+      "sha256": "d55853cd807ceb11c87840e1fa5d0e1d5e2fe9e99fe5c71229f1c3b80abd5aeb",
+      "token_counts": [
+        382,
+        386
+      ],
+      "charged": 386
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/headers-read-started.mjs.txt",
+      "bytes": 1582,
+      "sha256": "27121d95bfa5256c86ba3da1ced34eab31ab1718ba03c198b24b11815ddb1ac5",
+      "token_counts": [
+        388,
+        392
+      ],
+      "charged": 392
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/invalid-epoch-observer.mjs.txt",
+      "bytes": 658,
+      "sha256": "8029c35cde60511dfdfd325c746d89a52e054dc2a42a158079dec91a741363f3",
+      "token_counts": [
+        153,
+        155
+      ],
+      "charged": 155
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/mailbox-method.py.txt",
+      "bytes": 1150,
+      "sha256": "2e43835c0ca872cc14ce9351cf4c3995f5f05f33e64f41f7383de97c6676f02d",
+      "token_counts": [
+        277,
+        280
+      ],
+      "charged": 280
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/owner-controls.py.txt",
+      "bytes": 2439,
+      "sha256": "5daf69c47385fc599e8c9027a0ad878a517c71f74be09f578e7732c92abb4a8f",
+      "token_counts": [
+        621,
+        633
+      ],
+      "charged": 633
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/policy-presence.py.txt",
+      "bytes": 1254,
+      "sha256": "1262f3bb41c956997ac7c46d934de1cc3f402e6a776a2b7a978bb0216a0164e1",
+      "token_counts": [
+        258,
+        262
+      ],
+      "charged": 262
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/prepare-browser-copy.py.txt",
+      "bytes": 589,
+      "sha256": "d71fda39f2516e8032ec99443f1c21df14f199c0d722dc1b7ac894ee57015cd3",
+      "token_counts": [
+        175,
+        178
+      ],
+      "charged": 178
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/prepared-bindings.py.txt",
+      "bytes": 1788,
+      "sha256": "b43499c5cfc068d31d782765c025a6d241fe41d57dbf977369c776aea8c3fe5f",
+      "token_counts": [
+        406,
+        406
+      ],
+      "charged": 406
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-browser-controls-isolated.py.txt",
+      "bytes": 1352,
+      "sha256": "d89a4107613cf76fd44f82e7566780435125fc10fa1250a441f9ea1fc194bbee",
+      "token_counts": [
+        382,
+        386
+      ],
+      "charged": 386
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-child-proof.py.txt",
+      "bytes": 1824,
+      "sha256": "f81b775c4c36d4d93ec200d47ea792832956f4160510ff160a32c6e8b06efcd4",
+      "token_counts": [
+        480,
+        489
+      ],
+      "charged": 489
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-identity-interleavings.py.txt",
+      "bytes": 2723,
+      "sha256": "fdf895ca55887cab86ce0c2ef2edf059ac8c695bad1212e8b11c5adb475b0768",
+      "token_counts": [
+        685,
+        684
+      ],
+      "charged": 685
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-mounted-authority-matrix.py.txt",
+      "bytes": 3046,
+      "sha256": "52331c6b2afae4da72bc2b2b2c9011a5c1e4b2b2332caa00f70d74b4ed048571",
+      "token_counts": [
+        772,
+        791
+      ],
+      "charged": 791
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-other-controls.py.txt",
+      "bytes": 2742,
+      "sha256": "153de7bcd98cc715c64c4968030509aaf778e6c5adaad358ad147cf1f31b3901",
+      "token_counts": [
+        745,
+        760
+      ],
+      "charged": 760
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-review-copy.py.txt",
+      "bytes": 573,
+      "sha256": "857df79877dd085f2185ea844be177ab89508506aeed5e830144524438bbb95a",
+      "token_counts": [
+        158,
+        160
+      ],
+      "charged": 160
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-source-compare.py.txt",
+      "bytes": 3684,
+      "sha256": "74c559e7ca72efef37e00ac6dec205ff9c633262df18d37ce07017531ef37107",
+      "token_counts": [
+        966,
+        987
+      ],
+      "charged": 987
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-source-negative-controls.py.txt",
+      "bytes": 1223,
+      "sha256": "30f18a513517773282476559e11e4fbb4074f782dc3c023e9622f9222378b996",
+      "token_counts": [
+        323,
+        327
+      ],
+      "charged": 327
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-source-views.py.txt",
+      "bytes": 1301,
+      "sha256": "ac481011381def93b727b37f68b92558f7cf3a8e238143b7d67ba4353c618358",
+      "token_counts": [
+        357,
+        359
+      ],
+      "charged": 359
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_form_matrix_r3.py.txt",
+      "bytes": 2328,
+      "sha256": "17d51ae3977f4dc05c6f07e242443acca0f30e1bfb49f47e8e862c33794fa37c",
+      "token_counts": [
+        536,
+        553
+      ],
+      "charged": 553
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_idle_r3.py.txt",
+      "bytes": 1194,
+      "sha256": "c0893a6045be7e298cf5cc7f8834f238003606e7320be64d03d0cc3cb8bc8711",
+      "token_counts": [
+        275,
+        278
+      ],
+      "charged": 278
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_reviewer_r3.py.txt",
+      "bytes": 2212,
+      "sha256": "d860ca05cb7a5b354b7ced12fc979184c9683d6337cb5b60c3cff9b4dd0d7826",
+      "token_counts": [
+        551,
+        560
+      ],
+      "charged": 560
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/retained-test_source_negatives_r3.py.txt",
+      "bytes": 1950,
+      "sha256": "af8fc44c72943384764c7e57b73b9ba4855774b8b6ef0ce9cc22633d6c99e5e8",
+      "token_counts": [
+        475,
+        482
+      ],
+      "charged": 482
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/stylesheet-controls.py.txt",
+      "bytes": 1027,
+      "sha256": "cdddf0deb1561114dd9a8ecb88c3652a831c504491a3f1c7a2ffe3a2c20b16f0",
+      "token_counts": [
+        290,
+        295
+      ],
+      "charged": 295
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/toolchain.py.txt",
+      "bytes": 1231,
+      "sha256": "6c3c31d01ca7e3309b4cd08fd3b2b381e3447512e510b1b848b4e9c931d7c2ba",
+      "token_counts": [
+        326,
+        333
+      ],
+      "charged": 333
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/valid-survivors.py.txt",
+      "bytes": 1844,
+      "sha256": "0672db09c6c4b583755677ce6126454d3e95625eeb6f94a70d543456ac5c91bf",
+      "token_counts": [
+        440,
+        441
+      ],
+      "charged": 441
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-probes/verified-client-variants.py.txt",
+      "bytes": 1519,
+      "sha256": "77679344e1d9b17918caa660a9252d80c89b04d1068c99a4488fbb1ba58a12a1",
+      "token_counts": [
+        408,
+        410
+      ],
+      "charged": 410
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/reviewer-runtime.json",
+      "bytes": 600,
+      "sha256": "b80c7830d60ba261e968b34d36ac75687339233b08d1c333ac815e3dc542df44",
+      "token_counts": [
+        226,
+        229
+      ],
+      "charged": 229
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/setup.log",
+      "bytes": 235,
+      "sha256": "a66eb95339eaf58227c791addbf8d6365d44049674f0cff7796ee29e5759756f",
+      "token_counts": [
+        65,
+        66
+      ],
+      "charged": 66
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/source-extraction.log",
+      "bytes": 281,
+      "sha256": "1aa4f61791ea3da657ead2a24ee86a4e2040552126ea1d1bf669be0755be95c2",
+      "token_counts": [
+        99,
+        99
+      ],
+      "charged": 99
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/source-negative-controls.log",
+      "bytes": 262,
+      "sha256": "e42214a1016f2dd756b5d494e84a2241442a0aa98673c805d3b41d1a04c7b9bf",
+      "token_counts": [
+        96,
+        96
+      ],
+      "charged": 96
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/stage-comparison.log",
+      "bytes": 234,
+      "sha256": "5ea95af00ed0774536e0a5f2fa15cb9430f2917de1be3fcf37dbfc3325dc0e04",
+      "token_counts": [
+        76,
+        76
+      ],
+      "charged": 76
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/startup-ready.json",
+      "bytes": 626,
+      "sha256": "4b9f74da6a616eecda2da674cbc64529f72027cfac8044e6d2f746f49281c71c",
+      "token_counts": [
+        221,
+        222
+      ],
+      "charged": 222
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/stylesheet-controls.log",
+      "bytes": 214,
+      "sha256": "0315464c2b0b2bd3957d7598e297e9bb986a371054493b7d5c1840d9d5814a3e",
+      "token_counts": [
+        75,
+        76
+      ],
+      "charged": 76
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/teardown-child-form-controls.log",
+      "bytes": 512,
+      "sha256": "479e252f6dc3bb0be9e968ac249caa567692830f66d775c83e2f341c67b183fa",
+      "token_counts": [
+        161,
+        161
+      ],
+      "charged": 161
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/telemetry.json",
+      "bytes": 572,
+      "sha256": "ed1a1c0716cab2d8322b26a60b4ce9b8e42bfc5284306112ad147c95eb77d6df",
+      "token_counts": [
+        231,
+        230
+      ],
+      "charged": 231
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/toolchain-entries.json",
+      "bytes": 14300,
+      "sha256": "07a12f0344a9ee703ffb081ace2fb5ef3aa7730471d338d2c656cfa319265fc0",
+      "token_counts": [
+        5712,
+        5734
+      ],
+      "charged": 5734
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/toolchain.log",
+      "bytes": 62,
+      "sha256": "c4da053ed06c692c52d10df23a5e8903e9dd4d00a17918f8691b980dae46539f",
+      "token_counts": [
+        24,
+        24
+      ],
+      "charged": 24
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/unit-direct.log",
+      "bytes": 2792,
+      "sha256": "aa7183b2225dc69ec6b7aafb3f2fac1d66542229c9584786a914d9af02dee662",
+      "token_counts": [
+        629,
+        631
+      ],
+      "charged": 631
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/uv-sync.log",
+      "bytes": 945,
+      "sha256": "c14f6951f2e6d11e84a25d734ad02a73d09cb92a6b4e8572649002234e4a6d45",
+      "token_counts": [
+        384,
+        388
+      ],
+      "charged": 388
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/valid-survivors.log",
+      "bytes": 301,
+      "sha256": "3b02e99e62acb33ce962560cc8e77910d20dd23525f7a05015552e25129f1754",
+      "token_counts": [
+        68,
+        69
+      ],
+      "charged": 69
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r4/verified-client-variants.log",
+      "bytes": 2176,
+      "sha256": "c5affc479203fc7e7a16b2c33a60be9918721d1979a3bf4572ea5d673c22d231",
+      "token_counts": [
+        620,
+        620
+      ],
+      "charged": 620
+    },
+    {
+      "source": "docs/build/runs/ADMIN01A1.md repair4 append after 4fa511c3 (prior full run already reconciled by recheck4)",
+      "bytes": 18295,
+      "sha256": "a07a8d6ba77456020cc82d436e0bde8d6a1a0ac3ddcc88fd3d0e2f6dc9c1d085",
+      "token_counts": [
+        4344,
+        4349
+      ],
+      "charged": 4349
+    },
+    {
+      "source": "docs/tickets/DEFERRALS.md",
+      "bytes": 67940,
+      "sha256": "0bd585a27a63ee17d9116a7a878c7b11d55cb4019de43a0880b70abf8f1dcc5e",
+      "token_counts": [
+        16420,
+        16339
+      ],
+      "charged": 16420
+    },
+    {
+      "source": "engine/admin/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "token_counts": [
+        0,
+        0
+      ],
+      "charged": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "token_counts": [
+        0,
+        0
+      ],
+      "charged": 0
+    },
+    {
+      "source": "engine/admin/admin01a1/__main__.py",
+      "bytes": 788,
+      "sha256": "3e6195e266b85dc52c7a283bf8885aabc280e67b4e5dd5585e07c77652aaf3dc",
+      "token_counts": [
+        184,
+        182
+      ],
+      "charged": 184
+    },
+    {
+      "source": "engine/admin/admin01a1/account_contract.py",
+      "bytes": 2994,
+      "sha256": "28be759f7907c5a3e917394679d9f4cf325df7c6c5653885022912996c87cdfb",
+      "token_counts": [
+        760,
+        762
+      ],
+      "charged": 762
+    },
+    {
+      "source": "engine/admin/admin01a1/accounts.py",
+      "bytes": 9690,
+      "sha256": "101e528714061eea519b497bcd2e22dcb569e6f3c01a3dda356db66728880112",
+      "token_counts": [
+        2167,
+        2178
+      ],
+      "charged": 2178
+    },
+    {
+      "source": "engine/admin/admin01a1/catalog.py",
+      "bytes": 10042,
+      "sha256": "31d6fdae2781fc089b3c62964373d4c4706a7276b14c83fce8b07b0ee968e246",
+      "token_counts": [
+        2381,
+        2397
+      ],
+      "charged": 2397
+    },
+    {
+      "source": "engine/admin/admin01a1/reader.py",
+      "bytes": 11439,
+      "sha256": "6e214925aeccc16d993d5ea9474d33e6c163e83f0e04584ed89d93a2182a756c",
+      "token_counts": [
+        2442,
+        2451
+      ],
+      "charged": 2451
+    },
+    {
+      "source": "engine/admin/admin01a1/routes.py",
+      "bytes": 1932,
+      "sha256": "4396ff5aaa49ab8d28f4a821f6d112964d300be1d947b5363d2588d8a61e9249",
+      "token_counts": [
+        461,
+        459
+      ],
+      "charged": 461
+    },
+    {
+      "source": "engine/admin/admin01a1/runtime.py",
+      "bytes": 1164,
+      "sha256": "6c1983ceb1724aa321a004f6c9ca3dd61f02668269194028875f6382c0121b11",
+      "token_counts": [
+        251,
+        251
+      ],
+      "charged": 251
+    },
+    {
+      "source": "engine/admin/admin01a1/settings.py",
+      "bytes": 1719,
+      "sha256": "c2b5708f403ec9161793df378953e1a6b668885be99fc0651c22004d0b7d68a3",
+      "token_counts": [
+        414,
+        419
+      ],
+      "charged": 419
+    },
+    {
+      "source": "engine/admin/admin01a1/templates/account.html",
+      "bytes": 3653,
+      "sha256": "6cb53c2444cb96288f324c06e6a8fe6dc74ddbd46abcea74c5ca9d3a9daaa056",
+      "token_counts": [
+        945,
+        952
+      ],
+      "charged": 952
+    },
+    {
+      "source": "engine/admin/admin01a1/templates/workbench.html",
+      "bytes": 1152,
+      "sha256": "00a2db3c761fcf5fcb4348041bbd14e48a0e5d16f0c78ada8194aa5bbf8fec3a",
+      "token_counts": [
+        294,
+        295
+      ],
+      "charged": 295
+    },
+    {
+      "source": "engine/admin/admin01a1/terms.py",
+      "bytes": 325,
+      "sha256": "629770f3429cc5c8635711c22a7fdfd48a005bad63e7b25e118ff330897c1967",
+      "token_counts": [
+        101,
+        100
+      ],
+      "charged": 101
+    },
+    {
+      "source": "engine/admin/admin01a1/urls.py",
+      "bytes": 8215,
+      "sha256": "5a23f791e1125f52d20c01ee4d43bad509de8b8d4ff4bd00dbd319e482a0b666",
+      "token_counts": [
+        1763,
+        1775
+      ],
+      "charged": 1775
+    },
+    {
+      "source": "engine/data/data00f0/validator.py",
+      "bytes": 39436,
+      "sha256": "0b1f0dc2634d3c58add7687247211d82cb1f730101bcf85aa5c6b1bdf4082e3d",
+      "token_counts": [
+        9077,
+        9125
+      ],
+      "charged": 9125
+    },
+    {
+      "source": "engine/foundation/fund03/identity.py",
+      "bytes": 67389,
+      "sha256": "14e90f572d0ec27bd4ffeda4b8de0e06a5fae92b83caae384e2dc7fa9b4ae971",
+      "token_counts": [
+        14377,
+        14428
+      ],
+      "charged": 14428
+    },
+    {
+      "source": "frontend/.prettierignore",
+      "bytes": 71,
+      "sha256": "f45e9f0c62a673a3956c17c57428dbc0610b14e7023acd7a161583b819cb71e3",
+      "token_counts": [
+        18,
+        18
+      ],
+      "charged": 18
+    },
+    {
+      "source": "frontend/eslint.config.js",
+      "bytes": 206,
+      "sha256": "cabd163ff8bfca2eb0316f427e73227c41ebd695cabe1c0c5053c977372b828b",
+      "token_counts": [
+        53,
+        51
+      ],
+      "charged": 53
+    },
+    {
+      "source": "frontend/package-lock.json",
+      "bytes": 67974,
+      "sha256": "91ca017a2613bf6bc95a5f0188e1eaef80267a9395c35f9b1056b64e122c2195",
+      "token_counts": [
+        26914,
+        26588
+      ],
+      "charged": 26914
+    },
+    {
+      "source": "frontend/package.json",
+      "bytes": 866,
+      "sha256": "5e26419577789629a2b37d77cfcb4bd7d46ec244be3f9822aa6e59ef874e1eb1",
+      "token_counts": [
+        326,
+        324
+      ],
+      "charged": 326
+    },
+    {
+      "source": "frontend/playwright.config.ts",
+      "bytes": 410,
+      "sha256": "75ea5713fa91f0b6882414b97efeb1dda3fa6af95299ef525b5c3e29f591a61e",
+      "token_counts": [
+        113,
+        112
+      ],
+      "charged": 113
+    },
+    {
+      "source": "frontend/src/client.ts",
+      "bytes": 18733,
+      "sha256": "a5d034c1d2ac6a9a66aeec8c6f82291937269ab3f543bfc84a28a6cd72a95f53",
+      "token_counts": [
+        4323,
+        4353
+      ],
+      "charged": 4353
+    },
+    {
+      "source": "frontend/src/index.tsx",
+      "bytes": 7834,
+      "sha256": "d57971e79fcb917e8dcf0c135abe0b63e2ceb7247e2707fe8a2b31a576d03092",
+      "token_counts": [
+        1673,
+        1732
+      ],
+      "charged": 1732
+    },
+    {
+      "source": "frontend/src/wire.generated.ts",
+      "bytes": 11284,
+      "sha256": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb",
+      "token_counts": [
+        3465,
+        3489
+      ],
+      "charged": 3489
+    },
+    {
+      "source": "frontend/src/workbench.css",
+      "bytes": 3361,
+      "sha256": "394f9643379696b14f3d452acf6fca031a17bf1ec698702ed900a9607e5c9bb2",
+      "token_counts": [
+        1150,
+        1157
+      ],
+      "charged": 1157
+    },
+    {
+      "source": "frontend/tests/client.test.ts",
+      "bytes": 38719,
+      "sha256": "214492fde8065e165388b0fe7305541a97a07b3d65ca64a4ef3e1222a139ca7a",
+      "token_counts": [
+        9520,
+        9564
+      ],
+      "charged": 9564
+    },
+    {
+      "source": "frontend/tests/shell.spec.ts",
+      "bytes": 18726,
+      "sha256": "3d20fee959d20682708471d7da10338c4a4bd8f4cd9fb8612e1beac4f835c73e",
+      "token_counts": [
+        4052,
+        4204
+      ],
+      "charged": 4204
+    },
+    {
+      "source": "frontend/tsconfig.json",
+      "bytes": 382,
+      "sha256": "1b0b5309cadf8121c085ae8d7a4eccce457947f285b5adc6e292d09d6e7ae8a9",
+      "token_counts": [
+        119,
+        118
+      ],
+      "charged": 119
+    },
+    {
+      "source": "tests/conftest.py",
+      "bytes": 13673,
+      "sha256": "172f9caf804dd80bde154efb0bf6293101b57d5cd49b5d0d86f3e0f340bdc4c1",
+      "token_counts": [
+        3323,
+        3371
+      ],
+      "charged": 3371
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/browser_fixture.py",
+      "bytes": 3786,
+      "sha256": "307e43f620a63fadb0078caabdbda03a15715266d270932a2822dc5124f6c66e",
+      "token_counts": [
+        752,
+        756
+      ],
+      "charged": 756
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/conftest.py",
+      "bytes": 1836,
+      "sha256": "60bc9b93451f9dd513959b7811d9b5ddcceb38f1248704c855074a9990e44ada",
+      "token_counts": [
+        412,
+        415
+      ],
+      "charged": 415
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_catalog.py",
+      "bytes": 8817,
+      "sha256": "c4123300ed379d92b2f91ba00fcaf7c8c6c5c12f4f20383d407a29228d0252a4",
+      "token_counts": [
+        1994,
+        2029
+      ],
+      "charged": 2029
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_mount.py",
+      "bytes": 22484,
+      "sha256": "7df3ffb4fd74ad8465001956e6c53c245089518762c9a1861346081629027fb2",
+      "token_counts": [
+        5304,
+        5346
+      ],
+      "charged": 5346
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_owner_eligibility.py",
+      "bytes": 23384,
+      "sha256": "53d50d353ded6ea008e6cab4bbb2ca68798500fd9f69efaa65047a5d6e8534fc",
+      "token_counts": [
+        5419,
+        5428
+      ],
+      "charged": 5428
+    },
+    {
+      "source": "tests/engine/admin/admin01a1/test_reader.py",
+      "bytes": 28137,
+      "sha256": "0df26bd2598484c8ab62ea1db14432f1ac4db1c5315668d45d72eb526676dda2",
+      "token_counts": [
+        6300,
+        6304
+      ],
+      "charged": 6304
+    },
+    {
+      "source": "tests/engine/data/data00f0/child_output.py",
+      "bytes": 737,
+      "sha256": "f6eed501a9d408d187ae67d111bdc4bac156cb0f95686bd666f0c82a5c26665e",
+      "token_counts": [
+        154,
+        154
+      ],
+      "charged": 154
+    },
+    {
+      "source": "tests/engine/data/data00f0/test_e1_repairs.py",
+      "bytes": 39871,
+      "sha256": "128795bf03623a42b0df287a0e69e071b03c0954f8a1ce85d6d4045c31b78c33",
+      "token_counts": [
+        9927,
+        9980
+      ],
+      "charged": 9980
+    },
+    {
+      "source": "tests/engine/data/data00f0/test_repair01c_second_audit.py",
+      "bytes": 29135,
+      "sha256": "3d7f244fa31189569fef3eb14486705154120057945b1f74a7bce6ad5fb1da00",
+      "token_counts": [
+        7322,
+        7370
+      ],
+      "charged": 7370
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_account_effects.py",
+      "bytes": 10720,
+      "sha256": "2fca407248220932edea113112fe9ce14bcadedb99252f596dd91181550be8e0",
+      "token_counts": [
+        2522,
+        2533
+      ],
+      "charged": 2533
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_generation_transitions.py",
+      "bytes": 8742,
+      "sha256": "a0c7b8174dea222cfb281c701671b570113fb4e1a313327ba17827bf2024a27a",
+      "token_counts": [
+        1953,
+        1972
+      ],
+      "charged": 1972
+    },
+    {
+      "source": "tests/engine/foundation/fund03/test_mailbox_evidence.py",
+      "bytes": 4068,
+      "sha256": "9e8375b3ed2e5e5a8ac63980a76273af9cda6742e3d2347c7297932f190684b7",
+      "token_counts": [
+        958,
+        968
+      ],
+      "charged": 968
+    },
+    {
+      "source": "tests/harness/anonymous_volume.py",
+      "bytes": 3662,
+      "sha256": "03fdb6c00745a5616f770200e08e93c1522d9f137ccbb0dd890dd95f5321ed87",
+      "token_counts": [
+        845,
+        851
+      ],
+      "charged": 851
+    },
+    {
+      "source": "tests/test_pg_teardown.py",
+      "bytes": 5436,
+      "sha256": "aef99a9798d32b96b38a7ed834520156e3bf1f8d710a4429c4dc8cec379d3ae1",
+      "token_counts": [
+        1260,
+        1280
+      ],
+      "charged": 1280
+    },
+    {
+      "source": "tools/generate_workbench_wire.py",
+      "bytes": 4844,
+      "sha256": "95b9979d2fb55621c5511150662e7e18759e090c9aab0e506c615ee499315e7e",
+      "token_counts": [
+        1145,
+        1160
+      ],
+      "charged": 1160
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/repair4-handoff.json (root custody; later reconciliation only)",
+      "bytes": 2479,
+      "sha256": "9a6cd18ba142f5ffd3ff6b19aac7d5556b07f7ac6513c267b7d2a3313e4d8716",
+      "token_counts": [
+        935,
+        946
+      ],
+      "charged": 946
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/local-summary.json (root custody; later reconciliation only)",
+      "bytes": 504,
+      "sha256": "d2cf7fecb2ecc1d1dd389a3d0b7766f30bdcc0c5b05dc13a651acf0ad137dba8",
+      "token_counts": [
+        206,
+        213
+      ],
+      "charged": 213
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/controls-final.log (root custody; later reconciliation only)",
+      "bytes": 2317,
+      "sha256": "b126185d3c166a3f8435c5a8689a3dd26970e2b9a2d5e8aabab5704b01f5c874",
+      "token_counts": [
+        822,
+        835
+      ],
+      "charged": 835
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/probes/final-controls.py.txt (root custody; later reconciliation only)",
+      "bytes": 8154,
+      "sha256": "38731e2d485f198291b28974b16668eeb9928e47596c875064ab63cfbe29b386",
+      "token_counts": [
+        2113,
+        2152
+      ],
+      "charged": 2152
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/probes/source-guard-controls.py.txt (root custody; later reconciliation only)",
+      "bytes": 1785,
+      "sha256": "7f87a8706f03776dfb3c60f525e8d8d9f57237a8ce02c4b634b9fb9a1d95183c",
+      "token_counts": [
+        450,
+        456
+      ],
+      "charged": 456
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/probes/bootstrap-before-after.py.txt (root custody; later reconciliation only)",
+      "bytes": 1816,
+      "sha256": "7d96f98a3c271fd772b04cdc551944e485769930bd63062bfe2295e9dc9bd029",
+      "token_counts": [
+        491,
+        500
+      ],
+      "charged": 500
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/f034-provenance.json (root custody; later reconciliation only)",
+      "bytes": 942,
+      "sha256": "d404637ee4efa65faa89c6bcaa0d345aa8f6d668d94165370bf46e67f5c88ff3",
+      "token_counts": [
+        572,
+        572
+      ],
+      "charged": 572
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/f034-standalone.log (root custody; later reconciliation only)",
+      "bytes": 865,
+      "sha256": "dec4c99efd0d728c47ecd821d9a7e60049d35dc5d7b2dcae9f48ac223b60c8a4",
+      "token_counts": [
+        292,
+        300
+      ],
+      "charged": 300
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/f034-fresh-original.log (root custody; later reconciliation only)",
+      "bytes": 896,
+      "sha256": "c22ada070cb513b2b557855e29f0349bdaef22722cf417057384f8b35ececfa9",
+      "token_counts": [
+        298,
+        307
+      ],
+      "charged": 307
+    },
+    {
+      "source": "docs/build/reports/repairs/ADMIN01A1-r4/final-provider.json (root custody; later reconciliation only)",
+      "bytes": 1468,
+      "sha256": "ca5539064ade294428550973f4e2f95a99c96e3df61d12ef40d22e43d5361c30",
+      "token_counts": [
+        559,
+        554
+      ],
+      "charged": 559
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/coordinator.md (after original findings only)",
+      "bytes": 3214,
+      "sha256": "987db574575f46c1bf16e34d3cd5ed15d6abbbd5468ef79f93bf0ee5d9690ad9",
+      "token_counts": [
+        685,
+        684
+      ],
+      "charged": 685
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/progress.md (after original findings only)",
+      "bytes": 736,
+      "sha256": "d71193065e79557b3726050dddceea8d5388164db8f8638822d77553c6e6c878",
+      "token_counts": [
+        140,
+        140
+      ],
+      "charged": 140
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/reviewer-probes/closed-grant.py.txt (after original findings only)",
+      "bytes": 1302,
+      "sha256": "a1ef061f8c39b7642c31c7e3a6b331ca411177b8b73289b3bff0f29f8b5dba5d",
+      "token_counts": [
+        267,
+        271
+      ],
+      "charged": 271
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/reviewer-probes/closed-grant.log (after original findings only)",
+      "bytes": 522,
+      "sha256": "db4f316a19cd9ab2d1a40d5ad274a6dbf88dfb8c3a1ab356fe1d8b3dcc0373cb",
+      "token_counts": [
+        127,
+        132
+      ],
+      "charged": 132
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/reviewer-probes/historical-time.py.txt (after original findings only)",
+      "bytes": 1316,
+      "sha256": "18205f16de32dea5abba20c4a8cd1948b45732ed50eaf82bd82868756d1f9a58",
+      "token_counts": [
+        304,
+        309
+      ],
+      "charged": 309
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/reviewer-probes/historical-time.log (after original findings only)",
+      "bytes": 257,
+      "sha256": "06b056689e7ca2bccd2a160b24dd0778ace473f55ca7e30440da7ac13cf9419c",
+      "token_counts": [
+        61,
+        62
+      ],
+      "charged": 62
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/reviewer-probes/dispose-stream.mjs.txt (after original findings only)",
+      "bytes": 1016,
+      "sha256": "9bd55dc25f20ee49df0868541c92fc6b092c60380826c82dde402bf26d998e08",
+      "token_counts": [
+        232,
+        237
+      ],
+      "charged": 237
+    },
+    {
+      "source": "docs/build/reports/reviews/ADMIN01A1-r5-interrupted/reviewer-probes/dispose-stream.log (after original findings only)",
+      "bytes": 156,
+      "sha256": "9a993810f1d9cdfff413eca3aabaf150a1bc18bc4a72ab69a5b7b07144ee36fc",
+      "token_counts": [
+        41,
+        41
+      ],
+      "charged": 41
+    },
+    {
+      "source": "pre-author coordinator ledger",
+      "bytes": 112935,
+      "sha256": "d122b85c5366eeed1d346ff3c78cd3c298129d67ebd950041c87291ccc4a253d",
+      "token_counts": [
+        30903,
+        30686
+      ],
+      "charged": 30903
+    },
+    {
+      "source": "complete repair4 product diff4fa511c3..reviewedHEAD",
+      "bytes": 50519,
+      "sha256": "80c2b6b3a4d224f6ec0c0a90c6a9f5ae9a616e939b9af7cadf826b5205f61fe3",
+      "token_counts": [
+        11967,
+        12040
+      ],
+      "charged": 12040
+    },
+    {
+      "source": "actual independent review dispatch brief",
+      "bytes": 18002,
+      "sha256": "6c7c898ef099d0f1ef3cd086babf702120ab8fdfaedcbac55aa008df34a8ef61",
+      "token_counts": [
+        3647,
+        3635
+      ],
+      "charged": 3647
+    }
+  ],
+  "recovery_growth": [
+    {
+      "path": "docs/build/planning/v09/SETUP.md",
+      "before": {
+        "source": "docs/build/planning/v09/SETUP.md original",
+        "bytes": 5028,
+        "sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d",
+        "token_counts": [
+          1410,
+          1392
+        ],
+        "charged": 1410
+      },
+      "after": {
+        "source": "docs/build/planning/v09/SETUP.md final",
+        "bytes": 5028,
+        "sha256": "236363d342698287348ee05a5ea89beb588e6453c0d17ee1461ddc12df55190d",
+        "token_counts": [
+          1410,
+          1392
+        ],
+        "charged": 1410
+      },
+      "charged_growth": 0
+    },
+    {
+      "path": "docs/build/planning/v09/worker-context.md",
+      "before": {
+        "source": "docs/build/planning/v09/worker-context.md original",
+        "bytes": 4239,
+        "sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047",
+        "token_counts": [
+          772,
+          770
+        ],
+        "charged": 772
+      },
+      "after": {
+        "source": "docs/build/planning/v09/worker-context.md final",
+        "bytes": 4239,
+        "sha256": "a5da922ac83798f3b82f84cafebb18d955bc9f1db37d977fe2dd2b097b7b4047",
+        "token_counts": [
+          772,
+          770
+        ],
+        "charged": 772
+      },
+      "charged_growth": 0
+    },
+    {
+      "path": "docs/tickets/00_MANIFEST.md",
+      "before": {
+        "source": "docs/tickets/00_MANIFEST.md original",
+        "bytes": 75485,
+        "sha256": "212801dd06f366054090ce5fca2b92660406df4c3fd7f3f974d1681194189d84",
+        "token_counts": [
+          20371,
+          20542
+        ],
+        "charged": 20542
+      },
+      "after": {
+        "source": "docs/tickets/00_MANIFEST.md final",
+        "bytes": 78511,
+        "sha256": "be57a4aa1ebd6ac5f65bb69b07b01419a6f0c90593cb82f23d5ab6db5fd1a50e",
+        "token_counts": [
+          20995,
+          21165
+        ],
+        "charged": 21165
+      },
+      "charged_growth": 623
+    },
+    {
+      "path": "docs/build/LEDGER.md",
+      "before": {
+        "source": "docs/build/LEDGER.md original",
+        "bytes": 112935,
+        "sha256": "d122b85c5366eeed1d346ff3c78cd3c298129d67ebd950041c87291ccc4a253d",
+        "token_counts": [
+          30903,
+          30686
+        ],
+        "charged": 30903
+      },
+      "after": {
+        "source": "docs/build/LEDGER.md final",
+        "bytes": 155976,
+        "sha256": "7d0feb45aa72075bd26b82069dcdeb750327d8ebed48d003f81eb638fa2c7ec3",
+        "token_counts": [
+          41692,
+          41513
+        ],
+        "charged": 41692
+      },
+      "charged_growth": 10789
+    }
+  ],
+  "measured_input": 519702,
+  "allowances": 121623,
+  "margin8": 51306,
+  "total": 692631,
+  "ceiling": 700000,
+  "admitted": true,
+  "actual_runtime_attestation_pending": true,
+  "method": "Retain original complete review source/skill/input closure. Charge current full product and tests and ADR files, full repair4 diff, complete substantive recheck4 findings/probes/coverage/results (exclude only the obsolete10k-token raw PG collection enumeration; independently recollect and run the entire current PG suite), selected exact final repair4 author artifacts for later reconciliation (complete mutation program and44-case outcome log, raw JSONL available for discrepancies) with whole-custody machine verification, latest append-only author repair4 run record (verified prior prefix preserved; earlier whole run already independently reconciled by recheck4), current record growth, exact prompt. Replace only the pure 842-row hash inventory with complete per-field machine verifier and compact result plus 5000 work reserve. Retain original review/verification allowance plus16000 adverse/reconciliation work and5000 final-close growth; 8percent margin. Charge complete interrupted candidate probes/logs and coordinator qualification for post-findings independent disposition, plus4000 retry/candidate/recovery work reserve. No source/guard/test duty omitted. Separate blind full original-to-final audit remains owed; admission is conditional on actual reported runtime and continued actual budget."
+}
