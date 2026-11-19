@@ -659,3 +659,14 @@ The source inventory independently reproduced all 842 original rows, 833 unchang
     0df26bd2598484c8ab62ea1db14432f1ac4db1c5315668d45d72eb526676dda2  tests/engine/admin/admin01a1/test_reader.py
     a0c7b8174dea222cfb281c701671b570113fb4e1a313327ba17827bf2024a27a  tests/engine/foundation/fund03/test_generation_transitions.py
     9e8375b3ed2e5e5a8ac63980a76273af9cda6742e3d2347c7297932f190684b7  tests/engine/foundation/fund03/test_mailbox_evidence.py
+
+### Round-four code-head verification · 2026-11-19T03:33:57Z
+
+[PR #30](https://github.com/SteveVitali/Enargeia/pull/30) targets main. The operator merged #29 at the coordinator-only head 4c90026b before this follow-up. Code commit c48558857009d4339e5e374c25422996d45cf986 matched the pushed branch, provider PR and actual workflow head. The stack boundary read at 2026-11-19T03:33:27Z returned ci: pass #30@c485588 (check 44451669304). [Workflow 44451669304](https://github.com/SteveVitali/Enargeia/actions/runs/44451669304)
+
+The final-freeze default teardown independently confirmed container 100f99e7ddb9300ddbfee99098a19e9fa90c2d61d790a4d784f93ffe8e2c3512 and anonymous volume 3476b5033ab74a4db24b2f244afe164cf9b08c5e243df3a47a990a619dcb7668 absent. On a separate frontend copy, all 29 original tests passed with only the original bootstrap raised to 3 MiB. The committed boundary test failed against those same modified client bytes. All three source-defined authorization controls reached the intended guard on the fixed reader and the pre-serialization sentinel on its corresponding removal.
+
+The tree validator returned zero violations and the eleven known superseded-115 requirement warnings. Full history 4fa511c3..c4855885 and 784ead9f..c4855885 returned zero violations and zero warnings. The coordinator retains the REVIEW hold for its fresh affected recheck and separate blind 97cb4401..final primitive audit before CODEORG01. [Ticket 115a](https://github.com/SteveVitali/Enargeia/blob/c48558857009d4339e5e374c25422996d45cf986/docs/tickets/115a_ADMIN01A1__authenticated-shell-and-capability-registration.md) · [ADR-040](https://github.com/SteveVitali/Enargeia/blob/c48558857009d4339e5e374c25422996d45cf986/docs/adr/ADR-040-admin01a1-generation-preflight-and-registration-invalidation.md) · [Run ledger](https://github.com/SteveVitali/Enargeia/blob/c48558857009d4339e5e374c25422996d45cf986/docs/build/runs/ADMIN01A1.md)
+
+Closed: 2026-11-19T03:33:57Z
+Harness: codex-cli/gpt-6.2-astra/headless, high configured and reported. Actual server effort and billed usage unverified.
