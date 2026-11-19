@@ -1,0 +1,12 @@
+{
+  "at_preparation": "2026-11-19T06:13:54Z",
+  "control_dir": "/tmp/enargeia-admin01a1-repair-split-phase4-20261119T061354Z",
+  "workspace": "/Users/stevenvitali/Enargeia",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "independent Phase4 scoped repair split review",
+  "actual_window_attestation_pending": true,
+  "coordinator_harness": "codex-desktop/model-not-exposed/coordinator",
+  "admission_total": 655478
+}
