@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-19T00:28:39Z",
+  "at": "2026-11-19T00:34:48Z",
   "head_at_preparation": "7160dd7ee42ea2f1a9b99aec8024d35341a1b8e4",
   "base_measured_input": 218494,
   "actual_additional_items": [
@@ -1803,11 +1803,12 @@
     "headless system and tool envelope, excluding measured brief": 32000
   },
   "extra_eight_finding_repair_reserve": 20000,
-  "allowances": 131923,
-  "margin8": 48894,
-  "total": 660059,
+  "allowances": 133923,
+  "margin8": 49054,
+  "total": 662219,
   "ceiling": 700000,
   "admitted": true,
   "actual_runtime_attestation_pending": true,
-  "method": "Retain original complete author sources/skills closure and full work allowances; remeasure every relevant added file, all current full product/test/config/ADR files, current author records, complete latest repair2 diff and all new review3 evidence plus prompt and recovery growth. Full original97cb..diff is redundant to full current files for this bounded repair, not mandatory; blind whole-diff audit remains separately owed. Historical review1/review2 evidence not a duplicate mandatory read because complete review3 reconciles it. All guards/source obligations retained. Add20k eight-finding work reserve plus8percent margin, max of two tokenizers."
+  "method": "Retain original complete author sources/skills closure and full work allowances; remeasure every relevant added file, all current full product/test/config/ADR files, current author records, complete latest repair2 diff and all new review3 evidence plus prompt and recovery growth. Full original97cb..diff is redundant to full current files for this bounded repair, not mandatory; blind whole-diff audit remains separately owed. Historical review1/review2 evidence not a duplicate mandatory read because complete review3 reconciles it. All guards/source obligations retained. Add20k eight-finding work reserve plus8percent margin, max of two tokenizers.",
+  "clarification_reserve": 2000
 }
