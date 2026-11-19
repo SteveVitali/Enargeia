@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B44 automatic recheck passed; B43 drive continues
 nextTicket:      CODEORG01          # B45 insert; held until ADMIN01A1 quality closure
 lastCompleted:   ADMIN01A1
-blockedOn:       REVIEW F-035: provider safeguard stopped recheck5; no verdict, blind audit still owed
+blockedOn:       REVIEW ADMIN01A1: B46 fresh retry in progress; verdict and blind audit still owed
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T04:06:15Z
+updatedAt:       2026-11-19T04:26:48Z
 ```
 
 ## OPEN FINDINGS
@@ -172,6 +172,8 @@ updatedAt:       2026-11-19T04:06:15Z
 | 2026-11-18T21:53:20Z | ADMIN01A1 | B41 disk readiness / automatic recheck | B44 | "I’ll free space; recheck automatically (Recommended)" (Codex ask-user reply; first clock read on receipt) | Recorder's reading: operator will restore space; coordinator rechecks automatically and resumes the already authorized complete review/audit once available bytes exceed B41's5,000,000,000 minimum. No lower threshold, cleanup of user resources or review waiver. Current readiness still fails. | confirmation |
 
 | 2026-11-19T02:20:00Z | CODEORG01 | engineering-quality / immediate insert | B45 | "I've been reviewing the Enargeia codebase so far, and I'm a bit concerned by the codebase file/directory organization, in particular the cryptic naming of the directories, for example the subdirectories of engine/foundation but also many others. These are not human-readable or in accordance with the standards of a serious technology company with high standards for the beauty/elegance of their codebases. I want you to insert a ticket to come directly after whatever ticket is currently in progress to do a strict codebase review, specifically focusing on the elegance of the code organization, with the aim of bringing the Enargeia codebase up to par with leading engineering orgs in terms of readability, code style, and all the rest" (Codex user message; clock read at integration) | Recorder's reading: scoped decompose-spec review ticket immediately after currently active ADMIN01A1 and before ADMIN01A2; strict organization, naming, readability, style and maintainability review with concrete target layout and reviewed corrective landings before further feature work. Current A1 quality hold continues. No functional/source/human/merge waiver. | decision |
+
+| 2026-11-19T04:26:48Z | ADMIN01A1 | independent review retry / F-035 | B46 | "okay, let's just do the review again and continue" (Codex user message; clock read at integration) | Recorder's reading: one ordinary fresh retry of the authorized local defensive review under the same harness/model and normal safeguards; preserve prior interruption and all quality duties, stop on a repeated rejection, no bypass or review waiver. Continue the autonomous build after required reviews pass. | decision |
 
 ## RETURN PASS
 
@@ -387,3 +389,9 @@ updatedAt:       2026-11-19T04:06:15Z
 - 2026-11-19T04:06:15Z — external-state: operator mergedPR31 at2026-11-19T04:00:56Z, merge/main27919cf34ec42f1db15c094faf98d09914ba2f1b, headbc124ac0cdd80412f5c04c7f2b387743d5ec5030; trees equald57ca3a9f19053dcf412b5c8b36820c70e2a6f53, main ancestry false on preserved feature history, no off-stack content difference. Root independently confirmed ci: pass #31@bc124ac (check44454171075), actual workflow head exact. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T04:06:15Z — ADMIN01A1 repair — review: fresh recheck5 INTERRUPTED by provider cybersecurity safeguard, exit1, peak232885/effective828400, no compaction, configured/reported Astra high and actual effort unverified. No verdict or original-findings freeze; author rationale unopened. Root preserved66 artifacts140598bytes, partial checks and exact provider error at reports/reviews/ADMIN01A1-r5-interrupted. Already-started test log printed2047Python/34Node/4Chromium passes; wrapper exit unobserved, no full-command pass inferred. F034 unchanged isolated0.97s pass is partial evidence only. Candidate neighboring observations remain unadjudicated. Exact owned PG container removed after tests ended; original editable import correct; own worktree retained for supported continuation. F035 OPEN; no retry or safety bypass, no stacking. CODEORG01 insertion is complete but execution awaits this review and separate blind97cb..final audit. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T04:26:48Z — external-state: operator mergedPR32 at2026-11-19T04:21:25Z, merge/main953ef5838f03b05f6d4713641184edebc5a3822f, headce4c5fd9779cf4ca73c97d8dd4e71452b60f7d22. Trees equalf066f6329b0968149a4d7ce46aa5a06686e4dbba; ancestry false on preserved feature history, no off-stack content difference. Product and recovery source files unchanged since28c5fdad; no merge/rebase/reset/force push by coordinator. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T04:26:48Z — ADMIN01A1 repair — review: B46 records the operator's exact request to do the review again and continue. Fresh recheck6 is an ordinary retry of the same local defensive scope/model with safeguards unchanged, no evasion or waiver. Recheck5 interruption and unadjudicated observations stay preserved; F035 stays OPEN until a completed review provides a disposition. First findings precede author rationale and interrupted candidate reconciliation. Separate blind97cb..final audit remains owed; CODEORG01 stays next and held. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T04:28:51Z — ADMIN01A1 repair — review: recheck6 complete-run admission692631 (519702 measured,121623 allowance,51306 margin) below700000. All recheck5 source/guard/verification duties retained; charge three interrupted candidate probes and logs plus qualification for post-findings assessment and4000 extra work reserve. Same codex-cli/Astra high, actual startup window still must be attested before probes. Root re-read exact immutable skill, current recovery/full DEFERRALS and unchanged source/contract identities; ci: pass #32@ce4c5fd(check44456451041), actual workflow head matches. Brief/admission/runtime under planning/v09/dispatch/ADMIN01A1-recheck6*. · harness: codex-desktop/model-not-exposed/coordinator
