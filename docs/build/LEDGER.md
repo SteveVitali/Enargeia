@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # B47 operator pause for workflow review
+projectStatus:   IN_PROGRESS        # B48 guarded efficient drive resumed
 nextTicket:      CODEORG01          # B45 insert; held until ADMIN01A1 quality closure
 lastCompleted:   ADMIN01A1
 blockedOn:       REVIEW ADMIN01A1: six findings; repair exceeds fit; fresh split Phase4 review pending
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T06:42:52Z
+updatedAt:       2026-11-19T06:54:46Z
 ```
 
 ## OPEN FINDINGS
@@ -182,6 +182,8 @@ updatedAt:       2026-11-19T06:42:52Z
 | 2026-11-19T04:26:48Z | ADMIN01A1 | independent review retry / F-035 | B46 | "okay, let's just do the review again and continue" (Codex user message; clock read at integration) | Recorder's reading: one ordinary fresh retry of the authorized local defensive review under the same harness/model and normal safeguards; preserve prior interruption and all quality duties, stop on a repeated rejection, no bypass or review waiver. Continue the autonomous build after required reviews pass. | decision |
 
 | 2026-11-19T06:42:52Z | BUILD / ADMIN01A1 | operator-pause / PR-granularity | B47 | "Why are the last 7 PR's from #30 to #36 just a bunch of requirement thrashing on a single ticket, or so it appears? I want you to pause for a moment and reflect on the last 7 PR's and critically evaluate if you're being inefficient or wasteful. We should only ever have one PR per ticket" (Codex user message; first receipt clock2026-11-19T06:39:25Z, recorded now) | Recorder's reading: pause the autonomous drive and critically audit PR30–36. One PR per actual ticket going forward; authoring, review, fixes, evidence and closeout share that PR. Keep it draft until all required independent review and final checks pass. No coordinator-checkpoint PRs or ticket renaming to evade the rule. This corrects prior workflow, without waiving verification, immutable history or operator-only merge. Resume requires operator direction. | correction |
+
+| 2026-11-19T06:54:46Z | BUILD | durable-one-PR-rule / tested-guard / resume | B48 | "good, and make absolutely certain this never happens again. Devin and Claude Code NEVER have this issue, but I've seen you Codex guilty of this across several projects using my long-horizon build orchestration agent-skills"; then "and then once you're absolutely sure this will never happen again, please continue the orchestrate-build drive, correctly and efficiently" (Codex user messages; recorded after safeguard verification) | Recorder's reading: persist the corrected workflow across Codex projects, test duplicate prevention, then resume efficiently. Global AGENTS now carries the rule; required ticket-pr.py path rejects duplicate/merged/closed identities and creates draft PRs only.14 isolated tests passed and live ADMIN01A1 lookup refused further PR creation. This is a tested mandatory command path, not a claim of universal model infallibility or interception of all GitHub tools. No coordinator-only PR; all substantive review/repair/close stays in each actual ticket PR. Latest user-supplied AGENTS confirms this rule. Resume paused review from its existing checkpoint; reassess split with bounded complete inputs, preserve all quality gates. | decision |
 
 ## RETURN PASS
 
@@ -433,3 +435,5 @@ updatedAt:       2026-11-19T06:42:52Z
 - 2026-11-19T06:42:52Z — external-state: SteveVitali merged PR36 at2026-11-19T06:31:43Z, head e4f5f001c71759d4901cd62d492429172a29eb5f, merge/main f12d6708f3a9ebfd2687c170a65b692803aff02d. Root fetched and verified equal tree3015b1924121826a68d136523bc6e51d89ce6ff6; boundary/provider/workflow44471543347 all confirm exact-head pass. Fresh Phase4 released06:32:30Z, no content change or repair adoption. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T06:42:52Z — BUILD pause — B47 stops the drive for PR30–36 efficiency review. Active read-only Phase4 process terminated on operator instruction at06:39:25Z; exit1 interrupted=true, effective828400, observed peak182432, no completed verdict or adoption. All other owned roles had ended. Six technical findings and parent quality hold remain. Root audit: onlyPR30 changed product;31–36 added38595 build-record/planning lines and triggered10CI runs,4cancelled by later pushes. Coordinator checkpoint PRs and premature merge-ready publication created avoidable churn. See reports/PR30-36-retrospective.md and dated worker-context correction. Pause/correction retained locally; no new PR or push for this retrospective. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T06:54:46Z — BUILD resume — B48 follows verified persistent PR controls: /Users/stevenvitali/.codex/AGENTS.md and scripts/ticket-pr.py;14 isolated guard tests pass, including draft creation, all-page lookup, existing-open reuse, merged/closed/duplicate refusal and failed-read refusal. Initial positive test exposed symlink-normalization mismatch; guard resolves repository root, intact rerun passes. Live read-only ADMIN01A1 check refused existing14 historical PRs; no GitHub mutation. Immutable skills remain e981ec57d487a2c41d416672483b5a4df15b1233. Resume incomplete Phase4 from its original thread/checkpoint, with B47/B48 rule and efficiency reassessment; no new planning PR or claimed completed review. Six findings remain and CODEORG stays held. · harness: codex-desktop/model-not-exposed/coordinator
