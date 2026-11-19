@@ -175,8 +175,8 @@ def _current(
     ):
         raise ReadFailure("absent", 404, "scope")
     if not _wire_id(getattr(scope, "policy_epoch", None)) or any(
-        v is not True
-        for v in (scope.policy_permits, scope.lineage_complete, scope.retention_permits)
+        getattr(scope, field_name, None) is not True
+        for field_name in ("policy_permits", "lineage_complete", "retention_permits")
     ):
         raise ReadFailure("current_authority_unknown", 503, "policy")
     require_operation(scope, catalog().operation("arch_c01_4"), Subject())

@@ -517,6 +517,8 @@ test("a missing server declaration never starts a registration read", async () =
     undefined,
     { stage: "", version: "v" },
     { stage: "O208", version: "" },
+    { stage: 1 as unknown as string, version: "fixture" },
+    { stage: "O208", version: 1 as unknown as string },
   ]) {
     let calls = 0;
     const client = new WorkbenchClient(
@@ -965,7 +967,7 @@ test("registration and capability pages agree on the Unicode scalar epoch limit"
   }
 });
 
-test("the list reader bounds actual streamed UTF-8 bytes and cancels an oversized body", async () => {
+test("list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies", async () => {
   const binding = { stage: "O208", version: "fixture" };
   const encoder = new TextEncoder();
   const limit = 1024 * 1024;
@@ -973,7 +975,11 @@ test("the list reader bounds actual streamed UTF-8 bytes and cancels an oversize
     const page = registration
       ? { ...binding, items: [], policy_epoch: "😀" }
       : { ...wire, policy_epoch: "😀" };
-    for (const length of [limit, limit + 1]) {
+    const maximum = registration ? 2 * limit : limit;
+    const lengths = registration
+      ? [limit, limit + 1, maximum, maximum + 1]
+      : [limit, limit + 1];
+    for (const length of lengths) {
       for (const declared of [undefined, "8"]) {
         const text = JSON.stringify(page);
         const encoded = encoder.encode(
@@ -982,8 +988,8 @@ test("the list reader bounds actual streamed UTF-8 bytes and cancels an oversize
         const emojiByte = encoded.indexOf(0xf0);
         const chunks = [
           encoded.slice(0, emojiByte + 1),
-          encoded.slice(emojiByte + 1, limit),
-          encoded.slice(limit),
+          encoded.slice(emojiByte + 1, maximum),
+          encoded.slice(maximum),
         ];
         let cancelled = false;
         const client = new WorkbenchClient(
@@ -1012,7 +1018,7 @@ test("the list reader bounds actual streamed UTF-8 bytes and cancels an oversize
         const result = registration
           ? client.registration()
           : client.capabilities();
-        if (length <= limit || registration) {
+        if (length <= maximum) {
           assert.equal((await result).policy_epoch, page.policy_epoch);
           assert.equal(cancelled, false);
         } else {
@@ -1022,4 +1028,223 @@ test("the list reader bounds actual streamed UTF-8 bytes and cancels an oversize
       }
     }
   }
+});
+
+test("registration retires subscribed display before reading a stalled refusal", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  for (const status of [401, 403, 404, 503]) {
+    let bodyStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      bodyStarted = resolve;
+    });
+    let stream!: ReadableStreamDefaultController<Uint8Array>;
+    const problem = {
+      type: "urn:enargeia:engine:error",
+      status,
+      code: "absent",
+      detail: "Read refused.",
+      request_id: "fixture",
+      operation_id: null,
+      retryable: false,
+      next_operation_ids: [],
+      field_errors: [],
+    };
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async (path) =>
+        path === "/workbench/registration"
+          ? new Response(
+              new ReadableStream<Uint8Array>(
+                {
+                  pull(controller) {
+                    stream = controller;
+                    bodyStarted();
+                  },
+                },
+                { highWaterMark: 0 },
+              ),
+              {
+                status,
+                headers: {
+                  "Content-Type": "application/problem+json",
+                  "Retry-After": "17",
+                },
+              },
+            )
+          : json(wire),
+      binding,
+    );
+    let displayed = !!(await client.capabilities());
+    let notices = 0;
+    client.onAuthorityChange(() => {
+      notices++;
+      if (notices === 1) client.close(); // Reentrant close must be idempotent.
+      displayed = false;
+    });
+    const response = Promise.allSettled([
+      client.registration(),
+      client.registration(),
+    ]);
+    assert.equal(
+      await Promise.race([
+        started.then(() => "body started"),
+        response.then(() => "read ended before diagnostics"),
+      ]),
+      "body started",
+    );
+    const whileStalled = [displayed, notices, client.observation("arch_c01_4")];
+    stream.enqueue(new TextEncoder().encode(JSON.stringify(problem)));
+    stream.close();
+    const outcomes = await response;
+    assert.deepEqual(whileStalled, [false, 1, undefined]);
+    for (const outcome of outcomes) {
+      assert.ok(
+        outcome.status === "rejected" && outcome.reason instanceof ReadError,
+      );
+      assert.deepEqual(outcome.reason.problem, problem);
+      assert.equal(outcome.reason.retryAfter, 17000);
+    }
+    assert.equal(notices, 1);
+  }
+});
+
+test("invalid registration clears subscribed state and admits a subsequent valid read", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  const valid = { ...binding, policy_epoch: "current", items: [] };
+  for (const corrupt of [
+    { version: "changed" },
+    { policy_epoch: "😀".repeat(257) },
+  ]) {
+    let value = valid;
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async () => json(value),
+      binding,
+    );
+    let display: typeof valid | undefined = { ...valid, items: [] };
+    await client.registration();
+    let notices = 0;
+    client.onAuthorityChange(() => {
+      notices++;
+      display = undefined;
+    });
+    value = { ...valid, ...corrupt };
+    const reads = Promise.allSettled([
+      client.registration(true),
+      client.registration(),
+    ]);
+    for (const outcome of await reads)
+      assert.ok(outcome.status === "rejected" && outcome.reason.status === 502);
+    assert.equal(display, undefined);
+    assert.equal(notices, 1);
+    value = valid;
+    assert.deepEqual(await client.registration(), valid);
+  }
+});
+
+test("reset during a refusal cancels the old diagnostic and preserves the new session", async () => {
+  const binding = { stage: "O208", version: "bound" };
+  let cancelled = false,
+    fresh = false;
+  let started!: () => void, finish!: () => void;
+  const bodyRead = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const client = new WorkbenchClient(
+    "old",
+    "token",
+    async () =>
+      fresh
+        ? json({ ...binding, policy_epoch: "next", items: [] })
+        : new Response(
+            new ReadableStream(
+              {
+                pull(c) {
+                  finish = () => c.close();
+                  started();
+                },
+                cancel() {
+                  cancelled = true;
+                },
+              },
+              { highWaterMark: 0 },
+            ),
+            {
+              status: 503,
+              headers: { "Content-Type": "application/problem+json" },
+            },
+          ),
+    binding,
+  );
+  const old = Promise.allSettled([client.registration()]);
+  await bodyRead;
+  fresh = true;
+  client.reset("new", "fresh", binding);
+  const cancelledAtReset = cancelled;
+  if (!cancelled) finish();
+  assert.equal((await client.registration()).policy_epoch, "next");
+  const [outcome] = await old;
+  assert.ok(outcome?.status === "rejected" && outcome.reason.status === 401);
+  assert.equal(cancelledAtReset, true);
+  assert.equal(client.observation("registration")?.status, 200);
+});
+
+test("missing bootstrap binding retires prior observations once and permits a new capability read", async () => {
+  const client = new WorkbenchClient("scope", "csrf", async () => json(wire));
+  await client.capabilities();
+  let notices = 0;
+  client.onAuthorityChange(() => {
+    notices++;
+  });
+  await assert.rejects(client.registration(), ReadError);
+  await assert.rejects(client.registration(), ReadError);
+  assert.equal(notices, 1);
+  assert.equal(client.observation("arch_c01_4"), undefined);
+  assert.deepEqual(await client.capabilities(), wire);
+});
+
+test("a subscriber reset supersedes even a typed diagnostic from invalid registration", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  const conflict = {
+    type: "urn:enargeia:engine:error",
+    status: 409,
+    code: "conflict",
+    detail: "Old read",
+    request_id: "old",
+    operation_id: null,
+    retryable: false,
+    next_operation_ids: [],
+    field_errors: [],
+  };
+  let replacement = false;
+  const client = new WorkbenchClient(
+    "original",
+    "csrf",
+    async (path) =>
+      path !== "/workbench/registration"
+        ? json(wire)
+        : replacement
+          ? json({ ...binding, items: [], policy_epoch: "new" })
+          : new Response(JSON.stringify(conflict), {
+              status: 409,
+              headers: { "Content-Type": "application/problem+json" },
+            }),
+    binding,
+  );
+  await client.capabilities();
+  const unbind = client.onAuthorityChange(() => {
+    unbind();
+    replacement = true;
+    client.reset("replacement", "new", binding);
+  });
+  await assert.rejects(
+    client.registration(),
+    (error: unknown) =>
+      error instanceof ReadError &&
+      error.status === 401 &&
+      error.problem === undefined,
+  );
+  assert.equal((await client.registration()).policy_epoch, "new");
 });

@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import threading
 from collections import defaultdict, deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Final
@@ -505,7 +506,35 @@ class IdentityAuthority:
             if type(ev) is not dict or ev.get("principal_id") != principal_id:
                 return None
             mailbox = ev.get("mailbox_ref")
-            return mailbox if type(mailbox) is str and mailbox else None
+            request_id = ev.get("challenge_id")
+            if (
+                ev.get("method") != "single_use_mailbox_challenge"
+                or type(mailbox) is not str
+                or not mailbox
+                or type(request_id) is not str
+            ):
+                return None
+            proof = self._challenges.get(request_id)
+            if type(proof) is not _Challenge:
+                return None
+            # Verify the historical proof represented by this owner record. Its original
+            # generation and expiry need not be current when checking the mailbox today.
+            facts = vars(proof)
+            if (
+                facts.get("request_id") != request_id
+                or facts.get("principal_id") != principal_id
+                or facts.get("mailbox_ref") != mailbox
+                or facts.get("purpose") not in ("verify_email", "change_email")
+                or facts.get("state") != "consumed"
+                or not isinstance(facts.get("consumed_at"), datetime)
+                or facts.get("proof_kind") != "existing_mailbox"
+                or facts.get("proof_ref") != request_id
+            ):
+                return None
+            verifier = facts.get("verifier")
+            if type(verifier) is not str or self._challenge_by_verifier.get(verifier) != request_id:
+                return None
+            return mailbox
 
     # ----- sessions -------------------------------------------------------------------------
 
@@ -611,21 +640,36 @@ class IdentityAuthority:
         now = _utc(now)
         with self._lock:
             cred, membership = self._owner_step_up(context, now)
-            if (
-                not scopes
-                or not scopes <= API_KEY_SCOPES
-                or not scopes <= ROLE_PERMISSIONS[membership.role]
-                or not 0 < lifetime_seconds <= LIMITS.api_key_default_seconds
-            ):
-                raise _refuse("invalid_request", 400)
-            delegation = None
-            if "subscription.cancel" in scopes:
-                delegation = new_identifier("dlg") + ":" + (cred.reauthentication_ref or "")
-            principal = self._principals[context.principal_id]
-            return self._issue(
-                API_KEY, principal, membership, scopes, now,
-                now + timedelta(seconds=lifetime_seconds), owner_delegation_ref=delegation,
-            )  # fmt: skip
+            secret, key = self._prepare_api_key(cred, membership, scopes, now, lifetime_seconds)
+            return self._store_credential(secret, key)
+
+    def _prepare_api_key(
+        self,
+        acting: _Credential,
+        membership: _Membership,
+        scopes: frozenset[str],
+        now: datetime,
+        lifetime_seconds: int,
+    ) -> tuple[str, _Credential]:
+        if (
+            not scopes
+            or not scopes <= API_KEY_SCOPES
+            or not scopes <= ROLE_PERMISSIONS[membership.role]
+            or not 0 < lifetime_seconds <= LIMITS.api_key_default_seconds
+        ):
+            raise _refuse("invalid_request", 400)
+        delegation = None
+        if "subscription.cancel" in scopes:
+            delegation = new_identifier("dlg") + ":" + (acting.reauthentication_ref or "")
+        return self._prepare_credential(
+            API_KEY,
+            self._principals[membership.principal_id],
+            membership,
+            scopes,
+            now,
+            now + timedelta(seconds=lifetime_seconds),
+            owner_delegation_ref=delegation,
+        )
 
     def rotate_api_key(
         self, context: SecurityContext, credential_id: str, overlap_seconds: int, now: datetime
@@ -635,22 +679,29 @@ class IdentityAuthority:
         if not 0 <= overlap_seconds <= LIMITS.api_key_overlap_max_seconds:
             raise _refuse("invalid_request", 400)
         with self._lock:
-            self._owner_step_up(context, now)
+            acting, membership = self._owner_step_up(context, now)
             old = self._own_credential(context, credential_id, API_KEY)
             if old.state != "active" or now >= old.expires_at:
                 raise _refuse("not_found", 404)  # a revoked/expired key is never revived
             remaining = int((old.expires_at - now).total_seconds())
-            grant = self.issue_api_key(
-                context, old.scopes, now,
-                lifetime_seconds=min(LIMITS.api_key_default_seconds, max(remaining, 1)),
-            )  # fmt: skip
+            secret, replacement = self._prepare_api_key(
+                acting,
+                membership,
+                old.scopes,
+                now,
+                min(LIMITS.api_key_default_seconds, max(remaining, 1)),
+            )
             if overlap_seconds == 0:
-                self._revoke(old, now)
                 principal = self._principals[context.principal_id]
-                self._advance(principal, self._tenants[context.tenant_id])
+                tenant = self._tenants[context.tenant_id]
+                with self._advance(principal, tenant):
+                    self._revoke(old, now)
+                # The prepared replacement is first issued at the committed generations.
+                replacement.principal_generation = principal.security_generation
+                replacement.tenant_generation = tenant.auth_generation
             else:
                 old.expires_at = min(old.expires_at, now + timedelta(seconds=overlap_seconds))
-            return grant
+            return self._store_credential(secret, replacement)
 
     def list_credentials(self, context: SecurityContext, now: datetime) -> list[dict[str, Any]]:
         """Safe metadata of the owner's credentials: an owner session with credentials.manage."""
@@ -747,9 +798,9 @@ class IdentityAuthority:
         with self._lock:
             principal = self._principals[principal_id]
             require_transition("principal", principal.state, "suspended")
-            principal.state, principal.suspension = "suspended", basis
-            self._revoke_everything(principal, now, sessions=True, keys=True)
-            self._advance(principal, None)
+            with self._advance(principal, None):
+                principal.state, principal.suspension = "suspended", basis
+                self._revoke_everything(principal, now, sessions=True, keys=True)
 
     # ----- recovery -------------------------------------------------------------------------
 
@@ -851,14 +902,14 @@ class IdentityAuthority:
                 self._login_ip.record(client_key, now)
                 request.state = "refused"
                 return self._recovery_record(request)
-            self._challenges[request.request_id] = request  # stored only for accepted proof
             request.expected_principal_generation = principal.security_generation
-            self._revoke_everything(principal, now, sessions=True, keys=True)
-            if principal.state == "suspended" and principal.suspension == "compromise":
-                principal.state, principal.suspension = "active", None
-            self._advance(principal, None)
             request.state = "proof_verified"
-            self._consume(request, now, proof_kind, proof_digest)
+            with self._advance(principal, None):
+                self._consume(request, now, proof_kind, proof_digest)
+                self._revoke_everything(principal, now, sessions=True, keys=True)
+                if principal.state == "suspended" and principal.suspension == "compromise":
+                    principal.state, principal.suspension = "active", None
+                self._challenges[request.request_id] = request
             return {**self._recovery_record(request), "review_required": True}
 
     @staticmethod
@@ -1074,16 +1125,16 @@ class IdentityAuthority:
         absolute_expiry: datetime | None = None,
     ) -> Grant:
         expires = absolute_expiry or now + timedelta(seconds=LIMITS.session_absolute_seconds)
-        grant = self._issue(SESSION, principal, membership, ROLE_PERMISSIONS[membership.role],
-                            now, expires)  # fmt: skip
-        cred = self._credentials[grant.metadata["credential_id"]]
+        secret, cred = self._prepare_credential(
+            SESSION, principal, membership, ROLE_PERMISSIONS[membership.role], now, expires
+        )
         cred.authenticated_at, cred.last_seen_at = authenticated_at, now
         if reauthenticated_at is not None:
             cred.reauthenticated_at = reauthenticated_at
             cred.reauthentication_ref = new_identifier("rea")
-        return grant
+        return self._store_credential(secret, cred)
 
-    def _issue(
+    def _prepare_credential(
         self,
         kind: str,
         principal: _Principal,
@@ -1093,7 +1144,7 @@ class IdentityAuthority:
         expires_at: datetime,
         *,
         owner_delegation_ref: str | None = None,
-    ) -> Grant:
+    ) -> tuple[str, _Credential]:
         secret = new_secret()
         digest = self._key.digest(f"credential:{kind}", secret)
         tenant = self._tenants[membership.tenant_id]
@@ -1103,8 +1154,11 @@ class IdentityAuthority:
             principal.security_generation, tenant.auth_generation, now, expires_at, digest,
             owner_delegation_ref=owner_delegation_ref, authenticated_at=now,
         )  # fmt: skip
+        return secret, cred
+
+    def _store_credential(self, secret: str, cred: _Credential) -> Grant:
         self._credentials[cred.credential_id] = cred
-        self._by_verifier[digest] = cred.credential_id
+        self._by_verifier[cred.verifier] = cred.credential_id
         return Grant(secret, self._metadata(cred))
 
     def _metadata(self, c: _Credential) -> dict[str, Any]:
@@ -1186,19 +1240,30 @@ class IdentityAuthority:
             own = cred.principal_id == principal.principal_id
             affected_tenant = cred.tenant_id in tenant_ids
             if own or affected_tenant:
-                owner_generation = (
-                    next_generation
-                    if own
-                    else self._generation_principal(cred.principal_id).security_generation
-                )
+                owner_generation = self._generation_principal(cred.principal_id).security_generation
                 tenant_generation = self._generation_tenant(cred.tenant_id).auth_generation
-                if affected_tenant:
-                    tenant_generation += 1
-                bindings.append((cred, owner_generation, tenant_generation))
+                if (
+                    type(cred.principal_generation) is not int
+                    or cred.principal_generation != owner_generation
+                    or type(cred.tenant_generation) is not int
+                    or cred.tenant_generation != tenant_generation
+                ):
+                    raise _refuse("proof_required", 403)
+                bindings.append(
+                    (
+                        cred,
+                        next_generation if own else owner_generation,
+                        tenant_generation + int(affected_tenant),
+                    )
+                )
         return _GenerationAdvance(principal, next_generation, tuple(increments), tuple(bindings))
 
-    def _advance(self, principal: _Principal, tenant: _Tenant | None) -> None:
-        self._prepare_advance(principal, tenant).apply()
+    @contextmanager
+    def _advance(self, principal: _Principal, tenant: _Tenant | None) -> Iterator[None]:
+        """Resolve generations first, then bind only credentials surviving the locked mutation."""
+        advance = self._prepare_advance(principal, tenant)
+        yield
+        advance.apply()
 
     def _mutate(
         self,
@@ -1221,32 +1286,32 @@ class IdentityAuthority:
                 tenant.tenant_id, principal.principal_id,
             ):  # fmt: skip
                 raise _refuse("not_found", 404)
-            self._revoke(ctx_cred, now)
-            self._advance(principal, tenant)
+            with self._advance(principal, tenant):
+                self._revoke(ctx_cred, now)
             return None
         if action == "change_password":
             password_hash = _hash(new_password or "")
-            principal.password_hash = password_hash
-            self._revoke_everything(principal, now, sessions=True, keys=False)
-            self._advance(principal, tenant)
             assert acting.authenticated_at is not None
+            with self._advance(principal, tenant):
+                principal.password_hash = password_hash
+                self._revoke_everything(principal, now, sessions=True, keys=False)
             return self._new_session(principal, membership, now,
                                      authenticated_at=acting.authenticated_at)  # fmt: skip
         if action == "change_email":
             raise _refuse("invalid_request", 400)  # use request/complete_email_change
-        if action == "suspend":
-            require_transition("principal", principal.state, "suspended")
-            principal.state, principal.suspension = "suspended", "policy"
-        elif action == "request_erasure":
-            require_transition("principal", principal.state, "erasure_pending")
-            principal.state = "erasure_pending"
-        elif action == "close":
-            tenant.state = "closed"
-        self._revoke_everything(principal, now, sessions=True, keys=True)
-        for c in self._credentials.values():
-            if c.tenant_id == tenant.tenant_id:
-                self._revoke(c, now)
-        self._advance(principal, tenant)
+        with self._advance(principal, tenant):
+            if action == "suspend":
+                require_transition("principal", principal.state, "suspended")
+                principal.state, principal.suspension = "suspended", "policy"
+            elif action == "request_erasure":
+                require_transition("principal", principal.state, "erasure_pending")
+                principal.state = "erasure_pending"
+            elif action == "close":
+                tenant.state = "closed"
+            self._revoke_everything(principal, now, sessions=True, keys=True)
+            for c in self._credentials.values():
+                if c.tenant_id == tenant.tenant_id:
+                    self._revoke(c, now)
         return None
 
     def request_email_change(
@@ -1279,22 +1344,22 @@ class IdentityAuthority:
             if principal.state != "active" or challenge.mailbox_ref in self._by_mailbox:
                 raise _refuse("invalid_code", 400)
             old_mailbox = self.verified_mailbox(principal.principal_id)
-            self._consume(challenge, now, "existing_mailbox", challenge.request_id)
             evidence_id = new_identifier("mbv")
-            self._mailbox_evidence[evidence_id] = {
-                "principal_id": principal.principal_id,
-                "mailbox_ref": challenge.mailbox_ref,
-                "method": "single_use_mailbox_challenge",
-                "challenge_id": challenge.request_id,
-            }
-            if old_mailbox is not None:
-                self._by_mailbox.pop(old_mailbox, None)
-            self._by_mailbox[challenge.mailbox_ref] = principal.principal_id
-            principal.verified_email_ref = evidence_id
-            for ch in self._challenges.values():
-                if ch.principal_id == principal.principal_id and ch.state == "pending":
-                    ch.state = "refused"
-            self._advance(principal, None)
+            with self._advance(principal, None):
+                self._consume(challenge, now, "existing_mailbox", challenge.request_id)
+                self._mailbox_evidence[evidence_id] = {
+                    "principal_id": principal.principal_id,
+                    "mailbox_ref": challenge.mailbox_ref,
+                    "method": "single_use_mailbox_challenge",
+                    "challenge_id": challenge.request_id,
+                }
+                if old_mailbox is not None:
+                    self._by_mailbox.pop(old_mailbox, None)
+                self._by_mailbox[challenge.mailbox_ref] = principal.principal_id
+                principal.verified_email_ref = evidence_id
+                for ch in self._challenges.values():
+                    if ch.principal_id == principal.principal_id and ch.state == "pending":
+                        ch.state = "refused"
             result = {"principal_id": principal.principal_id, "notice_to": old_mailbox or ""}
             self._effects[replay_key] = ("change_email", result)
             return dict(result)
