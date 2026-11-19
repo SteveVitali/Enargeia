@@ -1,0 +1,14 @@
+registration epoch scalars 256 fulfilled
+registration epoch scalars 257 fulfilled
+capabilities epoch scalars 256 fulfilled
+capabilities epoch scalars 257 rejected
+list response bytes 1048576 fulfilled
+list response bytes 1048577 fulfilled
+404 application/problem+json effective status 404 typed true
+404 text/html effective status 502 typed false
+capabilities -> registration prior first [ 'fulfilled', 'fulfilled' ] observer notices 1
+capabilities -> registration changed first [ 'rejected', 'fulfilled' ] observer notices 1
+registration -> capabilities prior first [ 'fulfilled', 'fulfilled' ] observer notices 1
+registration -> capabilities changed first [ 'rejected', 'fulfilled' ] observer notices 1
+capabilities -> capabilities prior first [ 'fulfilled', 'fulfilled' ] observer notices 1
+capabilities -> capabilities changed first [ 'rejected', 'fulfilled' ] observer notices 1

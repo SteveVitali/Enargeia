@@ -1,0 +1,16 @@
+result 0
+
+Running 1 test using 1 worker
+
+LINK Enter verification code {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+LINK Request password-setting code {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+LINK Enter password-setting code {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+LINK Continue {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+LINK Continue to workbench {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 833 ], [ 277648, 85585 ], [ 2690, 1142 ] ]
+  ✓  1 tests/shell.spec.ts:87:3 › same browser account lifecycle (23.1s)
+
+  1 passed (27.0s)
+ (node:32038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+

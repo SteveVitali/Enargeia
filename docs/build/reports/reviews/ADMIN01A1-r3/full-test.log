@@ -1,0 +1,216 @@
+uv run pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree
+configfile: pyproject.toml
+testpaths: tests
+collected 1940 items
+
+tests/engine/admin/admin01a1/test_catalog.py .................           [  0%]
+tests/engine/admin/admin01a1/test_mount.py ............................. [  2%]
+...................                                                      [  3%]
+tests/engine/admin/admin01a1/test_owner_eligibility.py ................. [  4%]
+...........                                                              [  4%]
+tests/engine/admin/admin01a1/test_reader.py ............................ [  6%]
+..................................................................       [  9%]
+tests/engine/data/data00f0/test_adapter.py ............................. [ 11%]
+..                                                                       [ 11%]
+tests/engine/data/data00f0/test_companion.py .............               [ 11%]
+tests/engine/data/data00f0/test_consumers.py ........................... [ 13%]
+.............                                                            [ 13%]
+tests/engine/data/data00f0/test_e1_repairs.py .......................... [ 15%]
+............                                                             [ 15%]
+tests/engine/data/data00f0/test_registry.py ...............              [ 16%]
+tests/engine/data/data00f0/test_repair01c_final_recheck.py ............. [ 17%]
+....                                                                     [ 17%]
+tests/engine/data/data00f0/test_repair01c_recheck.py ................... [ 18%]
+.......                                                                  [ 18%]
+tests/engine/data/data00f0/test_repair01c_second_audit.py .............. [ 19%]
+................                                                         [ 20%]
+tests/engine/data/data00f0/test_validator.py ........................... [ 21%]
+........                                                                 [ 22%]
+tests/engine/data/data00f1/test_a3.py .............................      [ 23%]
+tests/engine/data/data00f1/test_adverse.py ............................  [ 25%]
+tests/engine/data/data00f1/test_corpus.py ..............                 [ 25%]
+tests/engine/data/data00f1/test_ownership.py ..                          [ 26%]
+tests/engine/data/data00f1/test_recheck.py ......                        [ 26%]
+tests/engine/data/data00f1/test_review.py ..................             [ 27%]
+tests/engine/data/data00f1/test_second_audit.py ........................ [ 28%]
+........                                                                 [ 28%]
+tests/engine/data/data00j0/test_adverse.py ..........................    [ 30%]
+tests/engine/data/data00j0/test_catalog_pg.py .                          [ 30%]
+tests/engine/data/data00j0/test_companion.py ......                      [ 30%]
+tests/engine/data/data00j0/test_consumers.py ........................... [ 32%]
+.....                                                                    [ 32%]
+tests/engine/data/data00j0/test_e1_repairs.py .......................... [ 33%]
+...                                                                      [ 33%]
+tests/engine/data/data00j0/test_registry.py ....................         [ 34%]
+tests/engine/data/data00j0/test_second_audit.py ...............          [ 35%]
+tests/engine/data/data00j0/test_shape.py ..............................  [ 37%]
+tests/engine/data/data00j0/test_sources.py ...................           [ 38%]
+tests/engine/data/data00j0/test_strictness.py ................           [ 38%]
+tests/engine/foundation/amend01/test_apply_pg.py ....................... [ 40%]
+..........                                                               [ 40%]
+tests/engine/foundation/amend01/test_policies.py .......                 [ 40%]
+tests/engine/foundation/amend01/test_rls_pg.py ......................... [ 42%]
+............................                                             [ 43%]
+tests/engine/foundation/fund01_1/test_apply_guards.py ......             [ 44%]
+tests/engine/foundation/fund01_1/test_artifact.py ................       [ 44%]
+tests/engine/foundation/fund01_1/test_base_behavior_pg.py .............. [ 45%]
+......................                                                   [ 46%]
+tests/engine/foundation/fund01_1/test_base_pg.py .................       [ 47%]
+tests/engine/foundation/fund01_1/test_sqlsplit.py ..................     [ 48%]
+tests/engine/foundation/fund01_2/test_detection_pg.py .................. [ 49%]
+..........                                                               [ 49%]
+tests/engine/foundation/fund01_2/test_install_offline.py ............... [ 50%]
+..                                                                       [ 50%]
+tests/engine/foundation/fund01_2/test_install_pg.py .................... [ 51%]
+........                                                                 [ 52%]
+tests/engine/foundation/fund01_2/test_integrated_guards_pg.py .......... [ 52%]
+.................                                                        [ 53%]
+tests/engine/foundation/fund01_2/test_manifest.py ..................     [ 54%]
+tests/engine/foundation/fund02/test_cjson.py ........................... [ 55%]
+.........................................                                [ 58%]
+tests/engine/foundation/fund02/test_e1_repairs.py ...................... [ 59%]
+...........                                                              [ 59%]
+tests/engine/foundation/fund02/test_ownership.py .....                   [ 60%]
+tests/engine/foundation/fund02/test_producers.py ....                    [ 60%]
+tests/engine/foundation/fund02/test_profiles.py ........................ [ 61%]
+.............                                                            [ 62%]
+tests/engine/foundation/fund02/test_recheck.py ................          [ 62%]
+tests/engine/foundation/fund02/test_refs.py ..................           [ 63%]
+tests/engine/foundation/fund02/test_review_corrections.py .............. [ 64%]
+.............................                                            [ 66%]
+tests/engine/foundation/fund02/test_second_audit.py .................... [ 67%]
+..............................                                           [ 68%]
+tests/engine/foundation/fund02/test_storage_seam_pg.py ..                [ 68%]
+tests/engine/foundation/fund02/test_values.py .......................... [ 70%]
+                                                                         [ 70%]
+tests/engine/foundation/fund02/test_vectors.py ........................  [ 71%]
+tests/engine/foundation/fund02_1/test_artifacts.py ..................... [ 72%]
+...                                                                      [ 72%]
+tests/engine/foundation/fund02_1/test_install_pg.py .................... [ 73%]
+...................................................                      [ 76%]
+tests/engine/foundation/fund02_1/test_preflight_offline.py ............. [ 76%]
+......                                                                   [ 77%]
+tests/engine/foundation/fund02_1/test_schema_pg.py ..................... [ 78%]
+.....                                                                    [ 78%]
+tests/engine/foundation/fund03/test_account_effects.py ............      [ 79%]
+tests/engine/foundation/fund03/test_authorization.py ................... [ 80%]
+..                                                                       [ 80%]
+tests/engine/foundation/fund03/test_browser.py .............             [ 80%]
+tests/engine/foundation/fund03/test_catalog.py .............             [ 81%]
+tests/engine/foundation/fund03/test_identity.py ........................ [ 82%]
+......                                                                   [ 83%]
+tests/engine/foundation/fund03/test_isolation_pg.py ..........           [ 83%]
+tests/engine/foundation/fund03/test_services.py .....                    [ 83%]
+tests/engine/foundation/fund03/test_threat_coverage.py .                 [ 84%]
+tests/engine/foundation/fund04/test_codec_bounds.py .....                [ 84%]
+tests/engine/foundation/fund04/test_evaluate.py ........................ [ 85%]
+................................................                         [ 87%]
+tests/engine/foundation/fund04/test_gate.py ................             [ 88%]
+tests/engine/foundation/fund04/test_registry.py ........................ [ 90%]
+...................................                                      [ 91%]
+tests/engine/foundation/fund04/test_schemas.py ...........               [ 92%]
+tests/engine/foundation/fund04/test_storage_seam_pg.py ..                [ 92%]
+tests/engine/semantics/sem00f/test_closure.py .......                    [ 92%]
+tests/engine/semantics/sem00f/test_journey.py .......................... [ 94%]
+.............................................................            [ 97%]
+tests/engine/semantics/sem00f/test_registry.py ..............            [ 98%]
+tests/engine/semantics/sem00f/test_source.py .......................     [ 99%]
+tests/test_harness_config.py ....                                        [ 99%]
+tests/test_pg_teardown.py ..........                                     [100%]
+
+====================== 1940 passed in 1070.20s (0:17:50) =======================
+npm --prefix frontend run test:unit
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (23.170166ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (1.659541ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.428125ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.113709ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (0.663084ms)
+✔ typed refusal stops polling and preserves the safe Problem (0.610792ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (1.119584ms)
+✔ registration requires the exact associated maturity fields and records actual wait (94.449792ms)
+✔ a real state transition resets the one-minute backoff (35.892833ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (27.003583ms)
+✔ HTTP status must agree before a Problem is exposed (114.482792ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (290.112958ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.437208ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (57.62425ms)
+✔ changing only the registration version drops a late page (2.836875ms)
+✔ a missing server declaration never starts a registration read (3.152125ms)
+✔ a new current epoch discards earlier observations and in-flight reads (65.87025ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (1.845208ms)
+✔ a retired read cannot detach a new pending registration or change its failure (13.326ms)
+✔ registration keeps its declared binding until explicit reset (44.315042ms)
+✔ capability and registration reads share one current opaque epoch (59.042625ms)
+✔ visible generation makes a second physical registration read (53.298833ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (33.0955ms)
+✔ a capability epoch transition invalidates dependent views and allows the next registration (1.160958ms)
+✔ an authority subscriber can close the session before a replacement page is published (1.148667ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1677.575458
+/Library/Developer/CommandLineTools/usr/bin/make test-browser
+npm --prefix frontend run build
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   271.1kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 59ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 3 tests using 1 worker
+
+(node:15469) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 833 ], [ 277648, 85585 ], [ 2690, 1142 ] ]
+  ✓  1 tests/shell.spec.ts:83:3 › same browser account lifecycle (16.7s)
+  ✘  2 tests/shell.spec.ts:83:3 › holder changes browser (4.5s)
+(node:99668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 828 ], [ 277648, 85585 ], [ 2690, 1142 ] ]
+  ✓  3 tests/shell.spec.ts:83:3 › separate initiating person and mailbox holder (12.7s)
+
+
+  1) tests/shell.spec.ts:83:3 › holder changes browser ─────────────────────────────────────────────
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 44
+    Received:    18
+
+      69 |     expect(await fontSize()).toBe(initialFont * (scale === "100%" ? 1 : 2));
+      70 |     const bounds = await link.boundingBox();
+    > 71 |     expect(bounds!.height).toBeGreaterThanOrEqual(44);
+         |                            ^
+      72 |     expect(bounds!.width).toBeGreaterThanOrEqual(44);
+      73 |   }
+      74 |   return link;
+        at checkAccountTarget (/private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree/frontend/tests/shell.spec.ts:71:28)
+        at /private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree/frontend/tests/shell.spec.ts:154:7
+
+    Error Context: test-results/shell-holder-changes-browser/error-context.md
+
+  1 failed
+    tests/shell.spec.ts:83:3 › holder changes browser ──────────────────────────────────────────────
+  2 passed (40.0s)
+make[1]: *** [test-browser] Error 1
+make: *** [test] Error 2

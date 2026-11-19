@@ -1,0 +1,27 @@
+import ast,os,sys,subprocess as sp,time,pathlib
+from tests.engine.data.data00f0.child_output import output_after_ready
+from _pytest.outcomes import Failed
+root=pathlib.Path.cwd()
+for file,child,test in [('test_e1_repairs','SHARED_VALUE','test_a_shared_container_value_is_refused_quickly'),('test_repair01c_second_audit','SHARED_ROW','test_a_shared_container_row_is_refused_quickly_through_the_adapter')]:
+ path='tests/engine/data/data00f0/'+file+'.py'
+ def bodies(src):
+  tree=ast.parse(src)
+  value=next(item for item in tree.body if isinstance(item,ast.Assign) and any(isinstance(t,ast.Name) and t.id==child for t in item.targets))
+  entry=next(item for item in tree.body if isinstance(item,ast.FunctionDef) and item.name==test)
+  last=entry.body[-2:] if child=='SHARED_VALUE' else entry.body[-5:]
+  return ast.get_source_segment(src,value),[ast.dump(stmt,include_attributes=False) for stmt in last]
+ current=bodies((root/path).read_text())
+ for base in ['97cb4401','3f15f864']:
+  assert current==bodies(sp.check_output(['git','show',base+':'+path],text=True))
+ print(file,child,'original child source and terminal checks identical',flush=True)
+for script in ["import time;time.sleep(5.3);print('ready',flush=True);print('complete')","import time;print('ready',flush=True);time.sleep(30)"]:
+ start=time.monotonic()
+ with sp.Popen([sys.executable,'-c',script],stdout=sp.PIPE,text=True) as proc:
+  try:
+   output=output_after_ready(proc,'r3 independent scope')
+   assert output.strip()=='complete' and time.monotonic()-start>=5.2
+   print('delayed setup allowed',round(time.monotonic()-start,2),flush=True)
+  except Failed:
+   elapsed=time.monotonic()-start
+   assert 4.9<=elapsed<8 and proc.poll() is not None and proc.returncode<0
+   print('post-ready stall killed and reaped',round(elapsed,2),proc.returncode,flush=True)

@@ -1,0 +1,19 @@
+import os,pathlib,subprocess as sp
+r=pathlib.Path.cwd();p=r/'.venv/review3/browser';f=p/'frontend'
+env={**os.environ,'PATH':str(pathlib.Path.home()/'.nvm/versions/node/v26.13.0/bin')+':'+os.environ['PATH'],'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1'}
+css=f/'src/workbench.css';css.write_bytes((r/'frontend/src/workbench.css').read_bytes())
+spec=f/'tests/shell.spec.ts';orig=(r/'frontend/tests/shell.spec.ts').read_text()
+old='  const initialFont = await fontSize();'
+instrument="""  const snapshot = () => link.evaluate(el => ({height:el.getBoundingClientRect().height, state:document.readyState, display:getComputedStyle(el).display, sheet:Array.from(document.styleSheets).some(s=>s.href?.endsWith('/workbench.css')),font:getComputedStyle(el).fontFamily}));
+  const before = await snapshot();
+  await page.waitForLoadState('load');
+  console.log('LINK',name,JSON.stringify(before),JSON.stringify(await snapshot()));
+  const initialFont = await fontSize();"""
+assert orig.count(old)==1
+spec.write_text(orig.replace(old,instrument).replace('await context.route("**/*", (route) =>','await context.route("**/*", async (route) => { if (route.request().url().endsWith("/workbench.css")) await new Promise(r => setTimeout(r,500)); return (').replace('(++outside, route.abort()),','(++outside, route.abort())); },'))
+try:
+ sp.run(['npm','run','build'],cwd=f,env=env,check=True,capture_output=True)
+ q=sp.run(['npx','--no-install','playwright','test','--grep','same browser account lifecycle'],cwd=f,env=env,capture_output=True,text=True)
+ print('result',q.returncode,flush=True)
+ print(q.stdout[-2800:],q.stderr[-800:],flush=True)
+finally: spec.write_text(orig)

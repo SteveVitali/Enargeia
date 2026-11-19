@@ -1,0 +1,33 @@
+import os,pathlib,sys,subprocess as sp,shutil
+r=pathlib.Path.cwd(); p=r/'.venv/review3/copy'; f=p/'frontend'
+for file in sp.check_output(['git','ls-files','-z','frontend']).decode().split('\0')[:-1]:
+ dst=p/file;dst.parent.mkdir(exist_ok=True,parents=True);shutil.copyfile(r/file,dst)
+(f/'node_modules').symlink_to(r/'frontend/node_modules')
+(p/'.venv').mkdir(exist_ok=True)
+(p/'.venv/bin').symlink_to(r/'.venv/bin')
+node=pathlib.Path.home()/'.nvm/versions/node/v26.13.0/bin'
+env={**os.environ,'PATH':f'{node}:'+os.environ['PATH'],'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1','PLAYWRIGHT_NO_COPY_PROMPT':'1'}
+probe=sp.check_output([sys.executable,'-c','import engine;from engine.admin.admin01a1 import urls;import pathlib; assert pathlib.Path(urls.__file__).resolve().is_relative_to(pathlib.Path.cwd());print(engine.__file__)'],cwd=p,env=env,text=True)
+print('Python fixture import',probe.strip(),flush=True)
+def run(cmd):
+ return sp.run(cmd,env=env,cwd=f,stdout=sp.PIPE,stderr=sp.STDOUT,text=True)
+client=f/'src/client.ts';text=client.read_text()
+for name,old,new in [
+ ('capability and registration reads share one current opaque epoch','if (result.body.policy_epoch !== this.policyEpoch)', 'if (path === "/workbench/registration" && result.body.policy_epoch !== this.policyEpoch)'),
+ ('visible generation makes a second physical registration read','if (fresh) this.retireReads();','void fresh;'),
+ ('only declared Problem media exposes an error body','if (media === capabilityRead.problem)', 'if (media === capabilityRead.response || media === capabilityRead.problem)')]:
+ assert text.count(old)==1
+ for label,value in [('fixed',text),('before',sp.check_output(['git','show','3f15f864:frontend/src/client.ts']).decode()),('removed',text.replace(old,new))]:
+  try:
+   client.write_text(value)
+   q=run(['node','--test','--test-name-pattern',name,'tests/client.test.ts'])
+   print(name,label,q.returncode,[x for x in q.stdout.splitlines() if 'pass ' in x or 'fail ' in x][-2:],flush=True)
+  finally: client.write_text(text)
+css=f/'src/workbench.css';orig=css.read_text()
+for label,value in [('fixed',orig),('no-account-target',orig.replace('.account > a,','')),('no-id-wrap',orig.replace('p,\n.operations {','p {'))]:
+ try:
+  css.write_text(value)
+  build=run(['npm','run','build']);assert build.returncode==0,build.stdout
+  q=run(['npx','--no-install','playwright','test','--grep','same browser account lifecycle','--max-failures=1','--reporter=list'])
+  print(label,q.returncode,[line for line in q.stdout.splitlines() if any(s in line for s in ['Expected:','Received:','shell.spec.ts:', 'Mounted HTML','passed (','failed'])][-10:],flush=True)
+ finally: css.write_text(orig)

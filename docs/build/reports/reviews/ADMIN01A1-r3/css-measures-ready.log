@@ -1,0 +1,28 @@
+result 0
+
+Running 1 test using 1 worker
+
+LINK Enter verification code {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+MEASURE Enter verification code 100% 16 504 44
+MEASURE Enter verification code 200% 32 1080 64
+LINK Request password-setting code {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+MEASURE Request password-setting code 100% 16 504 44
+MEASURE Request password-setting code 200% 32 1080 64
+LINK Enter password-setting code {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+MEASURE Enter password-setting code 100% 16 504 44
+MEASURE Enter password-setting code 200% 32 1080 64
+LINK Continue {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+MEASURE Continue 100% 16 504 44
+MEASURE Continue 200% 32 1080 64
+LINK Continue to workbench {"height":18,"state":"interactive","display":"inline","sheet":false,"font":"Times"} {"height":44,"state":"complete","display":"flex","sheet":true,"font":"system-ui, sans-serif"}
+MEASURE Continue to workbench 100% 16 504 44
+MEASURE Continue to workbench 200% 32 1080 64
+NARROW [ 320, 320 ]
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 833 ], [ 277648, 85585 ], [ 2690, 1142 ] ]
+ENLARGED 16 32 44 66
+  ✓  1 tests/shell.spec.ts:88:3 › same browser account lifecycle (23.8s)
+
+  1 passed (27.7s)
+ (node:50074) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+

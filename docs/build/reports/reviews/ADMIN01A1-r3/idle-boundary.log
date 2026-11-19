@@ -1,0 +1,7 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+E   Failed: expired credential reached idle refresh
+/private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree/.venv/review3/copy/tests/engine/admin/admin01a1/test_idle_r3.py:24: Failed: expired credential reached idle refresh
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_idle_r3.py::test_session_authenticator_current_authority_agree_at_idle_deadline[0]
+1 failed, 2 passed in 1.22s

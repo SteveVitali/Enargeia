@@ -1,0 +1,16 @@
+from pathlib import Path
+import os,sys,subprocess as sp
+r=Path.cwd();p=r/'.venv/review3/copy';env=dict(os.environ,PYTHONPATH=str(p),PYTHONDONTWRITEBYTECODE='1')
+file='engine/admin/admin01a1/reader.py'; node='tests/engine/admin/admin01a1/test_reader.py'
+original=(r/file).read_text()
+entry="""import sys,pytest,pathlib;from engine.admin.admin01a1 import reader; assert pathlib.Path(reader.__file__).resolve().is_relative_to(pathlib.Path.cwd());sys.exit(pytest.main(sys.argv[1:]))"""
+def run(label,s,n):
+ try:
+  (p/file).write_text(s)
+  q=sp.run([sys.executable,'-c',entry,'-q','--tb=line','--show-capture=no',node+'::'+n],cwd=p,env=env,capture_output=True,text=True)
+  print(label,n,q.returncode,q.stdout.splitlines()[-1], 'sentinel hits',q.stdout.count('forbidden operation passed the release predicate')+q.stdout.count('malformed epoch reached operation check'),flush=True)
+ finally: (p/file).write_text(original)
+for label,source in [('fixed',original),('baseline',sp.check_output(['git','show','3f15f864:'+file]).decode()),('removed-actor',original.replace('not _wire_id(subject.actor) or subject.actor == scope.principal_id','not subject.actor or subject.actor == scope.principal_id'))]:
+ run(label,source,'test_malformed_actor_at_each_metadata_boundary')
+for label,source in [('fixed',original),('baseline',sp.check_output(['git','show','3f15f864:'+file]).decode()),('removed-epoch',original.replace('or not _wire_id(scope.policy_epoch)','or not scope.policy_epoch'))]:
+ run(label,source,'test_epoch_rechecked_before_releasing_prepared_bytes')

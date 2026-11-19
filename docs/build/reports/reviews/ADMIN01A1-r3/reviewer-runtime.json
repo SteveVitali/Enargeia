@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-19T00:24:31Z",
+  "requested_model": "gpt-6.2-astra",
+  "requested_effort": "high",
+  "observed_model": "gpt-6.2-astra",
+  "configured_effort": "high",
+  "observed_effective_context": 828400,
+  "run_ceiling": 700000,
+  "observed_peak_before_handback": 460317,
+  "compaction_observed": false,
+  "server_effort_independently_verified": false,
+  "billed_usage_verified": false
+}

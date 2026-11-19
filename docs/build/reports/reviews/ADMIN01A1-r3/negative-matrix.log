@@ -1,0 +1,6 @@
+fixed test_malformed_actor_at_each_metadata_boundary 0 20 passed in 17.19s sentinel hits 0
+baseline test_malformed_actor_at_each_metadata_boundary 1 16 failed, 4 passed in 23.40s sentinel hits 32
+removed-actor test_malformed_actor_at_each_metadata_boundary 1 16 failed, 4 passed in 32.02s sentinel hits 32
+fixed test_epoch_rechecked_before_releasing_prepared_bytes 0 3 passed in 4.34s sentinel hits 0
+baseline test_epoch_rechecked_before_releasing_prepared_bytes 1 3 failed in 5.69s sentinel hits 6
+removed-epoch test_epoch_rechecked_before_releasing_prepared_bytes 1 3 failed in 7.20s sentinel hits 6

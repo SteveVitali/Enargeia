@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-18T23:58:18Z",
+  "cwd": "/private/tmp/enargeia-admin01a1-recheck3-20261118T231818Z/worktree",
+  "head": "2027ee24bc8181620d106de97370ee98964fe2c6",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "model_context_window": 828400,
+  "thread_id": "01a1f118-76f3-7110-b712-0f698bcf6428"
+}

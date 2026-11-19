@@ -1,0 +1,29 @@
+import os, pathlib, re, secrets, shutil, signal, subprocess as sp, time
+root=pathlib.Path.cwd()
+env={**os.environ,'UV_PROJECT_ENVIRONMENT':str(root/'.venv'),'UV_OFFLINE':'1','npm_config_offline':'true','PATH':str(pathlib.Path.home()/'.nvm/versions/node/v26.13.0/bin')+':'+os.environ['PATH']}
+def floor():
+    free=shutil.disk_usage(root).free
+    if free < 5000000000: raise RuntimeError(f'B41 floor: {free}')
+floor()
+image=re.search(r'"(postgis/postgis:[^"]+)"', (root/'tests/conftest.py').read_text()).group(1)
+env['POSTGRES_PASSWORD']=secrets.token_hex(24)
+cid=sp.check_output(['docker','run','--pull=never','--rm','-d','--platform','linux/amd64','--tmpfs','/var/lib/postgresql:rw,size=8g','-p','127.0.0.1::5432','-e','POSTGRES_PASSWORD',image],env=env,text=True).strip()
+assert re.fullmatch('[a-f0-9]{64}',cid)
+try:
+    print('Owned container',cid,'mounts',sp.check_output(['docker','inspect','--format','{{json .Mounts}}',cid],text=True).strip(),flush=True)
+    address=sp.check_output(['docker','port',cid,'5432/tcp'],text=True).strip()
+    assert re.fullmatch(r'127\.0\.0\.1:\d+',address)
+    env['ENARGEIA_TEST_PG_DSN']='postgresql://postgres:'+env.pop('POSTGRES_PASSWORD')+'@'+address+'/postgres'
+    with (root.parent/'full-test.log').open('w') as log:
+        proc=sp.Popen(['make','test'],env=env,stdout=log,stderr=sp.STDOUT,start_new_session=True)
+        try:
+            while proc.poll() is None:
+                floor()
+                time.sleep(2)
+            if proc.returncode: raise SystemExit(proc.returncode)
+        finally:
+            if proc.poll() is None:
+                os.killpg(proc.pid,signal.SIGTERM)
+                proc.wait()
+finally:
+    sp.run(['docker','rm','--force','--volumes',cid],check=True)

@@ -1,0 +1,10 @@
+pinned
+1
+account metric Enter verification code 100% 16 145.71875 18
+    Received:    18
+      71 |     console.log("account metric", name, scale, await fontSize(), bounds?.width, bounds?.height);
+baseline
+1
+account metric Enter verification code 100% 16 162.609375 18
+    Received:    18
+      71 |     console.log("account metric", name, scale, await fontSize(), bounds?.width, bounds?.height);

@@ -1,0 +1,21 @@
+reset initiation fixed 0 effect sentinel False 1 passed in 2.79s
+reset initiation before 1 effect sentinel True 1 failed in 2.40s
+reset initiation removed 1 effect sentinel True 1 failed in 2.97s
+before hash fixed 0 effect sentinel False 1 passed in 2.19s
+before hash before 1 effect sentinel True 1 failed in 2.77s
+before hash removed 1 effect sentinel True 1 failed in 1.25s
+after hash fixed 0 effect sentinel False 1 passed in 3.29s
+after hash before 1 effect sentinel True 1 failed in 2.20s
+after hash removed 1 effect sentinel True 1 failed in 1.61s
+both forms of replay fixed 0 effect sentinel False 4 passed in 7.12s
+both forms of replay before 1 effect sentinel True 4 failed in 4.79s
+both forms of replay removed 1 effect sentinel True 4 failed in 4.48s
+session refresh fixed 0 effect sentinel False 1 passed in 2.04s
+session refresh before 1 effect sentinel True 1 failed in 2.95s
+session refresh removed 1 effect sentinel True 1 failed in 0.82s
+context recheck fixed 0 effect sentinel False 1 passed in 0.91s
+context recheck before 1 effect sentinel True 1 failed in 3.64s
+context recheck removed 1 effect sentinel False 1 failed in 4.54s
+step-up current principal fixed 0 effect sentinel False 1 passed in 6.98s
+step-up current principal before 1 effect sentinel True 1 failed in 3.88s
+step-up current principal removed 1 effect sentinel True 1 failed in 3.71s

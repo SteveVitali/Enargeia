@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const {WorkbenchClient,ReadError,poll}=await import(pathToFileURL(path.resolve('frontend/src/client.ts')));
+const binding={stage:'O208',version:'reference'};
+const page={items:[],next_cursor:null,snapshot_ref:{schema_uri:'fixture',kind:'synthetic',id:'one'},completeness:'complete_in_frame',omission_codes:[],policy_epoch:'z'};
+const json=(obj)=>new Response(JSON.stringify(obj),{headers:{'Content-Type':'application/json'}});
+const reg=(epoch)=>({...binding,items:[],policy_epoch:epoch});
+for(const field of ['registration','capabilities']){
+ for(const length of [256,257]){
+  const epoch='🦉'.repeat(length);
+  const client=new WorkbenchClient('fixture','fixture',async()=>json(field==='registration'?reg(epoch):{...page,policy_epoch:epoch}),binding);
+  const result=await Promise.allSettled([client[field]()]);
+  console.log(field,'epoch scalars',length,result[0].status);
+  client.close();
+ }
+}
+for(const n of [1048576,1048577]){
+ const body=JSON.stringify(page).padEnd(n,' ');
+ const c=new WorkbenchClient('fixture','fixture',async()=>new Response(body,{headers:{'Content-Type':'application/json'}}),binding);
+ console.log('list response bytes',n,(await Promise.allSettled([c.capabilities()]))[0].status);
+ c.close();
+}
+for(const media of ['application/problem+json','text/html']){
+ const c=new WorkbenchClient('fixture','fixture',async()=>new Response(media==='text/html'?'absent':JSON.stringify({type:'urn:enargeia:engine:error',status:404,code:'absent',detail:'absent',request_id:'fixture',operation_id:'arch_c01_4',retryable:false,next_operation_ids:[],field_errors:[]}),{status:404,headers:{'Content-Type':media}}),binding);
+ let failure;
+ try { await c.registration() } catch(e) {failure=e}
+ assert(failure instanceof ReadError);
+ console.log('404',media,'effective status',failure.status,'typed',Boolean(failure.problem));
+}
+for(const surfaces of [['capabilities','registration'],['registration','capabilities'],['capabilities','capabilities']]){
+ for(const oldFirst of [true,false]){
+  const queue=[];let notices=0;
+  const c=new WorkbenchClient('fixture','fixture',()=>new Promise(resolve=>queue.push(resolve)),binding);
+  c.onAuthorityChange(()=>notices++);
+  const seed=c.registration();queue.shift()(json(reg('z')));await seed;
+  const [before,after]=surfaces;const one=c[before](before==='capabilities'?{cursor:'p'}:false),two=c[after](after==='capabilities'?{cursor:'q'}:false);
+  const settled=Promise.allSettled([one,two]);
+  if(queue.length!==2) throw Error('two real requests required');
+  const deliver=(n)=>queue[n](json(surfaces[n]==='registration'?reg(n?'a':'z'):{...page,policy_epoch:n?'a':'z'}));
+  deliver(oldFirst?0:1);await new Promise(res=>setImmediate(res));deliver(oldFirst?1:0);
+  const result=(await settled).map(x=>x.status);console.log(surfaces.join(' -> '),oldFirst?'prior first':'changed first',result,'observer notices',notices);
+  c.close();
+ }
+}

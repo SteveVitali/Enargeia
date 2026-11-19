@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-19T00:22:33Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "pr": {
+    "headRefOid": "7160dd7ee42ea2f1a9b99aec8024d35341a1b8e4",
+    "mergeCommit": {
+      "oid": "f68261950320468be82a92e9da4083577fd7d505"
+    },
+    "mergedAt": "2026-11-19T00:16:21Z",
+    "mergedBy": {
+      "id": "MDQ6VXNlcjQ5NTYzNTY=",
+      "is_bot": false,
+      "login": "SteveVitali",
+      "name": "Steven Vitali"
+    },
+    "state": "MERGED",
+    "url": "https://github.com/SteveVitali/Enargeia/pull/25"
+  },
+  "origin_main": "f68261950320468be82a92e9da4083577fd7d505",
+  "main_tree": "d7d23c4c012c5162996e88b71c058fbe59fdc87a",
+  "merged_head_tree": "d7d23c4c012c5162996e88b71c058fbe59fdc87a",
+  "tree_equal": true,
+  "main_ancestor": false,
+  "open_prs": []
+}

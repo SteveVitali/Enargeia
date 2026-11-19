@@ -1,0 +1,7 @@
+uv sync --locked
+Resolved 26 packages in 10ms
+Checked 24 packages in 3ms
+cd frontend && npm ci --ignore-scripts --no-audit --no-fund
+
+added 113 packages in 8s
+cd frontend && npx --no-install playwright install --only-shell  chromium
