@@ -1,0 +1,49 @@
+import sys,pathlib,datetime,secrets
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from unittest.mock import patch
+root=pathlib.Path.cwd();sys.path.insert(0,str(root))
+import pytest
+from engine.foundation.fund03 import identity
+from tests.engine.admin.admin01a1.conftest import mount,T0
+assert pathlib.Path(identity.__file__).resolve()==root/'engine/foundation/fund03/identity.py'
+mp=pytest.MonkeyPatch();m=mount.__wrapped__(mp);rt=next(m);auth=rt.identity
+p0,p1,p2=[secrets.token_urlsafe(32) for _ in range(3)]
+mail='hold@example.invalid'
+def together(*actions):
+ barrier=Barrier(len(actions))
+ def act(fn):
+  barrier.wait(6)
+  try:return True,fn()
+  except identity.SafeFailure as e:return False,(e.status,e.code)
+ with ThreadPoolExecutor(len(actions)) as pool:return list(pool.map(act,actions))
+codes=together(*[lambda k=k:auth.request_signup(mail,p0,rt.terms,k,'fixture-browser',T0,'local')[1] for k in ['one','two']])
+assert all(ok and delivery for ok,delivery in codes)
+r=together(*[lambda code=d.code:auth.verify_mailbox_token(code,'redemption',T0) for _,d in codes])
+assert sum(ok for ok,val in r)==1 and len(auth._tenants)==len(auth._memberships)==len(auth._mailbox_evidence)==1
+assert not next(iter(auth._principals.values())).password_hash and not auth._credentials
+print('concurrent pending signup replacement: 2 deliveries, 1 live redemption, no verifier/session')
+reset=auth.request_ordinary_reset(mail,T0,'local')[1].code
+s=together(lambda:auth.reset_password_token(reset,p1,'same-key',T0),lambda:auth.complete_password_reset(reset,p2,'same-key',T0))
+assert all(ok for ok,val in s)
+assert len(auth._effects)==2 and not auth._credentials
+success=together(lambda:auth.login(mail,p1,T0,'a'),lambda:auth.login(mail,p2,T0,'b'))
+assert sum(ok for ok,val in success)==1
+print('cross-entry reset race with different proposed passwords: 1 winning verifier; effects=2 including verification')
+pw=[p1,p2][next(i for i,(ok,val) in enumerate(success) if ok)]
+# The old password check may finish after another browser already completed ordinary recovery.
+reset2=auth.request_ordinary_reset(mail,T0,'local')[1].code
+verify=identity.passwords.verify_password
+def change(*a,**k):
+ ok=verify(*a,**k)
+ auth.reset_password_token(reset2,p0,'new-proof',T0)
+ return ok
+prior=len(auth._credentials)
+with patch.object(identity.passwords,'verify_password',change):
+ try:auth.login(mail,pw,T0,'local')
+ except identity.SafeFailure:pass
+ else:raise AssertionError('stale credential issued')
+assert len(auth._credentials)==prior
+assert auth.login(mail,p0,T0,'local')
+print('reset committed inside old signin proof interval: old proof denied before new session; replacement accepted')
+m.close();mp.undo()

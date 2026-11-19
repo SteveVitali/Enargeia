@@ -1,0 +1,9 @@
+Imported /private/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree/frontend/src/client.ts
+404 {
+  whileResponseBodyPending: { events: 0, hasObservation: true },
+  afterEnd: { events: 1, hasObservation: false }
+}
+503 {
+  whileResponseBodyPending: { events: 0, hasObservation: true },
+  afterEnd: { events: 1, hasObservation: false }
+}

@@ -1,0 +1,22 @@
+from pathlib import Path
+import subprocess as sp,sys,os
+r=Path.cwd(); p=r/'.venv/review3/copy'; prefix='tests/engine/admin/admin01a1/'
+cmd='import pathlib,sys,pytest;from engine.foundation.fund03 import identity;from engine.admin.admin01a1 import reader; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path.cwd()) for m in (identity,reader)); print(identity.__file__,reader.__file__);sys.exit(pytest.main(sys.argv[1:]))'
+ident='engine/foundation/fund03/identity.py'; reader='engine/admin/admin01a1/reader.py'
+def run(path,group,nodes,transform):
+ f=p/path; source=(r/path).read_text(); assert f.read_text()==source
+ for variant,body in [('fixed',source),('changed',transform(source))]:
+  assert variant=='fixed' or body!=source
+  try:
+   f.write_text(body)
+   proc=sp.run([sys.executable,'-c',cmd,'-q','--tb=line','--show-capture=no',*[prefix+n for n in nodes]],cwd=p,env={**os.environ,'PYTHONPATH':str(p),'PYTHONPYCACHEPREFIX':str(p/('.cache-'+group+variant)),'PYTHONDONTWRITEBYTECODE':'1'},capture_output=True,text=True)
+   print(group,variant,proc.returncode,proc.stdout.splitlines()[0], [l[:175] for l in proc.stdout.splitlines() if 'Failed:' in l or 'Error:' in l][:2],proc.stdout.splitlines()[-1],flush=True)
+  finally:f.write_text(source)
+def old(path):return lambda s:sp.check_output(['git','show','2027ee24:'+path],text=True)
+# Earlier independent probes stop before consumption, receipt copy, credential refresh or delivery.
+run(ident,'original-safe-cases',['test_reviewer_r3.py','test_idle_r3.py'],old(ident))
+# Pure predicates only on the negative controls below. No commit/release operation on a defective path.
+run(ident,'former-membership',['test_owner_eligibility.py::test_generation_preparation_resolves_all_dependencies_without_effects[former_tenant]'],lambda s:s.replace('if m.principal_id == principal.principal_id\n','if m.principal_id == principal.principal_id and m.state == "active"\n'))
+run(ident,'proof-row',['test_owner_eligibility.py::test_exact_proof_row_is_independent_of_redemption'],lambda s:s.replace('            or not digests_equal(challenge.verifier, digest)\n',''))
+run(ident,'idle-inclusive',['test_idle_r3.py'],lambda s:s.replace('now - cred.last_seen_at >=','now - cred.last_seen_at >'))
+run(reader,'epoch-status',['test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup','test_reader.py::test_unknown_epoch_cannot_disclose_an_inaccessible_subject'],old(reader))

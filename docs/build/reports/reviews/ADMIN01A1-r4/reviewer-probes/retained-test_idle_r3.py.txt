@@ -1,0 +1,28 @@
+import pytest
+from datetime import timedelta
+from engine.admin.admin01a1.accounts import SESSION
+from engine.foundation.fund03 import identity
+from engine.foundation.fund03.authorization import context_problem
+from engine.foundation.fund03.catalog import LIMITS
+from .test_mount import active
+from .conftest import T0
+
+@pytest.mark.parametrize("edge",[-1,0,1])
+def test_session_authenticator_current_authority_agree_at_idle_deadline(mount,client,monkeypatch,edge):
+    a=mount.identity
+    active(mount,client)
+    key=client.session[SESSION]
+    ctx=a.authenticate_session(key,T0)
+    at=T0+timedelta(seconds=LIMITS.session_idle_seconds+edge)
+    old=a.current_authority(ctx)
+    assert (context_problem(ctx,old,at) is None)==(edge<0)
+    if edge<0:
+        assert a.authenticate_session(key,at).principal_id==ctx.principal_id
+        return
+    original=identity._Credential.__setattr__
+    def guard(obj,field,value):
+        if field=="last_seen_at":pytest.fail("expired credential reached idle refresh")
+        original(obj,field,value)
+    monkeypatch.setattr(identity._Credential,"__setattr__",guard)
+    with pytest.raises(identity.SafeFailure):
+        a.authenticate_session(key,at)

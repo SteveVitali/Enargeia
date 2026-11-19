@@ -1,0 +1,25 @@
+import os,pathlib,subprocess as sp,sys,shutil
+r=pathlib.Path.cwd();p=r/'.venv/review3/copy'
+old='3f15f864'
+env={**os.environ,'PYTHONPATH':str(p),'PYTHONDONTWRITEBYTECODE':'1','PATH':str(pathlib.Path.home()/'.nvm/versions/node/v26.13.0/bin')+':'+os.environ['PATH']}
+def run(name,cmds,nodes,needle=''):
+    for label,files in cmds:
+        try:
+            for f,b in files.items(): (p/f).write_bytes(b)
+            probe="import pathlib,pytest,sys,engine;from engine.admin.admin01a1 import urls;from tests.engine.data.data00f0 import child_output; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path.cwd()) for m in (engine,urls,child_output));sys.exit(pytest.main(sys.argv[1:]))"
+            pr=sp.run([sys.executable,'-c',probe,'-q','--tb=line','--show-capture=no',*nodes],env=env,cwd=p,text=True,capture_output=True)
+            print(name,label,pr.returncode,'specific',needle in pr.stdout,pr.stdout.splitlines()[-1] if pr.stdout else pr.stderr[-250:],flush=True)
+            if (label=='fixed')!=(pr.returncode==0) or pr.returncode>1: print(pr.stdout[-1100:],pr.stderr[-450:],flush=True)
+        finally:
+            for f in files: shutil.copyfile(r/f,p/f)
+def before(f):return sp.check_output(['git','show',old+':'+f])
+def mod(f,a,b):
+ raw=(r/f).read_bytes();assert raw.count(a.encode())==1;return raw.replace(a.encode(),b.encode())
+f='tests/harness/anonymous_volume.py'
+run('teardown observer',[('fixed',{}),('before',{f:before(f)})],['tests/test_pg_teardown.py::test_failed_mount_observation_cleans_up_the_created_container'])
+f='tests/conftest.py'
+run('teardown command',[('fixed',{}),('removed',{f:mod(f,'"rm", "--force", "--volumes", container','"rm", "--force", container')})],['tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes','tests/test_pg_teardown.py::test_external_server_never_touches_docker'])
+f='tests/engine/data/data00f0/child_output.py'
+run('shared reader',[('fixed',{}),('removed',{f:mod(f,'process.wait(timeout=5)','old_output, _ = process.communicate(timeout=5)').replace(b'return process.stdout.read()',b'return old_output')})],['tests/engine/data/data00f0/test_repair01c_second_audit.py::test_shared_row_writer_can_finish_before_parent_reads','tests/engine/data/data00f0/test_e1_repairs.py::test_ready_child_output_is_preserved_when_the_writer_finishes_first'])
+f='engine/admin/admin01a1/templates/account.html'
+run('form errors',[('fixed',{}),('before',{f:before(f)}),('removed',{f:mod(f,'<span>Request ID: {{ request_id }}</span>','')})],['tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target','tests/engine/admin/admin01a1/test_mount.py::test_lost_session_error_links_to_the_present_signin_control'])

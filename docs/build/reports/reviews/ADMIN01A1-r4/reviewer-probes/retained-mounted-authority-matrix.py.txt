@@ -1,0 +1,49 @@
+from pathlib import Path
+from dataclasses import replace
+from datetime import timedelta
+import sys,json,contextlib
+sys.path.insert(0,str(Path.cwd()))
+import pytest
+from engine.admin.admin01a1 import reader as prod,urls
+from tests.engine.admin.admin01a1.conftest import mount,client,T0,ORIGIN
+from tests.engine.admin.admin01a1.test_reader import reader
+from django.urls import resolve,Resolver404
+assert Path(prod.__file__).resolve()==Path.cwd()/'engine/admin/admin01a1/reader.py'
+patch=pytest.MonkeyPatch();fixture=mount.__wrapped__(patch);rt=next(fixture);c=client.__wrapped__()
+try:
+ p,get=reader.__wrapped__(rt,c);base=p.scope
+ assert get().status_code==200
+ for field,bad in [('principal_id','other'),('tenant_id','other'),('realm','other'),('purpose','other'),('principal_scope_ref','other'),('operations',frozenset()),('permissions',frozenset()),('policy_epoch',''),('expires_at',T0),('lineage_complete',False),('retention_permits',False),('policy_permits',False)]:
+  p.scope=replace(base,**{field:bad});p.visits.clear();r=get();assert r.status_code in (403,404,503) and not p.visits and 'items' not in r.json() and r.json()['next_operation_ids']==[]
+ print('scope/grant/policy/expiry: 12 original negative fixtures denied before metadata access')
+ p.scope=base
+ for i in ('designed','implemented','bound','fixture_tested','runtime_verified','quality_demonstrated'):
+  for value in ((True,False) if i=='designed' else (True,False,None)):
+   p.proof=replace(p.proof,**{i:value});r=get().json()['items'][0]['evidence'];assert r[i] is value
+ print('maturity: 17 exact flag/value alternatives on one capability and version')
+ api=json.loads(Path('docs/design/engine-phase2/E201-openapi.json').read_bytes());n=0
+ for path,verbmap in api['paths'].items():
+  try:resolve(path)
+  except Resolver404:n+=len(verbmap)
+  else:raise AssertionError('domain route mounted')
+ assert n==478
+ print('domain handler ownership: 478 documentary operations outside workbench URLconf, including FUND05 GET')
+ # Authenticated loopback control. Only totals are retained.
+ from tests.engine.admin.admin01a1.test_mount import Fields
+ tok=Fields(c.get('/workbench').content).csrf
+ def direct(headers):
+  return c.get('/workbench/registration',HTTP_X_CSRF_TOKEN=tok,**headers)
+ probes=[
+ ({'HTTP_ORIGIN':ORIGIN},200),
+ ({'HTTP_REFERER':ORIGIN+'/workbench','HTTP_SEC_FETCH_SITE':'same-origin'},200),
+ ({'HTTP_REFERER':ORIGIN+'/workbench'},403),
+ ({'HTTP_SEC_FETCH_SITE':'same-origin'},403),
+ ({'HTTP_REFERER':ORIGIN+'/workbench','HTTP_SEC_FETCH_SITE':'same-site'},403),
+ ({'HTTP_ORIGIN':'null','HTTP_REFERER':ORIGIN+'/workbench'},403),
+ ({'HTTP_ORIGIN':'http://localhost:8123','HTTP_REFERER':ORIGIN+'/workbench'},403),
+ ({'HTTP_ORIGIN':ORIGIN+','+ORIGIN},403)]
+ for headers,status in probes:
+  r=direct(headers);assert r.status_code==status and 'no-store' in r.headers['Cache-Control']
+  if status!=200:assert 'items' not in r.json()
+ print('browser metadata transport: two current positives and six denied provenance combinations')
+finally:fixture.close();patch.undo()

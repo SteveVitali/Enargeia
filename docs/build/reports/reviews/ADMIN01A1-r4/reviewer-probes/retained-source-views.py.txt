@@ -1,0 +1,22 @@
+import sys, pathlib, json
+root = pathlib.Path.cwd()
+sys.path.insert(0,str(root/'docs/build/planning/v09/admin01a-split'))
+import smaller_inputs as s, current_inputs as c, registry_inputs as r, inputs as i
+out=root/'.venv/review3'
+def write(n,v):
+    if not isinstance(v,str): v=r.raw(v)
+    (out/(n+'.txt')).write_text(v)
+i.check()
+for key in ('requirements.json','requirements-owner.json'):
+    write(key,i.requirements('A1',key))
+write('contributions',i.contribution_clauses('A1'))
+write('clauses','\n'.join(s.account_clauses().values()))
+write('account',s.account_shapes(s.ACCOUNT_OPS))
+sem=r.semantic_registration()
+write('reader-rules',sem.pop('http_source_associations_and_interpreted_rules'))
+write('schema',sem.pop('bootstrap'))
+write('semantic',sem)
+write('owner-tests','\n'.join(v for k,v in c.identity_inputs().items() if k.startswith(('FUND03 no','test_', 'FUND03 fixture','FUND03 original independent','amend01','FUND03 maintained'))))
+write('other-ports',c.symbols('engine/foundation/fund04/evaluate.py','PolicySource UseRequest gate release_policy')+'\n'+'\n'.join(c.select(next(pathlib.Path('docs/adr').glob('ADR-'+n+'-*')),('Decision','Consequences')) for n in ('009','014','015')))
+write('H6',c.select(s.H6,s.H6_HEADINGS))
+print({p.name:p.stat().st_size for p in out.glob('*.txt')})

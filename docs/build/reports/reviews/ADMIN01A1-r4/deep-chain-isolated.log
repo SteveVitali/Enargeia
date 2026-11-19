@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_deep_invalid_ir_chain_completes_quickly[128] ______________
+tests/engine/data/data00f0/test_repair01c_second_audit.py:431: in test_a_deep_invalid_ir_chain_completes_quickly
+    nested = [a for a in issue.alternatives if a.instance_path == "/input" * (depth + 1)]
+                         ^^^^^^^^^^^^^^^^^^
+engine/data/data00f0/validator.py:465: in alternatives
+    converted = tuple(
+engine/data/data00f0/validator.py:466: in <genexpr>
+    _issue(
+engine/data/data00f0/validator.py:532: in _issue
+    instance_path=_pointer(path),
+                  ^^^^^^^^^^^^^^
+engine/data/data00f0/validator.py:370: in _pointer
+    return "".join(f"/{escape(str(part))}" for part in parts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/data/data00f0/validator.py:370: in <genexpr>
+    return "".join(f"/{escape(str(part))}" for part in parts)
+                       ^^^^^^^^^^^^^^^^^
+engine/data/data00j0/pointer.py:23: in escape
+    return token.replace("~", "~0").replace("/", "~1")
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/engine/data/data00f0/test_e1_repairs.py:69: in expire
+    raise TimeoutError(f"did not terminate within {seconds} s")
+E   TimeoutError: did not terminate within 5 s
+============================= slowest 2 durations ==============================
+5.01s call     tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+1.16s setup    tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+=========================== short test summary info ============================
+FAILED tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]
+1 failed in 6.88s

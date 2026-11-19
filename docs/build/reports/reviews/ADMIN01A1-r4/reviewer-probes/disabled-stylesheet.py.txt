@@ -1,0 +1,21 @@
+from pathlib import Path
+import os,sys,subprocess as sp
+root=Path.cwd();p=root/'.venv/review3/browser';f=p/'frontend';file=f/'tests/shell.spec.ts';base=(root/'frontend/tests/shell.spec.ts').read_text()
+assert file.read_text()==base
+env={**os.environ,'PYTHONPATH':str(p), 'npm_config_offline':'true'}
+sp.run([sys.executable,'-c','from pathlib import Path;from engine.admin.admin01a1 import urls;print(urls.__file__);assert Path(urls.__file__).resolve().is_relative_to(Path.cwd())'],cwd=p,env=env,check=True)
+sp.run(['npm','run','build'],cwd=f,env=env,check=True)
+anchor='      await checkAccountTarget(start, "Enter verification code");'
+setup='''
+      await start.waitForFunction(()=>document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]').sheet?.cssRules.length);
+      await start.evaluate(()=>{
+        const sheet=document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]').sheet!;
+        sheet.disabled=true; setTimeout(()=>{sheet.disabled=false},1000);
+      });
+'''
+for tag,version in [('fixed',base),('no_disabled_guard',base.replace(' && !stylesheet.disabled',''))]:
+ try:
+  file.write_text(version.replace(anchor,setup+anchor))
+  q=sp.run(['npm','exec','--no','--','playwright','test','--grep','same browser account lifecycle','--reporter=list'],cwd=f,env=env,text=True,capture_output=True)
+  print(tag,q.returncode,[line.strip() for line in q.stdout.splitlines() if any(x in line for x in ['Expected:','Received:',' passed (',' failed','Mounted HTML'])],flush=True)
+ finally:file.write_text(base)
