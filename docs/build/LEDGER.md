@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B48 guarded efficient drive resumed
 nextTicket:      REPAIR01D          # B49/B50 same-author continuation; parent quality held
 lastCompleted:   ADMIN01A1
-blockedOn:       CI fail on #37 at ea131ff3; F037 and independent quality remain pending
+blockedOn:       CI fail on #37 at 76b7423d; recheck major and F037 quality hold remain
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-19T22:04:17Z
+updatedAt:       2026-11-19T22:45:36Z
 ```
 
 ## OPEN FINDINGS
@@ -481,3 +481,7 @@ updatedAt:       2026-11-19T22:04:17Z
 - 2026-11-19T21:20:53Z — REPAIR01D permitted continuation — B51 follows the explicit limited-progress option. Proceed only with defensive implementation and permitted tests; no repeat request for the declined pre-fix/removal demonstrations. Their original obligations remain unverified and block close/readiness/stacking. Same author retains cumulative context and normal safeguards; actual continuation pricing precedes release. Disk9602617344bytes, Docker29.1.3 responsive, HEAD3a0ef1d9 unchanged, no product work or new PR yet. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-19T22:04:17Z — REPAIR01D partial handoff — B51 author implemented six defensive repairs on guarded DRAFT PR37, ea131ff36825393202f08e246c732694947ad29b; no done/index or next-ticket advance. Final local2245Python/334PG,35Node,4Chromium, clean detached lint and default container/volume teardown pass; owned resources removed, original editable import restored. Actual author peak636691/effective828400, no compaction; server identity unverified. Hosted44623213748 fails AC7 mounted/direct JSON comparison after both200responses: Chromium body unavailable. A normal positive probe also observes the winning fetch aborting on its own epoch transition; causation to hosted failure unconfirmed. Fresh same-ticket CI repair and fresh affected recheck next; all F037 receipts, full independent reviews/audits/integration remain pending. Existing commit used high as Harness suffix and omitted Co-Authored-By; preserve published history, record exception and require correct trailers on the necessary repair commit. Root full784ead9f..ea history0violations; onePR only. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T22:45:36Z — REPAIR01D repair — review: first fresh CI correction76b7423d preserves the winning fetch; full local2245Python/334PG,35Node,4Chromium,10 extra mounted journeys, detached lint, default teardown and distinct ordinary-success removal control pass. Original browser/deep JSON equality unchanged. Hosted44630154263 fails again at shell.spec.ts505 with the same CDP body retrieval error after both200statuses; winning-signal fix is insufficient to resolve hosted parity. Author thread01a1f5d8-5b13-79c0-bd11-5fad43850485, final peak510357/effective828400, no compaction, exit0 partial; correct Harness/coauthor trailers. Root tree0violations/18existing ownership warnings; full784ead9f..76b7423d history0violations. Main f12d6708 unchanged with its recorded ancestry-only merge node; no new merges, PR37 sole open draft. Fresh same-ticket correction follows independent finding; no done/index or readiness. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-19T22:45:36Z — REPAIR01D repair — review: fresh affected recheck froze22:44:25Z at76b7423d, RETURN_FOR_REPAIR with one major. Standard obsolete-body cancellation callback can reset and start a valid replacement, then the older retirement aborts it; independent public-entry Node and pinned Chromium reproduce, notification-neighbor passes. Predates this correction; no cause of hosted failure or data disclosure inferred.35Node/4Chromium and clean detached lint pass; distinct single-argument removal detects the winning-signal regression. Evidence docs/build/reports/reviews/REPAIR01D-ci-r1; all18 artifact hashes verified before late release22:45:03Z. Author rationale withheld until freeze; ADR042 filename exposure qualified, not a blind whole-A1 audit. Admission317645, final peak241115/effective828400, thread01a1f5f3-dffc-76a0-ab13-e659e4c7b432, exit0/no compaction; high locally reported, server identity/effort unverified. Late reconciliation preserved the major and confirmed red exact-head CI. B51 exclusions/F037, full-ticket review/audits/integration and CODEORG hold remain. Fresh correction of the finding plus persistent CI, then another fresh affected recheck on the same PR37. · harness: codex-desktop/model-not-exposed/coordinator

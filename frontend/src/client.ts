@@ -312,8 +312,9 @@ export class WorkbenchClient {
     this.scope = scope;
     this.token = csrf;
     this.stopped = !scope || !csrf;
-    this.session++;
+    const session = ++this.session;
     this.retireReads(diagnostic);
+    if (this.session !== session) return;
     const prior = this.closingNotification;
     this.closingNotification = diagnostic !== undefined;
     try {
@@ -327,22 +328,29 @@ export class WorkbenchClient {
       if (read !== keep) read.abort();
     }
   }
-  private retireReads(keep?: AbortController): void {
-    this.cancelReads(keep);
-    this.version++;
+  private retireReads(keep?: AbortController): number {
+    const cache = this.cache.getQueryCache();
+    const obsolete = cache.getAll();
+    const version = ++this.version;
     this.registrations.clear();
     this.pages.clear();
     this.observations.clear();
-    this.cache.clear();
+    // Aborting a body can synchronously reset the client and start a new query.
+    // Retire only the queries that belonged to us before running any callbacks.
+    this.cancelReads(keep);
+    for (const query of obsolete) cache.remove(query);
+    return version;
   }
   private invalidateRegistration(): void {
     const hasDependents =
       this.policyEpoch !== undefined ||
       this.registrations.size > 0 ||
       this.pages.size > 0;
-    this.retireReads();
+    const session = this.session;
     this.policyEpoch = undefined;
-    if (hasDependents) this.authorityEvents.dispatchEvent(new Event("change"));
+    this.retireReads();
+    if (hasDependents && this.session === session)
+      this.authorityEvents.dispatchEvent(new Event("change"));
   }
   close(): void {
     if (!this.stopped) this.reset("", "");
@@ -350,8 +358,8 @@ export class WorkbenchClient {
   }
 
   dispose(): void {
-    this.cancelReads();
-    this.close();
+    if (this.stopped) this.cancelReads();
+    else this.close();
   }
 
   registration(fresh = false): Promise<Registration> {
@@ -367,7 +375,13 @@ export class WorkbenchClient {
         new ReadError(503, "Registration binding unavailable."),
       );
     }
-    if (fresh) this.retireReads();
+    if (fresh) {
+      const version = this.retireReads();
+      if (version !== this.version)
+        return Promise.reject(
+          new ReadError(409, "Read superseded. Refresh current access."),
+        );
+    }
     return this.share(
       this.registrations,
       "/workbench/registration",
@@ -414,8 +428,9 @@ export class WorkbenchClient {
   ): Promise<T> {
     const pending = pool.get(path);
     if (pending) return pending;
+    const version = this.version;
     const read = this.get(path, accepts);
-    pool.set(path, read);
+    if (version === this.version) pool.set(path, read);
     const finished = () => {
       if (pool.get(path) === read) pool.delete(path);
     };
@@ -561,10 +576,13 @@ export class WorkbenchClient {
     }
     if (result.body.policy_epoch !== this.policyEpoch) {
       const previous = this.policyEpoch;
-      this.retireReads(lifetime);
-      version = this.version;
       this.policyEpoch = result.body.policy_epoch;
-      if (previous !== undefined)
+      version = this.retireReads(lifetime);
+      if (
+        previous !== undefined &&
+        session === this.session &&
+        this.policyEpoch === result.body.policy_epoch
+      )
         this.authorityEvents.dispatchEvent(new Event("change"));
       current();
     }

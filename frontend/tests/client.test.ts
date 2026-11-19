@@ -604,6 +604,75 @@ test("overlapping registration polls share the outcome across epoch changes and 
   assert.equal(calls, 3);
 });
 
+test("a registration started by obsolete body cleanup owns its new lifetime", async () => {
+  const initial = { stage: "O208", version: "first catalog" };
+  const replacement = { ...initial, version: "next catalog" };
+  const nextPage = { ...replacement, policy_epoch: "next epoch", items: [] };
+  for (const trigger of ["epoch", "fresh", "dispose", "reset"] as const) {
+    let epoch = "initial epoch";
+    let cancels = 0,
+      notices = 0;
+    let attached!: () => void, finish!: (response: Response) => void;
+    const reading = new Promise<void>((resolve) => {
+      attached = resolve;
+    });
+    let next: ReturnType<WorkbenchClient["registration"]> | undefined;
+    let nextSignal: AbortSignal | undefined;
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async (path, init) => {
+        if (path !== "/workbench/registration") {
+          return new Response(
+            new ReadableStream(
+              {
+                pull: attached,
+                cancel() {
+                  cancels++;
+                  client.reset("scope", "csrf", replacement);
+                  next = client.registration();
+                },
+              },
+              { highWaterMark: 0 },
+            ),
+            { headers: { "Content-Type": "application/json" } },
+          );
+        }
+        if (!cancels)
+          return json({ ...initial, policy_epoch: epoch, items: [] });
+        assert.ok(init?.signal);
+        nextSignal = init.signal;
+        return new Promise<Response>((resolve) => {
+          finish = resolve;
+        });
+      },
+      initial,
+    );
+    await client.registration();
+    client.onAuthorityChange(() => {
+      notices++;
+    });
+    const old = assert.rejects(client.capabilities(), ReadError);
+    await reading;
+    epoch = "outgoing epoch";
+    if (trigger === "dispose") client.dispose();
+    else if (trigger === "reset") client.reset("scope", "csrf", initial);
+    else
+      await assert.rejects(client.registration(trigger === "fresh"), ReadError);
+    await old;
+    assert.equal(cancels, 1, trigger);
+    assert.ok(next && nextSignal);
+    assert.equal(nextSignal.aborted, false, trigger);
+    assert.equal(client.registration(), next, trigger);
+    finish(json(nextPage));
+    assert.deepEqual(await next, nextPage);
+    assert.equal(client.observation("registration")?.status, 200);
+    assert.equal(client.observation("arch_c01_4"), undefined);
+    assert.equal(notices, 1, trigger);
+    client.dispose();
+  }
+});
+
 test("a retired read cannot detach a new pending registration or change its failure", async () => {
   const first = { stage: "O208", version: "one" };
   const second = { ...first, version: "two" };
@@ -626,6 +695,37 @@ test("a retired read cannot detach a new pending registration or change its fail
     [502, 502],
   );
   assert.equal(releases.length, 2);
+});
+
+test("an outgoing transport cannot reclaim the shared promise after a synchronous reset", async () => {
+  const binding = { stage: "O208", version: "catalog" };
+  const page = { ...binding, policy_epoch: "current", items: [] };
+  let calls = 0;
+  let next: ReturnType<WorkbenchClient["registration"]> | undefined;
+  let finish!: (response: Response) => void;
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async () => {
+      if (++calls === 1) {
+        client.reset("scope", "csrf", binding);
+        next = client.registration();
+        return json({ ...page, policy_epoch: "previous" });
+      }
+      return new Promise<Response>((resolve) => {
+        finish = resolve;
+      });
+    },
+    binding,
+  );
+  const outgoing = assert.rejects(client.registration(), ReadError);
+  assert.ok(next);
+  assert.equal(client.registration(), next);
+  finish(json(page));
+  await outgoing;
+  assert.deepEqual(await next, page);
+  assert.equal(calls, 2);
+  client.dispose();
 });
 
 test("registration keeps its declared binding until explicit reset", async () => {

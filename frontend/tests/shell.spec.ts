@@ -10,6 +10,7 @@ import axe from "axe-core";
 declare global {
   interface Window {
     axe: typeof axe;
+    firstRegistrationBody?: Promise<unknown>;
   }
 }
 
@@ -484,13 +485,40 @@ for (const journey of [
         await holder
           .getByRole("button", { name: "Sign in", exact: true })
           .click();
+        // Keep the first mounted GET's complete body in this document while
+        // Chromium still owns it. DevTools can discard its network buffer.
+        const registrationURL = fixture.origin + "/workbench/registration";
+        const observer = await holder.addInitScript((url) => {
+          const nativeFetch = window.fetch;
+          window.fetch = function observe(...args) {
+            const result = nativeFetch.apply(this, args);
+            const [path, init] = args;
+            if (
+              window.fetch === observe &&
+              init?.method === "GET" &&
+              typeof path === "string" &&
+              new URL(path, location.href).href === url
+            ) {
+              window.fetch = nativeFetch;
+              window.firstRegistrationBody = result.then((r) =>
+                r.clone().json(),
+              );
+            }
+            return result;
+          };
+        }, registrationURL);
         const checked = holder.waitForResponse(
-          (r) => r.url() === fixture.origin + "/workbench/registration",
+          (r) =>
+            r.url() === registrationURL &&
+            r.request().method() === "GET" &&
+            r.request().resourceType() === "fetch" &&
+            r.frame() === holder.mainFrame(),
         );
         await holder
           .getByRole("link", { name: "Continue to workbench" })
           .click();
         const renewed = await checked;
+        await observer.dispose();
         const csrf = await holder
           .locator('meta[name="csrf-token"]')
           .getAttribute("content");
@@ -502,7 +530,13 @@ for (const journey of [
         );
         expect(renewed.status()).toBe(200);
         expect(direct.status()).toBe(200);
-        expect(await renewed.json()).toEqual(await direct.json());
+        const mountedBody = await holder.evaluate(() => {
+          const body = window.firstRegistrationBody;
+          if (!body) throw Error("Missing mounted registration response.");
+          delete window.firstRegistrationBody;
+          return body;
+        });
+        expect(mountedBody).toEqual(await direct.json());
         await expect(holder.getByRole("status")).toHaveText(
           "Current registration checked.",
         );
