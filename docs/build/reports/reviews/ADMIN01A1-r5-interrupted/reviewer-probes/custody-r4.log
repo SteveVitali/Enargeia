@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-19T03:51:31Z",
+  "base": "2027ee24bc8181620d106de97370ee98964fe2c6",
+  "reviewed": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "inventory_sha256": "e3dd6e536324ae80c5af7c621a6eb04bbb49a470ab92020e3f443cd73dd94f42",
+  "rows_verified": 842,
+  "unchanged": 833,
+  "changed": [
+    {
+      "path": "engine/admin/admin01a1/reader.py",
+      "bytes": 11411,
+      "sha256": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955"
+    },
+    {
+      "path": "engine/foundation/fund03/identity.py",
+      "bytes": 64510,
+      "sha256": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964"
+    },
+    {
+      "path": "frontend/src/client.ts",
+      "bytes": 17182,
+      "sha256": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09"
+    },
+    {
+      "path": "frontend/src/wire.generated.ts",
+      "bytes": 11284,
+      "sha256": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb"
+    },
+    {
+      "path": "frontend/tests/client.test.ts",
+      "bytes": 31575,
+      "sha256": "b0955b073d04e5363351cb83cc8666a55cf94df5037c650c0598996e1ac9e8b3"
+    },
+    {
+      "path": "frontend/tests/shell.spec.ts",
+      "bytes": 18726,
+      "sha256": "3d20fee959d20682708471d7da10338c4a4bd8f4cd9fb8612e1beac4f835c73e"
+    },
+    {
+      "path": "tests/engine/admin/admin01a1/test_owner_eligibility.py",
+      "bytes": 23384,
+      "sha256": "53d50d353ded6ea008e6cab4bbb2ca68798500fd9f69efaa65047a5d6e8534fc"
+    },
+    {
+      "path": "tests/engine/admin/admin01a1/test_reader.py",
+      "bytes": 26439,
+      "sha256": "0ded4659a344d3e3c4cb1de437c2998764061cbb408ca0ee564dd61259de1012"
+    },
+    {
+      "path": "tools/generate_workbench_wire.py",
+      "bytes": 4844,
+      "sha256": "95b9979d2fb55621c5511150662e7e18759e090c9aab0e506c615ee499315e7e"
+    }
+  ],
+  "mismatches": [],
+  "qualification": "All inventory fields checked; no semantic/code assurance inferred."
+}

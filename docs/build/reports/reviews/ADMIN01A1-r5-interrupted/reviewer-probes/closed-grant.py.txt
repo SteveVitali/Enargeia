@@ -1,0 +1,28 @@
+from pathlib import Path
+import pytest
+from engine.admin.admin01a1 import reader as module
+from tests.engine.admin.admin01a1.conftest import mount,client
+from tests.engine.admin.admin01a1.test_reader import reader
+assert Path(module.__file__).resolve().is_relative_to(Path.cwd())
+print("import",module.__file__)
+with pytest.MonkeyPatch.context() as mp:
+    fixture=mount.__wrapped__(mp)
+    runtime=next(fixture)
+    try:
+        c=client.__wrapped__()
+        c.raise_request_exception=False
+        provider,get=reader.__wrapped__(runtime,c)
+        assert get().status_code==200
+        def no_lookup(*a):
+            raise AssertionError("unexpected protected metadata lookup")
+        mp.setattr(provider,"visible_capabilities",no_lookup)
+        for name in ("policy_epoch","policy_permits","lineage_complete","retention_permits","operations","permissions","expires_at","realm"):
+            old=getattr(provider.scope,name)
+            object.__delattr__(provider.scope,name)
+            try:
+                response=get()
+                print(name,response.status_code,response.headers.get("Content-Type"),type(response.exc_info[1]).__name__ if response.exc_info else None)
+            finally:
+                object.__setattr__(provider.scope,name,old)
+    finally:
+        fixture.close()

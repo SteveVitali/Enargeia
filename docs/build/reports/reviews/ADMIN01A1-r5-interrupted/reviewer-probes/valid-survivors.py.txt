@@ -1,0 +1,26 @@
+from pathlib import Path
+from dataclasses import replace
+from datetime import timedelta
+from tests.engine.foundation.fund03.conftest import make_owner,AlwaysAvailable,T0
+from engine.foundation.fund03 import identity
+from engine.foundation.fund03.opaque import DigestKey
+from engine.foundation.fund03.authorization import context_problem
+assert Path(identity.__file__).resolve().is_relative_to(Path.cwd())
+print("import",identity.__file__)
+a=identity.IdentityAuthority(DigestKey.generate(),origin="https://app.example.test",control=AlwaysAvailable())
+one,two=make_owner(a,tag="one"),make_owner(a,tag="two")
+s1=a.authenticate_session(one.reauth_session,T0);s2=a.authenticate_session(two.session,T0)
+key=a.issue_api_key(s1,frozenset({"data.read"}),T0)
+ak=a.authenticate_api_key(key.secret,T0)
+for i in ('former-a','former-b'):
+    a._memberships[i]=replace(a._memberships[one.membership_id],membership_id=i,state="revoked",tenant_id=two.tenant_id)
+request=a.request_password_reset(one.mailbox,T0,'fixture')
+key_id="same-verified-retry"
+done=a.reset_password_token(request.code,one.password,key_id,T0)
+assert a.reset_password_token(request.code,two.password,key_id,T0+timedelta(days=2))==done
+survivor=a.authenticate_session(two.session,T0);new_key=a.authenticate_api_key(key.secret,T0)
+assert (new_key.principal_generation, new_key.auth_generation)==(ak.principal_generation+1,ak.auth_generation+1)
+assert (survivor.principal_generation,survivor.auth_generation)==(s2.principal_generation,s2.auth_generation+1)
+assert all(context_problem(ctx,a.current_authority(ctx),T0) for ctx in (s1,s2,ak))
+assert a.login(one.mailbox,one.password,T0,"fixture")
+print("former tenant deduplicated; resetting owner's API key and neighbor session rebound as expected; all three earlier contexts stale; genuine expired-proof retry stable; explicit sign-in passed")

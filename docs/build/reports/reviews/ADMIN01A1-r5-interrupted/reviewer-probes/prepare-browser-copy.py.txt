@@ -1,0 +1,10 @@
+from pathlib import Path
+import subprocess as sp,shutil
+r=Path.cwd();p=r/'.venv/review3/browser'
+assert not p.exists()
+for f in sp.check_output(['git','ls-files','-z','engine','tests/engine/admin/admin01a1','frontend']).decode().split('\0')[:-1]:
+ if not (f.startswith('frontend/') or f.endswith(('.py','.html'))): continue
+ d=p/f;d.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(r/f,d)
+(p/'docs').symlink_to(r/'docs')
+(p/'frontend/node_modules').symlink_to(r/'frontend/node_modules');(p/'.venv').mkdir()
+for k in ['lib','bin','pyvenv.cfg']:(p/'.venv'/k).symlink_to(r/'.venv'/k)

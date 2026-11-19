@@ -1,0 +1,22 @@
+from datetime import timedelta
+from pathlib import Path
+import pytest
+from engine.foundation.fund03 import identity
+from tests.engine.admin.admin01a1.conftest import mount, T0
+from tests.engine.admin.admin01a1.test_mount import MAILBOX, PASSWORD
+assert Path(identity.__file__).resolve() == Path.cwd()/'engine/foundation/fund03/identity.py'
+print("owner", identity.__file__)
+with pytest.MonkeyPatch.context() as mp:
+    fixture = mount.__wrapped__(mp)
+    authority = next(fixture).identity
+    try:
+        issuance = authority.begin_signup(MAILBOX, T0, "fixture")
+        principal_id = authority.verify_mailbox(issuance.code, PASSWORD, "setup", T0)["principal_id"]
+        principal = authority._principals[principal_id]
+        proof = authority._challenges[authority._mailbox_evidence[principal.verified_email_ref]["challenge_id"]]
+        for label, when in (("valid", T0), ("at cutoff", proof.expires_at), ("after cutoff", proof.expires_at + timedelta(seconds=1)), ("naive", T0.replace(tzinfo=None))):
+            with mp.context() as trial, authority._lock:
+                trial.setattr(proof, "consumed_at", when)
+                print(label, "resolved", authority.verified_mailbox(principal_id) == MAILBOX, "eligible", authority._eligible_owner(principal) is not None)
+    finally:
+        fixture.close()

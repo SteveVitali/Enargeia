@@ -1,0 +1,32 @@
+from pathlib import Path
+import os, subprocess as sp, shutil
+root=Path.cwd()
+p=root/'.venv/review5-node'
+(p/'frontend/src').mkdir(parents=True,exist_ok=True)
+(p/'frontend/tests').mkdir(exist_ok=True)
+for name in ('frontend/src/client.ts','frontend/src/wire.generated.ts','frontend/tests/client.test.ts','frontend/package.json'):
+    shutil.copy2(root/name,p/name)
+for target,original in [(p/'frontend/node_modules',root/'frontend/node_modules'),(p/'docs',root/'docs')]:
+    if not target.exists():target.symlink_to(original)
+hook=root.parent/'reviewer-probes/client-import.mjs.txt'
+shutil.copyfile(hook,p/'hook.mjs')
+src=p/'frontend/src/client.ts'
+orig=src.read_text()
+base=sp.check_output(['git','show','4fa511c3:frontend/src/client.ts'],text=True)
+cases=[
+ ('before-header',base,'registration retires subscribed display','deep-equal'),
+ ('before-invalid',base,'invalid registration clears subscribed state','strictly equal'),
+ ('remove-notice',orig.replace('if (hasDependents) this.authorityEvents.dispatchEvent(new Event("change"));','void hasDependents;'),'invalid registration clears subscribed state','strictly equal'),
+ ('bootstrap-3MiB',orig.replace('registration ? 2 * 1024','registration ? 3 * 1024'),'list and bootstrap enforce','Missing expected rejection'),
+ ('list-2MiB',orig.replace(': 1024 * 1024;',': 2 * 1024 * 1024;'),'list and bootstrap enforce','Missing expected rejection')]
+for name,changed,selector,needle in cases:
+    assert orig!=changed
+    try:
+        for label,body in [('fixed',orig),('comparison',changed)]:
+            src.write_text(body)
+            out=sp.run(['node','--import',str(p/'hook.mjs'),'--test','--test-name-pattern',selector,'tests/client.test.ts'],cwd=p/'frontend',capture_output=True,text=True)
+            print(name,label,'exit',out.returncode,out.stdout,flush=True)
+            assert 'Verified client import '+str(src) in out.stdout
+            assert out.returncode==(label=='comparison'),(name,out.stderr)
+            if label=='comparison':assert needle in out.stdout,(name,needle)
+    finally:src.write_text(orig)

@@ -1,0 +1,12 @@
+import os,sys,pathlib,shutil,subprocess as sp
+root=pathlib.Path.cwd()
+p=root/'.venv/review3/copy'
+p.mkdir()
+for pattern in ['engine','tests','pyproject.toml']:
+    files=sp.check_output(['git','ls-files','-z',pattern]).decode().split('\0')[:-1]
+    for f in files:
+        if pattern in ['engine','tests'] and not (f.endswith(('.py','.html')) or f.startswith('engine/admin/admin01a1/')): continue
+        dst=p/f
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        dst.write_bytes((root/f).read_bytes())
+(p/'docs').symlink_to(root/'docs',target_is_directory=True)
