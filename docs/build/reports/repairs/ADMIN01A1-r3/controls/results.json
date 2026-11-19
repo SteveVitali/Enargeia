@@ -1,0 +1,418 @@
+[
+  {
+    "label": "fixed-owner",
+    "exit": 0,
+    "target": null,
+    "checked_output": "passed",
+    "test": "generation_preparation or reset_prepares or reset_advances or exact_proof_row or fresh_and_historical_entrypoints or missing_redemption or unresolvable_evidence or inclusive_idle",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation"
+  },
+  {
+    "label": "former-membership",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "generation_preparation_resolves and former_tenant",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "ddd6ebe0ec30850a07730ee9f9b4ae94085f4e88bfbb18a3713d6c053a4e6b6d"
+  },
+  {
+    "label": "credential-dependencies",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "generation_preparation_resolves and credential",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "65422d81a8050d11666ef2dbfc139cc2c56198a6948b234a1012eebc695232e5"
+  },
+  {
+    "label": "tenant-row-binding",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "bound_integer and wrong_id and tenant",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "2bc849b901c94f2e9e839f8f8c4b97978999edd8c28a42ec5cc76d3dbc9e5ff3"
+  },
+  {
+    "label": "tenant-boolean",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "bound_integer and boolean and tenant",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "0d90d90d36aa360da577707c705ebe1b8462fb48b2b32bdaba4cccd00a1a2157"
+  },
+  {
+    "label": "tenant-negative",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "bound_integer and negative and tenant",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "7d4a5862e568316c87a29728d1a7e2b67fa78caac7977303f5cfcea3abb5d74f"
+  },
+  {
+    "label": "principal-boolean",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "bound_integer and boolean and principal",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "72b1b075bc955d8dddce4eca3512a0c8206d062f43cfb5792f532108f839e139"
+  },
+  {
+    "label": "principal-negative",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "bound_integer and negative and principal",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "6eafe7b2bc253b6c000f4cc214a284f0005174b036b1841ba65e427163da2026"
+  },
+  {
+    "label": "replaced-principal",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "preparation_rejects_a_replaced",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "5b33835de613d929421b28f6a17ba5bf10026d1055e8e05b2f9e365da4356e5a"
+  },
+  {
+    "label": "proof-row-id",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "exact_proof_row_is_independent",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "7e05670ca5c881466acc72c9fdc6c910bdd3f168c45708d8ca21d862ce5faece"
+  },
+  {
+    "label": "proof-purpose",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "exact_proof_row_is_independent",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "c319e747ec8c122daf9727dd9e45478b2e016076c7d5ac2d0da0f8a3b7937d06"
+  },
+  {
+    "label": "proof-stored-type",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "exact_proof_row_is_independent",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "5c8a6ff1778ce7f5bff086ba7cba93fd558ada4126623b96b0a383c0518f864b"
+  },
+  {
+    "label": "proof-stored-ascii",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "exact_proof_row_is_independent",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "cc313a9ce8f83a87c2ff985f41d54ede51c47cce546f4c6f9e806bfb03ffde8a"
+  },
+  {
+    "label": "proof-exact-verifier",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "exact_proof_row_is_independent",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "618919cf20ac4ae4aea5501b358dd4d6b1b5e05d0c7ea335fea2aafe790f3269"
+  },
+  {
+    "label": "before-closed-state",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "missing_redemption_principal or unresolvable_evidence",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "d606367f53e7c8296921cf9e84641eac761172bd96955a20f2755011e2ede555"
+  },
+  {
+    "label": "missing-principal",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "missing_redemption_principal",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "f07d694f561736a07050954ec4d249d1bd3387e84375d87b89188945fd1ec918"
+  },
+  {
+    "label": "malformed-evidence",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "unresolvable_evidence and False",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "722f11a07487249e3ee4b4657a6f98d5fccad83b29056902184c246ce4970489"
+  },
+  {
+    "label": "unresolvable-ref",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "FAILED",
+    "test": "unresolvable_evidence and True",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "61c4554501f13ef2c03abb8e686849c4ac96656e5dc17e91857a7dd8d31868d7"
+  },
+  {
+    "label": "before-idle",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "ineligible owner reached forbidden effect",
+    "test": "inclusive_idle",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "d606367f53e7c8296921cf9e84641eac761172bd96955a20f2755011e2ede555"
+  },
+  {
+    "label": "idle-boundary",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "ineligible owner reached forbidden effect",
+    "test": "inclusive_idle",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "087da36ea415a81445a7c5f717d22f7a393821ca8d5e203c0f5591679fda6ad6"
+  },
+  {
+    "label": "before-policy",
+    "exit": 1,
+    "target": "engine/admin/admin01a1/reader.py",
+    "checked_output": "FAILED",
+    "test": "malformed_epoch_refuses_before_metadata_lookup or missing_policy_epoch_is_unavailable",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955",
+    "variant": "df1991a8300dd1a2e3adf5d2b3474acb2cd1b6cec9f4565bfc3497aa44862bb6"
+  },
+  {
+    "label": "epoch-lookup",
+    "exit": 1,
+    "target": "engine/admin/admin01a1/reader.py",
+    "checked_output": "metadata lookup reached",
+    "test": "malformed_epoch_refuses_before_metadata_lookup",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955",
+    "variant": "401b05d04fcdeba518e89494285c3a824fb03ebf7cc653961c0635071c5e6d97"
+  },
+  {
+    "label": "epoch-release",
+    "exit": 1,
+    "target": "engine/admin/admin01a1/reader.py",
+    "checked_output": "malformed epoch reached operation check",
+    "test": "epoch_rechecked_before_releasing_prepared_bytes",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955",
+    "variant": "401b05d04fcdeba518e89494285c3a824fb03ebf7cc653961c0635071c5e6d97"
+  },
+  {
+    "label": "missing-policy",
+    "exit": 1,
+    "target": "engine/admin/admin01a1/reader.py",
+    "checked_output": "FAILED",
+    "test": "missing_policy_epoch_is_unavailable",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955",
+    "variant": "ef7847e059498c91311c53cc3c808646608971175bb3bf9db9c61388d4e1cba2"
+  },
+  {
+    "label": "scope-before-policy",
+    "exit": 1,
+    "target": "engine/admin/admin01a1/reader.py",
+    "checked_output": "FAILED",
+    "test": "unknown_epoch_cannot_disclose",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "a7000ecc25212d6fa6fb8c59f545d8f571e14e519c4e9b2908465fc1f3530955",
+    "variant": "e27116635f1ed9ac61cd38ef0fd6cdc2336265644dde1f8760b514e6eae8c526"
+  },
+  {
+    "label": "fixed-client",
+    "exit": 0,
+    "target": null,
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation"
+  },
+  {
+    "label": "before-client",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "b96355075800c7525cdefe4fbeab8ab3961e6f6771b7c0826ad9c861a9fd45eb"
+  },
+  {
+    "label": "scope-notification",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "a317e5cf89d2bd96acfece639707eb0588dba7e8f2cabc02e9114f6853465f5e"
+  },
+  {
+    "label": "scope-404",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "decdd693af973955af3aadbd9b4a18b5e1ff63e563354e2df54965920137a839"
+  },
+  {
+    "label": "malformed-refusal",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "4b145adc5eec2774a68251b9ced0fe8f96011ca70b66b5b3b246a23f310b1be0"
+  },
+  {
+    "label": "wrong-media-refusal",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "1d2443467d2d084c15a3086439069676c5296692eafd2678ea8e6be76bd83bce"
+  },
+  {
+    "label": "resource-404",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "a95ea519bd9d0b0be9adf007322c15c569d6a720a50a85e9132fe583a76d7463"
+  },
+  {
+    "label": "epoch-bound",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "292036cc5e59b287b324efdaaf5b34dbae5b4422202b48b23ad5620dc4ddb3d3"
+  },
+  {
+    "label": "epoch-code-units",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "72a71633594436a88f420260785b6a8bf1add0951f437bab30160a58ae7e3192"
+  },
+  {
+    "label": "list-bytes",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "8d2693b764f3b2ab23773c0a40b317d39a03e3e13c0612d1da5b6934776db716"
+  },
+  {
+    "label": "bootstrap-size",
+    "exit": 1,
+    "target": "frontend/src/client.ts",
+    "checked_output": "copy module",
+    "test": "tests/client.test.ts",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "0b3ae56595a93ebaba36a16b5ac8d69b5ab58050c0db0ca23798b93a044d5e09",
+    "variant": "b225412d1d10bf0d446162b3bbe504ace9b4c72bb051467fe05dd43e9df62339"
+  },
+  {
+    "label": "teardown-command",
+    "exit": 1,
+    "target": "tests/conftest.py",
+    "checked_output": "1 failed, 1 passed",
+    "test": "test_session_removes_its_container_and_anonymous_volumes or test_external_server_never_touches_docker",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "172f9caf804dd80bde154efb0bf6293101b57d5cd49b5d0d86f3e0f340bdc4c1",
+    "variant": "e794a669ddf88f08073add91849577e5b07d291f7767e3c27aa6d85c7f556508"
+  },
+  {
+    "label": "final-positive-bound-generation",
+    "exit": 0,
+    "target": null,
+    "checked_output": "passed",
+    "test": "bound_integer_generations or preparation_rejects_a_replaced",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation"
+  },
+  {
+    "label": "principal-row-binding",
+    "exit": 1,
+    "target": "engine/foundation/fund03/identity.py",
+    "checked_output": "DID NOT RAISE",
+    "test": "bound_integer and wrong_id and principal",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation",
+    "frozen": "1a938bd8e47d53290dd71bade12e3ffd30be95afe0e87dd0d79aa9a94fe0f964",
+    "variant": "820ae08cf8a942e859f8b0d4e6f9df431d18839d013599f51ff33d841bde05e6"
+  },
+  {
+    "label": "final-css-positive",
+    "exit": 0,
+    "target": null,
+    "checked_output": "1 passed",
+    "test": "--reporter=line",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation"
+  },
+  {
+    "label": "old-measurement",
+    "exit": 1,
+    "target": null,
+    "checked_output": ">= 44",
+    "test": "--reporter=line",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation"
+  },
+  {
+    "label": "no-account-rule",
+    "exit": 1,
+    "target": null,
+    "checked_output": ">= 44",
+    "test": "--reporter=line",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation"
+  },
+  {
+    "label": "no-identifier-wrap",
+    "exit": 1,
+    "target": null,
+    "checked_output": "Received: false",
+    "test": "--reporter=line",
+    "copied_root": "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation"
+  }
+]

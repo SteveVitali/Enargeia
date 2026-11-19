@@ -1,0 +1,49 @@
+import json, os, re, secrets, shutil, signal, subprocess as sp, sys, time
+from pathlib import Path
+p = Path(__file__).resolve().parent
+root = Path.cwd()
+env = os.environ.copy()
+env.pop("UV_PROJECT_ENVIRONMENT", None)
+env.update(UV_OFFLINE="1", npm_config_offline="true")
+def floor():
+    free = shutil.disk_usage("/System/Volumes/Data").free
+    if free < 5_000_000_000:
+        raise RuntimeError(f"B41 floor: {free}")
+    return free
+def stamp(): return sp.check_output(["date", "-u", "+%FT%TZ"], text=True).strip()
+floor()
+sp.run(["shasum","-a","256","-c",str(p/"product-freeze.sha256")], check=True)
+image = re.search(r'"(postgis/postgis:[^"]+)"', (root/"tests/conftest.py").read_text())[1]
+env["POSTGRES_PASSWORD"] = secrets.token_hex(24)
+cid = sp.check_output(["docker","run","--pull=never","--rm","-d","--platform","linux/amd64","--tmpfs","/var/lib/postgresql:rw,size=8g","-p","127.0.0.1::5432","-e","POSTGRES_PASSWORD",image],env=env,text=True).strip()
+assert re.fullmatch("[a-f0-9]{64}",cid)
+try:
+    mount = json.loads(sp.check_output(["docker","inspect","--format","{{json .HostConfig.Tmpfs}}",cid]))
+    assert mount == {"/var/lib/postgresql":"rw,size=8g"}
+    print(stamp(), "owned", cid, image, mount, "free", floor(), flush=True)
+    address = sp.check_output(["docker","port",cid,"5432/tcp"],text=True).strip()
+    assert re.fullmatch(r"127\.0\.0\.1:\d+",address)
+    for n in range(90):
+        if sp.run(["docker","exec",cid,"pg_isready","-U","postgres"],stdout=sp.DEVNULL,stderr=sp.DEVNULL).returncode == 0:
+            break
+        time.sleep(1)
+    else: raise RuntimeError("PG readiness timed out")
+    env["ENARGEIA_TEST_PG_DSN"] = "postgresql://postgres:"+env.pop("POSTGRES_PASSWORD")+"@"+address+"/postgres"
+    with (p/"full-test.log").open("w") as log:
+        proc=sp.Popen(["make","test"],env=env,stdout=log,stderr=sp.STDOUT,start_new_session=True)
+        try:
+            while proc.poll() is None:
+                floor()
+                time.sleep(3)
+            print(stamp(),"make test exit",proc.returncode,flush=True)
+            result=proc.returncode
+        finally:
+            if proc.poll() is None:
+                os.killpg(proc.pid,signal.SIGTERM)
+                proc.wait()
+finally:
+    sp.run(["docker","rm","--force","--volumes",cid],check=True)
+    check=sp.run(["docker","container","inspect",cid],text=True,capture_output=True)
+    assert check.returncode != 0 and "no such" in check.stderr.lower() and cid in check.stderr
+    print(stamp(),"owned container confirmed absent",cid,"free",floor(),flush=True)
+sys.exit(result)

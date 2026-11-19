@@ -1,0 +1,31 @@
+{
+  "at_preparation": "2026-11-19T01:42:06Z",
+  "control_dir": "/tmp/enargeia-admin01a1-recheck4-20261119T012633Z",
+  "workspace": "/tmp/enargeia-admin01a1-recheck4-20261119T012633Z/worktree",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "reviewed_head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "role": "ADMIN01A1 fresh affected recheck4",
+  "phase": "runtime attested; awaiting committed release",
+  "actual_window_attestation_pending": false,
+  "admission_total": 697841,
+  "runtime_attestation": {
+    "at": "2026-11-19T01:45:16Z",
+    "thread": "01a1f179-c045-7cb1-9aa2-1169e1e4600f",
+    "model": "gpt-6.2-astra",
+    "configured_effort": "high",
+    "model_context_window": 828400,
+    "startup_head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+    "server_effort_independently_verified": false,
+    "disk_available_bytes": 25193897984,
+    "pr26": {
+      "headRefOid": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+      "mergeCommit": {
+        "oid": "6ccd4c70933ad321a29f6863a62d5d87afc4cc13"
+      },
+      "mergedAt": "2026-11-19T01:43:46Z",
+      "state": "MERGED"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-19T01:33:42Z",
+  "head": "4fa511c31c504f6ebbecacd1e18a6bc725daf16a",
+  "code": "e7e43d07c428ad219fa1acbb422be5413f36c127",
+  "frozen_paths": [
+    "engine/admin/admin01a1/reader.py",
+    "engine/foundation/fund03/identity.py",
+    "frontend/src/client.ts",
+    "frontend/src/wire.generated.ts",
+    "frontend/tests/client.test.ts",
+    "frontend/tests/shell.spec.ts",
+    "tests/engine/admin/admin01a1/test_owner_eligibility.py",
+    "tests/engine/admin/admin01a1/test_reader.py",
+    "tools/generate_workbench_wire.py"
+  ],
+  "freeze_sha256": "53ab4403eb1c8561ce5a2497f9c94d89620064fe32787015f7cbb5bb319f64ed",
+  "close_only_paths": [
+    "docs/build/BUILD_INDEX.md",
+    "docs/build/LEDGER.md",
+    "docs/build/pr/ADMIN01A1.md",
+    "docs/build/runs/ADMIN01A1.md"
+  ],
+  "tracked_status": ""
+}

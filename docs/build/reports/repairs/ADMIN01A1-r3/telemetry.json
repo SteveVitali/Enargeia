@@ -1,0 +1,17 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "model_context_window": 828400,
+  "last_token_usage": {
+    "input_tokens": 468509,
+    "cached_input_tokens": 467200,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 841,
+    "reasoning_output_tokens": 15,
+    "total_tokens": 469350
+  },
+  "peak_last_total_tokens": 469350,
+  "thread_id": "01a1f136-0763-7051-8069-d204157b978b",
+  "session_path": "/Users/stevenvitali/.codex/sessions/2026/11/18/rollout-2026-11-18T19-30-13-01a1f136-0763-7051-8069-d204157b978b.jsonl",
+  "observed_at": "2026-11-19T01:40:24Z"
+}

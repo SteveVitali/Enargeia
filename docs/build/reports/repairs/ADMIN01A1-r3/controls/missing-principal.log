@@ -1,0 +1,255 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_missing_redemption_principal_has_a_closed_account_error[/verify-False] __
+tests/engine/admin/admin01a1/test_owner_eligibility.py:531: in test_missing_redemption_principal_has_a_closed_account_error
+    response = post(client, path, fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/engine/admin/admin01a1/test_mount.py:45: in post
+    return client.post(
+.venv/lib/python3.13/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+.venv/lib/python3.13/site-packages/django/test/client.py:499: in post
+    return self.generic(
+.venv/lib/python3.13/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+.venv/lib/python3.13/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:157: in bound
+    return _account(request)
+           ^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:99: in _account
+    op, result, status = accounts.act(request, rt)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/accounts.py:189: in act
+    identity.verify_mailbox_token(data["token"], data["request_key"], now),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:473: in verify_mailbox_token
+    self._wire_challenge(code, "verify_email", request_key, _utc(now))
+engine/foundation/fund03/identity.py:418: in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prn_13bcc09e068f80a8303f14195fdd97e1'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /verify
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 157, in bound
+    return _account(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/accounts.py", line 189, in act
+    identity.verify_mailbox_token(data["token"], data["request_key"], now),
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 473, in verify_mailbox_token
+    self._wire_challenge(code, "verify_email", request_key, _utc(now))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 418, in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'prn_13bcc09e068f80a8303f14195fdd97e1'
+__ test_missing_redemption_principal_has_a_closed_account_error[/verify-True] __
+tests/engine/admin/admin01a1/test_owner_eligibility.py:531: in test_missing_redemption_principal_has_a_closed_account_error
+    response = post(client, path, fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/engine/admin/admin01a1/test_mount.py:45: in post
+    return client.post(
+.venv/lib/python3.13/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+.venv/lib/python3.13/site-packages/django/test/client.py:499: in post
+    return self.generic(
+.venv/lib/python3.13/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+.venv/lib/python3.13/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:157: in bound
+    return _account(request)
+           ^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:99: in _account
+    op, result, status = accounts.act(request, rt)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/accounts.py:189: in act
+    identity.verify_mailbox_token(data["token"], data["request_key"], now),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:473: in verify_mailbox_token
+    self._wire_challenge(code, "verify_email", request_key, _utc(now))
+engine/foundation/fund03/identity.py:418: in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prn_33a411ba7e956fc0b735f3c42bf59e2a'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /verify
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 157, in bound
+    return _account(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/accounts.py", line 189, in act
+    identity.verify_mailbox_token(data["token"], data["request_key"], now),
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 473, in verify_mailbox_token
+    self._wire_challenge(code, "verify_email", request_key, _utc(now))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 418, in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'prn_33a411ba7e956fc0b735f3c42bf59e2a'
+_ test_missing_redemption_principal_has_a_closed_account_error[/recover-False] _
+tests/engine/admin/admin01a1/test_owner_eligibility.py:531: in test_missing_redemption_principal_has_a_closed_account_error
+    response = post(client, path, fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/engine/admin/admin01a1/test_mount.py:45: in post
+    return client.post(
+.venv/lib/python3.13/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+.venv/lib/python3.13/site-packages/django/test/client.py:499: in post
+    return self.generic(
+.venv/lib/python3.13/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+.venv/lib/python3.13/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:157: in bound
+    return _account(request)
+           ^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:99: in _account
+    op, result, status = accounts.act(request, rt)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/accounts.py:195: in act
+    identity.reset_password_token(
+engine/foundation/fund03/identity.py:492: in reset_password_token
+    self._wire_challenge(code, "reset_password", request_key, _utc(now))
+engine/foundation/fund03/identity.py:418: in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prn_0109dcd704e14722d14e53a05cde2609'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /recover
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 157, in bound
+    return _account(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/accounts.py", line 195, in act
+    identity.reset_password_token(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        data["token"], data["new_password"], data["request_key"], now
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 492, in reset_password_token
+    self._wire_challenge(code, "reset_password", request_key, _utc(now))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 418, in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'prn_0109dcd704e14722d14e53a05cde2609'
+_ test_missing_redemption_principal_has_a_closed_account_error[/recover-True] __
+tests/engine/admin/admin01a1/test_owner_eligibility.py:531: in test_missing_redemption_principal_has_a_closed_account_error
+    response = post(client, path, fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/engine/admin/admin01a1/test_mount.py:45: in post
+    return client.post(
+.venv/lib/python3.13/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+.venv/lib/python3.13/site-packages/django/test/client.py:499: in post
+    return self.generic(
+.venv/lib/python3.13/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+.venv/lib/python3.13/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+.venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:157: in bound
+    return _account(request)
+           ^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/urls.py:99: in _account
+    op, result, status = accounts.act(request, rt)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/admin/admin01a1/accounts.py:195: in act
+    identity.reset_password_token(
+engine/foundation/fund03/identity.py:492: in reset_password_token
+    self._wire_challenge(code, "reset_password", request_key, _utc(now))
+engine/foundation/fund03/identity.py:418: in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prn_5ae0c9b5ef31b9f09963e394a98786ed'
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /recover
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 157, in bound
+    return _account(request)
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/accounts.py", line 195, in act
+    identity.reset_password_token(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        data["token"], data["new_password"], data["request_key"], now
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 492, in reset_password_token
+    self._wire_challenge(code, "reset_password", request_key, _utc(now))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py", line 418, in _wire_challenge
+    principal = self._principals[challenge.principal_id]
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'prn_5ae0c9b5ef31b9f09963e394a98786ed'
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/verify-False]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/verify-True]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/recover-False]
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/recover-True]
+4 failed, 58 deselected in 8.55s

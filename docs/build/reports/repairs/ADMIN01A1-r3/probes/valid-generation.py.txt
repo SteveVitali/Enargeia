@@ -1,0 +1,40 @@
+"""Valid reset with an extant former tenant, a surviving neighbor session and exact replay."""
+from pathlib import Path
+from dataclasses import replace
+from datetime import datetime,UTC,timedelta
+import os,secrets
+os.environ.setdefault("DJANGO_SETTINGS_MODULE","engine.admin.admin01a1.settings")
+import django
+django.setup()
+from engine.foundation.fund03 import identity
+from engine.foundation.fund03.opaque import DigestKey
+from engine.foundation.fund03.authorization import context_problem
+assert Path(identity.__file__).resolve() == Path.cwd()/'engine/foundation/fund03/identity.py'
+a=identity.IdentityAuthority(DigestKey.generate(),origin="http://localhost:8000")
+now=datetime.now(UTC)
+def eligible(mail):
+    pwd=secrets.token_urlsafe(30)
+    message=a.begin_signup(mail,now,"synthetic-check")
+    ids=a.verify_mailbox(message.code,pwd,"synthetic-ordinary-enrolment",now)
+    grant=a.login(mail,pwd,now,"synthetic-check")
+    return ids,grant
+first,original=eligible("generation-a@example.invalid")
+neighbor,survivor=eligible("generation-b@example.invalid")
+m=a._memberships[first["membership_id"]]
+a._memberships["former"]=replace(m,membership_id="former",tenant_id=neighbor["tenant_id"],state="revoked")
+prior=a.authenticate_session(survivor.secret,now)
+old=a.authenticate_session(original.secret,now)
+t0=a.tenant_generation(first["tenant_id"]),a.tenant_generation(neighbor["tenant_id"])
+p0=a.principal_record(first["principal_id"])["security_generation"],prior.principal_generation
+proof=a.request_password_reset("generation-a@example.invalid",now,"synthetic-check")
+pwd=secrets.token_urlsafe(32)
+receipt=a.reset_password_token(proof.code,pwd,"synthetic-ordinary-reset-replay",now)
+assert a.reset_password_token(proof.code,pwd,"synthetic-ordinary-reset-replay",now+timedelta(days=1))==receipt
+current=a.authenticate_session(survivor.secret,now)
+assert current.principal_generation==p0[1] and current.auth_generation==t0[1]+1
+assert a.tenant_generation(first["tenant_id"])==t0[0]+1 and receipt["generation"]==p0[0]+1
+assert context_problem(prior,a.current_authority(prior),now) and context_problem(old,a.current_authority(old),now)
+assert a._credentials[old.credential_id].state=="revoked"
+assert a._credentials[old.credential_id].principal_generation==p0[0]
+assert a.login("generation-a@example.invalid",pwd,now,"synthetic-check")
+print("Valid ordinary reset and exact post-expiry acknowledgement: both distinct tenants advanced once; reset principal +1; former tenant's other principal generation preserved, surviving session rebound; reset session revoked and prior minted contexts stale; separate credential sign-in succeeded.")

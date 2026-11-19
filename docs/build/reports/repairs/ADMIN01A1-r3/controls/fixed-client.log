@@ -1,0 +1,13 @@
+copy module file:///private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/src/client.ts
+✔ registration 404 retires the shared scope and stops the actual poll (189.345125ms)
+✔ an absent individual page preserves registration authority (7.12725ms)
+✔ registration and capability pages agree on the Unicode scalar epoch limit (5.871166ms)
+✔ the list reader bounds actual streamed UTF-8 bytes and cancels an oversized body (348.224333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 756.352542

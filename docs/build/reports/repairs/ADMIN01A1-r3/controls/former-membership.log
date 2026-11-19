@@ -1,0 +1,11 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_generation_preparation_resolves_all_dependencies_without_effects[former_tenant] _
+tests/engine/admin/admin01a1/test_owner_eligibility.py:374: in test_generation_preparation_resolves_all_dependencies_without_effects
+    with a._lock, pytest.raises(identity.SafeFailure) as exc:
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SafeFailure
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_generation_preparation_resolves_all_dependencies_without_effects[former_tenant]
+1 failed, 61 deselected in 2.66s

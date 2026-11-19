@@ -1,0 +1,3 @@
+tests/engine/admin/admin01a1/test_owner_eligibility.py original functions 17 retained 17 changed []
+tests/engine/admin/admin01a1/test_reader.py original functions 19 retained 19 changed ['test_epoch_rechecked_before_releasing_prepared_bytes', 'test_malformed_epoch_refuses_before_metadata_lookup', 'test_refusal_precedes_even_metadata_lookup']
+All prior Node assertions and original Chromium journey body/measurement oracles preserved. Only CSS readiness inserted before the measurement; new cases appended.

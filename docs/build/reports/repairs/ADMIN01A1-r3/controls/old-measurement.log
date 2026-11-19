@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+
+
+[1/1] tests/shell.spec.ts:460:1 › account target is measured after a delayed linked stylesheet
+
+
+  1) tests/shell.spec.ts:460:1 › account target is measured after a delayed linked stylesheet ──────
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 44
+    Received:    18
+
+      69 |     expect(await fontSize()).toBe(initialFont * (scale === "100%" ? 1 : 2));
+      70 |     const bounds = await link.boundingBox();
+    > 71 |     expect(bounds!.height).toBeGreaterThanOrEqual(44);
+         |                            ^
+      72 |     expect(bounds!.width).toBeGreaterThanOrEqual(44);
+      73 |   }
+      74 |   return link;
+        at checkAccountTarget (/private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/tests/shell.spec.ts:71:28)
+        at /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/frontend/tests/shell.spec.ts:503:7
+
+    Error Context: test-results/shell-account-target-is-me-37a1d-a-delayed-linked-stylesheet/error-context.md
+
+
+  1 failed
+    tests/shell.spec.ts:460:1 › account target is measured after a delayed linked stylesheet ───────
+(node:36893) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+tests/shell.spec.ts:460:1 › account target is measured after a delayed linked stylesheet
+copy browser fixture /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py

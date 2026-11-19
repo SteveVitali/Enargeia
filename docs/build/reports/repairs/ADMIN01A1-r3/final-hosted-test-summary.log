@@ -1,0 +1,3 @@
+check	Test (PostgreSQL 18 service)	2026-11-19T01:37:39.9079339Z ======================= 1977 passed in 211.47s (0:03:31) =======================
+check	Test (PostgreSQL 18 service)	2026-11-19T01:37:40.7419764Z ℹ pass 29
+check	Test (PostgreSQL 18 service)	2026-11-19T01:38:02.4913924Z   4 passed (21.1s)

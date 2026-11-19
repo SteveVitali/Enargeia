@@ -1,0 +1,20 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/foundation/fund03/identity.py
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_authenticator_and_current_context_share_inclusive_idle_deadline[0] ____
+tests/engine/admin/admin01a1/test_owner_eligibility.py:570: in test_authenticator_and_current_context_share_inclusive_idle_deadline
+    a.authenticate_session(grant.secret, now)
+engine/foundation/fund03/identity.py:590: in authenticate_session
+    return self._authenticate(session_secret, SESSION, _utc(now))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/foundation/fund03/identity.py:945: in _authenticate
+    cred.last_seen_at = now
+    ^^^^^^^^^^^^^^^^^
+tests/engine/admin/admin01a1/test_owner_eligibility.py:39: in before_write
+    forbid()
+tests/engine/admin/admin01a1/test_owner_eligibility.py:30: in forbid
+    pytest.fail("ineligible owner reached forbidden effect")
+E   Failed: ineligible owner reached forbidden effect
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_owner_eligibility.py::test_authenticator_and_current_context_share_inclusive_idle_deadline[0]
+1 failed, 2 passed, 59 deselected in 8.85s

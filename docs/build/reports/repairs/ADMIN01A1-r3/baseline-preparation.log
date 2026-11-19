@@ -1,0 +1,1 @@
+Static, 2027ee24. No standalone generation preparation or common exact proof lookup. _advance is effectful. Fresh _redeemable has digests_equal; _wire_challenge lacks it. No full vulnerable ordinary reset or receipt replay was run for R3-01 or R3-02.

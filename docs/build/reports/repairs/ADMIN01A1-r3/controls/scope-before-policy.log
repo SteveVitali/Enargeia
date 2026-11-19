@@ -1,0 +1,13 @@
+copy imports /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/__init__.py /private/tmp/enargeia-admin01a1-repair3-20261119T002757Z/validation/engine/admin/admin01a1/reader.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_unknown_epoch_cannot_disclose_an_inaccessible_subject __________
+tests/engine/admin/admin01a1/test_reader.py:728: in test_unknown_epoch_cannot_disclose_an_inaccessible_subject
+    assert response.status_code == 404 and response.json()["code"] == "absent"
+E   assert (503 == 404)
+E    +  where 503 = <JsonResponse status_code=503, "application/problem+json">.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Service Unavailable: /workbench/registration
+=========================== short test summary info ============================
+FAILED tests/engine/admin/admin01a1/test_reader.py::test_unknown_epoch_cannot_disclose_an_inaccessible_subject
+1 failed, 96 deselected in 3.03s

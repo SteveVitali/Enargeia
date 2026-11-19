@@ -1,0 +1,29 @@
+uv run pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/stevenvitali/Enargeia
+configfile: pyproject.toml
+testpaths: tests
+collected 1977 items
+
+tests/engine/admin/admin01a1/test_catalog.py .................           [  0%]
+tests/engine/admin/admin01a1/test_mount.py ............................. [  2%]
+...................                                                      [  3%]
+tests/engine/admin/admin01a1/test_owner_eligibility.py ................. [  4%]
+.............................................                            [  6%]
+tests/engine/admin/admin01a1/test_reader.py ............................ [  7%]
+.....................................................................    [ 11%]
+tests/engine/data/data00f0/test_adapter.py ............................. [ 12%]
+..                                                                       [ 12%]
+tests/engine/data/data00f0/test_companion.py .............               [ 13%]
+tests/engine/data/data00f0/test_consumers.py ........................... [ 14%]
+.............                                                            [ 15%]
+tests/engine/data/data00f0/test_e1_repairs.py .......................... [ 16%]
+............                                                             [ 17%]
+tests/engine/data/data00f0/test_registry.py ...............              [ 18%]
+tests/engine/data/data00f0/test_repair01c_final_recheck.py ............. [ 18%]
+....                                                                     [ 19%]
+tests/engine/data/data00f0/test_repair01c_recheck.py ................... [ 20%]
+.......                                                                  [ 20%]
+tests/engine/data/data00f0/test_repair01c_second_audit.py .............. [ 21%]
+make: *** [test] Error 143
