@@ -738,3 +738,49 @@ def test_missing_policy_epoch_is_unavailable_after_exact_binding(reader, monkeyp
     )
     response = get()
     assert response.status_code == 503 and response.json()["code"] == "current_authority_unknown"
+
+
+@pytest.mark.parametrize("field", ["policy_permits", "lineage_complete", "retention_permits"])
+@pytest.mark.parametrize(
+    "boundary", ["initial", "other_realm", "buffered", "first_chunk", "later_chunk"]
+)
+def test_missing_policy_fact_refuses_before_lookup_or_release(reader, monkeypatch, field, boundary):
+    from engine.admin.admin01a1 import reader as production
+
+    provider, get = reader
+    if boundary == "other_realm":
+        provider.scope = replace(provider.scope, realm="unrelated")
+
+    def lose_fact():
+        object.__delattr__(provider.scope, field)
+        monkeypatch.setattr(
+            provider, "visible_capabilities", lambda *_: pytest.fail("lookup reached")
+        )
+
+    if boundary in ("first_chunk", "later_chunk"):
+        monkeypatch.setattr(
+            production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64)
+        )
+        chunks = iter(get().streaming_content)
+        if boundary == "later_chunk":
+            assert len(next(chunks)) == 64
+        lose_fact()
+        assert next(chunks, None) is None
+        return
+    if boundary == "buffered":
+        response = production.RegistrationRead.response
+
+        def before_response(read):
+            lose_fact()
+            return response(read)
+
+        monkeypatch.setattr(production.RegistrationRead, "response", before_response)
+    else:
+        lose_fact()
+    refused = get()
+    expected = (404, "absent") if boundary == "other_realm" else (503, "current_authority_unknown")
+    assert (refused.status_code, refused.json()["code"]) == expected
+    assert (
+        refused.headers["Content-Type"] == "application/problem+json"
+        and "items" not in refused.json()
+    )

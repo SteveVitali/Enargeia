@@ -175,13 +175,19 @@ async function readJSON(
   response: Response,
   current: () => void,
   maximum: number,
+  authorityEvents?: EventTarget,
 ): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) throw new ReadError(502, "Missing response body.");
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const parts: string[] = [];
   let bytes = 0;
+  const cancel = () => {
+    void reader.cancel().catch(() => undefined);
+  };
+  authorityEvents?.addEventListener("change", cancel);
   try {
+    current();
     while (true) {
       const chunk = await reader.read();
       current();
@@ -197,8 +203,44 @@ async function readJSON(
     await reader.cancel().catch(() => undefined);
     throw error;
   } finally {
+    authorityEvents?.removeEventListener("change", cancel);
     reader.releaseLock();
   }
+}
+
+function mediaType(response: Response): string | undefined {
+  return response.headers
+    .get("Content-Type")
+    ?.split(";")[0]
+    ?.trim()
+    .toLowerCase();
+}
+
+async function refusal(
+  response: Response,
+  current: () => void,
+  maximum: number,
+  scopeLost: boolean,
+  authorityEvents?: EventTarget,
+): Promise<ReadError> {
+  const after = retryDelay(response.headers.get("Retry-After"), Date.now());
+  if (mediaType(response) === capabilityRead.problem) {
+    let body: unknown;
+    try {
+      body = await readJSON(response, current, maximum, authorityEvents);
+    } catch (error) {
+      current();
+      if (!scopeLost) throw error;
+    }
+    current();
+    if (isProblem(body) && body.status === response.status)
+      return new ReadError(response.status, body.code, after, body);
+  }
+  return new ReadError(
+    scopeLost ? response.status : 502,
+    "Read refused.",
+    after,
+  );
 }
 
 export interface ReadObservation {
@@ -269,17 +311,33 @@ export class WorkbenchClient {
     this.observations.clear();
     this.cache.clear();
   }
+  private invalidateRegistration(): void {
+    const hasDependents =
+      this.policyEpoch !== undefined ||
+      this.registrations.size > 0 ||
+      this.pages.size > 0;
+    this.retireReads();
+    this.policyEpoch = undefined;
+    if (hasDependents) this.authorityEvents.dispatchEvent(new Event("change"));
+  }
   close(): void {
-    this.reset("", "");
+    if (!this.stopped) this.reset("", "");
   }
 
   registration(fresh = false): Promise<Registration> {
-    if (fresh) this.retireReads();
     const binding = this.binding;
-    if (!binding?.stage || !binding.version)
+    if (
+      typeof binding?.stage !== "string" ||
+      !binding.stage ||
+      typeof binding.version !== "string" ||
+      !binding.version
+    ) {
+      this.invalidateRegistration();
       return Promise.reject(
         new ReadError(503, "Registration binding unavailable."),
       );
+    }
+    if (fresh) this.retireReads();
     return this.share(
       this.registrations,
       "/workbench/registration",
@@ -354,7 +412,7 @@ export class WorkbenchClient {
     const maximum = registration ? 2 * 1024 * 1024 : 1024 * 1024;
     const losesScope = (status: number) =>
       [401, 403, 503].includes(status) || (registration && status === 404);
-    let result: { body: T; info: ReadObservation };
+    let result: { body: T; info: ReadObservation } | { refused: Response };
     try {
       result = await this.cache.fetchQuery({
         queryKey: [version, this.scope, path],
@@ -372,36 +430,15 @@ export class WorkbenchClient {
             signal,
           });
           current();
-          const media = response.headers
-            .get("Content-Type")
-            ?.split(";")[0]
-            ?.trim()
-            .toLowerCase();
-          const stop = losesScope(response.status);
-          if (!response.ok) {
-            const after = retryDelay(
-              response.headers.get("Retry-After"),
-              Date.now(),
-            );
-            if (media === capabilityRead.problem) {
-              let body: unknown;
-              try {
-                body = await readJSON(response, current, maximum);
-              } catch (error) {
-                if (stop)
-                  throw new ReadError(response.status, "Read refused.", after);
-                throw error;
-              }
-              if (isProblem(body) && body.status === response.status)
-                throw new ReadError(response.status, body.code, after, body);
-            }
-            throw new ReadError(
-              stop ? response.status : 502,
-              "Read refused.",
-              after,
-            );
-          }
-          if (media !== capabilityRead.response || response.status !== 200)
+          // Leave the query before retiring it, so cancellation cannot erase its Problem.
+          if (!response.ok && losesScope(response.status))
+            return { refused: response };
+          if (!response.ok)
+            throw await refusal(response, current, maximum, false);
+          if (
+            mediaType(response) !== capabilityRead.response ||
+            response.status !== 200
+          )
             throw new ReadError(502, "Unexpected read response.");
           const body = await readJSON(response, current, maximum);
           current();
@@ -426,10 +463,32 @@ export class WorkbenchClient {
     } catch (error) {
       current();
       if (error instanceof ReadError && losesScope(error.status)) this.close();
-      else if (registration) this.retireReads();
+      else if (registration) {
+        // A subscriber can replace the session during the synchronous notification.
+        version++;
+        this.invalidateRegistration();
+        current();
+      }
       throw error;
     }
     current();
+    if ("refused" in result) {
+      const closedSession = session + 1;
+      this.close();
+      const sameRefusal = () => {
+        if (this.session !== closedSession)
+          throw new ReadError(401, "Session or realm changed.");
+      };
+      const error = await refusal(
+        result.refused,
+        sameRefusal,
+        maximum,
+        true,
+        this.authorityEvents,
+      );
+      sameRefusal();
+      throw error;
+    }
     if (result.body.policy_epoch !== this.policyEpoch) {
       const previous = this.policyEpoch;
       this.retireReads();
