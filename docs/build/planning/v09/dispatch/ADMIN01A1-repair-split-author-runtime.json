@@ -1,0 +1,35 @@
+{
+  "at_preparation": "2026-11-19T05:25:32Z",
+  "control_dir": "/tmp/enargeia-admin01a1-repair-split-author-20261119T052532Z",
+  "workspace": "/Users/stevenvitali/Enargeia",
+  "model": "gpt-6.2-astra",
+  "full_run_stop_limit": 700000,
+  "context_window": 872000,
+  "role": "ADMIN01A1 scoped repair split author",
+  "phase": "runtime attested; candidate writes after validated committed pushed release",
+  "actual_window_attestation_pending": false,
+  "coordinator_harness": "codex-desktop/model-not-exposed/coordinator",
+  "admission_total": 592048,
+  "runtime_attestation": {
+    "at": "2026-11-19T05:35:45Z",
+    "startup": {
+      "at": "2026-11-19T05:34:53Z",
+      "cwd": "/Users/stevenvitali/Enargeia",
+      "head": "3d652276d4920edf18d2376b865ae5c4ec463bd1",
+      "branch": "stevenvitali/enargeia-v09-admin01a-r2",
+      "requested_model": "gpt-6.2-astra",
+      "requested_effort": "high",
+      "requested_window": 872000,
+      "reported_model": "gpt-6.2-astra",
+      "reported_effort": "high",
+      "reported_window": 828400,
+      "thread_id": "01a1f24c-98fb-7430-a4b2-857589e0c420",
+      "server_model_effort_independently_verified": false,
+      "full_run_stop_limit": 700000
+    },
+    "effective_window": 828400,
+    "peak_observed": 58335,
+    "disk_available_bytes": 9243549696,
+    "server_model_effort_independently_verified": false
+  }
+}

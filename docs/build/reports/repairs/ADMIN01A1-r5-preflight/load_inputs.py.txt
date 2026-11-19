@@ -1,0 +1,49 @@
+from pathlib import Path
+import json, subprocess, sys
+root=Path.cwd()
+d=Path(__file__).parent
+sys.path.insert(0,str(root/'docs/build/planning/v09/admin01a-split'))
+import inputs as i, current_inputs as c, registry_inputs as r, smaller_inputs as s
+i.check()
+split=Path('docs/build/planning/v09/admin01a-split')
+review=Path('docs/build/reports/reviews/ADMIN01A1-r6')
+groups={}
+def add(group,key,value):
+    groups.setdefault(group,[]).append((str(key),value if isinstance(value,str) else r.raw(value)))
+def file(group,path):
+    add(group,path,Path(path).read_text())
+for p in ['normative.json','prose.md']: file('source',i.PACKET/p)
+for k in ('requirements.json','requirements-owner.json'): add('source',k,i.requirements('A1',k))
+add('source','contribution-A1',i.contribution_clauses('A1'))
+for k,v in s.account_clauses().items(): add('source',k,v)
+add('source','seven original forms',s.account_shapes(s.ACCOUNT_OPS))
+sem=r.semantic_registration()
+for k in ['http_source_associations_and_interpreted_rules','bootstrap']: add('source',k,sem.pop(k))
+add('source','semantic_registration',sem)
+add('source','H6',c.select(s.H6,s.H6_HEADINGS))
+for path,heads in [(r.DESIGN/'10_admin_api.md',('4. Permission and current-state model','17. Grouped review correction: actual editable and inspectable domains')),(r.DESIGN/'E201-corrections.md',('R3 — capability discovery equality','R4 — exact permission and independence closure'))]:
+    add('source',path,c.select(path,heads))
+for p in ['coverage.md','check_accounts.py','check_envelopes.py','registry_inputs.py']: file('source',split/p)
+for num in ['008','009','014','015','022','023','024','025','026','027','028','029','030','031','032','033','034','035','036','037','038','039','040']:
+    file('adr',next(Path('docs/adr').glob('ADR-'+num+'-*')))
+for p in ['pyproject.toml','tests/test_harness_config.py','engine/foundation/fund03/authorization.py','engine/foundation/fund03/browser.py','engine/foundation/fund03/catalog.py','engine/foundation/fund03/context.py','engine/foundation/fund03/passwords.py','tests/engine/foundation/fund03/test_identity.py','tests/engine/foundation/fund03/conftest.py','tests/engine/foundation/fund03/test_browser.py','tests/engine/foundation/fund03/test_authorization.py']:
+    file('product',p)
+for k,v in c.identity_inputs().items():
+    if k.startswith(('amend01','FUND03 original independent')): add('product',k,v)
+add('product','FUND04 ports',c.symbols('engine/foundation/fund04/evaluate.py','PolicySource UseRequest gate release_policy'))
+rows=json.loads((d/'admission.json').read_bytes())['actual_additional_items']
+for row in rows:
+    p=Path(row['source'])
+    if p.parts[:3]==review.parts[:3] and p.parent in (review,review/'reviewer-probes'):
+        if p.name in ('artifacts.json','pg-selection.log','original-findings.md','coordinator.md','verification-summary.json','reconciliation.md','final.md','coverage.md','review.md'): continue
+        file('r6',p)
+    elif p.parts[0] in ('engine','tests','frontend','tools','.github','.node-version','.gitignore'):file('product',p)
+paths=subprocess.check_output(['git','diff','--name-only','4fa511c3..28c5fdad','--','engine','tests','frontend'],text=True).splitlines()
+add('diff','exact repair diff',subprocess.check_output(['git','diff','4fa511c3..28c5fdad','--',*paths],text=True))
+out=d/'read-pages'
+out.mkdir(exist_ok=True)
+for name,entries in groups.items():
+    blob=''.join('\nFILE '+key+'\n'+txt+'\n' for key,txt in entries)
+    for ix,n in enumerate(range(0,len(blob),17000)): (out/f'{name}-{ix:02}.txt').write_text(blob[n:n+17000])
+    print(name,len(blob),(len(blob)+16999)//17000)
+print('diff paths:',len(paths))
