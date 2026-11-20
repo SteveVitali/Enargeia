@@ -20,7 +20,7 @@ from engine.foundation.fund03.context import SecurityContext
 from engine.foundation.fund03.identity import SafeFailure
 from engine.foundation.fund03.opaque import new_identifier
 
-from .account_contract import account_operations
+from .account_contract import account_operations, valid_signup_reference
 from .routes import BINDINGS, MODULES
 from .runtime import Runtime
 from .terms import FIXTURE_TERMS, TERMS_TEXT
@@ -155,6 +155,8 @@ def _terms(value: str, rt: Runtime) -> tuple[str, str, str, str]:
         or any(char not in "0123456789abcdef" for char in digest)
     ):
         raise SafeFailure("current_authority_unavailable", 503)
+    if not valid_signup_reference(ref):
+        raise SafeFailure("invalid_request", 400)
     keys = ("kind", "id", "version", "digest")
     if ref != dict(zip(keys, rt.terms, strict=True)):
         raise SafeFailure("proof_required", 403)

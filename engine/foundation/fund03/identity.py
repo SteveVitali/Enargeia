@@ -47,6 +47,7 @@ ADVANCING: Final = frozenset(
     {"revoke_key", "change_password", "change_email", "suspend", "close", "request_erasure"}
 )
 UNSUPPORTED_ACTIONS: Final = frozenset({"change_mfa", "change_membership"})
+ACCOUNT_ACTIONS: Final = ADVANCING | UNSUPPORTED_ACTIONS | {"issue_key"}
 
 
 class SafeFailure(Exception):
@@ -816,6 +817,14 @@ class IdentityAuthority:
             if not _generation(expected_auth_generation) or not _generation(
                 expected_principal_generation
             ):
+                raise _refuse("invalid_request", 400)
+            if (
+                type(idempotency_key) is not str
+                or not 1 <= len(idempotency_key) <= 256
+                or any(0xD800 <= ord(char) <= 0xDFFF for char in idempotency_key)
+            ):
+                raise _refuse("invalid_request", 400)
+            if type(action) is not str or action not in ACCOUNT_ACTIONS:
                 raise _refuse("invalid_request", 400)
             action_key = (context.principal_id, idempotency_key)
             prior = self._actions.get(action_key)

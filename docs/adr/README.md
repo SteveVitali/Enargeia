@@ -58,3 +58,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-050](ADR-050-resource-freshness-across-visibility-events.md) | Scope visibility refresh to the physical read | REPAIR01D | Proposed, pending independent review |
 | [ADR-051](ADR-051-capability-query-identity.md) | One resource identity for equivalent capability queries | REPAIR01D | Proposed, pending independent review |
 | [ADR-052](ADR-052-account-and-registration-error-contracts.md) | Registration dependency failures and malformed account inputs | REPAIR01D | Proposed, pending independent recheck |
+| [ADR-053](ADR-053-account-input-and-snapshot-domains.md) | Identity snapshot failures and account input domains | REPAIR01D | Proposed, pending independent recheck |

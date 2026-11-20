@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-20T07:52:35Z",
+  "head": "4514775beb1dfe29df7263a91812ab7c9a666fd5",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "base": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "effective_window": 828400,
+  "server_identity_independently_verified": false,
+  "peak": 60455,
+  "policy_sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+  "input_validation": {
+    "files": 93,
+    "inventory_aliases_provenance": "verified",
+    "admission_sha256": "d072f73aecaf0884522a2af6fa76eae5dcf491d65971fa8f5ff23b182818b5b0",
+    "changed_code": [
+      "engine/admin/admin01a1/accounts.py",
+      "engine/admin/admin01a1/reader.py",
+      "engine/foundation/fund03/identity.py",
+      "tests/engine/admin/admin01a1/test_mount.py",
+      "tests/engine/admin/admin01a1/test_reader.py",
+      "tests/engine/foundation/fund03/test_generation_transitions.py"
+    ],
+    "admitted_tokens": 442628,
+    "ceiling": 700000
+  },
+  "resources": {
+    "free_bytes": 21202944000,
+    "minimum": 10737418240,
+    "environment_budget": 2147483648,
+    "default_scratch": 268435456,
+    "default_output": 16777216
+  },
+  "independence": "Admission displayed historical evidence filenames from name-only diff. No historical file contents, rationale, claims or findings opened. Source snippets and checklist inspected during provenance validation. Awaiting allow-review."
+}

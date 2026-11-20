@@ -154,7 +154,11 @@ def _current(
     provider: DiscoveryProvider | None,
     now: datetime,
 ) -> GrantScope:
-    if context_problem(context, identity.current_authority(context), now):
+    snapshot = _read_dependency(identity.current_authority, context)
+    problem = context_problem(context, snapshot, now)
+    if problem is not None:
+        if problem[0] == "unavailable":
+            raise ReadFailure("current_authority_unknown", 503, "identity")
         raise ReadFailure("unauthenticated", 401, "identity")
     available = getattr(identity.control, "available", None)
     current = getattr(provider, "current", None)

@@ -114,3 +114,11 @@ On the reviewed predecessor, 21 of the 24 new repository cases failed at the int
 Clean detached lint passed. The full suite passed 2,269 Python tests, including 334 PostgreSQL cases, 101 Node tests and four Chromium tests. A separate real default fixture confirmed both its container and its newly created anonymous volume were gone. Both account-replacement journeys, F032/F034, the 1,434 three-era HTTP associations and the 21/23/44 source substitutions were verified. The first suite attempt and the corrected path configuration are recorded in the run ledger.
 
 This is author verification on draft PR 37. B51's original authentication demonstrations remain UNVERIFIED. F036/F037, the fresh affected recheck, both whole-range audits and root integration remain open. [Run and gap evidence](../runs/REPAIR01D.md)
+
+### R11 findings corrected on REPAIR01D
+
+The reader now preserves FUND03's unreadable snapshot decision and expected transport failures as a safe 503 before headers and normal stream termination after headers. Signup validates the original closed ArtifactRef before checking its declaration. Restricted AccountAction validates the key and action before replay lookup or record construction. ADR-053 documents the one authorized change to an existing assertion. Unknown `grant_admin` must raise exactly 400 `invalid_request`, with equality across eleven account stores. Known unsupported actions still return refused records.
+
+All 66 selected cases and all 49 frozen probes passed on corrected code. The final predecessor selection had 45 failures and 21 passing neighbors. Isolated classification controls failed at the intended status, stream end or stale/conflict/refusal comparison. Both genuine replacement flows passed. Clean detached lint and full tests passed with 2,334 Python (334 PostgreSQL), 101 Node and four Chromium. Separate default teardown verified live mount identity and subsequent container and volume absence. The 21/23/44 original source controls, three-era projection, F032 and F034 checks passed. Detailed evidence, attempt qualifications and AC/parent dispositions are in the REPAIR01D run ledger.
+
+F036/F037, B51's original UNVERIFIED receipts, the fresh affected recheck, whole-repair and blind whole-A1 audits and root integration remain open. Draft PR 37 retains the parent quality hold.

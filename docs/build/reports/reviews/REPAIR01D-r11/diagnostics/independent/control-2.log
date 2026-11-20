@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_signup_terms_conversion_uses_the_safe_form_error _____________
+../../locked/worktree/tests/engine/admin/admin01a1/test_mount.py:565: in test_signup_terms_conversion_uses_the_safe_form_error
+    assert malformed.status_code == 400
+E   assert 403 == 400
+E    +  where 403 = <HttpResponse status_code=403, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+=========================== short test summary info ============================
+FAILED ../../locked/worktree/tests/engine/admin/admin01a1/test_mount.py::test_signup_terms_conversion_uses_the_safe_form_error
+1 failed in 0.22s

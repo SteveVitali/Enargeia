@@ -1,0 +1,31 @@
+Using CPython 3.13.18
+Creating virtual environment at: .venv
+Resolved 26 packages in 8ms
+   Building enargeia-engine @ file:///private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree
+      Built enargeia-engine @ file:///private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree
+Prepared 1 package in 451ms
+Installed 24 packages in 203ms
+ + asgiref==3.13.0
+ + ast-serialize==0.13.1
+ + attrs==26.1.0
+ + django==5.2.19
+ + enargeia-engine==0.0.0 (from file:///private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree)
+ + iniconfig==2.3.1
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + librt==0.16.0
+ + mypy==2.4.1
+ + mypy-extensions==1.2.0
+ + packaging==26.3
+ + pathspec==1.1.1
+ + pluggy==1.7.0
+ + psycopg==3.3.8
+ + psycopg-binary==3.3.8
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + referencing==0.37.0
+ + regress==2026.9.1
+ + rpds-py==2026.9.1
+ + ruff==0.17.5
+ + sqlparse==0.6.1
+ + typing-extensions==4.16.0

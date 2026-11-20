@@ -1,0 +1,80 @@
+F..FFF..                                                                 [100%]
+=================================== FAILURES ===================================
+E   AssertionError: ('unreadable', 401, 503)
+    assert 401 == 503
+     +  where 401 = <JsonResponse status_code=401, "application/problem+json">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Unauthorized: /workbench/registration
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_current_evidence.py:28: AssertionError: ('unreadable', 401, 503)
+E   AssertionError: ('unreadable-and-revoked', 401, 503)
+    assert 401 == 503
+     +  where 401 = <JsonResponse status_code=401, "application/problem+json">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Unauthorized: /workbench/registration
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_current_evidence.py:28: AssertionError: ('unreadable-and-revoked', 401, 503)
+E   AssertionError: ('timeout', 500, 503)
+    assert 500 == 503
+     +  where 500 = <HttpResponseServerError status_code=500, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/engine/admin/admin01a1/reader.py", line 247, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/engine/admin/admin01a1/reader.py", line 157, in _current
+    if context_problem(context, identity.current_authority(context), now):
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_current_evidence.py", line 16, in lookup
+    if mode=='timeout': raise TimeoutError('current state temporarily unavailable')
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: current state temporarily unavailable
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_current_evidence.py:28: AssertionError: ('timeout', 500, 503)
+E   AssertionError: ('connection', 500, 503)
+    assert 500 == 503
+     +  where 500 = <HttpResponseServerError status_code=500, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/engine/admin/admin01a1/reader.py", line 247, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/engine/admin/admin01a1/reader.py", line 157, in _current
+    if context_problem(context, identity.current_authority(context), now):
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_current_evidence.py", line 17, in lookup
+    if mode=='connection': raise ConnectionRefusedError('current state temporarily unavailable')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionRefusedError: current state temporarily unavailable
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_current_evidence.py:28: AssertionError: ('connection', 500, 503)
+=========================== short test summary info ============================
+FAILED ::test_public_owner_read_classification[unreadable] - AssertionError: ...
+FAILED ::test_public_owner_read_classification[unreadable-and-revoked] - Asse...
+FAILED ::test_public_owner_read_classification[timeout] - AssertionError: ('t...
+FAILED ::test_public_owner_read_classification[connection] - AssertionError: ...
+4 failed, 4 passed in 8.58s
