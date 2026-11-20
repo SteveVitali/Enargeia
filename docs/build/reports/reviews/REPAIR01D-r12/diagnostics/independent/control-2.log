@@ -1,0 +1,11 @@
+imported product from /private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/temporary-copy
+F
+=================================== FAILURES ===================================
+E   assert 403 == 400
+     +  where 403 = <HttpResponse status_code=403, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/test_interfaces.py:114: assert 403 == 400
+=========================== short test summary info ============================
+FAILED test_interfaces.py::test_form_boundary[string-400] - assert 403 == 400
+1 failed in 1.08s

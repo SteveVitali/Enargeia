@@ -1,0 +1,33 @@
+imported product from /private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/locked/checkout
+.......F.F..........FF.............
+=================================== FAILURES ===================================
+E   AssertionError: assert (503, 'curren...rity_unknown') == (401, 'unauthenticated')
+      
+      At index 0 diff: 503 != 401
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Service Unavailable: /workbench/registration
+/private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/test_interfaces.py:38: AssertionError: assert (503, 'curren...rity_unknown') == (401, 'unauthenticated')
+E   AssertionError: assert (503, 'curren...rity_unknown') == (401, 'unauthenticated')
+      
+      At index 0 diff: 503 != 401
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Service Unavailable: /workbench/registration
+/private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/test_interfaces.py:38: AssertionError: assert (503, 'curren...rity_unknown') == (401, 'unauthenticated')
+E   assert 403 == 503
+     +  where 403 = <HttpResponse status_code=403, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/test_interfaces.py:114: assert 403 == 503
+E   assert 403 == 503
+     +  where 403 = <HttpResponse status_code=403, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/test_interfaces.py:114: assert 403 == 503
+=========================== short test summary info ============================
+FAILED test_interfaces.py::test_snapshot_response[timeout-expired] - Assertio...
+FAILED test_interfaces.py::test_snapshot_response[connection-expired] - Asser...
+FAILED test_interfaces.py::test_form_boundary[bad-config-id-503] - assert 403...
+FAILED test_interfaces.py::test_form_boundary[bad-config-version-503] - asser...
+4 failed, 31 passed in 3.39s

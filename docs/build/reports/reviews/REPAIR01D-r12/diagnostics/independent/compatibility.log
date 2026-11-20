@@ -1,0 +1,14 @@
+imported product from /private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/locked/checkout
+F
+=================================== FAILURES ===================================
+___________________________ test_original_assertions ___________________________
+test_compatibility.py:17: in test_original_assertions
+    env[name](authority,owner)
+baseline/tests/engine/foundation/fund03/test_identity.py:229: in test_account_actions_commit_once_conflict_on_stale_generation
+    ???
+../locked/checkout/engine/foundation/fund03/identity.py:828: in apply_account_action
+    raise _refuse("invalid_request", 400)
+E   engine.foundation.fund03.identity.SafeFailure: invalid_request
+=========================== short test summary info ============================
+FAILED test_compatibility.py::test_original_assertions - engine.foundation.fu...
+1 failed in 0.99s

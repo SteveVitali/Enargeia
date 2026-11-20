@@ -1,0 +1,5 @@
+1 test_snapshot_initial[result] 401 exit 1
+2 test_form_boundary[string-400] 403 == 400 exit 1
+3 test_restricted_surface[empty-key-400] 'conflict' == '400' exit 1
+4 test_restricted_surface[unknown-400] 'refused' == '400' exit 1
+5 test_restricted_surface[false-400] 'conflict' == '400' exit 1

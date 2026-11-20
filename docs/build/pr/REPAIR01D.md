@@ -122,3 +122,13 @@ The reader now preserves FUND03's unreadable snapshot decision and expected tran
 All 66 selected cases and all 49 frozen probes passed on corrected code. The final predecessor selection had 45 failures and 21 passing neighbors. Isolated classification controls failed at the intended status, stream end or stale/conflict/refusal comparison. Both genuine replacement flows passed. Clean detached lint and full tests passed with 2,334 Python (334 PostgreSQL), 101 Node and four Chromium. Separate default teardown verified live mount identity and subsequent container and volume absence. The 21/23/44 original source controls, three-era projection, F032 and F034 checks passed. Detailed evidence, attempt qualifications and AC/parent dispositions are in the REPAIR01D run ledger.
 
 F036/F037, B51's original UNVERIFIED receipts, the fresh affected recheck, whole-repair and blind whole-A1 audits and root integration remain open. Draft PR 37 retains the parent quality hold.
+
+## R12 correction of registration and signup errors
+
+An expired session now receives the same 401 whether the identity snapshot reports an outage or raises a timeout or connection error. A live session with unknown authority receives 503. An unusable server privacy-terms declaration now produces 503 when a user posts valid input or submits the rendered form unchanged. The existing 400, 403 and 202 cases retain their distinct meanings. See ADR-054 and the final R12 section in the REPAIR01D run ledger.
+
+All 69 new regression cases passed. On the predecessor, 21 failed and 48 passed. Five import-verified classification controls produced ten intended failed comparisons and six passes on unaffected neighbors. The preserved R12 probes passed 40/41. One stops before POST because it assumes that the form contains the server's malformed ID. The form now emits JSON null when the declaration is unusable. The maintained regression posts that form and verifies the private 503 and empty account and delivery stores.
+
+Clean detached lint passed. Full tests passed 2,403 Python cases including 334 PostgreSQL, 101 Node and four Chromium. Both ordinary reset and restricted replacement reached a newly authorized registration after the stale session was refused. The separate default PostgreSQL teardown confirmed the new container and its anonymous volume were gone. The three-era comparison, 21/23/44 substitution checks and F032/F034 checks passed. All original maintained assertions, source pins and prior review bytes were conserved in this correction.
+
+Draft PR 37 retains D-REPAIR01D-1, B51/F037 and the parent quality hold. The fresh independent recheck, whole-repair audit, blind whole-A1 audit, F036 disposition and final integration remain with the coordinator.

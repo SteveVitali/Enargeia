@@ -7,7 +7,7 @@ from datetime import datetime
 from functools import partial
 from typing import Any, Protocol
 
-from engine.foundation.fund03.authorization import context_problem
+from engine.foundation.fund03.authorization import CurrentAuthority, context_problem
 from engine.foundation.fund03.catalog import LIMITS, OWNING_COMMAND, authoring_permission
 from engine.foundation.fund03.context import SecurityContext
 from engine.foundation.fund03.identity import IdentityAuthority
@@ -15,6 +15,7 @@ from engine.foundation.fund03.identity import IdentityAuthority
 from .catalog import Operation, catalog
 
 _MISSING = object()
+_DEPENDENCY_ERRORS = (TimeoutError, ConnectionError)
 
 
 class ReadFailure(Exception):
@@ -74,7 +75,7 @@ class DiscoveryProvider(Protocol):
 def _read_dependency[T, **P](lookup: Callable[P, T], /, *args: P.args, **kwargs: P.kwargs) -> T:
     try:
         return lookup(*args, **kwargs)
-    except (TimeoutError, ConnectionError) as error:
+    except _DEPENDENCY_ERRORS as error:
         raise ReadFailure("current_authority_unknown", 503, "dependency") from error
 
 
@@ -154,12 +155,17 @@ def _current(
     provider: DiscoveryProvider | None,
     now: datetime,
 ) -> GrantScope:
-    snapshot = _read_dependency(identity.current_authority, context)
+    cause = None
+    try:
+        snapshot = identity.current_authority(context)
+    except _DEPENDENCY_ERRORS as error:
+        snapshot = CurrentAuthority(readable=False)
+        cause = error
     problem = context_problem(context, snapshot, now)
     if problem is not None:
         if problem[0] == "unavailable":
-            raise ReadFailure("current_authority_unknown", 503, "identity")
-        raise ReadFailure("unauthenticated", 401, "identity")
+            raise ReadFailure("current_authority_unknown", 503, "identity") from cause
+        raise ReadFailure("unauthenticated", 401, "identity") from cause
     available = getattr(identity.control, "available", None)
     current = getattr(provider, "current", None)
     if (

@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-20T08:50:22Z",
+  "head": "66e62a1667bef6902201013467338d0d6d81a3f6",
+  "base": "4514775beb1dfe29df7263a91812ab7c9a666fd5",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "status": "ready for coordinator release",
+  "policy": {
+    "path": "/Users/stevenvitali/.codex/AGENTS.md",
+    "bytes": 5460,
+    "sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+    "custom_dispatch_policy": "ready"
+  },
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "effective_window": 828400,
+  "peak": 46336,
+  "server_identity_independently_verified": false,
+  "free_bytes": 27418042368,
+  "guard_min_free": 10737418240,
+  "guard_ceiling": 2147483648,
+  "admission_total": 444828,
+  "admission_sha256": "b2a3fb504cb171626f930fcd55f169a564f24beb706754353c608c65cc0c5708",
+  "input_count": 97,
+  "provenance": {
+    "linked source": 69,
+    "git contract": 1,
+    "pinned upstream view": 18,
+    "byte ranges": 6,
+    "obligation projection": 1,
+    "git patch": 1,
+    "dispatch": 1
+  },
+  "aliases": "all direct links resolved; copied views matched donor; index and exact changed product scope verified",
+  "node": "v26.13.0",
+  "npm": "11.20.0",
+  "skills": "e981ec57d487a2c41d416672483b5a4df15b1233"
+}

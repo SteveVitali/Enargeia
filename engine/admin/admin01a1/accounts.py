@@ -135,8 +135,16 @@ def _operation(request: Any, rt: Runtime) -> tuple[str, dict[str, str]]:
     return operation, data
 
 
+def _declared_reference(terms: tuple[str, str, str, str] | None) -> dict[str, str] | None:
+    if not isinstance(terms, tuple) or len(terms) != 4:
+        return None
+    ref = dict(zip(("kind", "id", "version", "digest"), terms, strict=True))
+    return ref if valid_signup_reference(ref) and ref["kind"] == "privacy_terms" else None
+
+
 def _terms(value: str, rt: Runtime) -> tuple[str, str, str, str]:
-    if rt.terms is None:
+    terms = rt.terms
+    if terms is None:
         raise SafeFailure("current_authority_unavailable", 503)
     from engine.data.data00f0 import InstanceError, json_instance
     from engine.foundation.fund02 import parse
@@ -146,21 +154,14 @@ def _terms(value: str, rt: Runtime) -> tuple[str, str, str, str]:
         ref = json_instance(parse(value.encode()))
     except (CodecError, InstanceError, ValueError, UnicodeError):
         raise SafeFailure("invalid_request", 400) from None
-    kind, ident, version, digest = rt.terms
-    if (
-        kind != "privacy_terms"
-        or not all(isinstance(s, str) and 1 <= len(s) <= 256 for s in (ident, version))
-        or not isinstance(digest, str)
-        or len(digest) != 64
-        or any(char not in "0123456789abcdef" for char in digest)
-    ):
+    declaration = _declared_reference(terms)
+    if declaration is None:
         raise SafeFailure("current_authority_unavailable", 503)
     if not valid_signup_reference(ref):
         raise SafeFailure("invalid_request", 400)
-    keys = ("kind", "id", "version", "digest")
-    if ref != dict(zip(keys, rt.terms, strict=True)):
+    if ref != declaration:
         raise SafeFailure("proof_required", 403)
-    return rt.terms
+    return terms
 
 
 def act(request: Any, rt: Runtime) -> tuple[str, dict[str, Any], int]:
@@ -248,14 +249,11 @@ def form_data(request: Any, rt: Runtime) -> dict[str, Any]:
     path = request.path_info
     if not path.startswith("/workbench/"):
         preauth(request)
-    current_terms = (
-        json.dumps(dict(zip(("kind", "id", "version", "digest"), rt.terms, strict=True)))
-        if rt.terms
-        else ""
-    )
     return {
         "path": path,
-        "terms_ref": current_terms,
+        # JSON null carries no declaration. Its unedited submission reaches the
+        # configuration check after parsing, including when settings change mid-form.
+        "terms_ref": json.dumps(_declared_reference(rt.terms)),
         "terms_text": TERMS_TEXT if rt.terms == FIXTURE_TERMS else "",
         "request_key": secrets.token_urlsafe(24),
         "request_intent": intent(request, "requestRecovery") if path == "/recover" else "",
