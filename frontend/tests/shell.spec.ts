@@ -12,6 +12,7 @@ import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import axe from "axe-core";
 import { checkRegistrationPresentation } from "./registration-presentation.ts";
+import { checkSignInLayout } from "./signin-reflow.ts";
 
 declare global {
   interface Window {
@@ -886,11 +887,49 @@ for (const journey of [
         expect(new URL(holder.url()).searchParams.get("next")).toBe(
           "/workbench/evaluation",
         );
+        await checkSignInLayout(sibling, "form");
         await sibling.getByLabel("Email").fill(mailbox);
+        await enterPassword(sibling, "Password", randomUUID());
+        const [failure] = await Promise.all([
+          sibling.waitForResponse(
+            (response) =>
+              response.request().isNavigationRequest() &&
+              response.request().method() === "POST" &&
+              new URL(response.url()).pathname === "/signin",
+          ),
+          sibling.getByRole("button", { name: "Sign in", exact: true }).click(),
+        ]);
+        expect(failure.status()).toBe(401);
+        const label = (await failure.text()).match(
+          /Request ID: req_[0-9a-f]{32}(?=<)/,
+        )?.[0];
+        expect(
+          label,
+          "full generated request ID in the sign-in response",
+        ).toBeDefined();
+        const alert = sibling.getByRole("alert");
+        await expect(alert).toBeFocused();
+        await expect(alert).toHaveAttribute(
+          "data-code",
+          "authentication_failed",
+        );
+        const help = alert.getByRole("link", {
+          name: "We could not sign you in. Check your details or use account recovery.",
+        });
+        await expect(help).toHaveAttribute("href", "#account-form");
+        await checkSignInLayout(sibling, "retry", label);
+        await help.focus();
+        await sibling.keyboard.press("Enter");
+        await expect(sibling.locator("#account-form")).toBeFocused();
+        await expect(
+          sibling.getByLabel("Password", { exact: true }),
+        ).toHaveAccessibleDescription(/single-line entry/);
         await enterPassword(sibling, "Password", chosen);
         await sibling
           .getByRole("button", { name: "Sign in", exact: true })
           .click();
+        await expect(sibling.getByRole("status")).toHaveText("Signed in.");
+        await checkSignInLayout(sibling, "success");
         await sibling
           .getByRole("link", { name: "Continue to workbench" })
           .click();

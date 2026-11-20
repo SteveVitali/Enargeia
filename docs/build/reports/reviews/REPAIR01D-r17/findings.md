@@ -1,0 +1,11 @@
+# REPAIR01D affected recheck
+
+**One medium-severity accessibility finding requires correction.** At head `82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc`, the ordinary sign-in retry preserves the originating tab’s safe destination, but its error summary overflows at 320 CSS pixels with default text. This is inherited in the changed workflow. The account template already had the same request-ID span at the base and the stylesheet is byte-identical.
+
+**Location.** `engine/admin/admin01a1/templates/account.html:5` displays the request ID as a continuous string inside the error summary. The wrapping selector at `frontend/src/workbench.css:37` covers headings, paragraphs and operation lists. The error styling at line 143 leaves the identifier at normal wrapping.
+
+**Original requirement.** H6 §4, “Reflow and text” (line 88), requires long identifiers to wrap intact and rules out page-wide horizontal scroll at 320 CSS pixels. E201 §7 and the original 115/115a shell and account retry obligations carry this requirement into the account workflow. This check uses the independently required 320-pixel configuration with 16-pixel root text.
+
+**Reproduction and controls.** Open a workbench module’s sign-in form at viewport width 320. Submit an ordinary incorrect password with the real form. The server returns the generic authentication error. The three fresh request IDs in the focused reproduction produced document widths of 356, 352 and 353 pixels. The alert ended at x=304, while the request-ID span ended at x=355.52, 351.84 and 352.59. Each neutral form measured 320 pixels. Applying `overflow-wrap: anywhere` to that span in the browser restored all three documents to 320 pixels with the full identifier present. The original broader mounted probe also failed its width assertion at 360 pixels. The valid retry succeeded and retained the original module. All sixteen axe scans in that probe returned zero violations.
+
+**Disposition.** Let the request ID wrap inside the error summary and include an actual failed sign-in in the 320-pixel mounted reflow assertion. The existing browser suite’s shell reflow assertion does not cover this state. The independent result is confined to the affected account/template/client/shell interface. B51/F037 and final integration remain open.

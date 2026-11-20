@@ -64,3 +64,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-056](ADR-056-browser-password-entry-session-recovery-and-account-results.md) | Browser password entry, session recovery and account result representation | REPAIR01D | Proposed, pending independent affected recheck |
 | [ADR-057](ADR-057-module-recovery-and-native-password-entry.md) | Workbench session recovery, registration errors and native password entry | REPAIR01D | Proposed, pending affected recheck and a disposition for exact multiline entry |
 | [ADR-058](ADR-058-signin-return-and-registration-presentation.md) | Sign-in return, observable password replacements and registration presentation | REPAIR01D | Proposed, pending independent affected recheck |
+| [ADR-059](ADR-059-account-error-identifier-reflow.md) | Wrap the full request identifier in account error summaries | REPAIR01D | Proposed, pending independent affected recheck |

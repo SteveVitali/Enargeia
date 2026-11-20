@@ -1,0 +1,40 @@
+npm --prefix frontend run build
+
+> build
+> esbuild workbench=src/index.tsx account=src/account.ts --bundle --minify --format=esm --target=es2022 --outdir=dist
+
+
+  dist/workbench.js   282.9kb
+  dist/workbench.css    2.6kb
+  dist/account.js       995b 
+
+⚡ Done in 58ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 9 tests using 1 worker
+
+(node:94009) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 822 ], [ 289713, 89506 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✓  1 tests/shell.spec.ts:128:3 › same browser account lifecycle (13.1s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 821 ], [ 289713, 89506 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✓  2 tests/shell.spec.ts:128:3 › holder changes browser (5.2s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 821 ], [ 289713, 89506 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✓  3 tests/shell.spec.ts:128:3 › separate initiating person and mailbox holder (5.3s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 821 ], [ 289713, 89506 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✓  4 tests/shell.spec.ts:128:3 › supplementary-character holder credential (13.3s)
+  ✓  5 tests/shell.spec.ts:910:1 › account target is measured after a delayed linked stylesheet (2.3s)
+  ✓  6 tests/shell.spec.ts:965:1 › password fields count complete characters without truncating input (1.9s)
+  ✓  7 tests/shell.spec.ts:990:1 › public acknowledgement IDs survive the browser attribute parser (887ms)
+  ✓  8 tests/shell.spec.ts:1083:1 › single-line forms refuse observable breaks before submission (1.4s)
+  ✓  9 tests/shell.spec.ts:1097:1 › a script-free holder can submit an ordinary single-line signup password (1.0s)
+
+  9 passed (47.2s)

@@ -151,6 +151,7 @@ button {
 .error {
   background: var(--block-bg);
   color: var(--block);
+  overflow-wrap: anywhere;
 }
 :focus-visible {
   outline: 3px solid var(--focus);

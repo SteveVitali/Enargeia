@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B48 guarded efficient drive resumed
 nextTicket:      REPAIR01D          # B49/B50 same-author continuation; parent quality held
 lastCompleted:   ADMIN01A1
-blockedOn:       Four actionable R16 findings; native entry partial; F037 and integration held
+blockedOn:       Ordinary retry-page reflow correction; native entry and F037 proof holds
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-20T18:04:45Z
+updatedAt:       2026-11-20T18:56:26Z
 ```
 
 ## OPEN FINDINGS
@@ -561,3 +561,9 @@ updatedAt:       2026-11-20T18:04:45Z
 - 2026-11-20T18:04:45Z — REPAIR01D repair — review: independent affected recheck froze at14:46:25Z before late claims; normal exit, peak534702/effective828400/no compaction. Root verified54 frozen evidence and9 product hashes, archived67 files155952bytes at reports/reviews/REPAIR01D-r16. Independent lint767affectedPython/102Node/9Chromium and21 original documentary controls pass;10PG explicitly deselected, fullPG/teardown attributed to author by complete input equality. Four actionable findings: input-only exposed password replacement can clear refusal; shared sign-in return slot loses originating tab; transport/invalid-response/dependency messages overstate cause; authorized empty200 is described as missing access. Reconciled combined320px/doubled-text overflow is already qualified stress, adds no gate. Group four repairs on samePR; preserve opaque-entry partial and original B51 five protected proof pairsUNVERIFIED/AC6partial. Both whole audits performed; affected recheck then final integration, no new whole audit/PR/ready/stack/merge. Diagnostic failures preserved; initial npm command corrected with canonical ignore-scripts rerun. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-20T18:29:26Z — REPAIR01D repair — R16 findings 1, 2, 3 and 5 corrected at the local fixture layer. See ADR-058 and runs/REPAIR01D.md for the flagged status assertion, real tab/entry/empty/diagnostic journeys, full 2430 Python/334 PG/102 Node/9 Chromium and separate default teardown. Opaque native entry remains partial. Root owns affected recheck, F036/F037 and final integration. B51 proof holds continue on draft PR37. · harness: codex-cli/gpt-6.2-astra/headless
+
+- 2026-11-20T18:56:26Z — REPAIR01D repair — review: seventeenth correction82107e0d/ADR058 fixes all four actionable R16 findings on draftPR37 in one push. Root verified276receipt hashes/63attempt exits/13UI controls and tested118a235a..final73 documentary differences only; final lint2430Python including334PG/102Node/9Chromium and real container/volume teardown pass. Predecessor failed38of53 targeted comparisons, intact53pass; separate copied decisions sensitive. One exact banner literal changed with preserved denial/lifetime intent and enumeratedADR058. CI44794442806 attempt1/job136490187027 failed retrieving a Chromium404body before assertion; unchanged-head attempt2/job136493771448 passes. Both receipts retained, no code/test change to obtain retry. Root tree0violations/18existingwarnings; full784ead9f history0violations/0warnings,230dates. Author exit0/thread01a1fa22-809a-79c0-89f8-0a834d80ecac, peak593246/effective828400/no compaction; local Astra/high/server unverified, owned resources cleaned/original import correct. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-20T18:56:26Z — REPAIR01D repair — review: independent affected recheck82107e0d confirms four fixes, no major and one medium inherited rendering defect in changed retry flow: generated request IDs overflow ordinary320px/default16px text to352–356px; isolated wrapping restores320 with full identifier intact. Original H6§4 governs; earlier combined320px/doubled-text stress remains qualified, no added gate. Frozen18:52:05Z/late18:52:12Z; root verified28frozen/9product hashes and archived41files97322bytes at reports/reviews/REPAIR01D-r17. Independent lint772nonPG/102Node/9Chromium pass,10PG deselected;16 account axe/layout states and three fresh error IDs tested. Source21/23/33 comparisons and actual catalog bindings pass. Author fullPG/teardown attributed by complete equality. Reviewer exit0/thread01a1fa40-e6bb-7483-ad94-5359a99f9dde, peak448713/effective828400/no compaction; local Astra/high/server unverified. Source/probe failures retained. Root assigns only the rendering correction, bounded fresh affected recheck, then final integration; both whole audits already performed. Original12opaque-entry mismatches, B51 five protected pairsUNVERIFIED/AC6partial, F036/F037 and parent hold remain. No done/index/stack/ready/merge/newPR. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-20T19:13:57Z — REPAIR01D repair — R17 account error reflow, ADR-059. The generated request ID fits the focused retry summary at 320/default and 800/doubled text. Predecessor 355px, isolated removal 363px, corrected 320px. Fresh lint, 2430 Python including 334 PG, 102 Node, nine Chromium, real default teardown and restricted replacement join passed. See runs/REPAIR01D.md. Root retains affected recheck, F036/F037 and final integration on draft PR37. · harness: codex-cli/gpt-6.2-astra/headless

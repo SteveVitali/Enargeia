@@ -175,3 +175,11 @@ On detached product snapshot `118a235a97e4b320cc9c3dcf2da4c480096f82df`, clean l
 **Flagged assertion adjustment.** ADR-058 enumerates the single revised expected banner string for `current_authority_unknown`. It identifies OPS01 as the witness owner while preserving the genuine HTTP 503, retired data, single physical request, peer lifetime and recovery checks. [Decision](../../adr/ADR-058-signin-return-and-registration-presentation.md) · [Run and acceptance evidence](../runs/REPAIR01D.md)
 
 The twelve opaque native-field equality failures remain open. Five original protected AC1–5 proof pairs remain UNVERIFIED under B51/F037. AC6 individual coverage remains partial. Both whole audits have been performed. The fresh affected recheck, F036/F037 disposition and final integration belong to root. D-REPAIR01D-1 and the parent readiness hold continue.
+
+## 2026-11-20T19:13:57Z — R17 account error reflow
+
+ADR-059 wraps the full generated request ID in all account error summaries. The mounted 401 and valid same-tab retry retain focus, linked help and the originating module. The neutral, failed and successful pages fit at 320 pixels with 16-pixel text and 800 pixels with 32-pixel text. The predecessor exceeded 320 at 355 pixels. Removing the one CSS declaration in an isolated build reproduced the failure at 363 pixels. The corrected build passed the retained 16-state accessibility probe and all existing browser assertions.
+
+Tested product e24193ed323fa86c53e21168d7e2a1327b2f0eb6. Clean detached lint, 2,430 Python including 334 real PG, 102 Node and nine Chromium journeys passed. Separate default teardown verified the exact new container and volume absent. The ticket run ledger records the fresh source controls, qualified historical reuse, failed attempts and per-criterion dispositions. Prior CI attempt 1 failure and same-head attempt 2 pass remain attributed to 82107e0d.
+
+Draft quality hold continues. AC1–5 original protected pairs remain UNVERIFIED, AC6 individual proof is PARTIAL and twelve opaque native password comparisons remain open. Root owns the fresh affected rendering recheck, F036/F037 and final integration. Both whole audits have been performed.

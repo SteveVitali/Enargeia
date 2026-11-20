@@ -1,0 +1,9 @@
+chromium 156.0.8078.4 /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/frontend/node_modules/playwright/index.js v26.13.0
+asset empty-copy index.tsx 8512daa51e8a6872c3ff217025af13f5dfb2d2541458c5ebb53ba8cb5e672abe
+empty-copy 12 response comparisons including untouched neighbors; expected mismatches: empty
+asset other-403-copy index.tsx 6af152cb89eebf8a436b9ca32073be5fd7c8716343f5e6cbfbae2fb94e26f06f
+other-403-copy 12 response comparisons including untouched neighbors; expected mismatches: transport,wrong-media
+asset authority-copy index.tsx dea0dfb331ccfa780a635714e66376d124711e1cac2bc6fdb22dc0390dfa7b92
+authority-copy 12 response comparisons including untouched neighbors; expected mismatches: authority
+asset ambiguous-503-copy index.tsx 97b6638ffa4c1c4ca58c0d20f50328ee9fb5d11523ef34c32e293446c5d18b66
+ambiguous-503-copy 12 response comparisons including untouched neighbors; expected mismatches: ambiguous503
