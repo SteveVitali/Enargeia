@@ -1,0 +1,10 @@
+--- intact/frontend/src/client.ts
++++ callback/frontend/src/client.ts
+@@ -701,7 +701,6 @@
+       if (!current()) return;
+       lastRead = now();
+       unavailable(error);
+-      if (!current()) return;
+       if (
+         error instanceof ReadError &&
+         [401, 403, 404, 503].includes(error.status)

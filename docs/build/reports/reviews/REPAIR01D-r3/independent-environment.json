@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-19T23:55:34Z",
+  "head": "5fc4db6a2ea9baa2dc39afa6e0d56d67a57ee851",
+  "tree": "d6b975513b27e8bd8d0658edd549db9161cb9f99",
+  "files": {
+    "frontend/src/client.ts": "b3b58751bb307d3644c41b082d77a31fd521fee7b9b5e4324fb18fb029030714",
+    "frontend/tests/client.test.ts": "0e3de33228a510b69f024ff0f41bae2e40371ee408b798ac6442d8e7a29159d4",
+    "frontend/tests/shell.spec.ts": "5247e76c12c22fc45336d811b99d0d73350f110ce0d029317b270a4f012e5b16",
+    "frontend/src/index.tsx": "003f94b78b67082919447dda578161725ee3fc8cd6df543702202cb4c37522c4",
+    "frontend/src/wire.generated.ts": "986d335c08b982514ca3afd784776eafdfa3a9505817bed5592e95e67841eacb",
+    "frontend/playwright.config.ts": "75ea5713fa91f0b6882414b97efeb1dda3fa6af95299ef525b5c3e29f591a61e",
+    "frontend/package-lock.json": "91ca017a2613bf6bc95a5f0188e1eaef80267a9395c35f9b1056b64e122c2195",
+    "frontend/package.json": "5e26419577789629a2b37d77cfcb4bd7d46ec244be3f9822aa6e59ef874e1eb1",
+    "tests/engine/admin/admin01a1/browser_fixture.py": "fed00fa8a5e4a8507ae12c0616ec541d2e760732e6301d0661c98d38b4f24a34",
+    "engine/admin/admin01a1/reader.py": "9e3da0e132076dca5dc266f2e5e270113de7e0668910bd390902280a21800d59",
+    "engine/admin/admin01a1/urls.py": "5a23f791e1125f52d20c01ee4d43bad509de8b8d4ff4bd00dbd319e482a0b666",
+    "frontend/dist/workbench.js": "b6f0eabd9baa5c57d90640cce21e41247c6d7c3adc4d8ac141e8936de3784f86",
+    "uv.lock": "2e70aa86568142c5097ebe3a6cae0f38a18fc5c3e1dfb03da68b1c07037c82a1",
+    ".node-version": "6e775beae185bb3f5837d2f6d3fbe910e6f60e18fa507e661e312e84d707a92f",
+    ".python-version": "57de572f10b591d6dcd9e25db9f59db260aa11f7afa3d6a4ddec4f00bb5f8838"
+  },
+  "installed_skill": "e981ec57d487a2c41d416672483b5a4df15b1233",
+  "pinned_browser": {
+    "revision": "1248",
+    "launched_version": "156.0.8078.4"
+  },
+  "node": "26.13.0",
+  "npm": "11.20.0",
+  "uv": "0.12.6",
+  "python": "3.13.18",
+  "worktree": "/tmp/enargeia-repair01d-r3-independent-20261119T232213Z",
+  "editable_path": "/private/tmp/enargeia-repair01d-r3-independent-20261119T232213Z/engine/__init__.py",
+  "disk_available_bytes": 15463682048,
+  "compaction_events": 0,
+  "actual_model": "gpt-6.2-astra",
+  "actual_effort": "high",
+  "actual_effective_window": 828400,
+  "server_identity_independently_verified": false
+}

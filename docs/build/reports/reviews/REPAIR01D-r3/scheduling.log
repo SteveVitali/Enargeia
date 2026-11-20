@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+(node:32799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 832 ], [ 280103, 86294 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 b6f0eabd9baa5c57d90640cce21e41247c6d7c3adc4d8ac141e8936de3784f86
+scheduling probe {
+  refusalRequests: 2,
+  refusalMessage: 'Current control unavailable · OPS01',
+  directStatus: 503,
+  peerClosed: false
+}
+  ✘  1 ../../enargeia-repair01d-r3-recheck-20261119T232213Z/browser-scheduling/shell-schedule.spec.ts:96:3 › same browser account lifecycle (18.1s)
+
+
+  1) ../../enargeia-repair01d-r3-recheck-20261119T232213Z/browser-scheduling/shell-schedule.spec.ts:96:3 › same browser account lifecycle 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      592 |         );
+      593 |         console.info("scheduling probe", {refusalRequests, refusalMessage, directStatus: unavailable.status(), peerClosed: (await fixture.command("peer_closed")).closed});
+    > 594 |         expect(refusalRequests).toBe(1);
+          |                                 ^
+      595 |         expect(refusalMessage).toBe("Current control unavailable · OPS01");
+      596 |         expect((await fixture.command("peer_closed")).closed).toBe(false);
+      597 |         await fixture.command("enable", { mailbox, password: chosen });
+        at /private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/browser-scheduling/shell-schedule.spec.ts:594:33
+
+    Error Context: ../../../../tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/browser-scheduling/result/shell-schedule-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    ../../enargeia-repair01d-r3-recheck-20261119T232213Z/browser-scheduling/shell-schedule.spec.ts:96:3 › same browser account lifecycle 

@@ -1,0 +1,38 @@
+{
+  "presentation": {
+    "sha256": "759650145e722e0087d99ca6f5d960de912db7a6d47de7dd4eae7e847521dac9",
+    "module": "/private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/variant/presentation/client.ts",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern",
+      "same terminal diagnostic at notification, visible refresh and later poll 503",
+      "/private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/lifecycle-probe.mjs"
+    ],
+    "exit": 1
+  },
+  "callback": {
+    "sha256": "01d3a1f6d9705281f2cf4c9ed32c779cc238f5e6742c2e425cc306d41439ae34",
+    "module": "/private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/variant/callback/client.ts",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern",
+      "first poll consumer keeps its valid observed state",
+      "/private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/lifecycle-probe.mjs"
+    ],
+    "exit": 1
+  },
+  "baseline": {
+    "sha256": "a4534e6b24290bb7f4cbf8c41585128286758350b5d4a12eb8c85d0b2e421dfa",
+    "module": "/private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/variant/baseline/client.ts",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern",
+      "same terminal diagnostic at notification, visible refresh and later poll 503",
+      "/private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/lifecycle-probe.mjs"
+    ],
+    "exit": 1
+  }
+}

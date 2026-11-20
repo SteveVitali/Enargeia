@@ -11,7 +11,12 @@ import {
 export class ReadError extends Error {
   readonly status: number;
   readonly retryAfter: number;
-  readonly problem?: Problem;
+  readonly #problem?: Problem;
+  // Coalesced direct callers share one promise. Its typed arrays belong to
+  // the caller inspecting them, never to another observer of that promise.
+  get problem(): Problem | undefined {
+    return this.#problem && structuredClone(this.#problem);
+  }
   constructor(
     status: number,
     message: string,
@@ -21,19 +26,14 @@ export class ReadError extends Error {
     super(message);
     this.status = status;
     this.retryAfter = retryAfter;
-    this.problem = problem;
+    this.#problem = problem;
   }
 }
 
-// A new read on a retired client is locally closed. A poll still observes the
-// HTTP refusal that stopped it, until an explicit reset or disposal.
-class ReadAfterRefusal extends ReadError {
-  readonly report: (receiver: (failure: unknown) => void) => void;
-  constructor(report: (receiver: (failure: unknown) => void) => void) {
-    super(401, "Sign in again.");
-    this.report = report;
-  }
-}
+type Ownership = () => "current" | "replaced" | "closed";
+// Associate delivery with the decoded page or error without adding wire fields.
+type ReadDelivery = { owner: Ownership; diagnostic?: Promise<ReadError> };
+const deliveries = new WeakMap<object, ReadDelivery>();
 
 function scalarString(text: string): boolean {
   return !/[\uD800-\uDFFF]/u.test(text);
@@ -285,7 +285,7 @@ export class WorkbenchClient {
   private readonly authorityEvents = new EventTarget();
   private readonly reads = new Set<AbortController>();
   private retiringAfterRefusal = false;
-  private closedRead?: ReadAfterRefusal;
+  private closedRead?: ReadError;
 
   onAuthorityChange(clear: () => void): () => void {
     this.authorityEvents.addEventListener("change", clear);
@@ -316,7 +316,7 @@ export class WorkbenchClient {
     scope: string,
     csrf: string,
     binding?: CatalogBinding,
-    diagnostic?: { lifetime: AbortController; closedRead: ReadAfterRefusal },
+    diagnostic?: { lifetime: AbortController; closedRead: ReadError },
   ): void {
     this.binding = binding && { ...binding };
     this.policyEpoch = undefined;
@@ -376,11 +376,16 @@ export class WorkbenchClient {
     } else this.reset("", "");
   }
 
+  private stoppedRead(): ReadError {
+    if (this.closedRead) return this.closedRead;
+    const session = this.session;
+    const error = new ReadError(401, "Sign in again.");
+    deliveries.set(error, { owner: () => this.ownership(session) });
+    return error;
+  }
+
   registration(fresh = false): Promise<Registration> {
-    if (this.stopped)
-      return Promise.reject(
-        this.closedRead ?? new ReadError(401, "Sign in again."),
-      );
+    if (this.stopped) return Promise.reject(this.stoppedRead());
     const binding = this.binding;
     if (
       typeof binding?.stage !== "string" ||
@@ -460,15 +465,28 @@ export class WorkbenchClient {
     path: string,
     accepts: (v: unknown) => v is T,
   ): Promise<T> {
-    if (this.stopped || !this.scope || !this.token)
-      throw this.closedRead ?? new ReadError(401, "Sign in again.");
+    if (this.stopped || !this.scope || !this.token) throw this.stoppedRead();
+    const session = this.session;
     const lifetime = new AbortController();
     this.reads.add(lifetime);
     try {
       return await this.read(path, accepts, lifetime);
+    } catch (error) {
+      if (error instanceof ReadError && !deliveries.has(error))
+        deliveries.set(error, { owner: () => this.ownership(session) });
+      throw error;
     } finally {
       this.reads.delete(lifetime);
     }
+  }
+
+  private ownership(
+    session: number,
+    version = this.version,
+  ): ReturnType<Ownership> {
+    if (!this.stopped && session === this.session && version === this.version)
+      return "current";
+    return this.stopped ? "closed" : "replaced";
   }
 
   private async read<T extends { policy_epoch: string }>(
@@ -578,13 +596,21 @@ export class WorkbenchClient {
     }
     current();
     if ("refused" in result) {
+      const closedRead = new ReadError(401, "Sign in again.");
+      const owner: Ownership = () =>
+        this.closedRead === closedRead && !lifetime.signal.aborted
+          ? "current"
+          : this.ownership(session);
       const sameRefusal = () => {
-        if (this.closedRead !== closedRead || lifetime.signal.aborted)
-          throw new ReadError(401, "Session or realm changed.");
+        if (owner() !== "current") {
+          const changed = new ReadError(401, "Session or realm changed.");
+          deliveries.set(changed, delivery);
+          throw changed;
+        }
       };
       // Publish the terminal owner before retiring siblings or notifying listeners.
       // Decode its one body only after those synchronous transitions have finished.
-      const body = Promise.resolve().then(() => {
+      const diagnostic = Promise.resolve().then(() => {
         sameRefusal();
         return refusal(
           result.refused,
@@ -594,16 +620,14 @@ export class WorkbenchClient {
           lifetime.signal,
         );
       });
-      const closedRead = new ReadAfterRefusal((report) => {
-        void body.then(
-          (error) =>
-            report(this.closedRead === closedRead ? error : closedRead),
-          report,
-        );
-      });
+      const delivery = { owner, diagnostic };
+      Object.freeze(closedRead);
+      deliveries.set(closedRead, delivery);
       this.changeSession("", "", this.binding, { lifetime, closedRead });
-      const error = await body;
+      const error = await diagnostic;
       sameRefusal();
+      Object.freeze(error);
+      deliveries.set(error, delivery);
       throw error;
     }
     if (result.body.policy_epoch !== this.policyEpoch) {
@@ -622,6 +646,9 @@ export class WorkbenchClient {
       registration ? "registration" : "arch_c01_4",
       Object.freeze(result.info),
     );
+    deliveries.set(result.body, {
+      owner: () => this.ownership(session, version),
+    });
     return result.body;
   }
 }
@@ -642,8 +669,15 @@ export function pollDelay(
   );
 }
 
-export function poll<T extends Observation>(
-  read: (fresh: boolean) => Promise<T>,
+// Use the source/project form for client-backed polls. It preserves the
+// source read's lifetime even when an asynchronous projection drops the page.
+export function poll<T extends Observation, Page extends object = object>(
+  read:
+    | ((fresh: boolean) => Promise<T>)
+    | {
+        source: (fresh: boolean) => Promise<Page>;
+        project: (page: Page) => T | Promise<T>;
+      },
   observe: (value: T, observedAt: number) => void,
   unavailable: (failure: unknown) => void,
   visibility: Pick<
@@ -695,49 +729,82 @@ export function poll<T extends Observation>(
     clearTimeout(timer);
     const invocation = ++generation;
     const current = () => active && invocation === generation;
-    const currentRead = read(fresh);
+    let pageOwner: Ownership | undefined;
+    const currentRead =
+      typeof read === "function"
+        ? read(fresh)
+        : read.source(fresh).then((page) => {
+            pageOwner = deliveries.get(page)?.owner;
+            if (!current() || (pageOwner && pageOwner() !== "current"))
+              throw new ReadError(
+                409,
+                "Read superseded. Refresh current access.",
+              );
+            return read.project(page);
+          });
     fresh = false;
-    const failed = (error: unknown) => {
+    const finish = (terminal: boolean, after: number, owner?: Ownership) => {
       if (!current()) return;
-      lastRead = now();
-      unavailable(error);
-      if (!current()) return;
-      if (
-        error instanceof ReadError &&
-        [401, 403, 404, 503].includes(error.status)
-      ) {
+      const state = owner?.() ?? "current";
+      if (state === "closed" || (state === "current" && terminal)) {
         stop();
         return;
       }
-      const after = error instanceof ReadError ? error.retryAfter : 0;
-      serverDeadline = lastRead + after;
+      const delay = state === "replaced" ? 0 : after;
+      serverDeadline = lastRead + delay;
       schedule(
-        lastRead + pollDelay(visibility.hidden, lastRead - since, after),
+        lastRead + pollDelay(visibility.hidden, lastRead - since, delay),
       );
+    };
+    const failed = (
+      error: unknown,
+      owner?: Ownership,
+      supersededStatus = 409,
+    ) => {
+      if (!current()) return;
+      const state = owner?.() ?? "current";
+      if (state !== "current") {
+        const status = state === "closed" ? 401 : supersededStatus;
+        error = new ReadError(status, "Session or realm changed.");
+      } else if (owner && error instanceof ReadError)
+        error = new ReadError(
+          error.status,
+          error.message,
+          error.retryAfter,
+          error.problem,
+        );
+      const terminal =
+        error instanceof ReadError &&
+        [401, 403, 404, 503].includes(error.status);
+      const after = error instanceof ReadError ? error.retryAfter : 0;
+      lastRead = now();
+      unavailable(error);
+      finish(terminal, after, owner);
     };
     void currentRead.then(
       (value) => {
         if (!current()) return;
+        if (pageOwner && pageOwner() !== "current") {
+          failed(undefined, pageOwner);
+          return;
+        }
         lastRead = now();
         if (value.state !== previous) {
           previous = value.state;
           since = lastRead;
         }
         observe(value, lastRead);
-        if (!current()) return;
-        if (value.terminal) {
-          stop();
-          return;
-        }
-        serverDeadline = lastRead + value.retryAfter;
-        schedule(
-          lastRead +
-            pollDelay(visibility.hidden, lastRead - since, value.retryAfter),
-        );
+        finish(value.terminal, value.retryAfter, pageOwner);
       },
       (error: unknown) => {
-        if (error instanceof ReadAfterRefusal) error.report(failed);
-        else failed(error);
+        const delivery =
+          error instanceof ReadError ? deliveries.get(error) : undefined;
+        if (delivery?.diagnostic) {
+          void delivery.diagnostic.then(
+            (cause) => failed(cause, delivery.owner),
+            (cancelled: unknown) => failed(cancelled, delivery.owner, 401),
+          );
+        } else failed(error, delivery?.owner ?? pageOwner);
       },
     );
   };

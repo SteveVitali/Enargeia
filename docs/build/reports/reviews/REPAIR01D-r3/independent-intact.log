@@ -1,0 +1,16 @@
+subject file:///tmp/enargeia-repair01d-r3-independent-20261119T232213Z/frontend/src/client.ts
+✔ same terminal diagnostic at notification, visible refresh and later poll 403 (16.539834ms)
+✔ same terminal diagnostic at notification, visible refresh and later poll 404 (24.880542ms)
+✔ same terminal diagnostic at notification, visible refresh and later poll 503 (1.869708ms)
+✔ same terminal diagnostic at notification, visible refresh and later poll 401 (1.032625ms)
+✔ queued diagnostic observer sees actual lifetime transition dispose (21.267875ms)
+✔ queued diagnostic observer sees actual lifetime transition replace (27.598ms)
+✔ first poll consumer keeps its valid observed state after a reentrant fresh read (14.12175ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 327.128333

@@ -50,3 +50,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-042](ADR-042-preserve-the-successful-epoch-read.md) | Preserve the successful fetch when establishing a policy epoch | REPAIR01D | Proposed, pending independent review |
 | [ADR-043](ADR-043-reentrant-read-retirement-and-mounted-response-observation.md) | Retire obsolete reads and observe the first mounted registration response | REPAIR01D | Proposed, pending independent review |
 | [ADR-044](ADR-044-registration-refusal-during-poll-refresh.md) | Preserve the registration refusal across poll refresh | REPAIR01D | Proposed, pending independent review |
+| [ADR-045](ADR-045-registration-delivery-to-multiple-observers.md) | Deliver registration results to each current observer | REPAIR01D | Proposed, pending independent review |

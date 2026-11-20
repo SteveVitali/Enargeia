@@ -39,14 +39,14 @@ function Shell({
       setStatus("Checking current access…");
     });
     const stop = poll(
-      async (fresh) => {
-        const page = await client.registration(fresh);
-        return {
+      {
+        source: (fresh) => client.registration(fresh),
+        project: (page) => ({
           page,
           state: page.policy_epoch,
           terminal: false,
           retryAfter: client.observation("registration")?.retryAfter ?? 0,
-        };
+        }),
       },
       ({ page }, at) => {
         if (live) {

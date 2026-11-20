@@ -551,12 +551,16 @@ for (const journey of [
         );
 
         // A visible refresh can occur after refusal headers, before the body settles.
-        let refusalRequests = 0;
+        const registrations: Request[] = [];
         const countRegistration = (request: Request) => {
-          if (request.url() === registrationURL) refusalRequests++;
+          if (request.url() === registrationURL) registrations.push(request);
         };
         holder.on("request", countRegistration);
         await search.fill(visible.operation_id);
+        const refused = holder.waitForResponse(
+          (response) =>
+            response.url() === registrationURL && response.status() === 503,
+        );
         await fixture.command("stall_refusal");
         const refresh = () =>
           holder.evaluate(() => {
@@ -586,6 +590,9 @@ for (const journey of [
         expect((await unavailable.json()).code).toBe(
           "current_authority_unknown",
         );
+        const firstRefusal = registrations.indexOf((await refused).request());
+        expect(firstRefusal).toBeGreaterThanOrEqual(0);
+        const refusalRequests = registrations.length - firstRefusal;
         expect(refusalRequests).toBe(1);
         expect(refusalMessage).toBe("Current control unavailable · OPS01");
         expect((await fixture.command("peer_closed")).closed).toBe(false);

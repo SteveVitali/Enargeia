@@ -1,0 +1,88 @@
+{
+  "utc": "2026-11-20T00:00:08Z",
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "head": "5fc4db6a2ea9baa2dc39afa6e0d56d67a57ee851",
+  "base": "5bbcd37bbe30a36ba80aae37969aa1d15fd89524",
+  "tree": "d6b975513b27e8bd8d0658edd549db9161cb9f99",
+  "severity_counts": {
+    "major": 1,
+    "moderate": 2
+  },
+  "findings": [
+    "A queued coalesced poll presents the old typed 503 after another observer replaces the session.",
+    "A direct caller can alter the recovery-action list a later poll receives from the retained Problem.",
+    "The mounted request counter includes ordinary successful polls before the refusal is armed."
+  ],
+  "commands": {
+    "uv sync --locked --offline": "isolated worktree .venv, exit 0",
+    "npm ci --offline --ignore-scripts --no-audit --no-fund": "exit 0",
+    "make lint": "exit 0",
+    "npm --prefix frontend run test:unit": "42/42 no skip, exit 0",
+    "make test-browser": "4/4 no skip or retry, exit 0",
+    "node --test lifecycle-probe.mjs": "7/7 intact; base 503 selected exit 1; presentation and callback single-decision removals exit 1 each",
+    "node --test delivery-probe.mjs": "2 intended invariant failures, exit 1",
+    "node --test replacement-neighbors.mjs": "2/2 intact, exit 0; initial exploratory all-error listener interrupted",
+    "playwright test --grep same-browser (passive scheduling variant)": "exit 1 at unchanged expected 1 vs actual 2 count; UI OPS01, direct 503, peer open"
+  },
+  "hosted_ci": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "5fc4db6a2ea9baa2dc39afa6e0d56d67a57ee851",
+    "state": "pass",
+    "read_at": "2026-11-19T23:56:37Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "5fc4db6a2ea9baa2dc39afa6e0d56d67a57ee851",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44640659124",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44640659124/job/135970568953",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@5fc4db6 (check 44640659124)",
+    "exit": 0
+  },
+  "runtime": {
+    "local_harness": "Codex CLI headless",
+    "local_model": "gpt-6.2-astra",
+    "local_effort": "high",
+    "configured_window": 872000,
+    "effective_window": 828400,
+    "last_sampled_peak_occupancy": 249291,
+    "logical_run_ceiling": 700000,
+    "compaction_observed": false,
+    "server_model_effort_independently_verified": false
+  },
+  "cleanup": {
+    "owned_worktree_removed": true,
+    "all_owned_fixtures_finished": true,
+    "local_pg_containers_and_volumes_created": 0,
+    "original_editable_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_UV_PROJECT_ENVIRONMENT": null,
+    "available_bytes": 15626420224
+  },
+  "remaining": [
+    "same-ticket corrective author and fresh affected recheck",
+    "B51 authentication pre-fix/guard-removal receipts UNVERIFIED; F037 and D-REPAIR01D-1 open",
+    "full-ticket independent review",
+    "whole-repair primitive audit",
+    "separate blind whole-A1 audit",
+    "F036 disposition and integration",
+    "full PG/default teardown and broader independent dispositions with owners; current author used predecessor local proof plus hosted PG",
+    "CODEORG01 and final readiness held"
+  ],
+  "freeze_sha256": "acbc99cf5f0176f78bcf9be45c4f765ad1c1ab25c57e4905f2eec904f6abac5f",
+  "reconciliation_sha256": "c079d7a0bc67418a5b0dc593fc956174e46f7c43a7dd990aee37414a8fae0f75",
+  "full_patch_sha256": "25358a1f8ae2d831663433fa519e198cccf0da1773ec89329f6471e4a73c4991",
+  "product_or_source_repository_writes": false
+}

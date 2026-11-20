@@ -1,0 +1,12 @@
+--- intact/frontend/src/client.ts
++++ presentation/frontend/src/client.ts
+@@ -736,8 +736,7 @@
+         );
+       },
+       (error: unknown) => {
+-        if (error instanceof ReadAfterRefusal) error.report(failed);
+-        else failed(error);
++        failed(error);
+       },
+     );
+   };

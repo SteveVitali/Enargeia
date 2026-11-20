@@ -1,0 +1,47 @@
+subject file:///private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/variant/presentation/client.ts
+✖ same terminal diagnostic at notification, visible refresh and later poll 503 (185.539209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 328.437542
+
+✖ failing tests:
+
+test at lifecycle-probe.mjs:40:2
+✖ same terminal diagnostic at notification, visible refresh and later poll 503 (185.539209ms)
+  AssertionError [ERR_ASSERTION]: pending poll should receive the actual HTTP diagnostic
+  + actual - expected
+  
+    {
+  +   problem: undefined,
+  +   retryAfter: 0,
+  +   status: 401
+  -   problem: {
+  -     code: 'dependency_unavailable',
+  -     detail: 'Local fixture diagnostic',
+  -     field_errors: [],
+  -     next_operation_ids: [],
+  -     operation_id: null,
+  -     request_id: 'recheck-request',
+  -     retryable: false,
+  -     status: 503,
+  -     type: 'urn:enargeia:engine:error'
+  -   },
+  -   retryAfter: 23000,
+  -   status: 503
+    }
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/lifecycle-probe.mjs:55:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { status: 401, problem: undefined, retryAfter: 0 },
+    expected: { status: 503, problem: { type: 'urn:enargeia:engine:error', status: 503, code: 'dependency_unavailable', detail: 'Local fixture diagnostic', request_id: 'recheck-request', operation_id: null, retryable: false, next_operation_ids: [], field_errors: [] }, retryAfter: 23000 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

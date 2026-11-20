@@ -1710,3 +1710,191 @@ for (const firstStatus of [200, 503]) {
     }
   });
 }
+
+const dependencyProblem = {
+  type: "urn:enargeia:engine:error",
+  status: 503,
+  code: "dependency_unavailable",
+  detail: "Control is unavailable.",
+  request_id: "fixture-request",
+  operation_id: null,
+  retryable: false,
+  next_operation_ids: ["check_status"],
+  field_errors: [{ pointer: "/selection", code: "unavailable" }],
+};
+
+function dependencyRefusal() {
+  return new Response(JSON.stringify(dependencyProblem), {
+    status: 503,
+    headers: {
+      "Content-Type": "application/problem+json",
+      "Retry-After": "23",
+    },
+  });
+}
+
+for (const initialStatus of [200, 503]) {
+  test(`coalesced HTTP ${initialStatus} polls keep the replacement after callback delivery`, async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+    const binding = { stage: "O208", version: "fixture" };
+    const page = { ...binding, items: [], policy_epoch: "replacement" };
+    const calls: string[] = [];
+    const client = new WorkbenchClient(
+      "scope",
+      "first",
+      async (_, init) => {
+        const token = new Headers(init?.headers).get("X-CSRF-Token")!;
+        calls.push(token);
+        if (token === "second") return json(page);
+        return initialStatus === 503
+          ? dependencyRefusal()
+          : json({ ...page, policy_epoch: "first" });
+      },
+      binding,
+    );
+    const doc = Object.assign(new EventTarget(), { hidden: false });
+    const events: (string | number)[][] = [[], []];
+    const failures: ReturnType<typeof failureDetails>[] = [];
+    let replacement: ReturnType<WorkbenchClient["registration"]> | undefined;
+    const stops = events.map((seen, index) => {
+      const record = (v: string | number) => {
+        seen.push(v);
+        if (!index && seen.length === 1) {
+          client.reset("renewed", "second", binding);
+          replacement = client.registration();
+        }
+      };
+      return poll(
+        {
+          source: async (fresh) => {
+            // A read may start after its caller has yielded.
+            await Promise.resolve();
+            return client.registration(fresh);
+          },
+          project: async (page) => {
+            // A projection may yield again and return only scalar state.
+            await Promise.resolve();
+            return { state: page.policy_epoch, terminal: true, retryAfter: 0 };
+          },
+        },
+        (value) => record(value.state),
+        (error) => {
+          const failure = failureDetails(error);
+          failures.push(failure);
+          record(failure.status);
+        },
+        doc,
+      );
+    });
+    try {
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.deepEqual(await replacement, page);
+      assert.deepEqual(calls, ["first", "second"]);
+      assert.deepEqual(events, [
+        [initialStatus === 503 ? 503 : "first"],
+        [409],
+      ]);
+      const superseded = { status: 409, problem: undefined, retryAfter: 0 };
+      const refused = {
+        status: 503,
+        problem: dependencyProblem,
+        retryAfter: 23000,
+      };
+      assert.deepEqual(
+        failures,
+        initialStatus === 503 ? [refused, superseded] : [superseded],
+      );
+      // Existing periodic cadence, with no synthetic visibility event or retry.
+      t.mock.timers.tick(2000);
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.deepEqual(events, [
+        [initialStatus === 503 ? 503 : "first", "replacement"],
+        [409, "replacement"],
+      ]);
+      assert.deepEqual(calls, ["first", "second", "second"]);
+      assert.equal(client.observation("registration")?.status, 200);
+    } finally {
+      stops.forEach((stop) => stop());
+      client.dispose();
+    }
+  });
+}
+
+test("coalesced callers and later polls own independent nested Problem data", async () => {
+  let calls = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => {
+      calls++;
+      return dependencyRefusal();
+    },
+    { stage: "O208", version: "fixture" },
+  );
+  const doc = Object.assign(new EventTarget(), { hidden: false });
+  try {
+    const first = client.registration();
+    const second = client.registration();
+    assert.equal(first, second);
+    const consume = first.catch((error: unknown) => {
+      const problem = failureDetails(error).problem;
+      assert.ok(problem);
+      assert.equal(problem.next_operation_ids.shift(), "check_status");
+      problem.field_errors[0]!.code = "consumed";
+    });
+    await consume;
+    const expected = {
+      status: 503,
+      retryAfter: 23000,
+      problem: dependencyProblem,
+    };
+    assert.deepEqual(await second.catch(failureDetails), expected);
+    const observed = await observeFailure(
+      (fresh) => client.registration(fresh),
+      doc,
+    ).failure;
+    assert.deepEqual(failureDetails(observed), expected);
+    assert.equal(calls, 1);
+  } finally {
+    client.dispose();
+  }
+});
+
+test("a delayed source cannot hand a retired success to the projection", async () => {
+  const binding = { stage: "O208", version: "fixture" };
+  const page = { ...binding, items: [], policy_epoch: "first" };
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => json(page),
+    binding,
+  );
+  const doc = Object.assign(new EventTarget(), { hidden: false });
+  const projected: string[] = [];
+  const observed: (string | number)[] = [];
+  const stop = poll(
+    {
+      source: async (fresh) => {
+        const result = await client.registration(fresh);
+        client.reset("renewed", "new", binding);
+        return result;
+      },
+      project: (result) => {
+        projected.push(result.policy_epoch);
+        return { state: result.policy_epoch, terminal: true, retryAfter: 0 };
+      },
+    },
+    (value) => observed.push(value.state),
+    (failure) => observed.push(failureDetails(failure).status),
+    doc,
+  );
+  try {
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(projected, []);
+    assert.deepEqual(observed, [409]);
+    assert.deepEqual(await client.registration(), page);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});

@@ -1,0 +1,11 @@
+--- intact/playwright.config.ts
++++ independent/playwright.config.ts
+@@ -2,7 +2,7 @@
+ // Keep account forms out of Playwright failure-context archives.
+ process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
+ export default defineConfig({
+-  testDir: "tests",
++  testDir: ".",
+   testMatch: "*.spec.ts",
+   workers: 1,
+   retries: 0,
