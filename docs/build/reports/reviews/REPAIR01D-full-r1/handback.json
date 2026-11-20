@@ -1,0 +1,733 @@
+{
+  "date": "2026-11-20T07:25:13Z",
+  "head": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+  "base": "aaeb149160661e0e815d1eaff1ccaa9a53fd5e8e",
+  "tree": "cbfd6d100808a8d4efde6227af3488100e37cfd5",
+  "pr": 37,
+  "is_draft": true,
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "verdict": "FAIL \u2014 changes required on existing draft PR 37",
+  "review_complete": true,
+  "product_accepted": false,
+  "findings": [
+    {
+      "number": 1,
+      "severity": "major",
+      "owner": "ADMIN01A1 registration reader",
+      "affected": "115d AC5/R6-03 and parent error/AC7 seam",
+      "observed": "A current provider TimeoutError gives HTML 500 before headers and escapes the iterator after one authorized chunk. Nullable current provider control correctly returns a closed 503. No additional payload observed."
+    },
+    {
+      "number": 2,
+      "severity": "moderate",
+      "owner": "ADMIN01A1 account form",
+      "affected": "inherited 115a deliverable 2",
+      "observed": "A malformed privacy-terms ref triggers uncaught DATA00F0.InstanceError and HTTP 500. Valid signup returns 202."
+    },
+    {
+      "number": 3,
+      "severity": "moderate",
+      "owner": "FUND03 restricted account actions",
+      "affected": "AC3 conflict-record neighbor, G3 AccountAction",
+      "observed": "A conflict record contains a boolean expected generation outside the declared nonnegative-integer schema. Normal integer neighbor correct, no mutation in probe."
+    }
+  ],
+  "verification": {
+    "make_lint_exit": 0,
+    "make_test_exit": 0,
+    "python": 2245,
+    "pg_marked_in_full": 334,
+    "pg_deselected_in_full": 0,
+    "node": 101,
+    "chromium": 4,
+    "skips": 0,
+    "playwright_retries": 0,
+    "pg_server": "18.6",
+    "image": "postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4",
+    "node_version": "26.13.0",
+    "npm_version": "11.20.0",
+    "browser_version": "156.0.8078.4 / 1248",
+    "served_bundle_sha256": "99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609",
+    "mounted_gzip_range": [
+      90902,
+      90904
+    ],
+    "teardown_exit": 0,
+    "F032": "original child programs, oracles, read-ahead, ready/exit/timed kill/reap verified",
+    "F034": "original timed depth-128 test passed separately and in full, earlier failure cause undetermined",
+    "three_era_associations": 1434,
+    "original_account_envelope_projection_controls": [
+      21,
+      23,
+      44
+    ],
+    "independent_supplemental_projection_controls": 44,
+    "identity_files": 1355,
+    "historical_rows": 842,
+    "tree_violations": 0,
+    "tree_warnings": 18,
+    "history_violations": 0,
+    "history_warnings": 0,
+    "independent_seam": "restricted password change in Django test client and ordinary reset in real Chromium; stale reads stop, current direct/mounted parity restored",
+    "layer": "isolated engineered and fixture evidence; injected positive current authority MET-ENGINEERED for parent staging AC"
+  },
+  "runtime": {
+    "requested_model": "gpt-6.2-astra",
+    "requested_effort": "high",
+    "local_reported_model": "gpt-6.2-astra",
+    "local_reported_effort": "high",
+    "thread_id": "01a1f7ab-87b8-7f10-a168-8ee167079ac5",
+    "effective_window": 828400,
+    "configured_window": 872000,
+    "last_observed_active_peak": 642696,
+    "telemetry_at": "2026-11-20T07:23:45Z",
+    "metric": "peak retained last_token_usage.total_tokens; not billed cumulative usage",
+    "hard_limit": 700000,
+    "compaction_observed": false,
+    "server_model_effort_independently_verified": false,
+    "telemetry_source": "telemetry.json",
+    "harness": "codex-cli/headless",
+    "startup_project_instructions_warning": [
+      "Combined user instructions use 37152 bytes, above the 32768-byte `project_doc_max_bytes` setting. The total includes global and thread instructions. The limit applies only to project files."
+    ],
+    "policy_delivery": "explicit policy in dispatch; direct AGENTS and early source reads"
+  },
+  "ci": {
+    "conclusion": "success",
+    "headSha": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+    "status": "completed",
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44687498456"
+  },
+  "provider_pr": {
+    "baseRefName": "main",
+    "headRefName": "stevenvitali/enargeia-v09-repair01d",
+    "headRefOid": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+    "isDraft": true,
+    "number": 37,
+    "state": "OPEN"
+  },
+  "freeze_sha256": "3482d3e4bafd31d83fa791b913d516efeacc92c634fb5a76935baa4a4b20f610",
+  "findings_sha256": "e2dc2d47f08cfc735a95592064920539728bdb1153f11d7875bba7c59156d89b",
+  "coverage_sha256": "60199ef78504f5ec083693975c1d3c5f9756b819dcecce718a803d0c45580675",
+  "reconciliation_sha256": "81355f5b935123c7ebdcee5ef0a44b1e85962c1ef4a86801833043ca0ea49f9a",
+  "file_sha256": {
+    "engine/admin/admin01a1/reader.py": "9e3da0e132076dca5dc266f2e5e270113de7e0668910bd390902280a21800d59",
+    "engine/foundation/fund03/identity.py": "b82ec6d30508d2082d2e65edfca74cfaa40763dfb52eb82f74514fb4ec5364a7",
+    "frontend/src/client.ts": "7780e548e4644138ab9f1d093c918df5d8b7ca7ef1bd3a2990c74d63d96e5296",
+    "frontend/src/index.tsx": "b48faf89fd3b81daac1211bc4b835bc28901a9eb623e6d6e3298933d9b6f9008",
+    "frontend/tests/client.test.ts": "5962b34c87fd34ca78434b93467795405a89ae01bcfc1ab852dd4b70d327c5d3",
+    "frontend/tests/shell.spec.ts": "e70e728a40bec8ff3693b2672380471b14c8ebff53d0531a8d182fa13732cefa",
+    "tests/engine/admin/admin01a1/browser_fixture.py": "cc0e3c79110e25e467912ae2a0457878fd53653f7ba0b3ce22bfe12772e7bb0e",
+    "tests/engine/admin/admin01a1/test_reader.py": "8ca013dfcaabb917c74f49ca1ce1db18e45289ec98b0e49c4c07f4c815964686",
+    "tests/engine/foundation/fund03/test_challenge_transitions.py": "7c81ac616e4e0b324a35233b74f3369d101bc2f54ca37135628f9ad1d50a6824",
+    "tests/engine/foundation/fund03/test_generation_transitions.py": "f732b6a9423cb831202c0d2b4ea4cb5cd177fcd5344529d741df02fc6751fd95"
+  },
+  "late_evidence_sha256": {
+    "reconciliation.md": "81355f5b935123c7ebdcee5ef0a44b1e85962c1ef4a86801833043ca0ea49f9a",
+    "release-late": "e51bab8f0b4237bc7f913b53c61f196f46119a246c4084aa8b27463402020823",
+    "phase-release.json": "b65f484dba44ceee80da172315d1703823f113a242ee986c7cfa7e43dcdd6271",
+    "late-admission.json": "f188e14aa5ef92c2b8352a8e9e6a59b5faf03ba15eedcbbe5691b5907dd09309",
+    "cleanup.json": "f97f1ec6ed0602640a51f8ddbb0c09a28ea0b9cdc1f76be9a852eeea53b30daf",
+    "reviewer-command-receipts.json": "0387ac73796389a70f0f94f0ee48928130a66f315c32cda9f79935d7307e16d3",
+    "diagnostics/reviewer/original-44.py": "7595c5b25400daff69d565000a25740c4d49cff78fce0aecb21150ece75f4120",
+    "diagnostics/reviewer/original-44.log": "16a6b1978d7b47dac8b6b3bf2595b4334a8a74dda0c8644e58eaf09c32b6003e",
+    "diagnostics/reviewer/original-44-results.json": "e95cdcd7ba9e62b9316b01f02fae00d58b0a1d6e462dcfe78e18a40e9574e69e",
+    "diagnostics/reviewer/original-client.py": "034fac65f24aaab75d67c3dc1260e1d65530336c591f232b19959e0652515824",
+    "diagnostics/reviewer/original-client.log": "45d7060109fc43646f551ba83050bb8c900f1947d6d6fdd3c871a40e498c3fe8",
+    "diagnostics/reviewer/original-denials.py": "2b539e297e3fb629a879de28e0fe4e75f86375c20f2a0ed0b8ddc0123abc779e",
+    "diagnostics/reviewer/original-denials.log": "b6423f1ac73be864d97a4926e25d50e6a993acdaf837dc599f3d405f456835e8",
+    "diagnostics/reviewer/release-ages.log": "feb9e142858e4732aa8ac567a402b081d88542a4615a875a55720f09e71cb7a6",
+    "diagnostics/reviewer/toolchain-entries.json": "0a3b3c412fa2b1d8862159c03107d9ec8b00ce2efecf5137e2488e8f2405833e",
+    "diagnostics/reviewer/late-inventories.py": "effee5437575df2be3bcb5e225220f52bd5e70126e9bc3b4975ae4ccba874b1a",
+    "diagnostics/reviewer/late-inventories.log": "dd15a08de560fe622839b48472e58000e599d7c78d100fb3d05f12bd928e599e",
+    "diagnostics/reviewer/late-inventories-2.py": "48835f789e98651a84e44308780ff362bf654ea0af650dc4f32401e8c86fae32",
+    "diagnostics/reviewer/late-inventories-2.log": "f9ad6cc5330121a6687f8bf95f310f9323cbba8b24f1d46dacc19572c4259453",
+    "diagnostics/reviewer/physical-late.py": "b730ee797f4e459ba6a0cb5786caff019c043cd51fd3300ffaa78fb2fad57417",
+    "diagnostics/reviewer/physical-late.log": "70c759514b5cbe8412457de6a38eed8e891ade2056cd4bb4c23b29f6bcded339",
+    "diagnostics/reviewer/physical-late-2.py": "220c32e4f80fa77f486fd526f835b13173e4e28eeb9799dde14068997dd9198b",
+    "diagnostics/reviewer/physical-late-2.log": "152b44f2fb875991af177c027f534d326cde9161b8679cb65bdceae5db04cb61",
+    "diagnostics/reviewer/ci-head.log": "3c953d86a41b7e38f753c6107df1c2ac44644427809d78a49c6fefe17cfdf970",
+    "diagnostics/reviewer/pr-head.log": "193da5880cc2bd634d6091461a669e9e3fe89f3cd93d02a4c82ed87dd24de1ed",
+    "diagnostics/reviewer/commands.jsonl": "bb2cc269a3e7ce70e9ff6f96a710936ade4e7f1dd8e25dacebc9e34e1b6995c1"
+  },
+  "commands_and_exits": [
+    {
+      "label": "source-accounts",
+      "start": "2026-11-20T06:40:32Z",
+      "end": "2026-11-20T06:40:33Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "docs/build/planning/v09/admin01a-split/check_accounts.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "wire",
+      "start": "2026-11-20T06:40:32Z",
+      "end": "2026-11-20T06:40:33Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "tools/generate_workbench_wire.py",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "source-inputs",
+      "start": "2026-11-20T06:40:32Z",
+      "end": "2026-11-20T06:40:33Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "docs/build/planning/v09/admin01a-split/inputs.py",
+        "check"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "depth128",
+      "start": "2026-11-20T06:40:32Z",
+      "end": "2026-11-20T06:40:35Z",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "-q",
+        "tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "source-envelopes",
+      "start": "2026-11-20T06:40:32Z",
+      "end": "2026-11-20T06:40:38Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "docs/build/planning/v09/admin01a-split/check_envelopes.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "default-teardown",
+      "start": "2026-11-20T06:40:32Z",
+      "end": "2026-11-20T06:40:40Z",
+      "argv": [
+        "make",
+        "test-pg-teardown"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "make-test",
+      "start": "2026-11-20T06:40:39Z",
+      "end": "2026-11-20T06:44:08Z",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "exit": 2
+    },
+    {
+      "label": "independent-source",
+      "start": "2026-11-20T06:44:48Z",
+      "end": "2026-11-20T06:44:54Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/source.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "frontend-unit",
+      "start": "2026-11-20T06:45:19Z",
+      "end": "2026-11-20T06:45:20Z",
+      "argv": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "test:unit"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "browser",
+      "start": "2026-11-20T06:45:19Z",
+      "end": "2026-11-20T06:45:40Z",
+      "argv": [
+        "make",
+        "test-browser"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "retained-identities",
+      "start": "2026-11-20T06:48:16Z",
+      "end": "2026-11-20T06:48:17Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/retain.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "retained-controls",
+      "start": "2026-11-20T06:48:16Z",
+      "end": "2026-11-20T06:48:28Z",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "-v",
+        "tests/engine/data/data00f0/test_e1_repairs.py::test_ready_child_output_is_preserved_when_the_writer_finishes_first",
+        "tests/engine/data/data00f0/test_e1_repairs.py::test_a_shared_container_value_is_refused_quickly",
+        "tests/engine/data/data00f0/test_e1_repairs.py::test_child_timeout_starts_at_readiness_and_reaps_a_stall",
+        "tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_shared_container_row_is_refused_quickly_through_the_adapter",
+        "tests/engine/data/data00f0/test_repair01c_second_audit.py::test_shared_row_writer_can_finish_before_parent_reads"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "ordinary-routes",
+      "start": "2026-11-20T06:48:49Z",
+      "end": "2026-11-20T06:48:51Z",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "--tb=line",
+        "-q",
+        "-s",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py"
+      ],
+      "exit": 1
+    },
+    {
+      "label": "conflict-record",
+      "start": "2026-11-20T06:49:34Z",
+      "end": "2026-11-20T06:49:36Z",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "-q",
+        "-s",
+        "--tb=line",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_record_shape.py"
+      ],
+      "exit": 1
+    },
+    {
+      "label": "make-test-6g",
+      "start": "2026-11-20T06:45:36Z",
+      "end": "2026-11-20T06:50:10Z",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "transport",
+      "start": "2026-11-20T06:50:11Z",
+      "end": "2026-11-20T06:50:11Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/transport.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "projection",
+      "start": "2026-11-20T06:50:35Z",
+      "end": "2026-11-20T06:50:36Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/projection.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "shell-control",
+      "start": "2026-11-20T06:51:48Z",
+      "end": "2026-11-20T06:51:57Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/shell-control.py"
+      ],
+      "exit": 1
+    },
+    {
+      "label": "history-check",
+      "start": "2026-11-20T06:51:48Z",
+      "end": "2026-11-20T06:51:58Z",
+      "argv": [
+        "bash",
+        "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+        ".",
+        "--range",
+        "aaeb149160661e0e815d1eaff1ccaa9a53fd5e8e..405cfd63f584b6ff3e2205afa651eecdf77d898d"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "tree-check",
+      "start": "2026-11-20T06:51:48Z",
+      "end": "2026-11-20T06:52:02Z",
+      "argv": [
+        "bash",
+        "/Users/stevenvitali/agent-skills/skills/build-memory/scripts/check-build-memory.sh",
+        "."
+      ],
+      "exit": 0
+    },
+    {
+      "label": "source-exact",
+      "start": "2026-11-20T06:53:17Z",
+      "end": "2026-11-20T06:53:18Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/source-exact.py"
+      ],
+      "exit": 1
+    },
+    {
+      "label": "source-exact2",
+      "start": "2026-11-20T06:53:46Z",
+      "end": "2026-11-20T06:53:53Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/source-exact2.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "shell-control-2",
+      "start": "2026-11-20T06:53:46Z",
+      "end": "2026-11-20T06:53:57Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/shell-control-2.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "independent-seam",
+      "start": "2026-11-20T06:54:39Z",
+      "end": "2026-11-20T06:54:40Z",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "-q",
+        "-s",
+        "--tb=line",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_review_flow.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "source-provenance",
+      "start": "2026-11-20T06:56:23Z",
+      "end": "2026-11-20T06:56:24Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/source-provenance.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "finalizer",
+      "start": "2026-11-20T06:57:26Z",
+      "end": "2026-11-20T06:57:26Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/finalizer.py"
+      ],
+      "exit": 1
+    },
+    {
+      "label": "child-read-ahead",
+      "start": "2026-11-20T06:57:45Z",
+      "end": "2026-11-20T06:57:47Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/read-ahead.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "client-timing",
+      "start": "2026-11-20T06:58:19Z",
+      "end": "2026-11-20T06:58:20Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/timing.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "finalizer-2",
+      "start": "2026-11-20T06:58:43Z",
+      "end": "2026-11-20T06:58:44Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/finalizer-2.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "pg-collection",
+      "start": "2026-11-20T06:59:33Z",
+      "end": "2026-11-20T06:59:36Z",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "--collect-only",
+        "-q",
+        "-m",
+        "pg"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "assertions",
+      "start": "2026-11-20T06:59:51Z",
+      "end": "2026-11-20T06:59:52Z",
+      "argv": [
+        "node",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/assertions.mjs"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "original-44",
+      "start": "2026-11-20T07:12:15Z",
+      "end": "2026-11-20T07:12:20Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/original-44.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "original-client",
+      "start": "2026-11-20T07:14:44Z",
+      "end": "2026-11-20T07:14:44Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/original-client.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "release-ages",
+      "start": "2026-11-20T07:14:44Z",
+      "end": "2026-11-20T07:14:52Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/late/050.txt"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "late-inventories",
+      "start": "2026-11-20T07:15:40Z",
+      "end": "2026-11-20T07:15:51Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/late-inventories.py"
+      ],
+      "exit": 1
+    },
+    {
+      "label": "late-inventories-2",
+      "start": "2026-11-20T07:16:53Z",
+      "end": "2026-11-20T07:17:04Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/late-inventories-2.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "pr-head",
+      "start": "2026-11-20T07:17:09Z",
+      "end": "2026-11-20T07:17:09Z",
+      "argv": [
+        "gh",
+        "pr",
+        "view",
+        "37",
+        "--json",
+        "number,isDraft,state,headRefOid,baseRefName,headRefName"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "ci-head",
+      "start": "2026-11-20T07:17:09Z",
+      "end": "2026-11-20T07:17:09Z",
+      "argv": [
+        "gh",
+        "run",
+        "view",
+        "44687498456",
+        "--json",
+        "headSha,status,conclusion,url"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "original-denials",
+      "start": "2026-11-20T07:18:13Z",
+      "end": "2026-11-20T07:18:15Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/original-denials.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "physical-late",
+      "start": "2026-11-20T07:20:01Z",
+      "end": "2026-11-20T07:20:01Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/physical-late.py"
+      ],
+      "exit": 1
+    },
+    {
+      "label": "physical-late-2",
+      "start": "2026-11-20T07:20:27Z",
+      "end": "2026-11-20T07:20:29Z",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/physical-late-2.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "command_inventory": {
+    "index": "reviewer-command-receipts.json",
+    "commands_indexed": 328,
+    "source": "worker.jsonl, item.completed records, including the final handback invocation on exit",
+    "test_selection_notes": "All 2245 executed in passing run. Collection-only -m pg deselected 1911 to count marker membership. Targeted controls have their intentional selections. No suite was silently skipped."
+  },
+  "attempts_and_qualifications": [
+    "First image restore failed layer extraction (exit 1); second exact digest restore succeeded. First npm ci used offline/no-audit/no-fund and was repeated with --ignore-scripts before any suite. Original default daemons lacked pinned image.",
+    "First make test with 2 GiB tmpfs had 2182 passed, 41 failed, 22 errors and 2 warnings. Its failed log was scrubbed of synthetic DSN password values and compressed, preserving the failure. Full rerun on 6 GiB tmpfs passed.",
+    "Three deliberate ordinary route assertions failed and one separate restricted conflict-schema assertion failed on the intact head. These are the product findings. Negative transport, PG finalizer and other control failures are expected only when their named comparison matches.",
+    "The first extended envelope oracle expected a source-identity failure before the semantic projection rejected the changed envelope. Its run failed. The corrected exact comparison passed on intact and on all expected negatives.",
+    "First shell removal bundle omitted the project JSX configuration and failed before the intended assertion. The repeated isolated build used the actual tsconfig and failed at observed peer closure with the served digest confirmed. The intact asset was restored.",
+    "First finalizer scratch setup assumed a tests/__init__.py file and failed without running its test. Corrected non-package layout passed the intact/negative/external comparisons.",
+    "First late inventory assertion treated the author-reported LEDGER working hash as a head blob. Other identities matched. The committed and dispatch overlay have different mechanically verified hashes; author working snapshot remains unconfirmed.",
+    "Initial late physical reset experiment incorrectly expected the base to fail on notification-time replacement. That base neighbor already passes. Original attached/later-close stream and native peer independently demonstrate fail-before and removal; the handoff single removal independently fails.",
+    "A full-range diff --check showed historical filenames, whitespace diagnostics and generic browser failure-title snippets before freeze but after the substantive product findings. Source, guards, historical reports and prior technical conclusions were not used to derive those findings. Product/test-only diff --check passed. Full-range whitespace issues were in archived evidence.",
+    "First cleanup absence parser did not recognize a structured Docker JSON error. Verified the exact no-such-container identity in the structured message and all four absence checks before cleanup.",
+    "Gate release waited for corrected packet pricing. Original forecast 695196; pre-freeze supplement 699251; released revised full-run estimate 699134. Initial late estimate 771349 was refused. No late material consulted before release."
+  ],
+  "b51": {
+    "AC1": "activation/pending ownership pre-fix and guard-removal UNVERIFIED",
+    "AC2": "fresh/retained event-time pre-fix and guard-removal UNVERIFIED",
+    "AC3": "credential preparation/first-write pre-fix and guard-removal UNVERIFIED",
+    "AC4": "proof and receipt-copy pre-fix and guard-removal UNVERIFIED",
+    "AC5": "protected account/authorization pre-fix and guard-removal UNVERIFIED",
+    "AC6": "ordinary physical-transport fail-before, removals and intact neighbors explicitly scoped and executed; entire item-2 pair for each new check not certified or waived",
+    "debt": "D-REPAIR01D-1/F037 remains open; no alternative harness or retry of withheld authentication proof"
+  },
+  "outstanding": [
+    "same-ticket fresh corrective worker and independent affected recheck",
+    "whole-repair primitive audit",
+    "separate blind whole-A1 audit",
+    "F036 and F037 dispositions, final root integration and exact-head CI/readiness",
+    "CODEORG01 held, operator-only merge",
+    "ADMIN02 durability, OPS01/FUND06/OPS02/PROOF04 composed evidence, H101/H105 and all original source/human/activation gates"
+  ],
+  "resource_cleanup": {
+    "utc": "2026-11-20T07:23:41Z",
+    "head": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+    "worktree_removed": true,
+    "owned_disposable_sources_removed": true,
+    "unique_evidence_preserved": true,
+    "frozen_evidence_verified": 75,
+    "populated_scratch_bytes": 383720598,
+    "retained_scratch_bytes": 752495,
+    "free_bytes": 27746631680,
+    "original_engine_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "resources": [
+      {
+        "kind": "container",
+        "id": "231080d31f6bf8f417afcb4546902f4e8d41260f129db358f1d6666d662d244c",
+        "absence_confirmed": true
+      },
+      {
+        "kind": "container",
+        "id": "29a1204f7a77dac5bfe28c4e939fc2373929a1b25464cb9a47b0775e2b7cace9",
+        "absence_confirmed": true
+      },
+      {
+        "kind": "container",
+        "id": "7a6f8ad74e4c04855ec834489e7cc1ca2e13056540798f34a7b662d00b823668",
+        "absence_confirmed": true
+      },
+      {
+        "kind": "volume",
+        "id": "1bdf40932b0968fe4edcd84eb4c5f2a8eda511e8ddf197c76441d722fa4365fe",
+        "absence_confirmed": true
+      }
+    ],
+    "original_ledger_overlay_verified": true
+  }
+}

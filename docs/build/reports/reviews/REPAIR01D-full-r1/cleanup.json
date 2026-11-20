@@ -1,0 +1,35 @@
+{
+  "utc": "2026-11-20T07:23:41Z",
+  "head": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+  "worktree_removed": true,
+  "owned_disposable_sources_removed": true,
+  "unique_evidence_preserved": true,
+  "frozen_evidence_verified": 75,
+  "populated_scratch_bytes": 383720598,
+  "retained_scratch_bytes": 752495,
+  "free_bytes": 27746631680,
+  "original_engine_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "resources": [
+    {
+      "kind": "container",
+      "id": "231080d31f6bf8f417afcb4546902f4e8d41260f129db358f1d6666d662d244c",
+      "absence_confirmed": true
+    },
+    {
+      "kind": "container",
+      "id": "29a1204f7a77dac5bfe28c4e939fc2373929a1b25464cb9a47b0775e2b7cace9",
+      "absence_confirmed": true
+    },
+    {
+      "kind": "container",
+      "id": "7a6f8ad74e4c04855ec834489e7cc1ca2e13056540798f34a7b662d00b823668",
+      "absence_confirmed": true
+    },
+    {
+      "kind": "volume",
+      "id": "1bdf40932b0968fe4edcd84eb4c5f2a8eda511e8ddf197c76441d722fa4365fe",
+      "absence_confirmed": true
+    }
+  ],
+  "original_ledger_overlay_verified": true
+}

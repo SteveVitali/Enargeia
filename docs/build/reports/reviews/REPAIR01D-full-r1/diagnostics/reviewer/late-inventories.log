@@ -1,0 +1,14 @@
+R4 Git inventory 842 833 equal, 9 different, no mismatches
+working file / Git fork / head exact pins 1356
+author pathset comparison 7f826f47ce23c4b9a084702bfe2928aadf963846 405cfd63f584b6ff3e2205afa651eecdf77d898d 26 match
+author pathset comparison 6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58 405cfd63f584b6ff3e2205afa651eecdf77d898d 26 match
+author pathset comparison ea131ff36825393202f08e246c732694947ad29b 405cfd63f584b6ff3e2205afa651eecdf77d898d 25 match
+author pathset comparison 76b7423ddf13a0faf2bce3322889965a4e1541e4 405cfd63f584b6ff3e2205afa651eecdf77d898d 25 match
+author pathset comparison c66b90dec9e6d9f553bc34ca52e178f32c2f0ae8 405cfd63f584b6ff3e2205afa651eecdf77d898d 26 match
+author pathset comparison be1034e3d4b8abfd248e106b39a8ada2aa72c423 405cfd63f584b6ff3e2205afa651eecdf77d898d 26 match
+author pathset comparison 0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96 405cfd63f584b6ff3e2205afa651eecdf77d898d 26 match
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/late-inventories.py", line 37, in <module>
+    for p,digest in {**au['source_identities'],**au['canonical']}.items():assert h(Path(p).read_bytes())==digest
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

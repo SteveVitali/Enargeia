@@ -1,0 +1,3 @@
+default 503; permitted 200; restricted replacement and safe replay; stale prepared and mounted 401; newly authenticated 200, exact original catalog
+.
+1 passed in 1.14s

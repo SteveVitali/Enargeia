@@ -1,0 +1,10 @@
+actual module file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts
+✔ equivalent pending parameter order (19.456583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.315166

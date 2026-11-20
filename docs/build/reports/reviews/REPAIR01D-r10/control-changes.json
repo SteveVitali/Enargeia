@@ -1,0 +1,24 @@
+{
+  "base": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96:frontend/src/client.ts",
+  "head": "405cfd63f584b6ff3e2205afa651eecdf77d898d:frontend/src/client.ts",
+  "changes": {
+    "split-query": [
+      "const resource = delivery.resource!;",
+      "const resource = fetchPath;"
+    ],
+    "premature-join": [
+      "return !!read && Date.now() >= read.pollEligibleAt;",
+      "return !!read;"
+    ],
+    "no-pending-join": [
+      "return !!read && Date.now() >= read.pollEligibleAt;",
+      "return false;"
+    ]
+  },
+  "variant_sha256": {
+    "base": "3f3d5f71e26562cd2318e2b672be4704adfc527a381c3a29ac0e3cb1dc307264",
+    "split-query": "dd971800c1a734f2a2c8dcf97a70181f2fb44aefef5961ee3aedda1e7b7d8c52",
+    "premature-join": "3e11cb2e2d834251d8885d69298d835223363c4fd6ab474a25d8e91d146e75ae",
+    "no-pending-join": "b28c29af48446154d6f45d0208c6d9ba163ba37d40c6942996fe3bc2e4bffdad"
+  }
+}

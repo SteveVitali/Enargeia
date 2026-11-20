@@ -1,0 +1,33 @@
+actual module file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts
+✖ new poll retains resource wait across a reordered first bind (19.359167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.455541
+
+✖ failing tests:
+
+test at ../timing.mjs:16:1
+✖ new poll retains resource wait across a reordered first bind (19.359167ms)
+  AssertionError [ERR_ASSERTION]: new poll must honor original resource deadline
+  + actual - expected
+  
+    [
+      1000,
+  +   1000
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/timing.mjs:22:61)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 1000, 1000 ],
+    expected: [ 1000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

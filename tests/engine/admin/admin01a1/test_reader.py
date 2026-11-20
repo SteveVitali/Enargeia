@@ -930,3 +930,74 @@ def test_supplied_incomplete_maturity_refuses_whole_result(reader, field):
     reply = get()
     assert reply.status_code == 503 and reply.json()["code"] == "current_authority_unknown"
     assert b"ARCH-C01" not in reply.content
+
+
+@pytest.mark.parametrize(
+    "method", ["available", "current", "visible_capabilities", "subject", "evidence"]
+)
+@pytest.mark.parametrize("error", [TimeoutError, ConnectionError])
+def test_dependency_failure_uses_the_unavailable_problem(
+    reader, mount, client, monkeypatch, method, error
+):
+    provider, get = reader
+    assert get().status_code == 200
+    with monkeypatch.context() as unavailable:
+        unavailable.setattr(provider, "current", lambda *_: None)
+        absent = get().json()
+    assert (absent["status"], absent["code"]) == (503, "current_authority_unknown")
+
+    def offline(*_):
+        raise error("fixture dependency unavailable")
+
+    target = mount.identity.control if method == "available" else provider
+    monkeypatch.setattr(target, method, offline)
+    client.raise_request_exception = False
+    response = get()
+    assert response.status_code == 503
+    assert response.headers["Content-Type"] == "application/problem+json"
+    assert "no-store" in response.headers["Cache-Control"]
+    problem = response.json()
+    assert problem.pop("request_id").startswith("req_")
+    assert absent.pop("request_id").startswith("req_")
+    assert problem == absent
+
+
+@pytest.mark.parametrize("released", [0, 1])
+@pytest.mark.parametrize("signal", ["timeout", "none"])
+def test_current_dependency_loss_ends_the_mounted_stream(reader, monkeypatch, released, signal):
+    from contextlib import closing
+
+    from engine.admin.admin01a1 import reader as production
+
+    provider, get = reader
+    monkeypatch.setattr(production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64))
+    with closing(get()) as valid:
+        chunks = list(valid.streaming_content)
+    assert len(chunks) > released and valid.status_code == 200
+
+    def unavailable(*_):
+        if signal == "timeout":
+            raise TimeoutError("fixture dependency unavailable")
+        return None
+
+    with closing(get()) as response:
+        stream = iter(response.streaming_content)
+        for index in range(released):
+            assert next(stream) == chunks[index]
+        monkeypatch.setattr(provider, "current", unavailable)
+        try:
+            stopped = next(stream, None) is None
+        except TimeoutError:
+            stopped = False
+        assert stopped, "provider loss must end iteration normally at the next chunk"
+
+
+def test_provider_programming_error_remains_diagnostic(reader, monkeypatch):
+    provider, get = reader
+
+    def broken(*_):
+        raise TypeError("fixture provider implementation error")
+
+    monkeypatch.setattr(provider, "current", broken)
+    with pytest.raises(TypeError, match="fixture provider implementation error"):
+        get()

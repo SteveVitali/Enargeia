@@ -1,0 +1,12 @@
+
+  ...120T060906Z/diagnostics/reviewer/tree/frontend/dist/workbench.js  280.6kb
+  ...20T060906Z/diagnostics/reviewer/tree/frontend/dist/workbench.css    2.6kb
+
+⚡ Done in 34ms
+installed source /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/shell-control/index.tsx served digest match False exit 1
+control location False False
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/shell-control.py", line 21, in <module>
+    assert result.returncode==1 and digest in log and 'peer_closed' in log and 'false' in log
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

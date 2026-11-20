@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-20T06:34:28Z",
+  "head": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+  "base": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96",
+  "tree": "cbfd6d100808a8d4efde6227af3488100e37cfd5",
+  "pr": 37,
+  "draft": true,
+  "verdict": "PASS \u2014 scoped frontend correction; R9 equivalent-query finding resolved at this head",
+  "major_findings": [],
+  "other_findings": [],
+  "freeze_sha256": "a5be6cb8a163f07217eee539b01e635c7b95c95a3757253b61886d5f0d42226d",
+  "findings_sha256": "633227362a7be615ec2e676767d33b6b051f271ae3c298c5aeb7fde45f90484f",
+  "coverage_sha256": "b1a2ad1d8d108cf7ae7895fd94cc9b15546f61604b1c7173beec1f2fac1f9c13",
+  "reconciliation_sha256": "5293f294ae3a2f3c5becbbf16ad6916445d63db0148bb606116516adbe8d314a",
+  "file_sha256": {
+    "frontend/src/client.ts": "7780e548e4644138ab9f1d093c918df5d8b7ca7ef1bd3a2990c74d63d96e5296",
+    "frontend/tests/client.test.ts": "5962b34c87fd34ca78434b93467795405a89ae01bcfc1ab852dd4b70d327c5d3"
+  },
+  "verified_receipts": 14,
+  "verified_late_entries": 35,
+  "commands_and_results": "coverage.md, independent.test.mjs, control-changes.json and frozen logs",
+  "local_checks": {
+    "uv_sync_locked_offline": 0,
+    "npm_ci_offline": 0,
+    "wire_check": 0,
+    "frontend_lint": 0,
+    "node_pass": 101,
+    "browser_pass": 4,
+    "skips": 0,
+    "retries": 0,
+    "independent_pass": 6,
+    "predecessor": {
+      "selected": 5,
+      "expected_failed": 4,
+      "passed": 1,
+      "exit": 1
+    },
+    "single_decision_removals": 3,
+    "expected_removal_failures": 4,
+    "removal_exits": [
+      1,
+      1,
+      1
+    ],
+    "node": "26.13.0",
+    "npm": "11.20.0",
+    "chromium": "156.0.8078.4 revision 1248",
+    "served_js_sha256": "99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609",
+    "max_gzip": 90902
+  },
+  "resource_cleanup": {
+    "worktree_removed": true,
+    "final_populated_scratch_bytes": 383007141,
+    "final_diagnostics_bytes": 0,
+    "docker_containers_created": 0,
+    "volumes_created": 0,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "free_bytes": 36963692544
+  },
+  "runtime": {
+    "harness": "codex-cli/headless",
+    "requested_model": "gpt-6.2-astra",
+    "requested_effort": "high",
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "thread_id": "01a1f7a0-6d15-7210-87b7-df222e6470b2",
+    "configured_window": 872000,
+    "effective_window": 828400,
+    "active_ceiling": 700000,
+    "observed_at": "2026-11-20T06:33:52Z",
+    "peak_last_total_tokens": 159987,
+    "compaction_observed": false,
+    "server_model_effort_independently_verified": false
+  },
+  "ci": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+    "state": "pass",
+    "read_at": "2026-11-20T06:32:45Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44687498456",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44687498456/job/136125200921",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@405cfd6 (check 44687498456)",
+    "exit": 0
+  },
+  "remaining": [
+    "B51 authentication pre-fix/removal receipts UNVERIFIED; D-REPAIR01D-1/F037",
+    "Full-ticket independent review",
+    "Whole-repair primitive audit",
+    "Separate blind whole-A1 audit",
+    "F036 disposition and final integration",
+    "Parent quality, CODEORG01, readiness and stacking held; operator-only merge"
+  ],
+  "qualifications": "See reconciliation.md for author-only evidence, initial metadata reads, inventory predicate correction and filename exposure."
+}

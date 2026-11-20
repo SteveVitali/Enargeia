@@ -1,0 +1,6 @@
+handoff base 0 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts","mode":"replace","cancels":1,"notices":1,"sends":3,"locked":false}
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/physical-late.py", line 12, in <module>
+    print('handoff',tag,p.returncode,p.stdout.strip());assert p.returncode==int(tag!='intact') and (tag=='intact' or 'physical body cancellation' in p.stderr)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

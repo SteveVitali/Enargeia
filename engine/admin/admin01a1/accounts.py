@@ -138,13 +138,13 @@ def _operation(request: Any, rt: Runtime) -> tuple[str, dict[str, str]]:
 def _terms(value: str, rt: Runtime) -> tuple[str, str, str, str]:
     if rt.terms is None:
         raise SafeFailure("current_authority_unavailable", 503)
-    from engine.data.data00f0 import json_instance
+    from engine.data.data00f0 import InstanceError, json_instance
     from engine.foundation.fund02 import parse
     from engine.foundation.fund02.cjson import CodecError
 
     try:
         ref = json_instance(parse(value.encode()))
-    except (CodecError, ValueError, UnicodeError):
+    except (CodecError, InstanceError, ValueError, UnicodeError):
         raise SafeFailure("invalid_request", 400) from None
     kind, ident, version, digest = rt.terms
     if (

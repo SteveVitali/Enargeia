@@ -1,0 +1,104 @@
+module file:///tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/diagnostics/base/client.ts
+✖ query identity preserves exact wire URL, page ownership and distinct read (68.452209ms)
+✖ a direct GET that finishes early can renew the wait without delivering its page to a poll: matching (5.639125ms)
+✔ a direct GET that finishes early can renew the wait without delivering its page to a poll: reordered (5.316708ms)
+✖ two deadlines preserve the still-pending direct body for the eligible poll (5.77025ms)
+✖ a staggered visible peer receives the same 429 during its renewed wait (7.654708ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.506333
+
+✖ failing tests:
+
+test at ../../independent.test.mjs:16:1
+✖ query identity preserves exact wire URL, page ownership and distinct read (68.452209ms)
+  AssertionError [ERR_ASSERTION]: equivalent in-flight GET returned different promises
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/independent.test.mjs:28:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../independent.test.mjs:35:64
+✖ a direct GET that finishes early can renew the wait without delivering its page to a poll: matching (5.639125ms)
+  AssertionError [ERR_ASSERTION]: an early direct body crossed the poll's original deadline
+  + actual - expected
+  
+  + [
+  +   [
+  +     '2',
+  +     101000
+  +   ]
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/independent.test.mjs:55:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ '2', 101000 ] ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../independent.test.mjs:67:1
+✖ two deadlines preserve the still-pending direct body for the eligible poll (5.77025ms)
+  AssertionError [ERR_ASSERTION]: pending equivalent GET should satisfy eligible subscriber
+  + actual - expected
+  
+    [
+      200000,
+      201000,
+  +   208000
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/independent.test.mjs:80:47)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 200000, 201000, 208000 ],
+    expected: [ 200000, 201000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../independent.test.mjs:111:1
+✖ a staggered visible peer receives the same 429 during its renewed wait (7.654708ms)
+  AssertionError [ERR_ASSERTION]: staggered peer missed the held 429 from its shared visibility event
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     429,
+  -     13000,
+  -     'capacity'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/independent.test.mjs:130:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 429, 13000, 'capacity' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

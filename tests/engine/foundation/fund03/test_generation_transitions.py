@@ -269,3 +269,39 @@ def test_password_change_prepares_replacement_before_any_account_effect(
         sum(c.kind == identity.SESSION and c.state == "active" for c in a._credentials.values())
         == 1
     )
+
+
+@pytest.mark.parametrize("field", ["expected_auth_generation", "expected_principal_generation"])
+@pytest.mark.parametrize("invalid", [True, -1, 10.5, "10"])
+def test_stale_conflict_requires_well_typed_expected_generations(authority, owner, field, invalid):
+    from .test_challenge_transitions import stores
+
+    actor = authority.authenticate_session(owner.reauth_session, T0)
+    stale = {
+        "expected_auth_generation": actor.auth_generation + 10,
+        "expected_principal_generation": actor.principal_generation,
+    }
+    before = stores(authority)
+
+    def change(expected):
+        return authority.apply_account_action(
+            actor, "change_password", now=T0, idempotency_key="conflict-only", **expected
+        )
+
+    record, grant = change(stale)
+    assert record["state"] == "conflict" and grant is None
+    for name, value in stale.items():
+        assert type(record[name]) is int and record[name] == value
+    # Every submitted tenant generation still differs from this fixture's current generation.
+    candidate = {**stale, field: invalid}
+    assert candidate["expected_auth_generation"] != actor.auth_generation
+    try:
+        result, grant = change(candidate)
+    except identity.SafeFailure as error:
+        outcome = (error.status, error.code)
+    else:
+        assert result["state"] == "conflict" and grant is None
+        outcome = ("conflict", type(result[field]).__name__)
+    unchanged = stores(authority) == before
+    assert unchanged
+    assert outcome == (400, "invalid_request")

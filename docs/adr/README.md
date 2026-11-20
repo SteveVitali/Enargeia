@@ -57,3 +57,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-049](ADR-049-resource-retry-deadlines.md) | Apply HTTP retry deadlines before a poll repeats a resource | REPAIR01D | Proposed, pending independent review |
 | [ADR-050](ADR-050-resource-freshness-across-visibility-events.md) | Scope visibility refresh to the physical read | REPAIR01D | Proposed, pending independent review |
 | [ADR-051](ADR-051-capability-query-identity.md) | One resource identity for equivalent capability queries | REPAIR01D | Proposed, pending independent review |
+| [ADR-052](ADR-052-account-and-registration-error-contracts.md) | Registration dependency failures and malformed account inputs | REPAIR01D | Proposed, pending independent recheck |

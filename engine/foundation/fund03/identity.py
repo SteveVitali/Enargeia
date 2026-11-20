@@ -813,6 +813,10 @@ class IdentityAuthority:
         with self._lock:
             if not is_minted(context):
                 raise _refuse()
+            if not _generation(expected_auth_generation) or not _generation(
+                expected_principal_generation
+            ):
+                raise _refuse("invalid_request", 400)
             action_key = (context.principal_id, idempotency_key)
             prior = self._actions.get(action_key)
             if prior is not None:

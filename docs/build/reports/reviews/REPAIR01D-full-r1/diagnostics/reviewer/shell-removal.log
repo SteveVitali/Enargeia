@@ -1,0 +1,37 @@
+
+Running 1 test using 1 worker
+
+(node:24642) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/shell.spec.ts:96:3 › same browser account lifecycle (7.4s)
+
+
+  1) tests/shell.spec.ts:96:3 › same browser account lifecycle ─────────────────────────────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected substring: "OPS01"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - waiting for "http://localhost:53176/workbench/knowledge" navigation to finish...
+        - navigated to "http://localhost:53176/workbench/knowledge"
+
+
+      178 |       await continuation.focus();
+      179 |       await holder.keyboard.press("Enter");
+    > 180 |       await expect(holder.getByRole("status")).toContainText("OPS01");
+          |                                                ^
+      181 |       const session = (await other.cookies()).find(
+      182 |         (c) => c.name === "__Host-enargeia_session",
+      183 |       );
+        at /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/tests/shell.spec.ts:180:48
+
+    Error Context: test-results/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    tests/shell.spec.ts:96:3 › same browser account lifecycle ──────────────────────────────────────

@@ -1,0 +1,6 @@
+order pre /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts 1 True
+order removed /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/removal/order.ts 1 True
+order intact /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts 0 False
+timing pre /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts 1 True
+timing removed /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/removal/timing.ts 1 True
+timing intact /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts 0 False

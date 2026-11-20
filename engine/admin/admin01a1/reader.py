@@ -63,10 +63,19 @@ class Evidence:
 
 
 class DiscoveryProvider(Protocol):
+    """Dependency reads may signal unavailability with a timeout or connection failure."""
+
     def current(self, context: SecurityContext, realm: str, now: datetime) -> GrantScope | None: ...
     def visible_capabilities(self, scope: GrantScope) -> frozenset[str]: ...
     def subject(self, scope: GrantScope, operation_id: str) -> Subject: ...
     def evidence(self, scope: GrantScope, capability: str) -> Evidence | None: ...
+
+
+def _read_dependency[T, **P](lookup: Callable[P, T], /, *args: P.args, **kwargs: P.kwargs) -> T:
+    try:
+        return lookup(*args, **kwargs)
+    except (TimeoutError, ConnectionError) as error:
+        raise ReadFailure("current_authority_unknown", 503, "dependency") from error
 
 
 def _wire_id(value: object) -> bool:
@@ -151,11 +160,11 @@ def _current(
     current = getattr(provider, "current", None)
     if (
         not callable(available)
-        or available(context.tenant_id, now) is not True
+        or _read_dependency(available, context.tenant_id, now) is not True
         or not callable(current)
     ):
         raise ReadFailure("current_authority_unknown", 503, "control")
-    scope = current(context, realm, now)
+    scope = _read_dependency(current, context, realm, now)
     return _checked_scope(scope, context, realm, now)
 
 
@@ -238,7 +247,7 @@ def read_registration(
     scope = _current(identity, context, realm, provider, clock())
     assert provider is not None
     prepared = replace(scope)
-    visible = provider.visible_capabilities(scope)
+    visible = _read_dependency(provider.visible_capabilities, scope)
     if not _string_set(visible):
         raise ReadFailure("current_authority_unknown", 503, "visibility")
     current = catalog()
@@ -252,8 +261,12 @@ def read_registration(
         for key in descriptor["operation_ids"]:
             op = current.operation(key)
             try:
-                require_operation(scope, op, partial(provider.subject, scope, key))
-            except ReadFailure:
+                require_operation(
+                    scope, op, partial(_read_dependency, provider.subject, scope, key)
+                )
+            except ReadFailure as failure:
+                if failure.status != 403:
+                    raise
                 continue
             included[key] = op
             ops.append(
@@ -265,7 +278,7 @@ def read_registration(
                 }
             )
         if ops:
-            proof = provider.evidence(scope, cap)
+            proof = _read_dependency(provider.evidence, scope, cap)
             if proof is None:
                 proof = Evidence(
                     cap, current.stage, current.version, True, None, None, None, None, None
@@ -309,11 +322,13 @@ def read_registration(
         _checked_scope(scope, context, realm, now)
         if scope != prepared or live_scope != prepared:
             raise ReadFailure("current_authority_unknown", 503, "release")
-        live_visible = provider.visible_capabilities(live_scope)
+        live_visible = _read_dependency(provider.visible_capabilities, live_scope)
         if not _string_set(live_visible) or live_visible != visible:
             raise ReadFailure("current_authority_unknown", 503, "release")
         for key, operation in included.items():
-            require_operation(live_scope, operation, partial(provider.subject, live_scope, key))
+            require_operation(
+                live_scope, operation, partial(_read_dependency, provider.subject, live_scope, key)
+            )
 
     recheck()
     encoded = json.dumps(

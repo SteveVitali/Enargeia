@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-20T06:32:41Z",
+  "head": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+  "base": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96",
+  "tree": "cbfd6d100808a8d4efde6227af3488100e37cfd5",
+  "findings_sha256": "633227362a7be615ec2e676767d33b6b051f271ae3c298c5aeb7fde45f90484f",
+  "coverage_sha256": "b1a2ad1d8d108cf7ae7895fd94cc9b15546f61604b1c7173beec1f2fac1f9c13",
+  "file_sha256": {
+    "frontend/src/client.ts": "7780e548e4644138ab9f1d093c918df5d8b7ca7ef1bd3a2990c74d63d96e5296",
+    "frontend/tests/client.test.ts": "5962b34c87fd34ca78434b93467795405a89ae01bcfc1ab852dd4b70d327c5d3"
+  },
+  "evidence_sha256": {
+    "startup-ready.json": "724ff19cc35197b65be1db40560624cbde45eb3ccfb88ee3255042752342c426",
+    "independent.test.mjs": "5328bd511cab3360c8dc1266b86e7e7a8eae19b0b82f824b38c71998c6fca823",
+    "control-changes.json": "2f17285889661ef2d9f23d1747d584d276597788c9866d366d4f2ec4e7fbe983",
+    "checkout.log": "1ce71302bb9f1fb22bdd11707d6393b592b2c0ca991049e122960d2923e30193",
+    "cleanup.log": "7d4218c339304143aa6cf8da5e62899ba7d4ae4d9794d2e3a56a3a5220946744",
+    "unit.log": "5f1973f23b104cf7634069e8316de890b5dfb2e372abdf838290a51ef2ebed42",
+    "lint.log": "fcf4ed8b564ee51d112ea0e023084eecff7c6e28ebb3d189b44439e7e27bacf1",
+    "browser.log": "203fa9cacb6015687eacc93ae2c84405129623a13353c6e7aa37eaa016b678b7",
+    "independent-intact.log": "47ca909c49ed02700fe50833ed5ce8fb495353637859576373d3802ab6333687",
+    "check-intact.log": "1735384d8444ae628f49b9edaea6ae49d6acf5ddbac7020ea2ed8115c44726b3",
+    "check-predecessor.log": "81a035cedfcbad1f96cfe6a478c776556c3b0a9efd03e41ade7511e24816165c",
+    "check-separate-key.log": "38d92d1d2a86f0a7f576903fe39cc5ce5f987eda53eb612a9f72b0932cc78875",
+    "check-ignore-start-deadline.log": "67b9a1418ddae55e6ab74227a6657fb059e99b666e18fe67fdab7c9273ba3966",
+    "check-ignore-held-delivery.log": "ab70cf0b2b6a073479192ac58590d7bf7b0fe68687780ef4e5b754992c3cbea1"
+  },
+  "verdict": "scoped pass; no open scoped finding",
+  "peak_last_total_tokens_at_freeze": 138812
+}

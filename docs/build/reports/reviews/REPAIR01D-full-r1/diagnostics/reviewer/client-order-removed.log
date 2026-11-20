@@ -1,0 +1,29 @@
+actual module file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/removal/order.ts
+✖ equivalent pending parameter order (20.0475ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.731542
+
+✖ failing tests:
+
+test at ../timing.mjs:8:1
+✖ equivalent pending parameter order (20.0475ms)
+  AssertionError [ERR_ASSERTION]: pending reordered query must share exactly one read
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/timing.mjs:13:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

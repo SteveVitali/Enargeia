@@ -1,0 +1,69 @@
+normal 202 text/html; charset=utf-8 expected 202
+wrong-schema 500 text/html; charset=utf-8 expected 400
+Fcurrent provider timeout 500 text/html; charset=utf-8
+FF
+=================================== FAILURES ===================================
+E   assert 500 == 400
+     +  where 500 = <HttpResponseServerError status_code=500, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /signup
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/urls.py", line 157, in bound
+    return _account(request)
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/urls.py", line 99, in _account
+    op, result, status = accounts.act(request, rt)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/accounts.py", line 175, in act
+    _terms(data["privacy_terms_ref"], rt),
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/accounts.py", line 146, in _terms
+    ref = json_instance(parse(value.encode()))
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/data/data00f0/validator.py", line 219, in json_instance
+    return _converted(value)
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/data/data00f0/validator.py", line 247, in _converted
+    return {key: _converted(item) for key, item in dict.items(value)}
+                 ~~~~~~~~~~^^^^^^
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/data/data00f0/validator.py", line 244, in _converted
+    raise InstanceError(f"{value.canonical()} has no exactly equal JSON float")
+engine.data.data00f0.validator.InstanceError: 1.1e0 has no exactly equal JSON float
+/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py:17: assert 500 == 400
+E   assert (500 == 503)
+     +  where 500 = <HttpResponseServerError status_code=500, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Service Unavailable: /workbench/registration
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/reader.py", line 238, in read_registration
+    scope = _current(identity, context, realm, provider, clock())
+  File "/private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/reader.py", line 158, in _current
+    scope = current(context, realm, now)
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py", line 21, in offline
+    def offline(*args):raise TimeoutError('fixture current-control read timed out')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: fixture current-control read timed out
+/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py:28: assert (500 == 503)
+E   TimeoutError: fixture current-control read timed out
+/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py:35: TimeoutError: fixture current-control read timed out
+=========================== short test summary info ============================
+FAILED ../../../../../../tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py::test_form_shape
+FAILED ../../../../../../tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py::test_unavailable_current_reader
+FAILED ../../../../../../tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_independent_routes.py::test_stream_timeout
+3 failed in 1.26s

@@ -1,0 +1,7 @@
+intact unused exit 0 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts","mode":"unused","cancels":1,"notices":1,"sends":2,"locked":false}
+intact replace exit 0 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts","mode":"replace","cancels":1,"notices":1,"sends":3,"locked":false}
+intact attached exit 0 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts","mode":"attached","cancels":1,"notices":1,"sends":2,"locked":false}
+pre unused exit 1 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts","mode":"unused","cancels":0,"notices":1,"sends":2,"locked":false}
+physical cancellation assertion: True
+removal unused exit 1 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/removal/client.ts","mode":"unused","cancels":0,"notices":1,"sends":2,"locked":false}
+physical cancellation assertion: True
