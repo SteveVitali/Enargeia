@@ -27,8 +27,12 @@ const messages = {
     "Use a browser that sends Fetch Metadata and allows same-origin referrer information for this site. Then reload the workbench.",
   absent: "Registration is inaccessible or absent.",
   unreadable: "The registration response could not be verified.",
+  unverified:
+    "Current registration is unknown. The response could not be verified.",
+  dependency: "A required registration service is unavailable.",
   restricted: "Current access is restricted.",
-  unavailable: "Current control unavailable · OPS01",
+  unavailable:
+    "Current authority could not be verified. OPS01 owns the current-control witness.",
   unknown: "Connection lost. Current registration is unknown.",
   closed: "Sign in again to check current access.",
 } as const;
@@ -38,11 +42,16 @@ function refusalStatus(error: unknown): keyof typeof messages {
   if (error.status === 401) return "signedOut";
   if (error.status === 404)
     return error.problem?.code === "absent" ? "absent" : "unreadable";
-  if (error.status === 503) return "unavailable";
-  if (error.status !== 403) return "unknown";
+  if (error.status === 503) {
+    if (error.problem?.code === "current_authority_unknown")
+      return "unavailable";
+    if (error.problem?.code === "dependency_unavailable") return "dependency";
+    return "unverified";
+  }
+  if (error.status !== 403) return "unverified";
   if (error.transportCode === "fetch_metadata_required") return "browser";
   if (error.transportCode === "csrf_rejected") return "sessionCheck";
-  return "restricted";
+  return error.problem?.code === "forbidden" ? "restricted" : "unverified";
 }
 
 function Shell({
@@ -149,7 +158,9 @@ function Shell({
         <p>
           {items.length
             ? "No matching permitted operations."
-            : "Operation search requires current access."}
+            : status === "current"
+              ? "No operations are available in this registration."
+              : "Operation search requires current access."}
         </p>
       )}
     </>

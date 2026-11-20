@@ -1,3 +1,10 @@
+function hasLineBreak(event: InputEvent) {
+  return (
+    /[\r\n]/.test(event.data ?? "") ||
+    /[\r\n]/.test(event.dataTransfer?.getData("text/plain") ?? "")
+  );
+}
+
 // The native password value may already have lost a line break by the input event.
 function enhancePasswordEntry(field: HTMLInputElement) {
   const notice = document.getElementById("password-entry-status");
@@ -19,13 +26,13 @@ function enhancePasswordEntry(field: HTMLInputElement) {
       refuse(event);
   });
   field.addEventListener("beforeinput", (event) => {
-    const multiline = /[\r\n]/.test(event.data ?? "");
+    const multiline = hasLineBreak(event);
     refusedEdit = multiline && !event.cancelable;
     if (multiline) refuse(event);
   });
   field.addEventListener("input", (event) => {
-    if (refusedEdit) {
-      // A noncancelable native edit may already have inserted a different value.
+    if (refusedEdit || (event instanceof InputEvent && hasLineBreak(event))) {
+      // Some replacements expose the original text only after the field has changed.
       field.value = "";
       refuse(event);
     } else {

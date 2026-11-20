@@ -1,0 +1,89 @@
+import { expect, type Page } from "@playwright/test";
+
+export async function checkRegistrationPresentation(
+  page: Page,
+  endpoint: string,
+) {
+  const banner = page.getByRole("status");
+  const refresh = async () => {
+    const response = page.waitForResponse((r) => r.url() === endpoint);
+    await page.reload();
+    const registration = await response;
+    await expect(banner).toBeVisible();
+    await expect(banner).not.toHaveText("Checking current access…");
+    return registration;
+  };
+
+  const empty = await refresh();
+  expect(empty.status()).toBe(200);
+  expect((await empty.json()).items).toEqual([]);
+  expect(await banner.innerText()).toBe("Current registration checked.");
+  await expect(page.locator("time")).toBeVisible();
+  const panel = page
+    .getByRole("heading", { name: "Scoped operations" })
+    .locator("..");
+  expect(await panel.innerText()).toContain(
+    "No operations are available in this registration.",
+  );
+
+  // Ask the actual middleware to reject this local GET before it reaches registration.
+  await page.route(endpoint, async (route) => {
+    const refused = await route.fetch({
+      headers: { ...route.request().headers(), Origin: "null" },
+    });
+    await route.fulfill({ response: refused });
+  });
+  const denied = await refresh();
+  expect(denied.status()).toBe(403);
+  expect(await denied.json()).toEqual({ code: "origin_rejected" });
+  const unverified =
+    "Current registration is unknown. The response could not be verified.";
+  expect(await banner.innerText()).toBe(unverified);
+  expect(await panel.innerText()).toContain(
+    "Operation search requires current access.",
+  );
+  await page.unroute(endpoint);
+
+  const dependency = {
+    type: "urn:enargeia:engine:error",
+    status: 503,
+    code: "dependency_unavailable",
+    detail: "fixture diagnostic",
+    request_id: "req_fixture",
+    operation_id: null,
+    retryable: false,
+    next_operation_ids: [],
+    field_errors: [],
+  };
+  for (const [status, contentType, body, message] of [
+    [403, "text/plain", "forbidden", unverified],
+    [403, "application/json", '{"code":"unrecognized"}', unverified],
+    [200, "application/json", "{}", unverified],
+    [200, "application/json", Buffer.from([34, 255, 34]), unverified],
+    [
+      503,
+      "application/problem+json",
+      JSON.stringify(dependency),
+      "A required registration service is unavailable.",
+    ],
+    [
+      503,
+      "application/problem+json",
+      JSON.stringify({ ...dependency, extra: true }),
+      unverified,
+    ],
+  ] as const) {
+    await page.route(endpoint, (route) =>
+      route.fulfill({ status, contentType, body }),
+    );
+    const response = await refresh();
+    expect(response.status()).toBe(status);
+    expect(
+      await banner.innerText(),
+      `registration ${status} ${contentType}`,
+    ).toBe(message);
+    expect(await page.locator("time").count()).toBe(0);
+    await expect(panel.getByRole("listitem")).toHaveCount(0);
+    await page.unroute(endpoint);
+  }
+}

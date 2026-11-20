@@ -11,6 +11,7 @@ import { once } from "node:events";
 import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import axe from "axe-core";
+import { checkRegistrationPresentation } from "./registration-presentation.ts";
 
 declare global {
   interface Window {
@@ -671,7 +672,9 @@ for (const journey of [
         expect(firstRefusal).toBeGreaterThanOrEqual(0);
         const refusalRequests = registrations.length - firstRefusal;
         expect(refusalRequests).toBe(1);
-        expect(refusalMessage).toBe("Current control unavailable · OPS01");
+        expect(refusalMessage).toBe(
+          "Current authority could not be verified. OPS01 owns the current-control witness.",
+        );
         expect((await fixture.command("peer_closed")).closed).toBe(false);
         registrations.length = 0;
         holder.on("request", countRegistration);
@@ -763,6 +766,15 @@ for (const journey of [
       }
       if (same) {
         const endpoint = fixture.origin + "/workbench/registration";
+        if (!unicode) {
+          await fixture.command("hide_capabilities");
+          await checkRegistrationPresentation(holder, endpoint);
+          await fixture.command("enable", { mailbox, password: chosen });
+          await holder.reload();
+          await expect(holder.getByRole("status")).toHaveText(
+            "Current registration checked.",
+          );
+        }
         await fixture.command("expire_registration");
         const absent = holder.waitForResponse(
           (r) => r.url() === endpoint && r.status() === 404,
@@ -869,6 +881,11 @@ for (const journey of [
           sibling.getByText(visible.operation_id, { exact: false }),
         ).toHaveCount(0);
         const destination = await followSignIn(sibling, "Reload this page");
+        // Both forms share a preauthentication session, but each has its own return.
+        await holder.goto(fixture.origin + "/workbench/evaluation");
+        expect(new URL(holder.url()).searchParams.get("next")).toBe(
+          "/workbench/evaluation",
+        );
         await sibling.getByLabel("Email").fill(mailbox);
         await enterPassword(sibling, "Password", chosen);
         await sibling
@@ -994,6 +1011,35 @@ async function checkLineBreakRefusal(page: Page, label: string) {
   const field = page.getByLabel(label, { exact: true });
   for (const separator of ["\r", "\n", "\r\n"]) {
     const sample = "test entry" + separator + "with a break";
+    for (const carrier of ["data", "dataTransfer"] as const) {
+      const replaced = await field.evaluate(
+        (element, { original, carrier }) => {
+          const input = element as HTMLInputElement;
+          input.value = original;
+          const transfer = new DataTransfer();
+          transfer.setData("text/plain", original);
+          input.dispatchEvent(
+            new InputEvent("input", {
+              bubbles: true,
+              inputType: "insertReplacementText",
+              ...(carrier === "data"
+                ? { data: original }
+                : { dataTransfer: transfer }),
+            }),
+          );
+          return [
+            input.value === "",
+            input.validity.customError,
+            input.checkValidity(),
+          ];
+        },
+        { original: sample, carrier },
+      );
+      expect(
+        replaced,
+        "observable replacement must refuse the transformed value",
+      ).toEqual([true, true, false]);
+    }
     await field.focus();
     // Chromium may replace breaks with spaces during insertion. Check before that happens.
     await page.keyboard.insertText(sample);

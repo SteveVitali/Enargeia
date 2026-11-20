@@ -27,6 +27,7 @@ class Provider:
     def __init__(self, ids):
         self.ids = ids
         self.allow_registration = True
+        self.show_capabilities = True
         self.expired = False
 
     def current(self, context, realm, now):
@@ -58,6 +59,8 @@ class Provider:
         )
 
     def visible_capabilities(self, scope):
+        if not self.show_capabilities:
+            return frozenset()
         return frozenset(
             row["id"]
             for row in catalog().manifest()["capabilities"]
@@ -164,6 +167,10 @@ def main():
                 elif req["op"] == "expire_registration":
                     assert isinstance(rt.provider, Provider)
                     rt.provider.expired = True
+                    reply = {"ok": True}
+                elif req["op"] == "hide_capabilities":
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.show_capabilities = False
                     reply = {"ok": True}
                 elif req["op"] == "deny_registration":
                     assert isinstance(rt.provider, Provider)

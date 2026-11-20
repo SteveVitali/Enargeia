@@ -812,3 +812,77 @@ Baseline `071489fbb8002f6e433c18f0195fb787ca8228c0`. Final detached product/test
 | Extension | No new ticket or ownership change. |
 
 All nine cross-cutting invariants retain the preceding per-invariant dispositions. (1) Source identity, type and provenance checked. (2) Sole writers and replay guards retained. (3) Observation, action and effect remain distinct. (4) Shared HTTP and usable workbench inspected, with the specific browser gap open. (5) No synthetic quality or economic generalization. (6) Full I2/J1/I4, manual and capstone duties retain their owners. (7) No new source, human or runtime authority. (8) Original evidence layers preserved. (9) Original contracts, selectors and oracles checked, with the same frozen failed comparison. B22/F018/AM-04 and FUND02, DATA00J0/DATA00F0, FUND04, SEM00F and DATA00F1 ownership continue.
+
+## 2026-11-20T18:28:34Z — R16 account and registration correction
+
+Harness: codex-cli/gpt-6.2-astra/headless. Requested and locally reported Astra/high, effective window 828400, ceiling 700000, server identity independently unverified. Skills e981ec57. Same draft PR 37, baseline e9535cd1e18c1c8bf30048ec291bc3cbb3acc3bd. Definitive clean product/test snapshot 118a235a97e4b320cc9c3dcf2da4c480096f82df.
+
+| R16 finding | Product and evidence |
+|---|---|
+| 1 · password replacement | On signup, reset, sign-in and reauthentication, each of CR/LF/CRLF exposed by the final input event refused submission. Both direct event data and plain-text transfer were exercised. Ordinary single-line replacement and deletion, paste, keyboard reveal, exact scalar credentials and script-free signup retained their positive cases. The original 12 opaque native-field mismatches and prior failing oracle remain open. |
+| 2 · return destination | Each form carries its own allowlisted next module through submission and retry. Two pending forms in a shared session returned the legitimate holder to the submitting tab’s module. Invalid, duplicated and external selections returned to the root. The seven command shapes and server checks retain their original owners. |
+| 3 · diagnostic presentation | A genuine middleware origin rejection and unrecognized/wrong-media 403 got neutral verification text. Only a validated forbidden Problem reported permission denial. An invalid completed 200, including invalid UTF-8, produced a verification message. An actual absent 404, an interrupted fetch, current-authority 503 and a typed dependency 503 had their respective outcomes. ADR-058 enumerates the one original assertion correction. |
+| 5 · empty permitted frame | A legitimate holder with bootstrap permission and narrowed provider visibility received HTTP 200 with zero items. The mounted panel reported no operations in this registration and retained its observation time. Loss cleared that time and the display. A subsequent permitted read recovered. |
+| 4 · combined layout stress | The independent 375px width observation at simultaneous 320px viewport and doubled text retains its earlier disposition. The contracted separate viewport and enlargement checks passed. |
+
+**Local verification.** Clean detached lint passed. Full make test passed 2,430 Python tests, including all 334 PG cases, 102 Node tests and nine Chromium journeys, zero skips. Python 3.13.18, Node 26.13.0, npm 11.20.0 and Chromium 156.0.8078.4 revision 1248. The suite used one digest-pinned PG18/PostGIS container with a verified 6 GiB tmpfs. Its exact ID was confirmed absent. Separate make test-pg-teardown observed and confirmed absence of container f3294bc01491f8958c726830ab154f8adb5e2226bf7877e12e16b231b617e56c and volume 7278c53b9563af71094e01f9eaed9b7431570d44bc0147b8a8f908c3067406a0. Both guard exits were zero.
+
+**Decision comparisons.** A 53-observation matrix ran against actual served bundles and physical Python modules. The predecessor failed 38 predicates and retained 15 positive neighbors. The corrected copy passed all 53. Eleven separate single-decision copies each failed precisely the designated comparisons. Each kept the original server proof, authorization and allowlist guards. Registration diagnostic inputs in those copies were data-only. The maintained mounted journey separately observed the actual middleware 403 and permitted empty 200. The first comparison wrapper stopped after three completed variants when its transfer-text source anchor matched twice. An immutable successor selected the helper’s unique line and completed the remaining ten variants. The failed wrapper is retained, excluded from passing evidence. Startup image inspection failed and the exact pinned image was restored. A subsequent absence was resolved by a fresh pinned pull and inspection at use. An initial paging helper stopped on an empty package initializer, then handled it explicitly.
+
+**Source and original evidence.** The two requirement projections reconstruct. The original 21 account and 23 envelope substitutions, historical 44 with 46 intact runs, separate independent 25 and planning check_repair.py 33 ran on the tested snapshot. The original three-era joins cover 1,434 associations. Conservation checked 1,355 fixed paths and the 842-row historical inventory. F032’s two preserved programs, delayed readiness and post-ready kill/reap ran. F034 passed standalone and in the full suite at its original five-second bound. Earlier unexplained failures retain their historical dispositions. The data-only HTML/acknowledgement matrix and restricted replacement-to-current-registration integration ran. Original ASCII and supplementary-character journeys ran. The 81, 103 and 128 prior mounted assertions occur in order with the single ADR-058 substitution. The earlier ADR-053 exception and ADR-057 navigation decision retain their own scopes.
+
+The baseline full suite and default teardown were attributed from dff2834babdbc780af9e569fab266715c6c283f8 to e9535cd1e18c1c8bf30048ec291bc3cbb3acc3bd after verifying 294 original receipt hashes and exactly 72 documentary changed paths. The earlier F032 capture-copy and B35 command/DSN controls are attributed only to their tested heads. For those controls the Python environment pins, Makefile, CI, engine data/foundation/semantics, DATA00F0 and harness tests, fixtures, design/research/packet sources and timed oracle all match between those two heads and 118a235a97e4b320cc9c3dcf2da4c480096f82df. The local handback retains the complete path set and original driver/output digests.
+
+### Author review and contract readback
+
+Pass 1 applied the installed general checklist and the Python, TS, Django-template and generated-asset checks. Ruff/format, strict mypy, generated wire, TypeScript and ESLint passed. Pass 2 read the changed files in full, walked fixed route → middleware → form → authority and bounded read → poll → mounted display. It checked ownership, failure ordering, retries, range limits, stale observations, cleanup, names, test intent and scope. Two presentation details were corrected before final verification: the witness owner wording and original text on the final event’s transfer object. The guarded matrix and complete suite ran against the resulting bytes. One author performed both passes. Independent affected recheck belongs to root.
+
+| 115d criterion | Required fixture evidence and current disposition |
+|---|---|
+| AC1 pending ownership | Corrected-tree locked activation tests passed. Original pre-fix and removal pair UNVERIFIED under B51. |
+| AC2 event time | Corrected-tree fresh/retained verification and change-email intervals passed. Original pair UNVERIFIED. |
+| AC3 replacement | Real intact restricted replacement, generations, old session retirement and fresh read passed. Original pair UNVERIFIED. |
+| AC4 exact proof and acknowledgement | Full owner suite and data-only native representation controls passed at their respective layers. Original pair UNVERIFIED. Opaque password-field equality remains partial. |
+| AC5 release | Installed reader ordering, guarded release, permitted remainder, empty 200, origin 403 and dependency handling passed. Original protected pair UNVERIFIED. |
+| AC6 physical lifetime | Polling, retirement at headers, cancellation, peer closure, stale and renewed observations passed on the corrected tree. Individual original per-decision evidence remains PARTIAL. |
+| AC7 integration | Authenticated browser plus same-session direct GET, password reset, restricted replacement, stale read refusal and renewed current read passed in the fixture. Root owns independent affected recheck, F036/F037 disposition and final integration. |
+
+| Parent 115a deliverable and parent AC | Layer reached and remaining duty |
+|---|---|
+| D1 · 115/115a AC1 | Engineered fixed shell and six modules exercised. A2 inspection/B command surfaces retain their owners. |
+| D2 · AC1/2 | Seven bindings, mounted account creation through logout, eligible replacement and form-local retry fixture-tested. ADMIN02 durable identity and H101 remain owed. |
+| D3 · AC1–3 | Three-era registries and local current-guard outcomes verified. FUND05 operational capability GET and composed rights remain owed. |
+| D4 · AC1–3 | One shared read client, bounded representation, observations and recovery exercised. Injected parity MET-ENGINEERED under D-ADMIN01A1-1. |
+| D5 · AC1/2/4 | Locked build, mounted keyboard, axe, reflow, actual font doubling and served payload target passed. Actual H105 people/AT and representative performance remain owed under D-ADMIN01A1-2. |
+| D6 · AC2/5 | Default PG lifecycle and cleanup verified. H101 runtime and restore remain owed. |
+| 115/115a AC3, AC4 and universal AC5 | Staging, human and commercial evidence retain their original gates. Universal verification remains held for the original proof and independent sequence. |
+
+| Requirement contribution | Readback |
+|---|---|
+| REQ-P2-EPI-0001/0005 | Versioned maturity, supported/blocked/empty observations, inspection and recovery remain scoped to actual evidence. |
+| REQ-P2-ELE-0007, REQ-P2-ONT-0008 | API/UI, owner and evidence links retain complete source associations and downstream handler duties. |
+| REQ-P2-ADMIN-0001/0002 | Fixed denominator, unavailable rows, epochs and source versions checked across all three stages. |
+| REQ-P2-ADMIN-0004/0021 | Same-origin bootstrap and single read client precede domain activation. |
+| REQ-UX-0500/0501, REQ-P2-ADMIN-0020 | A1 contributes measured shell accessibility, bounded response/payload and same-principal parity to A2. H105, representative runtime, live performance and composed proof stay owed. |
+| REQ-SEC-0001/0002 | FUND03 retains identity, transport and isolation. Original proof hold, B22, F018 and AM-04 retain their existing scopes. |
+
+| Manifest operating rule | Disposition |
+|---|---|
+| Clock | UTC records use date -u. |
+| CI | Exact pushed SHA, PR head and Actions run checked at publication in the local handback and PR body. |
+| Status | Author results have engineered and synthetic fixture scope. |
+| Gates | The operator and root retain outstanding rulings. |
+| Production | All tests used disposable fixtures and loopback services. |
+| Tests | Original sources and oracles conserved. ADR-058 names the single changed assertion. |
+| Harness | Local Astra/high and effective window recorded. Independent server identity is unverified. |
+| History | Same ticket, append-only records, regenerated ADR index and original history validators. |
+| Deferrals | Full DEFERRALS read. D-REPAIR01D-1, durable identity and human/composed duties retain existing owners. |
+| Reporting | Failed attempts and missing original receipts retained in handback. |
+| Read boundary | Held payloads stayed outside all reads and commits. |
+| Context | Local launcher enforces retained peak below 700000 without compaction. |
+| Full tail | CAP.1→CAP.2→CAP.3→GATE-ACCEPT→REC.1→REC.2→REC.3→DOC.1→DOC.2 retains all gates. |
+| Extension | Existing four findings on the same draft and branch. |
+
+The nine invariant checks covered (1) identity, version and source equality, (2) sole writers and current authorization, (3) distinct observations and effects, (4) typed accessible failure/empty/recovery, (5) complete experimental and cost denominators, (6) original compound duties and downstream rehearsals, (7) current rights and source holds, (8) achieved versus required evidence layers and (9) complete interpreted inputs and earlier-owner interfaces. F036/F037, D-REPAIR01D-1 and root integration remain open. Both whole audits have been performed.
+
+Final readback also matched each browser comparison bundle byte-for-byte to an independent local build with an input manifest identifying its actual source module URLs. Data-only Django rendering of the retry form failed the intended destination assertion on the predecessor and the single form-action copy. The intact template carried both module selections. The maintained test separately exercised an actual 401 followed by legitimate sign-in. The eight whitespace diagnostics from the whole staged patch belong exclusively to byte-identical frozen reviewer logs. An initial classifier expected only blank final lines and missed two build-log trailing spaces. The corrected check compared all 67 archived files to the reviewer originals and passed the patch check over every other staged path.

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+source "$(dirname "$0")/env.sh"
+job=$1;shift
+test ! -L frontend/dist
+test ! -L frontend/src
+echo "node $(node -v) npm $(npm -v) python $(uv run --frozen python -V)"
+uv run --frozen python -c 'from pathlib import Path;import engine; print(engine.__file__); assert Path(engine.__file__).resolve()==Path.cwd()/"engine/__init__.py"'
+"$@"

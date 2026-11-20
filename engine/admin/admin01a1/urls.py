@@ -83,6 +83,12 @@ def _account(request: Any) -> Any:
     rt = runtime()
     path_info = request.path_info
     values: dict[str, Any] = {"title": TITLES[path_info], "path": path_info}
+    if path_info == "/signin":
+        destinations = request.GET.getlist("next")
+        if destinations:
+            values["return_to"] = accounts.safe_return(
+                destinations[0] if len(destinations) == 1 else None
+            )
     status = 200
     try:
         if (
@@ -99,9 +105,7 @@ def _account(request: Any) -> Any:
             op, result, status = accounts.act(request, rt)
             values.update(result, message=MESSAGES[op], done=True)
             if op == "createSession":
-                values["destination"] = accounts.safe_return(request.session.pop("return_to", None))
-        elif path_info == "/signin" and "next" in request.GET:
-            request.session["return_to"] = accounts.safe_return(request.GET["next"])
+                values["destination"] = values.get("return_to", "/workbench")
     except SafeFailure as error:
         status = error.status
         if (

@@ -1,0 +1,62 @@
+const {createRequire}=require("node:module");
+const {join,resolve}=require("node:path");
+const {createInterface}=require("node:readline");
+const {once}=require("node:events");
+const {spawn}=require("node:child_process");
+const {readFileSync}=require("node:fs");
+const {randomUUID,createHash}=require("node:crypto");
+const assert=require("node:assert/strict");
+const base=process.cwd(), dir=__dirname, req=createRequire(join(base,"frontend/package.json"));
+const {chromium}=req("playwright"), axe=req("axe-core"); const {expect}=req("@playwright/test");
+const digest=b=>createHash("sha256").update(b).digest("hex");
+async function run(){
+ const fixture=spawn(join(base,".venv/bin/python"),["-u",join(dir,"empty-fixture.py")],{cwd:base,stdio:["pipe","pipe","inherit"]});
+ const closed=once(fixture,"close"); const lines=createInterface({input:fixture.stdout})[Symbol.asyncIterator]();
+ const read=async()=>JSON.parse((await lines.next()).value);
+ const command=async(op,data)=>{fixture.stdin.write(JSON.stringify({op,...data})+"\n");return read()};
+ let browser;
+ try{
+ const {origin}=await read();browser=await chromium.launch();assert.equal(browser.version(),"156.0.8078.4");
+ const context=await browser.newContext({viewport:{width:320,height:780},permissions:["clipboard-read","clipboard-write"]});
+ const p=await context.newPage(), mail=randomUUID()+"@example.invalid",secret=randomUUID()+"🧭";
+ const visits=async(path)=>p.goto(origin+path);
+ const input=()=>p.locator("[data-password-entry]");
+ await visits("/signup");
+ const js=await context.request.get(origin+"/workbench/assets/account.js");
+ const bundled=readFileSync(join(base,"frontend/dist/account.js"));assert.equal(digest(await js.body()),digest(bundled));
+ await p.getByLabel("Email").fill(mail);await input().fill(randomUUID());
+ await p.getByRole("button",{name:"Create your account"}).click();
+ await expect(p.locator('[data-state=accepted]')).toBeVisible();
+ const proof=await command("delivery",{mailbox:mail,path:"/verify"});
+ await visits("/verify");await p.getByLabel("Verification code").fill(proof.code);
+ await p.getByRole("button",{name:"Verify your mailbox"}).click();await expect(p.locator('[data-state=active]')).toBeVisible();
+ await visits("/recover");await p.getByLabel("Email").fill(mail);
+ await p.getByRole("button",{name:"Request password-setting code"}).click();
+ const reset=await command("delivery",{mailbox:mail,path:"/recover"});
+ await visits("/recover");await p.getByLabel("Password-setting code",{exact:true}).fill(reset.code);
+ await input().fill(secret);await p.getByRole("button",{name:"Set password",exact:true}).click();
+ await expect(p.locator('[data-state=active]')).toBeVisible();
+ await visits("/signin?next=%2Fworkbench%2Faccess");await p.getByLabel("Email").fill(mail);await input().fill(secret);
+ await p.getByRole("button",{name:"Sign in",exact:true}).click();await expect(p.getByRole("link",{name:"Continue to workbench"})).toHaveAttribute("href","/workbench/access");
+ await command("enable",{mailbox:mail,password:secret});
+ const endpoint=origin+"/workbench/registration";
+ const ready=p.waitForResponse(r=>r.url()===endpoint);await visits("/workbench/knowledge");const resp=await ready;
+ assert.equal(resp.status(),200);assert.equal((await resp.json()).items.length,0);
+ await expect(p.getByRole("status")).toHaveText("Current registration checked.");
+ const displayed=await p.locator(".panel").first().innerText();assert(await p.locator("time").count());
+ console.log("Real registration read returned HTTP 200, 0 items, fresh observation; search panel:",JSON.stringify(displayed));
+ await p.route(endpoint,async route=>{
+  const upstream=await route.fetch({headers:{...route.request().headers(),origin:"null"}});
+  assert.equal(upstream.status(),403);assert.deepEqual(await upstream.json(),{code:"origin_rejected"});
+  await route.fulfill({response:upstream});
+ });
+ await p.reload();await expect(p.getByRole("status")).toHaveText("Current access is restricted.");
+ console.log("Actual safe-GET middleware origin rejection reached shell; banner:",await p.getByRole("status").innerText());
+ await p.unroute(endpoint);await p.route(endpoint,route=>route.fulfill({status:200,contentType:"application/json",body:"{}"}));
+ await p.reload();await expect(p.getByRole("status")).toContainText("unknown");
+ console.log("Delivered HTTP 200 complete invalid object; banner:",await p.getByRole("status").innerText());
+ await p.unroute(endpoint);await p.reload();await expect(p.getByRole("status")).toHaveText("Current registration checked.");
+ await context.close();
+ }finally{if(browser)await browser.close();fixture.stdin.end();await closed}
+}
+run().catch(e=>{console.error(e.message);process.exitCode=1});

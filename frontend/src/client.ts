@@ -405,6 +405,15 @@ async function readJSON(
   const reader = response.body?.getReader();
   if (!reader) throw new ReadError(502, "Missing response body.");
   const decoder = new TextDecoder("utf-8", { fatal: true });
+  const decode = (chunk?: Uint8Array) => {
+    try {
+      return decoder.decode(chunk, { stream: chunk !== undefined });
+    } catch (error) {
+      if (error instanceof TypeError)
+        throw new ReadError(502, "Invalid UTF-8 response.");
+      throw error;
+    }
+  };
   const parts: string[] = [];
   let bytes = 0;
   const cancel = () => {
@@ -420,9 +429,9 @@ async function readJSON(
       bytes += chunk.value.byteLength;
       if (bytes > maximum)
         throw new ReadError(502, "Read exceeds the workbench response bound.");
-      parts.push(decoder.decode(chunk.value, { stream: true }));
+      parts.push(decode(chunk.value));
     }
-    parts.push(decoder.decode());
+    parts.push(decode());
     return strictJSON(parts.join(""));
   } catch (error) {
     await reader.cancel().catch(() => undefined);

@@ -1,0 +1,5 @@
+node v26.13.0 npm 11.20.0 python Python 3.13.18
+/private/tmp/enargeia-repair01d-r16-recheck-20261120T133701Z/diagnostics/affected/wt/engine/__init__.py
+Real registration read returned HTTP 200, 0 items, fresh observation; search panel: "Scoped operations\nSearch permitted operations\n\nOperation search requires current access.\n\nOpen command palette"
+Actual safe-GET middleware origin rejection reached shell; banner: Current access is restricted.
+Delivered HTTP 200 complete invalid object; banner: Connection lost. Current registration is unknown.

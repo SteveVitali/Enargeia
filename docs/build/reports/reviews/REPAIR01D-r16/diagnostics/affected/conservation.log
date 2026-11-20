@@ -1,0 +1,52 @@
+node v26.13.0 npm 11.20.0 python Python 3.13.18
+/private/tmp/enargeia-repair01d-r16-recheck-20261120T133701Z/diagnostics/affected/wt/engine/__init__.py
+{
+  "base": "071489fbb8002f6e433c18f0195fb787ca8228c0",
+  "head": "e9535cd1e18c1c8bf30048ec291bc3cbb3acc3bd",
+  "tree": "8d660aa269995712bbb3f54504d0a2d5cddca741",
+  "changed": [
+    "engine/admin/admin01a1/routes.py",
+    "engine/admin/admin01a1/templates/account.html",
+    "engine/admin/admin01a1/templates/password_entry_help.html",
+    "frontend/package.json",
+    "frontend/src/account.ts",
+    "frontend/src/index.tsx",
+    "frontend/tests/shell.spec.ts",
+    "tests/engine/admin/admin01a1/browser_fixture.py",
+    "tests/engine/admin/admin01a1/test_password_entry.py"
+  ],
+  "equal_git_objects": [
+    "docs/design",
+    "docs/research",
+    "docs/2_canonical_design_spec_v0.9.1.md",
+    "docs/build/planning/v09/packets",
+    "tests/conftest.py",
+    "tests/harness",
+    "tests/test_pg_teardown.py",
+    "engine/data",
+    "engine/foundation",
+    "tests/engine/foundation",
+    "tests/engine/data",
+    "engine/admin/admin01a1/reader.py",
+    "engine/admin/admin01a1/accounts.py",
+    "engine/admin/admin01a1/urls.py",
+    "frontend/src/client.ts",
+    "frontend/src/wire.generated.ts",
+    "frontend/src/workbench.css",
+    "frontend/tests/client.test.ts",
+    ".github/workflows/ci.yml",
+    "frontend/package-lock.json",
+    "uv.lock",
+    "pyproject.toml",
+    "Makefile",
+    ".node-version",
+    ".python-version"
+  ],
+  "all_early_hashes_equal": true,
+  "clean": true,
+  "additional_inspected_paths": [
+    "tests/engine/admin/admin01a1/test_acknowledgement_representation.py",
+    "frontend/src/wire.generated.ts",
+    "docs/design/H6_design-system-accessibility-and-prototypes.md"
+  ]
+}

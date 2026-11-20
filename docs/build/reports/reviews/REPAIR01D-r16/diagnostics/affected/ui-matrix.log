@@ -1,0 +1,68 @@
+node v26.13.0 npm 11.20.0 python Python 3.13.18
+/private/tmp/enargeia-repair01d-r16-recheck-20261120T133701Z/diagnostics/affected/wt/engine/__init__.py
+Django bytes to Chromium attributes: 3 positive ID and generation pairs exact
+layout /signup 320 100 {"width":320,"scroll":320,"clipped":[]}
+layout /signup 320 200 {"width":320,"scroll":375,"clipped":[["INPUT","email",375],["INPUT","password",375]]}
+layout /signup 720 100 {"width":720,"scroll":720,"clipped":[]}
+layout /signup 720 200 {"width":720,"scroll":720,"clipped":[]}
+/signup axe 0
+/signup native clipboard single-line exact; owner-valid LF paste refused
+layout /recover 320 100 {"width":320,"scroll":320,"clipped":[]}
+layout /recover 320 200 {"width":320,"scroll":375,"clipped":[["INPUT","email",375],["INPUT","token",375],["INPUT","new_password",375]]}
+layout /recover 720 100 {"width":720,"scroll":720,"clipped":[]}
+layout /recover 720 200 {"width":720,"scroll":720,"clipped":[]}
+/recover axe 0
+/recover native clipboard single-line exact; owner-valid LF paste refused
+layout /signin 320 100 {"width":320,"scroll":320,"clipped":[]}
+layout /signin 320 200 {"width":320,"scroll":375,"clipped":[["INPUT","email",375],["INPUT","password",375]]}
+layout /signin 720 100 {"width":720,"scroll":720,"clipped":[]}
+layout /signin 720 200 {"width":720,"scroll":720,"clipped":[]}
+/signin axe 0
+/signin native clipboard single-line exact; owner-valid LF paste refused
+layout /workbench/reauth 320 100 {"width":320,"scroll":320,"clipped":[]}
+layout /workbench/reauth 320 200 {"width":320,"scroll":375,"clipped":[["INPUT","password",375]]}
+layout /workbench/reauth 720 100 {"width":720,"scroll":720,"clipped":[]}
+layout /workbench/reauth 720 200 {"width":720,"scroll":720,"clipped":[]}
+/workbench/reauth axe 0
+reauth native LF refusal; genuine permitted account established
+Actual served hashes account 70981f7289db775711c0b1276b55e9acc9f75dcd231f3ebfa91b11b670928ad0 workbench 2053881f0fdbf64ebec3cc17334516063ef97e76a830a3d01c9050705fa79f80
+403 application/json fetch_metadata_required => Use a browser that sends Fetch Metadata and allows same-origin referrer information for this site. Then reload the workbench. action none
+403 application/json csrf_rejected => Reload this page to check your session. Sign in again if prompted. action /workbench/access
+403 application/json origin_rejected => Current access is restricted. action none
+403 text/html untyped HTML => Current access is restricted. action none
+403 application/problem+json forbidden => Current access is restricted. action none
+404 application/problem+json absent => Registration is inaccessible or absent. action none
+404 application/json absent => The registration response could not be verified. action none
+503 application/problem+json dependency_unavailable => Current control unavailable · OPS01 action none
+401 application/problem+json unauthenticated => Session ended. Sign in again. action /signin?next=%2Fworkbench%2Faccess
+reflow comparisons
++ actual - expected
+
++ [
++   [
++     '/signup',
++     320,
++     200,
++     375
++   ],
++   [
++     '/recover',
++     320,
++     200,
++     375
++   ],
++   [
++     '/signin',
++     320,
++     200,
++     375
++   ],
++   [
++     '/workbench/reauth',
++     320,
++     200,
++     375
++   ]
++ ]
+- []
+
