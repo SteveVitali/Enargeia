@@ -1,0 +1,9 @@
+   await p.waitForFunction(()=>document.querySelector('link[rel="stylesheet"]').sheet?.cssRules.length>0);
+   for(const [width,scale] of [[320,1],[800,2]]){
+    await p.setViewportSize({width,height:900});await p.evaluate(s=>document.documentElement.style.fontSize=(s*100)+'%',scale);
+    const m=await p.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth,font:parseFloat(getComputedStyle(document.body).fontSize), controls:[...document.querySelectorAll('.account > a, form input:not([type=hidden]), form button')].flatMap(el=>{const r=el.getBoundingClientRect();return r.width && r.height?[{tag:el.tagName,width:r.width,height:r.height}]:[]})}));
+    assert.equal(m.width,width);assert.equal(m.font,16*scale);assert.equal(m.doc,width,k+' '+width+' reflow');assert.ok(m.controls.every(r=>r.width>=44 && r.height>=44),k+' target');
+   }
+   if(js){await p.evaluate(req('axe-core').source);const failures=await p.evaluate(async()=> (await window.axe.run()).violations.map(x=>x.id));assert.deepEqual(failures,[],k);}
+   await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+   console.log('layout',js,mode,k,'320/16 and 800/32 no overflow; visible action/input targets >=44x44; axe',js?'passed':'script-free');

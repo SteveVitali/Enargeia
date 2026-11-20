@@ -1,0 +1,145 @@
+{
+  "date": "2026-11-20T21:30:12Z",
+  "ticket": "REPAIR01D",
+  "pr": 37,
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "head": "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+  "tree": "5d21afc863874d6f074987e82bc1bfa6d3662349",
+  "base": "ca356c24888b9083f2207c934fd5178151dcb18b",
+  "role": "independent affected review and changed-flow integration",
+  "review_complete": true,
+  "product_accepted": false,
+  "verdict": "PASS for lossless-entry product and changed-flow integration in the synthetic realm; minor inherited browser observation reliability finding and exact-head CI nonpassing; overall ticket held.",
+  "findings": {
+    "credential_product": 0,
+    "test_reliability": 1,
+    "local": "shell.spec.ts:848 after 403",
+    "hosted": "registration-presentation.ts:19 after 200; shell.spec.ts:772"
+  },
+  "checks": {
+    "clean_make_lint": 0,
+    "python_selected_passed": 85,
+    "node_passed": 102,
+    "browser_attempts": [
+      {
+        "passed": 14,
+        "failed": 1,
+        "make_exit": 2
+      },
+      {
+        "passed": 15,
+        "failed": 0,
+        "make_exit": 0
+      }
+    ],
+    "independent_holder_journeys": 4,
+    "extra_escaped_layout_journeys": 2,
+    "script_options": [
+      true,
+      false
+    ],
+    "viewports_and_computed_text": [
+      [
+        320,
+        16
+      ],
+      [
+        800,
+        32
+      ]
+    ],
+    "headless_chromium": "156.0.8078.4 revision 1248",
+    "node": "26.13.0",
+    "npm": "11.20.0",
+    "native_original_comparisons_lost": 12,
+    "escaped_exact_original_comparisons": 12,
+    "controls": "predecessor rendered field rc1; final copied field rc1; intact render rc0; copied CRLF normalization rc1, intact pure decoder rc0; protected guards intact",
+    "restricted_replacement": "3 intact cases, first authorized 64 bytes, stream stopped, stale 401, renewed 200 and full body equality"
+  },
+  "failures": [
+    "offline npm ci ENOTCACHED; qualified private installed package copy",
+    "initial Chromium suite 14/15, lost 403 response body; second complete unchanged suite 15/15",
+    "extra layout first CDP command-line lookup unavailable; process executable verified using OS",
+    "extra layout second driver lost 200 response through browser protocol; in-document clone retained same full-body oracle",
+    "extra layout third run timed out waiting for CSS in background page; foreground polling succeeded in fourth",
+    "first late-release helper retained success-only assumption; root corrected it; freeze validated",
+    "CI attempt 1 failed and attempt 2 cancelled; exact-head gate not met"
+  ],
+  "author_attribution": {
+    "tested": "af78d65f5fa86cc71c6ec0061b776104a539d58f",
+    "published": "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+    "unchanged_entries": 4199,
+    "documentary_only": 92,
+    "verified_receipts_via_release": 331,
+    "python": 2461,
+    "postgres": 334,
+    "node": 102,
+    "chromium": 15,
+    "actual_default_teardown": "author verified own new container and anonymous volume absent",
+    "independent_full_pg_or_teardown_rerun": false
+  },
+  "prior_scope": {
+    "integrated_at": "ca356c24888b9083f2207c934fd5178151dcb18b",
+    "conserved_entries_beyond_affected_and_documentary": 4192,
+    "whole_repair": "26bddcbc",
+    "separate_blind_a1": "52d11284",
+    "f036": "ordering remedy resolved",
+    "native_sanitization": "persists"
+  },
+  "freeze_sha256": "8eda5c6168bcd632614fe310f25a29b2181e2173f2b9ac76731ef08bce906430",
+  "reconciliation_sha256": "f4ec4116bb4f5b088dcaa6dbe23137c366cea0b36477dc6c2ac4e8480d73f111",
+  "evidence": {
+    "freeze": "freeze.json",
+    "late_equality": "diagnostics/reviewer/late-equality.json",
+    "cleanup": "diagnostics/reviewer/cleanup.json",
+    "ci": "diagnostics/reviewer/ci-handback.json"
+  },
+  "ci": {
+    "head": "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+    "state": "nonpassing",
+    "run": 44818313006,
+    "attempt_1_job": 136572312736,
+    "attempt_1": "failure",
+    "attempt_2_job": 136577094837,
+    "attempt_2": "cancelled",
+    "draft": true
+  },
+  "cleanup": {
+    "date": "2026-11-20T21:25:32Z",
+    "owned_worktree_removed": true,
+    "owned_temp_profiles_removed": true,
+    "started_pg_container_or_volume": false,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_uv_env_unset": true,
+    "remaining_evidence_bytes": 92132,
+    "free_bytes": 9154797568
+  },
+  "resources": {
+    "owned_guarded_scratch_bytes_before_removal": 393544214,
+    "scratch_budget_bytes": 2147483648,
+    "output_budget_bytes": 16777216,
+    "project_free_floor_bytes": 4000000001,
+    "final_free_bytes": 9484382208,
+    "current_evidence_dir_bytes": 104065
+  },
+  "runtime": {
+    "local_model": "gpt-6.2-astra",
+    "local_effort": "high",
+    "effective_window": 828400,
+    "ceiling": 700000,
+    "peak_last_total_tokens_as_of": 290302,
+    "peak_sample_utc": "2026-11-20T21:29:15Z",
+    "thread": "01a1facf-01cc-7f71-bf93-55a1b2842ded",
+    "server_identity_independently_verified": false,
+    "compaction_observed": false,
+    "dispatch_utc": "2026-11-20T21:13:52Z",
+    "elapsed_seconds_at_handback": 980
+  },
+  "remaining": [
+    "Same-PR browser observation reliability repair and exact-head passing CI; preserve both original body assertions",
+    "F037/B51 AC1\u20135 protected pairs UNVERIFIED; AC6 individual accounting partial; root retains parent/115d quality hold",
+    "Four new carrier/pre-parse cases already passed on predecessor; no individual fail-before claimed",
+    "Actual H101/H105, durable ADMIN02 identity, OPS01/FUND06/OPS02/PROOF04 and original human/source/public/commercial gates",
+    "No ready, stacking, done/index, CODEORG01 or merge"
+  ]
+}

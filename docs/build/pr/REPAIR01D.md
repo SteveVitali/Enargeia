@@ -196,3 +196,15 @@ The four HTML account forms now offer a masked, script-optional escaped password
 | AC1–5, AC6, universal gate | B51’s five original pairs remain UNVERIFIED. Individual AC6 accounting and independent affected recheck/integration remain with root. PR 37 stays draft. |
 
 Separate snapshot and control outcomes, before/removal qualifications, unchanged source sets, failed attempts and individual requirement/invariant/operating-rule rows are in the [run ledger](../runs/REPAIR01D.md). Receipt root `/private/tmp/enargeia-repair01d-r19-20261120T200528Z/diagnostics/author`. The local offline npm cache missed a tarball; verified private installed bytes supplied the run. No additional whole audit, done/index entry or successor admission.
+
+## 2026-11-20T22:09:48Z — Browser response observation and physical read lifetime
+
+Harness: codex-cli/gpt-6.2-astra/headless
+
+ADR-061 records seven assertion adaptations. The tests capture the original finite response at headers, retain its bytes and continue the same browser request. They compare the original empty items, refusal codes, request identifiers and compressed HTML budget. Each of the HTTP 200 and 403 observer omissions failed at its intended caller in an isolated copy. The intact suite exercised the original recovery and same-session parity paths.
+
+Against aaeb1491, new tests isolate disposal after a refused response reaches the query but before reader attachment, plus unread successful responses with unexpected status or media. Frozen and copied client modules also distinguish fetch-signal cancellation, a late response, an attached reader, unused media, subscriber close, subsequent physical disposal and reentrant replacement. On pinned Chromium the original frontend and a copy changing only Shell disposal back to close both left the peer open. The intact pagehide case and a separately instrumented real React unmount observed closure before releasing the stalled response or ending the fixture.
+
+Final detached lint, 104 Node tests, all 15 mounted cases and four extra zero-retry runs of the two previously intermittent journeys passed. The served workbench bundle was `2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868`. Offline npm installation failed ENOTCACHED. A private copy matched 113 installed package records and 4,262 paths, with separate inodes. This verifies installed bytes only. The earlier 2,461 Python tests including 334 PG, separate default teardown and original source comparisons remain attributed to the verified R19 inputs and receipts.
+
+AC6 has additional individual fixture evidence. Some later poll ownership, diagnostic and presentation decisions still lack complete before/copy attribution. The scoped matrix and receipt hashes are in the coordinator handback at `enargeia-repair01d-ac6-proof-20261120T201936Z`. The earlier hosted attempt 1 failure and attempt 2 cancellation at f1893806 both stand. The current correction needs its own hosted result and affected recheck. B51/F037, D-REPAIR01D-1 and the parent hold continue.

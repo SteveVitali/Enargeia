@@ -1,0 +1,16 @@
+actual browser executable /Users/stevenvitali/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+browser 156.0.8078.4 /Users/stevenvitali/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing module /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/worktree/frontend/node_modules/@playwright/test/index.js
+layout true escaped signup 320/16 and 800/32 no overflow; visible action/input targets >=44x44; axe passed
+layout true escaped recover 320/16 and 800/32 no overflow; visible action/input targets >=44x44; axe passed
+layout true escaped signin 320/16 and 800/32 no overflow; visible action/input targets >=44x44; axe passed
+layout true escaped reauth 320/16 and 800/32 no overflow; visible action/input targets >=44x44; axe passed
+layout true escaped recover 320/16 and 800/32 no overflow; visible action/input targets >=44x44; axe passed
+layout true escaped signin 320/16 and 800/32 no overflow; visible action/input targets >=44x44; axe passed
+response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+    at compare (/private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/layout2.cjs:74:74)
+    at async run (/private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/layout2.cjs:82:94)
+    at async /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/layout2.cjs:86:635 {
+  log: [],
+  name: 'Error'
+}

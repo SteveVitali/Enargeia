@@ -1,0 +1,1 @@
+maximal 1,538-character ASCII string produced exactly 128 supplementary scalars in one FUND02 parse; oversize, outside padding, non-ASCII refused before parse; spaces, quote/slash, NUL, CRLF, tabs and supplementary scalars exact.

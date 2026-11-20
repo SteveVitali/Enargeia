@@ -148,3 +148,10 @@ Keep the twelve original native observations and expected credential values inta
 This is a coordinator engineering choice within the existing account contract, not an operator gate answer. Native field behavior itself is not claimed repaired. Root retains F037 and individual AC6 proof accounting, with no full acceptance, successor admission or repeated whole-audit cycle. All existing source, fixture, owner, human and production limits remain.
 
 Harness: codex-desktop/model-not-exposed/coordinator.
+
+
+## 2026-11-20T21:32:18Z — grouped response-observer repair and client proof completion
+
+R19 independently accepts the lossless credential mode and affected synthetic integration at f1893806. Repair the inherited test observer family that loses actual response bodies through Chromium after the expected status: local shell.spec.ts:848 and hosted registration-presentation.ts:19. Preserve original status/body/value assertions, request provenance, recovery and physical cancellation/peer-closure semantics; no injected expected body or second request substitutes for the observed response. Group this bounded test-only correction with the original individual AC6 proof accounting and permitted missing frontend controls. No engine or frontend/src change is authorized by this routing; report any substantive product finding to root. Preserve the failed first hosted attempt and root-cancelled unnecessary second attempt. Do not retry CI to obtain green. Same draft PR37; fresh affected recheck after correction. Attribute unchanged backend/source proof only through exact relevant input equality and receipts; do not repeat whole audits or unchanged full integration. All B51/F037 and source/human/production limits remain.
+
+Harness: codex-desktop/model-not-exposed/coordinator.

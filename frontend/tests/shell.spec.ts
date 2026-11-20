@@ -12,6 +12,7 @@ import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import axe from "axe-core";
 import { checkRegistrationPresentation } from "./registration-presentation.ts";
+import { withResponseBody } from "./response-body.ts";
 import { checkSignInLayout } from "./signin-reflow.ts";
 
 declare global {
@@ -265,7 +266,9 @@ for (const journey of [
           (op: { operation_id: string }) => op.operation_id === "arch_c01_4",
         );
       const [shell, registration] = await Promise.all([
-        holder.reload(),
+        withResponseBody(holder, holder.url(), "navigation", () =>
+          holder.reload(),
+        ),
         holder.waitForResponse(
           (r) => r.url() === fixture.origin + "/workbench/registration",
         ),
@@ -280,8 +283,8 @@ for (const journey of [
             visible.operation_id + " · Unavailable · " + visible.handler_owner,
         }),
       ).toBeVisible();
-      expect(shell?.headers()["cache-control"]).toContain("no-store");
-      expect(shell?.headers()["content-security-policy"]).not.toMatch(
+      expect(shell.response.headers()["cache-control"]).toContain("no-store");
+      expect(shell.response.headers()["content-security-policy"]).not.toMatch(
         /unsafe-inline|unsafe-eval/,
       );
       await holder.keyboard.press("Control+k");
@@ -324,7 +327,7 @@ for (const journey of [
       );
       expect(violations).toEqual([]);
       const bytes = await Promise.all([
-        shell!.body(),
+        shell.bytes,
         ...(await Promise.all(
           ["js", "css"].map(async (ext) =>
             (
@@ -777,17 +780,24 @@ for (const journey of [
           );
         }
         await fixture.command("expire_registration");
-        const absent = holder.waitForResponse(
-          (r) => r.url() === endpoint && r.status() === 404,
+        const result = await withResponseBody(
+          holder,
+          endpoint,
+          "fetch",
+          async () => {
+            const absent = holder.waitForResponse(
+              (r) => r.url() === endpoint && r.status() === 404,
+            );
+            await holder.evaluate(() =>
+              document.dispatchEvent(new Event("visibilitychange")),
+            );
+            return absent;
+          },
         );
-        await holder.evaluate(() =>
-          document.dispatchEvent(new Event("visibilitychange")),
-        );
-        const result = await absent;
-        expect(result.headers()["content-type"]).toBe(
+        expect(result.response.headers()["content-type"]).toBe(
           "application/problem+json",
         );
-        expect((await result.json()).code).toBe("absent");
+        expect(JSON.parse(result.bytes.toString("utf8")).code).toBe("absent");
         await expect(holder.getByRole("status")).toHaveText(
           "Registration is inaccessible or absent.",
         );
@@ -837,15 +847,25 @@ for (const journey of [
       );
       if (openBeforeStepUp) {
         await openBeforeStepUp.bringToFront();
-        const denied = openBeforeStepUp.waitForResponse(
-          (r) => r.url() === fixture.origin + "/workbench/registration",
+        const endpoint = fixture.origin + "/workbench/registration";
+        const staleToken = await withResponseBody(
+          openBeforeStepUp,
+          endpoint,
+          "fetch",
+          async () => {
+            const denied = openBeforeStepUp.waitForResponse(
+              (r) => r.url() === endpoint,
+            );
+            await openBeforeStepUp.evaluate(() =>
+              document.dispatchEvent(new Event("visibilitychange")),
+            );
+            return denied;
+          },
         );
-        await openBeforeStepUp.evaluate(() =>
-          document.dispatchEvent(new Event("visibilitychange")),
+        expect(staleToken.response.status()).toBe(403);
+        expect(JSON.parse(staleToken.bytes.toString("utf8")).code).toBe(
+          "csrf_rejected",
         );
-        const staleToken = await denied;
-        expect(staleToken.status()).toBe(403);
-        expect((await staleToken.json()).code).toBe("csrf_rejected");
         await openBeforeStepUp
           .getByRole("link", { name: "Reload this page" })
           .click();
@@ -890,19 +910,29 @@ for (const journey of [
         await checkSignInLayout(sibling, "form");
         await sibling.getByLabel("Email").fill(mailbox);
         await enterPassword(sibling, "Password", randomUUID());
-        const [failure] = await Promise.all([
-          sibling.waitForResponse(
-            (response) =>
-              response.request().isNavigationRequest() &&
-              response.request().method() === "POST" &&
-              new URL(response.url()).pathname === "/signin",
-          ),
-          sibling.getByRole("button", { name: "Sign in", exact: true }).click(),
-        ]);
-        expect(failure.status()).toBe(401);
-        const label = (await failure.text()).match(
-          /Request ID: req_[0-9a-f]{32}(?=<)/,
-        )?.[0];
+        const failure = await withResponseBody(
+          sibling,
+          fixture.origin + "/signin",
+          "submission",
+          async () => {
+            const [response] = await Promise.all([
+              sibling.waitForResponse(
+                (response) =>
+                  response.request().isNavigationRequest() &&
+                  response.request().method() === "POST" &&
+                  new URL(response.url()).pathname === "/signin",
+              ),
+              sibling
+                .getByRole("button", { name: "Sign in", exact: true })
+                .click(),
+            ]);
+            return response;
+          },
+        );
+        expect(failure.response.status()).toBe(401);
+        const label = failure.bytes
+          .toString("utf8")
+          .match(/Request ID: req_[0-9a-f]{32}(?=<)/)?.[0];
         expect(
           label,
           "full generated request ID in the sign-in response",
@@ -1278,10 +1308,15 @@ for (const javaScriptEnabled of [true, false]) {
         const signin = await choose("Password");
         await page.getByLabel("Email").fill(mailbox);
         await signin.fill('"invalid JSON escape \\q"');
-        const retry = await submit("Sign in", 400);
-        const requestLabel = (await retry.text()).match(
-          /Request ID: req_[0-9a-f]{32}(?=<)/,
-        )?.[0];
+        const retry = await withResponseBody(
+          page,
+          fixture.origin + "/signin",
+          "submission",
+          () => submit("Sign in", 400),
+        );
+        const requestLabel = retry.bytes
+          .toString("utf8")
+          .match(/Request ID: req_[0-9a-f]{32}(?=<)/)?.[0];
         expect(requestLabel, "complete request identifier").toBeDefined();
         const alert = page.getByRole("alert");
         await expect(alert).toBeFocused();

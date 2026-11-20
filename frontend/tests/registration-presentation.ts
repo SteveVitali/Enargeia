@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { withResponseBody } from "./response-body.ts";
 
 export async function checkRegistrationPresentation(
   page: Page,
@@ -14,9 +15,9 @@ export async function checkRegistrationPresentation(
     return registration;
   };
 
-  const empty = await refresh();
-  expect(empty.status()).toBe(200);
-  expect((await empty.json()).items).toEqual([]);
+  const empty = await withResponseBody(page, endpoint, "fetch", refresh);
+  expect(empty.response.status()).toBe(200);
+  expect(JSON.parse(empty.bytes.toString("utf8")).items).toEqual([]);
   expect(await banner.innerText()).toBe("Current registration checked.");
   await expect(page.locator("time")).toBeVisible();
   const panel = page
@@ -33,9 +34,11 @@ export async function checkRegistrationPresentation(
     });
     await route.fulfill({ response: refused });
   });
-  const denied = await refresh();
-  expect(denied.status()).toBe(403);
-  expect(await denied.json()).toEqual({ code: "origin_rejected" });
+  const denied = await withResponseBody(page, endpoint, "fetch", refresh);
+  expect(denied.response.status()).toBe(403);
+  expect(JSON.parse(denied.bytes.toString("utf8"))).toEqual({
+    code: "origin_rejected",
+  });
   const unverified =
     "Current registration is unknown. The response could not be verified.";
   expect(await banner.innerText()).toBe(unverified);

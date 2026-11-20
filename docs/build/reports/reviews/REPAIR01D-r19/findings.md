@@ -1,0 +1,9 @@
+# Independent findings on the lossless HTML password entry
+
+Head f18938066e1f8ce4dcc818c28d2f53fc98c07157, compared with ca356c24888b9083f2207c934fd5178151dcb18b. I found no product defect in the added representation or the affected holder journeys.
+
+**Minor test-reliability finding.** In the first clean mounted suite, the supplementary-character holder journey reached its expected post-step-up 403. At frontend/tests/shell.spec.ts:848, Playwright's response.json() then failed with Network.getResponseBody, “No data found for resource with given identifier.” The assertion could not inspect csrf_rejected. The other 14 cases passed, including all six new escaped journeys. A second complete run on identical inputs passed all 15, including the original status and body assertion. The first run remains failed. This line is within the 43,801-byte unchanged predecessor prefix. The evidence shows an intermittent loss of the browser test's response-body observation. It establishes neither a wrong server response nor a change caused by password decoding.
+
+Reproduce through make test-browser with Node 26.13.0, npm 11.20.0, Chromium 156.0.8078.4 revision 1248, and the ordinary fixture. The failure is intermittent. Preserve the status, exact body code and subsequent reload/authorized-read checks. If repairing this observation, the in-document response clone already used for registration in the same suite is an available pattern. Original obligations are 115a deliverables 2, 4 and 5, account-flow.md §5, browser-security.md and REPAIR01D AC7. See diagnostics/reviewer/browser.log and browser-second.log.
+
+F037 and D-REPAIR01D-1 continue to withhold the original B51 pre-fix and removed-guard proof and the dependent acceptance, readiness and stacking decisions. This review supplies the changed-flow portion of integration to root. The two whole audits and resolved F036 ordering remedy stand at their recorded scopes.

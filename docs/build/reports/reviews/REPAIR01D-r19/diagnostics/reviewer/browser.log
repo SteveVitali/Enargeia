@@ -1,0 +1,68 @@
+npm --prefix frontend run build
+
+> build
+> esbuild workbench=src/index.tsx account=src/account.ts --bundle --minify --format=esm --target=es2022 --outdir=dist
+
+
+  dist/workbench.js   282.9kb
+  dist/workbench.css    2.6kb
+  dist/account.js       995b 
+
+⚡ Done in 63ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 15 tests using 1 worker
+
+(node:90213) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 824 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✓   1 tests/shell.spec.ts:129:3 › same browser account lifecycle (20.4s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 827 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✓   2 tests/shell.spec.ts:129:3 › holder changes browser (8.5s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 828 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✓   3 tests/shell.spec.ts:129:3 › separate initiating person and mailbox holder (8.9s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 825 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✘   4 tests/shell.spec.ts:129:3 › supplementary-character holder credential (15.7s)
+(node:62779) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 tests/shell.spec.ts:949:1 › account target is measured after a delayed linked stylesheet (1.4s)
+  ✓   6 tests/shell.spec.ts:1004:1 › password fields count complete characters without truncating input (2.6s)
+  ✓   7 tests/shell.spec.ts:1029:1 › public acknowledgement IDs survive the browser attribute parser (1.6s)
+  ✓   8 tests/shell.spec.ts:1122:1 › single-line forms refuse observable breaks before submission (2.6s)
+  ✓   9 tests/shell.spec.ts:1136:1 › a script-free holder can submit an ordinary single-line signup password (1.8s)
+  ✓  10 tests/shell.spec.ts:1165:5 › escaped CR holder entry with scripts on (6.6s)
+  ✓  11 tests/shell.spec.ts:1165:5 › escaped LF holder entry with scripts on (5.9s)
+  ✓  12 tests/shell.spec.ts:1165:5 › escaped CRLF holder entry with scripts on (5.4s)
+  ✓  13 tests/shell.spec.ts:1165:5 › escaped CR holder entry with scripts off (6.0s)
+  ✓  14 tests/shell.spec.ts:1165:5 › escaped LF holder entry with scripts off (5.9s)
+  ✓  15 tests/shell.spec.ts:1165:5 › escaped CRLF holder entry with scripts off (6.7s)
+
+
+  1) tests/shell.spec.ts:129:3 › supplementary-character holder credential ─────────────────────────
+
+    Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+    Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+
+      846 |         const staleToken = await denied;
+      847 |         expect(staleToken.status()).toBe(403);
+    > 848 |         expect((await staleToken.json()).code).toBe("csrf_rejected");
+          |                                  ^
+      849 |         await openBeforeStepUp
+      850 |           .getByRole("link", { name: "Reload this page" })
+      851 |           .click();
+        at /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/worktree/frontend/tests/shell.spec.ts:848:34
+
+    Error Context: test-results/shell-supplementary-character-holder-credential/error-context.md
+
+  1 failed
+    tests/shell.spec.ts:129:3 › supplementary-character holder credential ──────────────────────────
+  14 passed (1.7m)
+make: *** [test-browser] Error 1
