@@ -1,0 +1,58 @@
+
+> test:browser
+> playwright test --grep ^.*same browser account lifecycle$ --output /private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/selected-control-results
+
+
+Running 1 test using 1 worker
+
+(node:80868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 821 ], [ 289713, 89506 ], [ 2711, 1147 ] ]
+Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+  ✘  1 tests/shell.spec.ts:129:3 › same browser account lifecycle (12.5s)
+
+
+  1) tests/shell.spec.ts:129:3 › same browser account lifecycle ────────────────────────────────────
+
+    Error: retry document width at 320
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 320
+    Received: 357
+
+       at signin-reflow.ts:33
+
+      31 |     expect
+      32 |       .soft(layout.documentWidth, state + " document width at " + width)
+    > 33 |       .toBe(width);
+         |        ^
+      34 |     if (requestLabel) {
+      35 |       const alert = page.getByRole("alert");
+      36 |       const identifier = alert.getByText(requestLabel, { exact: true });
+        at checkSignInLayout (/private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/frontend/tests/signin-reflow.ts:33:8)
+        at /private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/frontend/tests/shell.spec.ts:920:9
+
+    Error: complete request ID inside the alert at 320
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       at signin-reflow.ts:58
+
+      56 |       expect
+      57 |         .soft(contained, "complete request ID inside the alert at " + width)
+    > 58 |         .toBe(true);
+         |          ^
+      59 |     }
+      60 |   }
+      61 | }
+        at checkSignInLayout (/private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/frontend/tests/signin-reflow.ts:58:10)
+        at /private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/frontend/tests/shell.spec.ts:920:9
+
+    Error Context: ../../selected-control-results/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    tests/shell.spec.ts:129:3 › same browser account lifecycle ─────────────────────────────────────

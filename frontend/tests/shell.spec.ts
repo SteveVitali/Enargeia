@@ -1155,3 +1155,182 @@ test("a script-free holder can submit an ordinary single-line signup password", 
     await context.close();
   }
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  for (const [breakName, separator] of [
+    ["CR", "\r"],
+    ["LF", "\n"],
+    ["CRLF", "\r\n"],
+  ] as const) {
+    test(`escaped ${breakName} holder entry with scripts ${javaScriptEnabled ? "on" : "off"}`, async ({
+      browser,
+      fixture,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled });
+      try {
+        const page = await context.newPage();
+        const mailbox = randomUUID() + "@example.invalid";
+        // Same original value as the frozen native-assignment comparison on each form.
+        const original = "discarded fixture" + separator + "sample";
+        const encoded = JSON.stringify(original);
+        const visit = (path: string) => page.goto(fixture.origin + path);
+        async function choose(label: string) {
+          const native = page.getByLabel(label, { exact: true });
+          await expect(native).toHaveAttribute("type", "password");
+          const select = page.getByRole("link", {
+            name: "Use escaped password entry",
+          });
+          await select.focus();
+          await page.keyboard.press("Enter");
+          const field = page.getByLabel(label + " (escaped JSON string)", {
+            exact: true,
+          });
+          await expect(field).toHaveAttribute("type", "password");
+          await expect(field).toHaveAttribute("autocomplete", "off");
+          await expect(field).toHaveAccessibleDescription(
+            /double-quoted JSON string/,
+          );
+          await field.fill(encoded);
+          expect(
+            (await field.inputValue()) === encoded,
+            "complete escaped text",
+          ).toBe(true);
+          return field;
+        }
+        async function submit(label: string, expected: number) {
+          const response = page.waitForResponse(
+            (r) =>
+              r.request().isNavigationRequest() &&
+              r.request().method() === "POST",
+          );
+          await page.getByRole("button", { name: label, exact: true }).click();
+          const result = await response;
+          expect(result.status()).toBe(expected);
+          expect(result.headers()["cache-control"]).toContain("no-store");
+          const url = new URL(result.url());
+          const safeTarget =
+            url.origin === fixture.origin &&
+            [
+              "/signup",
+              "/verify",
+              "/recover",
+              "/signin",
+              "/workbench/reauth",
+            ].includes(url.pathname) &&
+            !url.hash &&
+            [...url.searchParams].every(
+              ([key, value]) =>
+                (key === "entry" && value === "escaped") ||
+                (key === "next" && value === "/workbench/knowledge"),
+            );
+          expect(
+            safeTarget,
+            "only the fixed form route and navigation parameters",
+          ).toBe(true);
+          return result;
+        }
+
+        await visit("/signup");
+        const signup = await choose("Password");
+        const show = page.getByRole("button", { name: "Show password" });
+        if (javaScriptEnabled) {
+          await signup.focus();
+          await page.keyboard.press("Tab");
+          await expect(show).toBeFocused();
+          await page.keyboard.press("Space");
+          await expect(signup).toHaveAttribute("type", "text");
+          expect((await signup.inputValue()) === encoded).toBe(true);
+          await page.keyboard.press("Enter");
+          await expect(signup).toHaveAttribute("type", "password");
+        } else {
+          await expect(show).toBeHidden();
+        }
+        await page.getByLabel("Email").fill(mailbox);
+        await submit("Create your account", 202);
+        const verification = await fixture.command("delivery", {
+          mailbox,
+          path: "/verify",
+        });
+        await page
+          .getByRole("link", { name: "Enter verification code" })
+          .click();
+        await page.getByLabel("Verification code").fill(verification.code!);
+        await submit("Verify your mailbox", 200);
+        await page
+          .getByRole("link", { name: "Request password-setting code" })
+          .click();
+        await page.getByLabel("Email").fill(mailbox);
+        await submit("Request password-setting code", 202);
+        const reset = await fixture.command("delivery", {
+          mailbox,
+          path: "/recover",
+        });
+        await page
+          .getByRole("link", { name: "Enter password-setting code" })
+          .click();
+        await choose("New password");
+        await page
+          .getByLabel("Password-setting code", { exact: true })
+          .fill(reset.code!);
+        await submit("Set password", 200);
+
+        await visit("/workbench/knowledge");
+        const signin = await choose("Password");
+        await page.getByLabel("Email").fill(mailbox);
+        await signin.fill('"invalid JSON escape \\q"');
+        const retry = await submit("Sign in", 400);
+        const requestLabel = (await retry.text()).match(
+          /Request ID: req_[0-9a-f]{32}(?=<)/,
+        )?.[0];
+        expect(requestLabel, "complete request identifier").toBeDefined();
+        const alert = page.getByRole("alert");
+        await expect(alert).toBeFocused();
+        await alert.getByRole("link").click();
+        await expect(signin).toBeFocused();
+        expect((await signin.inputValue()) === "").toBe(true);
+        await expect(signin).toHaveAttribute("aria-invalid", "true");
+        await checkSignInLayout(page, "retry", requestLabel);
+        if (javaScriptEnabled) {
+          await page.evaluate(axe.source);
+          const violations = await page.evaluate(async () =>
+            (await window.axe.run()).violations.map((v) => v.id),
+          );
+          expect(violations).toEqual([]);
+        }
+        await signin.fill(encoded);
+        await submit("Sign in", 200);
+        // Real FUND03 login in the fixture independently checks the unescaped original.
+        expect(
+          (await fixture.command("enable", { mailbox, password: original })).ok,
+        ).toBe(true);
+        await page.getByRole("link", { name: "Continue to workbench" }).click();
+        expect(new URL(page.url()).pathname).toBe("/workbench/knowledge");
+        if (javaScriptEnabled) {
+          await expect(page.getByRole("status")).toHaveText(
+            "Current registration checked.",
+          );
+        }
+        const token = await page
+          .locator('meta[name="csrf-token"]')
+          .getAttribute("content");
+        const reply = await context.request.get(
+          fixture.origin + "/workbench/registration",
+          {
+            headers: { Origin: fixture.origin, "X-CSRF-Token": token! },
+          },
+        );
+        expect(reply.status()).toBe(200);
+        expect((await reply.json()).items.length).toBeGreaterThan(0);
+        await visit("/workbench/reauth");
+        await choose("Password");
+        await submit("Confirm your password", 200);
+        await expect(page.getByRole("status")).toHaveAttribute(
+          "data-state",
+          "reauthenticated",
+        );
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}

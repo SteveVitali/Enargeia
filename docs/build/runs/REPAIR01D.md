@@ -954,3 +954,106 @@ Fresh checks covered 21 account and 23 envelope substitutions, 1,434 original/O2
 | Extension | The existing R17 finding fits this ticket. Root owns the affected recheck and final integration. |
 
 The nine manifest invariants retain their operative scope. (1) Exact ID characters, source versions and hashes survive rendering. (2) The same authenticated owner decides each retry and release. (3) A displayed request identifier remains distinct from an effect or receipt. (4) The shared UI exposes an accessible error and safe keyboard return. (5) Attempt denominators include refusal, successful retry and negative controls. (6) Original compound duties and CAP rehearsals retain their owners. (7) Current source, human and runtime authority remains at each original gate. (8) Fixture results carry only their achieved layer. (9) Actual original inputs, current callers and final changed code were read, and unchanged proof is attributed to its tested heads.
+
+### 2026-11-20T20:17:09Z — Lossless HTML password entry, author plan
+
+Correction base ca356c24888b9083f2207c934fd5178151dcb18b, same REPAIR01D branch and draft PR 37. Harness codex-cli/gpt-6.2-astra/headless, high requested and reported, effective window 828400, server identity independently unverified. Installed skills e981ec57. Full current deferrals retain their named owners. Baseline equality and 191 receipt digests rechecked against the prior author manifest.
+
+| Requirement | Implementation and verification target |
+|---|---|
+| Exact credential in four fixed forms, including without script | Separate masked JSON-string field selected by a local GET, strictly bounded server decode by FUND02. Compare all twelve original values at the form transport and exercise real holder signup, separate reset, sign-in and step-up. |
+| Distinct inputs, safe failure and recovery | Exercise ordinary JSON-looking passwords, quotes, backslashes, scalar limits, duplicate/mixed fields and malformed or non-string representations. Check blank secret fields, accessible retry and originating local destination. |
+| Accessible choice and ordinary supported behavior | Preserve raw autocomplete, Show, event refusal and ASCII journeys. Measure 320px/default and separate enlarged text and run keyboard and axe checks. |
+| Integration and evidence | Keep the native comparisons, compare presentation/transport on predecessor and separate single-decision copies, exercise actual registration and restricted rotation on the intact corrected tree. Full detached lint, real PG, Node, Chromium and independent default teardown. Reconcile unchanged controls, original source pins and individual receipt limits. |
+
+115d AC1–5 retain B51's missing original pairs. AC6 individual accounting and independent affected recheck and integration belong to root. Keep the ticket open.
+
+#### Author readback and gap analysis
+
+The changed template exposes one password field per form. The view builds switch and submission URLs from the fixed route and allowlisted return. The adapter validates the closed field set, strips the transport name and decodes the selected representation once through FUND02. I traced the four calls in `accounts.act` into the existing FUND03 owner, including the separate signed recovery intent. The ordinary field has the same autocomplete, pattern, Show and observable-edit behavior. No predecessor test line, expectation, fixture or digest required an exception. See [ADR-060](../../adr/ADR-060-lossless-html-password-entry.md).
+
+Mechanical review covered diff hygiene, safety, correctness, consistency and completeness. The repository supplies Ruff, strict mypy, generated-wire comparison, TypeScript and ESLint. No additional stack checklist exists in the three designated directories. Design review covered ownership, naming, duplication, error handling, extension, compatibility and test quality. I strengthened the new tests at three points. The four actual dispatches compare each original value directly, malformed-field cases have independently valid neighboring carriers, and failure diagnostics retain boolean observations instead of entered credentials. Confirmed native loss stays in its frozen observer. The new browser regression asserts success on the supported entry path.
+
+| 115d criterion | Achieved layer and outstanding duty |
+|---|---|
+| AC1 / R6-01 | Fixture behavior and token-only activation retained. Both original pending-owner proof receipts remain UNVERIFIED under B51. |
+| AC2 / R6-02 | Fresh and historical event semantics retain the prior independent scope. Both original timing proof receipts remain UNVERIFIED. |
+| AC3 / R6-05 | A legitimate stepped-up holder replaced the credential. Old stream and session retired. Both original preparation and first-write proof receipts remain UNVERIFIED. |
+| AC4 / R6-06 | The four form operations receive the decoded string. Terms, original proof checks, current eligibility and safe acknowledgement stay with their owners. Both original proof-resolution receipts remain UNVERIFIED. |
+| AC5 / R6-03 | Default 503, injected 200, a 401 after replacement, and renewed allowed reads exercised. Both original release-decision proof receipts remain UNVERIFIED. |
+| AC6 / R6-04 | Existing client and disposal semantics retained. Individual original before/removal accounting remains partial with root. |
+| AC7 | Author fixture verification through ordinary and escaped browser flows and restricted rotation. Root owns the independent changed-flow integration on the published head. |
+| Universal phase gate | Keep PR 37 draft and D-REPAIR01D-1 open. Root owns fresh affected review, integration and acceptance. F036’s ordering remedy was performed. |
+
+| Parent deliverable or AC | Correction disposition |
+|---|---|
+| 115 D1, 115a D1 | One bootstrap, six modules, fixed navigation and same-origin reads retained. A2 and B keep inspection and command duties. |
+| 115 D2 | A1’s form, error and navigation contribution is exercised. A2 keeps the common state, history and evidence components. |
+| 115a D2 | Four credential-entry paths support the complete owner domain in a synthetic realm. The other three account operations retain their closed shapes. ADMIN02 retains durable identity. |
+| 115a D3 | Original, O207 and O208 association checks and original catalog controls retain their independent scopes. FUND05 retains the operational GET. |
+| 115a D4 | Scoped renewed mounted and direct replies agree. OPS01/FUND06/OPS02 and PROOF04 retain real service and current-control evidence. |
+| 115a D5 | Locked tools, keyboard entry, accessible retry, separate narrow and enlarged layouts. H105 and G103 retain representative-device, AT and human evidence. |
+| 115a D6 | B35’s real default teardown, F032’s child capture and F034’s depth bound retain distinct verification. H101 retains actual runtime proof. |
+| Parent AC1 | The lossless account UI is implemented and fixture-exercised. A2 retains the parent’s common-component contribution. |
+| Parent AC2 | Ordinary positive and negative fixtures and pure new-decision controls have individual outcomes. B51/F037 retains the original protected proof hold. |
+| Parent AC3 | MET-ENGINEERED(D-ADMIN01A1-1). Actual storage, control, budgets, jobs, effects and receipts remain at the composed gate. |
+| Parent AC4 | Evidence layers and associated H101/H105, source, human, public and commercial owners preserved. D-ADMIN01A1-2 remains open. |
+| Parent AC5 | Parent quality held. No done/index entry, successor admission or ready action. |
+
+The [baseline acceptance matrix](../reports/reviews/ADMIN01A1-final-integration/coverage.md) preserves the detailed prior dispositions and exact limits. The current contribution and its downstream owner follow.
+
+| Requirement | Current evidence and remaining layer |
+|---|---|
+| REQ-P2-EPI-0001 | The same catalog version and separate maturity facts survive the renewed read. Actual quality belongs to F201 and each producer. |
+| REQ-P2-EPI-0005 | Six workbench modules and safe unavailable states retained. A2 and domain owners owe operational inspection and history. |
+| REQ-P2-ELE-0007 | Three-era comparison preserves the backend-to-UI associations. Actual operator exercises remain owed. |
+| REQ-P2-ONT-0008 | Original producer bindings preserved. FUND05 and later producers own operational ontology and composed journeys. |
+| REQ-P2-ADMIN-0001 | Renewed direct and mounted registration match for the same actor and scope. Producers retain task-specific effects and parity. |
+| REQ-P2-ADMIN-0002 | Full versioned registration denominator conserved across original/O207/O208. PROOF04 owns composed qualification. |
+| REQ-P2-ADMIN-0004 | Fixed HTML bootstrap now provides the lossless option on all four forms. One authenticated shared read client serves the workbench. |
+| REQ-P2-ADMIN-0021 | The correction lands on the A1 repair before further feature work. A2 and B retain panels and receipts. |
+| REQ-UX-0500 | Explicit selection, masking, keyboard Show and focused retry exercised on the four forms. Actual assisted processes remain at H105. |
+| REQ-UX-0501 | Served assets and compressed shell measured. Device/network and live service evidence remain gated. |
+| REQ-P2-ADMIN-0020 | Browser and API holder flow plus old-session refusal exercised. A2 and later owners retain full adverse workflows and human evidence. |
+| REQ-SEC-0001 | One FUND03 owner handles actual password verification and rotation. ADMIN02 retains persistence and H101 retains runtime proof. |
+| REQ-SEC-0002 | Session, CSRF, owner and release checks retained. Actual role/proxy/runtime qualification remains with H101/OPS04. |
+
+| Manifest invariant | Disposition on this correction |
+|---|---|
+| 1 | Original catalog/source identities and both overlays checked. Form transport has no effect on their interpretation. |
+| 2 | Sole identity writer, fresh current session and generation checks remain. B22, F018 and AM-04 keep their original grant triggers. |
+| 3 | A decoded password, a successful account effect and a registration receipt are separate. Signup discards its password. |
+| 4 | Direct and mounted read compared after reauthentication. Full operational UI remains with each producer. |
+| 5 | No study outcome or truth label inferred. Original study and milestone bindings checked. |
+| 6 | All 28 manual duties and CAP.2 counterexamples/rehearsals retain their definitions and layers. |
+| 7 | Isolated synthetic principals only. No current source, human or external authority inferred. |
+| 8 | Author, independent, fixture, hosted and real evidence distinguished. H101–H107 and OBS/RC remain at their triggers. |
+| 9 | Admitted sources read before edits. Final changed code/tests and their callers reread. Sole codec, registry, validator, evaluator and fixture owners retained. |
+
+| Manifest operating rule | Disposition |
+|---|---|
+| BM-CLOCK-01 | New record times from UTC host clock. |
+| BM-CI-01 | The PR body and local handback carry the boundary and independent provider head identities after publication. |
+| BM-STATUS-01 | Per-AC achieved and owed layers above. |
+| BM-GATE-05–09 | B51 applies. No appointment, exception or gate answer inferred. |
+| BM-PROD-01 | No production mutation. |
+| BM-TEST-01 | Exact holder values, representation refusals and scoped controls. No predecessor assertion adjustment. |
+| BM-HARNESS-01 | Local CLI identity and qualified effort recorded. Root owns the ledger harness. |
+| BM-HIST-01 | Unmodified tree, staged history and actual commit ranges checked at publication. Historical records preserved. |
+| BM-DEFER-01 | Full current ledger read. No status flip or newly activated deferred leg. |
+| BM-DIGEST-01 | Below and in handback, results and actual failed attempts retain separate dispositions. |
+| Read boundary | B24 engineering reads, held-file contents excluded. |
+| Context | One fresh author and the launcher’s peak retained-context metric. No nested reviewer. |
+| Full tail | CAP.1, CAP.2, CAP.3, GATE-ACCEPT, REC.1, REC.2, REC.3, DOC.1 and DOC.2 retain their original order. |
+| Extension | Same 115d branch and draft. Both whole audits performed, affected recheck and changed-flow integration assigned to root. |
+
+#### 2026-11-20T21:04:56Z — Final correction verification
+
+- Clean detached product/test snapshot `af78d65f5fa86cc71c6ec0061b776104a539d58f` passed full lint and `make test`. Python 2461 passed in 1083.43 seconds, including all 334 PostgreSQL cases, Node 102 passed and Chromium 15 passed. No skips. The separate default teardown observed its own new container and anonymous volume and verified both absent. The full run used the exact pinned PG 18.6/PostGIS 3.6.4 image on one owned six-GiB tmpfs. The separate 128-depth check passed under the original limit. Both F032 child sources, output and post-ready kill/reap controls passed.
+- An earlier detached snapshot `c44ee0f8e51657dd107eddbfdfd890abe35209f3` passed 2,459 Python, 102 Node and 15 Chromium tests. The final snapshot changed the two maintained test files after that run started. It received its own complete suite. Production files, the frozen integration probe, inputs to the separate pure comparisons, and their oracle/fixture/configuration dependencies are byte-identical between these two snapshots. The independent accepted baseline remains ca356c24888b9083f2207c934fd5178151dcb18b.
+- All twelve escaped transits equal the original credentials across the four real form operations. All six browser journeys passed with scripts on/off. A separate inactive native form and transport comparison retained all twelve predecessor mismatches, including distinct CR and LF, and four successful scalar neighbors. An independent copied field-name decision reproduced those same twelve mismatches. A copied decoder passthrough failed all 16 exact-value comparisons. All 16 succeeded intact. No account operation ran in those copied comparisons.
+- The real holder’s escaped reset/sign-in/step-up flow observed default 503, injected permitted 200, stale 401, cleared rows/time and matching renewed mounted/direct bodies at the same version. A separate restricted replacement after step-up stopped the prepared stream after one authorized 64-byte chunk. Fixture-process Python origins and the three served bundle hashes matched the detached checkout and build outputs. All four escaped forms passed the separate 320/16 and 800/32 layout, font and minimum control-target checks. The original renewal observer’s failed first attempt and its later successful observation remain attributed to the baseline.
+- The inert transport observer classified 42 comparisons. On the predecessor 33 failed and nine held. Individual copies separately changed the field, decoding, explicit mode choice, switch, mixed-carrier choice, repeated new carrier and pre-parse size check. All 42 passed intact. The three safe-return choices and invalid-field indicator also failed in the predecessor, failed at the corresponding single-decision copies, and passed intact. Four ordinary fields and literal ordinary input are positive neighbors. Refusal of an unselected, mixed or repeated new carrier, and no parse for an oversize representation, already held on the predecessor. Those four have no individual fail-before receipt. Their copied-decision failures and intact passes are recorded separately. No receipt here substitutes for B51/F037.
+- Seven fixed account rows, 21 account and 23 envelope substitutions, 1,434 three-era associations, 25 supplemental product substitutions and 33 planning controls were checked. The original 44 catalog substitutions/46 intact comparisons retain scoped evidence from 118a235a97e4b320cc9c3dcf2da4c480096f82df. The F032/B35 copied controls retain their separate dff2834babdbc780af9e569fab266715c6c283f8 source. Exact relevant path sets, both heads, historical scripts, original receipts and equality checks are in `proof-reuse-final.json` at the receipt root. Nine inert acknowledgement cases were rerun with the changed template. All 1,355 fixed inputs and the 842-row historical inventory retained their original qualified comparisons. All 1,157 predecessor browser-test lines form an exact byte prefix. Earlier 81/103/128 assertion sequences retain only ADR-058’s historical substitution. No new assertion exception.
+- The offline npm install failed ENOTCACHED. The private copy matched all 113 installed locked packages and 4,262 independent file/directory/link entries. This establishes installed byte, metadata and link equality. Hosted CI performs its locked install. Initial path screening misclassified macOS `/private/tmp` as held research. Its failed attempt remains at the receipt root’s sibling `author-startup`; corrected screening passed. The first focused browser selector selected no tests and exited 1. The corrected selector ran all six. The missing pinned Docker image was restored by exact digest. Locale warnings from extracting owned isolated source copies remain in the receipts.
+- Receipt root `/private/tmp/enargeia-repair01d-r19-20261120T200528Z/diagnostics/author`. The completed handback gives branch and published-head equality, exact Actions run/job, guard exits and sizes, final cleanup and original editable-import verification. B51/F037 and individual AC6 proof remain held. No ticket or successor advance.

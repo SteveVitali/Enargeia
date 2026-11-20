@@ -183,3 +183,16 @@ ADR-059 wraps the full generated request ID in all account error summaries. The 
 Tested product e24193ed323fa86c53e21168d7e2a1327b2f0eb6. Clean detached lint, 2,430 Python including 334 real PG, 102 Node and nine Chromium journeys passed. Separate default teardown verified the exact new container and volume absent. The ticket run ledger records the fresh source controls, qualified historical reuse, failed attempts and per-criterion dispositions. Prior CI attempt 1 failure and same-head attempt 2 pass remain attributed to 82107e0d.
 
 Draft quality hold continues. AC1–5 original protected pairs remain UNVERIFIED, AC6 individual proof is PARTIAL and twelve opaque native password comparisons remain open. Root owns the fresh affected rendering recheck, F036/F037 and final integration. Both whole audits have been performed.
+
+## 2026-11-20T21:04:56Z — Lossless credential entry on the existing draft
+
+The four HTML account forms now offer a masked, script-optional escaped password entry mode. Ordinary autocomplete and signup Show remain available. The separate ASCII JSON string preserves CR, LF, CRLF, backslashes, quotes and supplementary characters. FUND02 decodes once under a 1,538-character bound. FUND03 remains the credential owner. No original assertion was changed. [ADR-060](../../adr/ADR-060-lossless-html-password-entry.md)
+
+| Acceptance scope | Result |
+|---|---|
+| 115a D2 and related UX/SEC contribution | All twelve original values reached the four owner dispatches exactly through escaped entry. The native assignments still lose all twelve. Six Chromium holder journeys passed with and without JavaScript. |
+| 115d AC7, fixture layer | Real ordinary and restricted replacement, stopped stale reads, renewed direct/mounted equality, served-asset and import provenance. |
+| Full local verification | Detached `af78d65f5fa86cc71c6ec0061b776104a539d58f`: lint passed; 2461 Python including 334 PG, 102 Node, 15 pinned Chromium; real default teardown confirmed container and volume absent. |
+| AC1–5, AC6, universal gate | B51’s five original pairs remain UNVERIFIED. Individual AC6 accounting and independent affected recheck/integration remain with root. PR 37 stays draft. |
+
+Separate snapshot and control outcomes, before/removal qualifications, unchanged source sets, failed attempts and individual requirement/invariant/operating-rule rows are in the [run ledger](../runs/REPAIR01D.md). Receipt root `/private/tmp/enargeia-repair01d-r19-20261120T200528Z/diagnostics/author`. The local offline npm cache missed a tarball; verified private installed bytes supplied the run. No additional whole audit, done/index entry or successor admission.

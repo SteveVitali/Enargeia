@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-20T19:29:43Z",
+  "head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+  "base": "82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc",
+  "findings_sha256": "cb0934ba467461031ef30735eb3cab5bad505e99773a51d0c5092f14e9fcd0fc",
+  "coverage_sha256": "36d9a218ab7ba82d0908aa84a363af12796136e1b13efcc63eb5a27521120d83",
+  "evidence_sha256": {
+    "diagnostics/clean/provenance.log": "deaca88b61617ae701dbf5bd90578c7497c7bdfc2489e28d81cf88cabbbcdf5a",
+    "diagnostics/clean/conserve.py": "aa295fd566b685cffb7d410fd2d52d3ab4a481a1e50c6ee5028358e57715ca1f",
+    "diagnostics/clean/selected-control.log": "ebd3d149538eda3523e8412f3f1964e14a2c61e3bebe454a686e8453d0f74d5f",
+    "diagnostics/clean/forms.log": "54dd2478adf39b079fa41fa332f8f9ceb91a56f8b303b255c8b19afb00eb18eb",
+    "diagnostics/clean/lint.log": "08ee1a2f3e3c71c2b05cc15a062f99f5b3e38b49b0e0a32dcc84f3b40d3d0c11",
+    "diagnostics/clean/npm-ci.log": "b7f2cf2ee14bab66636d6735ea0fcb4c8cb02f8e2b57a81a766b66b28aeec1cf",
+    "diagnostics/clean/node.log": "9d399e2b033d85486a558db0f1aaefaed859e56f3ef1e0683d1bc010c48b8e8d",
+    "diagnostics/clean/mounted.log": "a6c4c0b8357fb9ac6ef33d51ed6c5a44be9fe8426e10340e412386003eeda8c7",
+    "diagnostics/clean/adjacent.log": "95467f28928e644b85e70d967abe3003e05f3203d28703a9066e7ca47ef18276",
+    "diagnostics/clean/independent-intact.log": "538d1f8a2340a8c8ba367567751dec7a4fbd1e4cff6cc3f18276b7df463523c9",
+    "diagnostics/clean/cleanup.py": "81486ef2ac81dd10dc407ec0d7a50ff9179bf51244402c037ecf9e99c3c5f9a8",
+    "diagnostics/clean/sync.log": "b9d02eee59f3427f4d89a9300850176fd881a0b4505a7c98cc67c73cd8c1fa1e",
+    "diagnostics/clean/css-build.py": "dd03e411e4fc750d05bcc95a35ad92f494ecb3c56468e1229439826bc5a0c8cd",
+    "diagnostics/clean/independent-neutralized.log": "923ffe7afcc2d135eeeb658a106c3dfc9760a66a73a0b132268c80e7563b50b1",
+    "diagnostics/clean/selected-control.py": "76c02d9a725e45055f3451c202773b426119263ca48a08b790574ebe0b8965c4",
+    "diagnostics/clean/cleanup.log": "5d1ca69f445c2fa3f7dfedcf01c868fbff6768c96e2db802063faac39e91fb60",
+    "diagnostics/clean/selected-control-raw.log": "93024ae671abf7a43e9b61914f97655567440326ff9c7d30c5e9410680d60e0a",
+    "diagnostics/clean/run": "e75a694e428086edde4552c3365876f9d4f8e33fc88323403d91977b946455c9",
+    "diagnostics/clean/deps-local.log": "f8e96807c18cfe65228fb3173bbfec4a1dfa67490d0b76401bd8fa6b9c7a8c9d",
+    "diagnostics/clean/stage-deps.py": "a57e6ec83b6e79b8a07d85410dde4f3a7534e0e99a51606a87216c82f549e7af",
+    "diagnostics/clean/independent-predecessor.log": "ccae0a432e00129e0f3e0a1223ce3601d2f2de4650662ed6a2b9b0a990f6a433",
+    "diagnostics/clean/observe.cjs": "63bed440ef49c13cc2543b69e71b4d1d6d7e5e6ae17284907b3756ee499d45c6",
+    "diagnostics/clean/css-build.log": "36fa03266a3811a844b40d0f89b1a062dc0c71544107f6f96396b3cfa28c2dfc",
+    "diagnostics/clean/conserve.log": "c3ff529e100b1229abf6504f6a369069eb299d5eef73cc8e8badd1ff04c0be0f",
+    "diagnostics/startup/verify.py": "ed6e8a575e3631a22c5f89e1b92ba1e7c93ef1c98b856ad33a71ca4738d82ac2",
+    "diagnostics/startup/verify.log": "11c490c63010dcb1f26f40c04c25b0ee509619e24a875a8fc882a1081f88dda5",
+    "startup-ready.json": "8f9e448c013ec8aab1787d6a3549d30130c47b8732699f0294cec3d1f63286ed"
+  },
+  "file_sha256": {
+    "frontend/src/workbench.css": "fb02c78392256a1cf430bf836fbfbb82251f57fe58e878462aa145bf25f6c05b",
+    "frontend/tests/shell.spec.ts": "4a6427fa0d963a59d63637e0d429354e5a0bc4d862648bb8947f15bbeb6711e6",
+    "frontend/tests/signin-reflow.ts": "0788e75e8e74786abd49963400e544306f18fdca74519aa8364e9a37035fc68a"
+  },
+  "verdict": "PASS scoped rendering and retry",
+  "peak_at_freeze": 205577
+}

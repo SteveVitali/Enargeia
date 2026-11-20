@@ -65,3 +65,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-057](ADR-057-module-recovery-and-native-password-entry.md) | Workbench session recovery, registration errors and native password entry | REPAIR01D | Proposed, pending affected recheck and a disposition for exact multiline entry |
 | [ADR-058](ADR-058-signin-return-and-registration-presentation.md) | Sign-in return, observable password replacements and registration presentation | REPAIR01D | Proposed, pending independent affected recheck |
 | [ADR-059](ADR-059-account-error-identifier-reflow.md) | Wrap the full request identifier in account error summaries | REPAIR01D | Proposed, pending independent affected recheck |
+| [ADR-060](ADR-060-lossless-html-password-entry.md) | Lossless password entry in the fixed account forms | REPAIR01D | Proposed for independent affected recheck |

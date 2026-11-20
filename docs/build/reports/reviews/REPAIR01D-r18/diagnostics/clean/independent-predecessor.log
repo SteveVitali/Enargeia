@@ -1,0 +1,12 @@
+{"mode":"predecessor","browser":"156.0.8078.4","playwright":"/private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/frontend/node_modules/playwright/index.js","fixture":"/private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/tests/engine/admin/admin01a1/browser_fixture.py","css":"e8203ac5b7058be89e1ee7be1a5370884a3f004063c727cf2835f6df09511457"}
+{"state":"form","width":320,"doc":320,"font":"16px","targets":[[254,44],[254,44],[75,44],[288,44],[288,44],[288,44],[288,44]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+{"state":"form","width":800,"doc":800,"font":"32px","targets":[[678,66],[678,66],[119,66],[728,64],[728,64],[728,64],[728,64]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+{"errorHtmlSHA256":"8704f0db2ac467bac0dc88cc908292fea1a79eb2d1ab78ef406a8bfcfa65f2a9","bytes":2022}
+{"state":"retry","width":320,"doc":355,"font":"16px","targets":[[254,44],[254,44],[75,44],[288,44],[288,44],[288,44],[288,44]],"complete":true,"idContained":false,"rightmost":355.3125,"alertRight":304,"lineCount":2,"focused":"alert","wrap":"normal","violations":[]}
+{"state":"retry","width":800,"doc":800,"font":"32px","targets":[[678,66],[678,66],[119,66],[728,64],[728,64],[728,64],[728,64]],"complete":true,"idContained":true,"rightmost":693.21875,"alertRight":764,"lineCount":2,"focused":"alert","wrap":"normal","violations":[]}
+account.js 957f59e02195b8ce984a7913f6b54829afef1cc99f44985e2861f5972ba23e9f
+workbench.css e8203ac5b7058be89e1ee7be1a5370884a3f004063c727cf2835f6df09511457
+{"state":"success","width":320,"doc":320,"font":"16px","targets":[[288,44]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+{"state":"success","width":800,"doc":800,"font":"32px","targets":[[728,64]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+neighbors passed: genuine holder recovery, neutral rejection, focus/Enter retry, success, originating module
+320px retry must contain every request-label glyph inside alert and page

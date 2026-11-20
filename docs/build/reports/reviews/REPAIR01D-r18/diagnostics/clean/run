@@ -1,0 +1,10 @@
+#!/bin/zsh
+set -eu
+d=${0:A:h}
+export TMPDIR="$d/tmp" UV_PROJECT_ENVIRONMENT="$d/wt/.venv" UV_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPATH VIRTUAL_ENV
+export PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH"
+name=$1
+shift
+cd "$d/wt"
+python3 "$HOME/.codex/scripts/resource-guard.py" --root "$d" --max-bytes 2147483648 --min-free 4000000001 -- zsh -ec '[[ $(node -v) == v26.13.0 && $(npm -v) == 11.20.0 ]]; exec "$@"' -- "$@" > "$d/$name.log" 2>&1

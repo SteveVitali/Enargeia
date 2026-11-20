@@ -1,0 +1,11 @@
+{"mode":"intact","browser":"156.0.8078.4","playwright":"/private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/frontend/node_modules/playwright/index.js","fixture":"/private/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/diagnostics/clean/wt/tests/engine/admin/admin01a1/browser_fixture.py","css":"8093776213699a5ae437d7457b039de466f17ff6c3c4bf8f324ef799dcf01979"}
+{"state":"form","width":320,"doc":320,"font":"16px","targets":[[254,44],[254,44],[75,44],[288,44],[288,44],[288,44],[288,44]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+{"state":"form","width":800,"doc":800,"font":"32px","targets":[[678,66],[678,66],[119,66],[728,64],[728,64],[728,64],[728,64]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+{"errorHtmlSHA256":"d054f4dfa5195759b048153ffbd70468498754cdbc10e3c1ab07d806f7e255bf","bytes":2022}
+{"state":"retry","width":320,"doc":320,"font":"16px","targets":[[254,44],[254,44],[75,44],[288,44],[288,44],[288,44],[288,44]],"complete":true,"idContained":true,"rightmost":286.578125,"alertRight":304,"lineCount":3,"focused":"alert","wrap":"anywhere","violations":[]}
+{"state":"retry","width":800,"doc":800,"font":"32px","targets":[[678,66],[678,66],[119,66],[728,64],[728,64],[728,64],[728,64]],"complete":true,"idContained":true,"rightmost":695.171875,"alertRight":764,"lineCount":2,"focused":"alert","wrap":"anywhere","violations":[]}
+account.js 957f59e02195b8ce984a7913f6b54829afef1cc99f44985e2861f5972ba23e9f
+workbench.css 8093776213699a5ae437d7457b039de466f17ff6c3c4bf8f324ef799dcf01979
+{"state":"success","width":320,"doc":320,"font":"16px","targets":[[288,44]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+{"state":"success","width":800,"doc":800,"font":"32px","targets":[[728,64]],"complete":true,"idContained":true,"rightmost":null,"lineCount":null,"focused":null,"wrap":null,"violations":[]}
+neighbors passed: genuine holder recovery, neutral rejection, focus/Enter retry, success, originating module

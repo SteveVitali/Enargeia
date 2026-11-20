@@ -1,0 +1,10 @@
+
+> build
+> esbuild workbench=src/index.tsx account=src/account.ts --bundle --minify --format=esm --target=es2022 --outdir=dist
+
+
+  dist/workbench.js   282.9kb
+  dist/workbench.css    2.6kb
+  dist/account.js       995b 
+
+⚡ Done in 31ms

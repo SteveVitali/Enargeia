@@ -1,0 +1,54 @@
+{
+  "head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+  "pr_owner_stamps": [
+    "REQ-UX-0500",
+    "REQ-UX-0501",
+    "REQ-P2-EPI-0001",
+    "REQ-P2-EPI-0005",
+    "REQ-P2-ELE-0007",
+    "REQ-P2-ONT-0008",
+    "REQ-P2-ADMIN-0001",
+    "REQ-P2-ADMIN-0002",
+    "REQ-P2-ADMIN-0004",
+    "REQ-P2-ADMIN-0020",
+    "REQ-P2-ADMIN-0021"
+  ],
+  "deferrals_sha256": "b8b710e34b9c338669263fc393e59714cf35863ddecb3680f39373617e1a4b8c",
+  "historical_reviews": [
+    {
+      "role": "REPAIR01D-full-r1",
+      "head": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+      "frozen": 75,
+      "late": 26,
+      "freeze": "3482d3e4bafd31d83fa791b913d516efeacc92c634fb5a76935baa4a4b20f610"
+    },
+    {
+      "role": "enargeia-repair01d-whole-audit-20261120T064347Z",
+      "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+      "frozen": 55,
+      "late": 26,
+      "freeze": "5556f1b1de5e39cf07e562f991fc2ef3a268af0ed06e38157983ad087dfac99d"
+    }
+  ],
+  "F036_freeze": "2026-11-20T12:03:42Z",
+  "F036_late_release": "2026-11-20T12:06:41Z",
+  "historical_intact_rotation_program": "/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/test_replacement_seam.py",
+  "rotation_sha256": "8cc38125a8c98aec3a5a1ea1d5145281de73929e042e1c22a25350bfdad9754d",
+  "input_git_blobs": {
+    "frontend/tests/shell.spec.ts": "26a089284a3f708aa22b09da576b59a603d154d7",
+    "frontend/src/client.ts": "09ebb10b1696d0525f0982ca167cf52f4cc76c2c",
+    "frontend/src/index.tsx": "8bef6aaa7e477d389c15c1b304ea80a4dc458bc2",
+    "frontend/src/account.ts": "086f1566e0dcea2c9dcb16f4220975ae416775fa",
+    "frontend/src/workbench.css": "cb8242f0df3a299154278c5a226f56504287b977",
+    "frontend/package-lock.json": "ba176e532683d25ab6314ab135ac66c67ac5f81f",
+    "frontend/playwright.config.ts": "22a0e748ca8b06486b43708afe72a095e6b850d3",
+    "tests/engine/admin/admin01a1/browser_fixture.py": "aa9f006d11a2ecdce893da0ec56ed8d25437a84a",
+    "tests/engine/admin/admin01a1/conftest.py": "a988f8ccbb4c0b1983f8839fe6d83b940b9b6bca",
+    "tests/engine/admin/admin01a1/test_mount.py": "140aaec0c03067b953e94c0229e54fcb21621a36",
+    "engine/admin/admin01a1/urls.py": "8ea54cc168b357bccbc46f15f8d08cfe1f09747c",
+    "engine/admin/admin01a1/accounts.py": "cd1dad7aeacb419babb733b9e84979cd27a4aadf",
+    "engine/admin/admin01a1/reader.py": "c278cbb1493e5ad1f4883720fcb532a46d3da0c6",
+    "engine/foundation/fund03/identity.py": "7ce0f63c353bf026c81da1be42d17baa1777ee7d"
+  },
+  "worktree_tree": "c4234aa38a78912f1208b2e4118873cb2a02f433"
+}

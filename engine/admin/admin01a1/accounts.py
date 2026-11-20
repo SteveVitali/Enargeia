@@ -29,6 +29,41 @@ from .terms import FIXTURE_TERMS, TERMS_TEXT
 SESSION = "workbench_credential"
 REALM = "workbench_realm"
 NONCE = "workbench_preauth"
+# Two quotes and at most two six-character JSON surrogate escapes per owner character.
+MAX_ESCAPED_LENGTH = 2 + 12 * passwords.MAX_LENGTH
+
+
+class PasswordEntryError(SafeFailure):
+    def __init__(self) -> None:
+        super().__init__("invalid_request", 400)
+
+
+def escaped_entry(request: Any) -> bool:
+    modes = request.GET.getlist("entry")
+    if not modes:
+        return False
+    if modes != ["escaped"] or request.path_info not in (
+        "/signup",
+        "/signin",
+        "/recover",
+        "/workbench/reauth",
+    ):
+        raise SafeFailure("invalid_request", 400)
+    return True
+
+
+def _decoded_password(text: str) -> str:
+    from engine.foundation.fund02 import CodecError, parse
+
+    if len(text) > MAX_ESCAPED_LENGTH or not text.isascii() or text.strip() != text:
+        raise PasswordEntryError()
+    try:
+        value = parse(text.encode("ascii"))
+    except CodecError:
+        raise PasswordEntryError() from None
+    if not isinstance(value, str) or not passwords.MIN_LENGTH <= len(value) <= passwords.MAX_LENGTH:
+        raise PasswordEntryError()
+    return value
 
 
 def preauth(request: Any) -> str:
@@ -98,7 +133,14 @@ def _operation(request: Any, rt: Runtime) -> tuple[str, dict[str, str]]:
     request.workbench_account_operation = operation
     binding = account_operations()[operation]
     controls = {"csrfmiddlewaretoken"} | ({"intent"} if len(allowed) > 1 else set())
-    if set(fields) != binding.form_fields | controls:
+    names = binding.form_fields
+    escaped = escaped_entry(request)
+    password = "new_password" if "new_password" in names else "password"
+    if escaped:
+        if password not in names:
+            raise SafeFailure("invalid_request", 400)
+        names = (names - {password}) | {"password_json"}
+    if set(fields) != names | controls:
         raise SafeFailure("invalid_request", 400)
     if (
         operation in ("requestSignup", "requestRecovery")
@@ -110,7 +152,9 @@ def _operation(request: Any, rt: Runtime) -> tuple[str, dict[str, str]]:
     elif SESSION in request.session:
         owner(request, rt)  # A revoked session is flushed; this POST is never replayed.
         raise SafeFailure("proof_required", 403)
-    data = {f: fields[f] for f in binding.form_fields}
+    data = {f: fields[f] for f in names}
+    if escaped:
+        data[password] = _decoded_password(data.pop("password_json"))
     if "request_key" in data and not 16 <= len(data["request_key"]) <= 128:
         raise SafeFailure("invalid_request", 400)
     if "token" in data and not 32 <= len(data["token"]) <= 512:
@@ -257,6 +301,7 @@ def form_data(request: Any, rt: Runtime) -> dict[str, Any]:
     return {
         "path": path,
         "password_pattern": rf"[\s\S]{{{passwords.MIN_LENGTH},{passwords.MAX_LENGTH}}}",
+        "max_escaped_length": MAX_ESCAPED_LENGTH,
         # JSON null carries no declaration. Its unedited submission reaches the
         # configuration check after parsing, including when settings change mid-form.
         "terms_ref": json.dumps(declaration),
