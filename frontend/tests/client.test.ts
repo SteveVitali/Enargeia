@@ -2426,3 +2426,434 @@ test("two resources in a visible projection share its fresh client generation", 
     client.dispose();
   }
 });
+
+test("a compound poll reports the failure that retired its completed reads", async () => {
+  for (const [status, code] of [
+    [401, "unauthenticated"],
+    [403, "forbidden"],
+    [404, "absent"],
+    [503, "dependency_unavailable"],
+    [429, "capacity"],
+  ] as const) {
+    const problem = { ...dependencyProblem, status, code };
+    for (const lifecycle of [
+      "complete",
+      "reset pending",
+      "reset settled",
+      "dispose",
+    ] as const) {
+      const attached = barrier(),
+        release = barrier(),
+        caught = barrier();
+      let controller!: ReadableStreamDefaultController<Uint8Array>;
+      let calls = 0,
+        cancellations = 0,
+        replacement = false;
+      const client = new WorkbenchClient(
+        "scope",
+        "token",
+        async (path) => {
+          calls++;
+          if (replacement) return pollPage("renewed");
+          if (path !== "/workbench/registration") return json(wire);
+          return new Response(
+            new ReadableStream<Uint8Array>(
+              {
+                pull(stream) {
+                  controller = stream;
+                  attached.resolve();
+                },
+                cancel() {
+                  cancellations++;
+                },
+              },
+              { highWaterMark: 0 },
+            ),
+            {
+              status,
+              headers: {
+                "Content-Type": "application/problem+json",
+                "Retry-After": "13",
+              },
+            },
+          );
+        },
+        pollBinding,
+      );
+      const off = client.onAuthorityChange(() => {
+        if (status !== 429) client.close();
+      });
+      const doc = pollDocument();
+      const read = async (request: PollRequest) => {
+        await client.capabilities({}, request);
+        try {
+          return await client.registration(request);
+        } catch (e) {
+          caught.resolve();
+          await release.promise;
+          throw e;
+        }
+      };
+      const observers = [observeFailure(read, doc), observeFailure(read, doc)];
+      try {
+        await attached.promise;
+        assert.equal(calls, 2);
+        if (lifecycle === "complete" || lifecycle === "reset settled") {
+          controller.enqueue(new TextEncoder().encode(JSON.stringify(problem)));
+          controller.close();
+          await caught.promise;
+        }
+        off();
+        if (lifecycle === "dispose") client.dispose();
+        if (lifecycle.startsWith("reset")) {
+          replacement = true;
+          client.reset("renewed", "fresh", pollBinding);
+          assert.equal((await client.registration()).policy_epoch, "renewed");
+        }
+        release.resolve();
+        const outcomes = await Promise.all(
+          observers.map(async (o) => failureDetails(await o.failure)),
+        );
+        const expected =
+          lifecycle === "complete"
+            ? { status, problem, retryAfter: 13000 }
+            : {
+                status:
+                  lifecycle === "dispose" ||
+                  (lifecycle === "reset pending" && status !== 429)
+                    ? 401
+                    : 409,
+                problem: undefined,
+                retryAfter: 0,
+              };
+        assert.deepEqual(
+          outcomes,
+          [expected, expected],
+          `${status}: ${lifecycle}`,
+        );
+        assert.equal(
+          cancellations,
+          Number(lifecycle === "dispose" || lifecycle === "reset pending"),
+        );
+      } finally {
+        release.resolve();
+        off();
+        observers.forEach((o) => o.stop());
+        client.dispose();
+      }
+    }
+  }
+});
+
+test("one visible transition shares each current resource across asynchronous subscribers", async () => {
+  const doc = pollDocument(),
+    delayed = barrier(),
+    projected = barrier();
+  const calls: string[] = [],
+    events: (string | number)[][] = [[], []];
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async (path) => {
+      calls.push(String(path));
+      return path === "/workbench/registration"
+        ? pollPage(wire.policy_epoch)
+        : json(wire);
+    },
+    pollBinding,
+  );
+  await client.registration();
+  const stops = events.map((seen, index) =>
+    poll(
+      async (request) => {
+        if (index === 1 && request.fresh) await delayed.promise;
+        const [page, caps] = await Promise.all([
+          client.registration(request),
+          client.capabilities({ limit: 1 }, request),
+        ]);
+        if (index === 0 && request.fresh) await projected.promise;
+        return {
+          state: page.policy_epoch + caps.policy_epoch,
+          terminal: false,
+          retryAfter: 0,
+        };
+      },
+      (value) => seen.push(value.state),
+      (error) => seen.push(failureDetails(error).status),
+      doc,
+    ),
+  );
+  try {
+    await turn();
+    const event = new Event("visibilitychange");
+    doc.hidden = true;
+    doc.dispatchEvent(event);
+    doc.hidden = false;
+    doc.dispatchEvent(event);
+    await turn();
+    delayed.resolve();
+    await turn();
+    projected.resolve();
+    await turn();
+    assert.deepEqual(events, [
+      ["11", "11"],
+      ["11", "11"],
+    ]);
+    assert.equal(calls.length, 5);
+    doc.dispatchEvent(event);
+    await turn();
+    assert.deepEqual(events, [
+      ["11", "11", "11"],
+      ["11", "11", "11"],
+    ]);
+    assert.equal(calls.length, 7);
+    stops[0]!();
+    doc.dispatchEvent(event);
+    await turn();
+    assert.deepEqual(events, [
+      ["11", "11", "11"],
+      ["11", "11", "11", "11"],
+    ]);
+    assert.equal(calls.length, 9);
+  } finally {
+    projected.resolve();
+    delayed.resolve();
+    stops.forEach((stop) => stop());
+    client.dispose();
+  }
+});
+
+test("direct and polling subscribers receive stable transport errors from one failed GET", async () => {
+  const original = new TypeError("Network request failed", {
+    cause: { route: ["registration"] },
+  });
+  const release = barrier(),
+    doc = pollDocument();
+  let calls = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => {
+      calls++;
+      await release.promise;
+      throw original;
+    },
+    pollBinding,
+  );
+  const first = client.registration();
+  assert.equal(first, client.registration());
+  const direct = first.catch((error: unknown) => {
+    assert.ok(error instanceof TypeError);
+    Reflect.set(error, "message", "another display");
+    (error.cause as { route: string[] }).route.pop();
+    return error;
+  });
+  const events: unknown[] = [];
+  const stops = [0, 1].map(() =>
+    poll(
+      {
+        source: (request) => client.registration(request),
+        project: summary,
+      },
+      assert.fail,
+      (error) => {
+        assert.ok(error instanceof TypeError);
+        events.push([error.message, structuredClone(error.cause)]);
+        error.message = "changed here";
+        (error.cause as { route: string[] }).route.pop();
+      },
+      doc,
+    ),
+  );
+  try {
+    release.resolve();
+    await turn();
+    assert.ok((await direct) instanceof TypeError);
+    const expected = ["Network request failed", { route: ["registration"] }];
+    assert.deepEqual(events, [expected, expected]);
+    assert.deepEqual(original.cause, { route: ["registration"] });
+    assert.equal(calls, 1);
+  } finally {
+    stops.forEach((stop) => stop());
+    client.dispose();
+  }
+});
+
+test("a shared visible refresh respects a peer's later deadline", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 100 });
+  const doc = pollDocument(),
+    calls: number[] = [],
+    seen: number[][] = [[], []];
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => {
+      calls.push(Date.now());
+      return pollPage("current");
+    },
+    pollBinding,
+  );
+  const stops = seen.map((times, index) =>
+    poll(
+      {
+        source: (request) => client.registration(request),
+        project: (page) => ({
+          state: page.policy_epoch,
+          terminal: false,
+          retryAfter: index * 8000,
+        }),
+      },
+      (_, at) => times.push(at),
+      (failure) => assert.fail(String(failure)),
+      doc,
+    ),
+  );
+  try {
+    await turn();
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await turn();
+    assert.deepEqual(seen, [[100, 100], [100]]);
+    stops[0]!();
+    doc.dispatchEvent(new Event("visibilitychange"));
+    t.mock.timers.tick(7999);
+    await turn();
+    assert.deepEqual(calls, [100, 100]);
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(calls, [100, 100, 8100]);
+    assert.deepEqual(seen[1], [100, 8100]);
+  } finally {
+    stops.forEach((stop) => stop());
+    client.dispose();
+  }
+});
+
+test("a concurrent manual read supersedes an earlier visible result before projection", async () => {
+  const doc = pollDocument(),
+    ready = barrier(),
+    finish = barrier();
+  let calls = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => {
+      calls++;
+      return pollPage("current");
+    },
+    pollBinding,
+  );
+  const events: (string | number)[] = [];
+  const stop = poll(
+    async (request) => {
+      const page = await client.registration(request);
+      if (request.fresh) {
+        ready.resolve();
+        await finish.promise;
+      }
+      return { state: page.policy_epoch, terminal: false, retryAfter: 0 };
+    },
+    (v) => events.push(v.state),
+    (e) => events.push(failureDetails(e).status),
+    doc,
+  );
+  try {
+    await turn();
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await ready.promise;
+    assert.equal((await client.registration(true)).policy_epoch, "current");
+    finish.resolve();
+    await turn();
+    assert.deepEqual(events, ["current", 409]);
+    assert.equal(calls, 3);
+  } finally {
+    finish.resolve();
+    stop();
+    client.dispose();
+  }
+});
+
+test("a settled source awaiting projection observes its sibling's current refusal", async () => {
+  const ready = barrier(),
+    finish = barrier();
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async (path) =>
+      path === "/workbench/registration" ? dependencyRefusal() : json(wire),
+    pollBinding,
+  );
+  const events: unknown[] = [];
+  const stop = poll(
+    {
+      source: (request) => client.capabilities({}, request),
+      project: async (page) => {
+        ready.resolve();
+        await finish.promise;
+        return summary(page);
+      },
+    },
+    (v) => events.push(v.state),
+    (e) => events.push(failureDetails(e)),
+    pollDocument(),
+  );
+  try {
+    await ready.promise;
+    await assert.rejects(client.registration(), ReadError);
+    finish.resolve();
+    await turn();
+    assert.deepEqual(events, [
+      { status: 503, problem: dependencyProblem, retryAfter: 23000 },
+    ]);
+  } finally {
+    finish.resolve();
+    stop();
+    client.dispose();
+  }
+});
+
+test("visibility keeps the Retry-After owned by a compound registration failure", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  const doc = pollDocument(),
+    events: number[] = [];
+  const body = { ...dependencyProblem, status: 429, code: "capacity" };
+  let registrations = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async (path) => {
+      if (path !== "/workbench/registration") return json(wire);
+      registrations++;
+      return new Response(JSON.stringify(body), {
+        status: 429,
+        headers: {
+          "Content-Type": "application/problem+json",
+          "Retry-After": "7",
+        },
+      });
+    },
+    pollBinding,
+  );
+  const stop = poll(
+    async (request) => {
+      await client.capabilities({}, request);
+      return summary(await client.registration(request));
+    },
+    assert.fail,
+    (e) => events.push(failureDetails(e).status),
+    doc,
+  );
+  try {
+    await turn();
+    doc.dispatchEvent(new Event("visibilitychange"));
+    t.mock.timers.tick(6999);
+    await turn();
+    assert.deepEqual(events, [429]);
+    assert.equal(registrations, 1);
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(events, [429, 429]);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});

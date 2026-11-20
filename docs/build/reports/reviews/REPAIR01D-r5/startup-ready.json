@@ -1,0 +1,19 @@
+{
+  "utc": "2026-11-20T02:49:58Z",
+  "head": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "context_window": 828400,
+  "model_context_window": 828400,
+  "configured_window": 872000,
+  "limit": 700000,
+  "admission_total": 363121,
+  "admission_verified": true,
+  "inventory_count": 57,
+  "disk_available_bytes": 45911252992,
+  "server_model_effort_independently_verified": false,
+  "capacity": 700000,
+  "status": "ready_for_allow_review",
+  "skill_pin": "e981ec57d487a2c41d416672483b5a4df15b1233",
+  "startup_note": "Viewed the skill/checklist as process instructions and changed path names during admission. No prior review or rationale contents opened."
+}

@@ -1,0 +1,159 @@
+Loaded client file:///private/tmp/enargeia-r5-independent-wt-015813Z/frontend/src/client.ts
+{"prefix":false,"status":401,"original":[401,13000,"unauthenticated"],"subsequent":[401,13000,"unauthenticated"],"replacement":"200"}
+{"prefix":false,"status":403,"original":[403,13000,"forbidden"],"subsequent":[403,13000,"forbidden"],"replacement":"200"}
+{"prefix":false,"status":404,"original":[404,13000,"absent"],"subsequent":[404,13000,"absent"],"replacement":"200"}
+{"prefix":false,"status":503,"original":[503,13000,"dependency_unavailable"],"subsequent":[503,13000,"dependency_unavailable"],"replacement":"200"}
+{"prefix":true,"status":401,"original":[401,0,null],"subsequent":[401,13000,"unauthenticated"],"replacement":"200"}
+{"prefix":true,"status":403,"original":[401,0,null],"subsequent":[403,13000,"forbidden"],"replacement":"200"}
+{"prefix":true,"status":404,"original":[401,0,null],"subsequent":[404,13000,"absent"],"replacement":"200"}
+{"prefix":true,"status":503,"original":[401,0,null],"subsequent":[503,13000,"dependency_unavailable"],"replacement":"200"}
+✔ terminal diagnostic prior successful contribution=false, HTTP 401 (308.349ms)
+✔ terminal diagnostic prior successful contribution=false, HTTP 403 (3.558958ms)
+✔ terminal diagnostic prior successful contribution=false, HTTP 404 (1.64ms)
+✔ terminal diagnostic prior successful contribution=false, HTTP 503 (0.841417ms)
+✖ terminal diagnostic prior successful contribution=true, HTTP 401 (1.816792ms)
+✖ terminal diagnostic prior successful contribution=true, HTTP 403 (1.16975ms)
+✖ terminal diagnostic prior successful contribution=true, HTTP 404 (0.776833ms)
+✖ terminal diagnostic prior successful contribution=true, HTTP 503 (0.964125ms)
+{"subscribers":1,"physicalReads":2,"events":[["p","p"]]}
+✔ one document visibility transition with 1 subscribers (87.784958ms)
+{"subscribers":2,"physicalReads":3,"events":[["p",409],["p","p"]]}
+✖ one document visibility transition with 2 subscribers (1.238292ms)
+✔ shared caller retains original omission order (0.354375ms)
+✔ stopped and current projections retain their separate scheduling lifetimes (0.740208ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 7
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 550.320125
+
+✖ failing tests:
+
+test at ../enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:29:5
+✖ terminal diagnostic prior successful contribution=true, HTTP 401 (1.816792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      401,
+  +   0,
+  +   null
+  -   13000,
+  -   'unauthenticated'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:52:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 401, 0, null ],
+    expected: [ 401, 13000, 'unauthenticated' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:29:5
+✖ terminal diagnostic prior successful contribution=true, HTTP 403 (1.16975ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   401,
+  +   0,
+  +   null
+  -   403,
+  -   13000,
+  -   'forbidden'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:52:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 401, 0, null ],
+    expected: [ 403, 13000, 'forbidden' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:29:5
+✖ terminal diagnostic prior successful contribution=true, HTTP 404 (0.776833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   401,
+  +   0,
+  +   null
+  -   404,
+  -   13000,
+  -   'absent'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:52:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 401, 0, null ],
+    expected: [ 404, 13000, 'absent' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:29:5
+✖ terminal diagnostic prior successful contribution=true, HTTP 503 (0.964125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   401,
+  +   0,
+  +   null
+  -   503,
+  -   13000,
+  -   'dependency_unavailable'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:52:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 401, 0, null ],
+    expected: [ 503, 13000, 'dependency_unavailable' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:59:3
+✖ one document visibility transition with 2 subscribers (1.238292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'p',
+  +     409
+  -     'p'
+      ],
+      [
+        'p',
+        'p'
+      ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:72:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'p', 409 ], [ 'p', 'p' ] ],
+    expected: [ [ 'p', 'p' ], [ 'p', 'p' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

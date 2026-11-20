@@ -1,0 +1,111 @@
+## Plan extensions
+
+None executed. Future entries append date, insert/split/merge rationale, prior/new ownership/dependencies/compound/layer/gate impact and full-run fit. No implementation permission follows.
+
+2026-11-17 — **Insert AMEND01 (row 110a, after FUND04, before SEM00F).**
+- **Authority:** operator decisions B7 and B9 (LEDGER GATE DECISIONS, verbatim); B13 records the plan change and B14 schedules it first in the Opus drive. Amendment record: docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md.
+- **Rationale:** it implements AM-01 (the parenthesized CASE in overlay statement 59, with the recorded byte and digest delta and an empty DEFERRED_BODY_CHECKS) and AM-02 (writer-only tenantless policies for the bound validated_writer role on 5 J1 and 29 platform_contract tables, plus forced J1-model tenant RLS on engine_p2.query_session and engine_p2.engine_delivery: 109 policies and 4 RLS statements, no grant, role, type or BYPASSRLS). The exact object list and verifier are in its contract.
+- **Ownership:** no requirement ID is owned or re-bound; it contributes to REQ-SEC-0002 (owner FUND03).
+- **Dependencies:** FUND04, FUND03, FUND02.1, FUND01.2. SEM00F and later tickets fork from it as the chain tip. Later consumers of an amended database call its require_amended_installation, and ADMIN01A, the first shared-row writer (OPS02 and OPS03 extend it), owns the writer grants (D-AMEND01-2; dated note in its contract).
+- **Closes on landing:** D-FUND02.1-2 and D-FUND03-4 (findings F-003, F-006, F-007).
+- **Layer and gate impact:** fixture-verified only. Runtime evidence stays owed to HUMAN-H101 (D-AMEND01-1). No gate is answered.
+- **Full-run fit:** plan-method byte-proxy estimate 119,362 at insert time (46.6% of 256k): above the 115,200 screen, below the strict 128,000 boundary. Before dispatch the coordinator must explicitly accept this exception or split the ticket. Profile: context-profiles/AMEND01.json. tiktoken was unavailable offline, so this is a byte proxy (see the contract). Empirically about 2–3× in landed Opus runs, so it runs on Opus 5.5 1M per B14. The split seam is AM-01 | AM-02.
+- **Records not edited:** context-decisions.json and CONTEXT.md (frozen seed records); this line and the profile are the insert's record.
+
+2026-11-17 — **Insert SEC01 (row 124a, after DISC02, before DISC03A).**
+- **Authority:** operator decision B13 (LEDGER GATE DECISIONS, verbatim); closes the F-012 ownership gap.
+- **Rationale:** it implements G3 §6 once, as a library: fetch egress guard (plan-only requests, double-parser URL refusal, whole-answer-set resolver checks, peer pinning, no proxy, redirects and subrequests revalidated, streaming budgets, denial classification); archive bounds (disabled by default); and the parser/renderer sandbox and format admission (no network or secrets, rlimits, audit-hook refusals, XML DTD and entity refusal, active content unsupported).
+- **Ownership:** threat cases G3-SEC-01..09 at the engineered and fixture layers. No requirement ID is owned or re-bound; it contributes to REQ-SEC-0002 (owner FUND03) and REQ-POL-0008 (owner DISC03B). SEC01 updates the owner strings for those cases in FUND03's threat-coverage map.
+- **Dependencies:** FUND02, FUND03, DISC02 (chain position; it audits landed DISC01A/DISC01B/DISC02 code).
+- **Consumers:** DISC03A builds EgressPlan from qualified plans; DISC03B fetches only through SEC01 and owns retry and budget accounting; DISC04 parses, renders and inspects archives only through SEC01. Their pre-insert contracts are bound by this line, with no second guard (D-SEC01-2). OPS04 qualifies the same code at runtime (seam; D-SEC01-1, kind P, HUMAN-H101). The mounted half of G3-SEC-01 is D-SEC01-3.
+- **Layer and gate impact:** offline, fixture-verified only. No real DNS, socket or source act. No gate is answered.
+- **Full-run fit:** plan-method byte-proxy estimate 114,163 at insert time (44.6% of 256k), just below the screen. Profile: context-profiles/SEC01.json. Empirically about 2–3× in landed Opus runs, which is at risk on a 256k Devin run, so preflight before dispatch. The pre-identified split is SEC01A (egress, G3-SEC-01..07) | SEC01B (formats, sandbox and archives, G3-SEC-08/09), made by a reviewed scoped extend before overflow, never by compaction.
+
+**2026-11-17 — Root clarification: DATA00J0/DATA00F0 shared schema registration (coordinator, 2026-11-17T05:54:43Z).**
+- Authority: the DATA00F0 clause "Root must approve exact A/E reachable-field boundary before dispatch", plus the operator-approved A3 binding (amendments/A3-approval.json). No new operator decision.
+- Rationale: DATA00J0 (112) and DATA00F0 (113) both claimed registration of 110 identical schema selections (C202 68, C201 24, D201 12, F2 P01 6), and no record decided the split. DATA00F0's Goal and Acceptance 1–3 were copied from DATA00F1.
+- Ownership: DATA00J0 stays the sole registrar of its 114 selections and exposes a read-only, extendable FUND02-backed interface. DATA00F0 consumes it, registers only its other 66 in the same registry, and exposes the composed registry and validator. No requirement ID changes.
+- Dependencies: new edge DATA00F0 → DATA00J0, an earlier row, so there is no back edge. DATA00F1 and SEM02A continue to depend on DATA00F0 only.
+- Layer and gate impact: none. The A/E reachable-field boundary is approved as the A3 binding.
+- Full-run fit: DATA00J0 ≈86.6k plus a small interface duty. DATA00F0 ≈107.2k plus the J0 interface read. Both accepted under B14 (Opus 5.5); re-measured at preflight.
+
+**2026-11-17 — Re-route D-AMEND01-2 and the D-FUND03-2 durable leg (operator B22; coordinator, 2026-11-17T17:52:29Z).**
+- Writer grants move to the first ticket that writes each amended or isolated-schema table: ADMIN01B, OPS02, OPS03 or ADMIN02, or any earlier first writer such as OPS01 or FUND05. ADMIN01A adds no grant.
+- The durable identity store goes to ADMIN02, which gains the dependencies OPS03 and FUND04. No requirement ID is re-bound.
+- ADMIN01A and ADMIN01B carry dated root notes covering their final dependencies, blocked-until-OPS01/FUND06/OPS02 behaviour, the frontend toolchain and fit.
+
+**2026-11-17 — Inserts REPAIR01A, REPAIR01B and REPAIR01C (rows 117a–117c, after FUND06, before OPS01; planning worker, 2026-11-17T22:56:34Z).**
+- **Authority:** the operator, verbatim: "okay, we can go with the repairs" and "draft and insert the repair ticket directly into main branch". The coordinator relayed these words and records the gate decision in LEDGER GATE DECISIONS. Operator B23 discarded all SWE-2/Devin work; DATA00F1 is re-run fresh on Opus, so nothing from Devin's DATA00F1 or ADMIN01A is in scope.
+- **Evidence:** the E1 evaluation. Its records were reverted from main by B23 and are kept on branch `stevenvitali/enargeia-v09-eval-e1`, commit `090d283`: `docs/build/reports/audits/2026-11-17_E1.md` and `2026-11-17_E1.findings.jsonl`. They confirmed (verifier-reproduced) major findings in Opus-built code on main:
+  - FUND04: E1-01-001 (hold bypass by re-versioning), E1-01-002/E1-01-r2-001 (unrevocable entitlement, revived on re-admission), E1-01-r2-009 (collector widens admission through a delegation) and E1-01-r2-002 (the evaluator's entitlement checks are untested);
+  - FUND02: E1-04-001 (`verify_fixture_identity` uses the wrong C202 subject).
+
+  The inserts also take the cheap minors and nits these tickets own, in FUND04, FUND02, DATA00J0 and DATA00F0. Each contract restates its findings, so no worker needs the E1 branch. Placement: before OPS01, the first ticket that mounts the FUND04 evaluator operationally. The operator prefers few inserts, placed a few tickets ahead.
+- **Split:** one insert was proposed. By the plan method, FUND04 alone is about 125k, and the FUND02-plus-data remainder was about 129k at the first measurement, above the strict 128,000 boundary. The inserts are therefore cut at the weakest seams: FUND04 | FUND02 + DATA00J0 | DATA00F0. Each is a separate package with its own ADR chain. The one shared decision, the `j0_registry()` lock that `f0_registry()` relies on, is owned by the earlier insert, 117b.
+- **Ownership:** no requirement ID is owned or re-bound. REPAIR01A contributes to REQ-POL-0001/0003/0004/0009 (owner FUND04).
+- **Dependencies:** all point to earlier rows, so there is no back edge.
+
+  | insert | depends on |
+  |---|---|
+  | 117a | FUND04, FUND03, FUND02, FUND01.2 |
+  | 117b | FUND02, FUND02.1, SEM00F, DATA00J0, DATA00F0 |
+  | 117c | DATA00F0, DATA00J0, SEM00F, FUND04, FUND02, REPAIR01B |
+
+  OPS01 and later rows fork from 117c as the chain tip. Each insert re-checks the landed consumers of what it repairs, including rows 114–117 if they landed first.
+- **Deferrals opened at planning**, each bound by a dated note in its owner's contract:
+  - D-REPAIR01A-1: the gate's release-context recheck, E1-01-005 second half. Owner OPS01 (118).
+  - D-REPAIR01A-2: holds across re-identification under a new resource id. Owner DISC01A (122).
+  - D-REPAIR01B-1: the durable schema-registry owner gap, E1-07-006. Owner the coordinator with the operator, at the latest REC.1.
+  - D-REPAIR01B-2: the companion member-order note, E1-07-007. Owner REC.2 (229).
+
+  Accepted rather than repaired: the J0/SEM00F pointer-helper duplication (E1-07-005), kept for J0's independence from SEM00F, which ADR-017 requires. REPAIR01B adds a differential test instead. Every other confirmed minor and nit of the four units is in scope. DATA00F0 findings already closed by the post-audit commit `af8815f` are re-confirmed in REPAIR01C's step 0.
+- **Layer and gate impact:** fixture-verified only, and no gate is answered. REPAIR01A changes seven FUND04 readings:
+  1. hold scope;
+  2. revocation finality and non-revoked revival;
+  3. no decision-recording delegation to a collector;
+  4. no self-review;
+  5. the dimension bound on entitlements;
+  6. exception resolution;
+  7. the exact transition clock.
+
+  These stay provisional under B10 and join D-FUND04-6. They are not canonical, and no canonical byte changes. REPAIR01A's operator items O1–O4 have defaults; O4, whether `discovery_agent` is also barred, is a narrowing only the operator should choose.
+- **Full-run fit:** plan-method byte-proxy estimates at insert time, made by the AMEND01/SEC01 method with the fixed pool re-measured at about 54,400. Profiles: `context-profiles/REPAIR01A.json`, `REPAIR01B.json` and `REPAIR01C.json`.
+
+  | insert | estimate | share of 256k | status |
+  |---|---|---|---|
+  | 117a | 127,247 | 49.7% | exception band: above the 115,200 screen, below 128,000 |
+  | 117b | 117,859 | 46.0% | just above the 115,200 screen, below 128,000 |
+  | 117c | 107,261 | 41.9% | below the screen |
+
+  117a sits less than 1,000 tokens under the strict boundary, and 117b sits above the screen. Both need the coordinator's explicit acceptance on the B14 Opus 5.5 (1M) assignment, as B22 did for ADMIN01A, or a split. 117b's seam is FUND02 (deliverables 1–5) | DATA00J0 (6–12). For 117a: it splits, by a reviewed scoped extend, into REPAIR01A1 (deliverables 1–4) | REPAIR01A2 (deliverables 5–11). Landed Opus runs peak at about 2–3× plan figures.
+- **Options for the coordinator and operator:**
+  - (a) **Ordering.** DATA00F1 (114) is next and runs before 117b and 117c. Either keep this order, in which case DATA00F1 must not add its own C202-identity workaround and 117b/117c re-check it, or re-place 117b and 117c ahead of DATA00F1 as suffix rows 113a/113b by a further plan-extension line. The reviewer recommends deciding this before DATA00F1 is dispatched.
+  - (b) **Fewer inserts.** Merging 117b and 117c gives about 140k, above the strict boundary. That is acceptable only as an explicit exception like B22's ADMIN01A acceptance.
+- **Records not edited:** LEDGER (the coordinator's), landed tickets, landed ADRs and code. Dated notes were appended to the unexecuted contracts 118, 122 and 229.
+
+**2026-11-17 — Re-place REPAIR01B and REPAIR01C ahead of DATA00F1 (rows 117b/117c → 113a/113b; coordinator, 2026-11-17T23:58:43Z).**
+- **Authority:** operator decision B27 (LEDGER GATE DECISIONS, verbatim), choosing option (a) of the insert entry above; the inserts' own authority stays B25.
+- **Rationale:** DATA00F1 (114) consumes FUND02's `verify_fixture_identity` (the interrupted, unverified DATA00F1 work called it and skipped C202 references) and DATA00F0's `f0_validator`/`f0_registry`, which REPAIR01B and REPAIR01C repair. Running them first lets DATA00F1 build on the repaired interfaces with no workaround.
+- **Mechanics:** files renamed `117b_…` → `113a_…` and `117c_…` → `113b_…` with their Sequence and Run lines and the chain-position sentence of their `Depends on` lines (which had named rows 114–117a as landed consumers); a dated note in each of 113a, 113b and 117a. No other contract text, requirement ID or deferral changes.
+- **Dependencies:** unchanged and all earlier rows (113a: FUND02, FUND02.1, SEM00F, DATA00J0, DATA00F0; 113b: those plus FUND04 and REPAIR01B), so there is no back edge. New chain order: DATA00F0 → REPAIR01B (113a) → REPAIR01C (113b) → DATA00F1 → ADMIN01A → ADMIN01B → FUND06 → REPAIR01A (117a) → OPS01. This supersedes the insert entry's "OPS01 and later rows fork from 117c": OPS01 now forks from 117a. Rows 114–117a build on the repaired FUND02/DATA00J0/DATA00F0 interfaces; the consumer re-checks in 113a/113b cover only rows landed at their base.
+- **Layer and gate impact:** none. The owed Phase-4 fresh-context review of REPAIR01A/B/C now runs before 113a is dispatched.
+- **Full-run fit:** unchanged estimates (113a 117,859; 113b 107,261; 117a 127,247). 113a and 117a are above the 115,200 screen; the coordinator decides acceptance on the Opus 5.5 (1M) assignment at their preflight, as for ADMIN01A (B22).
+
+**2026-11-18T18:10:07Z — B42/B43 reviewed ADMIN01A split and standing autonomous fit policy.**
+- Original115 is preserved and superseded-by(ADMIN01A1,ADMIN01A2). Chain: DATA00F1 →115a ADMIN01A1 →115b ADMIN01A2 →116 ADMIN01B →FUND06 →REPAIR01A; all later order/tail duties unchanged. A1 may use B38's prepared admin01a-r2 branch; after operator merged#20–22 its PR targets main. A2 forks/targets A1; ADMIN01B forks/targets A2. No coordinator merge.
+- Live11-ID assignments above apply the exact planning/v09/admin01a-split/requirement-owner-overlay.json; frozen v09 seed and original packet owner values remain unchanged. A1 owns8 IDs, A2 owns3; exact opposite contributions and original layered obligations remain. operation-owners.json is unchanged.
+- A1 owns one session/route authority, complete source-bound capability projector, filtered reader, shell/toolchain/B35 and shared read client/poll lifetime. A2 owns common components and mounted inspection/accessibility. ADMIN01B owns shared commands/receipts and command panels. Sole existing codec/registry/validator/evaluator/fixture owners remain; ADMIN01A1/A2 add no writer grant.
+- Append-only consumer notes route116,117a,126,134,138,146,203 to the new owners. D-FUND03-1/-2 contributions and B35 route to A1; durable identity and original human/source/quality debts remain. A1 appends the matching AGENTS consumer note with its engineering command update. No DEFERRALS status changes at adoption.
+- B43 preauthorizes future scoped splits without another permission question, preserving full fresh Phase4 review, actual complete-run preflight and quality/closeout.700k is the ceiling, not a target; actual runtime capacity and observed growth bind. Old256k numeric screens do not govern capable configured roles after B43. Local Codex catalog max872k supports per-process settings, not a claim of1M; actual startup window is checked before work. The selected A1/A2 estimates are about292k/225k before final adoption deltas, each with a separate reviewer.
+
+**2026-11-19T02:41:50Z — B45 CODEORG01 immediately after current ADMIN01A1.**
+- Effective order:115a ADMIN01A1 (finish all current repairs/rechecks and separate blind audit) →115c CODEORG01 →its accepted, freshly reviewed corrective tickets →115b ADMIN01A2 →116 ADMIN01B and unchanged later chain/tail. Next free suffix115c preserves historical115a/115b filenames; table order is authoritative, explicitly overriding lexical suffix order here. No new round or duplicate tail.
+- CODEORG01 owns the strict organization/style/readability review, one semantic target layout and conventions, exact owner/import/resource migration map and executable corrections. Cryptic ticket-coded runtime packages require domain naming. Every accepted major correction lands before A2; minors have explicit landings. No report-only unowned backlog or duplicate sole owners.
+- A2 gains a dated dependency/base/load amendment. At CODEORG01 close, root integrates the reviewed corrective rows contiguously before A2; its worker resumes the same logical run with cumulative budget and advances CURRENT STATE to the first correction. Final order/base and target behavior are independently checked. Existing canonical IDs, immutable sources/ADRs/history, original test intent and human/runtime debts remain unchanged.
+- Provisional projected contexts652000 author/406687 test auditor are below B43 ceiling but are not dispatch admission. Exact inputs for each role, full skill/source/edge closures, actual reports, overlaps, repeated reads, review/repair and resumed-author costs plus verified available capacity are mandatory at execution. No compaction or omitted coverage. Architecture/current conventions guide linked from the normal contributor entry point becomes the later-ticket standard after CODEORG01 accepts it.
+
+**2026-11-19T09:15:26Z — reviewed REPAIR01D completes the current A1 quality hold before B45 CODEORG01.**
+- Effective chain:115a →115d REPAIR01D →115c CODEORG01 →its accepted corrections →115b ADMIN01A2 →116 and the unchanged tail. Table order overrides lexical suffix order; old proposed115e remains unadopted history.
+- Six demonstrated R6 defects define the substantive repair contract. Implementation, reviews, repairs, audits, evidence and closeout share one guarded draft PR under B47/B48. No coordinator checkpoint, sizing, split-preparation, review-retry or evidence PR.
+- Root forks verified chainTip HEAD; after the already reconciled operator merge the PR targets main. The worker records one own provisional close with the parent quality block atomically set, preserving the sole115a landing. Only root releases CODEORG after complete final-tree quality, F036 disposition and exact-head/ancestor CI. Actual source/changed-file/skill/verification/closeout input pricing below700k and actual runtime capacity precedes every role.
+- The repair adds no new canonical REQ or operation owner and no writer grant. Existing source/pin/assertion, immutable ADR, human/runtime and tail obligations stay intact. Harness: codex-desktop/model-not-exposed/coordinator.

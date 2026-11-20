@@ -1,0 +1,11 @@
+--- frontend/src/client.ts
++++ frontend/src/client.ts
+@@ -60,7 +60,7 @@
+   for (const child of Object.values(page)) {
+     if (child !== null && typeof child === "object") freezePage(child);
+   }
+-  Object.freeze(page);
++  // Removed for the independent consumer-order control.
+ }
+ 
+ function scalarString(text: string): boolean {

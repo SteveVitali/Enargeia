@@ -1,0 +1,34 @@
+Loaded client file:///private/tmp/enargeia-r5-independent-wt-015813Z/frontend/.independent-fz1s3stl/client.ts
+✖ shared caller retains original omission order (312.471ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 533.1375
+
+✖ failing tests:
+
+test at ../enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:77:1
+✖ shared caller retains original omission order (312.471ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'two',
+      'one',
+  -   'two'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:86:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'two', 'one' ],
+    expected: [ 'one', 'two' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

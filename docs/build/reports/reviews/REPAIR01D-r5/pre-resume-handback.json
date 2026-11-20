@@ -1,0 +1,94 @@
+{
+  "utc": "2026-11-20T02:54:21Z",
+  "head": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+  "base": "9dd7f7d33e28ebf1006d77b8dbbf93d6c6ca3a0e",
+  "tree": "45c85978020d0b5f72a448f25aa6f53482cfe6e8",
+  "status": "BLOCKED_BEFORE_FREEZE",
+  "verdict": "pending independent affected recheck",
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "model_context_window": 828400,
+    "peak_last_total_tokens": 85126
+  },
+  "server_identity_and_effort_independently_verified": false,
+  "context_limit": 700000,
+  "startup": "57 admitted byte counts and SHA256 verified, ordered index verified; checked 44 complete sources against pinned Git objects or installed sources. All five changed code/test files and exact base..head code/test patch equal the supplied bytes.",
+  "evidence_boundary": {
+    "utc": "2026-11-20T02:53:36Z",
+    "head": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+    "state": "ordered source read paused at early/017.txt",
+    "file_sha256": "e84442961c1676727dbe2e1992f7fde800661c6456623897a82d2bc9b2928ed9",
+    "observed_range": "lines 163\u2013175 contain the verdict, findings and remedies of an independent AMEND01/SEC01 review; seen while paging the supplied static manifest selection. No prior REPAIR01D findings, probes or rationale opened. Prior review artifact path names were visible in git diff --name-only.",
+    "conflict": "Instructions require full ordered early reads and reserve any prior independent review findings for after freeze. A count-only local check flagged six more possible historical review passages after line 175. Their contents were not printed.",
+    "needed": "Root-screened continuation or explicit applicability ruling on historical AMEND01/SEC01 and other unrelated review passages within the selected manifest.",
+    "tests": {
+      "lint": 0,
+      "node": 0,
+      "chromium": 0
+    },
+    "admission_approved": true,
+    "freeze_issued": false
+  },
+  "commands": [
+    {
+      "command": "UV_PROJECT_ENVIRONMENT=<worktree>/.venv uv sync --locked --offline",
+      "result": "installed locked private environment; editable engine resolved into detached worktree"
+    },
+    {
+      "command": "npm ci --offline --no-audit --no-fund (frontend)",
+      "result": "installed committed lock with pinned Node v26.13.0"
+    },
+    {
+      "command": "npm --prefix frontend run test:unit",
+      "exit": 0,
+      "passed": 59,
+      "skipped": 0
+    },
+    {
+      "command": "make test-browser",
+      "exit": 0,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "retries_observed": 0,
+      "duration": "40.0s",
+      "bundle_sha256": "a8a6a13173531024f2a8bfe9401ef858d487f4e2587f7f6b6afd7ca195e73753",
+      "browser": "Chromium 156.0.8078.4, chromium_headless_shell-1248"
+    },
+    {
+      "command": "make lint",
+      "exit": 0,
+      "scope": "ruff, ruff format, mypy, generated wire check, tsc, ESLint"
+    },
+    {
+      "command": "git diff --check BASE HEAD -- <five changed code and test paths>",
+      "exit": 0
+    }
+  ],
+  "tooling_note": "Optional Browser.getBrowserCommandLine diagnostic returned a CDP error; browser closed in finally. Independent successful launchServer process inspection confirmed pinned executable and version. This is distinct from the four successful tests.",
+  "cleanup": {
+    "removed_named_worktree": "/tmp/enargeia-r5-independent-wt-015813Z",
+    "pg_resources_created": false,
+    "original_checkout_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "remaining_disk_bytes": 48303058944
+  },
+  "evidence_sha256": {
+    "startup-ready.json": "00d5ca28b9d07b14deb8d741a4a7a724bb158b037496dede92df49fcd43431e6",
+    "evidence-boundary.json": "ac4e61d693c1e558974cb8c1d04e96dc1410f811db71b4f5b608512119abb51d",
+    "sync.log": "9a3f2386f5b189a9b284547a13d897be457e308447ca0b2bba99d6a6c89a2cb8",
+    "npm-ci.log": "7a8417d7c75bb27cf9d8db2d7c6f9ede7be4889229c9efddef0c38d7afe95dc9",
+    "node.log": "ccd60ed6352488183fe2768caedc915bd3d1eedc8574748b925fafb1f5dbef55",
+    "node.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "lint.log": "914d8cbefb3867b36b9fa6d41c69332f25b0931d0808ad8f7f4105c28c71506b",
+    "lint.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "chromium.log": "a83419fb5573010f3f9c606118a1483638d8b021d9777d7f8c1727c5dceb0404",
+    "chromium.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "original-import.log": "6485d84ff227c0cf54600ac3d042df7893f513c08d6659b4b939a9fd6fee2203"
+  },
+  "remaining": [
+    "Complete ordered approved sources, changed-file/caller and patch reads, independent diagnostic interleaving checks, loopback/body/consumer ownership analysis, removal-sensitive controls with intact positives, findings and coverage freeze, late reconciliation.",
+    "B51 refused authentication pre-fix/guard-removal remain UNVERIFIED. F037, full-ticket independent review, whole-repair primitive audit, separate blind whole-A1 audit, integration and unrelated PG/teardown duties remain with their assigned owners."
+  ],
+  "release_late_opened": false
+}

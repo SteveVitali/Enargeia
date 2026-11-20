@@ -1,0 +1,35 @@
+--- frontend/tests/shell.spec.ts
++++ frontend/tests/r5-independent.spec.ts
+@@ -617,6 +617,32 @@
+         expect(refusalRequests).toBe(1);
+         expect(refusalMessage).toBe("Current control unavailable · OPS01");
+         expect((await fixture.command("peer_closed")).closed).toBe(false);
++
++        // Independent observer after the real refusal has completed.
++        let lateGets = 0;
++        const countLate = (r: Request) => {
++          if (r.url() === registrationURL && r.method() === "GET") lateGets++;
++        };
++        holder.on("request", countLate);
++        try {
++          const outcome = await holder.evaluate(async () => {
++            if (document.hidden) throw Error("Expected a visible mounted shell");
++            const before = document.querySelector('[role="status"]')?.textContent;
++            document.dispatchEvent(new Event("visibilitychange"));
++            const immediate = document.querySelector('[role="status"]')?.textContent;
++            // Cross both the event-handler microtask boundary and the normal 2s interval.
++            await new Promise<void>(resolve => setTimeout(resolve, 2150));
++            const after = document.querySelector('[role="status"]')?.textContent;
++            return { before, immediate, after, times: document.querySelectorAll("time").length };
++          });
++          const expected = "Current control unavailable · OPS01";
++          expect(outcome).toEqual({before:expected,immediate:expected,after:expected,times:0});
++          expect(lateGets).toBe(0);
++          console.info("Independent settled refresh", JSON.stringify({outcome,lateGets}));
++        } finally {
++          holder.off("request",countLate);
++        }
++
+         await fixture.command("enable", { mailbox, password: chosen });
+         await holder.reload();
+         await expect(holder.getByRole("status")).toHaveText(

@@ -1,0 +1,34 @@
+Loaded client file:///private/tmp/enargeia-r5-independent-wt-015813Z/frontend/.independent-pnrid86i/client.ts
+✖ stopped and current projections retain their separate scheduling lifetimes (2.840458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 414.91225
+
+✖ failing tests:
+
+test at ../enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:89:1
+✖ stopped and current projections retain their separate scheduling lifetimes (2.840458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      100,
+  +   100,
+  +   11099
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r5-recheck-20261120T015813Z/poll-check.mjs:98:67)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 100, 100, 11099 ],
+    expected: [ 100 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

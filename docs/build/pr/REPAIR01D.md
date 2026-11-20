@@ -65,3 +65,12 @@ Addressed both major and all three moderate findings from the fourth affected re
 Clean detached lint, 59 Node tests, four mounted Chromium tests and all 16 observer cases passed on product snapshot `445975b3a28a5c9d212156c913417863ebbdb8b5`. Three standalone calls in the observer copy used the new declaration with their original functions and assertions. Chromium witnessed the second visibility event before server release. Both early release and an omitted event failed the new comparison. Complete renewed HTTP 200 JSON parity and real pagehide peer disposal passed.
 
 The run ledger records the exact input comparisons for the carried local 2,245 Python/334 PG checks, default teardown, F032/F034 and 21/23/44 source controls. F037 and D-REPAIR01D-1 remain open, the withheld authentication receipts remain UNVERIFIED, and the draft awaits the fresh affected recheck and all broader quality gates. CODEORG01 stays held.
+
+
+## Compound polling and shared visibility · 2026-11-20T03:44:39Z
+
+A poll now delivers the server’s current typed refusal even after a successful contributing read. Subscribers handling the same visible transition share the current GET for each resource and keep their own retry deadlines. A consumer can annotate an ordinary transport error without changing a peer’s diagnostic. ADR-047 records the decision.
+
+Clean detached lint, 66 Node tests, four Chromium journeys, the supplemental settled-refusal journey, all 30 predecessor observer probes and 192 synthetic combinations passed. The renewed mounted/direct registration bodies matched. Pagehide closed the pending loopback response. The run ledger identifies the earlier local Python/PG, default teardown and source proofs carried forward after input equality, and records the exact failure comparisons.
+
+AC6/R6-04 gains fixture evidence. AC7 retains its engineered contribution and D-ADMIN01A1-1. F037 and D-REPAIR01D-1 remain open. The original B51 demonstrations are UNVERIFIED. The draft awaits the fresh affected recheck, full-ticket review, both broader audits, F036 and final integration. CODEORG01 remains held.

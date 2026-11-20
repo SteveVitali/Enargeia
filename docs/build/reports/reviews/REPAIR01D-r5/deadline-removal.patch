@@ -1,0 +1,11 @@
+--- frontend/src/client.ts
++++ frontend/src/client.ts
+@@ -872,7 +872,7 @@
+       callback: () => void,
+     ) => {
+       // Capture the producer's scheduling decision before entering application code.
+-      serverDeadline = lastRead + after;
++      serverDeadline = lastRead;
+       presenting = true;
+       visibleDuringDelivery = false;
+       try {
